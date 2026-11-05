@@ -3,7 +3,6 @@ import { Link, Navigate, NavLink, Route, Routes, useLocation, useSearchParams } 
 import { Helmet } from 'react-helmet-async';
 import {
   ArrowRight,
-  ArrowUpRight,
   BookOpen,
   BookOpenCheck,
   CalendarDays,
@@ -52,113 +51,11 @@ function useLocalPlans() {
 }
 
 function Dashboard() {
-  const { playClick, playNavigate } = useSound();
-  const teamMembers = [
-    {
-      name: 'Gideon Adu Freduah',
-      photo: gideonAduFreduahPortrait,
-      title: 'Founder & Lead Developer',
-      bio: 'A software developer and licensed Mathematics and ICT teacher, Gideon brings experience in both technology and education to building GenesisOS.',
-      linkedin: 'https://gh.linkedin.com/in/gideon-adu-freduah-3321361a8',
-    },
-    {
-      name: 'Allu Famous',
-      photo: alluFamousPortrait,
-      title: 'Licensed Pedagogical Facilitator, TTAG Volta Coordinator',
-      bio: 'With more than 10 years of teaching experience, Allu brings licensed pedagogical expertise across Mathematics, English, Science, and Computing. He currently serves as the TTAG Volta Coordinator.',
-    },
-    {
-      name: 'Ofori Rebecca',
-      photo: oforiRebeccaPortrait,
-      title: 'Licensed Pedagogical Facilitator',
-      bio: 'Ofori Rebecca is a licensed pedagogical facilitator with more than 5 years of experience, bringing practical classroom knowledge and a strong grounding in pedagogy to the GenesisOs AI Coach team.',
-    },
-  ];
-
-  return (
-    <div className="learn-dashboard learn-home-page">
-      <section className="learn-welcome-card" aria-labelledby="learn-home-title">
-        <div className="learn-welcome-copy">
-          <span className="learn-eyebrow">GENESIS LEARN <span aria-hidden="true">/</span> GHANA BASIC SCHOOLS</span>
-          <h1 id="learn-home-title">Plan your teaching. Prepare learners to learn.</h1>
-          <p>Use your class and NaCCA curriculum to prepare a lesson plan or clear notes for your learners. Review and edit each draft before using it in class.</p>
-          <div className="learn-welcome-actions">
-            <Link className="learn-primary-action" to="/create" onClick={() => playClick()}>
-              Choose what to create <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-            <Link className="learn-secondary-action" to="/guide" onClick={() => playNavigate()}>
-              See how it works
-            </Link>
-          </div>
-        </div>
-        <div className="learn-home-aside" aria-label="GenesisOs AI Coach is for Ghanaian Basic School teachers">
-          <span className="learn-home-aside-icon"><BookOpenCheck size={25} aria-hidden="true" /></span>
-          <span className="learn-home-aside-label">A practical teacher workspace</span>
-          <strong>From curriculum choice to classroom-ready material.</strong>
-          <span className="learn-home-aside-caption">Make a plan, prepare learner notes, and keep your work together.</span>
-        </div>
-      </section>
-      <section className="learn-home-next" aria-label="Next step">
-        <div>
-          <span className="learn-eyebrow">READY WHEN YOU ARE</span>
-          <h2>Start with what you need today.</h2>
-          <p>Choose a lesson plan or learner notes. The next page will guide you through the details.</p>
-        </div>
-        <Link className="learn-primary-action" to="/create" onClick={() => playClick()}>
-          Go to create <ArrowRight size={16} aria-hidden="true" />
-        </Link>
-      </section>
-      <section className="learn-home-shortcuts" aria-label="Quick ways to create a material">
-        <Link className="learn-home-shortcut" to="/create?type=lesson_plan" onClick={() => playClick()}>
-          <CalendarDays size={18} aria-hidden="true" />
-          <span><strong>Lesson plan</strong><small>One lesson or a full week</small></span>
-          <ArrowUpRight size={15} aria-hidden="true" />
-        </Link>
-        <Link className="learn-home-shortcut" to="/create?type=learner_notes" onClick={() => playClick()}>
-          <NotebookPen size={18} aria-hidden="true" />
-          <span><strong>Learner notes</strong><small>Study notes for your class</small></span>
-          <ArrowUpRight size={15} aria-hidden="true" />
-        </Link>
-      </section>
-      <section className="learn-team-section" aria-labelledby="learn-team-title">
-        <div className="learn-team-heading">
-          <span className="learn-eyebrow">THE PEOPLE BEHIND THE WORK</span>
-          <h2 id="learn-team-title">Meet the team behind the GenesisOS AI Coach</h2>
-          <p>Built by people who care about making teaching and learning better.</p>
-        </div>
-        <ul className="learn-team-grid">
-          {teamMembers.map(({ name, photo, title, bio, linkedin }) => (
-            <li className="learn-team-card" key={name}>
-              {photo ? (
-                <img className="learn-team-avatar learn-team-avatar-photo" src={photo} alt={`${name} portrait`} />
-              ) : (
-                <span className="learn-team-avatar" aria-hidden="true">
-                  {name.split(' ').map((part) => part[0]).join('').slice(0, 2)}
-                </span>
-              )}
-              <div className="learn-team-copy">
-                <span className="learn-team-name">{name}</span>
-                {title && <span className="learn-team-title">{title}</span>}
-                {bio && <p className="learn-team-bio">{bio}</p>}
-                {linkedin && (
-                  <a className="learn-team-social" href={linkedin} target="_blank" rel="noreferrer" aria-label={`${name} on LinkedIn (opens in a new tab)`}>
-                    <span className="learn-linkedin-mark" aria-hidden="true">in</span> LinkedIn
-                  </a>
-                )}
-              </div>
-            </li>
-          ))}
-        </ul>
-        <Link className="learn-team-more" to="/team" onClick={() => playNavigate()}>
-          Get to know the team <ArrowRight size={16} aria-hidden="true" />
-        </Link>
-      </section>
-    </div>
-  );
+  return <CreateChoices isHome />;
 }
 
-function CreateChoices() {
-  const { playSelect } = useSound();
+function CreateChoices({ isHome = false }) {
+  const { playSelect, playNavigate } = useSound();
   const choices = [
     {
       id: 'lesson-plan',
@@ -183,11 +80,15 @@ function CreateChoices() {
   ];
 
   return (
-    <section className="learn-page learn-create-page" aria-labelledby="learn-create-title">
+    <section className={`learn-page learn-create-page${isHome ? ' learn-home-create-page' : ''}`} aria-labelledby="learn-create-title">
       <div className="learn-page-intro">
-        <span className="learn-eyebrow">CREATE MATERIALS</span>
-        <h1 id="learn-create-title">What would you like to create?</h1>
-        <p>Choose what you need. Whether you are preparing to teach or helping learners study, we will guide you through the process.</p>
+
+        <h1 id="learn-create-title">What NaCCA-aligned material would you like to create?</h1>
+        <p>
+          {isHome
+            ? 'Create NaCCA-aligned lesson plans and learner notes for your class. Choose a starting point, then review and edit your draft before using it.'
+            : 'Choose what you need. Whether you are preparing to teach or helping learners study, we will guide you through the process.'}
+        </p>
       </div>
       <div className="learn-choice-grid learn-choice-grid--two">
         {choices.map(({ id, icon: Icon, eyebrow, title, description, details, action, to }) => (
@@ -208,6 +109,19 @@ function CreateChoices() {
           </Link>
         ))}
       </div>
+      {isHome && (
+        <aside className="learn-home-context" aria-label="Curriculum alignment and review">
+          <span className="learn-home-context-icon"><ShieldCheck size={19} aria-hidden="true" /></span>
+          <div className="learn-home-context-copy">
+            <strong>Grounded in Ghana’s NaCCA curriculum. Reviewed by you.</strong>
+            <p>Choose your class, subject, strand, and indicator. Check and edit every draft before classroom use.</p>
+          </div>
+          <nav className="learn-home-context-links" aria-label="Learn more">
+            <Link to="/guide" onClick={() => playNavigate()}>How it works <ArrowRight size={15} aria-hidden="true" /></Link>
+            <Link to="/team" onClick={() => playNavigate()}>Meet the team <ArrowRight size={15} aria-hidden="true" /></Link>
+          </nav>
+        </aside>
+      )}
     </section>
   );
 }
@@ -737,8 +651,8 @@ export default function LearnWorkspace() {
     const normalizedPath = location.pathname.replace(/\/+$/, '') || '/';
     const pages = {
       '/': {
-        title: 'GenesisOs AI Coach | Ghana NaCCA Lesson Plans and Learner Notes',
-        description: 'Create Ghana NaCCA curriculum-grounded lesson plans and learner notes with GenesisOs AI Coach. Review and edit each draft before using it in class.',
+        title: 'Ghana NaCCA Lesson Plans & Learner Notes | GenesisOs AI Coach',
+        description: 'Create Ghana NaCCA-aligned lesson plans and learner notes for Basic Schools. Choose a material, select your curriculum, then review and edit your draft.',
         robots: 'index,follow,max-image-preview:large',
       },
       '/team': {

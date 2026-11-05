@@ -1456,6 +1456,63 @@
 .learn-team-grid > li:nth-child(2) { animation-delay: 60ms; }
 .learn-team-grid > li:nth-child(3) { animation-delay: 110ms; }
 
+.learn-home-create-page .learn-page-intro { margin-bottom: 25px; }
+.learn-home-create-page .learn-page-intro p { max-width: 760px; }
+.learn-home-create-page .learn-choice-grid--two { gap: 18px; }
+.learn-home-create-page .learn-choice-card { min-height: 310px; }
+.learn-home-context {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  margin-top: 20px;
+  padding: 16px 18px;
+  background: var(--learn-surface);
+  border: 1px solid var(--learn-border);
+  border-left: 3px solid var(--learn-accent);
+  border-radius: 14px;
+}
+.learn-home-context-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  color: var(--learn-accent);
+  background: var(--learn-accent-soft);
+  border-radius: 12px;
+}
+.learn-home-context-copy { min-width: 0; }
+.learn-home-context-copy strong { font-size: 0.82rem; line-height: 1.4; }
+.learn-home-context-copy p { margin: 4px 0 0; color: var(--learn-muted); font-size: 0.73rem; line-height: 1.5; }
+.learn-home-context-links { display: grid; gap: 4px; }
+.learn-home-context-links a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  color: var(--learn-accent);
+  font-size: 0.72rem;
+  font-weight: 750;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.learn-home-context-links a:hover { text-decoration: underline; }
+.learn-home-context-links a:focus-visible { outline: 2px solid var(--learn-accent); outline-offset: 3px; border-radius: 3px; }
+
+@media (max-width: 860px) {
+  .learn-home-context { grid-template-columns: auto minmax(0, 1fr); }
+  .learn-home-context-links { grid-column: 2; grid-template-columns: repeat(2, minmax(0, max-content)); gap: 14px; }
+  .learn-home-context-links a { justify-content: flex-start; }
+}
+
+@media (max-width: 560px) {
+  .learn-home-create-page .learn-choice-card { min-height: 0; }
+  .learn-home-context { align-items: start; padding: 14px; }
+  .learn-home-context-icon { width: 36px; height: 36px; }
+  .learn-home-context-links { grid-template-columns: 1fr; gap: 2px; }
+}
+
 @media (max-width: 380px) {
   .learn-local-save-chip { display: none; }
   .learn-topbar-actions { gap: 8px; }

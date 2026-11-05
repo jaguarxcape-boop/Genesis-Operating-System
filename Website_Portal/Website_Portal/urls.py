@@ -120,10 +120,10 @@ def _learn_page_metadata(path):
     normalized_path = str(path or '/').rstrip('/') or '/'
     pages = {
         '/': {
-            'title': 'GenesisOs AI Coach | Ghana NaCCA Lesson Plans and Learner Notes',
-            'description': 'Create Ghana NaCCA curriculum-grounded lesson plans and learner notes with GenesisOs AI Coach. Review and edit each draft before using it in class.',
+            'title': 'Ghana NaCCA Lesson Plans & Learner Notes | GenesisOs AI Coach',
+            'description': 'Create Ghana NaCCA-aligned lesson plans and learner notes for Basic Schools. Choose a material, select your curriculum, then review and edit your draft.',
             'robots': 'index,follow,max-image-preview:large',
-            'fallback': 'Create Ghana NaCCA curriculum-grounded lesson plans and learner notes. Review and edit materials before using them in class.',
+            'fallback': 'Create NaCCA-aligned lesson plans and learner notes for Ghanaian Basic Schools. Choose a starting point, then review and edit your draft before using it.',
             'fallback_links': [('/guide', 'How it works'), ('/team', 'Meet the team')],
         },
         '/team': {
