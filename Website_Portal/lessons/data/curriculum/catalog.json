@@ -60,6 +60,10 @@
       "code": "CA-TECH",
       "aliases": ["CT"]
     },
+    "computing": {
+      "name": "Computing",
+      "aliases": []
+    },
     "creative-arts": {
       "name": "Creative Arts",
       "code": "ARTS",

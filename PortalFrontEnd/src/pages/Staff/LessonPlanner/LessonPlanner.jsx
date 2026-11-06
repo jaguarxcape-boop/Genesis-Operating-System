@@ -5,6 +5,7 @@ import {
   BookOpen, 
   History, 
   FileText, 
+  Search,
   CheckCircle2, 
   AlertCircle,
   Clock,
@@ -265,6 +266,9 @@ export default function LessonPlanner({
 
   // Saved Notes History
   const [savedPlans, setSavedPlans] = useState([]);
+  const [savedPlanSearch, setSavedPlanSearch] = useState('');
+  const [savedSubjectFilter, setSavedSubjectFilter] = useState('');
+  const [savedPlanSort, setSavedPlanSort] = useState('newest');
   const [loadingSaved, setLoadingSaved] = useState(false);
   const [savedHistoryError, setSavedHistoryError] = useState(null);
   const [downloadingAllPlans, setDownloadingAllPlans] = useState(false);
@@ -952,6 +956,43 @@ export default function LessonPlanner({
     isPublic,
     payload: lastPayload,
   }) ? weeklyJob : null;
+  const normalizedSavedPlanSearch = savedPlanSearch.trim().toLocaleLowerCase();
+  const savedPlanSubjects = [...new Set(savedPlans.map((plan) => {
+    const planData = plan.plan_data || plan;
+    const metadata = plan.curriculum_metadata || planData.curriculum_metadata || {};
+    return metadata.subject || plan.subject;
+  }).filter(Boolean))].sort((first, second) => first.localeCompare(second));
+  const visibleSavedPlans = savedPlans
+    .filter((plan) => {
+      const planData = plan.plan_data || plan;
+      const metadata = plan.curriculum_metadata || planData.curriculum_metadata || {};
+      const overview = planData.lesson_overview || {};
+      const subject = metadata.subject || plan.subject || '';
+      if (savedSubjectFilter && subject !== savedSubjectFilter) return false;
+      if (!normalizedSavedPlanSearch) return true;
+      const searchableText = [
+        plan.topic,
+        overview.topic,
+        planData.study_notes?.topic,
+        plan.indicator?.description,
+        plan.indicator_code,
+        plan.indicator?.code,
+        metadata.indicator_code,
+        metadata.subject,
+        plan.subject,
+        metadata.level,
+        plan.level,
+        overview.week,
+        plan.week,
+        getArtifactLabel(getArtifactType(plan)),
+      ].filter(Boolean).join(' ').toLocaleLowerCase();
+      return searchableText.includes(normalizedSavedPlanSearch);
+    })
+    .sort((first, second) => {
+      const firstDate = new Date(first.edited_at || first.created_at || 0).getTime() || 0;
+      const secondDate = new Date(second.edited_at || second.created_at || 0).getTime() || 0;
+      return savedPlanSort === 'newest' ? secondDate - firstDate : firstDate - secondDate;
+    });
 
   return (
     <div className={`lesson-planner-page${standalone ? ' is-learn-standalone' : ''}`}>
@@ -1625,74 +1666,132 @@ export default function LessonPlanner({
               </button>
             </div>
           ) : (
-            <div className="saved-notes-grid">
-              {savedPlans.map(plan => {
-                const indicatorCode = plan.indicator_code || plan.indicator?.code || plan.curriculum_metadata?.indicator_code;
-                const planData = plan.plan_data || plan;
-                const metadata = plan.curriculum_metadata || planData.curriculum_metadata || {};
-                const overview = planData.lesson_overview || {};
-                const topic = plan.topic || overview.topic || planData.study_notes?.topic || plan.indicator?.description || 'Lesson Plan';
-                const artifactType = getArtifactType(plan);
-                const lessonCount = plan.lesson_count ||
-                  planData.teaching_days?.length ||
-                  planData.exemplar_lessons?.length ||
-                  overview.total_lessons ||
-                  overview.session_count ||
-                  1;
-                const savedDate = plan.edited_at || plan.created_at;
-                const isLocal = String(plan.id).startsWith('local_');
-
-                return (
+            <>
+              <div className="saved-plans-toolbar">
+                <label className="saved-plans-search">
+                  <Search size={18} aria-hidden="true" />
+                  <input
+                    type="search"
+                    value={savedPlanSearch}
+                    onChange={(event) => setSavedPlanSearch(event.target.value)}
+                    aria-label="Search saved plans"
+                    placeholder="Search title, subject, class, or code"
+                  />
+                </label>
+                <select
+                  className="saved-plans-filter"
+                  value={savedSubjectFilter}
+                  onChange={(event) => setSavedSubjectFilter(event.target.value)}
+                  aria-label="Filter saved plans by subject"
+                >
+                  <option value="">All subjects</option>
+                  {savedPlanSubjects.map((subject) => (
+                    <option key={subject} value={subject}>{subject}</option>
+                  ))}
+                </select>
+                <select
+                  className="saved-plans-filter"
+                  value={savedPlanSort}
+                  onChange={(event) => setSavedPlanSort(event.target.value)}
+                  aria-label="Sort saved plans"
+                >
+                  <option value="newest">Newest first</option>
+                  <option value="oldest">Oldest first</option>
+                </select>
+                <span className="saved-plans-result-count" aria-live="polite">
+                  {visibleSavedPlans.length} of {savedPlans.length} plans
+                </span>
+              </div>
+              {visibleSavedPlans.length === 0 ? (
+                <div className="saved-plans-no-results">
+                  <Search size={20} aria-hidden="true" />
+                  <p>No saved plans match your search and filters.</p>
                   <button
                     type="button"
-                    key={plan.id}
-                    onClick={() => handleOpenSavedPlan(plan.id)}
-                    className="saved-note-card"
+                    onClick={() => {
+                      setSavedPlanSearch('');
+                      setSavedSubjectFilter('');
+                    }}
                   >
-                    <span className="saved-note-body">
-                      <span className="saved-note-topline">
-                        <span className="saved-note-indicator">{indicatorCode}</span>
-                        <span className="saved-note-id">{isLocal ? 'Saved in Browser' : `Plan #${plan.id}`}</span>
-                      </span>
-                      <span className="saved-note-topic">{topic}</span>
-                      <span className={`saved-note-doctype${artifactType === 'single_indicator_learner_notes' ? ' is-notes' : ''}`}>
-                        {getArtifactLabel(artifactType)}
-                      </span>
-                      <span className="saved-note-facts">
-                        <span>{metadata.subject || plan.subject || 'Subject'} · {metadata.level || plan.level || 'Class'}</span>
-                        {(overview.week || plan.week) ? <span>Week {overview.week || plan.week}</span> : null}
-                        <span>{lessonCount} {lessonCount === 1 ? 'lesson' : 'lessons'}</span>
-                        <span><Clock size={12} /> {plan.class_duration || planData.class_duration || 60} mins per lesson</span>
-                        <span>{savedDate ? new Date(savedDate).toLocaleDateString() : 'Date unavailable'}{plan.edited_at ? ' · edited' : ''}</span>
-                      </span>
-                    </span>
-
-                    <span className="saved-note-cta" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                      <span>View & Print</span>
-                      <Printer size={14} />
-                      {isPublic && (
-                        <span
-                          role="button"
-                          tabIndex={0}
-                          onClick={(e) => handleDeleteSavedPlan(e, plan.id)}
-                          title="Delete from browser"
-                          style={{
-                            marginLeft: 'auto',
-                            padding: '4px',
-                            color: '#ef4444',
-                            cursor: 'pointer',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                          }}
-                        >
-                          <Trash2 size={14} />
-                        </span>
-                      )}
-                    </span>
+                    Clear search and filters
                   </button>
-                );
-              })}
-            </div>
+                </div>
+              ) : (
+                <div className="saved-notes-grid">
+                  {visibleSavedPlans.map(plan => {
+                    const indicatorCode = plan.indicator_code || plan.indicator?.code || plan.curriculum_metadata?.indicator_code;
+                    const planData = plan.plan_data || plan;
+                    const metadata = plan.curriculum_metadata || planData.curriculum_metadata || {};
+                    const overview = planData.lesson_overview || {};
+                    const topic = plan.topic || overview.topic || planData.study_notes?.topic || plan.indicator?.description || 'Lesson Plan';
+                    const artifactType = getArtifactType(plan);
+                    const lessonCount = plan.lesson_count ||
+                      planData.teaching_days?.length ||
+                      planData.exemplar_lessons?.length ||
+                      overview.total_lessons ||
+                      overview.session_count ||
+                      1;
+                    const savedDate = plan.edited_at || plan.created_at;
+                    const parsedSavedDate = savedDate ? new Date(savedDate) : null;
+                    const savedAtLabel = parsedSavedDate && !Number.isNaN(parsedSavedDate.getTime())
+                      ? parsedSavedDate.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'medium' })
+                      : 'Date unavailable';
+                    const isLocal = String(plan.id).startsWith('local_');
+
+                    return (
+                      <button
+                        type="button"
+                        key={plan.id}
+                        onClick={() => handleOpenSavedPlan(plan.id)}
+                        className="saved-note-card"
+                      >
+                        <span className="saved-note-body">
+                          <span className="saved-note-topline">
+                            <span className="saved-note-indicator">{indicatorCode}</span>
+                            <span className="saved-note-id">
+                              {isLocal ? 'Saved' : `Plan #${plan.id}`} · {savedAtLabel}{plan.edited_at ? ' · edited' : ''}
+                            </span>
+                          </span>
+                          <span className="saved-note-topic">{topic}</span>
+                          <span className={`saved-note-doctype${artifactType === 'single_indicator_learner_notes' ? ' is-notes' : ''}`}>
+                            {getArtifactLabel(artifactType)}
+                          </span>
+                          <span className="saved-note-facts">
+                            <span>{metadata.subject || plan.subject || 'Subject'} · {metadata.level || plan.level || 'Class'}</span>
+                            {(overview.week || plan.week) ? <span>Week {overview.week || plan.week}</span> : null}
+                            <span>{lessonCount} {lessonCount === 1 ? 'lesson' : 'lessons'}</span>
+                            <span><Clock size={12} /> {plan.class_duration || planData.class_duration || 60} mins per lesson</span>
+                          </span>
+                        </span>
+
+                        <span className="saved-note-cta" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                          <span>View & Print</span>
+                          <Printer size={14} />
+                          {isPublic && (
+                            <span
+                              role="button"
+                              tabIndex={0}
+                              onClick={(e) => handleDeleteSavedPlan(e, plan.id)}
+                              title="Delete from browser"
+                              style={{
+                                marginLeft: 'auto',
+                                padding: '4px',
+                                color: '#ef4444',
+                                cursor: 'pointer',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                              }}
+                            >
+                              <Trash2 size={14} />
+                            </span>
+                          )}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </>
           )}
         </div>
       )}

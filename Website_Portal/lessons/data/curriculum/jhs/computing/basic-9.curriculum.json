@@ -1,0 +1,818 @@
+{
+  "subject": "Computing",
+  "level": "Basic 9",
+  "country": "Ghana",
+  "curriculum_framework": "Common Core Programme (CCP)",
+  "strands": [
+    {
+      "code": "B9.1",
+      "name": "INTRODUCTION TO COMPUTING",
+      "sub_strands": [
+        {
+          "code": "B9.1.1",
+          "name": "COMPONENTS OF COMPUTERS AND COMPUTER SYSTEMS",
+          "content_standards": [
+            {
+              "code": "B9.1.1.1",
+              "description": "Identify parts of a Computer and Technology Tools",
+              "indicators": [
+                {
+                  "code": "B9.1.1.1.1",
+                  "description": "Discuss the trends in the next generation of computers",
+                  "core_competencies": [
+                    "Communication and Collaboration (CC)",
+                    "CC7.5: Identify and analyse differentpoints of views of speaker.",
+                    "CC7.3: Provide feedback in areas of ideas, organisation, voice, word choice and sentence fluency in communication."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Identify features expected to be seen in the next generation of computers.",
+                    "Describe Google quantum computer (sycamore) and compare its processing power with other supercomputers (focus on processor)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.1.1.1.2",
+                  "description": "Examine the concept of Perceptual Computing",
+                  "core_competencies": [
+                    "CC7.5: Identify and analyse differentpoints of views of speaker.",
+                    "CC7.3: Provide feedback in areas of ideas, organisation, voice, word choice and sentence fluency in communication."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Discuss the features of Perceptual Computing."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.1.1.1.3",
+                  "description": "Discuss the uses of Output devices such as Wearable Displays, E-Paper, E-Books, Kindle",
+                  "core_competencies": [
+                    "Communication and Collaboration (CC)",
+                    "Digital Literacy (DL)",
+                    "CC7.5: Identify and analyse differentpoints of views of speaker."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Describe Wearable Displays (e.g. Google Glass), E-Paper, E-Books (e.g.Kindle)"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.1.1.1.4",
+                  "description": "Describe Storage Systems: Network and Cloud Storage Systems, Smart Cards, Holographic Storage, Storage Systems for Large Computer Systems (home servers or media servers)",
+                  "core_competencies": [
+                    "DL5.3: Ability to find and utilise digital content.",
+                    "CC7.5: Identify and analyse differentpoints of views of speaker."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Discuss Network and Cloud Storage Systems, Smart Cards, Holographic Storage, Storage Systems for Large Computer Systems (home servers or media servers).",
+                    "Explore common cloud storage examples such as Google Drive, One Drive, etc.",
+                    "Discuss the pros and cons of using cloud storage."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B9.1.1.2",
+              "description": "Demonstrate the Use of the Desktop",
+              "indicators": [
+                {
+                  "code": "B9.1.1.2.1",
+                  "description": "Explore personalisation of the computer",
+                  "core_competencies": [
+                    "Communication and Collaboration (CC)",
+                    "Digital Literacy (DL)",
+                    "DL5.1: Ability to ascertain when information is needed and be able to identify, locate, evaluate and effectivelyuse it to solve a problem."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Change desktop icons.",
+                    "Change mouse pointers."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.1.1.2.2",
+                  "description": "Identify and use file management techniques (drivers and hardware)",
+                  "core_competencies": [
+                    "CC7.5: Identify and analyse differentpoints of views of speaker.",
+                    "DL5.3: Ability to find and utilise digital content."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Identify and explore the use of device drivers e. g. sound drivers and video graphic drivers",
+                    "Explain plug-and-play devices.",
+                    "Demonstrate how to install, update or delete drivers."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B9.1.2",
+          "name": "TECHNOLOGY INTHE COMMUNITY (COMMUNICATION)",
+          "content_standards": [
+            {
+              "code": "B9.1.2.1",
+              "description": "Demonstrate the Use of Technology in the Community",
+              "indicators": [
+                {
+                  "code": "B9.1.2.1.1",
+                  "description": "Evaluate problems in the community that can be solvedwith technology",
+                  "core_competencies": [
+                    "Creativity and Innovation (CI)",
+                    "Communication and Collaboration (CC)",
+                    "Critical Thinking and Problem Solving (CP)",
+                    "CC8.1: Speak clearly and explain ideas. Share a narrative or extended answer while speaking to a group.",
+                    "CC9.2: Understand and useinterpersonal skills.",
+                    "CP5.1: Ability to combine information and ideas from several sources to reach a conclusion."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Discuss problems in the community that can be solved using technologyWork. in pairs."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.1.2.1.2",
+                  "description": "Propose solutions to the problems identified",
+                  "core_competencies": [
+                    "CC8.1: Speak clearly and explain ideas. Share a narrative or extended answer while speaking to a group.",
+                    "CP5.1: Ability to combine information and ideas from several sources to reach a conclusion."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Present technological solutions to the problems identified in B9.1.2.1.1."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.1.2.1.3",
+                  "description": "Design the solution selected",
+                  "core_competencies": [
+                    "CI 5.7: Putting forward constructive comments, ideas, explanations and newways of doing things.",
+                    "CC8.1: Speak clearly and explain ideas.Share a narrative or extended answer while speaking to a group."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Design the solution selected.",
+                    "Present the solution designed."
+                  ],
+                  "nb_alerts": [
+                    "Tasks in B9.1.2.1 is to be done as a project work"
+                  ],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B9.1.3",
+          "name": "HEALTH AND SAFETY INTHE USE OF ICT TOOLS",
+          "content_standards": [
+            {
+              "code": "B9.1.3.1",
+              "description": "Demonstrate How to Apply Health and Safety Measures in the Use ICT Tools",
+              "indicators": [
+                {
+                  "code": "B9.1.3.1.1",
+                  "description": "Evaluate health issues at workstations",
+                  "core_competencies": [
+                    "CC8.1: Speak clearly and explain ideas. Share a narrative or extended answer while speaking to a group."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Discuss the use of ergonomic tools such as ergonomic keyboard and paperstand.",
+                    "Demonstrate the appropriateness of the lighting system while working withthe computer."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.1.3.1.2",
+                  "description": "Evaluate Safety Risk Reduction at issues at workstations",
+                  "core_competencies": [
+                    "CC8.1: Speak clearly and explain ideas. Share a narrative or extended answer while speaking to a group."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Discuss the heat generated by machines (e.g. computers, printers etc.) andhow to reduce excess heat."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B9.2",
+      "name": "PRODUCTIVITY SOFTWARE",
+      "sub_strands": [
+        {
+          "code": "B9.2.1",
+          "name": "INTRODUCTION TO WORD PROCESSING",
+          "content_standards": [
+            {
+              "code": "B9.2.1.1",
+              "description": "Demonstrate How to Use Microsoft Word (Multimedia)",
+              "indicators": [
+                {
+                  "code": "B9.2.1.1.1",
+                  "description": "Demonstrate how to add pictures, insert a screenshot and screen clipping and print screen",
+                  "core_competencies": [
+                    "Creativity and Innovation (CI)",
+                    "Digital Literacy (DL)",
+                    "C15.4: Ability to visualise alternatives, see possibilities and identify problems and challenges.",
+                    "DL5.1: Ability to ascertain when information is needed and be able to identify, locate, evaluate and effectivelyuse it to solve a problem."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explore the use of the clip art, screenshot and screen clipping in the Insert Ribbon.",
+                    "Demonstrate the use of the print screen key in capturing and inserting pictures."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.2.1.1.2",
+                  "description": "Demonstrate the use of SmartArt",
+                  "core_competencies": [
+                    "C15.4: Ability to visualise alternatives, see possibilities and identify problems and challenges.",
+                    "DL5.1: Ability to ascertain when information is needed and be able to identify, locate, evaluate and effectivelyuse it to solve a problem."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Illustrate the use of SmartArt in the Illustrations group of the Insert Ribbon."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.2.1.1.3",
+                  "description": "Demonstrate how to add Multimedia (audios, videos, animations), Charts and Hyperlinks",
+                  "core_competencies": [
+                    "C15.4: Ability to visualise alternatives, see possibilities and identify problems and challenges.",
+                    "DL5.1: Ability to ascertain when information is needed and be able to identify, locate, evaluate and effectivelyuse it to solve a problem."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explore the use of the clip art and screenshot in the Insert Ribbon."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B9.2.2",
+          "name": "INTRODUCTION TO PRESENTATION",
+          "content_standards": [
+            {
+              "code": "B9.2.2.1",
+              "description": "Demonstrate How to use Microsoft PowerPoint (Multimedia)",
+              "indicators": [
+                {
+                  "code": "B9.2.2.1.1",
+                  "description": "Demonstrate how to add pictures and insert screenshots",
+                  "core_competencies": [
+                    "Creativity and Innovation (CI)",
+                    "Digital Literacy (DL)",
+                    "C15.4: Ability to visualise alternatives, see possibilities and identify problems and challenges",
+                    "DL5.1: Ability to ascertain when information is needed and be able to identify, locate, evaluate and effectivelyuse it to solve a problem"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explore the use of the clip art and screenshot in the Insert Ribbon."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.2.2.1.2",
+                  "description": "Demonstrate how to animate slides in a presentation",
+                  "core_competencies": [
+                    "C15.4: Ability to visualise alternatives, see possibilities and identify problems and challenges",
+                    "DL5.1: Ability to ascertain when information is needed and be able to identify, locate, evaluate and effectivelyuse it to solve a problem"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Demonstrate the use of transitions and animations.",
+                    "Create a seven-slide presentation with animations and transitions."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.2.2.1.3",
+                  "description": "Demonstrate how to add Multimedia (audios, videos etc.), tables and charts",
+                  "core_competencies": [
+                    "C15.4: Ability to visualise alternatives, see possibilities and identify problems and challenges",
+                    "DL5.1: Ability to ascertain when information is needed and be able to identify, locate, evaluate and effectivelyuse it to solve a problem"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explore the use of the Insert Ribbon tab to add multimedia (e.g. audios, videos, etc.).",
+                    "Demonstrate the use of tables and charts in slides."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B9.2.3",
+          "name": "INTRODUCTION TO DESKTOP PUBLISHING",
+          "content_standards": [
+            {
+              "code": "B9.2.3.1",
+              "description": "Critique a Desktop Published Document",
+              "indicators": [
+                {
+                  "code": "B9.2.3.1.1",
+                  "description": "Create and present a desktop published document (flyer, advertisement, invitation cards, business cards)",
+                  "core_competencies": [
+                    "Creativity and Innovation (CI)",
+                    "Communication and Collaboration (CC)",
+                    "Digital Literacy (DL)",
+                    "Critical Thinking and Problem Solving (CP)",
+                    "C15.4: Ability to visualise alternatives, see possibilities and identify problems and challenges",
+                    "DL5.1: Ability to ascertain when information is needed and be able to identify, locate, evaluate and effectivelyuse it to solve a problem.",
+                    "CC9.6: Ability to work with all group members to complete a task successfully."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Create and present a four-page document with images and overflow e.g.flyer, advertisement, storybook."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.2.3.1.2",
+                  "description": "Describe a desktop published document",
+                  "core_competencies": [
+                    "DL5.1: Ability to ascertain when information is needed and be able to identify, locate, evaluate and effectivelyuse it to solve a problem.",
+                    "CP5.1: Ability to combine information and ideas from several sources to reach a conclusion",
+                    "CC9.6: Ability to work with all group members to complete a task successfully"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Give out your document to another learner assigned to you and collect the learner's document.",
+                    "Examine the document received in terms of the position of text and images, use of colour, mechanics, content accuracy, etc."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.2.3.1.3",
+                  "description": "Evaluate a desktop published document",
+                  "core_competencies": [
+                    "CC9.6: Ability to work with all group members to complete a task successfully.",
+                    "CP5.1: Ability to combine information and ideas from several sources to reach a conclusion."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Evaluate the assigned document using, but not limited to the following criteria: position of text and images, general layout of the document, use of colour, mechanics (punctuation, spelling, italics, capitalisation, etc.), andappropriateness of the design for the intended purpose."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B9.2.4",
+          "name": "INTRODUCTION TO ELECTRONIC SPREADSHEET",
+          "content_standards": [
+            {
+              "code": "B9.2.4.1",
+              "description": "Demonstrate How to Use Spreadsheet (Advanced Operations)",
+              "indicators": [
+                {
+                  "code": "B9.2.4.1.1",
+                  "description": "Perform data filtering, sorting and validation",
+                  "core_competencies": [
+                    "Communication and Collaboration (CC)",
+                    "Digital Literacy (DL)",
+                    "Critical Thinking and Problem Solving (CP)",
+                    "DL5.1: Ability to ascertain when information is needed and be able to identify, locate, evaluate and effectivelyuse it to solve a problem",
+                    "CP5.1: Ability to combine information and ideas from several sources to reach a conclusion",
+                    "CC9.6: Ability to work with all group members to complete a task successfully"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Describe Fields (columns), Records (rows) and Tables (structured/ unstructured).",
+                    "Illustrate examples of structured and unstructured tables.",
+                    "Construct a structured data table of class members (e.g. data table may havethe following fields: Surname, First name, Date of Birth, Sex, Home Town, Region, etc).",
+                    "Apply validation rules to check for errors.",
+                    "Convert data tables to a list in MS Excel.",
+                    "Demonstrate the process of entering data to a list.",
+                    "Demonstrate the use of validation list in the Sex column (in Exemplar(s): 3) to provide options in a drop-down for data entry.",
+                    "Demonstrate how to sort data in alphabetical order (ascending/descending)and filter data to display only selected data."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.2.4.1.2",
+                  "description": "Demonstrate how to use styles, themes, templates and macros",
+                  "core_competencies": [
+                    "Creativity and Innovation (CI)",
+                    "Communication and Collaboration (CC)",
+                    "Digital Literacy (DL)",
+                    "Critical Thinking and Problem Solving (CP)",
+                    "C15.4: Ability to visualise alternatives, see possibilities and identify problems and challenges.",
+                    "DL5.1: Ability to ascertain when information is needed and be able to identify, locate, evaluate and effectivelyuse it to solve a problem.",
+                    "CC9.6: Ability to work with all group members to complete a task successfully."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Describe the difference between templates and macros.",
+                    "Create new spreadsheet documents from predefined templates in MS Excel.",
+                    "Demonstrate the use of styles and themes on sample worksheets.",
+                    "Do a project on formatting a dataset by applying styles and themes.",
+                    "Explore the use of macros."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.2.4.1.3",
+                  "description": "Demonstrate the use of data tables, pivot tables, charts and pivot charts",
+                  "core_competencies": [
+                    "CC9.6: Ability to work with all group members to complete a task successfully.",
+                    "CP5.1: Ability to combine information and ideas from several sources to reach a conclusion."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explore pivot tables and charts.",
+                    "Explore the use of a pivot table to display a summary of the dataset (referto indicator B9.2.4.1.1).",
+                    "Insert a pivot chart to display the number of males and females in the class.",
+                    "Demonstrate the use of the sort and filter features of the pivot table."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B9.3",
+      "name": "COMMUNICATION NETWORKS",
+      "sub_strands": [
+        {
+          "code": "B9.3.1",
+          "name": "COMPUTER NETWORKS",
+          "content_standards": [
+            {
+              "code": "B9.3.1.1",
+              "description": "Know the Concept of Computer Networking for Global Communications",
+              "indicators": [
+                {
+                  "code": "B9.3.1.1.1",
+                  "description": "Discuss types of e-commerce and the cashless society (Bitcoin, Transaction cards, Quick Response code (QR) payment system)",
+                  "core_competencies": [
+                    "Digital Literacy (DL)",
+                    "Communication and Collaboration (CC)",
+                    "DL5.3: Ability to find and utilise digital content",
+                    "CC8.5:Vary the level of detail and the language used when presenting to make it appropriate to the audience"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explore the use of the Internet to engage in online business: selling, buyingand paying for products online.",
+                    "Discuss the use of online banking systems (e.g. using mobile money, bitcoin, the use of MasterCard, Visa card, QR code payment system, etc.)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.3.1.1.2",
+                  "description": "Justify eLearning potentials",
+                  "core_competencies": [
+                    "CC8.1: Speak clearly and explain ideas. Share a narrative or extended answer while speaking to a group",
+                    "DL5.1: Ability to ascertain when information is needed and be able to identify, locate, evaluate and effectivelyuse it to solve a problem"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explain the concept of eLearning, its benefits and disadvantages.",
+                    "Discuss projects on a collaborative platform (e.g. iBox network, the use ofad hoc network to share resources, Wikis, Google Docs] etc.)"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B9.3.2",
+          "name": "INTERNET AND SOCIAL MEDIA",
+          "content_standards": [
+            {
+              "code": "B9.3.2.1",
+              "description": "Demonstrate the Use of Social Networking and Electronic Mail",
+              "indicators": [
+                {
+                  "code": "B9.3.2.1.1",
+                  "description": "Identify the advantages and risks in the use of social media platforms",
+                  "core_competencies": [
+                    "DL5.1: Ability to ascertain when information is needed and be able to identify, locate, evaluate and effectivelyuse it to solve a problem."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Illustrate the benefits of using social media sites",
+                    "Discuss the issues and risks surrounding the usage of social media platformsand how to avoid them.",
+                    "Explore reply, reply all, forward and forward all features in the use of emails"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B9.3.3",
+          "name": "INFORMATION SECURITY",
+          "content_standards": [
+            {
+              "code": "B9.3.3.1",
+              "description": "Recognise data threats and the means of protection",
+              "indicators": [
+                {
+                  "code": "B9.3.3.1.1",
+                  "description": "Discuss cyberbullying, cyberstalking, digital footprint anddigital shadow on the Internet",
+                  "core_competencies": [
+                    "Creativity and Innovation (CI)",
+                    "Digital Literacy (DI)",
+                    "Critical Thinking and Problem Solving (CP)",
+                    "Communication and Collaboration (CC)",
+                    "DL 6.1: Understand the sociological and emotional aspects of cyberspace",
+                    "CP 6.4: Ability to identify important and appropriate criteria and use them to evaluate available alternatives",
+                    "CC8.5: Vary the level of detail and the language used when presenting to make it appropriate for the audience"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Watch a film or do a reading on cyberbullying, cyberstalking, digital footprint, digital shadows.",
+                    "Discuss the nature of cyberbullying, cyberstalking, digital footprint and digital shadows.",
+                    "Identify examples of cyberbullying, cyberstalking, digital footprint and digital shadows.",
+                    "Discuss the effects on cyberbullying on individuals"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.3.3.1.2",
+                  "description": "Explain ten (10) information hacking techniques on the Internet environment.",
+                  "core_competencies": [
+                    "DL5.1: Ability to ascertain when information is needed and be able to identify, locate, evaluate and effectivelyuse it to solve a problem"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Brainstorm information hacking techniques on the internet environment.",
+                    "Explain ten (10) information hacking techniques e.g. phishing, keyloggers, Denial of Service attack, eavesdropping, etc."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B9.3.4",
+          "name": "WEB TECHNOLOGIES",
+          "content_standards": [
+            {
+              "code": "B9.3.4.1",
+              "description": "Demonstratethe Use of a Web Browser (Blogging)",
+              "indicators": [
+                {
+                  "code": "B9.3.4.1.1",
+                  "description": "Examine the importance of creating blogs",
+                  "core_competencies": [
+                    "Creativity and Innovation (CI)",
+                    "Digital Literacy (DL).",
+                    "CI 6.6: Being open-minded, adapting and modifying ideas to achieve creativeresults.",
+                    "DL5.3: Ability to find and utilise digital content"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Discuss the importance of creating blogs."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.3.4.1.2",
+                  "description": "Develop a blog for the school or a social club",
+                  "core_competencies": [
+                    "DL6.3: Use digital tools to create novel things"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Investigate the items to include in a school or social club blog.",
+                    "Develop a blog for the school or a social club."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.3.4.1.3",
+                  "description": "Explore the steps in publishing a blog",
+                  "core_competencies": [
+                    "DL6.3: Use digital tools to create novel things"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Identify steps in publishing a blog.",
+                    "Demonstrate the procedure for publishing a blog and invite others to comment."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B9.4",
+      "name": "COMPUTATIONAL THINKING",
+      "sub_strands": [
+        {
+          "code": "B9.4.1",
+          "name": "INTRODUCTION TO PROGRAMMING",
+          "content_standards": [
+            {
+              "code": "B9.4.1.1",
+              "description": "Show an Understanding of the Concept of Programming",
+              "indicators": [
+                {
+                  "code": "B9.4.1.1.1",
+                  "description": "Describe the conversion of decimal into binary data typefor computer to recognise the meaning, process and store",
+                  "core_competencies": [
+                    "Creativity and Innovation (CI)",
+                    "Critical Thinking and Problem Solving (CP).",
+                    "CP 5.5: Effectively evaluate the success of solutions used in an attempt to solve a complex problem"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Convert decimal, binary and hexadecimal data from one format to another.",
+                    "Show the results of calculating two or more binary numbers using the mathematical notation or operators in the number base two rule."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.4.1.1.2",
+                  "description": "Identify the different tools which are accessible in Integrated Development Environment (IDE) to aid the development of codes",
+                  "core_competencies": [
+                    "CI 5.5: Ability to try new alternatives and different approaches.",
+                    "CP 6.6: Preparedness to recognise andexplain results after implementation ofplans."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explore programming languages such as Snap, Scratch and Python to explainthe key terminologies (variables, operators, controls, events, etc.) around the coding environment.",
+                    "Explore a web development programme to create a simple website."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B9.4.2",
+          "name": "ALGORITHM",
+          "content_standards": [
+            {
+              "code": "B9.4.2.1",
+              "description": "Analyse the Correct Step-by-step Procedure in Solving any Real-world Problem",
+              "indicators": [
+                {
+                  "code": "B9.4.2.1.1",
+                  "description": "Write a programme using flowchart and Pseudocode algorithm that includes sequence, selection and iteration choices in problem-solving",
+                  "core_competencies": [
+                    "Creativity and Innovation (CI)",
+                    "Critical Thinking and Problem Solving (CP).",
+                    "C16.1: Exhibit strong memory, intuitive thinking and respond appropriately.",
+                    "CP 6.4: Ability to identify important and appropriate criteria and use them to evaluate available alternatives."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Discuss at least three ways to do proper hand-washing and prepare beverages with or without sugar and/or milk.",
+                    "Write an algorithm for Exemplar(s): I that focuses on procedure correctness and shortest time to execute."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.4.2.1.2",
+                  "description": "Translate a Flowchart algorithm to Pseudocode format andvice versa",
+                  "core_competencies": [
+                    "C15.4: Ability to visualise alternatives, see possibilities and identify problems and challenges."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Write an algorithm using flowchart format. Convert or translate the same flowchart algorithm into a Pseudocode format. (do a vice versa translation example to reinforce critical thinking)"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B9.4.3",
+          "name": "ROBOTICS",
+          "content_standards": [
+            {
+              "code": "B9.4.3.1",
+              "description": "Discuss Robot Intelligence Concepts",
+              "indicators": [
+                {
+                  "code": "B9.4.3.1.1",
+                  "description": "Construct a robot artefact using available lab componentsand tools or emulator/simulator software pack.",
+                  "core_competencies": [
+                    "Creativity and Innovation (CI)",
+                    "Critical Thinking and Problem Solving (CP).",
+                    "CI 6.3: Ability to select the most effective creative tools for work and givereasons for the choice",
+                    "CP 5.4: Generate hypothesis to help answer complex problems"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explain the three basic laws of robotics by Isaac Asimov i.e. Asimov's science fiction laws of robotics.",
+                    "Demonstrate how a robot is assembled using real robots' toolkit/video/ pictures.",
+                    "Explore a robotic software pack, e.g. Scratch, Webot, Snap, Mbot software, EV3 and Mobile Applications such as lightbot"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B9.4.4",
+          "name": "ARTIFICIAL INTELLIGENCE",
+          "content_standards": [
+            {
+              "code": "B9.4.4.1",
+              "description": "Discuss Artificial intelligence Concepts",
+              "indicators": [
+                {
+                  "code": "B9.4.4.1.1",
+                  "description": "Describe the knowledge-based systems (Expert systems)as the classical Artificial intelligence",
+                  "core_competencies": [
+                    "Communication and Collaboration (CC)",
+                    "Critical Thinking and Problem Solving (CP)",
+                    "CC8.2: Explain ideas in a clear order with relevant detail, using correct construction and structure of speech.",
+                    "CP 6.6: Preparedness to recognise and explain results after implementation of plans."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Illustrate the use of IF-THEN control structure for querying an expert system",
+                    "Demonstrate how to input a request in any knowledge-based system to generate an output or result (e.g. Telemedicine system)",
+                    "Demonstrate how to go onto the web and use Google's Teachable Machine demo to get a basic understanding of how machine learning works (e.g. Whatisit as an open-source cloud-based app which can identify the object inan image/photo)"
+                  ],
+                  "nb_alerts": [
+                    "Demonstrate how data is collected and the extent to which information can be used. Also discuss thoughts on machine learning. https:// teachablemachine.withgoogle.com"
+                  ],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

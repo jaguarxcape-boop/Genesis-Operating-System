@@ -207,6 +207,28 @@
   color: #0f172a;
 }
 
+[data-theme='light'] .breadcrumb-chip {
+  color: var(--color-text-primary, #17263a);
+  background: var(--color-surface, #ffffff);
+  border-color: rgba(var(--primary-accent-rgb, 2, 132, 199), 0.3);
+}
+
+[data-theme='light'] .breadcrumb-chip-btn {
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+[data-theme='light'] .breadcrumb-chip-btn:hover {
+  background: rgba(var(--primary-accent-rgb, 2, 132, 199), 0.08);
+  border-color: rgba(var(--primary-accent-rgb, 2, 132, 199), 0.62);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+}
+
+[data-theme='light'] .breadcrumb-chip-btn:focus-visible {
+  outline: 2px solid var(--primary-accent, #0879ac);
+  outline-offset: 2px;
+}
+
 [data-theme='light'] .breadcrumb-separator {
   color: #94a3b8;
   opacity: 0.7;

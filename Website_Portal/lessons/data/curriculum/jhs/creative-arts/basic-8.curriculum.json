@@ -1,0 +1,434 @@
+{
+  "subject": "Creative Arts",
+  "level": "Basic 8",
+  "country": "Ghana",
+  "curriculum_framework": "Common Core Programme (CCP)",
+  "strands": [
+    {
+      "code": "B8.1",
+      "name": "DESIGN",
+      "sub_strands": [
+        {
+          "code": "B8.1.1",
+          "name": "DESIGN IN NATURE AND MANMADE ENVIRONMENT",
+          "content_standards": [
+            {
+              "code": "B8.1.1.1",
+              "description": "Demonstrate understanding of design as a concept in relation to the elements (texture and colour) and principles (contrast, emphasis and unity) of design and as a medium for creative expression of design in nature and the manmade environment.",
+              "indicators": [
+                {
+                  "code": "B8.1.1.1.1",
+                  "description": "Demonstrate understanding of design as a concept by using the elements and principles of design as a medium for creative expression of design in nature and the manmade environment.",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B8.1.1.1.2",
+                  "description": "Research to identify and record what constitutes the 'elements of design' in nature and the 'principles of design' for creative expression of design ideas.",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B8.1.1.1.3",
+                  "description": "Research to identify and record in writing what constitutes the 'principles of design' and describe how they are used to organise the elements of design into building blocks for creative expression of design in nature and the manmade environment.",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B8.1.2",
+          "name": "DRAWING, SHADING, COLOURING AND MODELLING FOR DESIGN",
+          "content_standards": [
+            {
+              "code": "B8.1.2.1",
+              "description": "Demonstrate understanding and use of 2-D drawing, shading, colouring and modelling media and techniques for creative expression of design ideas.",
+              "indicators": [
+                {
+                  "code": "B8.1.2.1.1",
+                  "description": "Explore available manual and digital tools, materials and techniques for 2-D drawing, shading and colouring to create designs from lines, simple shapes and forms.",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B8.1.2.1.2",
+                  "description": "Demonstrate skills in using available digital tools, materials and techniques for 2-D drawing, shading and colouring to create designs from lines, simple shapes and forms.",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B8.1.2.1.3",
+                  "description": "Demonstrate ability to generate design ideas and develop models of simple shapes and forms for appreciation and display.",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B8.1.3",
+          "name": "CREATIVITY, INNOVATION AND THE DESIGN PROCESS",
+          "content_standards": [
+            {
+              "code": "B8.1.3.1",
+              "description": "Demonstrate understanding of creativity and innovation in terms of the design process, and its application in developing design solutions to problems in society.",
+              "indicators": [
+                {
+                  "code": "B8.1.3.1.1",
+                  "description": "Distinguish between creativity and innovation and their application for developing design solutions to problems in society.",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B8.1.3.1.2",
+                  "description": "Demonstrate understanding of the design process in relation to creativity and innovations in design.",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B8.1.3.1.3",
+                  "description": "Demonstrate ability to apply the design process to create artefacts that solve specific problems in the local community.",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B8.2",
+      "name": "CREATIVE ARTS",
+      "sub_strands": [
+        {
+          "code": "B8.2.1",
+          "name": "MEDIA AND TECHNIQUES",
+          "content_standards": [
+            {
+              "code": "B8.2.1.1",
+              "description": "Demonstrate understanding of Visual Arts media and techniques and their application in drawing from direct observation/memory and imagination, print making and weaving",
+              "indicators": [
+                {
+                  "code": "B8.2.1.1.1",
+                  "description": "Explore media and techniques in drawing from direct observation/ memory and imagination, print making and weaving to express own views in visual artworks to encourage recording and research skills.",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B8.2.1.1.2",
+                  "description": "Experiment by using techniques in print making to generate own ideas and make visual artworks",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B8.2.1.1.3",
+                  "description": "Apply techniques of drawing direct observation/memory and imagination to make own visual artworks",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B8.2.1.1.4",
+                  "description": "Experiment with available media and techniques for weaving to create visual artworks",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B8.2.1.2",
+              "description": "Demonstrate understanding and apply tempo, dynamics and simple forms in music",
+              "indicators": [
+                {
+                  "code": "B8.2.1.2.5",
+                  "description": "Tell how fast or slow music is heard and compare and contrast activities and events that are associated with fast or slow music",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B8.2.1.2.6",
+                  "description": "Compare and contrast the benefits associated with soft or loud music",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B8.2.1.2.7",
+                  "description": "Internalise and identify aurally basic architectural designs in art, pop and indigenous musical works (e.g., AB, ABA, AA, AABA, ABAB and ABC).",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B8.2.1.3",
+              "description": "Demonstrate understanding of Ghanaian dance forms",
+              "indicators": [
+                {
+                  "code": "B8.2.1.3.8",
+                  "description": "Identify various Ghanaian Dance types and their context of performance",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B8.2.1.3.9",
+                  "description": "Experiment and practise by using the techniques of rhythm (i.e., beat, tempo, intensity), dynamics (i.e. fast, slow, smooth, flow) in dance and drama.",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B8.2.2",
+          "name": "CREATIVE AND AESTHETIC EXPRESSION",
+          "content_standards": [
+            {
+              "code": "B8.2.2.1",
+              "description": "Demonstrate the ability to apply the concept of the design process (idea development) to produce and display own creative and expressive art-forms that reflect a range of different times and cultures",
+              "indicators": [
+                {
+                  "code": "B8.2.2.1.1",
+                  "description": "Design and produce your own artworks that reflect a range of different times and cultures",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B8.2.2.1.2",
+                  "description": "Plan and display own and others' artworks that reflect the history, cultures, physical and social environment",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B8.2.2.1.3",
+                  "description": "Organise an appreciation and appraisal of own and others' artworks that reflect the history, cultures, physical and social environment.",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B8.2.2.2",
+              "description": "Demonstrate the ability to use concept of the design process (idea development) to create and display own creative musical art works that reflect a range of different times and cultures",
+              "indicators": [
+                {
+                  "code": "B8.2.2.2.4",
+                  "description": "Design and produce own musical genre that reflect the history and cultures, physical and social environment",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B8.2.2.2.5",
+                  "description": "Plan and display own and others' musical works that reflect a range of different times and cultures",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B8.2.2.2.6",
+                  "description": "Organise an appreciation and appraisal of own and others' musical works that reflect a range of different times and cultures.",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B8.2.2.3",
+              "description": "Demonstrate how to apply the concept of design process (Idea development) to produce and display own creative and expressive art-forms that reflect a range of different times and cultures",
+              "indicators": [
+                {
+                  "code": "B8.2.2.3.7",
+                  "description": "Design and produce own dance and drama that reflect a range of different times and cultures",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B8.2.2.3.8",
+                  "description": "Plan and display own and others' dance and drama pieces that reflect a range of different times and cultures.",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B8.2.2.3.9",
+                  "description": "Organise an appreciation and appraisal of own and others' dance and drama artworks that reflect a range of different times, cultures and topical issues",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B8.2.3",
+          "name": "CONNECTIONS IN LOCAL AND GLOBAL CULTURES",
+          "content_standards": [
+            {
+              "code": "B8.2.3.1",
+              "description": "Demonstrate the ability to correlate and generate ideas from creative artworks of visual artists that reflect a range of different times, cultures and topical issues",
+              "indicators": [
+                {
+                  "code": "B8.2.3.1.1",
+                  "description": "Identify and discuss visual artists whose work reflected the history, culture, environment and topical issues in the community",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B8.2.3.1.2",
+                  "description": "Compare and contrast artworks of visual artists that reflect the history, culture, environment and topical issues",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B8.2.3.1.3",
+                  "description": "Determine the creative design approaches and processes used by visual artists in creating artworks that reflect the history, culture, environment and topical issues",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B8.2.3.2",
+              "description": "Demonstrate the capacity to correlate and generate ideas from indigenous creative musical forms and Ghanaian art musicians that reflect a range of different times, cultures and topical issues",
+              "indicators": [
+                {
+                  "code": "B8.2.3.2.4",
+                  "description": "Distinguish different ways musical works of Ghanaian art composers reflect the history, culture, environment and topical issues",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B8.2.3.2.5",
+                  "description": "Appreciate and appraise at least three (3) indigenous and neo-traditional groups within the nation based on their style, instruments, song themes, dance movements, etc",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B8.2.3.3",
+              "description": "Demonstrate the capacity to correlate ideas from creative artworks of dance and drama artistes that reflect a range of different times, cultures and topical issues",
+              "indicators": [
+                {
+                  "code": "B8.2.3.3.6",
+                  "description": "Select and analyse creative artworks of dance and drama artistes, and identify the history, culture, environment and topical issues that are reflected in them for documentation",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B8.2.3.3.7",
+                  "description": "Organise a group discussion to appreciate dance and/or plays of own and other cultures, environment and topical issues.",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

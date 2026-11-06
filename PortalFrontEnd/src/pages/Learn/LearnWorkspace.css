@@ -1221,6 +1221,22 @@
 .learn-empty-recent > a { margin-left: auto; white-space: nowrap; }
 
 .learn-tool-page { width: 100%; min-width: 0; }
+.learn-library-page .saved-plans-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(140px, auto) minmax(140px, auto) auto; align-items: center; gap: 10px; margin: 0 0 16px; }
+.learn-library-page .saved-plans-search { display: flex; align-items: center; gap: 10px; width: min(440px, 100%); min-height: 44px; padding: 0 12px; color: var(--learn-muted); background: var(--learn-surface); border: 1px solid var(--learn-border); border-radius: 11px; transition: border-color var(--learn-motion-fast) ease, box-shadow var(--learn-motion-fast) ease; }
+.learn-library-page .saved-plans-search:focus-within { border-color: var(--learn-accent); box-shadow: 0 0 0 3px var(--learn-accent-soft); }
+.learn-library-page .saved-plans-search input { width: 100%; min-width: 0; padding: 10px 0; color: var(--learn-text); background: transparent; border: 0; outline: 0; font: inherit; font-size: 0.8rem; }
+.learn-library-page .saved-plans-search input::placeholder { color: var(--learn-muted); opacity: 0.85; }
+.learn-library-page .saved-plans-filter { min-width: 0; min-height: 44px; padding: 0 10px; color: var(--learn-text); background: var(--learn-surface); border: 1px solid var(--learn-border); border-radius: 11px; font: inherit; font-size: 0.76rem; }
+.learn-library-page .saved-plans-filter:focus-visible { outline: 2px solid var(--learn-accent); outline-offset: 2px; }
+.learn-library-page .saved-plans-result-count { margin-left: auto; color: var(--learn-muted); font-size: 0.74rem; white-space: nowrap; }
+.learn-library-page .saved-plans-no-results { display: grid; justify-items: center; gap: 8px; padding: 28px 16px; color: var(--learn-muted); background: var(--learn-surface); border: 1px dashed var(--learn-border); border-radius: 14px; text-align: center; }
+.learn-library-page .saved-plans-no-results > svg { color: var(--learn-accent); }
+.learn-library-page .saved-plans-no-results p { margin: 0; font-size: 0.85rem; }
+.learn-library-page .saved-plans-no-results button { min-height: 40px; padding: 0 12px; color: var(--learn-accent); background: transparent; border: 0; border-radius: 8px; font: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+.learn-library-page .saved-plans-no-results button:focus-visible { outline: 2px solid var(--learn-accent); outline-offset: 2px; }
+.learn-library-page .saved-note-card { background: var(--learn-surface); border-color: var(--learn-border); box-shadow: 0 8px 24px -16px rgba(2, 8, 23, 0.7); }
+.learn-library-page .saved-note-topic { white-space: normal; line-height: 1.35; }
+.learn-library-page .saved-note-id { line-height: 1.4; }
 .learn-tool-heading { width: min(1120px, 100%); margin: 0 auto 16px; }
 .learn-tool-heading h1 { margin: 0; font-size: clamp(1.35rem, 2vw, 1.75rem); letter-spacing: -0.025em; }
 .learn-tool-heading p { max-width: 780px; margin: 6px 0 0; color: var(--learn-muted); font-size: 0.82rem; line-height: 1.55; }
@@ -1312,8 +1328,16 @@
   .learn-choice-action { padding-top: 12px; }
   .learn-choices-section,
   .learn-recent-section { margin-top: 22px; }
+  .learn-library-page { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+  .learn-library-page .saved-plans-toolbar { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .learn-library-page .saved-plans-search { width: auto; }
+  .learn-library-page .saved-plans-filter { width: 100%; }
+  .learn-library-page .saved-plans-result-count { margin-left: 2px; }
+  .learn-library-page .saved-plans-download-button { align-self: flex-start; width: auto; }
+  .learn-library-page .saved-note-card { align-items: flex-start; flex-direction: column; gap: 10px; }
+  .learn-library-page .saved-note-cta { align-self: stretch; justify-content: flex-end; min-height: 36px; padding-top: 7px; border-top: 1px solid var(--learn-border); opacity: 1; }
   .learn-guide-showcase { gap: 12px; }
-  .learn-timeline-column { position: sticky; top: 112px; z-index: 30; padding: 8px 0; background: var(--learn-bg); }
+  .learn-timeline-column { position: sticky; top: 60px; z-index: 40; padding: 8px 0 12px; background: var(--learn-bg); border-bottom: 1px solid var(--learn-border); }
   .learn-timeline-header { margin-bottom: 8px; }
   .learn-timeline-hint { display: none; }
   .learn-timeline-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }

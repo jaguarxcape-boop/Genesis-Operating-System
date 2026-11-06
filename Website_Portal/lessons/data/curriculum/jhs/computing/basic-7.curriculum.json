@@ -1,0 +1,1076 @@
+{
+  "subject": "Computing",
+  "level": "Basic 7",
+  "country": "Ghana",
+  "curriculum_framework": "Common Core Programme (CCP)",
+  "strands": [
+    {
+      "code": "B7.1",
+      "name": "INTRODUCTION TO COMPUTING",
+      "sub_strands": [
+        {
+          "code": "B7.1.1",
+          "name": "COMPONENTS OF COMPUTERS AND COMPUTER SYSTEMS",
+          "content_standards": [
+            {
+              "code": "B7.1.1.1",
+              "description": "Examine the parts of a computer",
+              "indicators": [
+                {
+                  "code": "B7.1.1.1.1",
+                  "description": "Discuss the fourth-generation computers",
+                  "core_competencies": [
+                    "Creativity and Innovation (CI)",
+                    "Communication and Collaboration (CC)",
+                    "Digital Literacy (DL)",
+                    "Critical thinking and Problem solving (CP)",
+                    "Cultural Identity and Global Citizenship",
+                    "Personal Development and Leadership (PL)"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Discuss features of fourth generation computers",
+                    "Identify a microchip",
+                    "Explore the architecture of a processor"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.1.1.1.2",
+                  "description": "Demonstrate understanding in the use of input devices(barcode, scanner, etc.)",
+                  "core_competencies": [
+                    "C16.1: Exhibit strong memory, intuitive thinking, and respond appropriately",
+                    "CC7.4: Identify underlying themes, implications and issues when listening."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Watch video or picture of input devices e.g. wireless keyboard, mouse and touchscreen in class",
+                    "Demonstrate the use of input devices in a computer laboratory/classroom.",
+                    "Distinguish manual (e.g. keyboard, etc.) and automatic (e.g. barcode readeretc.) input devices.",
+                    "Explore the advantages and disadvantages of input devices",
+                    "Explore areas where different types of input devices are used.."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.1.1.1.3",
+                  "description": "Examine the uses of the output devices: graphing plotter, data and multimedia projectors as well as pico projector",
+                  "core_competencies": [
+                    "CC8.1: Speak clearly and explain ideas. Share a narrative or extended answer while speaking to a group.",
+                    "DL5.3: Ability to find and utilise digital content"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Watch video or pictures of output devices in use.",
+                    "Demonstrate the use of output devices in a computer laboratory/classroom.",
+                    "Explore the advantages and disadvantages of output devices."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.1.1.1.4",
+                  "description": "Examine full-sized external hard drives, hard drive speed, disk caching, Storage portable hard drives, Optical Discs and Drives.",
+                  "core_competencies": [
+                    "CC8.1: Speak clearly and explain ideas. Share a narrative or extended answer while speaking to a group.",
+                    "DL5.3: Ability to find and utilise digital content."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "E. g. Read-Only Optical Discs: CD-ROM, DVD-ROM, and BD-ROM Discs",
+                    "Recordable Optical Discs: CD-R, DVD-R, DVD+R and BD-R Discs Rewritable Optical Discs: CD-RW, DVD-RW, DVD+RW and BD-RE Discs",
+                    "Identify magnetic storage devices, portable hard drives/Optical Discs and Drives or pictures of these items to class.",
+                    "Discuss the features of hard drives/Optical Disc storage media.",
+                    "Explore the maximum capacities of these storage devices.",
+                    "Explore the different write speeds of these storage devices.",
+                    "Explore the differences in the various Hard Disk Drives (HDD)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B7.1.1.2",
+              "description": "Demonstrate theuse of the features of the Windows Desktop",
+              "indicators": [
+                {
+                  "code": "B7.1.1.2.1",
+                  "description": "Discover the latest Windows Operating System (Start screen, Use of tiles, Taskbar buttons, Preview thumbnails), temporal peeking into a window on a taskbar",
+                  "core_competencies": [
+                    "CC8.1: Speak clearly and explain ideas. Share a narrative or extended answer while speaking to a group."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Show the desktop, tiles, taskbar.",
+                    "Demonstrate how to preview thumbnails",
+                    "Explore the features of the taskbar.",
+                    "Demonstrate how to preview windows on the taskbar."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.1.1.2.2",
+                  "description": "Practise file management techniques (file & folder management, Users & Accounts)",
+                  "core_competencies": [
+                    "CC8.1: Speak clearly and explain ideas. Share a narrative or extended answer while speaking to a group.",
+                    "C16.9: Interpret and apply learning in new contexts."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explore different account levels for users of computer systems.",
+                    "Explore different permission levels that are applied to files and folders.",
+                    "Demonstrate file management techniques by following the naming conventions and organising files in folders and subfolders",
+                    "Explore the types and importance of file extensions."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B7.1.2",
+          "name": "TECHNOLOGY INTHE COMMUNITY",
+          "content_standards": [
+            {
+              "code": "B7.1.2.1",
+              "description": "Demonstrate the use of Technology in the community.",
+              "indicators": [
+                {
+                  "code": "B7.1.2.1.1",
+                  "description": "Describe and give examples of at least five technology tools for learning in each subject (e.g. Spreadsheets, Virtual Museum, Scrabble, Presentation, Scratch, etc.)",
+                  "core_competencies": [
+                    "DL5.3: Ability to find and utilise digital content.",
+                    "CC8.1: Speak clearly and explain ideas. Share a narrative or extended answer while speaking to a group."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explore the various technology tools that can be used for learning."
+                  ],
+                  "nb_alerts": [
+                    "Exploration can be done through learners surfing the internet or the teacher guiding them to brainstorm the ICT tools."
+                  ],
+                  "projects": []
+                },
+                {
+                  "code": "B7.1.2.1.2",
+                  "description": "Demonstrate the use of at least three technology tools identified in B7.1.2.1.1.",
+                  "core_competencies": [
+                    "CC8.1: Speak clearly and explain ideas. Share a narrative or extended answer while speaking to a group.",
+                    "DL.5.3: Ability to find and utilise digital content"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Demonstrate the use of a technology tool in groups and present to thewhole class how that tool works."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.1.2.1.3",
+                  "description": "Discuss the benefits of using technology tools in learning.",
+                  "core_competencies": [
+                    "CC8.1: Speak clearly and explain ideas. Share a narrative or extended answer while speaking to a group.",
+                    "DL5.3: Ability to find and utilise digital content."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Discuss in pairs the benefits of using technology tools in learning (e.g. using spreadsheet to draw graphs)"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.1.2.1.4",
+                  "description": "Examine the negative impact of computers and computeruse on the environment",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Observe people who use and work with computers in the community.",
+                    "Visit websites or watch videos/pictures of how computers, including other electronic components, are disposed of.",
+                    "Discuss the impact of computers and computer use on the environment."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.1.2.1.5",
+                  "description": "Propose environmentally responsible practices that can be used to reduce the negative impact of computers and computer use on the environment",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Discuss how the negative effects identified can be reduced.",
+                    "Evaluate environmentally responsible practices.",
+                    "Propose measures to effectively manage e-waste in a particular environment (e.g. Agbogbloshie)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.1.2.1.6",
+                  "description": "Create a component from disposed computer parts.",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Collect disposed computer/electronic parts from the community.",
+                    "Watch a video/picture depicting the recycling of computer parts."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B7.1.3",
+          "name": "HEALTH AND SAFETY INTHE USE OF ICT TOOLS",
+          "content_standards": [
+            {
+              "code": "B7.1.3.1",
+              "description": "Demonstrate how to apply Health and Safety measures in using ICT Tools",
+              "indicators": [
+                {
+                  "code": "B7.1.3.1.1",
+                  "description": "Describe health measures and current regulatory requirements and potential computing-related disorders",
+                  "core_competencies": [
+                    "CC8.1: Speak clearly and explain ideas. Share a narrative or extended answer while speaking to a group.",
+                    "DL5.1: Ability to ascertain when information is needed and be able to identify, locate, evaluate and effectivelyuse it to solve a problem."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Watch videos on the health hazards of prolonged use of computing devicesor show pictures of bad body postures and other hazards in using computing devices e.g. hearing impairment from loud Public Address (PA) Systems, vision impairment from the monitor, repetitive strain injury, Carpaltunnel syndrome, computer vision syndrome, etc.",
+                    "Identify the health hazards associated with each device.",
+                    "Provide preventive measures regarding the stated health and safety risks."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.1.3.1.2",
+                  "description": "Describe Safety measures in using ICT tools",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Discuss the danger of spilling liquids on a computer device or on the electronic circuit.",
+                    "Discuss tripping over power cables and touching the negative and positive terminals of electrical wires."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.1.3.1.3",
+                  "description": "Demonstrate how to apply Health and Safety measures in Using ICT Tools",
+                  "core_competencies": [
+                    "PL5.3: Recognise one's emotional state and their preparedness to apply emotional intelligence.",
+                    "CP 5.7: Provide new insight intocontroversial situation or task"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.1.3.1.4",
+                  "description": "Explore safety measures at workstations",
+                  "core_competencies": [
+                    "PL5.3: Recognise one's emotional state and their preparedness to apply emotional intelligence",
+                    "CP 5.7: Provide new insight intocontroversial situation or task"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Identify measures that will help to eliminate workstation hazards and where they cannot be eliminated, discuss how to minimise the risk. (e.g. evaluating display screen, adjusting the chair for comfort, avoiding potential slips and falls, re-positioning of devices, etc.)"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B7.2",
+      "name": "PRODUCTIVITY SOFTWARE",
+      "sub_strands": [
+        {
+          "code": "B7.2.1",
+          "name": "INTRODUCTION TO WORD PROCESSING",
+          "content_standards": [
+            {
+              "code": "B7.2.1.1",
+              "description": "Demonstrate how to use Microsoft Word (Editing)",
+              "indicators": [
+                {
+                  "code": "B7.2.1.1.1",
+                  "description": "Explain the importance of word processing software",
+                  "core_competencies": [
+                    "CC8.2: Explain ideas in a clear order with relevant detail, using correct construction and structure of speech.",
+                    "DL5.1: Ability to ascertain when information is needed and be able to identify, locate, evaluate and effectivelyuse it to solve a problem."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Discuss the meaning of word processors.",
+                    "Brainstorm to elicit the importance of word processors",
+                    "Brainstorm to elicit examples of some common word processing software packages (e.g. MS-Word, Corel WordPerfect, AbiWord, Google Docs, LibreOffice Writer, Notepad, WordPad, etc.)"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.2.1.1.2",
+                  "description": "Demonstrate how to insert, select, delete and move text",
+                  "core_competencies": [
+                    "DL5.1: Ability to ascertain when information is needed and be able to identify, locate, evaluate and effectivelyuse it to solve a problem."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Show projected examples of MS-Word interface with the aid of a computer, projector or pictures.",
+                    "Explore tools for editing in MS Word",
+                    "Explore the use of the overtype or insert option by right-clicking the statusbar."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.2.1.1.3",
+                  "description": "Demonstrate how to find and replace content and undo edited changes",
+                  "core_competencies": [
+                    "DL5.1: Ability to ascertain when information is needed and be able to identify, locate, evaluate and effectivelyuse it to solve a problem."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Make use of the Find and Replace tool in MS-Word under the Home tab",
+                    "Explore the use of the Editing group under the Home tab"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.2.1.1.4",
+                  "description": "Demonstrate how to spell check, carry out content translation, language setting",
+                  "core_competencies": [
+                    "DL5.1: Ability to ascertain when information is needed and be able to identify, locate, evaluate and effectivelyuse it to solve a problem."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Demonstrate the use of the Proofing and Language group under the Reviewtab",
+                    "Show how to use the Language, Spelling & Grammar, Thesaurus andother tools in MS-Word under the Home tab."
+                  ],
+                  "nb_alerts": [
+                    "This is to help learners gain software knowledge in office applications (word processing) to grasp the concept better."
+                  ],
+                  "projects": []
+                },
+                {
+                  "code": "B7.2.1.1.4.5",
+                  "description": "Demonstrate how to use text-decoration, change text case, text size and colour",
+                  "core_competencies": [
+                    "DL5.1: Ability to ascertain when information is needed and be able to identify, locate, evaluate and effectivelyuse it to solve a problem.",
+                    "C15.4: Ability to visualise alternatives, seepossibilities and identify problems and challenges"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explore the use of the Font group under the Home tab",
+                    "Demonstrate the use of sentence case, font size, colour and font decoration features in MS-Word",
+                    "Project examples of MS-Word interface to learners with the aid of a projectoror pictures."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.2.1.1.4.6",
+                  "description": "Demonstrate how to align text, indent paragraphs, bullet, line space and shade",
+                  "core_competencies": [
+                    "DL5.1: Ability to ascertain when information is needed and be able to identify, locate, evaluate and effectivelyuse it to solve a problem.",
+                    "C15.4: Ability to visualise alternatives, seepossibilities and identify problems and challenges"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explore the use of the Paragraph group, using the align left, centre, align rightand justified in MS-Word under the Home tab.",
+                    "Explore the use of Bullets, Decrease and Increase Indentation under theHome tab.",
+                    "Identify the use of the Border Button and set line spacing using the dialogueBox Launcher button under the Home tab"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B7.2.1.2",
+              "description": "Demonstrate how to use Microsoft Word (Formatting Text)",
+              "indicators": [
+                {
+                  "code": "B7.2.1.2.1",
+                  "description": "Demonstrate how to set tabs and apply formatting",
+                  "core_competencies": [
+                    "DL5.1: Ability to ascertain when information is needed and be able to identify, locate, evaluate and effectivelyuse it to solve a problem",
+                    "C15.4: Ability to visualise alternatives, see possibilities and identify problems and challenges"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explore the Tab button to set the centre and right tabs"
+                  ],
+                  "nb_alerts": [
+                    "This is to help learners with software knowledge in office applications (word processing) to grasp the concept better."
+                  ],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B7.2.2",
+          "name": "INTRODUCTION TO PRESENTATION SOFTWARE",
+          "content_standards": [
+            {
+              "code": "B7.2.2.1",
+              "description": "Demonstrate how to use Microsoft PowerPoint (Editing): Introduction to PowerPoint.",
+              "indicators": [
+                {
+                  "code": "B7.2.2.1.1",
+                  "description": "Explain the importance of presentation software",
+                  "core_competencies": [
+                    "DL5.1: Ability to ascertain when information is needed and be able to identify, locate, evaluate and effectivelyuse it to solve a problem"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Discuss the meaning of presentation software.",
+                    "Discuss the benefits of using presentation software.",
+                    "Brainstorm to elicit the names of some common presentation software packages (e.g. MS-PowerPoint, Corel Presentation, Adobe persuasion, Google Slides, Keynotes etc.)"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.2.2.1.2",
+                  "description": "Explore features of MS-PowerPoint interface.",
+                  "core_competencies": [
+                    "DL5.1: Ability to ascertain when information is needed and be able to identify, locate, evaluate and effectivelyuse it to solve a problem."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Show examples of MS-PowerPoint interface with the aid of a projector or pictures.",
+                    "Explore MS-PowerPoint themes and templates",
+                    "Explore the use of the Proofing and Language group under the Review tab",
+                    "Demonstrate the use of the Language, Spelling & Grammar, Thesaurusand other buttons in MS-PowerPoint under the Review tab"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.2.2.1.3",
+                  "description": "Demonstrate how to use Special Characters. Design a 7-slide presentation in MS-PowerPoint using the tools under the Insert ribbon.",
+                  "core_competencies": [
+                    "C15.4: Ability to visualise alternatives, see possibilities and identify problems and challenges.",
+                    "CC9.6: Ability to work with all group members to complete a task successfully"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explore the use of special characters section under the Insert tab underthe symbol group",
+                    "Present a prepared project or exercise using the editing group of the ribbons studied.",
+                    "Use projected examples of a PowerPoint interface with the aid of a projector or pictures",
+                    "Use projected examples of a PowerPoint interface with the aid ofa projector or pictures."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B7.2.2.2",
+              "description": "Demonstrate how to use Microsoft PowerPoint (Formatting)",
+              "indicators": [
+                {
+                  "code": "B7.2.2.2.1",
+                  "description": "Demonstrate how to change text case, text size, text colour and decorate text",
+                  "core_competencies": [
+                    "DL5.1: Ability to ascertain when information is needed and be able to identify, locate, evaluate and effectivelyuse it to solve a problem.",
+                    "C15.4: Ability to visualise alternatives, see possibilities, and identify problems and challenges."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explore the use of the Font group under the Home ribbon.",
+                    "Make use of the sentence case, font size, colour and font decoration features in MS-PowerPoint",
+                    "Project examples of PowerPoint interface to learners with the aid of a projector or pictures."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.2.2.2.2",
+                  "description": "Demonstrate how to align text, indent paragraphs, borders and shades.",
+                  "core_competencies": [
+                    "DL5.1: Ability to ascertain when information is needed and be able to identify, locate, evaluate and effectivelyuse it to solve a problem.",
+                    "C15.4: Ability to visualise alternatives, seepossibilities, and identify problems and challenges."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explore the use of the Proofing and Language Sections under the Review ribbon.",
+                    "Use the Language, Spelling & Grammar, Thesaurus and other buttons inMS-PowerPoint under the Review ribbon."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.2.2.2.3",
+                  "description": "Demonstrate the use of the Slide Master, design template, and be able to give a 5-slide presentation in MS-PowerPoint using thetools of the ribbons studied.",
+                  "core_competencies": [
+                    "DL5.1: Ability to ascertain when information is needed and be able to identify, locate, evaluate and effectivelyuse it to solve a problem",
+                    "C15.4: Ability to visualise alternatives, seepossibilities, and identify problems and challenges."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explore the use of Master Views group under the View ribbon",
+                    "Prepare and present a prepared project or exercise using what has been studied in Indicator I and 2."
+                  ],
+                  "nb_alerts": [
+                    "This is to help the learners with software knowledge in MS-PowerPoint, Office Applications to grasp the concept well."
+                  ],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B7.2.3",
+          "name": "INTRODUCTION TO ELECTRONIC SPREADSHEET",
+          "content_standards": [
+            {
+              "code": "B7.2.3.1",
+              "description": "Demonstrate how to use the Spreadsheet (Editing Worksheets)",
+              "indicators": [
+                {
+                  "code": "B7.2.3.1.1",
+                  "description": "Explain the importance of electronic spreadsheet",
+                  "core_competencies": [
+                    "DL5.1: Ability to ascertain when information is needed and be able to identify, locate, evaluate and effectivelyuse it to solve a problem."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Discuss the meaning of electronic spreadsheet.",
+                    "Discuss the benefits of using electronic spreadsheet software.",
+                    "Brainstorm to elicit response some common electronic spreadsheet software packages (e.g. MS Excel, Lotus 1-2-3, LibreOffice Calc, Google Sheets etc.)"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.2.3.1.2",
+                  "description": "Explore features of MS-Excel interface",
+                  "core_competencies": [
+                    "DL5.1: Ability to ascertain when information is needed and be able to identify, locate, evaluate and effectivelyuse it to solve a problem."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Show projected examples of MS-Excel interface with the aid of a projectoror pictures.",
+                    "Explore operations of inserting, selecting, deleting and moving data.",
+                    "Demonstrate how to insert, select, delete and move data using a sampledata set."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.2.3.1.3",
+                  "description": "Demonstrate how to set the cell datatype (General, Number, Currency, etc.).",
+                  "core_competencies": [
+                    "DL5.1: Ability to ascertain when information is needed and be able to identify, locate, evaluate and effectivelyuse it to solve a problem."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Investigate how to set and modify the cell type of values and text.",
+                    "Enter values, text, dates and time in worksheet cells and change the formatsfor presentation. E.g. General, Number, Currency, Accounting, Dates, Time, etc."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.2.3.1.4",
+                  "description": "Demonstrate how to use Align Text, Merge & Wrap, Borders and Shades",
+                  "core_competencies": [
+                    "DL5.1: Ability to ascertain when information is needed and be able to identify, locate, evaluate and effectivelyuse it to solve a problem."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Demonstrate how to change text alignment (Horizontal & Vertical), mergecells and wrap text.",
+                    "Investigate how to access border & shade features and format the appearance of a worksheet as group work."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B7.2.3.2",
+              "description": "Demonstrate how to format a worksheet",
+              "indicators": [
+                {
+                  "code": "B7.2.3.2.1",
+                  "description": "Demonstrate how to adjust margins and set page orientation",
+                  "core_competencies": [
+                    "DL5.1: Ability to ascertain when information is needed and be able to identify, locate, evaluate and effectivelyuse it to solve a problem.",
+                    "C15.4: Ability to visualise alternatives, seepossibilities and identify problems and challenges."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Demonstrate how to adjust margins and set page orientation for printing.",
+                    "Perform margin adjustment on different page sizes",
+                    "Explore the display of worksheets in different views as listed on the View tab."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.2.3.2.2",
+                  "description": "Demonstrate how to set up a header and a footer.",
+                  "core_competencies": [
+                    "DL5.1: Ability to ascertain when information is needed and be able to identify, locate, evaluate and effectively use itto solve a problem"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Demonstrate how to set up header and footer elements.",
+                    "Explore the use of page numbers, current date, time and file name in setting up headers and footers."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.2.3.2.3",
+                  "description": "Demonstrate the use of the Autofill function in MS-Excel worksheet",
+                  "core_competencies": [
+                    "DL5.1: Ability to ascertain when information is needed and be able to identify, locate, evaluate and effectively use itto solve a problem"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Demonstrate the use of the Autofill function e.g. to generate the days of the week, months of the year, set of numbers (e.g. counting numbers, odd numbers, multiplication tables etc.)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B7.2.3.3",
+              "description": "Demonstrate how to use spreadsheet formula",
+              "indicators": [
+                {
+                  "code": "B7.2.3.3.1",
+                  "description": "Demonstrate how to create formulas",
+                  "core_competencies": [
+                    "DL5.1: Ability to ascertain when information is needed and be able to identify, locate, evaluate and effectivelyuse it to solve a problem.",
+                    "CP5.1: Ability to combine information andideas from several sources to reach a conclusion"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Create simple formulas starting with the equal sign (=)"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B7.3",
+      "name": "COMMUNICATION NETWORKS",
+      "sub_strands": [
+        {
+          "code": "B7.3.1",
+          "name": "COMPUTER NETWORKS",
+          "content_standards": [
+            {
+              "code": "B7.3.1.1",
+              "description": "Identify the concept of computer networking for global communications",
+              "indicators": [
+                {
+                  "code": "B7.3.1.1.1",
+                  "description": "Draw diagrams to illustrate features of the network topologies (Bus, Star, Ring, Mesh)",
+                  "core_competencies": [
+                    "C16.1: Exhibit strong memory, intuitive thinking and respond appropriately.",
+                    "DL5.1: Ability to ascertain when information is needed and be able to identify, locate, evaluate and effectivelyuse it to solve a problem"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explore key hardware for setting up network systems (such as server, client, hub, switch, cable, etc.).",
+                    "Explain network topologies.",
+                    "Discuss the features of each network topology.",
+                    "Present in groups diagrams of well-elaborated network topologies."
+                  ],
+                  "nb_alerts": [
+                    "Watch any appropriate video on the above"
+                  ],
+                  "projects": []
+                },
+                {
+                  "code": "B7.3.1.1.2",
+                  "description": "Describe types of networks [Personal Area Network (PAN), Local Area Network (LAN), Metropolitan Area Network (MAN), Wide Area Network (WAN)]",
+                  "core_competencies": [
+                    "C16.6: Being open-minded, adapting and modifying ideas to achieve creativeresults.",
+                    "DL5.4: Ability to construct knowledge from a non-linear hyper textual navigation"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explain the various types of networks available (e.g. PAN, LAN, MAN, WAN, WLAN, INTERNET, etc.).",
+                    "A Metropolitan Area Network (MAN) connects local networks across a larger geographical region."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.3.1.1.3",
+                  "description": "Discuss the entrepreneurial opportunities in networking computing devices",
+                  "core_competencies": [
+                    "DL5.4: Ability to construct knowledge from a non-linear hyper textual navigation"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Discuss the benefits and challenges of networking in different environments (school, business, health, etc.).",
+                    "Identify different environments where the various types of networks can be applied",
+                    "Identify the business aspect of networking and how they can be turned intoa lucrative business."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B7.3.2",
+          "name": "INTERNET AND SOCIAL MEDIA",
+          "content_standards": [
+            {
+              "code": "B7.3.2.1",
+              "description": "Demonstratethe use of Social Networking and Electronic Mail",
+              "indicators": [
+                {
+                  "code": "B7.3.2.1.1",
+                  "description": "Identify the various types and uses of Social Media sites such as those for Social Networking (Facebook, LinkedIn, WhatsApp) and Microblogging (Twitter, Tumblr)",
+                  "core_competencies": [
+                    "CI 6.3: Ability to select the most effective creative tools for work, and givereasons for the choice",
+                    "DL6.3: Use digital tools to create novel things"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Illustrate the use of social networking sites such as Facebook, LinkedIn, WhatsApp, etc.",
+                    "Demonstrate the use of microblogging platforms such as Twitter, Tumblr, etc."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.3.2.1.2",
+                  "description": "Demonstrate the use of the following features of Electronic mail: Attachment and Address book",
+                  "core_competencies": [
+                    "CI 6.3: Ability to select the most effective creative tools for work, and givereasons for the choice",
+                    "DL: Create and use digital content"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Demonstrate the steps in creating, sending and receiving email",
+                    "Demonstrate replying to and forwarding email",
+                    "Demonstrate, giving reasons for using From:, To: cc:, bcc: and subject features when sending an email."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B7.3.3",
+          "name": "INFORMATION SECURITY",
+          "content_standards": [
+            {
+              "code": "B7.3.3.1",
+              "description": "Recognise data threats and means of protection",
+              "indicators": [
+                {
+                  "code": "B7.3.3.1.1",
+                  "description": "Discuss the key principles of information security (confidentiality, integrity and availability)",
+                  "core_competencies": [
+                    "DL6.5: Recognition of societal issues emanating from the use of digital technologies",
+                    "CC8.1: Speak clearly and explain ideas. Share a narrative or extended answer while speaking to a group."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Research in pairs the key principles of information security.",
+                    "Discuss the three key principles of information security.",
+                    "Research scenarios involving information security"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.3.3.1.2",
+                  "description": "Explore the legal issues regarding intellectual property rights (e.g. Copyright, Patent, Trademark, Piracy, Copyright Infringement)",
+                  "core_competencies": [
+                    "DL5.1: Ability to ascertain when information is needed and be able to identify, locate, evaluate and effectivelyuse it to solve a problem.",
+                    "CC8.4: Anticipate different responses from the participants and plan for them."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Discuss issues pertaining to copyright (e.g. freeware, shareware, crippleware).",
+                    "Differentiate between the various legal issues mentioned.",
+                    "Discuss the consequences associated with breaking these laws."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.3.3.1.3",
+                  "description": "Evaluate information security forensic auditing and criminal laws against offenders",
+                  "core_competencies": [
+                    "DL6.6: Knowledge and recognition ofethical use of information",
+                    "CC9.5: Appreciate importance of including all team members in discussions and actively encourage contributions from them"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Watch a video of how offenders of data security breach are identified.",
+                    "Discuss the laws protecting data and the applicable sanctions for their breach.",
+                    "Identify some common occurrences of data security breaches that people inthe community overlook and their corresponding sanctions."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B7.3.4",
+          "name": "WEB TECHNOLOGIES",
+          "content_standards": [
+            {
+              "code": "B7.3.4.1",
+              "description": "Demonstrate the use of a Web Browser (Search engine)",
+              "indicators": [
+                {
+                  "code": "B7.3.4.1.1",
+                  "description": "Identify the importance of the web in learning [Virtual Learning Environments (VLEs)]",
+                  "core_competencies": [
+                    "CC6.1: Exhibit strong memory, intuitive thinking; and respond appropriately",
+                    "DL5.1: Ability to ascertain when information is needed and be able to identify, locate, evaluate and effectivelyuse it to solve a problem"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explore the importance of VLEs for learning.",
+                    "Allow self-paced learning (E-learning).",
+                    "Create opportunity to learn new skills without having to use a regular classroom."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.3.4.1.2",
+                  "description": "Explore the use of open learning websites in the classroom",
+                  "core_competencies": [
+                    "C15.4: Ability to visualise alternatives, see possibilities, and identify problems and challenges.",
+                    "DL6.3: Use digital tools to create novel things."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explore the uses of open learning websites in the classroom e.g. Khan Academy, Coursera, Edx, Saylor, etc."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.3.4.1.3",
+                  "description": "Demonstrate the techniques for evaluating web pages (Accuracy, Credibility, Content, Current, Functionality)",
+                  "core_competencies": [
+                    "DL5.1: Ability to ascertain when information is needed and be able to identify, locate, evaluate and effectivelyuse it to solve a problem"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Demonstrate the techniques for evaluating web pages.",
+                    "Accuracy: How true is the information?",
+                    "Credibility: Who wrote the page? Is the person an expert in the subject matter?",
+                    "Content: Is it on the correct subject matter?",
+                    "Current: Is the content up-to-date? When was the last time it was updated?",
+                    "Functionality: Does the site work well?"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B7.4",
+      "name": "COMPUTATIONAL THINKING",
+      "sub_strands": [
+        {
+          "code": "B7.4.1",
+          "name": "INTRODUCTION TO PROGRAMMING",
+          "content_standards": [
+            {
+              "code": "B7.4.1.1",
+              "description": "Show an understanding of the concept of programming",
+              "indicators": [
+                {
+                  "code": "B7.4.1.1.1",
+                  "description": "Demonstrate the correct use of programming terminologies",
+                  "core_competencies": [
+                    "CC8.1: Speak clearly and explain ideas. Share a narrative or extended answer while speaking to a group",
+                    "DL5.5: Evaluate the quality and validity of information"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "List the terminologies in alphabetical order or grouping to aid recall",
+                    "Explain each of the terminologies"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.4.1.1.2",
+                  "description": "Demonstrate understanding in the use of data types (e.g. float, integer, string, char, etc.)",
+                  "core_competencies": [
+                    "CP5.1: Ability to combine information and ideas from several sources to reach a conclusion",
+                    "DL6.5: Recognition of societal issues emanating from the use of digital technologies"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Develop key questions around daily activities to identify the data type. Example: The first name of your best friend is written as a string data type."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B7.4.1.1.3",
+                  "description": "Demonstrate the use of constants and variables used in programming",
+                  "core_competencies": [
+                    "CC8.2: Explain ideas in a clear order with relevant detail, using correct construction and structure of speech."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Show how constants and variables are used in programming.",
+                    "Discuss the benefits of using variables instead of constants."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B7.4.2",
+          "name": "ALGORITHM",
+          "content_standards": [
+            {
+              "code": "B7.4.2.1",
+              "description": "Analyse the correct step-by-step procedure in solving any real-world problem",
+              "indicators": [
+                {
+                  "code": "B7.4.2.1.1",
+                  "description": "Understand the use of sequence, selection and iteration in writing a programme. Describe the meanings of theterm's algorithm, decomposition and abstraction",
+                  "core_competencies": [
+                    "CP6.1: Ability to effectively define goals towards solving a problem",
+                    "CC8.2: Explain ideas in a clear order with relevant detail, using correct construction and structure of speech."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Write numbers (1-10) in an orderly arrangement to represent sequence. Write your itinerary for a day in a logical order (Sequence).",
+                    "Present a case study that has more than one option to choose from and still achieve the same outcome with any option chosen. For example, tea with or without sugar options can still meet a beverageoutcome (selection).",
+                    "Develop a solution to a problem which uses iteration to control theflow of the programme (iteration)."
+                  ],
+                  "nb_alerts": [
+                    "The above should be linear with no branching statements.",
+                    "Programs such as lightbot could be used for practical lessons."
+                  ],
+                  "projects": []
+                },
+                {
+                  "code": "B7.4.2.1.2",
+                  "description": "Perform a linear search",
+                  "core_competencies": [
+                    "CP6.1: Ability to effectively define goals towards solving a problem."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Locate a given value position out of listed values.",
+                    "Arrange some given values or data in increasing and decreasing order."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B7.4.3",
+          "name": "ROBOTICS",
+          "content_standards": [
+            {
+              "code": "B7.4.3.1",
+              "description": "Discuss Robot Intelligence Concepts",
+              "indicators": [
+                {
+                  "code": "B7.4.3.1.1",
+                  "description": "Review the various applications of robotic machines insociety",
+                  "core_competencies": [
+                    "DL6.5: Recognition of societal issues emanating from the use of digital technologies",
+                    "CC8.2: Explain ideas in a clear order with relevant detail, using correct construction and structure of speech."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "State the applications and uses of robots in society (e.g. manufacturing, health, education, assembling and packing, transport, surgery, laboratory research, mass production of consumer and industrial goods, taking pictures,etc.)",
+                    "Explore prospects and challenges of using robots in various operations"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B7.4.4",
+          "name": "ARTIFICIAL INTELLIGENCE",
+          "content_standards": [
+            {
+              "code": "B7.4.4.1",
+              "description": "Discuss Artificial intelligence concepts",
+              "indicators": [
+                {
+                  "code": "B7.4.4.1.1",
+                  "description": "Discuss the application of various areas of artificial intelligence (Machine learning, Artificial Neural Networks, Virtual Reality, Augmented Reality, Mixed Reality, Gamification",
+                  "core_competencies": [
+                    "DL6.5: Recognition of societal issues emanating from the use of digital technologies",
+                    "CC8.1: Speak clearly and explain ideas. Share a narrative or extended answer while speaking to a group"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Compare the key technologies: machine learning, Artificial Neural Networks (ANN), Reality, Augmented reality, Gamification, Deep Learning, Artificial Data Mining and Analytics. (NB: general definitions only)",
+                    "Discuss the uses and importance of Artificial Intelligence (Al) to society.",
+                    "Watch video/picture of the use of Al in society (intelligent robots)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

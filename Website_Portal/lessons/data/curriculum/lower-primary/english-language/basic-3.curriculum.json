@@ -1,0 +1,1674 @@
+{
+  "subject": "English Language",
+  "level": "Basic 3",
+  "country": "Ghana",
+  "curriculum_framework": "Standards-based Curriculum",
+  "strands": [
+    {
+      "code": "1",
+      "name": "Oral Language",
+      "sub_strands": [
+        {
+          "code": "1.1",
+          "name": "Songs",
+          "content_standards": [
+            {
+              "code": "B3.1.1.1",
+              "description": "Demonstrate understanding of a variety of songs",
+              "indicators": [
+                {
+                  "code": "B3.1.1.1.1",
+                  "description": "Talk about the benefits of songs",
+                  "core_competencies": [
+                    "Cultural Identity and Global Citizenship",
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [
+                    "Listening and Speaking"
+                  ],
+                  "exemplars": [
+                    "Let learners identify some familiar songs e.g. patriotic songs such as 'The National Anthem'.",
+                    "Teach the songs identified, e. g. 'The National Anthem'",
+                    "Let learners sing rhythmically, using claps, gestures and dance where necessary.",
+                    "Let learners, in convenient groups, identify and talk about the moral lessons in the songs.",
+                    "Have learners think-pair-share the benefits of songs. Let the pairs then share their views with the whole class."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "1.2",
+          "name": "Rhymes",
+          "content_standards": [
+            {
+              "code": "B3.1.2.1",
+              "description": "Appreciate a variety of literary pieces",
+              "indicators": [
+                {
+                  "code": "B3.1.2.1.1",
+                  "description": "Compose short rhymes and tongue-twisters and recite them",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity and innovation"
+                  ],
+                  "subject_specific_practices": [
+                    "Listening and Speaking"
+                  ],
+                  "exemplars": [
+                    "Revise some previously taught rhymes.",
+                    "Present the new rhymes and perform them as learners listen and observe.",
+                    "Read through the lines meaningfully with learners.",
+                    "Let learners read through the lines in groups and individually on their own.",
+                    "Focus on rhyming words by helping learners to identify them.",
+                    "Put learners in convenient groups. Assign them a rhyme and task them to compose a parallel one.",
+                    "Have groups recite their rhymes with the class."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "1.3",
+          "name": "Story Telling",
+          "content_standards": [
+            {
+              "code": "B3.1.4.1",
+              "description": "Respond to stories",
+              "indicators": [
+                {
+                  "code": "B3.1.4.1.1",
+                  "description": "Respond to and ask questions based on stories heard",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Cultural Identity and Global Citizenship"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Select a suitable story to tell or read to the class. e.g. Ananse and the family.",
+                    "Let learners tell their favourite parts of the story.",
+                    "Have learners respond to the story by asking and answering relevant questions to enhance comprehension."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B3.1.4.1.2",
+                  "description": "Tell parallel stories",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Select a suitable story to tell or read to learners, e.g. The old man.",
+                    "Put learners into groups to compose a parallel story.",
+                    "Let learners present their stories to the class for feedback."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B3.1.4.1.3",
+                  "description": "Create own events to extend stories heard",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Let learners retell some stories they have read or heard. e.g. Ananse and the wisdom pot.",
+                    "Pair up learners and have them create their own events to extend a story of their choice.",
+                    "Invite representatives of the groups to share the part of the story they have created with the class."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "1.4",
+          "name": "Dramatisation and Role-Play",
+          "content_standards": [
+            {
+              "code": "B3.1.5.1",
+              "description": "Perform stories",
+              "indicators": [
+                {
+                  "code": "B3.1.5.1.1",
+                  "description": "Dramatise and role-play stories heard and read",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity"
+                  ],
+                  "subject_specific_practices": [
+                    "Listening and Speaking"
+                  ],
+                  "exemplars": [
+                    "Let learners mention titles of stories they have heard or read, e.g. The Magic Pot.",
+                    "Let learners identify some characters in the stories mentioned.",
+                    "Let learners dramatise or role-play stories they have heard, read or created, with appropriate characters.",
+                    "Discuss stories dramatised or role-played.",
+                    "Let learners comment on stories dramatised or role-played."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "1.6",
+          "name": "Conversation - Talking about Oneself, Family, People, Places, Greetings, Customs, Events, Social/Cultural Values, Manners and other Themes",
+          "content_standards": [
+            {
+              "code": "B3.1.6.1",
+              "description": "Explore using certain culturally acceptable language for communication",
+              "indicators": [
+                {
+                  "code": "B3.1.6.1.1",
+                  "description": "Use appropriate greetings for special occasions",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Cultural identity and Global Citizenship"
+                  ],
+                  "subject_specific_practices": [
+                    "Listening and Speaking"
+                  ],
+                  "exemplars": [
+                    "Revise greetings for special occasions such as birthdays, anniversaries, festivals.",
+                    "Let learners take turns to demonstrate greetings for special occasions and practise the appropriate responses.",
+                    "Put learners into groups. Assign each group a special occasion for them to practise greetings and responses for that occasion."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B3.1.6.1.2",
+                  "description": "Talk about events in the community",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Cultural identity and Global Citizenship"
+                  ],
+                  "subject_specific_practices": [
+                    "Listening and Speaking"
+                  ],
+                  "exemplars": [
+                    "Have learners sing a familiar song about a topic.",
+                    "Show pictures of events in the community, e.g. durbar, festival, naming ceremony, birthday.",
+                    "Have learners think-pair-share the events with the person sitting next to them.",
+                    "Have the pairs share their experiences with the class.",
+                    "Have learners talk about which of the events they like most and why they like them.",
+                    "Let learners, in groups, role-play the events of their choice."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B3.1.6.1.3",
+                  "description": "Talk about important places in their communities",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Show pictures of important places in their communities such as the community centre, the lorry station, the mission house, the market, the fire service station etc.",
+                    "Let learners think-pair-share their views and opinions about the pictures.",
+                    "Put learners into groups according to the number of pictures.",
+                    "Have each group talk about the activities that go on in these places and their importance to the community and the nation."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B3.1.6.1.4",
+                  "description": "Use a wider variety of words to talk about different customs and cultural values",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Cultural identity and Global Citizenship"
+                  ],
+                  "subject_specific_practices": [
+                    "Listening and Speaking"
+                  ],
+                  "exemplars": [
+                    "Using conversational posters on different customs and cultural practices, let learners think-pair-share, looking at the various illustrations on the poster.",
+                    "Have them use expressions learnt and other new ones to talk about the customs and cultural practices.",
+                    "Let learners, in groups, role-play the customs and cultural practices on the poster."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B3.1.6.2",
+              "description": "Apply knowledge of language and communicative skills to participate in conversation",
+              "indicators": [
+                {
+                  "code": "B3.1.6.2.1",
+                  "description": "Demonstrate turn-taking in conversation in different topics",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Cultural identity and Global Citizenship"
+                  ],
+                  "subject_specific_practices": [
+                    "Listening and Speaking"
+                  ],
+                  "exemplars": [
+                    "Let learners identify some familiar/interesting topics based on their environment for discussion.eg. Sanitation, Bush fires, Flooding, Pollution.",
+                    "Let learners give scenarios from the identified topics.",
+                    "Let learners demonstrate taking turns in conversations.",
+                    "Guide appropriate language use in conversation."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B3.1.6.2.2",
+                  "description": "Ask and answer questions for clarification about what other people say",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Cultural identity and Global Citizenship"
+                  ],
+                  "subject_specific_practices": [
+                    "Listening and Speaking"
+                  ],
+                  "exemplars": [
+                    "Revise topics previously discussed, e.g. Climate Change.",
+                    "Ask questions on the topic discussed.",
+                    "Let learners answer questions based on the topic discussed.",
+                    "Guide and encourage learners to ask and answer questions for clarification on what other learners say."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B3.1.6.2.3",
+                  "description": "Participate in communication, using more varied and more accurate language",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Put learners in groups. Have each group discuss the conversation posters on issues such as situations, events, customs, etc."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B3.1.6.2.4",
+                  "description": "Express a greater variety of communicative meaning (e.g. apologising, agreeing or disagreeing)",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Let learners role-play topics or themes discussed.",
+                    "Discuss the importance of expressing a variety of communicative meanings/telling people about their feelings, etc.) e. g. apologising, agreeing or disagreeing with partners on issues.",
+                    "Guide learners to express a variety of communicative meanings."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "1.7",
+          "name": "Listening Comprehension",
+          "content_standards": [
+            {
+              "code": "B3.1.7.1",
+              "description": "Use appropriate skills and strategies to process meaning from texts",
+              "indicators": [
+                {
+                  "code": "B3.1.7.1.1",
+                  "description": "Listen to and interact actively within information texts",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Note: For all information text, use the KWL strategy. Below is the process:",
+                    "Before reading, let learners think- pair- share, and talk about what they already know (K) about the topic Have learners ask questions about what they want to know (W).",
+                    "While you read the text, pause often to give the children the chance to share what they have learned",
+                    "Let learners answer the questions they asked before reading.",
+                    "After the reading, have learners share what they have learned."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B3.1.7.1.2",
+                  "description": "Recognise and relate the sequence of events in stories",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Read a narrative text aloud to learners.",
+                    "Put learners in groups to identify and talk about the parts of the story (e.g. beginning, middle and end)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B3.1.7.1.3",
+                  "description": "Share facts from information texts heard with a partner, groups or the teacher",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Read an information text aloud to learners using the KWL Strategy.",
+                    "KWL Strategy: Before reading, have learners think-pair-share and talk about what they already know (K) about the title of the text. Have learners ask questions about what they want to know. (W). While you read the text, pause often to give the children the chance to share what they have learned or answer the questions they have asked before reading.",
+                    "After the reading, have learners share what they have learned.",
+                    "Put learners in groups to share facts from the text heard."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "1.8",
+          "name": "Asking and Answering Questions",
+          "content_standards": [
+            {
+              "code": "B3.1.8.1",
+              "description": "Demonstrate understanding in asking and answering questions",
+              "indicators": [
+                {
+                  "code": "B3.1.8.1.1",
+                  "description": "Ask and answer questions for clarifications about given topics",
+                  "core_competencies": [
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [
+                    "Listening and Speaking"
+                  ],
+                  "exemplars": [
+                    "Let learners select topics of interest for discussion.",
+                    "Put learners in groups and have them ballot for topics.",
+                    "Let members of each group discuss topics respecting rules of conversation.",
+                    "Encourage learners to ask and answer questions for clarifications on issues raised in their discussion."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B3.1.8.1.2",
+                  "description": "Use appropriate pronunciation and intonation in asking and answering the inversion questions",
+                  "core_competencies": [
+                    "Creative and Innovation",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Let learners, in pairs, ask and answer questions on given issues.",
+                    "Revise inversion questions with learners. e. g. He is going. Is he going?",
+                    "Guide learners to use appropriate pronunciation and intonation in asking and answering the inversion type of questions.",
+                    "Let learners write answers to inversion type of questions on their own."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "1.9",
+          "name": "Giving and Responding to Commands/Instructions and Making Requests",
+          "content_standards": [
+            {
+              "code": "B3.1.9.1",
+              "description": "Demonstrate understanding in commands, instructions, directions and requests",
+              "indicators": [
+                {
+                  "code": "B3.1.9.1.1",
+                  "description": "Give and respond to commands, instructions and directions",
+                  "core_competencies": [
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [
+                    "Listening and Speaking"
+                  ],
+                  "exemplars": [
+                    "A. Instructions: Model giving instructions and ask learners to follow them: First, draw a square in the middle of your paper. Next, draw a rectangle inside the square. Then, draw an oval inside the rectangle.",
+                    "Pair up learners to practise giving and following instructions, e.g. giving and following instructions to clean the classroom.",
+                    "B. Directions: Model giving directions and ask learners to follow them: Show directions flash cards (go straight, turn left/right) and ensure learners understand the words. Place objects at different locations of the classroom.",
+                    "Ask questions such as \"Where is the book, pen, bag etc.? Then show the direction flash cards to help learners locate the items.",
+                    "Invite pairs of learners to practise giving and following directions. They can locate objects and places in the school."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B3.1.9.1.2",
+                  "description": "Make and respond to polite requests",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Show pictures of requests to learners and ask them to guess the requests from pictures: e.g. a picture of a closed door, a picture of an open door, a picture of someone carrying books etc. (Can you help me carry the books?, Please, close/open the door.)",
+                    "Invite pairs of learners to the front of the class to make and respond to polite requests. Let learner A pick a picture and Learner B make the request. Then, Learner A responds to the request made.",
+                    "Have learners draw pictures of requests for their partners to guess the requests",
+                    "Let learners practise making and accepting or declining requests using expressions such as \"Yes, Of course, No problem, I'm sorry, I can't, etc."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "1.10",
+          "name": "Presentation",
+          "content_standards": [
+            {
+              "code": "B3.1.10.1",
+              "description": "Plan and present information and ideas for a variety of purposes",
+              "indicators": [
+                {
+                  "code": "B3.1.10.1.1",
+                  "description": "Present ideas logically",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity and Innovation",
+                    "Cultural Identify and Global Citizenship"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Discuss important people (e.g. teachers, footballers, farmer, police officer, etc.) in learners' community and what made them important.",
+                    "Ask learners to prepare presentations on what they would like to be important for and why.",
+                    "Have learners present their work logically."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B3.1.10.1.2",
+                  "description": "Use appropriate verbal and non-verbal cues to convey meaning while speaking, e.g. smiling, using gestures, etc",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity and Innovation",
+                    "Cultural Identify and Global Citizenship"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Demonstrate use of appropriate posture, verbal and non-verbal cues to communicate meaning, e.g. nodding, smiling, etc. to show approval.",
+                    "Discuss the various non-verbal cues (e.g. facial expression, eye contact, crossed arms, etc.) you used and their meanings with learners.",
+                    "Let the groups plan their presentations on an appropriate topic.",
+                    "Give each group time to present and have the class talk about the appropriate verbal and non-verbal cues used."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "2",
+      "name": "Reading",
+      "sub_strands": [
+        {
+          "code": "2.2",
+          "name": "Phonics",
+          "content_standards": [
+            {
+              "code": "B3.2.2.1",
+              "description": "Connect sounds to letters and blend letters/syllables in order to read and write",
+              "indicators": [
+                {
+                  "code": "B3.2.2.1.1",
+                  "description": "Understand the relationship between spelling of words and sounds of speech",
+                  "core_competencies": [
+                    "Personal Development and Leadership",
+                    "Communication"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Have learners revise writing out some words as you pronounce them. (You can also make them read words on the board or word cards).",
+                    "Provide activities for learners to use letter names and sounds to spell and sound out words."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B3.2.2.1.2",
+                  "description": "Use the alphabetic knowledge to decode unknown words (e.g. consonant blends, consonant digraphs, vowel sounds, vowel diagraphs and word patterns)",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Have learners sing an alphabet song.",
+                    "Introduce consonant blends and digraphs, one at a time and have learners form words out of them and use them in sentences.",
+                    "Note: An important thing to remember is that a digraph is made of two letters, although the letters spell a sound e.g. bl, br, ch, ck, cl, cr, dr, fl, fr, gh, gl",
+                    "Use the same procedure to teach vowel digraphs e. g. ai, ee, ea, ie, ei, oo, oe, oo, ue, oi, au"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B3.2.2.1.3",
+                  "description": "Use basic elements of structural analysis (e.g prefixes, suffixes, compound, root words) to decode unknown words",
+                  "core_competencies": [
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Guide learners with examples to use the structure of words to decode.",
+                    "Introduce words and have learners look for the parts. e.g. syllables, prefixes and suffixes.",
+                    "Let learners identify words with similar parts/structures."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "2.3",
+          "name": "Word Families, Rhyming Endings and Common Digraphs",
+          "content_standards": [
+            {
+              "code": "B3.2.3.1",
+              "description": "Employ knowledge of rhyming endings and common digraphs to enhance reading comprehension",
+              "indicators": [
+                {
+                  "code": "B3.2.3.1.1",
+                  "description": "Use common rhyming/endings words for decoding of words",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Introduce learners to simple word formation by changing the beginning letter. e.g. pin, sin, fin",
+                    "Have learners build on these rhyming endings and read out the words to their group members.",
+                    "Have learners form sentences with these rhyming words."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B3.2.3.1.2",
+                  "description": "Use words containing digraphs to make meaningful sentences",
+                  "core_competencies": [
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Introduce learners to simple digraphs as in: sh- shirt, ch- church, gh- Ghana, ph-phone",
+                    "Have learners build as many words as possible with the digraphs and form meaningful sentences with some of the words."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "2.4",
+          "name": "Diphthongs",
+          "content_standards": [
+            {
+              "code": "B3.2.4.1",
+              "description": "Show understanding of diphthongs",
+              "indicators": [
+                {
+                  "code": "B3.2.4.1.1",
+                  "description": "Use diphthongs to build words",
+                  "core_competencies": [
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Revise digraphs and have learners identify them in words.",
+                    "Introduce diphthongs in context. e.g. ou-out, loud, cloud",
+                    "Through think-pair-share, let learners generate diphthongs and build words with them."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "2.5",
+          "name": "Blends and Consonant Clusters",
+          "content_standards": [
+            {
+              "code": "B3.2.5.1",
+              "description": "Identify and use consonant blends in words",
+              "indicators": [
+                {
+                  "code": "B3.2.5.1.1",
+                  "description": "Use consonant blends to build words",
+                  "core_competencies": [
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Have learners revise diphthongs and use them in sentences.",
+                    "Introduce consonant blends and have learners identify words having the blends. e.g. bl - black, br- brush, st- stone, tr- tree",
+                    "Let learners work in pairs/groups to identify consonant blends and build words from them."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "2.6",
+          "name": "Vocabulary",
+          "content_standards": [
+            {
+              "code": "B3.2.6.1",
+              "description": "Understand word meanings and usage",
+              "indicators": [
+                {
+                  "code": "B3.2.6.1.1",
+                  "description": "Read level-appropriate sight words, understand and use them in meaningful complex sentences",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal development and leadership"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Provide learners with texts containing level-appropriate sight words.",
+                    "Put them into groups to identify, read and use sight words in meaningful sentences."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B3.2.6.1.2",
+                  "description": "Use knowledge of prefixes and suffixes to interpret unfamiliar words",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": []
+                },
+                {
+                  "code": "B3.2.6.1.3",
+                  "description": "Understand and use many of the frequently occurring words and chunks in the language, including both content words (nouns, verbs, adjectives and adverbs) and function words ( prepositions, articles)",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Revise learners RPK by asking them to use some sight words learnt in earlier lessons.",
+                    "Introduce new words and have learners form sentences with them as you guide them with simple ways to find contextual meanings of words.",
+                    "You may introduce game activities e.g. Lucky Dip to provide practice in identification and use of sight words."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B3.2.6.1.4",
+                  "description": "Use dictionaries, glossaries and internet to clarify word meanings",
+                  "core_competencies": [
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Introduce learners to the dictionary and glossaries.",
+                    "Have learners find the dictionary meaning to key words in a comprehension passage.",
+                    "Have learners make or build their own glossaries on the words learnt.",
+                    "In groups, let learners practise finding key words and building their own word albums/dictionaries/glossaries."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "2.7",
+          "name": "Comprehension",
+          "content_standards": [
+            {
+              "code": "B3.2.7.1",
+              "description": "Understand and analyse texts read",
+              "indicators": [
+                {
+                  "code": "B3.2.7.1.1",
+                  "description": "Use self-correction strategies to make meaning when reading texts",
+                  "core_competencies": [
+                    "Personal Development and Leadership",
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [
+                    "Reading"
+                  ],
+                  "exemplars": [
+                    "Engage learners on before reading activities, e.g. review of background knowledge, discussion of title and accompanying pictures).",
+                    "Model reading the text aloud and have learners echo-read the text (if necessary).",
+                    "Read out words and sentences for learners to identify in the text.",
+                    "Let learners read aloud in groups and pairs and answer questions."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B3.2.7.1.2",
+                  "description": "Ask and answer factual, inferential and vocabulary questions about level-appropriate texts",
+                  "core_competencies": [
+                    "Personal Development and Leadership",
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [
+                    "Reading"
+                  ],
+                  "exemplars": [
+                    "Have learners brainstorm on the topic on which they will answer questions.",
+                    "Ask learners to read and answer simple pre-reading questions as you guide them.",
+                    "Guide learners to ask and answer factual, inferential and vocabulary questions on the passage read."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B3.2.7.1.3",
+                  "description": "Retell level-appropriate text in own, explain and illustrate",
+                  "core_competencies": [
+                    "Personal Development and Leadership",
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [
+                    "Reading"
+                  ],
+                  "exemplars": [
+                    "Ask a few questions to review the text/story to be retold.",
+                    "Have learners narrate or retell the story passage using the herring bone or story map strategy. The narration should be sequential to make the story understood."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B3.2.7.2",
+              "description": "Use knowledge, skills and techniques of reading to understand, interpret and appreciate a variety of literary texts",
+              "indicators": [
+                {
+                  "code": "B3.2.7.2.1",
+                  "description": "Demonstrate understanding of the purpose and features of poems or rhymes and fables, etc",
+                  "core_competencies": [
+                    "Personal Development and Leadership",
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Introduce the lesson with before reading activities, singing, reciting, prediction, etc.",
+                    "Have learners read a text and identify its purpose and features. Guide them with questions to do this.",
+                    "Let learners transfer the same ideas to other types of texts.",
+                    "Use think-pair-share to have learners compare ideas."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B3.2.7.2.2",
+                  "description": "Respond to stories with own opinion and value judgment",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Have learners give their personal opinions and judgment to stories (events, setting, characters and their actions) read or heard."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B3.2.7.2.3",
+                  "description": "Use visualisation strategy (form mental images when reading text) to enhance understanding of level-appropriate texts",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Have learners play simple mental or guessing games like Bingo and matching games.",
+                    "Guide learners to form mental images as they read a text, to help them make meaning from the text."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B3.2.7.2.4",
+                  "description": "Read level-appropriate texts independently",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Provide learners with level-appropriate texts and encourage them to read independently.",
+                    "Let learners may be provided with pre-reading questions to enable them focus."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "2.9",
+          "name": "Fluency",
+          "content_standards": [
+            {
+              "code": "B3.2.9.1",
+              "description": "Read texts fluently",
+              "indicators": [
+                {
+                  "code": "B3.2.9.1.1",
+                  "description": "Read long texts with good pace, accuracy and expression",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Engage learners in pre-reading and demonstrate/model reading aloud with fluency, accuracy and expression.",
+                    "Have learners practise in pairs and groups. Note: Learners must read at their own pace."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B3.2.9.1.2",
+                  "description": "Recognise more than two hundred high frequency words with automaticity",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Revise the knowledge of sight words through games.",
+                    "Have learners identify sight words in texts using games such as Fishing and Lucky Dip.",
+                    "Let learners use the sight words to construct meaningful sentences."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B3.2.9.1.3",
+                  "description": "Use self-correction strategy to make meaning from texts (repeated)",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal development and leadership"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Have learners use self-correction strategy as they pronounce words in a read aloud lesson.",
+                    "Check for intonation and pace as they read to make meaning."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "4",
+      "name": "Writing",
+      "sub_strands": [
+        {
+          "code": "4.2",
+          "name": "Penmanship",
+          "content_standards": [
+            {
+              "code": "B3.4.2.1",
+              "description": "Copy and write sentences correctly",
+              "indicators": [
+                {
+                  "code": "B3.4.2.1.1",
+                  "description": "Copy short paragraphs clearly",
+                  "core_competencies": [
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Model copying a short paragraph on the board drawing attention to features such as clarity, spacing and alignment of letters.",
+                    "Let learners practise copying a short paragraph legibly and correctly on the board.",
+                    "Have learners copy short paragraphs from a book into their exercise books."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "4.3",
+          "name": "Writing Letters - Small and Capital",
+          "content_standards": [
+            {
+              "code": "B3.4.3.1",
+              "description": "Use general skills, strategies and knowledge of letter-sounds to write legibly and boldly",
+              "indicators": [
+                {
+                  "code": "B3.4.3.1.1",
+                  "description": "Use letter-sound relationships to represent most letters in words correctly",
+                  "core_competencies": [
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Let learners play the alphabet sound game.",
+                    "Dictate words and simple sentences for learners to write."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "4.4",
+          "name": "Labelling Items",
+          "content_standards": [
+            {
+              "code": "B3.4.4.1",
+              "description": "Draw and label simple pictures",
+              "indicators": [
+                {
+                  "code": "B3.4.4.1.1",
+                  "description": "Make a list of objects found in the environment",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Self-Development"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Lead the class to make a list of objects found in a given thematic area. e.g. The Bus Stop.",
+                    "Let groups and pairs make similar lists from self-chosen or given areas. They may use invented spelling initially.",
+                    "Guide learners to edit and self-correct the errors before presenting their work to the class. They may use children's pictures, dictionaries and other sources."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "4.5",
+          "name": "Writing Simple Words and Sentences",
+          "content_standards": [
+            {
+              "code": "B3.4.5.1",
+              "description": "Write accurately using acquired vocabulary and knowledge of grammar",
+              "indicators": [
+                {
+                  "code": "B3.4.5.1.1",
+                  "description": "Write simple sentences to express personal opinions about favourite characters in texts",
+                  "core_competencies": [
+                    "Critical Thinking",
+                    "Communication and Collaboration",
+                    "Taking Turns"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Put learners in groups to discuss characters in a story read.",
+                    "Have learners write simple sentences to express personal opinions on favourite characters.",
+                    "Let learners exchange their books and do peer editing by checking for: i. correct spelling of words, ii. correct writing of capitals, iii. correct writing of small letters, iv. correct spacing of letters and words."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B3.4.5.1.2",
+                  "description": "Write simple meaningful sentences to express feelings and opinions about people and things",
+                  "core_competencies": [
+                    "Critical Thinking",
+                    "Communication and Collaboration",
+                    "Taking Turns"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Guide learners, with examples, to write simple sentences to express their feelings and opinions about their peers and things found in the environment.",
+                    "Have the groups edit their work and publish them."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B3.4.5.1.3",
+                  "description": "Draw pictures and write, at least, three sentences to share an opinion",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Show the images/'smileys' on a mobile phone.",
+                    "Working in groups, let learners use the computer to search for these smiley/images. (The ICT teacher can guide learners by showing the appropriate icon to help them explore these).",
+                    "Have learners draw their own pictures and write sentences to explain them. e.g. a drawing showing fruits can have a sentence such as \"Eat fruits every day; Fruits have vitamin C; Fruits protect your body.\"",
+                    "Guide learners to do self and peer editing (The products can be transferred on to a manila card and posted on the walls in the classroom) to be appreciated and critiqued."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B3.4.5.1.4",
+                  "description": "Copy various sentences, verses and words of songs legibly (writing should be bold and clear)",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explain the writing activity selected, stressing the need for accuracy, clarity, etc.",
+                    "As learners observe, demonstrate it.",
+                    "Assign them to do the exercise. They may copy from the board and books.",
+                    "Provide feedback after assessing learners' work."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "4.8",
+          "name": "Guided Composition",
+          "content_standards": [
+            {
+              "code": "B3.4.8.1",
+              "description": "Compose short paragraphs through answering questions",
+              "indicators": [
+                {
+                  "code": "B3.4.8.1.1",
+                  "description": "Develop two coherent paragraphs on one idea or concept using leading questions",
+                  "core_competencies": [
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Have learners brainstorm to choose a topic, e. g. My home",
+                    "Write the topic on the board.",
+                    "Ask questions for learners to generate ideas on the topic",
+                    "Discuss the questions with learners for them to answer appropriately e.g. My home i. Where do you live? ii. How many of you live there? iii. What kind of buildings are there?"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "4.9",
+          "name": "Writing as a Process",
+          "content_standards": [
+            {
+              "code": "B3.4.9.1",
+              "description": "Apply the skills and strategies for idea generation, selection, development, organization and revision in writing",
+              "indicators": [
+                {
+                  "code": "B3.4.9.1.1",
+                  "description": "Select a topic on familiar themes (e.g. Myself), brainstorm and organise before writing",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Self-Development"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Take learners through the writing process: Consider composition writing as a process. That is, it should be done in stages.",
+                    "Take learners through stages such as preparation, writing, editing and publishing.",
+                    "Assist learners to prepare for writing by discussing the topic to write on, e.g. My school.",
+                    "In groups, let learners discuss their ideas.",
+                    "Use learner strategies such as brainstorming to help learners generate ideas appropriate to the topic."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B3.4.9.2",
+              "description": "Develop and express ideas coherently and cohesively in writing",
+              "indicators": [
+                {
+                  "code": "B3.4.9.2.1",
+                  "description": "Write ideas on a topic in simple sentences",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Self-Development"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Writing stage: Have learners write their first draft in groups.",
+                    "Let learners write their ideas as they appear, without taking particular note of corrections or editing.",
+                    "Let learners add on new ideas that occur to them as they write."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B3.4.9.3",
+              "description": "Apply strategies for improving drafts for publishing",
+              "indicators": [
+                {
+                  "code": "B3.4.9.3.1",
+                  "description": "Review and revise the draft, adding to or taking out ideas",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Self-Development"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "In groups, have learners revise their writing paying attention to little details.",
+                    "Have learners use these questions as a revision guide: i. Is my topic interesting? ii. Does the beginning catch the reader's attention? iii. Are the ideas easy to understand? iv. Are all the sentences saying something about the topic?",
+                    "Encourage learners to make as many changes as necessary to improve their work."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B3.4.9.3.2",
+                  "description": "Proofread draft to correct punctuation and spelling errors",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Self-Development"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Have learners proofread the revised draft of their writing for errors relating to the conventions of punctuation, capitalization, spelling, etc.",
+                    "Have learners check their editing through CUPS: C- Capitalisation, U- language Usage, P- Punctuation, S- Spelling",
+                    "Let learners do peer editing: learners check their partners' writing for punctuation and spelling errors.",
+                    "Have learners write a neat final copy and read it once again to check for errors."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B3.4.9.3.3",
+                  "description": "Read aloud own writing to a group or whole class",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Self-Development"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Have learners publish their work by showing it to others in small groups or in pairs or posting it on the class or school notice board for others to view."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "4.10",
+          "name": "Narrative Writing",
+          "content_standards": [
+            {
+              "code": "B3.4.10.1",
+              "description": "Narrate situations, express feelings and convey point of view about the world/fictional world",
+              "indicators": [
+                {
+                  "code": "B3.4.10.1.1",
+                  "description": "Add more details of a story structure to narrative stories, for example setting, characters, problem and resolution of the problem",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Self-Development"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Read a short narrative story to learners; concentrate on the setting and the characters.",
+                    "Let learners narrate their experiences.",
+                    "Assist learners to pick a topic. e. g. The traffic light.",
+                    "Let learners write on the topic, narrating their experience. E.g. On my way to school, I crossed the road. I looked left, right and left again. There was no vehicle coming. Then I walked quickly across the road."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B3.4.10.1.2",
+                  "description": "Engage and orient the reader by establishing a context and introducing a narrative",
+                  "core_competencies": [
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Narrate a story stressing the setting and the characters for learners to listen.",
+                    "Let learners re-tell the story. They may do so in a chain,",
+                    "Let learners create and write their own stories."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "4.12",
+          "name": "Descriptive Writing",
+          "content_standards": [
+            {
+              "code": "B3.4.12.1",
+              "description": "Demonstrate knowledge of description of writing",
+              "indicators": [
+                {
+                  "code": "B3.4.12.1.1",
+                  "description": "Describe places in a coherent paragraph",
+                  "core_competencies": [
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Have learners recall periods, times or moments that they had been happy or sad.",
+                    "Discuss personal experiences with learners.",
+                    "Guide them to state categorically some personal experiences they have encountered in their lives.",
+                    "Have learners share their experiences using simple descriptive words.",
+                    "Discuss lessons learnt from the experiences shared.",
+                    "Have learners write experiences shared logically and sequentially. e.g. about interesting places they have visited."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "4.13",
+          "name": "Persuasive/Argumentative Writing",
+          "content_standards": [
+            {
+              "code": "B3.4.13.1",
+              "description": "Support an opinion in writing",
+              "indicators": [
+                {
+                  "code": "B3.4.13.1.1",
+                  "description": "Write a short paragraph to support an opinion or claims with clear reasons",
+                  "core_competencies": [
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Choose a simple topic for an argument. e.g. Which food is better; rice or fufu? (It could be any food, depending on learners' background.)",
+                    "Let learners choose one of the meals and give reasons why they think it is better.",
+                    "Put the class into two to argue on the topic."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "4.14",
+          "name": "Informative/ Academic Writing",
+          "content_standards": [
+            {
+              "code": "B3.4.14.1",
+              "description": "Write on the events of the day",
+              "indicators": [
+                {
+                  "code": "B3.4.14.1.1",
+                  "description": "Write picture events using simple sentences",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Self-Development"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Using dictionaries and modelling, guide learners to give information on events of the day to their partners, class /groups/partners.",
+                    "Have learners represent this in the form of a picture.",
+                    "Have learners write simple sentences to accompany the pictures.",
+                    "Have learners share their work with the class. Note: (Give room for positive appreciation)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B3.4.14.1.2",
+                  "description": "Make a radio/TV presentations/performances",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Let Learners rehearse presenting information on radio or TV.",
+                    "Have learners generate ideas, plan and present them in groups as done on radio.",
+                    "Assign groups to present their ideas to the whole class.",
+                    "Plan for a live presentation/performance."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "5",
+      "name": "Using Writing Convention/Grammar Usage",
+      "sub_strands": [
+        {
+          "code": "5.1",
+          "name": "Using Capitalisation",
+          "content_standards": [
+            {
+              "code": "B3.5.1.1",
+              "description": "Apply knowledge of capitalisation in writing",
+              "indicators": [
+                {
+                  "code": "B3.5.1.1.1",
+                  "description": "Use capital letters to write initials and abbreviations",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Introduce initials and abbreviations in context.",
+                    "Provide learners with sentences or texts containing initials and abbreviations for them to identify. e. g. WHO - World Health Organisation; K. S. Manu - Kofi Sakyi Manu",
+                    "Give texts having full names of people and organisations.",
+                    "Ask learners to rewrite the text and replace the full names of people and organisations with initials and abbreviations."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B3.5.1.1.2",
+                  "description": "Demonstrate the ability to capitalise titles of texts",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Provide sample varied stories and passages whose titles or headings have capital letters at the beginning of content words, e.g. \"Ananse and the Wisdom Pot\".",
+                    "Put learners into groups to study the titles/headings and discover the use of capital letters in context.",
+                    "Have groups present their observations.",
+                    "Give learners titles/headings of stories or texts in lower case for them to re-write using capital letters at the beginning of content words."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "5.2",
+          "name": "Using Punctuation",
+          "content_standards": [
+            {
+              "code": "B3.5.2.1",
+              "description": "Apply knowledge of the use of punctuation in communication",
+              "indicators": [
+                {
+                  "code": "B3.5.2.1.1",
+                  "description": "Use full stops in initials and abbreviations",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Self-Development"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Revise the use of the full stop (.).",
+                    "Provide a short passage of about four sentences. Pair learners place a full stop at the end of each sentence.",
+                    "Introduce full stops in initials and abbreviations. e.g. Mr. Badu - Mister Badu, A. O. Boateng – Adom Opoku Boateng",
+                    "Provide opportunities for learners to practise using full stops in initials of their names, and abbreviations."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B3.5.2.1.2",
+                  "description": "Use commas appropriately to list items",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Help learners to separate items in a list, using commas, e.g. My friend has a pen, pencil, eraser and a book."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B3.5.2.1.3",
+                  "description": "Identify and use the apostrophe to show possession",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Introduce the apostrophe showing possession in context. e.g. Kofi's mother has travelled."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "5.4",
+          "name": "Using Action Words",
+          "content_standards": [
+            {
+              "code": "B3.5.4.1",
+              "description": "Apply knowledge of action words in communication",
+              "indicators": [
+                {
+                  "code": "B3.5.4.1.1",
+                  "description": "Identify the present continuous form of action words in spoken and written communication",
+                  "core_competencies": [
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Through demonstration, assist learners to use the continuous form of the action words such as running, eating and sitting.",
+                    "Provide sentences and let learners identify the continuous form of the action words: e.g. Adongo is running with the ball."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B3.5.4.1.2",
+                  "description": "Use the present continuous form of verbs to describe actions taking place at the time of speaking",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Through examples, assist learners to use the continuous forms of action words in sentences. e.g. Aba is singing. They are jumping.",
+                    "Present action pictures for learners to write simple sentences about the actions taking place."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B3.5.4.1.3",
+                  "description": "Use simple past and the past continuous forms of verbs to express past actions",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Revise the use of the present simple and present continuous tenses.",
+                    "Introduce the new form, one at a time, using examples and situations.",
+                    "Provide examples for practice through drills and creation of situations."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "5.5",
+          "name": "Using Qualifying Words - Adjectives",
+          "content_standards": [
+            {
+              "code": "B3.5.5.1",
+              "description": "Apply knowledge of adjectives in communication",
+              "indicators": [
+                {
+                  "code": "B3.5.5.1.1",
+                  "description": "Identify and use adjectives in short sentences to describe height, length, etc",
+                  "core_competencies": [
+                    "Communication Collaboration",
+                    "Leadership Skills"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Provide sentences with simple adjectives for learners to identify, e.g. I saw a tall tree.",
+                    "Put learners in groups to use the adjectives identified in simple sentences."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "5.6",
+          "name": "Using Qualifying Words – Adverbs",
+          "content_standards": [
+            {
+              "code": "B3.5.6.1",
+              "description": "Show understanding of adverbs in communication",
+              "indicators": [
+                {
+                  "code": "B3.5.6.1.1",
+                  "description": "Identify qualifying words",
+                  "core_competencies": [
+                    "Communication Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Provide sentences with simple adverbs for learners to identify. e.g. i. He walked quickly to the church. ii. She danced beautifully.",
+                    "Elicit other adverbs and provide practice."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B3.5.6.1.2",
+                  "description": "Use adverbs correctly to express time, frequency, etc.",
+                  "core_competencies": [
+                    "Communication Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Guide learners with examples and situations to use adverbs of time and frequency."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "5.7",
+          "name": "Using Simple Prepositions",
+          "content_standards": [
+            {
+              "code": "B3.5.7.1",
+              "description": "Apply the knowledge of simple prepositions in oral and written communication",
+              "indicators": [
+                {
+                  "code": "B3.5.7.1.1",
+                  "description": "Identify prepositions in sentences to indicate directions and means, e.g. by bus",
+                  "core_competencies": [
+                    "Communication Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Provide sample sentences. e.g. means - We are going home by bus. direction - The monkey is climbing up the tree.",
+                    "Guide learners to discover the meaning of the sentences.",
+                    "Draw learners' attention to the words as prepositions.",
+                    "Have learners complete sentences with given prepositions that indicate means and direction. e.g. Mr. Badu is travelling ________ train."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "5.9",
+          "name": "Using Simple and Compound Sentences",
+          "content_standards": [
+            {
+              "code": "B3.5.9.1",
+              "description": "Demonstrate understanding of compound sentences in writing",
+              "indicators": [
+                {
+                  "code": "B3.5.9.1.1",
+                  "description": "Identify and use coordinating conjunctions to join similar ideas or contrasting ideas in sentences",
+                  "core_competencies": [
+                    "Communication Collaboration",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Demonstrate the structure of a compound sentence by joining simple sentences with and. e.g. simple sentences: The boy woke up. The boy prayed. Conjunction: And. compound sentence: The boy woke up and prayed.",
+                    "Have learners identify the coordinating conjunction in the sentence.",
+                    "Put learners in groups to form simple sentences.",
+                    "Have groups join the simple sentences with and and but."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "5.10",
+          "name": "Spelling",
+          "content_standards": [
+            {
+              "code": "B3.5.10.1",
+              "description": "Use phonics knowledge to spell words",
+              "indicators": [
+                {
+                  "code": "B3.5.10.1.1",
+                  "description": "Spell phonically irregular words correctly",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Have learners play the Pick and Spell game to spell phonically irregular words. e. g. enough, answer, because, bought.",
+                    "Dictate the words for learners to spell.",
+                    "Have learners use these words in oral and written sentences.",
+                    "Provide sentences with blank spaces for learners to fill in the blanks using the words they have learnt to spell. e.g. bought, answer, because, enough etc. ii. I drink ------- water. iii. Your ................. is wrong. iv. I miss the class ..................... I was late. v. My father ................... chocolate."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "6",
+      "name": "Extensive Reading",
+      "sub_strands": [
+        {
+          "code": "6.1",
+          "name": "Building the Love and Culture of Reading",
+          "content_standards": [
+            {
+              "code": "B3.6.1.1",
+              "description": "Read widely for pleasure and demonstrate independent reading and learning in the literary area",
+              "indicators": [
+                {
+                  "code": "B3.6.1.1.1",
+                  "description": "Read a variety of age and level-appropriate books and summarise them",
+                  "core_competencies": [
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Using the Author's chair, introduce the reading/library time.",
+                    "Have a variety of age/level-appropriate books for learners to make a choice from.",
+                    "Introduce narratives, expository, procedural texts to learners.",
+                    "Guide learners to select books for readings"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

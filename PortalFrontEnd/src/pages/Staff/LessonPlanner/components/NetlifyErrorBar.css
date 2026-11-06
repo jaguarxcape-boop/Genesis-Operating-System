@@ -152,13 +152,95 @@
 @media (max-width: 640px) {
   .netlify-error-bar {
     bottom: calc(76px + env(safe-area-inset-bottom, 0px));
-    padding: 10px 14px;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px 12px;
+    width: calc(100% - 24px);
+    max-width: 480px;
+    max-height: min(42dvh, 340px);
+    overflow: hidden;
+    padding: 12px;
+    border-radius: 16px;
+    box-shadow:
+      0 16px 40px -16px rgba(0, 0, 0, 0.62),
+      0 0 0 1px rgba(239, 68, 68, 0.08);
   }
+
+  .netlify-error-content {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+    width: 100%;
+  }
+
+  .netlify-error-lead {
+    gap: 8px;
+  }
+
+  .netlify-error-icon-badge {
+    width: 30px;
+    height: 30px;
+  }
+
+  .netlify-error-tag {
+    padding: 4px 8px;
+  }
+
+  .netlify-error-text {
+    display: block;
+    max-height: min(22dvh, 170px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    padding-right: 4px;
+  }
+
+  .netlify-error-message {
+    font-size: 0.875rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+
   .netlify-error-actions {
+    grid-column: 1 / -1;
     justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .btn-netlify-retry {
+    min-width: 88px;
+    min-height: 44px;
+    justify-content: center;
+    padding: 8px 14px;
+    border-radius: 10px;
+  }
+
+  .btn-netlify-dismiss {
+    width: 44px;
+    height: 44px;
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  .btn-netlify-retry:focus-visible,
+  .btn-netlify-dismiss:focus-visible {
+    outline: 3px solid #fca5a5;
+    outline-offset: 2px;
+  }
+}
+
+@media (max-width: 360px) {
+  .netlify-error-bar {
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    width: calc(100% - 16px);
+    padding: 10px;
+  }
+
+  .netlify-error-message {
+    font-size: 0.82rem;
   }
 }
 

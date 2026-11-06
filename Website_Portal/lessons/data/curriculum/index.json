@@ -27,6 +27,30 @@
       "taxonomy": "lower-primary/creative-arts/basic-3.curriculum.json"
     },
     {
+      "department": "LOWER_PRIMARY",
+      "level": "Basic 1",
+      "subject": "English Language",
+      "notes_mode": "written",
+      "period_minutes": 60,
+      "taxonomy": "lower-primary/english-language/basic-1.curriculum.json"
+    },
+    {
+      "department": "LOWER_PRIMARY",
+      "level": "Basic 2",
+      "subject": "English Language",
+      "notes_mode": "written",
+      "period_minutes": 60,
+      "taxonomy": "lower-primary/english-language/basic-2.curriculum.json"
+    },
+    {
+      "department": "LOWER_PRIMARY",
+      "level": "Basic 3",
+      "subject": "English Language",
+      "notes_mode": "written",
+      "period_minutes": 60,
+      "taxonomy": "lower-primary/english-language/basic-3.curriculum.json"
+    },
+    {
       "department": "UPPER_PRIMARY",
       "level": "Basic 4",
       "subject": "Creative Arts",
@@ -173,6 +197,46 @@
     },
     {
       "department": "JHS",
+      "level": "JHS 2",
+      "subject": "Creative Arts",
+      "notes_mode": "exam",
+      "period_minutes": 60,
+      "taxonomy": "jhs/creative-arts/basic-8.curriculum.json"
+    },
+    {
+      "department": "JHS",
+      "level": "JHS 3",
+      "subject": "Creative Arts",
+      "notes_mode": "exam",
+      "period_minutes": 60,
+      "taxonomy": "jhs/creative-arts/basic-9.curriculum.json"
+    },
+    {
+      "department": "JHS",
+      "level": "JHS 1",
+      "subject": "Computing",
+      "notes_mode": "exam",
+      "period_minutes": 60,
+      "taxonomy": "jhs/computing/basic-7.curriculum.json"
+    },
+    {
+      "department": "JHS",
+      "level": "JHS 2",
+      "subject": "Computing",
+      "notes_mode": "exam",
+      "period_minutes": 60,
+      "taxonomy": "jhs/computing/basic-8.curriculum.json"
+    },
+    {
+      "department": "JHS",
+      "level": "JHS 3",
+      "subject": "Computing",
+      "notes_mode": "exam",
+      "period_minutes": 60,
+      "taxonomy": "jhs/computing/basic-9.curriculum.json"
+    },
+    {
+      "department": "JHS",
       "level": "JHS 1",
       "subject": "Religious and Moral Education",
       "notes_mode": "exam",
@@ -202,6 +266,14 @@
       "notes_mode": "exam",
       "period_minutes": 60,
       "taxonomy": "jhs/social-studies/jhs-1.curriculum.json"
+    },
+    {
+      "department": "JHS",
+      "level": "JHS 2",
+      "subject": "Social Studies",
+      "notes_mode": "exam",
+      "period_minutes": 60,
+      "taxonomy": "jhs/social-studies/jhs-2.curriculum.json"
     },
     {
       "department": "JHS",
