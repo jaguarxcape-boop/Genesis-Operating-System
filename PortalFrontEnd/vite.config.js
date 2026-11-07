@@ -83,7 +83,7 @@ export default defineConfig({
     drop: ['console', 'debugger']
   },
   build: {
-    outDir: path.resolve(fileURLToPath(import.meta.url), '..', '..', 'Website_Portal', 'frontend_dist'),
+    outDir: path.resolve(fileURLToPath(import.meta.url), '..', '..', 'Website_Portal', 'dist'),
     emptyOutDir: true,
     rollupOptions: {
       input: {

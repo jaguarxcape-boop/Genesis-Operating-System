@@ -1,0 +1,19 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <style>@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@700&amp;display=swap');</style>
+  <defs>
+    <linearGradient id="dawn" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff9166"/>
+      <stop offset="100%" stop-color="#6c5ce7"/>
+    </linearGradient>
+    <filter id="emboss" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="4" dy="4" stdDeviation="5" flood-color="#a9b4c9" flood-opacity="0.7"/>
+      <feDropShadow dx="-4" dy="-4" stdDeviation="5" flood-color="#ffffff" flood-opacity="0.9"/>
+    </filter>
+  </defs>
+
+  <rect width="512" height="512" rx="120" fill="#e7ecf3"/>
+
+  <text x="256" y="310" text-anchor="middle" font-family="Outfit, sans-serif" font-weight="700" font-size="200" letter-spacing="-3" filter="url(#emboss)">
+    <tspan fill="#2b2f45">G</tspan><tspan fill="url(#dawn)">Os</tspan>
+  </text>
+</svg>
