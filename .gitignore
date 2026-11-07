@@ -10,9 +10,6 @@ ENV/
 build/
 develop-eggs/
 dist/
-# AddinyHost deploys Website_Portal as the app root, so ship its prebuilt frontend.
-!Website_Portal/dist/
-!Website_Portal/dist/**
 downloads/
 eggs/
 .eggs/

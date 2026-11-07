@@ -22,7 +22,7 @@ from sentry_sdk.integrations.django import DjangoIntegration
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
-FRONTEND_DIST = BASE_DIR / "dist"
+FRONTEND_DIST = BASE_DIR / "frontend_dist"
 
 
 def load_dotenv(path, override=False):
