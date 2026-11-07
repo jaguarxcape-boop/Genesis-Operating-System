@@ -275,6 +275,11 @@ export default function CurriculumSelector({
   const isLearnerNotes = docType === 'learner_notes';
   const visibleSteps = isLearnerNotes ? LEARNER_NOTES_STEPS : LESSON_PLAN_STEPS;
   const progressStepIndex = Math.max(0, visibleSteps.findIndex((step) => step.id === activeStep));
+  const [highestProgressIndex, setHighestProgressIndex] = useState(() => progressStepIndex);
+
+  useEffect(() => {
+    setHighestProgressIndex((prev) => Math.max(prev, progressStepIndex));
+  }, [progressStepIndex]);
 
   useEffect(() => {
     if (performanceIndicatorRetryAfter == null) return undefined;
@@ -323,6 +328,7 @@ export default function CurriculumSelector({
     const week = getCurrentWeekDates();
     activeStepRef.current = 1;
     setActiveStep(1);
+    setHighestProgressIndex(0);
     setStepDirection('backward');
     setSelectedSubject('');
     setSelectedLevel('');
@@ -509,6 +515,7 @@ export default function CurriculumSelector({
   const handleLevelChange = (value) => {
     setSelectedLevel(value);
     setIsChangingLevel(false);
+    setHighestProgressIndex(1);
     setSelectedSubject('');
     setSelectedStrandCode('');
     setExpandedStrandCode('');
@@ -1087,6 +1094,7 @@ export default function CurriculumSelector({
     playSound('select');
     if (nextType !== docType) {
       setDocType(nextType);
+      setHighestProgressIndex(0);
       setTargetPerformanceIndicator('');
       setObjectiveApplied(false);
       setIsEditingObjective(false);
@@ -1261,7 +1269,7 @@ export default function CurriculumSelector({
     : isStep1Valid && isStep2Valid && isStep3Valid &&
       isStep4Valid && isStep5Valid && isStep6Valid && isStep7Valid;
 
-  const validByStep = {
+  const validByStep = useMemo(() => ({
     1: isStep1Valid,
     2: isStep2Valid,
     3: isStep3Valid,
@@ -1270,19 +1278,27 @@ export default function CurriculumSelector({
     6: isStep6Valid,
     7: isStep7Valid,
     8: isAllValid,
-  };
+  }), [isStep1Valid, isStep2Valid, isStep3Valid, isStep4Valid, isStep5Valid, isStep6Valid, isStep7Valid, isAllValid]);
 
-  const stepCompleted = (id) => {
-    if (id === 1) return isStep1Valid;
-    if (id === 2) return isStep2Valid;
-    if (id === 3) return isStep3Valid;
-    if (id === 4) return isStep4Valid;
-    if (id === 5) return isStep5Valid;
-    if (id === 6) return isStep6Valid;
-    if (id === 7) return isStep7Valid;
+  const stepCompleted = useCallback((id) => {
+    const stepIndex = visibleSteps.findIndex((step) => step.id === id);
+    if (stepIndex === -1) return false;
+
+    // A step cannot be completed if it has not been reached yet
+    if (stepIndex > highestProgressIndex) return false;
+
+    // A step cannot be completed if its own inputs are invalid
+    if (!validByStep[id]) return false;
+
+    // A step cannot be completed if any preceding step in the sequence is invalid
+    for (let i = 0; i < stepIndex; i++) {
+      const priorStepId = visibleSteps[i].id;
+      if (!validByStep[priorStepId]) return false;
+    }
+
     if (id === 8) return isAllValid && !isGenerating;
-    return false;
-  };
+    return true;
+  }, [visibleSteps, highestProgressIndex, validByStep, isAllValid, isGenerating]);
 
   const previousVisibleStep = visibleSteps[Math.max(0, progressStepIndex - 1)];
 

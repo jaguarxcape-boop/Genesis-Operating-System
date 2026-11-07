@@ -2,11 +2,11 @@ import { create } from 'zustand';
 import { ENDPOINTS, PLATFORM_DOMAIN } from '../api/config';
 
 const getManifestIconSrc = (logo) => {
-    if (!logo || typeof logo !== 'string') return '/icon-512.png';
+    if (!logo || typeof logo !== 'string') return '/static/icon-512.png';
     try {
         return new URL(logo, window.location.origin).href;
     } catch {
-        return '/icon-512.png';
+        return '/static/icon-512.png';
     }
 };
 
@@ -75,7 +75,7 @@ const useTenantStore = create((set, get) => ({
                     subdomain: null,
                     schoolId: null,
                 });
-                updateDynamicManifest('GenesisOs AI Coach', '#0f172a', '/icon-512.png');
+                updateDynamicManifest('GenesisOs AI Coach', '#0f172a', '/static/icon-512.png');
                 document.title = 'GenesisOs AI Coach | Ghana NaCCA lesson plans and learner notes';
                 return;
             }
@@ -105,7 +105,7 @@ const useTenantStore = create((set, get) => ({
                     isLoading: false,
                     schoolName: 'GenesisOs'
                 });
-                updateDynamicManifest('GenesisOs', '#0f172a', '/icon-512.png');
+                updateDynamicManifest('GenesisOs', '#0f172a', '/static/icon-512.png');
                 return;
             }
 

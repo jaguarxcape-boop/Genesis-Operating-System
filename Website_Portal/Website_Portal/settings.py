@@ -429,14 +429,28 @@ SIMPLE_JWT = {
 # CORS – allow dynamic institutional subdomains
 # ---------------------------------------------------------------------------
 # Allow localhost for development if no origins specified
-default_cors = ["http://localhost:5173", "http://127.0.0.1:5173"] if DEBUG else []
+default_cors = [
+    "http://localhost:8000",
+    "http://127.0.0.1:8000",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+] if DEBUG else []
 CORS_ALLOWED_ORIGINS = env_list(
     "CORS_ALLOWED_ORIGINS",
     default=default_cors,
 )
-CORS_ALLOWED_ORIGIN_REGEXES = [
-    r"^http://.*\.localhost:5173$",  # Crucial for Multi-Tenant Dev
+default_cors_regexes = [
+    r"^https?://.*\.localhost(:\d+)?$",  # Crucial for Multi-Tenant Dev (any port)
+    r"^https?://localhost(:\d+)?$",
+    r"^https?://127\.0\.0\.1(:\d+)?$",
+] if DEBUG else [
+    r"^https://.*\.genesisengine\.(org|net)$",
+    r"^https://genesisengine\.(org|net)$",
 ]
+CORS_ALLOWED_ORIGIN_REGEXES = env_list(
+    "CORS_ALLOWED_ORIGIN_REGEXES",
+    default=default_cors_regexes,
+)
 CORS_ALLOW_CREDENTIALS = True
 
 CORS_ALLOW_HEADERS = list(default_headers) + [

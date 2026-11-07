@@ -61,13 +61,13 @@ const getApiBaseUrl = () => {
     if (!base) {
         const isLocalhostEnv = hostname === 'localhost' || hostname.endsWith('.localhost') || hostname === '127.0.0.1';
         if (isLocalhostEnv) {
-            // Special case for local dev: API is usually on 8000, Frontend on 5173
-            // If we are on a subdomain (e.g. school.localhost:5173), we want school.localhost:8000/api
+            // When already running on backend port (e.g. Django serving frontend dist at learn.localhost:8000)
             const port = window.location.port;
-            if (port === '5173') {
-                return `${protocol}://${hostname}:8000/api`;
+            if (port === '8000') {
+                return `${protocol}://${currentHost}/api`;
             }
-            return `${protocol}://localhost:8000/api`;
+            // When frontend is on Vite/dev server (e.g. 5173), target Django on port 8000 with matching hostname/subdomain
+            return `${protocol}://${hostname}:8000/api`;
         } else {
             base = currentHost; // Default for Render/Production (same-domain API)
         }
@@ -94,7 +94,11 @@ const getMediaBaseUrl = () => {
     const hostname = window.location.hostname;
     const isLocalhostEnv = hostname === 'localhost' || hostname.endsWith('.localhost') || hostname === '127.0.0.1';
     if (isLocalhostEnv) {
-        return `${protocol}://localhost:8000`;
+        const port = window.location.port;
+        if (port === '8000') {
+            return `${protocol}://${window.location.host}`;
+        }
+        return `${protocol}://${hostname}:8000`;
     }
     return '';
 };
