@@ -11,7 +11,7 @@ import tempfile
 from pathlib import Path
 from unittest.mock import patch
 
-from django.test import SimpleTestCase
+from django.test import TestCase
 
 from lessons.management.commands.seed_curriculum import (
     canonical_level_name,
@@ -28,7 +28,7 @@ def _write(path, payload):
     return path
 
 
-class CatalogHelperTests(SimpleTestCase):
+class CatalogHelperTests(TestCase):
     def test_subject_aliases_and_slugs_resolve(self):
         catalog = {
             'subjects': {

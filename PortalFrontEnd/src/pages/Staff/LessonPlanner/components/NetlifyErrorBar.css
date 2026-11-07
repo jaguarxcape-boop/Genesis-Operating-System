@@ -153,14 +153,15 @@
   .netlify-error-bar {
     bottom: calc(76px + env(safe-area-inset-bottom, 0px));
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 8px 12px;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    align-items: start;
+    gap: 8px 10px;
     width: calc(100% - 24px);
     max-width: 480px;
     max-height: min(42dvh, 340px);
-    overflow: hidden;
-    padding: 12px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 12px 14px;
     border-radius: 16px;
     box-shadow:
       0 16px 40px -16px rgba(0, 0, 0, 0.62),
@@ -169,14 +170,19 @@
 
   .netlify-error-content {
     display: grid;
-    grid-column: 1 / -1;
+    grid-column: 1;
+    grid-row: 1;
     grid-template-columns: minmax(0, 1fr);
-    gap: 9px;
-    width: 100%;
+    gap: 8px;
+    min-width: 0;
+    width: auto;
   }
 
   .netlify-error-lead {
-    gap: 8px;
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 6px;
   }
 
   .netlify-error-icon-badge {
@@ -189,28 +195,30 @@
   }
 
   .netlify-error-text {
-    display: block;
-    max-height: min(22dvh, 170px);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-gutter: stable;
-    padding-right: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    max-height: none;
+    overflow: visible;
+    min-width: 0;
   }
 
   .netlify-error-message {
     font-size: 0.875rem;
-    line-height: 1.5;
+    line-height: 1.45;
     overflow-wrap: anywhere;
     word-break: normal;
   }
 
   .netlify-error-actions {
-    grid-column: 1 / -1;
-    justify-content: flex-end;
-    gap: 8px;
+    display: contents;
   }
 
   .btn-netlify-retry {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: start;
     min-width: 88px;
     min-height: 44px;
     justify-content: center;
@@ -219,6 +227,10 @@
   }
 
   .btn-netlify-dismiss {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    align-self: start;
     width: 44px;
     height: 44px;
     justify-content: center;
@@ -237,6 +249,7 @@
     bottom: calc(84px + env(safe-area-inset-bottom, 0px));
     width: calc(100% - 16px);
     padding: 10px;
+    column-gap: 8px;
   }
 
   .netlify-error-message {

@@ -512,7 +512,7 @@
   }
   .curriculum-selected-level > span { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; }
   .curriculum-selected-level > span svg { color: #818cf8; }
-  .curriculum-selected-level button { padding: 6px 8px; color: #a5b4fc; background: transparent; border: 0; font-size: 0.74rem; font-weight: 700; cursor: pointer; }
+  .curriculum-selected-level button { min-height: 44px; padding: 6px 8px; color: #a5b4fc; background: transparent; border: 0; font-size: 0.74rem; font-weight: 700; cursor: pointer; }
   .curriculum-selected-level button:focus-visible { outline: 2px solid #818cf8; outline-offset: 2px; border-radius: 5px; }
   .curriculum-subject-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .curriculum-choice-card {

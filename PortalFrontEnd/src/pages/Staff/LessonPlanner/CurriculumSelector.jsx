@@ -1472,7 +1472,7 @@ export default function CurriculumSelector({
           />
         )}
       </div>
-      {activeStep !== 1 && <WizardNavigationDock
+      <WizardNavigationDock
         progressStepIndex={progressStepIndex}
         visibleSteps={visibleSteps}
         activeStep={activeStep}
@@ -1491,7 +1491,7 @@ export default function CurriculumSelector({
         rateLimitBlocked={rateLimitBlocked}
         performanceIndicatorRateLimited={performanceIndicatorRateLimited}
         stepCompleted={stepCompleted}
-      />}
+      />
       <NetlifyErrorBar
         error={generateError || treeError || performanceIndicatorError}
         onDismiss={() => {

@@ -4,7 +4,7 @@
     "early-grade": {
       "code": "EARLY_GRADE",
       "label": "Early Grade",
-      "levels": ["Kindergarten 1", "Kindergarten 2"]
+      "levels": ["Creche", "Nursery 1", "Nursery 2", "Kindergarten 1", "Kindergarten 2"]
     },
     "lower-primary": {
       "code": "LOWER_PRIMARY",
@@ -40,6 +40,11 @@
     "BASIC YEAR 9": "JHS 3"
   },
   "subjects": {
+    "early-childhood-education": {
+      "name": "Early Childhood Education",
+      "code": "ECE",
+      "aliases": ["Early Child Education", "ECE"]
+    },
     "science": {
       "name": "Science",
       "code": "SCI",

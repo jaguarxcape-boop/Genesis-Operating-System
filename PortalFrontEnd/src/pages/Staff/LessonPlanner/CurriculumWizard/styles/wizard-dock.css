@@ -3,13 +3,13 @@
    Respects Genesis OS Design System Theme (Light & Dark)
    ────────────────────────────────────────────────────────────────────────── */
 .wizard-navigation-dock {
-  position: sticky;
-  bottom: 0;
+  position: fixed;
+  bottom: max(8px, env(safe-area-inset-bottom, 0px));
   left: 0;
   right: 0;
-  width: 100%;
-  z-index: 50;
-  margin-top: 16px;
+  width: min(1120px, calc(100% - 24px));
+  z-index: 850;
+  margin: 0 auto;
   padding: 12px 20px;
   background: var(--color-surface, #ffffff);
   border: 1px solid var(--border-color, #e2e8f0);
@@ -243,6 +243,7 @@
 }
 
 @media (max-width: 560px) {
+
   .learner-plan-wizard .nav-dock-mobile-progress {
     display: flex;
     align-items: baseline;
@@ -261,16 +262,15 @@
     white-space: nowrap;
   }
   .learner-plan-wizard .wizard-navigation-dock {
-    position: sticky;
-    bottom: 0;
+    position: fixed;
+    bottom: max(8px, env(safe-area-inset-bottom, 0px));
     left: 0;
     right: 0;
     width: calc(100% - 12px);
-    justify-self: center;
     min-width: 0;
     max-width: none;
     transform: none;
-    margin-top: 0;
+    margin: 0 auto;
     box-sizing: border-box;
     padding: 8px;
     border-radius: 14px;
@@ -279,13 +279,15 @@
 
   .learner-plan-wizard .nav-dock-container {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 4px;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 4px 8px;
     min-width: 0;
   }
 
   .learner-plan-wizard .nav-dock-center {
     display: grid;
+    grid-column: 1 / -1;
+    grid-row: 1;
     width: 100%;
     min-width: 0;
     overflow: hidden;
@@ -316,6 +318,15 @@
   .learner-plan-wizard .nav-dock-left,
   .learner-plan-wizard .nav-dock-right {
     width: 100%;
+    grid-row: 2;
+  }
+
+  .learner-plan-wizard .nav-dock-left {
+    grid-column: 1;
+  }
+
+  .learner-plan-wizard .nav-dock-right {
+    grid-column: 2;
   }
 
   .learner-plan-wizard .nav-dock-left {

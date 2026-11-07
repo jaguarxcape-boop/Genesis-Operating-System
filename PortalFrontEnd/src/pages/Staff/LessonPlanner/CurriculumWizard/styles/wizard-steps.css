@@ -30,8 +30,8 @@
 @media (max-width: 860px) {
   .learner-plan-wizard .material-type-step {
     position: fixed;
-    inset: 64px 0 72px;
-    height: calc(100dvh - 136px);
+    inset: 64px 0 calc(138px + env(safe-area-inset-bottom, 0px));
+    height: auto;
     z-index: 800;
     display: flex;
     flex-direction: column;
@@ -62,12 +62,12 @@
     scrollbar-width: none;
     touch-action: pan-x pan-y;
     flex: 0 0 auto;
-    height: 220px !important;
-    min-height: 220px !important;
-    flex-basis: 220px !important;
+    height: auto !important;
+    min-height: 296px !important;
+    flex-basis: auto !important;
     width: 100%;
-    align-items: center;
-    padding: 8px 8px 10px;
+    align-items: stretch;
+    padding: 10px 8px 12px;
     margin-inline: -8px;
     cursor: grab;
   }
@@ -85,13 +85,13 @@
   .material-type-carousel .experience-type-card {
     flex: 0 0 min(92vw, 390px);
     min-width: min(92vw, 390px);
-    height: clamp(208px, 28vh, 244px);
-    min-height: 208px;
+    height: auto;
+    min-height: 274px;
     scroll-snap-align: center;
     scroll-snap-stop: always;
     justify-content: flex-start;
-    gap: 6px;
-    padding-block: 14px;
+    gap: 12px;
+    padding: 18px;
     background: #12192c;
     border: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.5), -2px -2px 8px rgba(255, 255, 255, 0.02);
@@ -158,22 +158,23 @@
   }
 
   .material-type-carousel .card-feature-chips {
-    margin-top: 4px;
+    margin-top: 6px;
     padding-left: 0;
     min-height: 0;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
+    gap: 8px;
   }
 
   .material-type-carousel .feature-chip {
-    min-height: 20px;
-    padding-inline: 7px;
-    font-size: 0.6875rem;
-    line-height: 1;
+    min-height: 24px;
+    padding-inline: 8px;
+    font-size: 0.72rem;
+    line-height: 1.2;
   }
 
   .material-type-carousel .experience-type-desc {
-    font-size: 0.8125rem;
-    line-height: 1.35;
+    font-size: 0.875rem;
+    line-height: 1.5;
     color: #9ca3af;
   }
 
@@ -198,9 +199,13 @@
     margin-top: 0;
   }
 
-  @media (max-height: 650px) {
+  .learner-plan-wizard .material-type-mobile-continue {
+    display: none;
+  }
+
+  @media (max-height: 700px) {
     .learner-plan-wizard .material-type-step {
-      inset: 64px 0 72px;
+      inset: 64px 0 calc(138px + env(safe-area-inset-bottom, 0px));
       padding-block: 12px;
     }
 
@@ -217,17 +222,17 @@
     }
 
     .experience-types-grid.material-type-carousel {
-      height: 206px !important;
-      min-height: 206px !important;
-      flex-basis: 206px !important;
-      padding-block: 8px;
+      height: auto !important;
+      min-height: 246px !important;
+      flex-basis: auto !important;
+      padding-block: 0;
     }
 
     .material-type-carousel .experience-type-card {
-      height: 190px;
-      min-height: 190px;
-      padding: 14px 16px;
-      gap: 8px;
+      height: auto;
+      min-height: 244px;
+      padding: 16px;
+      gap: 10px;
     }
 
     .material-type-carousel .experience-type-title {
@@ -235,15 +240,12 @@
     }
 
     .material-type-carousel .card-top-row {
-      height: 44px;
+      height: auto;
+      min-height: 44px;
       margin-bottom: 0;
     }
 
-    .material-type-carousel .card-feature-chips {
-      display: none;
-    }
-
-    .material-type-carousel .card-radio-indicator {
+    .material-type-carousel .card-top-row .card-feature-chips {
       display: none;
     }
 
@@ -252,12 +254,16 @@
       overflow: hidden;
       -webkit-box-orient: vertical;
       -webkit-line-clamp: 3;
-      font-size: 0.78rem;
-      line-height: 1.35;
+      font-size: 0.8125rem;
+      line-height: 1.45;
     }
 
     .material-type-carousel-controls {
       margin-block: -8px 4px;
+    }
+
+    .material-type-step .selector-hint {
+      display: none;
     }
 
     .material-type-mobile-continue {
@@ -285,7 +291,7 @@
     min-height: 48px;
     border: 0;
     border-radius: 12px;
-    margin-top: 2px;
+    margin-top: auto;
     background: #4f46e5;
     color: #fff;
     font: inherit;
