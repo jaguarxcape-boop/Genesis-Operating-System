@@ -2,6 +2,9 @@ import { useRef } from 'react';
 import { Check, Plus, Target, Trash2, X } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import ActionVerbPicker from './ActionVerbPicker';
+import useModalBackIntercept from '../../../../hooks/useModalBackIntercept';
+import useBottomSheetGesture from '../../../../hooks/useBottomSheetGesture';
+import { playSound } from '../../../../utils/soundEngine';
 
 export default function LessonObjectivesModal({
   indicator,
@@ -13,6 +16,17 @@ export default function LessonObjectivesModal({
   onSelect,
 }) {
   const objectiveInputRefs = useRef(new Map());
+
+  // Intercept hardware / browser back button on mobile
+  useModalBackIntercept(Boolean(indicator), onClose);
+
+  // iOS-style drag down to dismiss gesture on mobile
+  const { sheetRef, dragProps } = useBottomSheetGesture({
+    onDismiss: onClose,
+    threshold: 110,
+    enabled: typeof window !== 'undefined' && window.innerWidth <= 640,
+  });
+
   if (!indicator) return null;
 
   const rawPi = getIndicatorPi(indicator.code);
@@ -33,12 +47,19 @@ export default function LessonObjectivesModal({
       role="presentation"
     >
       <div
+        ref={sheetRef}
         className="objective-modal-card"
         role="dialog"
         aria-modal="true"
         aria-labelledby="objective-modal-title"
+        {...dragProps}
       >
-        <div className="objective-modal-header">
+        {/* iOS Bottom Sheet Drag Handle */}
+        <div className="sheet-drag-handle-zone" aria-hidden="true">
+          <span className="sheet-drag-pill" />
+        </div>
+
+        <div className="objective-modal-header bottom-sheet-drag-zone">
           <div className="objective-modal-header-main">
             <div className="objective-modal-eyebrow">
               <Target size={15} className="objective-modal-icon" />
@@ -105,7 +126,11 @@ export default function LessonObjectivesModal({
           <button
             type="button"
             className="objective-add-btn"
-            onClick={() => addIndicatorPiLine(indicator.code)}
+            onClick={() => {
+              playSound('tap');
+              navigator.vibrate?.(8);
+              addIndicatorPiLine(indicator.code);
+            }}
           >
             <Plus size={15} aria-hidden="true" />
             <span>Add another objective</span>
@@ -131,6 +156,8 @@ export default function LessonObjectivesModal({
               type="button"
               className="btn-objective-done"
               onClick={() => {
+                playSound('success');
+                navigator.vibrate?.(10);
                 onClose();
                 onSelect();
               }}

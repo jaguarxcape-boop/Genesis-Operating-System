@@ -587,7 +587,44 @@
   box-shadow: 0 4px 14px rgba(79, 70, 229, 0.4);
 }
 
+.sheet-drag-handle-zone {
+  display: none;
+}
+
 @media (max-width: 640px) {
+  .sheet-drag-handle-zone {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    padding: 10px 0 2px;
+    touch-action: none;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .sheet-drag-pill {
+    width: 36px;
+    height: 5px;
+    border-radius: var(--apple-radius-pill, 9999px);
+    background: rgba(255, 255, 255, 0.28);
+    transition: background-color 160ms ease, transform 160ms ease;
+  }
+
+  .sheet-drag-handle-zone:active .sheet-drag-pill {
+    background: rgba(255, 255, 255, 0.45);
+    transform: scaleX(1.1);
+  }
+
+  [data-theme='light'] .sheet-drag-pill {
+    background: rgba(0, 0, 0, 0.22);
+  }
+
+  [data-theme='light'] .sheet-drag-handle-zone:active .sheet-drag-pill {
+    background: rgba(0, 0, 0, 0.38);
+  }
+
   .objective-modal-backdrop {
     padding: 0;
     align-items: flex-end;

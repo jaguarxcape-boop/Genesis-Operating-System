@@ -62,22 +62,72 @@
   100% { transform: none; opacity: 1; }
 }
 
-@keyframes wizardStepForward {
-  from { opacity: 0; transform: translateX(16px) scale(0.995); }
-  to { opacity: 1; transform: none; }
+/* ──────────────────────────────────────────────────────────────────────────
+   APPLE HIERARCHICAL STACK TRANSITIONS (Push & Pop)
+   GPU-accelerated directional transitions with Apple spring curve
+   ────────────────────────────────────────────────────────────────────────── */
+@keyframes appleStackPushIn {
+  from {
+    opacity: 0;
+    transform: translate3d(24px, 0, 0) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
 }
 
-@keyframes wizardStepBackward {
-  from { opacity: 0; transform: translateX(-16px) scale(0.995); }
-  to { opacity: 1; transform: none; }
+@keyframes appleStackPopIn {
+  from {
+    opacity: 0;
+    transform: translate3d(-24px, 0, 0) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
 }
 
 .learner-plan-wizard[data-step-direction='forward'] .wizard-step-container {
-  animation: wizardStepForward 320ms var(--apple-spring-ui, cubic-bezier(0.16, 1, 0.3, 1)) backwards;
+  animation: appleStackPushIn 340ms var(--apple-spring-ui, cubic-bezier(0.32, 0.72, 0, 1)) backwards;
+  will-change: transform, opacity;
 }
 
 .learner-plan-wizard[data-step-direction='backward'] .wizard-step-container {
-  animation: wizardStepBackward 320ms var(--apple-spring-ui, cubic-bezier(0.16, 1, 0.3, 1)) backwards;
+  animation: appleStackPopIn 340ms var(--apple-spring-ui, cubic-bezier(0.32, 0.72, 0, 1)) backwards;
+  will-change: transform, opacity;
+}
+
+@media (max-width: 560px) {
+  @keyframes appleMobilePushIn {
+    from {
+      opacity: 0;
+      transform: translate3d(36px, 0, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes appleMobilePopIn {
+    from {
+      opacity: 0;
+      transform: translate3d(-36px, 0, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  .learner-plan-wizard[data-step-direction='forward'] .wizard-step-container {
+    animation: appleMobilePushIn 320ms var(--apple-spring-ui, cubic-bezier(0.32, 0.72, 0, 1)) backwards;
+  }
+
+  .learner-plan-wizard[data-step-direction='backward'] .wizard-step-container {
+    animation: appleMobilePopIn 320ms var(--apple-spring-ui, cubic-bezier(0.32, 0.72, 0, 1)) backwards;
+  }
 }
 
 /* ──────────────────────────────────────────────────────────────────────────

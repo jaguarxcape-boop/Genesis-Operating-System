@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Maximize2,
   Minimize2,
@@ -31,6 +32,7 @@ import {
 } from 'lucide-react';
 import RichText from './RichText.jsx';
 import { richHtmlToPlainText, normaliseNoteShape } from './richText';
+import { formatSheetDate, normaliseKeyWords, toList } from './planViewUtils';
 import './SmartboardPresenter.css';
 
 /**
@@ -170,10 +172,21 @@ export default function SmartboardPresenter({ planData, editor, onClose }) {
     return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   };
 
+  // Lock document body scroll while presenter is open to prevent page bleed-through
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = originalOverflow;
+    };
+  }, []);
+
   // --- Fullscreen toggle ---
   const toggleFullscreen = () => {
+    const target = document.querySelector('.sb-presenter-overlay') || document.documentElement;
     if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen().catch((err) => {
+      target.requestFullscreen().catch((err) => {
         console.error('Failed to enter fullscreen:', err);
       });
       setIsFullscreen(true);
@@ -278,6 +291,7 @@ export default function SmartboardPresenter({ planData, editor, onClose }) {
   const classExercises = phases.class_exercises || planData?.class_exercises || [];
 
   // Live Values with Draft Bindings
+  const isLearnerNotes = !phases?.phase_1_starter && !phases?.phase_2_main_activities && (!!studyNotes?.sections?.length || !!studyNotes?.introduction || planData?.doc_type === 'learner_notes');
   const starterDuration = parseInt(getVal(`${lessonPathPrefix}.phase_1_starter.duration`, starter.duration || 5), 10) || 5;
   const starterTeacherAct = getVal(`${lessonPathPrefix}.phase_1_starter.teacher_activities`, starter.teacher_activities || starter.activity || starter.starter_activity || '');
   const starterLearnerAct = getVal(`${lessonPathPrefix}.phase_1_starter.learner_activities`, starter.learner_activities || starter.key_question || '');
@@ -287,15 +301,17 @@ export default function SmartboardPresenter({ planData, editor, onClose }) {
     ? `${lessonCollection}[${activeLessonIndex}].focus`
     : hasMultipleLessons
       ? `${lessonCollection}[${activeLessonIndex}].title`
-      : 'lesson_overview.topic';
+      : studyNotes?.topic
+        ? 'study_notes.topic'
+        : 'lesson_overview.topic';
   const rawTopicVal = getVal(
     topicPath,
-    activeLesson?.focus || activeLesson?.title || overview.topic || meta.sub_strand_name || 'Classroom Lesson',
+    activeLesson?.focus || activeLesson?.title || studyNotes?.topic || overview.topic || meta.sub_strand_name || 'Classroom Lesson',
   );
   const displayTopic = safeText(rawTopicVal, 'Classroom Lesson');
 
-  const subStrandPath = 'lesson_overview.sub_strand';
-  const subStrandVal = safeText(getVal(subStrandPath, overview.sub_strand || meta.sub_strand_name || 'General Topic'));
+  const subStrandPath = isLearnerNotes && studyNotes?.topic ? 'study_notes.topic' : 'lesson_overview.sub_strand';
+  const subStrandVal = safeText(getVal(subStrandPath, overview.sub_strand || studyNotes?.topic || meta.sub_strand_name || 'General Topic'));
 
   // Live Core Competencies
   const rawCompetencies = getList('lesson_overview.core_competencies', overview.core_competencies || meta.core_competencies || ['Critical Thinking and Problem Solving (CP)', 'Communication and Collaboration (CC)']);
@@ -311,7 +327,11 @@ export default function SmartboardPresenter({ planData, editor, onClose }) {
       ? activeLesson?.performance_indicators || []
       : Array.isArray(overview.performance_indicators) && overview.performance_indicators.length
         ? overview.performance_indicators
-        : [overview.lesson_objective || overview.key_learnings_or_objectives || 'Master key performance indicators for this sub-strand.']
+        : overview.lesson_objective || overview.key_learnings_or_objectives
+          ? [overview.lesson_objective || overview.key_learnings_or_objectives]
+          : meta.indicator_description
+            ? [meta.indicator_description]
+            : ['Master key performance indicators for this curriculum topic.']
   );
   const outcomesList = rawOutcomes.map((o) => safeText(o)).filter(Boolean);
 
@@ -357,7 +377,11 @@ export default function SmartboardPresenter({ planData, editor, onClose }) {
   slides.push({
     id: 'overview',
     type: 'overview',
-    tag: lessonLabel ? `${teachingDaysMode ? (weeklyPlanMode ? 'LESSON' : 'SESSION') : 'LESSON'} TARGETS • ${lessonLabel.toUpperCase()}` : 'LESSON OVERVIEW & TARGETS',
+    tag: isLearnerNotes
+      ? 'LEARNER STUDY NOTES • OVERVIEW'
+      : lessonLabel
+        ? `${teachingDaysMode ? (weeklyPlanMode ? 'LESSON' : 'SESSION') : 'LESSON'} TARGETS • ${lessonLabel.toUpperCase()}`
+        : 'LESSON OVERVIEW & TARGETS',
     title: displayTopic,
     subtitle: `${meta.subject || overview.subject || 'Subject'} • ${meta.level || overview.level || 'Basic School'} • ${meta.strand_name || 'Strand'}`,
     editableTitle: isEditing ? (
@@ -536,8 +560,263 @@ export default function SmartboardPresenter({ planData, editor, onClose }) {
     });
   }
 
-  // Slide 2: Phase 1 Starter & Warmup (Editable)
-  if (starterTeacherAct || starterLearnerAct || isEditing) {
+  if (isLearnerNotes) {
+    // Slide 2: Introduction (if present)
+    const introVal = getVal('study_notes.introduction', studyNotes.introduction || '');
+    if (introVal || isEditing) {
+      slides.push({
+        id: 'study_introduction',
+        type: 'intro',
+        tag: 'LEARNER STUDY NOTES • INTRODUCTION',
+        title: safeText(displayTopic),
+        subtitle: 'Lesson Context & Real-World Connection',
+        content: (
+          <div className="sb-starter-container">
+            <div className="sb-hero-callout" style={{ width: '100%', maxWidth: '960px', margin: '0 auto' }}>
+              <h3><BookOpen size={20} /> Introduction & Lesson Context</h3>
+              {isEditing ? (
+                <textarea
+                  className="sb-edit-textarea"
+                  style={{ minHeight: '180px' }}
+                  value={safeText(introVal)}
+                  onChange={(e) => setFieldVal('study_notes.introduction', e.target.value)}
+                  placeholder="Enter introduction text..."
+                />
+              ) : (
+                <RichText value={introVal} paragraphClass="sb-text-lg" listClass="sb-list-points" />
+              )}
+            </div>
+          </div>
+        )
+      });
+    }
+
+    // Slide 3+: Sections (Core Concept Slides)
+    const rawSections = Array.isArray(studyNotes.sections) ? studyNotes.sections : [];
+    rawSections.forEach((sec, idx) => {
+      const heading = getVal(`study_notes.sections[${idx}].heading`, sec.heading || `Concept Part ${idx + 1}`);
+      const rawPoints = getList(`study_notes.sections[${idx}].points`, sec.points || []);
+      const points = rawPoints.map((p) => safeText(p)).filter(Boolean);
+
+      slides.push({
+        id: `study_section_${idx}`,
+        type: 'notes',
+        tag: `CONCEPT SECTION (${idx + 1} of ${rawSections.length})`,
+        title: safeText(heading),
+        subtitle: 'Read, discuss and copy key ideas into your exercise books',
+        content: (
+          <div className="sb-notes-container">
+            <div className="sb-board-notepad">
+              <div className="sb-notepad-header">
+                <span className="sb-notepad-tag">
+                  <Edit3 size={16} /> {safeText(heading)}
+                </span>
+                <span className="sb-notepad-instruction">
+                  Copy into exercise books
+                </span>
+              </div>
+              <div className="sb-notes-points-list">
+                {isEditing ? (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                    {points.map((pt, pIdx) => (
+                      <div key={pIdx} className="sb-item-edit-row">
+                        <textarea
+                          className="sb-edit-textarea"
+                          style={{ minHeight: '65px' }}
+                          value={safeText(pt)}
+                          onChange={(e) => {
+                            const next = [...points];
+                            next[pIdx] = e.target.value;
+                            setFieldList(`study_notes.sections[${idx}].points`, next);
+                          }}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  points.map((pt, pIdx) => (
+                    <div key={pIdx} className="sb-note-item">
+                      <span className="sb-note-step-badge">{pIdx + 1}</span>
+                      <div className="sb-note-text">
+                        <RichText value={pt} paragraphClass="sb-text-lg" listClass="sb-list-points" />
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
+        )
+      });
+    });
+
+    // Slide 4: Key Words / Vocabulary
+    const rawKeyWords = normaliseKeyWords(studyNotes.key_words);
+    if (rawKeyWords.length > 0) {
+      slides.push({
+        id: 'study_key_words',
+        type: 'vocabulary',
+        tag: 'KEY VOCABULARY & DEFINITIONS',
+        title: 'Essential Terms to Master',
+        subtitle: 'Understand and use these curriculum terms correctly',
+        content: (
+          <div className="sb-overview-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '16px' }}>
+            {rawKeyWords.map((kw, kwIdx) => {
+              const term = getVal(`study_notes.key_words[${kwIdx}].term`, kw.term);
+              const meaning = getVal(`study_notes.key_words[${kwIdx}].meaning`, kw.meaning);
+              return (
+                <div key={kwIdx} className="sb-info-card" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <span className="sb-card-label" style={{ color: 'var(--sb-primary)' }}>
+                    <Sparkles size={14} /> Term {kwIdx + 1}
+                  </span>
+                  <h3 style={{ margin: 0, fontSize: '1.25rem', color: 'var(--sb-text-main)' }}>{safeText(term)}</h3>
+                  <p style={{ margin: 0, fontSize: '1rem', color: 'var(--sb-text-muted)', lineHeight: '1.5' }}>{safeText(meaning)}</p>
+                </div>
+              );
+            })}
+          </div>
+        )
+      });
+    }
+
+    // Slide 5: Practical Examples
+    const rawExamples = getList('study_notes.examples', toList(studyNotes.examples));
+    if (rawExamples.length > 0) {
+      slides.push({
+        id: 'study_examples',
+        type: 'examples',
+        tag: 'PRACTICAL EXAMPLES',
+        title: 'Curriculum Examples & Applications',
+        subtitle: 'How this concept applies in daily life and nature',
+        content: (
+          <div className="sb-starter-container">
+            <div className="sb-hero-callout" style={{ width: '100%', maxWidth: '960px', margin: '0 auto' }}>
+              <h3><Award size={18} /> Illustrated Examples</h3>
+              <ul className="sb-list-points" style={{ paddingLeft: '1.4em', margin: '14px 0 0 0' }}>
+                {rawExamples.map((ex, exIdx) => (
+                  <li key={exIdx} style={{ fontSize: 'var(--sb-body-lg)', marginBottom: '14px', lineHeight: '1.55' }}>
+                    {safeText(ex)}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        )
+      });
+    }
+
+    // Slide 6: In-Class Activity with 1-Click Timer
+    const actVal = getVal('study_notes.activity', studyNotes.activity || '');
+    if (actVal || isEditing) {
+      slides.push({
+        id: 'study_activity',
+        type: 'activity',
+        tag: 'CLASSROOM ACTIVITY & PRACTICE',
+        badge: '10 Mins',
+        title: 'Active Learning Task',
+        subtitle: 'Engage with peers to apply what you have learned',
+        content: (
+          <div className="sb-starter-container">
+            <div className="sb-hero-callout" style={{ width: '100%', maxWidth: '960px', margin: '0 auto' }}>
+              <h3><Sparkles size={18} /> Guided Practice Activity</h3>
+              {isEditing ? (
+                <textarea
+                  className="sb-edit-textarea"
+                  style={{ minHeight: '140px' }}
+                  value={safeText(actVal)}
+                  onChange={(e) => setFieldVal('study_notes.activity', e.target.value)}
+                  placeholder="Enter learner activity instructions..."
+                />
+              ) : (
+                <RichText value={actVal} paragraphClass="sb-text-lg" listClass="sb-list-points" />
+              )}
+              <div className="sb-timer-launcher-box" style={{ marginTop: '20px' }}>
+                {isTimerRunning ? (
+                  <div className="sb-live-card-timer">
+                    <Clock size={16} />
+                    <span>Activity Timer: {formatTime(timerSeconds)}</span>
+                    <button type="button" className="sb-timer-btn sb-timer-btn--sm" onClick={toggleTimer} title="Pause">
+                      <Pause size={13} />
+                    </button>
+                    <button type="button" className="sb-timer-btn sb-timer-btn--sm" onClick={resetTimer} title="Reset">
+                      <RotateCcw size={13} />
+                    </button>
+                  </div>
+                ) : (
+                  <button type="button" className="sb-timer-launch-btn" onClick={() => handleStartTimer(10)}>
+                    <Play size={16} /> Launch 10m Activity Timer
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        )
+      });
+    }
+
+    // Slide 7: Lesson Summary
+    const summaryVal = getVal('study_notes.summary', studyNotes.summary || '');
+    if (summaryVal || isEditing) {
+      slides.push({
+        id: 'study_summary',
+        type: 'summary',
+        tag: 'SUMMARY & KEY TAKEAWAYS',
+        title: 'What We Learned Today',
+        subtitle: 'Core principles to remember from this lesson',
+        content: (
+          <div className="sb-starter-container">
+            <div className="sb-hero-callout" style={{ width: '100%', maxWidth: '960px', margin: '0 auto' }}>
+              <h3><CheckCircle size={18} /> Lesson Summary</h3>
+              {isEditing ? (
+                <textarea
+                  className="sb-edit-textarea"
+                  style={{ minHeight: '140px' }}
+                  value={safeText(summaryVal)}
+                  onChange={(e) => setFieldVal('study_notes.summary', e.target.value)}
+                  placeholder="Enter summary..."
+                />
+              ) : (
+                <RichText value={summaryVal} paragraphClass="sb-text-lg" listClass="sb-list-points" />
+              )}
+            </div>
+          </div>
+        )
+      });
+    }
+
+    // Slide 8: Review & Self-Check Questions
+    const rawQuestions = getList('study_notes.review_questions', toList(studyNotes.review_questions));
+    if (rawQuestions.length > 0 || isEditing) {
+      slides.push({
+        id: 'study_review_questions',
+        type: 'review',
+        tag: 'CHECK FOR UNDERSTANDING',
+        title: 'Review & Self-Check Questions',
+        subtitle: 'Test your understanding before the next lesson',
+        content: (
+          <div className="sb-starter-container">
+            <div className="sb-hero-callout" style={{ width: '100%', maxWidth: '960px', margin: '0 auto' }}>
+              <h3><HelpCircle size={18} /> Questions for Discussion & Exercise Books</h3>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginTop: '14px' }}>
+                {rawQuestions.map((q, qIdx) => (
+                  <div key={qIdx} className="sb-note-item" style={{ background: 'var(--sb-surface-elevated)', borderRadius: '12px', padding: '12px 16px' }}>
+                    <span className="sb-note-step-badge" style={{ background: 'var(--sb-primary)', color: 'var(--sb-primary-contrast)', fontWeight: 'bold' }}>
+                      Q{qIdx + 1}
+                    </span>
+                    <div className="sb-note-text" style={{ fontSize: 'var(--sb-body-lg)' }}>
+                      {safeText(q)}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )
+      });
+    }
+  } else {
+    // Slide 2: Phase 1 Starter & Warmup (Editable)
+    if (starterTeacherAct || starterLearnerAct || isEditing) {
     slides.push({
       id: 'starter',
       type: 'warmup',
@@ -1015,6 +1294,7 @@ export default function SmartboardPresenter({ planData, editor, onClose }) {
       </div>
     )
   });
+  }
 
   // Clamp currentSlide safely
   const safeSlideIndex = Math.min(Math.max(0, currentSlide), slides.length - 1);
@@ -1103,7 +1383,7 @@ export default function SmartboardPresenter({ planData, editor, onClose }) {
     touchStartYRef.current = null;
   };
 
-  return (
+  const overlay = (
     <div
       className={`sb-presenter-overlay theme-${theme} ${isFullscreen ? 'is-fullscreen' : ''}`}
       onTouchStart={handleTouchStart}
@@ -1395,4 +1675,8 @@ export default function SmartboardPresenter({ planData, editor, onClose }) {
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined'
+    ? createPortal(overlay, document.body)
+    : overlay;
 }

@@ -307,11 +307,6 @@ export function BoardNote({ editor, path, label }) {
 export function DocumentToolbar({
   onBack,
   planId,
-  isAiGenerated,
-  copied,
-  copiedForWord,
-  onCopy,
-  onCopyForWord,
   onDownloadWord,
   onDownloadPdf,
   onLaunchSmartboard,
@@ -319,6 +314,7 @@ export function DocumentToolbar({
   onTogglePublish,
   backLabel,
   editor,
+  children,
 }) {
   const busy = editor.saving;
   // Exporting an unsaved draft would put a document in a teacher's hands that
@@ -339,24 +335,12 @@ export function DocumentToolbar({
         <span className="btn-toolbar-label">{backLabel || 'New Plan'}</span>
       </button>
 
+      {children}
+
       <div className="toolbar-info">
         {planId && (
           <span className="plan-id-tag">
-            <BookmarkCheck size={14} className="text-emerald" /> Plan #{planId} Saved
-          </span>
-        )}
-        {isAiGenerated ? (
-          <span className="ai-status-badge live">
-            <Sparkles size={12} /> AI Synthesized
-          </span>
-        ) : (
-          <span className="ai-status-badge fallback">
-            <BookOpen size={12} /> NaCCA Authority Grounded
-          </span>
-        )}
-        {editor.editedCount > 0 && (
-          <span className="ai-status-badge edited">
-            <Pencil size={12} /> Edited ({editor.editedCount})
+            <BookmarkCheck size={14} className="text-emerald" /> Saved
           </span>
         )}
         {editor.editing && editor.dirty && (
@@ -372,27 +356,11 @@ export function DocumentToolbar({
               playSound('click');
               onLaunchSmartboard();
             }}
-            className="btn-toolbar btn-toolbar--primary"
-            style={{ background: '#d4a017', color: '#0f172a', borderColor: '#d4a017' }}
+            className="btn-toolbar btn-toolbar--ghost"
             title="Launch interactive full-screen Smartboard slide deck for classroom presentation."
           >
             <Tv size={16} />
-            <span className="btn-toolbar-label">Smartboard Deck</span>
-          </button>
-        )}
-
-        {onTogglePublish && (
-          <button
-            type="button"
-            onClick={() => {
-              playSound('toggle');
-              onTogglePublish();
-            }}
-            className={`btn-toolbar ${isPublished ? 'btn-toolbar--neutral' : 'btn-toolbar--ghost'}`}
-            title={isPublished ? 'Currently published to Student Portal' : 'Draft only — click to publish to Student Portal'}
-          >
-            {isPublished ? <Globe size={16} className="text-emerald" /> : <Lock size={16} />}
-            <span className="btn-toolbar-label">{isPublished ? 'Published to Portal' : 'Publish to Portal'}</span>
+            <span className="btn-toolbar-label">Smartboard</span>
           </button>
         )}
 
@@ -408,36 +376,9 @@ export function DocumentToolbar({
             title="Remove every edit and print the generated text again."
           >
             <RotateCcw size={16} />
-            <span className="btn-toolbar-label">Revert to AI text</span>
+            <span className="btn-toolbar-label">Revert</span>
           </button>
         )}
-
-        <button
-          type="button"
-          onClick={() => {
-            playSound('copy');
-            onCopy();
-          }}
-          className="btn-toolbar btn-toolbar--neutral"
-          disabled={editor.editing}
-        >
-          {copied ? <Check size={16} className="text-emerald" /> : <Copy size={16} />}
-          <span className="btn-toolbar-label">{copied ? 'Copied!' : 'Copy Text'}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            playSound('copy');
-            onCopyForWord();
-          }}
-          className="btn-toolbar btn-toolbar--neutral"
-          disabled={editor.editing}
-          title="Copy with tables and emphasis, so a paste into Word keeps its layout."
-        >
-          {copiedForWord ? <Check size={16} className="text-emerald" /> : <Copy size={16} />}
-          <span className="btn-toolbar-label">{copiedForWord ? 'Copied for Word!' : 'Copy for Word'}</span>
-        </button>
 
         <button
           type="button"
@@ -450,7 +391,7 @@ export function DocumentToolbar({
           title="Download the formatted Word document (.docx)."
         >
           <FileDown size={16} />
-          <span className="btn-toolbar-label">Download Word document</span>
+          <span className="btn-toolbar-label">Word</span>
         </button>
 
         <button
@@ -464,7 +405,7 @@ export function DocumentToolbar({
           title={downloadBlocked ? 'Save or discard your changes before downloading.' : 'Download the formatted PDF document.'}
         >
           <FileDown size={16} />
-          <span className="btn-toolbar-label">Download PDF</span>
+          <span className="btn-toolbar-label">PDF</span>
         </button>
       </div>
     </div>

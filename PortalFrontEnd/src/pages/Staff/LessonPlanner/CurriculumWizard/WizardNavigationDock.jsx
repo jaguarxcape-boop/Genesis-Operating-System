@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowRight, Check, RefreshCw, Sparkles } from 'lucide-react';
+import { playSound } from '../../../../utils/soundEngine';
 
 export default function WizardNavigationDock({
   progressStepIndex,
@@ -31,7 +32,13 @@ export default function WizardNavigationDock({
             type="button"
             className="btn-dock-action btn-dock-back"
             disabled={progressStepIndex === 0 || isGenerating}
-            onClick={() => previousVisibleStep && goToStep(previousVisibleStep.id)}
+            onClick={() => {
+              if (previousVisibleStep) {
+                playSound('navigate');
+                navigator.vibrate?.(8);
+                goToStep(previousVisibleStep.id);
+              }
+            }}
             aria-label={previousVisibleStep ? `Back to ${previousVisibleStep.label}` : 'Back'}
           >
             <span>Back</span>
@@ -39,7 +46,11 @@ export default function WizardNavigationDock({
           <button
             type="button"
             className="btn-dock-action btn-dock-reset"
-            onClick={handleResetForm}
+            onClick={() => {
+              playSound('tap');
+              navigator.vibrate?.(8);
+              handleResetForm();
+            }}
             disabled={isGenerating || isDraftingPerformanceIndicators}
             title="Reset form"
           >
@@ -64,7 +75,13 @@ export default function WizardNavigationDock({
                   <button
                     type="button"
                     className={`stepper-step ${isActive ? 'is-active' : ''} ${isCompleted ? 'is-completed' : ''}`}
-                    onClick={() => canClick && goToStep(step.id)}
+                    onClick={() => {
+                      if (canClick) {
+                        playSound('tap');
+                        navigator.vibrate?.(8);
+                        goToStep(step.id);
+                      }
+                    }}
                     disabled={!canClick || isGenerating}
                     aria-label={`Step ${index + 1}, ${step.label}`}
                     aria-current={isActive ? 'step' : undefined}
@@ -100,7 +117,11 @@ export default function WizardNavigationDock({
               disabled={!validByStep[activeStep] || isGenerating || (activeStep === 3 && loadingTree)}
               onClick={() => {
                 const next = visibleSteps[progressStepIndex + 1];
-                if (next) goToStep(next.id);
+                if (next) {
+                  playSound('navigate');
+                  navigator.vibrate?.(10);
+                  goToStep(next.id);
+                }
               }}
             >
               <span>
@@ -125,7 +146,11 @@ export default function WizardNavigationDock({
               type="button"
               className="btn-dock-action btn-dock-next btn-dock-generate"
               disabled={!isAllValid || isGenerating || rateLimitBlocked || performanceIndicatorRateLimited}
-              onClick={handleSubmit}
+              onClick={() => {
+                playSound('success');
+                navigator.vibrate?.([15, 30, 15]);
+                handleSubmit();
+              }}
             >
               {isGenerating ? (
                 <>

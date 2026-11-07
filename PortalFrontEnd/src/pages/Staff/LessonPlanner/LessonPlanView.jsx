@@ -151,26 +151,70 @@ function SupportNotesActions({ planId, planData = {} }) {
 
   const hasNotes = type => notes.some(item => item.note_type === type && item.lesson_key === 'lesson-1');
 
+  const previewTarget = typeof document !== 'undefined' ? document.getElementById('support-notes-previews') : null;
+
+  const previewElements = ['teacher', 'learner'].map(type => {
+    const note = notes.find(item => item.note_type === type && item.lesson_key === 'lesson-1');
+    if (!note) return null;
+    const study = note.content?.study_notes || {};
+    const title = type === 'teacher'
+      ? (note.content?.topic || 'Teacher Notes')
+      : (study.topic || note.content?.topic || 'Learner Notes');
+    const Icon = type === 'teacher' ? BookOpen : GraduationCap;
+    return (
+      <section key={type} className="support-notes-preview" aria-label={`${type} notes`}>
+        <div className="support-notes-preview-heading">
+          <div className="support-notes-preview-title-wrap">
+            <div className={`support-notes-preview-icon-badge icon--${type}`}>
+              <Icon size={18} />
+            </div>
+            <div>
+              <h3>{title}</h3>
+              <span className="support-notes-preview-subline">
+                {type === 'teacher' ? 'Ghana GES Standard Pedagogical Reference' : 'NaCCA 2019 Aligned Study Material'}
+              </span>
+            </div>
+          </div>
+          {note.is_stale && (
+            <span className="support-notes-stale">
+              <AlertCircle size={14} />
+              <span>Needs review after lesson changes</span>
+            </span>
+          )}
+        </div>
+        <div className="support-notes-preview-content">
+          {type === 'teacher' ? (
+            <TeacherSupportNoteContent content={note.content} />
+          ) : (
+            <LearnerSupportNoteContent content={study} />
+          )}
+        </div>
+      </section>
+    );
+  }).filter(Boolean);
+
   return (
-    <div className="support-notes-actions no-print">
-      {(['teacher', 'learner']).map(type => {
-        const isTeacher = type === 'teacher';
-        const Icon = isTeacher ? BookOpen : GraduationCap;
-        const exists = hasNotes(type);
-        return (
-          <button
-            key={type}
-            type="button"
-            className={`support-note-button${exists ? ' is-generated' : ''}`}
-            onClick={() => { setOpenType(type); setError(''); setSuggestError(''); }}
-          >
-            <Icon size={15} />
-            {exists
-              ? `Regenerate ${isTeacher ? 'Teacher' : 'Learner'} Notes`
-              : `${isTeacher ? 'Teacher' : 'Learner'} Notes`}
-          </button>
-        );
-      })}
+    <>
+      <div className="support-notes-actions no-print">
+        {(['teacher', 'learner']).map(type => {
+          const isTeacher = type === 'teacher';
+          const Icon = isTeacher ? BookOpen : GraduationCap;
+          const exists = hasNotes(type);
+          return (
+            <button
+              key={type}
+              type="button"
+              className={`support-note-button${exists ? ' is-generated' : ''}`}
+              onClick={() => { setOpenType(type); setError(''); setSuggestError(''); }}
+            >
+              <Icon size={15} />
+              {exists
+                ? `${isTeacher ? 'Teacher' : 'Learner'} Notes ✓`
+                : `${isTeacher ? 'Teacher' : 'Learner'} Notes`}
+            </button>
+          );
+        })}
+      </div>
 
       {openType && typeof document !== 'undefined' && createPortal(
         <div className="support-notes-overlay" onClick={() => !loadingType && setOpenType(null)}>
@@ -273,46 +317,12 @@ function SupportNotesActions({ planId, planData = {} }) {
         document.body
       )}
 
-      {['teacher', 'learner'].map(type => {
-        const note = notes.find(item => item.note_type === type && item.lesson_key === 'lesson-1');
-        if (!note) return null;
-        const study = note.content?.study_notes || {};
-        const title = type === 'teacher'
-          ? (note.content?.topic || 'Teacher Notes')
-          : (study.topic || note.content?.topic || 'Learner Notes');
-        const Icon = type === 'teacher' ? BookOpen : GraduationCap;
-        return (
-          <section key={type} className="support-notes-preview" aria-label={`${type} notes`}>
-            <div className="support-notes-preview-heading">
-              <div className="support-notes-preview-title-wrap">
-                <div className={`support-notes-preview-icon-badge icon--${type}`}>
-                  <Icon size={18} />
-                </div>
-                <div>
-                  <h3>{title}</h3>
-                  <span className="support-notes-preview-subline">
-                    {type === 'teacher' ? 'Ghana GES Standard Pedagogical Reference' : 'NaCCA 2019 Aligned Study Material'}
-                  </span>
-                </div>
-              </div>
-              {note.is_stale && (
-                <span className="support-notes-stale">
-                  <AlertCircle size={14} />
-                  <span>Needs review after lesson changes</span>
-                </span>
-              )}
-            </div>
-            <div className="support-notes-preview-content">
-              {type === 'teacher' ? (
-                <TeacherSupportNoteContent content={note.content} />
-              ) : (
-                <LearnerSupportNoteContent content={study} />
-              )}
-            </div>
-          </section>
-        );
-      })}
-    </div>
+      {previewElements.length > 0 && (
+        previewTarget
+          ? createPortal(previewElements, previewTarget)
+          : previewElements
+      )}
+    </>
   );
 }
 
@@ -658,19 +668,16 @@ Extension: ${text('differentiation.extension_activities')}
       <DocumentToolbar
         onBack={handleBack}
         planId={planId}
-        isAiGenerated={planData._ai_generated}
-        copied={copied}
-        copiedForWord={copiedForWord}
-        onCopy={handleCopyText}
-        onCopyForWord={handleCopyForWord}
         onDownloadWord={handleDownloadWord}
         onDownloadPdf={handleDownloadPdf}
         onLaunchSmartboard={() => setShowSmartboard(true)}
         isPublished={isPublishedToPortal}
         onTogglePublish={() => setIsPublishedToPortal(prev => !prev)}
         editor={editor}
-      />
-      <SupportNotesActions planId={planId} planData={planData} />
+      >
+        <SupportNotesActions planId={planId} planData={planData} />
+      </DocumentToolbar>
+      <div id="support-notes-previews" />
       <EditorNotice notice={editor.notice} onDismiss={editor.clearNotice} />
       <EditorActionDock editor={editor} planId={planId} onShare={handleShareWord} content={actionDockContent} />
 
@@ -1710,11 +1717,6 @@ ${items('study_notes.review_questions', toList(notes.review_questions)).map((que
       <DocumentToolbar
         onBack={handleBack}
         planId={planId}
-        isAiGenerated={planData._ai_generated}
-        copied={copied}
-        copiedForWord={copiedForWord}
-        onCopy={handleCopyText}
-        onCopyForWord={handleCopyForWord}
         onDownloadWord={handleDownloadWord}
         onDownloadPdf={handleDownloadPdf}
         onLaunchSmartboard={() => setShowSmartboard(true)}
@@ -1722,8 +1724,10 @@ ${items('study_notes.review_questions', toList(notes.review_questions)).map((que
         onTogglePublish={() => setIsPublishedToPortal(prev => !prev)}
         backLabel="New Plan"
         editor={editor}
-      />
-      <SupportNotesActions planId={planId} planData={planData} />
+      >
+        <SupportNotesActions planId={planId} planData={planData} />
+      </DocumentToolbar>
+      <div id="support-notes-previews" />
       <EditorNotice notice={editor.notice} onDismiss={editor.clearNotice} />
       <EditorActionDock editor={editor} planId={planId} onShare={handleShareWord} content={actionDockContent} />
 
@@ -2223,11 +2227,6 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
       <DocumentToolbar
         onBack={handleBack}
         planId={planId}
-        isAiGenerated={planData._ai_generated}
-        copied={copied}
-        copiedForWord={copiedForWord}
-        onCopy={handleCopyText}
-        onCopyForWord={handleCopyForWord}
         onDownloadWord={handleDownloadWord}
         onDownloadPdf={handleDownloadPdf}
         onLaunchSmartboard={() => setShowSmartboard(true)}
@@ -2235,8 +2234,10 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
         onTogglePublish={() => setIsPublishedToPortal((prev) => !prev)}
         backLabel="New Plan"
         editor={editor}
-      />
-      <SupportNotesActions planId={planId} planData={planData} />
+      >
+        <SupportNotesActions planId={planId} planData={planData} />
+      </DocumentToolbar>
+      <div id="support-notes-previews" />
       <EditorNotice notice={editor.notice} onDismiss={editor.clearNotice} />
       <EditorActionDock editor={editor} planId={planId} onShare={handleShareWord} content={actionDockContent} />
 
