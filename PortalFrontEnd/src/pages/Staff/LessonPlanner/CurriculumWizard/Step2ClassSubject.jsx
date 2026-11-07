@@ -10,68 +10,14 @@ export default function Step2ClassSubject({
   handleLevelChange,
   handleSubjectChange,
   setIsChangingLevel,
-  goToStep,
-  visibleSteps,
-  progressStepIndex,
-  canGoToStep,
-  stepCompleted,
 }) {
   return (
     <div className="wizard-step-container class-subject-step">
       <header className="class-subject-intro">
-        <p className="class-subject-eyebrow">Teacher workspace</p>
+        <p className="class-subject-eyebrow">Step 2 · Curriculum calibration</p>
         <h1>Choose your class and subject</h1>
         <p>Pick the learners and subject you’re planning for. You can change these choices later.</p>
       </header>
-
-      <section className="class-subject-progress" aria-label="Your progress">
-        <div className="class-subject-progress-heading">
-          <strong>Your progress</strong>
-          <span>Step {progressStepIndex + 1} of {visibleSteps.length}</span>
-        </div>
-        <nav className="class-subject-progress-nav" aria-label="Lesson plan steps">
-          <ol
-            className="class-subject-progress-list"
-            style={{
-              gridTemplateColumns: `repeat(${visibleSteps.length}, minmax(86px, 1fr))`,
-              minWidth: `${visibleSteps.length * 86}px`,
-            }}
-          >
-            {visibleSteps.map((step, index) => {
-              const isActive = step.id === 2;
-              const isCompleted = stepCompleted(step.id);
-              const canClick = canGoToStep(step.id);
-
-              return (
-                <li
-                  className={`class-subject-progress-item${isActive ? ' is-active' : ''}${isCompleted ? ' is-completed' : ''}`}
-                  key={step.id}
-                >
-                  <button
-                    type="button"
-                    className="class-subject-progress-step"
-                    onClick={() => canClick && goToStep(step.id)}
-                    disabled={!canClick}
-                    aria-label={`Step ${index + 1}: ${step.label}`}
-                    aria-current={isActive ? 'step' : undefined}
-                  >
-                    <span className="class-subject-progress-number" aria-hidden="true">
-                      {isCompleted && !isActive ? <Check size={15} strokeWidth={2.8} /> : index + 1}
-                    </span>
-                    <span className="class-subject-progress-label">{step.label}</span>
-                  </button>
-                  {index < visibleSteps.length - 1 && (
-                    <span
-                      className={`class-subject-progress-connector${index < progressStepIndex ? ' is-completed' : ''}`}
-                      aria-hidden="true"
-                    />
-                  )}
-                </li>
-              );
-            })}
-          </ol>
-        </nav>
-      </section>
 
       <div className="compact-form-stack class-subject-sections">
         <section className="curriculum-choice-section class-subject-section-card" aria-labelledby="curriculum-level-label">

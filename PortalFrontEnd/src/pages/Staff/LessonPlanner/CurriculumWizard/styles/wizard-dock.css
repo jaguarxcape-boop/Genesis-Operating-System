@@ -1,42 +1,43 @@
 /* ──────────────────────────────────────────────────────────────────────────
-   CLEAN FLOATING NAVIGATION DOCK & STEPPER
-   Respects Genesis OS Design System Theme (Light & Dark)
+   APPLE DESIGN — FLOATING TRANSLUCENT NAVIGATION DOCK & STEPPER
+   Adheres to Apple HIG and fluid interface motion standards
    ────────────────────────────────────────────────────────────────────────── */
+
 .wizard-navigation-dock {
   position: fixed;
-  bottom: max(8px, env(safe-area-inset-bottom, 0px));
-  left: 0;
-  right: 0;
-  width: min(1120px, calc(100% - 24px));
+  bottom: max(14px, env(safe-area-inset-bottom, 14px));
+  left: 16px;
+  right: 16px;
+  width: auto;
+  max-width: 1080px;
   z-index: 850;
   margin: 0 auto;
-  padding: 12px 20px;
-  background: var(--color-surface, #ffffff);
-  border: 1px solid var(--border-color, #e2e8f0);
-  border-radius: 18px;
+  padding: 10px 16px;
+  box-sizing: border-box;
+  background: var(--apple-glass-bg);
+  backdrop-filter: var(--apple-blur);
+  -webkit-backdrop-filter: var(--apple-blur);
+  border: 1px solid var(--apple-glass-border);
+  border-radius: var(--apple-radius-pill);
   box-shadow:
-    var(--glass-shadow, 0 10px 25px -5px rgba(0, 0, 0, 0.05)),
-    0 4px 10px -3px rgba(0, 0, 0, 0.03);
-  animation: dockFadeIn 220ms ease-out both;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
+    var(--apple-glass-highlight),
+    var(--apple-glass-shadow);
+  animation: appleDockSpringIn 420ms var(--apple-spring-ui) both;
+  transition:
+    background-color 240ms var(--apple-spring-ui),
+    border-color 240ms var(--apple-spring-ui),
+    box-shadow 240ms var(--apple-spring-ui),
+    transform 200ms var(--apple-spring-ui);
 }
 
-[data-theme='dark'] .wizard-navigation-dock {
-  background: rgba(15, 23, 42, 0.95);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-color: rgba(255, 255, 255, 0.1);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-}
-
-@keyframes dockFadeIn {
-  from {
+@keyframes appleDockSpringIn {
+  0% {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(20px) scale(0.97);
   }
-  to {
+  100% {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
   }
 }
 
@@ -44,7 +45,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 16px;
   width: 100%;
 }
 
@@ -52,51 +53,95 @@
 .nav-dock-left {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   flex-shrink: 0;
 }
 
+.btn-dock-action {
+  font-family: inherit;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  letter-spacing: var(--apple-tracking-body);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+
+.btn-dock-action:focus-visible {
+  outline: 2px solid var(--apple-accent);
+  outline-offset: 2px;
+}
+
+/* Back Button */
 .btn-dock-back {
-  background: var(--color-surface, #ffffff);
-  border: 1px solid var(--border-color, #e2e8f0);
-  color: var(--color-text-primary, #1e293b);
-  font-size: 0.92rem;
-  font-weight: 600;
-  padding: 9px 22px;
-  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--apple-surface-subtle);
+  border: 1px solid var(--apple-border);
+  color: var(--apple-text-primary);
+  font-size: 0.88rem;
+  font-weight: 500;
+  padding: 8px 18px;
+  min-height: 40px;
+  border-radius: var(--apple-radius-pill);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition:
+    transform var(--apple-press-duration) var(--apple-spring-fast),
+    background-color 160ms var(--apple-spring-fast),
+    border-color 160ms var(--apple-spring-fast),
+    color 160ms var(--apple-spring-fast);
 }
 
 .btn-dock-back:hover:not(:disabled) {
-  background: var(--color-surface-hover, #f8fafc);
-  border-color: var(--color-primary-light, #cbd5e1);
+  background: var(--apple-surface-subtle-hover);
+  border-color: var(--apple-border-strong);
+  transform: translateY(-1px);
+}
+
+.btn-dock-back:active:not(:disabled) {
+  transform: scale(0.965);
+  background: var(--apple-surface-subtle-hover);
 }
 
 .btn-dock-back:disabled {
-  opacity: 0.45;
+  opacity: 0.35;
   cursor: not-allowed;
+  transform: none !important;
 }
 
+/* Reset Button */
 .btn-dock-reset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: transparent;
-  border: none;
-  color: var(--color-text-muted, #64748b);
-  font-size: 0.92rem;
+  border: 1px solid transparent;
+  color: var(--apple-text-tertiary);
+  font-size: 0.85rem;
   font-weight: 500;
-  padding: 8px 12px;
-  border-radius: 8px;
+  padding: 8px 14px;
+  min-height: 40px;
+  border-radius: var(--apple-radius-pill);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition:
+    transform var(--apple-press-duration) var(--apple-spring-fast),
+    background-color 160ms var(--apple-spring-fast),
+    color 160ms var(--apple-spring-fast);
 }
 
 .btn-dock-reset:hover:not(:disabled) {
-  color: var(--color-text-primary, #0f172a);
-  background: var(--color-surface-soft, #f1f5f9);
+  color: var(--apple-text-primary);
+  background: var(--apple-surface-subtle);
+}
+
+.btn-dock-reset:active:not(:disabled) {
+  transform: scale(0.965);
 }
 
 .btn-dock-reset:disabled {
-  opacity: 0.45;
+  opacity: 0.3;
   cursor: not-allowed;
 }
 
@@ -114,19 +159,28 @@
 }
 
 .nav-dock-stepper {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  padding: 4px 10px;
+  background: var(--apple-surface-subtle);
+  border: 1px solid var(--apple-border);
+  border-radius: var(--apple-radius-pill);
 }
 
 .nav-dock-stepper .stepper-step {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
   padding: 0;
   background: transparent;
   border: none;
   cursor: pointer;
+  transition: transform var(--apple-press-duration) var(--apple-spring-fast);
+}
+
+.nav-dock-stepper .stepper-step:active:not(:disabled) {
+  transform: scale(0.92);
 }
 
 .nav-dock-stepper .stepper-step:disabled {
@@ -140,55 +194,64 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  transition: all 0.15s ease;
-  border: 1px solid var(--border-color, #cbd5e1);
-  color: var(--color-text-muted, #64748b);
-  background: var(--color-surface, #ffffff);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  transition:
+    transform 220ms var(--apple-spring-bounce),
+    background-color 200ms var(--apple-spring-fast),
+    border-color 200ms var(--apple-spring-fast),
+    color 200ms var(--apple-spring-fast),
+    box-shadow 200ms var(--apple-spring-fast);
+  border: 1px solid var(--apple-border);
+  color: var(--apple-text-tertiary);
+  background: transparent;
 }
 
-/* Completed Step (green circle outline with check) */
+.nav-dock-stepper .stepper-step:hover:not(:disabled) .step-circle {
+  color: var(--apple-text-primary);
+  border-color: var(--apple-border-strong);
+  transform: scale(1.08);
+}
+
+/* Completed Step (Soft Apple Emerald badge) */
 .nav-dock-stepper .stepper-step.is-completed .step-circle {
-  border: 2px solid var(--color-success, #10b981);
-  color: var(--color-success, #10b981);
-  background: var(--color-surface, #ffffff);
+  border-color: var(--apple-success-soft);
+  color: var(--apple-success);
+  background: var(--apple-success-soft);
+  box-shadow: 0 1px 4px rgba(52, 199, 89, 0.15);
 }
 
-/* Active Step (solid primary circle with number) */
+/* Active Step (Apple Accent filled pill with soft glow) */
 .nav-dock-stepper .stepper-step.is-active .step-circle {
   border: none;
-  background: var(--wizard-primary, #4f46e5);
+  background: var(--apple-accent);
   color: #ffffff;
   font-weight: 700;
-  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.35);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    var(--apple-accent-glow);
+  transform: scale(1.12);
 }
 
-.nav-dock-stepper .step-label.is-active-label {
-  display: inline-block;
-  font-size: 0.92rem;
-  font-weight: 600;
-  color: var(--color-text-primary, #0f172a);
-  white-space: nowrap;
-}
-
-.nav-dock-stepper .step-label:not(.is-active-label) {
-  display: none;
-}
-
-/* Connector line */
+/* Connector Line */
 .nav-dock-stepper .stepper-connector {
-  width: 24px;
+  width: 14px;
   height: 2px;
-  background: var(--border-color, #e2e8f0);
-  border-radius: 2px;
+  background: var(--apple-border);
+  border-radius: var(--apple-radius-pill);
+  transition:
+    background-color 280ms var(--apple-spring-ui),
+    transform 280ms var(--apple-spring-ui);
 }
 
 .nav-dock-stepper .stepper-connector.is-completed {
-  background: var(--color-success, #10b981);
+  background: var(--apple-success);
+  box-shadow: 0 0 6px var(--apple-success-soft);
 }
 
-/* Right Group */
+/* Right Group: Next / Generate Button */
 .nav-dock-right {
   display: flex;
   align-items: center;
@@ -200,190 +263,243 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: var(--wizard-primary, #4f46e5);
+  background: var(--apple-accent);
   color: #ffffff;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   font-weight: 600;
-  padding: 11px 26px;
-  border-radius: 12px;
-  border: none;
+  padding: 9px 24px;
+  min-height: 42px;
+  border-radius: var(--apple-radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.25);
-  transition: all 0.15s ease;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    var(--apple-accent-glow);
+  transition:
+    transform var(--apple-press-duration) var(--apple-spring-fast),
+    background-color 180ms var(--apple-spring-fast),
+    box-shadow 180ms var(--apple-spring-fast);
 }
 
 .btn-dock-next:hover:not(:disabled) {
-  background: var(--wizard-primary-hover, #4338ca);
-  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
-  transform: translateY(-1px);
+  background: var(--apple-accent-hover);
+  transform: translateY(-1.5px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 6px 24px rgba(0, 113, 227, 0.42);
+}
+
+.btn-dock-next:active:not(:disabled) {
+  transform: scale(0.965);
+  background: var(--apple-accent-active);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.2),
+    0 2px 8px rgba(0, 113, 227, 0.3);
 }
 
 .btn-dock-next:disabled {
-  opacity: 0.45;
+  opacity: 0.38;
   cursor: not-allowed;
-  transform: none;
-  box-shadow: none;
+  transform: none !important;
+  box-shadow: none !important;
 }
 
 .btn-dock-generate {
-  background: var(--wizard-primary, #4f46e5);
+  background: linear-gradient(135deg, var(--apple-accent) 0%, #6366f1 100%);
 }
 
+.btn-dock-generate:hover:not(:disabled) {
+  background: linear-gradient(135deg, var(--apple-accent-hover) 0%, #4f46e5 100%);
+}
+
+/* Tablet Refinements */
 @media (max-width: 768px) {
   .wizard-navigation-dock {
-    padding: 10px 14px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    padding: 8px 14px;
+  }
+  .nav-dock-stepper {
+    padding: 3px 6px;
+    gap: 4px;
   }
   .nav-dock-stepper .stepper-connector {
-    width: 14px;
+    width: 8px;
   }
   .btn-dock-next {
-    padding: 10px 18px;
-    font-size: 0.88rem;
+    padding: 8px 18px;
+    font-size: 0.85rem;
   }
 }
 
+/* Mobile Ergonomics (Fluid Apple Glass bottom card) */
 @media (max-width: 560px) {
-
-  .learner-plan-wizard .nav-dock-mobile-progress {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 8px;
-    min-height: 32px;
-  }
-
-  .learner-plan-wizard .nav-dock-mobile-progress strong {
-    font-size: 0.78rem;
-  }
-
-  .learner-plan-wizard .nav-dock-mobile-progress span {
-    color: var(--color-text-muted, #94a3b8);
-    font-size: 0.72rem;
-    white-space: nowrap;
-  }
-  .learner-plan-wizard .wizard-navigation-dock {
+  .learner-plan-wizard .wizard-navigation-dock,
+  .wizard-navigation-dock {
     position: fixed;
-    bottom: max(8px, env(safe-area-inset-bottom, 0px));
-    left: 0;
-    right: 0;
-    width: calc(100% - 12px);
-    min-width: 0;
-    max-width: none;
-    transform: none;
+    bottom: max(10px, env(safe-area-inset-bottom, 10px));
+    left: 10px;
+    right: 10px;
+    width: auto;
+    max-width: calc(100vw - 20px);
     margin: 0 auto;
+    padding: 10px 12px;
+    border-radius: var(--apple-radius-lg);
     box-sizing: border-box;
-    padding: 8px;
-    border-radius: 14px;
+    overflow: hidden;
     animation: none;
   }
 
-  .learner-plan-wizard .nav-dock-container {
+  .learner-plan-wizard .nav-dock-container,
+  .nav-dock-container {
     display: grid;
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-    gap: 4px 8px;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    gap: 8px;
+    width: 100%;
     min-width: 0;
+    box-sizing: border-box;
+    align-items: center;
   }
 
-  .learner-plan-wizard .nav-dock-center {
-    display: grid;
+  .learner-plan-wizard .nav-dock-center,
+  .nav-dock-center {
     grid-column: 1 / -1;
     grid-row: 1;
     width: 100%;
     min-width: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-sizing: border-box;
     overflow: hidden;
   }
 
-  .learner-plan-wizard .nav-dock-stepper {
-    width: 100%;
+  .learner-plan-wizard .nav-dock-stepper,
+  .nav-dock-stepper {
+    display: inline-flex !important;
+    align-items: center;
     justify-content: center;
-    padding: 2px 0 4px;
+    gap: 4px;
+    padding: 2px 4px;
+    background: transparent;
+    border: none;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
   }
 
-  .learner-plan-wizard .nav-dock-stepper .stepper-step {
-    padding: 0;
+  .learner-plan-wizard .nav-dock-stepper::-webkit-scrollbar,
+  .nav-dock-stepper::-webkit-scrollbar {
+    display: none;
   }
 
-  .learner-plan-wizard .nav-dock-stepper .step-circle {
+  .learner-plan-wizard .nav-dock-stepper .step-circle,
+  .nav-dock-stepper .step-circle {
     width: 24px;
     height: 24px;
-    font-size: 0.68rem;
+    min-width: 24px;
+    min-height: 24px;
+    font-size: 0.72rem;
+    box-sizing: border-box;
   }
 
-  .learner-plan-wizard .nav-dock-stepper .stepper-connector {
-    width: 8px;
-    min-width: 8px;
-    margin: 0 2px;
+  .learner-plan-wizard .nav-dock-stepper .stepper-connector,
+  .nav-dock-stepper .stepper-connector {
+    width: 6px;
+    min-width: 4px;
+    flex-shrink: 1;
   }
 
   .learner-plan-wizard .nav-dock-left,
-  .learner-plan-wizard .nav-dock-right {
-    width: 100%;
-    grid-row: 2;
-  }
-
-  .learner-plan-wizard .nav-dock-left {
+  .nav-dock-left {
     grid-column: 1;
-  }
-
-  .learner-plan-wizard .nav-dock-right {
-    grid-column: 2;
-  }
-
-  .learner-plan-wizard .nav-dock-left {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .learner-plan-wizard .btn-dock-action {
-    min-height: 44px;
-  }
-
-  .learner-plan-wizard .btn-dock-back {
-    width: 100%;
-    padding-inline: 14px;
-  }
-
-  .learner-plan-wizard .btn-dock-reset {
-    padding-inline: 14px;
-  }
-
-  .learner-plan-wizard .btn-dock-next {
-    width: 100%;
-    min-height: 48px;
-    padding-inline: 12px;
+    grid-row: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    flex-shrink: 0;
+    box-sizing: border-box;
   }
 
   .learner-plan-wizard .btn-dock-back,
-  .learner-plan-wizard .btn-dock-reset {
-    margin: 0;
+  .btn-dock-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: 0.82rem;
+    white-space: nowrap;
+    border-radius: var(--apple-radius-pill);
+    box-sizing: border-box;
+  }
+
+  .learner-plan-wizard .btn-dock-reset,
+  .btn-dock-reset {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 8px;
+    font-size: 0.78rem;
+    white-space: nowrap;
+    box-sizing: border-box;
+  }
+
+  .learner-plan-wizard .nav-dock-right,
+  .nav-dock-right {
+    grid-column: 2;
+    grid-row: 2;
+    display: flex;
+    justify-content: flex-end;
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .learner-plan-wizard .btn-dock-next,
+  .btn-dock-next {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: 0.84rem;
+    min-width: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-sizing: border-box;
+  }
+
+  .learner-plan-wizard .btn-dock-next > span,
+  .btn-dock-next > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
   }
 }
 
-/* Flatten stepper inside navigation dock — no floating card, no nested backgrounds */
-.wizard-navigation-dock .wizard-stepper,
-.nav-dock-stepper {
-  display: flex !important;
-  align-items: center !important;
-  gap: 8px !important;
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  padding: 0 !important;
-  margin: 0 !important;
-}
-
-.nav-dock-stepper .step-label {
-  display: none !important;
-}
-
-.nav-dock-caption {
-  display: none !important;
-}
-
-
-/* Universal suppression of in-step footer duplicate buttons (the sticky dock handles progression) */
+/* Universal suppression of redundant footer duplicate buttons */
 .learner-plan-wizard .wizard-step-footer {
   display: none !important;
+}
+
+/* Reduced Motion Safety */
+@media (prefers-reduced-motion: reduce) {
+  .wizard-navigation-dock {
+    animation: none !important;
+    transition: none !important;
+  }
+  .btn-dock-action,
+  .btn-dock-next,
+  .step-circle {
+    transform: none !important;
+    transition: none !important;
+  }
 }

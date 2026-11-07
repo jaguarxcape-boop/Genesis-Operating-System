@@ -1,0 +1,153 @@
+/* ==========================================================================
+   Apple Design System Tokens & Physics Foundation
+   Derived from Apple WWDC "Designing Fluid Interfaces" standard
+   ========================================================================== */
+
+:root {
+  /* Motion & Spring Timing curves */
+  --apple-spring-ui: cubic-bezier(0.16, 1, 0.3, 1);        /* Critically damped UI spring */
+  --apple-spring-bounce: cubic-bezier(0.34, 1.45, 0.64, 1); /* Subtle playful momentum overshoot */
+  --apple-spring-fast: cubic-bezier(0.2, 0.8, 0.2, 1);      /* Fast responsive micro-actions */
+  --apple-press-duration: 90ms;                             /* Zero-latency pointer-down response */
+
+  /* Blur & Translucent Materials */
+  --apple-blur: blur(24px) saturate(190%);
+  --apple-blur-dense: blur(32px) saturate(200%);
+
+  /* Typography Optical Tracking */
+  --apple-tracking-display: -0.026em;
+  --apple-tracking-title:   -0.018em;
+  --apple-tracking-body:    -0.006em;
+  --apple-tracking-eyebrow:  0.065em;
+
+  /* Touch Hit Area & Radii */
+  --apple-radius-sm: 10px;
+  --apple-radius-md: 14px;
+  --apple-radius-lg: 20px;
+  --apple-radius-xl: 28px;
+  --apple-radius-pill: 9999px;
+  --apple-min-touch: 44px;
+
+  /* Light Theme Palette & Materials */
+  --apple-glass-bg: rgba(255, 255, 255, 0.82);
+  --apple-glass-border: rgba(0, 0, 0, 0.08);
+  --apple-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --apple-glass-shadow:
+    0 16px 38px -6px rgba(0, 0, 0, 0.08),
+    0 4px 12px -2px rgba(0, 0, 0, 0.03);
+  
+  --apple-surface: rgba(255, 255, 255, 0.96);
+  --apple-surface-card: #ffffff;
+  --apple-surface-raised: #f8fafc;
+  --apple-surface-subtle: rgba(0, 0, 0, 0.035);
+  --apple-surface-subtle-hover: rgba(0, 0, 0, 0.06);
+
+  --apple-border: rgba(0, 0, 0, 0.09);
+  --apple-border-strong: rgba(0, 0, 0, 0.16);
+
+  --apple-text-primary: #0f172a;
+  --apple-text-secondary: #475569;
+  --apple-text-tertiary: #94a3b8;
+
+  --apple-accent: #0071e3;
+  --apple-accent-hover: #0077ed;
+  --apple-accent-active: #005bb5;
+  --apple-accent-soft: rgba(0, 113, 227, 0.10);
+  --apple-accent-border: rgba(0, 113, 227, 0.28);
+  --apple-accent-glow: 0 4px 20px rgba(0, 113, 227, 0.32);
+
+  --apple-success: #34c759;
+  --apple-success-soft: rgba(52, 199, 89, 0.12);
+  --apple-success-glow: 0 4px 16px rgba(52, 199, 89, 0.30);
+}
+
+/* Dark Mode Overrides */
+[data-theme='dark'] {
+  --apple-glass-bg: rgba(18, 25, 40, 0.82);
+  --apple-glass-border: rgba(255, 255, 255, 0.12);
+  --apple-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  --apple-glass-shadow:
+    0 20px 48px -6px rgba(0, 0, 0, 0.55),
+    0 8px 18px -3px rgba(0, 0, 0, 0.35);
+
+  --apple-surface: rgba(24, 34, 54, 0.92);
+  --apple-surface-card: rgba(20, 29, 47, 0.96);
+  --apple-surface-raised: rgba(30, 43, 68, 0.96);
+  --apple-surface-subtle: rgba(255, 255, 255, 0.06);
+  --apple-surface-subtle-hover: rgba(255, 255, 255, 0.10);
+
+  --apple-border: rgba(255, 255, 255, 0.11);
+  --apple-border-strong: rgba(255, 255, 255, 0.22);
+
+  --apple-text-primary: #f8fafc;
+  --apple-text-secondary: #cbd5e1;
+  --apple-text-tertiary: #64748b;
+
+  --apple-accent: #38bdf8;
+  --apple-accent-hover: #60a5fa;
+  --apple-accent-active: #0284c7;
+  --apple-accent-soft: rgba(56, 189, 248, 0.14);
+  --apple-accent-border: rgba(56, 189, 248, 0.38);
+  --apple-accent-glow: 0 4px 24px rgba(56, 189, 248, 0.38);
+
+  --apple-success: #34d399;
+  --apple-success-soft: rgba(52, 211, 153, 0.16);
+  --apple-success-glow: 0 4px 20px rgba(52, 211, 153, 0.35);
+}
+
+/* Fluid Universal Button Tactile Behavior */
+.apple-pressable {
+  transition: transform var(--apple-press-duration) var(--apple-spring-fast),
+              background-color 180ms var(--apple-spring-fast),
+              border-color 180ms var(--apple-spring-fast),
+              box-shadow 180ms var(--apple-spring-fast);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.apple-pressable:hover:not(:disabled) {
+  transform: translateY(-1.5px);
+}
+
+.apple-pressable:active:not(:disabled) {
+  transform: scale(0.972);
+}
+
+/* Responsive Mobile Ergonomics & Input Zoom Prevention (make-responsive standard) */
+@media (max-width: 768px) {
+  .learner-plan-wizard input:not([type="checkbox"]):not([type="radio"]),
+  .learner-plan-wizard select,
+  .learner-plan-wizard textarea,
+  .lesson-planner-page input:not([type="checkbox"]):not([type="radio"]),
+  .lesson-planner-page select,
+  .lesson-planner-page textarea,
+  .logistics-input {
+    font-size: 16px !important;
+  }
+
+  /* Safe touch targets */
+  .apple-pressable,
+  .btn-dock-action,
+  .btn-toolbar,
+  .touch-stepper-btn {
+    min-height: 44px;
+  }
+}
+
+/* Accessibility / Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --apple-spring-ui: ease;
+    --apple-spring-bounce: ease;
+    --apple-spring-fast: ease;
+    --apple-press-duration: 0ms;
+  }
+
+  .apple-pressable,
+  .apple-pressable:hover,
+  .apple-pressable:active {
+    transform: none !important;
+    transition: none !important;
+  }
+}
+

@@ -9,12 +9,12 @@
 }
 
 .topic-card-surface {
-  background: var(--color-surface, #ffffff);
-  border: 1px solid var(--border-color, #e2e8f0);
-  border-radius: 20px;
-  padding: 32px 36px;
-  box-shadow: var(--glass-shadow, 0 1px 3px rgba(0, 0, 0, 0.04));
-  transition: background-color 0.2s ease, border-color 0.2s ease;
+  background: var(--apple-surface-card);
+  border: 1px solid var(--apple-border);
+  border-radius: var(--apple-radius-xl);
+  padding: clamp(20px, 3vw, 36px);
+  box-shadow: var(--apple-glass-highlight), var(--apple-glass-shadow);
+  transition: background-color 200ms var(--apple-spring-fast), border-color 200ms var(--apple-spring-fast);
 }
 
 .topic-header-row {
@@ -22,7 +22,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 28px;
+  margin-bottom: 24px;
 }
 
 .topic-header-text {
@@ -33,29 +33,31 @@
 
 .topic-main-title {
   margin: 0;
-  font-size: 1.625rem;
-  font-weight: 700;
-  color: var(--color-text-primary, #0f172a);
-  letter-spacing: -0.02em;
+  font-size: clamp(1.35rem, 2vw, 1.625rem);
+  font-weight: 600;
+  color: var(--apple-text-primary);
+  letter-spacing: var(--apple-tracking-title);
 }
 
 .topic-main-subtitle {
   margin: 0;
-  font-size: 0.95rem;
-  color: var(--color-text-muted, #64748b);
-  font-weight: 450;
+  font-size: 0.92rem;
+  color: var(--apple-text-secondary);
+  font-weight: 400;
+  letter-spacing: var(--apple-tracking-body);
 }
 
 .topic-selected-badge {
   display: inline-flex;
   align-items: center;
-  padding: 6px 16px;
-  background: var(--wizard-primary-soft, rgba(99, 102, 241, 0.12));
-  color: var(--wizard-primary, #4f46e5);
-  border: 1px solid var(--wizard-primary-border, rgba(99, 102, 241, 0.25));
-  border-radius: 9999px;
-  font-size: 0.85rem;
+  padding: 5px 14px;
+  background: var(--apple-accent-soft);
+  color: var(--apple-accent);
+  border: 1px solid var(--apple-accent-border);
+  border-radius: var(--apple-radius-pill);
+  font-size: 0.82rem;
   font-weight: 600;
+  letter-spacing: var(--apple-tracking-body);
   white-space: nowrap;
 }
 
@@ -63,7 +65,7 @@
 .topic-two-columns {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 32px;
+  gap: 28px;
   align-items: flex-start;
 }
 
@@ -76,7 +78,8 @@
   margin: 0 0 14px 0;
   font-size: 0.92rem;
   font-weight: 600;
-  color: var(--color-text-primary, #1e293b);
+  letter-spacing: var(--apple-tracking-title);
+  color: var(--apple-text-primary);
 }
 
 .topic-options-list {
@@ -87,33 +90,45 @@
 
 .topic-card-item {
   width: 100%;
-  background: var(--color-surface, #ffffff);
-  border: 1.5px solid var(--border-color, #e2e8f0);
-  border-radius: 14px;
-  padding: 12px 18px;
+  background: var(--apple-surface-card);
+  border: 1px solid var(--apple-border);
+  border-radius: var(--apple-radius-md);
+  padding: 12px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
   cursor: pointer;
   text-align: left;
-  transition: all 0.15s ease-in-out;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--apple-press-duration) var(--apple-spring-fast),
+    background-color 160ms var(--apple-spring-fast),
+    border-color 160ms var(--apple-spring-fast),
+    box-shadow 160ms var(--apple-spring-fast);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
 }
 
 .topic-card-item:hover {
-  border-color: var(--color-primary-light, #cbd5e1);
-  background: var(--color-surface-hover, #f8fafc);
+  border-color: var(--apple-border-strong);
+  background: var(--apple-surface-raised);
+  transform: translateY(-1.5px);
+}
+
+.topic-card-item:active {
+  transform: scale(0.975);
 }
 
 .topic-card-item.is-selected {
-  border-color: var(--wizard-primary, #4f46e5);
-  box-shadow: 0 0 0 1px var(--wizard-primary, #4f46e5), 0 2px 8px rgba(79, 70, 229, 0.12);
-  background: var(--color-surface, #ffffff);
+  border-color: var(--apple-accent);
+  background: var(--apple-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--apple-accent), var(--apple-accent-glow);
 }
 
 [data-theme='dark'] .topic-card-item.is-selected {
-  background: rgba(99, 102, 241, 0.1);
+  background: var(--apple-accent-soft);
 }
 
 .topic-card-info {

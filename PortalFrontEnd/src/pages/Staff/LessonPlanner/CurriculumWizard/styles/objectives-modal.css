@@ -589,14 +589,15 @@
 
 @media (max-width: 640px) {
   .objective-modal-backdrop {
-    padding: 10px;
+    padding: 0;
     align-items: flex-end;
   }
 
   .objective-modal-card {
     width: 100%;
     max-height: 88vh;
-    border-radius: 20px 20px 0 0;
+    border-radius: var(--apple-radius-xl, 24px) var(--apple-radius-xl, 24px) 0 0;
+    animation: appleSheetSlideUp 340ms var(--apple-spring-ui, cubic-bezier(0.16, 1, 0.3, 1)) both;
   }
 
   .objective-modal-header {
@@ -605,6 +606,7 @@
 
   .objective-modal-body {
     padding: 16px 18px;
+    gap: 14px;
   }
 
   .objective-input-row {
@@ -619,8 +621,21 @@
     min-width: 0;
   }
 
+  /* Prevent iOS Safari auto-zoom by ensuring minimum 16px font-size */
+  .objective-input-field {
+    font-size: 16px !important;
+    min-height: 44px;
+  }
+
   .objective-modal-footer {
-    padding: 14px 18px;
+    padding: 14px 18px max(14px, env(safe-area-inset-bottom, 14px));
+  }
+
+  .btn-objective-cancel,
+  .btn-objective-done {
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: var(--apple-radius-pill, 9999px);
   }
 }
 

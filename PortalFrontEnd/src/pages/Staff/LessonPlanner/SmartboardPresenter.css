@@ -3,6 +3,8 @@
    Genesis OS — High-Engagement Projection & Touch Smartboard System
    ========================================================================== */
 
+@import './CurriculumWizard/styles/apple-design-tokens.css';
+
 :root {
   --sb-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --sb-title-size: clamp(1.8rem, 3.2vw, 2.75rem);

@@ -1,5 +1,6 @@
 /* Curriculum Wizard modular stylesheet entry point */
 
+@import './CurriculumWizard/styles/apple-design-tokens.css';
 @import './CurriculumWizard/styles/wizard-base.css';
 @import './CurriculumWizard/styles/objectives-modal.css';
 @import './CurriculumWizard/styles/wizard-steps.css';

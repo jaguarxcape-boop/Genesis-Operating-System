@@ -63,21 +63,21 @@
 }
 
 @keyframes wizardStepForward {
-  from { opacity: 0; transform: translateX(12px); }
+  from { opacity: 0; transform: translateX(16px) scale(0.995); }
   to { opacity: 1; transform: none; }
 }
 
 @keyframes wizardStepBackward {
-  from { opacity: 0; transform: translateX(-12px); }
+  from { opacity: 0; transform: translateX(-16px) scale(0.995); }
   to { opacity: 1; transform: none; }
 }
 
 .learner-plan-wizard[data-step-direction='forward'] .wizard-step-container {
-  animation: wizardStepForward 260ms cubic-bezier(0.2, 0.75, 0.25, 1) backwards;
+  animation: wizardStepForward 320ms var(--apple-spring-ui, cubic-bezier(0.16, 1, 0.3, 1)) backwards;
 }
 
 .learner-plan-wizard[data-step-direction='backward'] .wizard-step-container {
-  animation: wizardStepBackward 260ms cubic-bezier(0.2, 0.75, 0.25, 1) backwards;
+  animation: wizardStepBackward 320ms var(--apple-spring-ui, cubic-bezier(0.16, 1, 0.3, 1)) backwards;
 }
 
 /* ──────────────────────────────────────────────────────────────────────────

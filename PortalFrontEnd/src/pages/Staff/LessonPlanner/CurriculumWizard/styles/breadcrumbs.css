@@ -1,31 +1,36 @@
 /* ==========================================================================
-   Curriculum Wizard — Responsive Breadcrumbs Navigation
-   100% Theme-Aware, Touch-Friendly, Responsive on Mobile, Tablet & Desktop
+   Apple Design — Responsive Translucent Breadcrumbs Navigation
+   Dynamic glass strip with fluid tracking and segmented pill chips
    ========================================================================== */
 
 .wizard-breadcrumbs {
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: center;
   gap: 8px;
   position: sticky;
   top: 0;
   z-index: 40;
   width: 100%;
   max-width: 100%;
-  padding: 4px 8px 12px;
+  padding: 8px 12px 12px;
   margin: 0;
   box-sizing: border-box;
-  background: var(--color-background, var(--bg-main));
+  background: var(--apple-glass-bg);
+  backdrop-filter: var(--apple-blur);
+  -webkit-backdrop-filter: var(--apple-blur);
+  border-bottom: 1px solid var(--apple-glass-border);
   overflow-x: hidden;
   overflow-y: hidden;
   white-space: nowrap;
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* IE/Edge */
+  scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
-  scroll-behavior: smooth;
-  backdrop-filter: blur(12px);
+  transition: background-color 200ms var(--apple-spring-fast), border-color 200ms var(--apple-spring-fast);
+}
+
+.wizard-breadcrumbs::-webkit-scrollbar {
+  display: none;
 }
 
 .breadcrumb-title-row,
@@ -46,12 +51,15 @@
 .breadcrumb-title-row .breadcrumb-segment,
 .breadcrumb-title-row .breadcrumb-btn {
   padding: 0;
-  color: #56a8ff;
+  color: var(--apple-accent);
   font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: var(--apple-tracking-eyebrow);
+  text-transform: uppercase;
 }
 
 .breadcrumb-hierarchy-row {
-  gap: 8px;
+  gap: 6px;
   min-height: 32px;
   width: auto;
   flex: 1 1 auto;
@@ -66,101 +74,123 @@
 
 .breadcrumb-summary-row {
   gap: 8px;
-  padding-top: 8px;
+  padding-top: 6px;
   flex-basis: 100%;
   overflow-x: auto;
   scrollbar-width: none;
 }
 
+/* Breadcrumb Chip (Apple Segmented Pill) */
 .breadcrumb-chip {
   display: inline-flex;
   align-items: center;
-  min-height: 46px;
-  padding: 0 18px;
-  border: 1px solid rgba(148, 163, 184, 0.38);
-  border-radius: 8px;
-  color: var(--color-text-primary, #f8fafc);
-  background: rgba(15, 23, 42, 0.22);
-  font-size: 0.86rem;
-  font-weight: 700;
+  gap: 6px;
+  min-height: 34px;
+  padding: 4px 14px;
+  border: 1px solid var(--apple-border);
+  border-radius: var(--apple-radius-pill);
+  color: var(--apple-text-primary);
+  background: var(--apple-surface-subtle);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: var(--apple-tracking-body);
   flex: 0 0 auto;
+  transition:
+    transform var(--apple-press-duration) var(--apple-spring-fast),
+    background-color 160ms var(--apple-spring-fast),
+    border-color 160ms var(--apple-spring-fast),
+    box-shadow 160ms var(--apple-spring-fast);
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .breadcrumb-chip::before {
   content: '';
-  width: 7px;
-  height: 7px;
-  margin-right: 10px;
-  border: 2px solid #38bdf8;
-  border-radius: 1px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--apple-accent);
+  box-shadow: 0 0 8px var(--apple-accent-soft);
+  flex-shrink: 0;
 }
 
 .breadcrumb-chip-btn {
   cursor: pointer;
 }
 
-.learner-plan-wizard .wizard-step-container {
-  scroll-margin-top: 72px;
+.breadcrumb-chip-btn:hover {
+  background: var(--apple-surface-subtle-hover);
+  border-color: var(--apple-border-strong);
+  transform: translateY(-1px);
 }
 
-.wizard-breadcrumbs::-webkit-scrollbar {
-  display: none; /* Chrome/Safari/Brave */
+.breadcrumb-chip-btn:active {
+  transform: scale(0.965);
 }
 
-/* Individual breadcrumb button */
+.breadcrumb-chip-btn:focus-visible {
+  outline: 2px solid var(--apple-accent);
+  outline-offset: 2px;
+}
+
+/* Individual breadcrumb navigation button */
 .breadcrumb-btn {
   display: inline-flex;
   align-items: center;
   background: transparent;
   border: none;
   outline: none;
-  padding: 4px 6px;
-  min-height: 44px;
-  border-radius: 6px;
+  padding: 4px 8px;
+  min-height: 32px;
+  border-radius: var(--apple-radius-sm);
   font-family: inherit;
-  font-size: 0.88rem;
+  font-size: 0.85rem;
   font-weight: 500;
-  color: var(--color-text-secondary, #94a3b8);
+  letter-spacing: var(--apple-tracking-body);
+  color: var(--apple-text-secondary);
   cursor: pointer;
-  transition: color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
+  transition:
+    transform var(--apple-press-duration) var(--apple-spring-fast),
+    color 140ms var(--apple-spring-fast),
+    background-color 140ms var(--apple-spring-fast);
   user-select: none;
   flex-shrink: 0;
 }
 
 .breadcrumb-btn:hover {
-  color: var(--color-text-primary, #f8fafc);
-  background: var(--color-surface-hover, rgba(255, 255, 255, 0.07));
+  color: var(--apple-text-primary);
+  background: var(--apple-surface-subtle);
 }
 
 .breadcrumb-btn:focus-visible {
-  outline: 2px solid var(--wizard-primary, #6366f1);
+  outline: 2px solid var(--apple-accent);
   outline-offset: 1px;
 }
 
 .breadcrumb-btn:active {
-  transform: scale(0.97);
+  transform: scale(0.965);
 }
 
 /* Active (current) breadcrumb segment */
 .breadcrumb-segment {
   display: inline-flex;
   align-items: center;
-  padding: 4px 6px;
-  font-size: 0.88rem;
+  padding: 4px 8px;
+  font-size: 0.85rem;
   font-weight: 500;
-  color: var(--color-text-secondary, #94a3b8);
-  user-select: text;
+  letter-spacing: var(--apple-tracking-body);
+  color: var(--apple-text-secondary);
   flex-shrink: 0;
 }
 
 .breadcrumb-segment--active {
-  font-weight: 700;
-  color: var(--color-text-primary, #f8fafc);
+  font-weight: 600;
+  color: var(--apple-text-primary);
 }
 
 .breadcrumb-segment--disabled {
   cursor: not-allowed;
-  opacity: 0.48;
+  opacity: 0.45;
 }
 
 /* Truncatable text wrapper */
@@ -178,134 +208,58 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.85rem;
-  font-weight: 400;
-  color: var(--color-text-muted, #64748b);
-  opacity: 0.55;
+  font-size: 0.82rem;
+  color: var(--apple-text-tertiary);
   user-select: none;
   flex-shrink: 0;
   margin: 0 1px;
 }
 
-/* ──────────────────────────────────────────────────────────────────────────
-   Light Theme Overrides
-   ────────────────────────────────────────────────────────────────────────── */
-[data-theme='light'] .breadcrumb-btn {
-  color: #64748b;
+/* Scroll margin anchor */
+.learner-plan-wizard .wizard-step-container {
+  scroll-margin-top: 72px;
 }
 
-[data-theme='light'] .breadcrumb-btn:hover {
-  color: #0f172a;
-  background: rgba(0, 0, 0, 0.05);
-}
-
-[data-theme='light'] .breadcrumb-segment {
-  color: #64748b;
-}
-
-[data-theme='light'] .breadcrumb-segment--active {
-  color: #0f172a;
-}
-
-[data-theme='light'] .breadcrumb-chip {
-  color: var(--color-text-primary, #17263a);
-  background: var(--color-surface, #ffffff);
-  border-color: rgba(var(--primary-accent-rgb, 2, 132, 199), 0.3);
-}
-
-[data-theme='light'] .breadcrumb-chip-btn {
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
-  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
-}
-
-[data-theme='light'] .breadcrumb-chip-btn:hover {
-  background: rgba(var(--primary-accent-rgb, 2, 132, 199), 0.08);
-  border-color: rgba(var(--primary-accent-rgb, 2, 132, 199), 0.62);
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
-}
-
-[data-theme='light'] .breadcrumb-chip-btn:focus-visible {
-  outline: 2px solid var(--primary-accent, #0879ac);
-  outline-offset: 2px;
-}
-
-[data-theme='light'] .breadcrumb-separator {
-  color: #94a3b8;
-  opacity: 0.7;
-}
-
-/* ──────────────────────────────────────────────────────────────────────────
-   Responsive Breakpoints: Tablet & Mobile
-   ────────────────────────────────────────────────────────────────────────── */
+/* Responsive Breakpoints */
 @media (max-width: 768px) {
   .wizard-breadcrumbs {
     gap: 6px;
-    padding-bottom: 10px;
+    padding: 6px 10px 10px;
   }
 
   .breadcrumb-btn,
   .breadcrumb-segment,
   .breadcrumb-segment--active {
-    font-size: 0.82rem;
-    padding: 3px 5px;
+    font-size: 0.8rem;
+    padding: 3px 6px;
+  }
+
+  .breadcrumb-chip {
+    min-height: 30px;
+    padding: 2px 10px;
+    font-size: 0.78rem;
   }
 
   .breadcrumb-text {
     max-width: 140px;
   }
-
-  .breadcrumb-segment--active .breadcrumb-text {
-    max-width: 180px;
-  }
 }
 
 @media (max-width: 480px) {
   .wizard-breadcrumbs {
-    gap: 2px;
-    padding-bottom: 5px;
+    gap: 3px;
+    padding: 4px 8px 8px;
   }
 
   .breadcrumb-btn,
   .breadcrumb-segment,
   .breadcrumb-segment--active {
-    font-size: 0.68rem;
-    padding: 2px 3px;
-    min-height: 26px;
+    font-size: 0.75rem;
+    padding: 2px 4px;
+    min-height: 28px;
   }
 
   .breadcrumb-text {
-    max-width: 72px;
-  }
-
-  .breadcrumb-segment--active .breadcrumb-text {
-    max-width: 96px;
-  }
-
-  .breadcrumb-separator {
-    font-size: 0.68rem;
-    margin: 0;
-  }
-}
-
-@media (max-width: 360px) {
-  .wizard-breadcrumbs {
-    gap: 1px;
-    padding-bottom: 3px;
-  }
-
-  .breadcrumb-btn,
-  .breadcrumb-segment,
-  .breadcrumb-segment--active {
-    font-size: 0.62rem;
-    padding: 1px 2px;
-    min-height: 22px;
-  }
-
-  .breadcrumb-text {
-    max-width: 62px;
-  }
-
-  .breadcrumb-segment--active .breadcrumb-text {
-    max-width: 82px;
+    max-width: 88px;
   }
 }

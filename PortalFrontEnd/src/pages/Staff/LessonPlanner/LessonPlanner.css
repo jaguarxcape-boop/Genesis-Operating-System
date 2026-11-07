@@ -1,8 +1,9 @@
 /* ==========================================================================
    Genesis OS — Lesson Planner & GES Lesson Note Stylesheet
-   Aligned to the Genesis UI Design System (UI_SYSTEM.md §2 Layer A, §4, §5).
-   Reference implementation: DailyAssessmentManager.css (teacher workspace).
+   Aligned to the Apple Design System & fluid interface standards.
    ========================================================================== */
+
+@import './CurriculumWizard/styles/apple-design-tokens.css';
 
 /* Main Container Layout
    The app shell (.layout-content) owns the horizontal gutter and the width of
@@ -2036,12 +2037,17 @@
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: var(--spacing-sm, 8px);
-  padding: var(--spacing-sm, 8px) var(--spacing-md, 16px);
-  background: var(--color-surface, #0f172a);
-  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
-  border-radius: var(--radius-md, 12px);
-  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+  gap: 10px;
+  padding: 10px 18px;
+  background: var(--apple-glass-bg);
+  backdrop-filter: var(--apple-blur);
+  -webkit-backdrop-filter: var(--apple-blur);
+  border: 1px solid var(--apple-glass-border);
+  border-radius: var(--apple-radius-pill);
+  box-shadow:
+    var(--apple-glass-highlight),
+    var(--apple-glass-shadow);
+  transition: background-color 200ms var(--apple-spring-fast), border-color 200ms var(--apple-spring-fast);
 }
 
 .editor-action-group {
@@ -2060,13 +2066,18 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: var(--spacing-sm, 8px);
+  gap: 8px;
   max-width: 100%;
-  padding: var(--spacing-sm, 8px);
-  background: var(--color-surface, #0f172a);
-  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.12));
-  border-radius: var(--radius-md, 12px);
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.24);
+  padding: 8px 14px;
+  background: var(--apple-glass-bg);
+  backdrop-filter: var(--apple-blur);
+  -webkit-backdrop-filter: var(--apple-blur);
+  border: 1px solid var(--apple-glass-border);
+  border-radius: var(--apple-radius-pill);
+  box-shadow:
+    var(--apple-glass-highlight),
+    var(--apple-glass-shadow);
+  transition: background-color 200ms var(--apple-spring-fast), border-color 200ms var(--apple-spring-fast);
 }
 
 .editor-dock-status {
@@ -2271,50 +2282,71 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--spacing-xs, 4px);
-  min-height: 44px;
-  padding: 0 var(--spacing-md, 16px);
-  font-family: var(--font-main);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  border-radius: var(--radius-sm, 6px);
-  border: 1px solid transparent;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 16px;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 500;
+  letter-spacing: var(--apple-tracking-body);
+  border-radius: var(--apple-radius-pill);
+  border: 1px solid var(--apple-border);
   cursor: pointer;
-  transition: var(--transition-fast, 0.15s ease);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--apple-press-duration) var(--apple-spring-fast),
+    background-color 160ms var(--apple-spring-fast),
+    border-color 160ms var(--apple-spring-fast),
+    color 160ms var(--apple-spring-fast),
+    box-shadow 160ms var(--apple-spring-fast);
+}
+
+.btn-toolbar:active:not(:disabled) {
+  transform: scale(0.965);
 }
 
 .btn-toolbar:focus-visible {
-  outline: 2px solid var(--primary-accent, #38bdf8);
+  outline: 2px solid var(--apple-accent);
   outline-offset: 2px;
 }
 
 .btn-toolbar--ghost {
-  background: transparent;
-  border-color: var(--glass-border, rgba(255, 255, 255, 0.08));
-  color: var(--color-text-primary, #f8fafc);
+  background: var(--apple-surface-subtle);
+  border-color: var(--apple-border);
+  color: var(--apple-text-primary);
 }
 
-.btn-toolbar--ghost:hover {
-  background: var(--glass-bg, rgba(255, 255, 255, 0.03));
+.btn-toolbar--ghost:hover:not(:disabled) {
+  background: var(--apple-surface-subtle-hover);
+  border-color: var(--apple-border-strong);
+  transform: translateY(-1px);
 }
 
 .btn-toolbar--neutral {
-  background: var(--glass-bg, rgba(255, 255, 255, 0.03));
-  border-color: var(--glass-border, rgba(255, 255, 255, 0.08));
-  color: var(--color-text-primary, #f8fafc);
+  background: var(--apple-surface-card);
+  border-color: var(--apple-border);
+  color: var(--apple-text-primary);
 }
 
-.btn-toolbar--neutral:hover {
-  background: var(--color-surface-hover, #1e293b);
+.btn-toolbar--neutral:hover:not(:disabled) {
+  background: var(--apple-surface-raised);
+  border-color: var(--apple-border-strong);
+  transform: translateY(-1px);
 }
 
 .btn-toolbar--primary {
-  background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%);
-  color: #020617;
+  background: var(--apple-accent);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), var(--apple-accent-glow);
 }
 
-.btn-toolbar--primary:hover {
-  filter: brightness(1.06);
+.btn-toolbar--primary:hover:not(:disabled) {
+  background: var(--apple-accent-hover);
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 20px rgba(0, 113, 227, 0.4);
 }
 
 /* ==========================================================================
@@ -2478,12 +2510,15 @@
   background: #ffffff;
   color: #0f172a;
   padding: 32px 40px;
-  border-radius: var(--radius-sm, 6px);
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
-  font-family: var(--font-family-base, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif);
+  border-radius: var(--apple-radius-lg, 18px);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 16px 48px -8px rgba(0, 0, 0, 0.18), 0 2px 8px rgba(0, 0, 0, 0.04);
+  font-family: var(--font-family-base, -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif);
+  letter-spacing: var(--apple-tracking-body);
   line-height: 1.5;
   max-width: 100%;
   overflow-x: auto;
+  transition: box-shadow 200ms var(--apple-spring-fast);
 }
 
 .doc-header {
@@ -5052,8 +5087,9 @@ td:nth-child(3) .activity-action-item::before {
   position: fixed;
   inset: 0;
   z-index: 9500;
-  background: rgba(0, 0, 0, 0.65);
-  backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: var(--apple-blur, blur(20px));
+  -webkit-backdrop-filter: var(--apple-blur, blur(20px));
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -5069,17 +5105,16 @@ td:nth-child(3) .activity-action-item::before {
 .roadmap-drawer-content {
   width: 100%;
   max-width: 600px;
-  max-height: 85vh;
   max-height: min(85vh, 85dvh);
   overflow-y: auto;
-  background: #0f172a;
-  border-top-left-radius: 20px;
-  border-top-right-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--apple-surface-card, #0f172a);
+  border-top-left-radius: var(--apple-radius-xl, 24px);
+  border-top-right-radius: var(--apple-radius-xl, 24px);
+  border: 1px solid var(--apple-glass-border, rgba(255, 255, 255, 0.12));
   border-bottom: none;
-  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.6);
-  padding: 12px 20px 32px;
-  animation: sheetSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 -16px 50px rgba(0, 0, 0, 0.5);
+  padding: 14px 22px max(32px, env(safe-area-inset-bottom, 32px));
+  animation: sheetSlideUp 0.34s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes sheetSlideUp {
