@@ -198,6 +198,13 @@
   gap: 6px;
 }
 
+.objective-verb-instructions {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
 .objective-verb-chip {
   padding: 5px 11px;
   border-radius: 7px;
@@ -228,6 +235,13 @@
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+.objective-field-stack {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 6px;
 }
 
 .objective-row-num {
@@ -593,6 +607,18 @@
     padding: 16px 18px;
   }
 
+  .objective-input-row {
+    align-items: flex-start;
+  }
+
+  .objective-row-num {
+    margin-top: 8px;
+  }
+
+  .objective-field-stack {
+    min-width: 0;
+  }
+
   .objective-modal-footer {
     padding: 14px 18px;
   }
@@ -615,4 +641,3 @@
   line-height: 1.4;
   color: var(--color-text-muted, #94a3b8);
 }
-

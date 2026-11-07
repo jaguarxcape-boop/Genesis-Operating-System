@@ -37,6 +37,7 @@ import Step6TeachingTime from './CurriculumWizard/Step6TeachingTime';
 import Step7ClassDetails from './CurriculumWizard/Step7ClassDetails';
 import Step8ReviewGenerate from './CurriculumWizard/Step8ReviewGenerate';
 import WizardBreadcrumbs from './CurriculumWizard/WizardBreadcrumbs';
+import ActionVerbPicker from './CurriculumWizard/ActionVerbPicker';
 import './CurriculumSelector.css';
 
 const DRAFT_STORAGE_KEY = 'genesis_learner_plan_draft';
@@ -259,6 +260,12 @@ export default function CurriculumSelector({
   const [aiSuggestingForCode, setAiSuggestingForCode] = useState(null);
   const [isAddingForCode, setIsAddingForCode] = useState(null);
   const [newPiText, setNewPiText] = useState('');
+  const performanceIndicatorInputRefs = useRef(new Map());
+  const setPerformanceIndicatorInputRef = (key) => (element) => {
+    if (element) performanceIndicatorInputRefs.current.set(key, element);
+    else performanceIndicatorInputRefs.current.delete(key);
+  };
+  const getPerformanceIndicatorInputRef = (key) => () => performanceIndicatorInputRefs.current.get(key);
 
   const [isEditingObjective, setIsEditingObjective] = useState(false);
   const [objectiveApplied, setObjectiveApplied] = useState(Boolean(initialDraft?.performanceIndicatorsApproved));
@@ -883,14 +890,23 @@ export default function CurriculumSelector({
         {getIndicatorPiList(indicator.code).map((item, index) => (
           <div key={index} className="pi-list-item">
             <span className="pi-item-number">{index + 1}</span>
-            <input
-              type="text"
-              className="pi-item-input"
-              value={item}
-              onChange={(e) => updateIndicatorPiItem(indicator.code, index, e.target.value)}
-              placeholder="e.g. Learners can..."
-              aria-label={`Performance indicator ${index + 1} for ${indicator.code}`}
-            />
+            <div className="pi-item-editor">
+              <input
+                type="text"
+                className="pi-item-input"
+                value={item}
+                onChange={(e) => updateIndicatorPiItem(indicator.code, index, e.target.value)}
+                placeholder="e.g. Learners can..."
+                aria-label={`Performance indicator ${index + 1} for ${indicator.code}`}
+                ref={setPerformanceIndicatorInputRef(`${indicator.code}:item:${index}`)}
+              />
+              <ActionVerbPicker
+                id={`${indicator.code}-item-${index}`}
+                value={item}
+                onChange={(value) => updateIndicatorPiItem(indicator.code, index, value)}
+                inputRef={getPerformanceIndicatorInputRef(`${indicator.code}:item:${index}`)}
+              />
+            </div>
             <button
               type="button"
               className="btn-pi-remove"
@@ -908,27 +924,36 @@ export default function CurriculumSelector({
     {/* Inline Add Input if currently adding */}
     {isAddingForCode === indicator.code ? (
       <div className="pi-add-row">
-        <input
-          type="text"
-          className="pi-add-input"
-          value={newPiText}
-          onChange={(e) => setNewPiText(e.target.value)}
-          placeholder="e.g. Learners can describe..."
-          aria-label={`Add performance indicator for ${indicator.code}`}
-          autoFocus
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') {
-              e.preventDefault();
-              if (newPiText.trim()) {
-                addIndicatorPiItem(indicator.code, newPiText);
+        <div className="pi-add-editor">
+          <input
+            type="text"
+            className="pi-add-input"
+            value={newPiText}
+            onChange={(e) => setNewPiText(e.target.value)}
+            placeholder="e.g. Learners can describe..."
+            aria-label={`Add performance indicator for ${indicator.code}`}
+            autoFocus
+            ref={setPerformanceIndicatorInputRef(`${indicator.code}:new`)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                if (newPiText.trim()) {
+                  addIndicatorPiItem(indicator.code, newPiText);
+                  setNewPiText('');
+                }
+              } else if (e.key === 'Escape') {
+                setIsAddingForCode(null);
                 setNewPiText('');
               }
-            } else if (e.key === 'Escape') {
-              setIsAddingForCode(null);
-              setNewPiText('');
-            }
-          }}
-        />
+            }}
+          />
+          <ActionVerbPicker
+            id={`${indicator.code}-new`}
+            value={newPiText}
+            onChange={setNewPiText}
+            inputRef={getPerformanceIndicatorInputRef(`${indicator.code}:new`)}
+          />
+        </div>
         <button
           type="button"
           className="btn-pi-confirm-add"
@@ -983,23 +1008,6 @@ export default function CurriculumSelector({
         </button>
       )}
     </div>
-
-    {/* Quick stems when adding */}
-    {isAddingForCode === indicator.code && (
-      <div className="pi-quick-chips" role="group" aria-label="Quick stems">
-        <span className="pi-chips-prefix">Quick stems:</span>
-        {['Learners can identify', 'Learners can classify', 'Learners can explain', 'Learners can demonstrate'].map((stem) => (
-          <button
-            key={stem}
-            type="button"
-            className="btn-quick-chip"
-            onClick={() => setNewPiText((prev) => (prev ? `${prev} ${stem.replace('Learners can ', '')}` : `${stem} `))}
-          >
-            + {stem.replace('Learners can ', '')}...
-          </button>
-        ))}
-      </div>
-    )}
 
     {getIndicatorPiList(indicator.code).length === 0 && isAddingForCode !== indicator.code && (
       <span className="inline-pi-hint">

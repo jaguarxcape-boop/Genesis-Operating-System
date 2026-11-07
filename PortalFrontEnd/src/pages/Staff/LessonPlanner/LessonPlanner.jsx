@@ -38,6 +38,7 @@ import CopilotBottomSheet from './components/CopilotBottomSheet';
 import UnitRoadmapDrawer from './components/UnitRoadmapDrawer';
 import MobileBottomNav from './components/MobileBottomNav';
 import { playSound } from '../../../utils/soundEngine';
+import { ACTION_VERBS } from './CurriculumWizard/actionVerbs';
 import './LessonPlanner.css';
 
 const WEEKLY_PROGRESS_KEY = 'genesis_weekly_plan_progress';
@@ -55,10 +56,7 @@ const formatRateLimitWait = (seconds) => {
   if (minutes) return `${minutes}:00`;
   return `0:${String(remainder).padStart(2, '0')}`;
 };
-const OBSERVABLE_ACTION_VERBS = new Set(
-  'act add analyse analyze apply arrange assemble build calculate categorise categorize check choose cite classify collect compare complete compose compute conduct construct contrast convert create demonstrate derive describe design determine differentiate discuss divide draw estimate evaluate examine execute exemplify explain extract factor generate graph group identify illustrate infer interpret investigate judge justify label list map measure mix model multiply name observe operate order organise organize outline paint paraphrase perform plan plant plot predict prepare present produce pronounce prove read recall recite recognise recognize record represent select sequence show sing sketch solve sort speak state subtract summarise summarize support test trace transcribe translate use verify weave write'
-    .split(' '),
-);
+const OBSERVABLE_ACTION_VERBS = new Set(ACTION_VERBS);
 const ABSTRACT_ACTION_VERBS = new Set(['appreciate', 'comprehend', 'know', 'learn', 'understand']);
 const getLessonPerformanceIndicatorError = (item) => {
   if (typeof item !== 'string' || !item.trim()) {

@@ -4,14 +4,21 @@ import {
   AlertCircle, ArrowLeft, ArrowRight, Check, CheckSquare, ChevronDown,
   ChevronRight, ChevronsDown, ChevronsUp, Plus, RefreshCw, RotateCcw, Sparkles, Target, X,
 } from 'lucide-react';
+import ActionVerbPicker from './ActionVerbPicker';
 
 export default function Step5Indicators(props) {
   const [activeStandardCode, setActiveStandardCode] = useState('');
   const [customIndicatorText, setCustomIndicatorText] = useState({});
+  const performanceInputRefs = useRef(new Map());
   const sheetCloseButtonRef = useRef(null);
   const sheetRef = useRef(null);
   const standards = props.currentSubStrand?.content_standards || [];
   const activeStandard = standards.find((standard) => standard.code === activeStandardCode);
+  const setPerformanceInputRef = (key) => (element) => {
+    if (element) performanceInputRefs.current.set(key, element);
+    else performanceInputRefs.current.delete(key);
+  };
+  const getPerformanceInputRef = (key) => () => performanceInputRefs.current.get(key);
 
   useEffect(() => {
     if (activeStandardCode && !standards.some((standard) => standard.code === activeStandardCode)) {
@@ -170,6 +177,7 @@ export default function Step5Indicators(props) {
                                     <div key={`${indicator.code}-${index}`} className="mobile-performance-item">
                                       <span>{index + 1}</span>
                                       <input
+                                        ref={setPerformanceInputRef(`${indicator.code}:item:${index}`)}
                                         value={item}
                                         onChange={(event) => props.updateIndicatorPiItem(indicator.code, index, event.target.value)}
                                         aria-label={`Performance indicator ${index + 1} for ${indicator.code}`}
@@ -181,11 +189,18 @@ export default function Step5Indicators(props) {
                                       >
                                         <X size={16} />
                                       </button>
+                                      <ActionVerbPicker
+                                        id={`mobile-${indicator.code}-item-${index}`}
+                                        value={item}
+                                        onChange={(value) => props.updateIndicatorPiItem(indicator.code, index, value)}
+                                        inputRef={getPerformanceInputRef(`${indicator.code}:item:${index}`)}
+                                      />
                                     </div>
                                   ))}
                                     <div className="mobile-performance-actions">
                                       <div className="mobile-performance-add">
                                       <input
+                                        ref={setPerformanceInputRef(`${indicator.code}:new`)}
                                         value={customIndicatorText[indicator.code] || ''}
                                         onChange={(event) => setCustomIndicatorText((current) => ({
                                           ...current,
@@ -205,6 +220,15 @@ export default function Step5Indicators(props) {
                                       >
                                         <Plus size={18} />
                                       </button>
+                                      <ActionVerbPicker
+                                        id={`mobile-${indicator.code}-new`}
+                                        value={customIndicatorText[indicator.code] || ''}
+                                        onChange={(value) => setCustomIndicatorText((current) => ({
+                                          ...current,
+                                          [indicator.code]: value,
+                                        }))}
+                                        inputRef={getPerformanceInputRef(`${indicator.code}:new`)}
+                                      />
                                     </div>
                                   </div>
                                 </div>
