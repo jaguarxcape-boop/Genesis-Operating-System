@@ -930,6 +930,13 @@
   box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.35);
 }
 
+.action-verb-taxonomy-note {
+  margin: 0;
+  color: var(--color-text-muted, #94a3b8);
+  font-size: 0.74rem;
+  line-height: 1.45;
+}
+
 .action-verb-search-label input {
   width: 100%;
   min-height: 40px;
@@ -942,19 +949,61 @@
   font: inherit;
 }
 
-.action-verb-options {
-  display: flex;
-  max-height: min(28vh, 220px);
-  flex-wrap: wrap;
-  gap: 6px;
+.action-verb-groups {
+  display: grid;
+  max-height: min(32vh, 260px);
+  gap: 12px;
   overflow: auto;
   overscroll-behavior: contain;
   padding: 2px;
   scrollbar-gutter: stable;
 }
 
+.action-verb-group {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+}
+
+.action-verb-group + .action-verb-group {
+  padding-top: 10px;
+  border-top: 1px solid var(--border-color, rgba(148, 163, 184, 0.16));
+}
+
+.action-verb-group-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.action-verb-group-header h3 {
+  margin: 0;
+  color: var(--color-text-primary, #f1f5f9);
+  font-size: 0.8rem;
+  font-weight: 750;
+}
+
+.action-verb-group-header > span {
+  color: var(--color-text-muted, #94a3b8);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.action-verb-group-description {
+  margin: 0;
+  color: var(--color-text-muted, #94a3b8);
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+.action-verb-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
 .action-verb-options button {
-  min-height: 36px;
+  min-height: 38px;
   padding: 6px 10px;
   color: var(--color-text-secondary, #cbd5e1);
   background: var(--wizard-primary-soft, rgba(99, 102, 241, 0.1));
@@ -963,11 +1012,13 @@
   font: inherit;
   font-size: 0.78rem;
   cursor: pointer;
+  transition: color 140ms ease, border-color 140ms ease, background 140ms ease;
 }
 
 .action-verb-options button:hover {
   color: var(--color-text-primary, #f1f5f9);
   border-color: var(--wizard-primary, #818cf8);
+  background: var(--wizard-primary-soft, rgba(99, 102, 241, 0.18));
 }
 
 .action-verb-empty {
@@ -1485,8 +1536,12 @@
     padding: 8px;
   }
 
-  .action-verb-options {
-    max-height: min(22dvh, 176px);
+  .action-verb-groups {
+    max-height: min(28dvh, 220px);
+  }
+
+  .action-verb-options button {
+    min-height: 44px;
   }
 
   .pi-list-item {

@@ -1,7 +1,47 @@
+export const BLOOM_ACTION_VERB_GROUPS = Object.freeze([
+  {
+    id: 'remember',
+    label: 'Remember',
+    description: 'Retrieve facts and recognize information',
+    verbs: 'cite identify label list locate name observe read recall recite recognise recognize state'.split(' '),
+  },
+  {
+    id: 'understand',
+    label: 'Understand',
+    description: 'Explain meaning and show comprehension',
+    verbs: 'categorise categorize classify describe discuss exemplify explain illustrate interpret match order paraphrase relate represent sequence summarise summarize translate'.split(' '),
+  },
+  {
+    id: 'apply',
+    label: 'Apply',
+    description: 'Use knowledge, methods, or skills',
+    verbs: 'act add apply calculate collect complete compute conduct convert demonstrate draw execute graph map measure mix multiply operate perform plant plot pronounce record respond show sing solve speak subtract transcribe use'.split(' '),
+  },
+  {
+    id: 'analyze',
+    label: 'Analyze',
+    description: 'Examine parts, patterns, and relationships',
+    verbs: 'analyse analyze compare contrast derive determine differentiate distinguish divide examine explore extract factor group infer investigate organise organize outline predict research sort trace'.split(' '),
+  },
+  {
+    id: 'evaluate',
+    label: 'Evaluate',
+    description: 'Judge ideas using evidence or criteria',
+    verbs: 'appraise assess check choose critique estimate evaluate judge justify prove recommend review select support test verify'.split(' '),
+  },
+  {
+    id: 'create',
+    label: 'Create',
+    description: 'Produce or plan something new',
+    verbs: 'arrange assemble build compose construct create design develop draft formulate generate make model modify paint plan prepare present produce sketch weave write'.split(' '),
+  },
+].map((group) => Object.freeze({
+  ...group,
+  verbs: Object.freeze(group.verbs),
+})));
+
 export const ACTION_VERBS = Object.freeze(
-  'act add analyse analyze apply arrange assemble build calculate categorise categorize check choose cite classify collect compare complete compose compute conduct construct contrast convert create demonstrate derive describe design determine differentiate discuss divide draw estimate evaluate examine execute exemplify explain extract factor generate graph group identify illustrate infer interpret investigate judge justify label list map measure mix model multiply name observe operate order organise organize outline paint paraphrase perform plan plant plot predict prepare present produce pronounce prove read recall recite recognise recognize record represent select sequence show sing sketch solve sort speak state subtract summarise summarize support test trace transcribe translate use verify weave write'
-    .split(' ')
-    .sort((a, b) => a.localeCompare(b)),
+  BLOOM_ACTION_VERB_GROUPS.flatMap(({ verbs }) => verbs),
 );
 
 const ACTION_VERB_SET = new Set(ACTION_VERBS);
