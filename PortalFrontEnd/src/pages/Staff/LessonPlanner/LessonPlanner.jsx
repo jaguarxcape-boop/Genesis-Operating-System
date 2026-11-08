@@ -8,6 +8,7 @@ import {
   Search,
   CheckCircle2, 
   AlertCircle,
+  Info,
   Clock,
   Printer,
   ChevronLeft,
@@ -133,6 +134,7 @@ export default function LessonPlanner({
   // button shows progress while every other day's button is merely disabled.
   const [regeneratingIndex, setRegeneratingIndex] = useState(null);
   const [generateError, setGenerateError] = useState(null);
+  const [generateNotice, setGenerateNotice] = useState(null);
   const [rateLimitNotice, setRateLimitNotice] = useState(null);
   const [rateLimitUntil, setRateLimitUntil] = useState(null);
   const [rateLimitRemaining, setRateLimitRemaining] = useState(0);
@@ -248,6 +250,7 @@ export default function LessonPlanner({
     setRateLimitUntil(retryAt);
     setRateLimitRemaining(hasExactWait ? Math.ceil(retryAfterSeconds) : 0);
     setGenerateError(null);
+    setGenerateNotice(null);
     return hasExactWait
       ? 'Generation is temporarily paused because too many requests were sent at once. Your setup is saved.'
       : 'Generation is temporarily paused because too many requests were sent at once. Your setup is saved. Please wait a few minutes, then retry.';
@@ -341,6 +344,7 @@ export default function LessonPlanner({
     setLastPayload(payload);
     setActiveView('generating');
     setGenerateError(null);
+    setGenerateNotice(null);
     playSound('generate');
     let canResumeWeeklyPlan = false;
     let failedWeeklyStep = null;
@@ -432,7 +436,8 @@ export default function LessonPlanner({
             failedStep: 'phases',
             label: 'Some lessons need individual phase retries',
           });
-          setGenerateError('Review the completed phase content below and retry only the missing phases. The plan will not be finalized until all phases pass validation.');
+          setGenerateError(null);
+          setGenerateNotice('Review the completed phase content below and retry only the missing phases. The plan will not be finalized until all phases pass validation.');
           setActiveView('generating');
           return;
         }
@@ -508,6 +513,7 @@ export default function LessonPlanner({
       const errMsg = technicalGenerationError
         ? 'We could not complete this step. Your saved progress is intact. Please try again.'
         : err.message || 'This step could not be completed. Your completed weekly-plan steps are saved; retry to continue.';
+      setGenerateNotice(null);
       if (!rateLimitErrorMessage) setGenerateError(errMsg);
       if (canResumeWeeklyPlan) {
         setGenerationProgress((current) => ({
@@ -534,6 +540,7 @@ export default function LessonPlanner({
     if (!activeWeeklyJob?.outline || activeWeeklyJob.outlineApproved) return;
     setOutlineValidationErrors([]);
     setGenerateError(null);
+    setGenerateNotice(null);
     const lessons = [...activeWeeklyJob.lessons];
     const outlineLessons = activeWeeklyJob.outline.lessons.map((lesson, index) => {
       const updatedLesson = updateLesson(lesson, index);
@@ -602,11 +609,13 @@ export default function LessonPlanner({
     }, []);
     if (invalidLessons.length) {
       setOutlineValidationErrors(invalidLessons);
-      setGenerateError('Review the lesson performance indicators below, then approve the outline again.');
+      setGenerateError(null);
+      setGenerateNotice('Review the lesson performance indicators below, then approve the outline again.');
       return;
     }
     setOutlineValidationErrors([]);
     setGenerateError(null);
+    setGenerateNotice(null);
     const approvedJob = {
       ...reviewJob,
       outlineApproved: true,
@@ -634,6 +643,7 @@ export default function LessonPlanner({
 
     setPhaseRetryState({ lessonIndex, phaseName });
     setGenerateError(null);
+    setGenerateNotice(null);
     setGenerationProgress({
       completed: job.lessons.filter((item) => item && !item.missing_phases?.length).length,
       total: job.outline.lessons.length,
@@ -662,7 +672,8 @@ export default function LessonPlanner({
       }
       const incomplete = lessons.some((item) => item?.missing_phases?.length);
       if (incomplete) {
-        setGenerateError('Phase updated. Retry any other missing phases below; the completed content is preserved.');
+        setGenerateError(null);
+        setGenerateNotice('Phase updated. Retry any other missing phases below; the completed content is preserved.');
         setGenerationProgress({
           completed: lessons.filter((item) => item && !item.missing_phases?.length).length,
           total: lessons.length,
@@ -670,7 +681,8 @@ export default function LessonPlanner({
           label: 'Some lessons still need phase retries',
         });
       } else {
-        setGenerateError('All lesson phases are ready. Finalize the weekly plan to validate and save it.');
+        setGenerateError(null);
+        setGenerateNotice('All lesson phases are ready. Finalize the weekly plan to validate and save it.');
         setGenerationProgress({
           completed: lessons.length,
           total: lessons.length,
@@ -681,6 +693,7 @@ export default function LessonPlanner({
     } catch (err) {
       console.error('Weekly lesson phase retry failed:', err);
       const rateLimitErrorMessage = registerAiRateLimit(err);
+      setGenerateNotice(null);
       if (!rateLimitErrorMessage) setGenerateError(err.message || 'This phase could not be completed. Retry this phase.');
       setGenerationProgress((current) => ({
         ...(current || {}),
@@ -1132,13 +1145,15 @@ export default function LessonPlanner({
 
         <div className="planner-main-content">
 
-      {/* Netlify-style bottom error bar */}
+      {/* Netlify-style bottom bar (errors render as ERROR, notices render as NOTICE) */}
       <NetlifyErrorBar
         error={generateError}
+        notice={generateNotice}
         rateLimitNotice={rateLimitNotice}
         rateLimitRemaining={rateLimitRemaining}
         onDismiss={() => {
           setGenerateError(null);
+          setGenerateNotice(null);
           setRateLimitNotice(null);
         }}
         onRetry={lastPayload ? () => handleGeneratePlan(lastPayload) : null}
@@ -1152,7 +1167,11 @@ export default function LessonPlanner({
           </div>
           <div className="skeleton-copy">
             <h3>{lastPayload?.weekly_plan
-              ? generateError ? 'Weekly Plan Needs Attention' : 'Building Your Weekly Teacher Lesson Plan...'
+              ? generateNotice
+                ? 'Weekly Plan Ready for Finalization'
+                : generateError
+                  ? 'Weekly Plan Needs Attention'
+                  : 'Building Your Weekly Teacher Lesson Plan...'
               : lastPayload?.artifact_type === 'coverage_plan'
                 ? 'Building Your Full Indicator Coverage Plan...'
                 : lastPayload?.mode === 'learner_notes'
@@ -1167,12 +1186,16 @@ export default function LessonPlanner({
                     ? 'Preparing learner-facing revision notes for the selected indicator.'
                     : 'Preparing a teacher-facing GES lesson plan grounded in the selected curriculum indicator.'}
             </p>
-            {generateError && (
-              <div className="generating-inline-alert" role="alert">
-                <AlertCircle size={18} />
-                <span>{generateError}</span>
+            {generateNotice || generateError ? (
+              <div
+                className={`generating-inline-alert${generateNotice ? ' generating-inline-alert--notice' : ''}`}
+                role="alert"
+                aria-label={generateNotice ? 'Notice' : 'Error'}
+              >
+                {generateNotice ? <Info size={18} /> : <AlertCircle size={18} />}
+                <span>{generateNotice || generateError}</span>
               </div>
-            )}
+            ) : null}
           </div>
 
           <div className="skeleton-steps">

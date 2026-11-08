@@ -26,6 +26,28 @@
   animation: netlifySlideUp 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* Notice variant — informational, not an error */
+.netlify-error-bar--notice {
+  border: 1px solid rgba(59, 130, 246, 0.4);
+  border-left: 4px solid var(--color-primary, #3b82f6);
+  box-shadow:
+    0 20px 25px -5px rgba(0, 0, 0, 0.5),
+    0 8px 10px -6px rgba(0, 0, 0, 0.5),
+    0 0 15px rgba(59, 130, 246, 0.15);
+}
+.netlify-error-bar--notice .netlify-error-icon-badge {
+  background: rgba(59, 130, 246, 0.18);
+  color: var(--color-primary, #3b82f6);
+}
+.netlify-error-bar--notice .netlify-error-tag {
+  background: rgba(59, 130, 246, 0.22);
+  color: #60a5fa;
+}
+.netlify-error-bar--notice .btn-netlify-dismiss:hover {
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
+}
+
 @keyframes netlifySlideUp {
   from {
     opacity: 0;

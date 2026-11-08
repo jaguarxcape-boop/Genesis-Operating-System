@@ -716,6 +716,21 @@
   color: #991b1b;
 }
 
+/* Notice variant of the inline alert — informational, not an error */
+.generating-inline-alert--notice {
+  background: rgba(59, 130, 246, 0.14);
+  border: 1px solid rgba(59, 130, 246, 0.32);
+  color: #93c5fd;
+}
+.generating-inline-alert--notice svg {
+  color: #60a5fa;
+}
+[data-theme='light'] .generating-inline-alert--notice {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1e40af;
+}
+
 /* ==========================================================================
    Curriculum Selector Card
    ========================================================================== */

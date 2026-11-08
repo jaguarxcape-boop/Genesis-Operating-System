@@ -12,6 +12,7 @@ from portal.services.ai_service import AIService
 from ..models import CurriculumIndicator, GeneratedLessonPlan
 from ..prompting import read_prompt_text, render_prompt
 from ..richtext import normalise_note_blocks
+from .constants import _env_seconds
 
 logger = logging.getLogger('portal')
 
@@ -104,7 +105,7 @@ class AILessonCopilotView(APIView):
                     prompt=prompt,
                     system_message=system_message,
                     temperature=0.2,
-                    budget_seconds=120,
+                    budget_seconds=_env_seconds('AI_COPILOT_BUDGET_SECONDS', 120.0),
                 )
             except Exception:
                 logger.exception("Quick-help generation failed for action '%s'.", action)

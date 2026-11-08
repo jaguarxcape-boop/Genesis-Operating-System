@@ -13,7 +13,11 @@ from ..outcomes import normalize_lesson_performance_indicators
 from ..pedagogy import build_pedagogy_directive
 from ..prompting import render_prompt
 from ..richtext import normalise_note_blocks
-from .constants import enforce_nacca_core_competencies, normalise_nacca_core_competencies
+from .constants import (
+    enforce_nacca_core_competencies,
+    normalise_nacca_core_competencies,
+    _env_seconds,
+)
 
 logger = logging.getLogger('portal')
 
@@ -21,7 +25,7 @@ MAX_WEEKLY_INDICATORS = 8
 MAX_WEEKLY_LESSONS = 5
 MAX_WEEKLY_CONTEXT_CHARS = 24000
 MAX_WEEKLY_TEACHER_NOTES = 1000
-WEEKLY_STEP_BUDGET_SECONDS = 50
+WEEKLY_STEP_BUDGET_SECONDS = _env_seconds('WEEKLY_STEP_BUDGET_SECONDS', 50.0)
 WEEKLY_GENERATION_LOCK = threading.Lock()
 
 

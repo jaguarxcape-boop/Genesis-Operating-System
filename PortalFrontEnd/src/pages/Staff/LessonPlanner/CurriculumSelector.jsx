@@ -11,10 +11,12 @@ import {
   RefreshCw,
   Check,
   ChevronDown,
+  ChevronUp,
   ChevronsDown,
   ChevronsUp,
   CheckSquare,
   Edit3,
+  GripVertical,
   ArrowRight,
   ArrowLeft,
   RotateCcw,
@@ -266,6 +268,11 @@ export default function CurriculumSelector({
     else performanceIndicatorInputRefs.current.delete(key);
   };
   const getPerformanceIndicatorInputRef = (key) => () => performanceIndicatorInputRefs.current.get(key);
+
+  /* Drag-and-drop reorder state */
+  const [draggedItem, setDraggedItem] = useState(null);
+  const [dragOverItem, setDragOverItem] = useState(null);
+  const dragRef = useRef(null);
 
   const [isEditingObjective, setIsEditingObjective] = useState(false);
   const [objectiveApplied, setObjectiveApplied] = useState(Boolean(initialDraft?.performanceIndicatorsApproved));
@@ -738,6 +745,53 @@ export default function CurriculumSelector({
     setIndicatorPiList(code, updated);
   }, [getIndicatorPiList, setIndicatorPiList]);
 
+  const reorderIndicatorPiItems = useCallback((code, fromIndex, toIndex) => {
+    const current = getIndicatorPiList(code);
+    if (fromIndex < 0 || fromIndex >= current.length || toIndex < 0 || toIndex >= current.length) return;
+    const updated = [...current];
+    const [moved] = updated.splice(fromIndex, 1);
+    updated.splice(toIndex, 0, moved);
+    setIndicatorPiList(code, updated);
+  }, [getIndicatorPiList, setIndicatorPiList]);
+
+  const handleDragStart = useCallback((e, code, index) => {
+    dragRef.current = { code, index };
+    setDraggedItem({ code, index });
+    e.dataTransfer.setData('text/plain', JSON.stringify({ code, index }));
+    e.dataTransfer.effectAllowed = 'move';
+  }, []);
+
+  const handleDragOver = useCallback((e, code, index) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    if (draggedItem && draggedItem.code === code && draggedItem.index !== index) {
+      setDragOverItem({ code, index });
+    } else if (!draggedItem || draggedItem.code !== code) {
+      setDragOverItem(null);
+    }
+  }, [draggedItem]);
+
+  const handleDrop = useCallback((e, code, toIndex) => {
+    e.preventDefault();
+    const from = dragRef.current;
+    if (!from || from.code !== code) {
+      setDragOverItem(null);
+      setDraggedItem(null);
+      dragRef.current = null;
+      return;
+    }
+    reorderIndicatorPiItems(code, from.index, toIndex);
+    setDraggedItem(null);
+    setDragOverItem(null);
+    dragRef.current = null;
+  }, [reorderIndicatorPiItems]);
+
+  const handleDragEnd = useCallback(() => {
+    setDraggedItem(null);
+    setDragOverItem(null);
+    dragRef.current = null;
+  }, []);
+
   const handleAiSuggestIndicators = useCallback(async (indicator) => {
     if (aiSuggestingForCode || isGenerating) return;
     setAiSuggestingForCode(indicator.code);
@@ -894,37 +948,78 @@ export default function CurriculumSelector({
     {/* List of items */}
     {getIndicatorPiList(indicator.code).length > 0 && (
       <div className="pi-list-container">
-        {getIndicatorPiList(indicator.code).map((item, index) => (
-          <div key={index} className="pi-list-item">
-            <span className="pi-item-number">{index + 1}</span>
-            <div className="pi-item-editor">
-              <input
-                type="text"
-                className="pi-item-input"
-                value={item}
-                onChange={(e) => updateIndicatorPiItem(indicator.code, index, e.target.value)}
-                placeholder="e.g. Learners can..."
-                aria-label={`Performance indicator ${index + 1} for ${indicator.code}`}
-                ref={setPerformanceIndicatorInputRef(`${indicator.code}:item:${index}`)}
-              />
-              <ActionVerbPicker
-                id={`${indicator.code}-item-${index}`}
-                value={item}
-                onChange={(value) => updateIndicatorPiItem(indicator.code, index, value)}
-                inputRef={getPerformanceIndicatorInputRef(`${indicator.code}:item:${index}`)}
-              />
-            </div>
-            <button
-              type="button"
-              className="btn-pi-remove"
-              onClick={() => removeIndicatorPiItem(indicator.code, index)}
-              title="Remove this indicator"
-              aria-label="Remove indicator"
+        {getIndicatorPiList(indicator.code).map((item, index) => {
+          const isDragged = draggedItem?.code === indicator.code && draggedItem.index === index;
+          const isDragOver = dragOverItem?.code === indicator.code && dragOverItem.index === index;
+          const piCount = getIndicatorPiList(indicator.code).length;
+          return (
+            <div
+              key={index}
+              className={`pi-list-item ${isDragged ? 'dragging' : ''} ${isDragOver ? 'drag-over' : ''}`}
+              draggable={true}
+              onDragStart={(e) => handleDragStart(e, indicator.code, index)}
+              onDragOver={(e) => handleDragOver(e, indicator.code, index)}
+              onDrop={(e) => handleDrop(e, indicator.code, index)}
+              onDragEnd={handleDragEnd}
             >
-              <X size={14} />
-            </button>
-          </div>
-        ))}
+              <button
+                type="button"
+                className="drag-handle"
+                aria-label="Drag to reorder performance indicator"
+                onMouseDown={(e) => e.preventDefault()}
+              >
+                <GripVertical size={16} />
+              </button>
+              <span className="pi-item-number">{index + 1}</span>
+              <div className="pi-item-editor">
+                <input
+                  type="text"
+                  className="pi-item-input"
+                  value={item}
+                  onChange={(e) => updateIndicatorPiItem(indicator.code, index, e.target.value)}
+                  placeholder="e.g. Learners can..."
+                  aria-label={`Performance indicator ${index + 1} for ${indicator.code}`}
+                  ref={setPerformanceIndicatorInputRef(`${indicator.code}:item:${index}`)}
+                />
+                <ActionVerbPicker
+                  id={`${indicator.code}-item-${index}`}
+                  value={item}
+                  onChange={(value) => updateIndicatorPiItem(indicator.code, index, value)}
+                  inputRef={getPerformanceIndicatorInputRef(`${indicator.code}:item:${index}`)}
+                />
+              </div>
+              <button
+                type="button"
+                className="btn-pi-move-up"
+                disabled={index === 0}
+                onClick={() => reorderIndicatorPiItems(indicator.code, index, index - 1)}
+                title="Move up"
+                aria-label="Move indicator up"
+              >
+                <ChevronUp size={14} />
+              </button>
+              <button
+                type="button"
+                className="btn-pi-move-down"
+                disabled={index === piCount - 1}
+                onClick={() => reorderIndicatorPiItems(indicator.code, index, index + 1)}
+                title="Move down"
+                aria-label="Move indicator down"
+              >
+                <ChevronDown size={14} />
+              </button>
+              <button
+                type="button"
+                className="btn-pi-remove"
+                onClick={() => removeIndicatorPiItem(indicator.code, index)}
+                title="Remove this indicator"
+                aria-label="Remove indicator"
+              >
+                <X size={14} />
+              </button>
+            </div>
+          );
+        })}
       </div>
     )}
 

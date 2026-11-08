@@ -127,9 +127,10 @@ class AIService:
 	# parsing and cleanup. The cap also applies when the environment variable is
 	# set too high, so deployment configuration cannot accidentally reintroduce
 	# worker timeouts. A failed walk can then use the caller's offline fallback.
+	GENERATION_BUDGET_CAP_SECONDS = _env_seconds('AI_GENERATION_BUDGET_CAP_SECONDS', 90.0)
 	GENERATION_BUDGET = max(
 		5.0,
-		min(_env_seconds('AI_GENERATION_BUDGET_SECONDS', 80.0), 90.0),
+		min(_env_seconds('AI_GENERATION_BUDGET_SECONDS', 80.0), GENERATION_BUDGET_CAP_SECONDS),
 	)
 	# Verified callable for the GenesisOS NVIDIA account. The previous default
 	# (llama-3.1-nemotron-ultra-253b-v1) is listed in /v1/models but 404s, and

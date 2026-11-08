@@ -1045,6 +1045,76 @@
   flex-shrink: 0;
 }
 
+/* Drag-and-drop reorder states */
+.pi-list-item.dragging {
+  opacity: 0.5;
+  background: rgba(99, 102, 241, 0.1);
+  border: 1px dashed var(--wizard-primary, #6366f1);
+  cursor: grabbing;
+}
+
+.pi-list-item.drag-over {
+  background: rgba(99, 102, 241, 0.15);
+  border: 2px solid var(--wizard-primary, #6366f1);
+  border-radius: 8px;
+}
+
+.drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  color: var(--color-text-muted, #94a3b8);
+  cursor: grab;
+  padding: 0;
+  transition: all 0.15s ease;
+}
+
+.drag-handle:hover {
+  color: var(--color-text-primary, #f8fafc);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.drag-handle:active {
+  cursor: grabbing;
+}
+
+.btn-pi-move-up,
+.btn-pi-move-down {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  background: transparent;
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  border-radius: 6px;
+  color: var(--color-text-secondary, #cbd5e1);
+  cursor: pointer;
+  font-size: 12px;
+  padding: 0;
+  transition: all 0.15s ease;
+}
+
+.btn-pi-move-up:hover:not(:disabled),
+.btn-pi-move-down:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--wizard-primary, #6366f1);
+  color: #fff;
+}
+
+.btn-pi-move-up:disabled,
+.btn-pi-move-down:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 .pi-item-input {
   flex: 1;
   background: transparent;
@@ -1524,8 +1594,12 @@
   }
 
   .pi-list-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     min-height: 48px;
     padding: 5px 4px 5px 8px;
+    border-radius: 6px;
   }
 
   .pi-item-input {
@@ -1539,6 +1613,19 @@
     height: 44px;
     flex: 0 0 44px;
     border-radius: 8px;
+  }
+
+  .drag-handle {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+
+  .btn-pi-move-up,
+  .btn-pi-move-down {
+    width: 28px;
+    height: 28px;
+    font-size: 10px;
   }
 }
 
