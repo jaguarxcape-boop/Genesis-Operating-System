@@ -31,8 +31,17 @@ import alluFamousPortrait from '../../assets/team/allu-famous.jpg';
 import gideonAduFreduahPortrait from '../../assets/team/gideon-adu-freduah.jpeg';
 import oforiRebeccaPortrait from '../../assets/team/ofori-rebecca.jpg';
 import LessonPlanner from '../Staff/LessonPlanner/LessonPlanner';
+import NotFound from '../Common/NotFound';
 import PrivacyPolicy from '../Marketing/PrivacyPolicy';
 import './LearnWorkspace.css';
+
+// Static nav config lives at module level so it is always defined before use.
+const NAV_ITEMS = [
+  { id: 'home', label: 'Home', mobileLabel: 'Home', to: '/', icon: BookOpen },
+  { id: 'create', label: 'Create materials', mobileLabel: 'Create', to: '/create', icon: FileText },
+  { id: 'guide', label: 'How it works', mobileLabel: 'Guide', to: '/guide', icon: BookOpenCheck },
+  { id: 'materials', label: 'Saved materials', mobileLabel: 'Library', to: '/materials', icon: History },
+];
 
 function useLocalPlans() {
   const [plans, setPlans] = useState(() => getPublicSavedPlans());
@@ -82,7 +91,6 @@ function CreateChoices({ isHome = false }) {
   return (
     <section className={`learn-page learn-create-page${isHome ? ' learn-home-create-page' : ''}`} aria-labelledby="learn-create-title">
       <div className="learn-page-intro">
-
         <h1 id="learn-create-title">What NaCCA-aligned material would you like to create?</h1>
         <p>
           {isHome
@@ -135,7 +143,7 @@ function TeamPage() {
       photo: gideonAduFreduahPortrait,
       title: 'Founder & Lead Developer',
       imageAlt: 'Portrait of Gideon Adu Freduah',
-      bio: 'Gideon is a software developer and licensed Mathematics and ICT teacher. He founded GenesisOS and leads its development, bringing together experience in technology and education to build practical digital tools for Ghanaian schools.',
+      bio: 'Gideon is a software developer and licensed Mathematics and ICT teacher. He founded GenesisOs and leads its development, bringing together experience in technology and education to build practical digital tools for Ghanaian schools.',
       linkedin: 'https://gh.linkedin.com/in/gideon-adu-freduah-3321361a8',
     },
     {
@@ -215,7 +223,7 @@ function GettingStartedPage() {
       badge: 'Step 2 · Curriculum Alignment',
       title: 'Select your class and curriculum',
       detail: 'Choose your basic school grade (KG through JHS 3), subject, strand, and exact NaCCA indicator or topic you are teaching.',
-      tags: ['Basic 1 – JHS 3', 'NaCCA Strands', 'Direct Code Match'],
+      tags: ['Basic 1 to JHS 3', 'NaCCA Strands', 'Direct Code Match'],
       icon: Sliders,
     },
     {
@@ -278,13 +286,13 @@ function GettingStartedPage() {
   return (
     <section className="learn-page learn-guide-page" aria-labelledby="learn-guide-title">
       <div className="learn-page-intro">
-        <span className="learn-eyebrow">HOW GENESIS LEARN WORKS</span>
+        <span className="learn-eyebrow">HOW GENESISOS AI COACH WORKS</span>
         <h1 id="learn-guide-title">Three steps from curriculum to classroom</h1>
         <p>You stay in control. Start with your curriculum selection, then check and adjust the material for your learners.</p>
       </div>
 
       <div className="learn-guide-showcase">
-        {/* Left Column: Connected Vertical Timeline (Direction B) */}
+        {/* Left Column: Connected Vertical Timeline */}
         <div className="learn-timeline-column">
           <div className="learn-timeline-header">
             <span className="learn-timeline-caption">WORKFLOW ROADMAP</span>
@@ -341,7 +349,7 @@ function GettingStartedPage() {
           </div>
         </div>
 
-        {/* Right Column: Interactive Split Showcase (Direction C) */}
+        {/* Right Column: Interactive Split Showcase */}
         <div className="learn-preview-column">
           <div className="learn-preview-card" role="tabpanel" id={`panel-${currentStep.id}`} aria-labelledby={`tab-${currentStep.id}`}>
             {/* Topbar / Window header */}
@@ -377,7 +385,7 @@ function GettingStartedPage() {
                       className="learn-sim-option-card is-primary"
                     >
                       <div className="learn-sim-option-icon">
-                        <CalendarDays size={20} />
+                        <CalendarDays size={20} aria-hidden="true" />
                       </div>
                       <div className="learn-sim-option-info">
                         <div className="learn-sim-option-top">
@@ -386,7 +394,7 @@ function GettingStartedPage() {
                         </div>
                         <p>One lesson or a full week with Starter, Main, and Reflection phases.</p>
                       </div>
-                      <ArrowRight size={16} className="learn-sim-option-arrow" />
+                      <ArrowRight size={16} className="learn-sim-option-arrow" aria-hidden="true" />
                     </Link>
 
                     <Link
@@ -395,7 +403,7 @@ function GettingStartedPage() {
                       className="learn-sim-option-card"
                     >
                       <div className="learn-sim-option-icon is-notes">
-                        <NotebookPen size={20} />
+                        <NotebookPen size={20} aria-hidden="true" />
                       </div>
                       <div className="learn-sim-option-info">
                         <div className="learn-sim-option-top">
@@ -404,7 +412,7 @@ function GettingStartedPage() {
                         </div>
                         <p>Concise explanations, key definitions, examples, and classroom exercises.</p>
                       </div>
-                      <ArrowRight size={16} className="learn-sim-option-arrow" />
+                      <ArrowRight size={16} className="learn-sim-option-arrow" aria-hidden="true" />
                     </Link>
                   </div>
                 </div>
@@ -440,7 +448,7 @@ function GettingStartedPage() {
                     <div className="learn-sim-indicator-box">
                       <div className="learn-sim-indicator-badge">
                         <span className="learn-sim-code">B7.1.1.1.1</span>
-                        <span className="learn-sim-verified"><Check size={12} /> Official NaCCA Code</span>
+                        <span className="learn-sim-verified"><Check size={12} aria-hidden="true" /> Official NaCCA Code</span>
                       </div>
                       <p className="learn-sim-indicator-text">
                         Examine parts of the computer system unit (CPU, RAM, Motherboard, Power Supply) and explain their primary functions in data processing.
@@ -510,7 +518,7 @@ function GettingStartedPage() {
                   onClick={handlePrevStep}
                   aria-label="Previous step"
                 >
-                  <ChevronLeft size={16} /> Previous
+                  <ChevronLeft size={16} aria-hidden="true" /> Previous
                 </button>
                 <button
                   type="button"
@@ -519,7 +527,7 @@ function GettingStartedPage() {
                   onClick={handleNextStep}
                   aria-label="Next step"
                 >
-                  Next <ChevronRight size={16} />
+                  Next <ChevronRight size={16} aria-hidden="true" />
                 </button>
               </div>
               <Link
@@ -527,13 +535,12 @@ function GettingStartedPage() {
                 className="learn-preview-cta"
                 onClick={() => playClick()}
               >
-                Start this step <ArrowRight size={14} />
+                Start this step <ArrowRight size={14} aria-hidden="true" />
               </Link>
             </div>
           </div>
         </div>
       </div>
-
 
       <div className="learn-guide-bottom-bar">
         <Link className="learn-primary-action learn-guide-cta" to="/create" onClick={() => playClick()}>
@@ -546,6 +553,7 @@ function GettingStartedPage() {
     </section>
   );
 }
+
 function CreateMaterial() {
   const [searchParams] = useSearchParams();
   const requestedType = searchParams.get('type');
@@ -558,7 +566,7 @@ function CreateMaterial() {
   return (
     <section className="learn-tool-page">
       <LessonPlanner
-        key={initialDocType || 'default'}
+        key={initialDocType}
         isPublic
         standalone
         initialDocType={initialDocType}
@@ -583,38 +591,40 @@ function MaterialsLibrary() {
 function WorkspaceNav() {
   const { playNavigate } = useSound();
   const location = useLocation();
-  const activePage = location.pathname === '/'
-    ? 'home'
-    : location.pathname === '/materials'
-      ? 'materials'
-      : location.pathname === '/guide'
-        ? 'guide'
-        : location.pathname === '/create'
-          ? 'create'
-          : '';
 
-  const navItems = [
-    { id: 'home', label: 'Home', mobileLabel: 'Home', to: '/', icon: BookOpen },
-    { id: 'create', label: 'Create materials', mobileLabel: 'Create', to: '/create', icon: FileText },
-    { id: 'guide', label: 'How it works', mobileLabel: 'Guide', to: '/guide', icon: BookOpenCheck },
-    { id: 'materials', label: 'Saved materials', mobileLabel: 'Library', to: '/materials', icon: History },
-  ];
+  const activeId = NAV_ITEMS.find((item) => {
+    if (item.id === 'home') return location.pathname === '/';
+    return location.pathname.startsWith(item.to);
+  })?.id ?? '';
 
   return (
     <>
+      <a
+        className="learn-skip-content"
+        href="#learn-main"
+        onClick={(e) => {
+          e.preventDefault();
+          document.getElementById('learn-main')?.focus();
+        }}
+      >
+        Skip to main content
+      </a>
       <aside className="learn-sidebar" aria-label="Learn app navigation">
         <div className="learn-sidebar-brand">
-          <span className="learn-brand-icon"><BookOpenCheck size={21} /></span>
+          <Link to="/" className="learn-brand-link" aria-label="GenesisOs AI Coach home">
+            <span className="learn-brand-icon"><BookOpenCheck size={21} aria-hidden="true" /></span>
+          </Link>
           <span><strong>GenesisOs AI Coach</strong><small>TEACHER WORKSPACE</small></span>
         </div>
-        <nav className="learn-sidebar-nav">
+        <nav className="learn-sidebar-nav" aria-label="Main navigation">
           <span className="learn-nav-caption">WORKSPACE</span>
-          {navItems.map(({ id, label, to, icon: Icon }) => (
+          {NAV_ITEMS.map(({ id, label, to, icon: Icon }) => (
             <NavLink
               key={id}
               to={to}
               end={id === 'home'}
-              className={`learn-nav-link${activePage === id ? ' is-active' : ''}`}
+              className={`learn-nav-link${activeId === id ? ' is-active' : ''}`}
+              aria-current={activeId === id ? 'page' : undefined}
               onClick={() => playNavigate()}
             >
               <Icon size={18} aria-hidden="true" /><span>{label}</span>
@@ -622,19 +632,21 @@ function WorkspaceNav() {
           ))}
         </nav>
         <div className="learn-sidebar-footnote">
-          <CheckCircle2 size={16} />
+          <CheckCircle2 size={16} aria-hidden="true" />
           <span>Curriculum-grounded for Ghanaian Basic Schools.</span>
         </div>
       </aside>
       <nav className="learn-mobile-nav" aria-label="Mobile navigation">
-        {navItems.map(({ id, mobileLabel, to, icon: Icon }) => (
+        {NAV_ITEMS.map(({ id, mobileLabel, to, icon: Icon }) => (
           <NavLink
             key={id}
             to={to}
             end={id === 'home'}
+            className={`learn-mobile-nav-link${activeId === id ? ' is-active' : ''}`}
+            aria-current={activeId === id ? 'page' : undefined}
             onClick={() => playNavigate()}
           >
-            <Icon size={18} /><span>{mobileLabel}</span>
+            <Icon size={18} aria-hidden="true" /><span>{mobileLabel}</span>
           </NavLink>
         ))}
       </nav>
@@ -707,8 +719,10 @@ export default function LearnWorkspace() {
     window.scrollTo(0, 0);
   }, [location.pathname, location.search]);
 
+  const isCreateWorkflow = (location.pathname.replace(/\/+$/, '') || '/') === '/create';
+
   return (
-    <div className={`learn-app-root ${theme}${location.pathname === '/create' ? ' is-create-workflow' : ''}`}>
+    <div className={`learn-app-root ${theme}${isCreateWorkflow ? ' is-create-workflow' : ''}`}>
       <Helmet>
         <title>{pageMeta.title}</title>
         <meta name="description" content={pageMeta.description} />
@@ -734,7 +748,7 @@ export default function LearnWorkspace() {
       </Helmet>
       <header className="learn-topbar">
         <Link className="learn-mobile-brand" to="/" aria-label="GenesisOs AI Coach home">
-          <span className="learn-brand-icon"><BookOpenCheck size={20} /></span><strong>GenesisOs AI Coach</strong>
+          <span className="learn-brand-icon"><BookOpenCheck size={20} aria-hidden="true" /></span><strong>GenesisOs AI Coach</strong>
         </Link>
         <div className="learn-topbar-title">
           <strong>Welcome to GenesisOs AI Coach</strong>
@@ -743,7 +757,7 @@ export default function LearnWorkspace() {
         <div className="learn-topbar-actions">
           <span className="learn-country-chip"><span>GH</span> Ghana · NaCCA</span>
           <span className="learn-local-save-chip" title="Materials are saved in this browser">
-            <CheckCircle2 size={15} /> Guest · {plans.length} saved
+            <CheckCircle2 size={15} aria-hidden="true" /> Guest · {plans.length} saved
           </span>
           <button
             type="button"
@@ -767,14 +781,14 @@ export default function LearnWorkspace() {
             }}
             aria-label="Toggle color theme"
           >
-            {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
+            {theme === 'light' ? <Moon size={18} aria-hidden="true" /> : <Sun size={18} aria-hidden="true" />}
           </button>
         </div>
       </header>
 
       <div className="learn-workspace-layout">
         <WorkspaceNav />
-        <main className="learn-main-content">
+        <main className="learn-main-content" id="learn-main" tabIndex={-1}>
           <div key={location.pathname} className="learn-route-stage">
             <Routes>
               <Route path="/" element={<Dashboard />} />
@@ -787,7 +801,7 @@ export default function LearnWorkspace() {
                 element={<PrivacyPolicy canonicalUrl="https://learn.genesisengine.org/privacy" />}
               />
               <Route path="/plan" element={<Navigate to="/create" replace />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
+              <Route path="*" element={<NotFound />} />
             </Routes>
           </div>
           <footer className="learn-footer">

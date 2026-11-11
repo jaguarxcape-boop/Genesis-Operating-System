@@ -31,6 +31,7 @@ export const PATHS = {
   COMMON: {
     DASHBOARD: '/dashboard', // Redirects natively downwards based on user.role
     FAQ: '/support/faq',
+    SIXTY_THIRTY_TEN: '/sixty-thirty-ten',
   },
 
   // Sales Paths (e.g. user.role === 'SALES')

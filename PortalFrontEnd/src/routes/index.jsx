@@ -30,6 +30,7 @@ const Login = lazy(() => import('../pages/Auth/Login'));
 const VerifyGuardianEmail = lazy(() => import('../pages/Auth/VerifyGuardianEmail'));
 const Dashboard = lazy(() => import('../pages/Common/Dashboard'));
 const FAQPage = lazy(() => import('../pages/Common/FAQPage'));
+const SixtyThirtyTenDemo = lazy(() => import('../pages/SixtyThirtyTenDemo'));
 const NotFound = lazy(() => import('../pages/Common/NotFound')); // Ensure this exists
 const PrivacyPolicy = lazy(() => import('../pages/Marketing/PrivacyPolicy'));
 const LegalDocumentPage = lazy(() => import('../pages/Marketing/LegalDocumentPage'));
@@ -224,6 +225,7 @@ export const router = createBrowserRouter([
             // Common
             { path: PATHS.COMMON.DASHBOARD, element: <SuspenseWrapper><Dashboard /></SuspenseWrapper> },
             { path: PATHS.COMMON.FAQ, element: <SuspenseWrapper><FAQPage /></SuspenseWrapper> },
+            { path: PATHS.COMMON.SIXTY_THIRTY_TEN, element: <SuspenseWrapper><SixtyThirtyTenDemo /></SuspenseWrapper> },
 
             // Student Routing Domain
             {
