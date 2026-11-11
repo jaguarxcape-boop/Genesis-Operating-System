@@ -1,10 +1,10 @@
 import React from 'react';
 
 /**
- * Card — generic structured surface (30% of the visual hierarchy).
+ * Card — generic structured surface (30% of the 60-30-10 hierarchy).
  * Subtle border, soft shadow, smooth hover lift.
  */
-export default function Card({
+function Card({
   children,
   raised = false,
   inner = true,

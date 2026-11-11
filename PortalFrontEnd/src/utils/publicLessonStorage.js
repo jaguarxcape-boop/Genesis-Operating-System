@@ -5,6 +5,7 @@
 
 const STORAGE_KEY = 'genesis_public_lesson_plans';
 const MAX_STORED_PLANS = 50;
+export const PUBLIC_LESSON_STORAGE_UPDATED = 'genesis:public-lesson-storage-updated';
 
 /**
  * Safely parse JSON from localStorage
@@ -33,6 +34,7 @@ function writeStorage(items) {
   }
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items.slice(0, MAX_STORED_PLANS)));
+    window.dispatchEvent(new Event(PUBLIC_LESSON_STORAGE_UPDATED));
   } catch (err) {
     console.error('Failed to write public lesson plans to localStorage:', err);
   }

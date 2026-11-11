@@ -120,6 +120,7 @@ export default function LessonPlanner({
   standalone = false,
   initialView = 'selector',
   initialDocType = null,
+  onWorkflowStateChange,
 }) {
   const [activeView, setActiveView] = useState(initialView); // 'selector' | 'generating' | 'viewer' | 'saved'
   const [currentPlanData, setCurrentPlanData] = useState(null);
@@ -128,6 +129,7 @@ export default function LessonPlanner({
   const [feedbackStatus, setFeedbackStatus] = useState('pending');
   const [feedbackHelpful, setFeedbackHelpful] = useState(null);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [hasSelectorDraft, setHasSelectorDraft] = useState(false);
   const [isRegenerating, setIsRegenerating] = useState(false);
   const [isSavingRecoveredPlan, setIsSavingRecoveredPlan] = useState(false);
   // Which single day a per-day regeneration is working on, so only that day's
@@ -197,6 +199,12 @@ export default function LessonPlanner({
   const [isCopilotOpen, setIsCopilotOpen] = useState(false);
   const [isRoadmapOpen, setIsRoadmapOpen] = useState(false);
   const [toast, setToast] = useState(null);
+
+  useEffect(() => {
+    onWorkflowStateChange?.(hasSelectorDraft || isGenerating);
+  }, [hasSelectorDraft, isGenerating, onWorkflowStateChange]);
+
+  useEffect(() => () => onWorkflowStateChange?.(false), [onWorkflowStateChange]);
 
   const showToast = (message, type = 'info', actionLabel = null, onAction = null) => {
     setToast({ message, type, actionLabel, onAction });
@@ -1582,6 +1590,7 @@ export default function LessonPlanner({
           generationProgress={generationProgress}
           onClearError={() => setGenerateError(null)}
           onRetry={() => lastPayload && handleGeneratePlan(lastPayload)}
+          onDraftStateChange={setHasSelectorDraft}
         />
       </div>
 

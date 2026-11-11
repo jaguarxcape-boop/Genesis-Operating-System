@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Link, Navigate, NavLink, Route, Routes, useLocation, useSearchParams } from 'react-router-dom';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, Navigate, NavLink, Route, Routes, useBeforeUnload, useBlocker, useLocation, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import {
   ArrowRight,
@@ -26,22 +26,22 @@ import {
 } from 'lucide-react';
 import { useThemeStore } from '../../store/themeStore';
 import { useSound } from '../../hooks/useSound';
-import { getPublicSavedPlans } from '../../utils/publicLessonStorage';
+import { getPublicSavedPlans, PUBLIC_LESSON_STORAGE_UPDATED } from '../../utils/publicLessonStorage';
 import alluFamousPortrait from '../../assets/team/allu-famous.jpg';
 import gideonAduFreduahPortrait from '../../assets/team/gideon-adu-freduah.jpeg';
 import oforiRebeccaPortrait from '../../assets/team/ofori-rebecca.jpg';
 import LessonPlanner from '../Staff/LessonPlanner/LessonPlanner';
 import NotFound from '../Common/NotFound';
 import PrivacyPolicy from '../Marketing/PrivacyPolicy';
+import { getLearnPageMetadata, LEARN_PATHS, LEARN_PRIMARY_NAV } from './learnRoutes';
 import './LearnWorkspace.css';
 
-// Static nav config lives at module level so it is always defined before use.
-const NAV_ITEMS = [
-  { id: 'home', label: 'Home', mobileLabel: 'Home', to: '/', icon: BookOpen },
-  { id: 'create', label: 'Create materials', mobileLabel: 'Create', to: '/create', icon: FileText },
-  { id: 'guide', label: 'How it works', mobileLabel: 'Guide', to: '/guide', icon: BookOpenCheck },
-  { id: 'materials', label: 'Saved materials', mobileLabel: 'Library', to: '/materials', icon: History },
-];
+const NAV_ICONS = {
+  home: BookOpen,
+  create: FileText,
+  guide: BookOpenCheck,
+  materials: History,
+};
 
 function useLocalPlans() {
   const [plans, setPlans] = useState(() => getPublicSavedPlans());
@@ -50,9 +50,11 @@ function useLocalPlans() {
     const refresh = () => setPlans(getPublicSavedPlans());
     window.addEventListener('focus', refresh);
     window.addEventListener('storage', refresh);
+    window.addEventListener(PUBLIC_LESSON_STORAGE_UPDATED, refresh);
     return () => {
       window.removeEventListener('focus', refresh);
       window.removeEventListener('storage', refresh);
+      window.removeEventListener(PUBLIC_LESSON_STORAGE_UPDATED, refresh);
     };
   }, []);
 
@@ -554,7 +556,7 @@ function GettingStartedPage() {
   );
 }
 
-function CreateMaterial() {
+function CreateMaterial({ onWorkflowStateChange }) {
   const [searchParams] = useSearchParams();
   const requestedType = searchParams.get('type');
   const initialDocType = ['lesson_plan', 'learner_notes', 'coverage_plan'].includes(requestedType)
@@ -570,6 +572,7 @@ function CreateMaterial() {
         isPublic
         standalone
         initialDocType={initialDocType}
+        onWorkflowStateChange={onWorkflowStateChange}
       />
     </section>
   );
@@ -592,10 +595,7 @@ function WorkspaceNav() {
   const { playNavigate } = useSound();
   const location = useLocation();
 
-  const activeId = NAV_ITEMS.find((item) => {
-    if (item.id === 'home') return location.pathname === '/';
-    return location.pathname.startsWith(item.to);
-  })?.id ?? '';
+  const activeId = LEARN_PRIMARY_NAV.find((item) => item.path === location.pathname)?.id ?? '';
 
   return (
     <>
@@ -618,10 +618,12 @@ function WorkspaceNav() {
         </div>
         <nav className="learn-sidebar-nav" aria-label="Main navigation">
           <span className="learn-nav-caption">WORKSPACE</span>
-          {NAV_ITEMS.map(({ id, label, to, icon: Icon }) => (
+          {LEARN_PRIMARY_NAV.map(({ id, label, path }) => {
+            const Icon = NAV_ICONS[id];
+            return (
             <NavLink
               key={id}
-              to={to}
+              to={path}
               end={id === 'home'}
               className={`learn-nav-link${activeId === id ? ' is-active' : ''}`}
               aria-current={activeId === id ? 'page' : undefined}
@@ -629,7 +631,8 @@ function WorkspaceNav() {
             >
               <Icon size={18} aria-hidden="true" /><span>{label}</span>
             </NavLink>
-          ))}
+            );
+          })}
         </nav>
         <div className="learn-sidebar-footnote">
           <CheckCircle2 size={16} aria-hidden="true" />
@@ -637,10 +640,12 @@ function WorkspaceNav() {
         </div>
       </aside>
       <nav className="learn-mobile-nav" aria-label="Mobile navigation">
-        {NAV_ITEMS.map(({ id, mobileLabel, to, icon: Icon }) => (
+        {LEARN_PRIMARY_NAV.map(({ id, mobileLabel, path }) => {
+          const Icon = NAV_ICONS[id];
+          return (
           <NavLink
             key={id}
-            to={to}
+            to={path}
             end={id === 'home'}
             className={`learn-mobile-nav-link${activeId === id ? ' is-active' : ''}`}
             aria-current={activeId === id ? 'page' : undefined}
@@ -648,9 +653,38 @@ function WorkspaceNav() {
           >
             <Icon size={18} aria-hidden="true" /><span>{mobileLabel}</span>
           </NavLink>
-        ))}
+          );
+        })}
       </nav>
     </>
+  );
+}
+
+function LeaveCreationDialog({ onLeave, onStay }) {
+  const stayButtonRef = useRef(null);
+
+  useEffect(() => {
+    stayButtonRef.current?.focus();
+  }, []);
+
+  return (
+    <div className="learn-leave-dialog-backdrop" role="presentation">
+      <section
+        className="learn-leave-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="learn-leave-title"
+        aria-describedby="learn-leave-description"
+      >
+        <span className="learn-leave-dialog-eyebrow">CREATION IN PROGRESS</span>
+        <h2 id="learn-leave-title">Leave this material?</h2>
+        <p id="learn-leave-description">Your setup is saved on this device, but you can stay and keep working without interrupting your flow.</p>
+        <div className="learn-leave-dialog-actions">
+          <button ref={stayButtonRef} type="button" className="learn-leave-dialog-stay" onClick={onStay}>Stay and continue</button>
+          <button type="button" className="learn-leave-dialog-leave" onClick={onLeave}>Leave creation</button>
+        </div>
+      </section>
+    </div>
   );
 }
 
@@ -659,55 +693,12 @@ export default function LearnWorkspace() {
   const { isMuted, toggleMute, playToggle } = useSound();
   const plans = useLocalPlans();
   const location = useLocation();
+  const [hasActiveCreationDraft, setHasActiveCreationDraft] = useState(false);
   const pageMeta = useMemo(() => {
-    const normalizedPath = location.pathname.replace(/\/+$/, '') || '/';
-    const pages = {
-      '/': {
-        title: 'Ghana NaCCA Lesson Plans & Learner Notes | GenesisOs AI Coach',
-        description: 'Create Ghana NaCCA-aligned lesson plans and learner notes for Basic Schools. Choose a material, select your curriculum, then review and edit your draft.',
-        robots: 'index,follow,max-image-preview:large',
-      },
-      '/team': {
-        title: 'Meet the Team | GenesisOs AI Coach',
-        description: 'Meet the people building GenesisOs AI Coach, a curriculum-grounded teaching and learning assistant for Ghanaian schools.',
-        robots: 'index,follow,max-image-preview:large',
-      },
-      '/create': {
-        title: 'Create Learning Materials | GenesisOs AI Coach',
-        description: 'Prepare Ghana NaCCA-aligned lesson plans and learner notes with GenesisOs AI Coach.',
-        robots: 'noindex,follow',
-      },
-      '/guide': {
-        title: 'How It Works | GenesisOs AI Coach',
-        description: 'See how GenesisOs AI Coach helps Ghanaian teachers move from curriculum selection to classroom-ready learning materials.',
-        robots: 'index,follow,max-image-preview:large',
-      },
-      '/materials': {
-        title: 'Saved Learning Materials | GenesisOs AI Coach',
-        description: 'Review and manage lesson plans and learner notes created with GenesisOs AI Coach.',
-        robots: 'noindex,follow',
-      },
-      '/privacy': {
-        title: 'Privacy Policy | GenesisOs',
-        description: 'Read the GenesisOs Privacy Policy. Learn how we collect, use, and protect data for Ghanaian educational institutions.',
-        robots: 'noindex,follow',
-      },
-      '/plan': {
-        title: 'Create Learning Materials | GenesisOs AI Coach',
-        description: 'Prepare Ghana NaCCA-aligned lesson plans and learner notes with GenesisOs AI Coach.',
-        robots: 'noindex,follow',
-        canonicalPath: '/create',
-      },
-    };
-    const currentPage = pages[normalizedPath] || {
-      title: 'GenesisOs AI Coach | Ghana NaCCA lesson plans and learner notes',
-      description: 'Create Ghana NaCCA curriculum-grounded lesson plans and learner notes with GenesisOs AI Coach.',
-      robots: 'noindex,follow',
-      canonicalPath: '/',
-    };
+    const currentPage = getLearnPageMetadata(location.pathname);
     return {
       ...currentPage,
-      canonical: `https://learn.genesisengine.org${currentPage.canonicalPath || normalizedPath}`,
+      canonical: `https://learn.genesisengine.org${currentPage.canonicalPath}`,
     };
   }, [location.pathname]);
 
@@ -719,7 +710,23 @@ export default function LearnWorkspace() {
     window.scrollTo(0, 0);
   }, [location.pathname, location.search]);
 
-  const isCreateWorkflow = (location.pathname.replace(/\/+$/, '') || '/') === '/create';
+  const isCreateWorkflow = (location.pathname.replace(/\/+$/, '') || '/') === LEARN_PATHS.CREATE;
+  const shouldBlockNavigation = useCallback(({ currentLocation, nextLocation }) => (
+    hasActiveCreationDraft &&
+    currentLocation.pathname === LEARN_PATHS.CREATE &&
+    nextLocation.pathname !== LEARN_PATHS.CREATE
+  ), [hasActiveCreationDraft]);
+  const blocker = useBlocker(shouldBlockNavigation);
+
+  useBeforeUnload(useCallback((event) => {
+    if (!hasActiveCreationDraft) return;
+    event.preventDefault();
+    event.returnValue = '';
+  }, [hasActiveCreationDraft]));
+
+  useEffect(() => {
+    if (!isCreateWorkflow) setHasActiveCreationDraft(false);
+  }, [isCreateWorkflow]);
 
   return (
     <div className={`learn-app-root ${theme}${isCreateWorkflow ? ' is-create-workflow' : ''}`}>
@@ -791,16 +798,16 @@ export default function LearnWorkspace() {
         <main className="learn-main-content" id="learn-main" tabIndex={-1}>
           <div key={location.pathname} className="learn-route-stage">
             <Routes>
-              <Route path="/" element={<Dashboard />} />
-              <Route path="/create" element={<CreateMaterial />} />
-              <Route path="/team" element={<TeamPage />} />
-              <Route path="/guide" element={<GettingStartedPage />} />
-              <Route path="/materials" element={<MaterialsLibrary />} />
+              <Route path={LEARN_PATHS.HOME} element={<Dashboard />} />
+              <Route path={LEARN_PATHS.CREATE} element={<CreateMaterial onWorkflowStateChange={setHasActiveCreationDraft} />} />
+              <Route path={LEARN_PATHS.TEAM} element={<TeamPage />} />
+              <Route path={LEARN_PATHS.GUIDE} element={<GettingStartedPage />} />
+              <Route path={LEARN_PATHS.MATERIALS} element={<MaterialsLibrary />} />
               <Route
-                path="/privacy"
+                path={LEARN_PATHS.PRIVACY}
                 element={<PrivacyPolicy canonicalUrl="https://learn.genesisengine.org/privacy" />}
               />
-              <Route path="/plan" element={<Navigate to="/create" replace />} />
+              <Route path={LEARN_PATHS.LEGACY_PLAN} element={<Navigate to={LEARN_PATHS.CREATE} replace />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </div>
@@ -811,6 +818,9 @@ export default function LearnWorkspace() {
           </footer>
         </main>
       </div>
+      {blocker.state === 'blocked' && (
+        <LeaveCreationDialog onStay={() => blocker.reset()} onLeave={() => blocker.proceed()} />
+      )}
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import React, { useEffect, lazy, Suspense } from 'react'
-import { RouterProvider, BrowserRouter, Routes, Route } from 'react-router-dom'
+import { RouterProvider, BrowserRouter, Routes, Route, createBrowserRouter } from 'react-router-dom'
 import { useAuthStore } from './store/authStore'
 import { useThemeStore } from './store/themeStore'
 import useTenantStore from './store/tenantStore'
@@ -20,6 +20,25 @@ import GenesisLogo from './components/GenesisLogo'
 import GenesisLoader from './components/Common/GenesisLoader'
 import { PremiumNotificationProvider } from './context/PremiumNotificationProvider'
 import './App.css'
+
+const learnRouters = new Map()
+
+function getLearnRouter(basename) {
+  if (!learnRouters.has(basename)) {
+    learnRouters.set(basename, createBrowserRouter([
+      {
+        path: '*',
+        element: (
+          <Suspense fallback={<div className="learn-app-loading" role="status">Opening GenesisOs AI Coach…</div>}>
+            <LearnWorkspace />
+          </Suspense>
+        ),
+      },
+    ], { basename }))
+  }
+
+  return learnRouters.get(basename)
+}
 
 /**
  * Main App Component
@@ -87,13 +106,7 @@ function App() {
 
   // The entire application tree is now dictated securely by src/routes/index.jsx
   if (isLearnApp) {
-    return (
-      <BrowserRouter basename={routerBasename}>
-        <Suspense fallback={<div className="learn-app-loading" role="status">Opening GenesisOs AI Coach…</div>}>
-          <LearnWorkspace />
-        </Suspense>
-      </BrowserRouter>
-    );
+    return <RouterProvider router={getLearnRouter(routerBasename)} />;
   }
 
   return (

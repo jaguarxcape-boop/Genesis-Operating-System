@@ -169,7 +169,8 @@ export default function CurriculumSelector({
   generationProgress,
   onClearError,
   onRetry,
-  rateLimitBlocked = false
+  rateLimitBlocked = false,
+  onDraftStateChange,
 }) {
   const storedDraft = useMemo(() => loadSavedDraft(), []);
   const weekPreferences = useMemo(() => loadWeekPreferences(), []);
@@ -283,6 +284,25 @@ export default function CurriculumSelector({
   const visibleSteps = isLearnerNotes ? LEARNER_NOTES_STEPS : LESSON_PLAN_STEPS;
   const progressStepIndex = Math.max(0, visibleSteps.findIndex((step) => step.id === activeStep));
   const [highestProgressIndex, setHighestProgressIndex] = useState(() => progressStepIndex);
+
+  const hasMeaningfulDraft = Boolean(
+    activeStep > 1 ||
+    selectedLevel ||
+    selectedSubject ||
+    selectedStrandCode ||
+    selectedSubStrandCode ||
+    selectedContentStandardCode ||
+    selectedIndicatorCode ||
+    selectedIndicatorCodes.length ||
+    teacherNotes.trim() ||
+    targetPerformanceIndicator.trim(),
+  );
+
+  useEffect(() => {
+    onDraftStateChange?.(hasMeaningfulDraft);
+  }, [hasMeaningfulDraft, onDraftStateChange]);
+
+  useEffect(() => () => onDraftStateChange?.(false), [onDraftStateChange]);
 
   useEffect(() => {
     setHighestProgressIndex((prev) => Math.max(prev, progressStepIndex));
