@@ -103,10 +103,32 @@ const getCalendarWeekNumber = (dateValue) => {
   return Math.ceil((((utcDate - yearStart) / 86400000) + 1) / 7);
 };
 
+/**
+ * Snaps any date to the Monday of its ISO week.
+ */
+const snapToMonday = (date) => {
+  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const dayOfWeek = d.getDay();              // 0 = Sun, 1 = Mon … 6 = Sat
+  const offset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+  d.setDate(d.getDate() + offset);
+  return d;
+};
+
+/**
+ * Returns the Friday that ends the school week starting on `monday`.
+ */
+const fridayOfWeek = (monday) => {
+  const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate());
+  d.setDate(d.getDate() + 4);
+  return d;
+};
+
+/**
+ * Returns the current school week as Monday → Friday.
+ */
 const getCurrentWeekDates = () => {
-  const today = new Date();
-  const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - ((today.getDay() + 6) % 7));
-  const friday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 4);
+  const monday = snapToMonday(new Date());
+  const friday = fridayOfWeek(monday);
   return { start: formatDateInput(monday), end: formatDateInput(friday) };
 };
 
@@ -578,8 +600,21 @@ export default function CurriculumSelector({
   };
 
   const handleWeekStartChange = (value) => {
-    setDateRangeStart(value);
-    if (value) setWeekNumber(getCalendarWeekNumber(value));
+    if (!value) {
+      setDateRangeStart('');
+      return;
+    }
+    const picked = new Date(`${value}T00:00:00`);
+    if (Number.isNaN(picked.getTime())) {
+      setDateRangeStart(value);
+      return;
+    }
+    // Snap to Monday → Sunday
+    const monday = snapToMonday(picked);
+    const sunday = sundayOfWeek(monday);
+    setDateRangeStart(formatDateInput(monday));
+    setDateRangeEnd(formatDateInput(sunday));
+    setWeekNumber(getCalendarWeekNumber(formatDateInput(monday)));
   };
 
   const handleUseCurrentWeek = () => {
@@ -1609,7 +1644,8 @@ export default function CurriculumSelector({
             performanceIndicatorRateLimited={performanceIndicatorRateLimited}
             generationProgress={generationProgress}
           />
-        )}
+        )}
+
       </div>
       <WizardNavigationDock
         progressStepIndex={progressStepIndex}
