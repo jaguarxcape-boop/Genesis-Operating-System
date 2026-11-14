@@ -1,0 +1,89 @@
+/**
+ * ConfigWizard.module.css
+ * Styles for multi-step wizard component
+ */
+
+.wizard {
+  width: 100%;
+}
+
+.stepperRail {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.stepNode {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: var(--text-base);
+  transition: all var(--duration-base) var(--ease-out);
+  position: relative;
+  z-index: 2;
+}
+
+.stepNode.active {
+  background: linear-gradient(135deg, var(--learn-accent), #0284c7);
+  color: white;
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.45);
+}
+
+.stepNode.completed {
+  background: var(--status-success);
+  color: white;
+}
+
+.stepNode.upcoming {
+  background: rgba(148, 163, 184, 0.3);
+  color: var(--learn-muted);
+}
+
+.stepContent {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  position: relative;
+  z-index: 1;
+}
+
+.formSection {
+  flex: 1;
+  padding-top: 4px;
+}
+
+.formSection h3 {
+  margin: 0 0 4px 0;
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.formSection p {
+  margin: 0;
+  color: var(--learn-muted);
+  font-size: var(--text-sm);
+}
+
+/* Mobile responsive adjustments */
+@media (max-width: 768px) {
+  .stepperRail {
+    gap: 24px;
+  }
+
+  .stepNode {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    font-size: var(--text-sm);
+  }
+
+  .stepContent {
+    gap: 12px;
+  }
+}

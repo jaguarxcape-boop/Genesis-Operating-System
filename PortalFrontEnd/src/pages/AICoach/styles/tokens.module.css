@@ -1,0 +1,110 @@
+/* Genesis OS AI Coach - Design Tokens */
+/* All colors and motion values follow the Genesis OS design system */
+
+.tokens {
+  /* Dark Mode (Default) */
+  --learn-bg:              #071321;   /* Deep canvas background */
+  --learn-surface:         #122238;   /* Default card & section surface */
+  --learn-surface-raised:  #182b41;   /* Elevated hover & active cards */
+  --learn-border:          rgba(148, 163, 184, 0.2);
+  --learn-text:            #f1f5f9;   /* High-contrast crisp white */
+  --learn-muted:           #9aadc2;   /* Secondary slate text */
+  --learn-accent:          #38bdf8;   /* Cyan primary brand */
+  --learn-accent-soft:     rgba(56, 189, 248, 0.12);
+
+  /* Status Colors */
+  --status-success:        #10b981;   /* Emerald green */
+  --status-warning:        #f59e0b;   /* Amber */
+  --status-error:          #ef4444;   /* Red */
+  --status-info:           #38bdf8;   /* Cyan */
+
+  /* Spacing (4px increment base) */
+  --space-2:   8px;
+  --space-3:   12px;
+  --space-4:   16px;
+  --space-6:   24px;
+  --space-8:   32px;
+
+  /* Typography */
+  --text-xs:   0.75rem;
+  --text-sm:   0.875rem;
+  --text-base: 1rem;
+  --text-lg:   1.125rem;
+  --text-xl:   1.25rem;
+  --text-2xl:  1.5rem;
+
+  /* Motion & Animation */
+  --duration-fast:   140ms;
+  --duration-base:   210ms;
+  --duration-slow:   300ms;
+  --ease-out:        cubic-bezier(0.2, 0.75, 0.25, 1);
+  --ease-in-out:     cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Shadows */
+  --shadow-sm:   0 2px 4px rgba(0, 0, 0, 0.1);
+  --shadow-md:   0 8px 24px -6px rgba(0, 0, 0, 0.12);
+  --shadow-lg:   0 12px 32px -8px rgba(0, 0, 0, 0.15);
+  --shadow-xl:   0 16px 48px -12px rgba(0, 0, 0, 0.2);
+}
+
+/* Light Mode Override */
+@media (prefers-color-scheme: light) {
+  .tokens {
+    --learn-bg:              #f1f5f9;   /* Soft slate canvas */
+    --learn-surface:         #ffffff;   /* Pure white card surface */
+    --learn-surface-raised:  #f8fafc;   /* Subtle tinted elevated layer */
+    --learn-border:          #d7e0ea;   /* Clean separator */
+    --learn-text:            #17263a;   /* Deep slate typography */
+    --learn-muted:           #61748a;   /* Balanced secondary copy */
+    --learn-accent:          #0879ac;   /* Rich deep cyan */
+    --learn-accent-soft:     rgba(8, 121, 172, 0.1);
+  }
+}
+
+/* Keyframe Animations */
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -1000px 0; }
+  100% { background-position: 1000px 0; }
+}
+
+.animate_slideIn {
+  animation: slideIn var(--duration-base) var(--ease-out);
+}
+
+.animate_pulse {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.animate_spin {
+  animation: spin 1s linear infinite;
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
