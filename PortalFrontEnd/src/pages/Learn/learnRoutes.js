@@ -79,8 +79,8 @@ export const LEARN_ROUTES = Object.freeze([
   {
     id: 'ai-coach',
     path: LEARN_PATHS.AI_COACH,
-    label: 'AI Coach',
-    mobileLabel: 'AI Coach',
+    label: 'Objective questions',
+    mobileLabel: 'Questions',
     primaryNavigation: true,
     title: 'WAEC Question Generator | GenesisOs AI Coach',
     description: 'Generate WAEC-standard objective questions that test critical thinking. AI-powered question generation aligned with curriculum indicators.',

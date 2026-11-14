@@ -36,6 +36,7 @@ import NotFound from '../Common/NotFound';
 import PrivacyPolicy from '../Marketing/PrivacyPolicy';
 import BlogList from './BlogList';
 import BlogDetail from './BlogDetail';
+import PublicQuestionGenerator from './PublicQuestionGenerator';
 import { getLearnPageMetadata, LEARN_PATHS, LEARN_PRIMARY_NAV } from './learnRoutes';
 import './LearnWorkspace.css';
 
@@ -665,31 +666,39 @@ function WorkspaceNav() {
   );
 }
 
-function LeaveCreationDialog({ onLeave, onStay }) {
+function LeaveCreationDialog({ onLeave, onStay, isQuestionWorkflow }) {
+  const dialogRef = useRef(null);
   const stayButtonRef = useRef(null);
 
   useEffect(() => {
+    const dialog = dialogRef.current;
+    const previousFocus = document.activeElement;
+    dialog.showModal();
     stayButtonRef.current?.focus();
+    return () => {
+      dialog.close();
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
+    };
   }, []);
 
   return (
-    <div className="learn-leave-dialog-backdrop" role="presentation">
-      <section
-        className="learn-leave-dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="learn-leave-title"
-        aria-describedby="learn-leave-description"
-      >
-        <span className="learn-leave-dialog-eyebrow">CREATION IN PROGRESS</span>
-        <h2 id="learn-leave-title">Leave this material?</h2>
-        <p id="learn-leave-description">Your setup is saved on this device, but you can stay and keep working without interrupting your flow.</p>
-        <div className="learn-leave-dialog-actions">
-          <button ref={stayButtonRef} type="button" className="learn-leave-dialog-stay" onClick={onStay}>Stay and continue</button>
-          <button type="button" className="learn-leave-dialog-leave" onClick={onLeave}>Leave creation</button>
-        </div>
-      </section>
-    </div>
+    <dialog
+      ref={dialogRef}
+      className="learn-leave-dialog"
+      aria-labelledby="learn-leave-title"
+      aria-describedby="learn-leave-description"
+      onCancel={(event) => { event.preventDefault(); onStay(); }}
+    >
+      <span className="learn-leave-dialog-eyebrow">CREATION IN PROGRESS</span>
+      <h2 id="learn-leave-title">{isQuestionWorkflow ? 'Leave question creation?' : 'Leave this material?'}</h2>
+      <p id="learn-leave-description">{isQuestionWorkflow
+        ? 'Your current setup or unsaved edits may be lost, and generation may be interrupted. Previously saved questions remain in this browser.'
+        : 'Your setup is saved on this device, but you can stay and keep working without interrupting your flow.'}</p>
+      <div className="learn-leave-dialog-actions">
+        <button ref={stayButtonRef} type="button" className="learn-leave-dialog-stay" onClick={onStay}>Stay and continue</button>
+        <button type="button" className="learn-leave-dialog-leave" onClick={onLeave}>Leave creation</button>
+      </div>
+    </dialog>
   );
 }
 
@@ -699,6 +708,7 @@ export default function LearnWorkspace() {
   const plans = useLocalPlans();
   const location = useLocation();
   const [hasActiveCreationDraft, setHasActiveCreationDraft] = useState(false);
+  const [hasQuestionDraft, setHasQuestionDraft] = useState(false);
   const pageMeta = useMemo(() => {
     const currentPage = getLearnPageMetadata(location.pathname);
     return {
@@ -716,18 +726,18 @@ export default function LearnWorkspace() {
   }, [location.pathname, location.search]);
 
   const isCreateWorkflow = (location.pathname.replace(/\/+$/, '') || '/') === LEARN_PATHS.CREATE;
+  const isQuestionWorkflow = (location.pathname.replace(/\/+$/, '') || '/') === LEARN_PATHS.AI_COACH;
   const shouldBlockNavigation = useCallback(({ currentLocation, nextLocation }) => (
-    hasActiveCreationDraft &&
-    currentLocation.pathname === LEARN_PATHS.CREATE &&
-    nextLocation.pathname !== LEARN_PATHS.CREATE
-  ), [hasActiveCreationDraft]);
+    (hasActiveCreationDraft && currentLocation.pathname === LEARN_PATHS.CREATE && nextLocation.pathname !== LEARN_PATHS.CREATE) ||
+    (hasQuestionDraft && currentLocation.pathname === LEARN_PATHS.AI_COACH && nextLocation.pathname !== LEARN_PATHS.AI_COACH)
+  ), [hasActiveCreationDraft, hasQuestionDraft]);
   const blocker = useBlocker(shouldBlockNavigation);
 
   useBeforeUnload(useCallback((event) => {
-    if (!hasActiveCreationDraft) return;
+    if (!(isCreateWorkflow && hasActiveCreationDraft) && !(isQuestionWorkflow && hasQuestionDraft)) return;
     event.preventDefault();
     event.returnValue = '';
-  }, [hasActiveCreationDraft]));
+  }, [isCreateWorkflow, hasActiveCreationDraft, isQuestionWorkflow, hasQuestionDraft]));
 
   useEffect(() => {
     if (!isCreateWorkflow) setHasActiveCreationDraft(false);
@@ -778,7 +788,7 @@ export default function LearnWorkspace() {
               playToggle();
               toggleMute();
             }}
-            aria-label={isMuted ? 'Unmute sounds' : 'Mute sounds'}
+            aria-label="Sound feedback"
             aria-pressed={!isMuted}
             title={isMuted ? 'Sound feedback muted (click to enable)' : 'Sound feedback enabled (click to mute)'}
           >
@@ -791,7 +801,7 @@ export default function LearnWorkspace() {
               playToggle();
               toggleTheme();
             }}
-            aria-label="Toggle color theme"
+            aria-label={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
           >
             {theme === 'light' ? <Moon size={18} aria-hidden="true" /> : <Sun size={18} aria-hidden="true" />}
           </button>
@@ -814,7 +824,7 @@ export default function LearnWorkspace() {
               />
               <Route path={LEARN_PATHS.BLOG} element={<BlogList />} />
               <Route path={LEARN_PATHS.BLOG_POST} element={<BlogDetail />} />
-              <Route path={LEARN_PATHS.AI_COACH} element={<Navigate to="/staff/ai-coach" replace />} />
+              <Route path={LEARN_PATHS.AI_COACH} element={<PublicQuestionGenerator onWorkflowStateChange={setHasQuestionDraft} />} />
               <Route path={LEARN_PATHS.LEGACY_PLAN} element={<Navigate to={LEARN_PATHS.CREATE} replace />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
@@ -827,7 +837,7 @@ export default function LearnWorkspace() {
         </main>
       </div>
       {blocker.state === 'blocked' && (
-        <LeaveCreationDialog onStay={() => blocker.reset()} onLeave={() => blocker.proceed()} />
+        <LeaveCreationDialog isQuestionWorkflow={isQuestionWorkflow} onStay={() => blocker.reset()} onLeave={() => blocker.proceed()} />
       )}
     </div>
   );

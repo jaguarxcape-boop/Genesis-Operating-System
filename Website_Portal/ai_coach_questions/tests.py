@@ -36,6 +36,156 @@ from lessons.models import (
     CurriculumContentStandard,
     CurriculumIndicator,
 )
+from unittest.mock import patch
+from django.core.cache import cache
+from django.test import override_settings
+from rest_framework.test import APIClient
+
+
+@override_settings(
+    ALLOWED_HOSTS=['testserver', 'localhost', '127.0.0.1'],
+    CACHES={'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache'}},
+)
+class PublicQuestionGenerationTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.client = APIClient()
+        subject = CurriculumSubject.objects.create(name='Science')
+        level = CurriculumLevel.objects.create(name='Basic 5')
+        strand = CurriculumStrand.objects.create(subject=subject, level=level, code='B5.1', name='Matter')
+        sub_strand = CurriculumSubStrand.objects.create(strand=strand, code='B5.1.1', name='Materials')
+        standard = CurriculumContentStandard.objects.create(sub_strand=sub_strand, code='B5.1.1.1', description='Properties')
+        self.indicator = CurriculumIndicator.objects.create(
+            content_standard=standard, code='B5.1.1.1.1', description='Compare materials'
+        )
+        self.url = '/api/ai-coach/question-generator/public/generate/'
+        self.payload = {'indicator': self.indicator.pk, 'quantity': 1, 'bloom_level': 4, 'difficulty_level': 'core'}
+        self.question = {
+            'question_text': 'A learner compares two materials. Which property best explains why one material floats in water?',
+            'options': {'A': 'Its density is lower', 'B': 'Its colour is lighter', 'C': 'Its shape is rounder', 'D': 'Its surface is smoother'},
+            'correct_answer': 'A',
+            'explanation': 'Materials less dense than water can float.',
+        }
+
+    def tearDown(self):
+        cache.clear()
+
+    def test_guest_can_search_curriculum_but_not_access_private_library(self):
+        response = self.client.get('/api/ai-coach/question-generator/public/indicators/', {'search': 'Science'})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data['results'][0]['id'], self.indicator.pk)
+        self.assertIn(self.client.get('/api/ai-coach/question-generator/questions/').status_code, [401, 403])
+        self.assertIn(self.client.get('/api/ai-coach/question-generator/configs/').status_code, [401, 403])
+
+    @patch('ai_coach_questions.views.AIService.generate_waec_questions')
+    def test_guest_generates_ephemeral_questions_with_selected_options(self, generate):
+        generate.return_value = ([self.question], None, 'test')
+        response = self.client.post(self.url, self.payload, format='json')
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data['questions'][0]['correct_answer'], 'A')
+        self.assertIn('validation_issues', response.data['questions'][0])
+        self.assertEqual(generate.call_args.kwargs['curriculum_context']['config']['bloom_level'], 4)
+        self.assertEqual(generate.call_args.kwargs['curriculum_context']['indicator']['code'], self.indicator.code)
+        self.assertEqual(QuestionGeneratorConfig.objects.count(), 0)
+        self.assertEqual(GeneratedQuestion.objects.count(), 0)
+
+    @patch('ai_coach_questions.views.AIService.generate_waec_questions')
+    def test_broader_selection_with_one_indicator_uses_single_indicator_generation(self, generate):
+        generate.return_value = ([self.question], None, 'test')
+        payload = {key: value for key, value in self.payload.items() if key != 'indicator'}
+        response = self.client.post(self.url, {**payload, 'indicators': [self.indicator.pk]}, format='json')
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data['questions'][0]['indicator_code'], self.indicator.code)
+        self.assertEqual(generate.call_args.kwargs['curriculum_context']['indicator']['code'], self.indicator.code)
+
+    @patch('ai_coach_questions.views.AIService.generate_waec_questions')
+    def test_invalid_options_and_provider_errors_are_visible(self, generate):
+        response = self.client.post(self.url, {**self.payload, 'quantity': 41}, format='json')
+        self.assertEqual(response.status_code, 400)
+        response = self.client.post(self.url, {**self.payload, 'bloom_level': 2}, format='json')
+        self.assertEqual(response.status_code, 400)
+        generate.assert_not_called()
+        generate.return_value = ([], 'Provider unavailable', None)
+        response = self.client.post(self.url, self.payload, format='json')
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.data['error'], 'Provider unavailable')
+
+    @patch('ai_coach_questions.views.AIService.generate_waec_questions')
+    def test_guest_generation_is_throttled(self, generate):
+        generate.return_value = ([self.question], None, 'test')
+        for _ in range(5):
+            self.assertEqual(self.client.post(self.url, self.payload, format='json').status_code, 200)
+        self.assertEqual(self.client.post(self.url, self.payload, format='json').status_code, 429)
+        self.assertEqual(generate.call_count, 5)
+
+    @patch('ai_coach_questions.views.AIService.generate_waec_questions')
+    def test_guest_batch_cannot_exceed_remaining_system_quota(self, generate):
+        tracker = RateLimitService.get_or_create_system_tracker()
+        tracker.questions_generated_hour = 999
+        tracker.save()
+        response = self.client.post(self.url, {**self.payload, 'quantity': 2}, format='json')
+        self.assertEqual(response.status_code, 429)
+        generate.assert_not_called()
+
+    @patch('portal.services.ai_service.AIService.generate_chat_json')
+    def test_guest_generation_accepts_provider_json_object(self, generate):
+        generate.return_value = ({'questions': [{**self.question, 'difficulty': 'core'}]}, None, 'test')
+        response = self.client.post(self.url, self.payload, format='json')
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(len(response.data['questions']), 1)
+        self.assertIn('"questions" array', generate.call_args.kwargs['prompt'])
+
+    @patch('portal.services.ai_service.AIService.generate_chat_json')
+    def test_guest_generation_accepts_explicitly_labelled_options(self, generate):
+        question = {**self.question, 'difficulty': 'core', 'options': [
+            f'{key}. {value}' for key, value in self.question['options'].items()
+        ]}
+        generate.return_value = ({'questions': [question]}, None, 'test')
+        response = self.client.post(self.url, self.payload, format='json')
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data['questions'][0]['options'], self.question['options'])
+
+    @patch('portal.services.ai_service.AIService.generate_chat_json')
+    def test_multiple_selected_indicators_are_covered_and_attributed(self, generate):
+        second = CurriculumIndicator.objects.create(
+            content_standard=self.indicator.content_standard, code='B5.1.1.1.2', description='Classify materials'
+        )
+        questions = [
+            {**self.question, 'difficulty': 'core', 'indicator_id': item.pk}
+            for item in (self.indicator, second)
+        ]
+        generate.return_value = ({'questions': questions}, None, 'test')
+        payload = {key: value for key, value in self.payload.items() if key != 'indicator'}
+        payload.update(indicators=[self.indicator.pk, second.pk], quantity=2)
+        response = self.client.post(self.url, payload, format='json')
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual([q['indicator_code'] for q in response.data['questions']], [self.indicator.code, second.code])
+        self.assertIn('Cover every indicator at least once', generate.call_args.kwargs['prompt'])
+
+        generate.return_value = ({'questions': [questions[0], questions[0]]}, None, 'test')
+        response = self.client.post(self.url, payload, format='json')
+        self.assertEqual(response.status_code, 503)
+        self.assertIn('did not cover every selected indicator', response.data['error'])
+
+        generate.return_value = ({'questions': [questions[0], {**questions[1], 'indicator_id': 999999}]}, None, 'test')
+        self.assertEqual(self.client.post(self.url, payload, format='json').status_code, 503)
+
+    @patch('ai_coach_questions.views.AIService.generate_waec_questions')
+    def test_multi_indicator_selection_rejects_invalid_coverage(self, generate):
+        second = CurriculumIndicator.objects.create(
+            content_standard=self.indicator.content_standard, code='B5.1.1.1.2', description='Classify materials'
+        )
+        payload = {key: value for key, value in self.payload.items() if key != 'indicator'}
+        self.assertEqual(self.client.post(self.url, {**payload, 'indicators': [self.indicator.pk, second.pk]}, format='json').status_code, 400)
+        self.assertEqual(self.client.post(self.url, {**payload, 'indicators': [self.indicator.pk, self.indicator.pk], 'quantity': 2}, format='json').status_code, 400)
+        self.assertEqual(self.client.post(self.url, {**self.payload, 'indicators': [second.pk]}, format='json').status_code, 400)
+        other_level = CurriculumLevel.objects.create(name='Basic 6')
+        other_strand = CurriculumStrand.objects.create(subject=self.indicator.content_standard.sub_strand.strand.subject, level=other_level, code='B6.1', name='Matter')
+        other_sub = CurriculumSubStrand.objects.create(strand=other_strand, code='B6.1.1', name='Materials')
+        other_standard = CurriculumContentStandard.objects.create(sub_strand=other_sub, code='B6.1.1.1', description='Properties')
+        other = CurriculumIndicator.objects.create(content_standard=other_standard, code='B6.1.1.1.1', description='Compare materials')
+        self.assertEqual(self.client.post(self.url, {**payload, 'indicators': [self.indicator.pk, other.pk], 'quantity': 2}, format='json').status_code, 400)
+        generate.assert_not_called()
 
 
 class RateLimitServiceTests(TestCase):

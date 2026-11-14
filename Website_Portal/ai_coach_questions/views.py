@@ -16,6 +16,10 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.pagination import PageNumberPagination
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import SearchFilter, OrderingFilter
+from rest_framework.views import APIView
+from rest_framework.permissions import AllowAny
+from rest_framework.throttling import AnonRateThrottle
+from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from django.utils.timezone import now
@@ -41,6 +45,7 @@ from .serializers import (
     QuestionGenerationStatusSerializer,
     QuestionEditHistorySerializer,
     CurriculumIndicatorSerializer,
+    PublicQuestionGenerationSerializer,
 )
 from .services import (
     RateLimitService,
@@ -544,4 +549,105 @@ class CurriculumIndicatorViewSet(viewsets.ReadOnlyModelViewSet):
     ]
     ordering_fields = ['code', 'description']
     ordering = ['code']
+
+
+class PublicCurriculumIndicatorViewSet(CurriculumIndicatorViewSet):
+    """Public curriculum lookup, without access to private question records."""
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+
+class PublicQuestionGenerationThrottle(AnonRateThrottle):
+    scope = 'public_question_generation'
+
+
+class PublicQuestionGenerationView(APIView):
+    """Generate an ephemeral question batch for the Learn guest workspace."""
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    throttle_classes = [PublicQuestionGenerationThrottle]
+
+    def post(self, request):
+        serializer = PublicQuestionGenerationSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        indicators = data['indicators']
+
+        # Reserve the system quota before making a paid provider request.
+        with transaction.atomic():
+            tracker = RateLimitService.get_or_create_system_tracker()
+            tracker = type(tracker).objects.select_for_update().get(pk=tracker.pk)
+            allowed, reason, retry = tracker.check_rate_limit()
+            if not allowed:
+                return Response(
+                    {'error': reason, 'retry_after_seconds': retry},
+                    status=status.HTTP_429_TOO_MANY_REQUESTS,
+                )
+            if (tracker.questions_generated_hour + data['quantity'] > RateLimitService.HOURLY_LIMIT_SYSTEM
+                    or tracker.questions_generated_day + data['quantity'] > RateLimitService.DAILY_LIMIT_SYSTEM):
+                return Response(
+                    {'error': 'System question generation limit reached. Try again later.'},
+                    status=status.HTTP_429_TOO_MANY_REQUESTS,
+                )
+            tracker.increment_usage(data['quantity'])
+
+        config = QuestionGeneratorConfig(
+            indicator=indicators[0],
+            quantity=data['quantity'],
+            bloom_level=int(data['bloom_level']),
+            difficulty_level=data['difficulty_level'],
+            question_type='MC',
+        )
+        context = config.get_context_for_ai()
+        if len(indicators) > 1:
+            context['indicators'] = []
+            for indicator in indicators:
+                config.indicator = indicator
+                indicator_context = config.get_context_for_ai()['indicator']
+                context['indicators'].append({'id': indicator.pk, **indicator_context})
+        questions, error, provider = AIService.generate_waec_questions(
+            curriculum_context=context,
+            quantity=config.quantity,
+            temperature=0.3,
+            max_tokens=config.quantity * 1000,
+            budget_seconds=30,
+        )
+        if error:
+            return Response({'error': error}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        if not questions:
+            return Response(
+                {'error': 'No questions were generated. Please try again.'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        indicators_by_id = {str(indicator.pk): indicator for indicator in indicators}
+        if len(indicators) > 1:
+            used_ids = {str(question.get('indicator_id', '')) for question in questions[:config.quantity]}
+            if not used_ids.issubset(indicators_by_id) or used_ids != set(indicators_by_id):
+                return Response(
+                    {'error': 'The generated questions did not cover every selected indicator. Please try again.'},
+                    status=status.HTTP_503_SERVICE_UNAVAILABLE,
+                )
+
+        results = []
+        for question in questions[:config.quantity]:
+            indicator = indicators_by_id[str(question['indicator_id'])] if len(indicators) > 1 else indicators[0]
+            validation = WAECValidationService.validate_question({
+                **question,
+                'bloom_level': config.bloom_level,
+                'subject': context['subject']['name'],
+                'indicator_exemplars': indicator.exemplars or [],
+                'indicator_competencies': indicator.core_competencies or [],
+            })
+            results.append({
+                'question_text': question['question_text'],
+                'options': question['options'],
+                'correct_answer': question['correct_answer'],
+                'explanation': question.get('explanation', ''),
+                'quality_score': validation['quality_score'],
+                'validation_issues': validation['issues'],
+                'validation_warnings': validation['warnings'],
+                'indicator_code': indicator.code,
+            })
+        return Response({'questions': results, 'provider': provider}, status=status.HTTP_200_OK)
 

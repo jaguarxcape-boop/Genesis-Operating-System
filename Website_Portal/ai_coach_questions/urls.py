@@ -16,6 +16,8 @@ from .views import (
     GeneratedQuestionViewSet,
     QuestionBulkActionViewSet,
     CurriculumIndicatorViewSet,
+    PublicCurriculumIndicatorViewSet,
+    PublicQuestionGenerationView,
 )
 
 app_name = 'ai_coach_questions'
@@ -38,11 +40,17 @@ router.register(
     basename='indicator'
 )
 router.register(
+    r'public/indicators',
+    PublicCurriculumIndicatorViewSet,
+    basename='public-indicator'
+)
+router.register(
     r'bulk-actions',
     QuestionBulkActionViewSet,
     basename='bulk-action'
 )
 
 urlpatterns = [
+    path('public/generate/', PublicQuestionGenerationView.as_view(), name='public-generate'),
     path('', include(router.urls)),
 ]

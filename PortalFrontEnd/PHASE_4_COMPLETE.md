@@ -1,5 +1,27 @@
 # Phase 4: React Frontend Implementation - COMPLETE ✓
 
+> Guest access update: the Learn workspace's **Objective questions** page now
+> supports curriculum search, configuration and explicit generation without
+> sign-in. The latest batch and its edits are saved only in the current browser;
+> generating a new batch replaces it. Guest generation is limited to five
+> requests per hour per IP and shares the system question quota. The private
+> portal question library and approval endpoints still require authentication.
+> Generation uses the synchronous public API, not Celery. AI output must be
+> reviewed by an educator; a configured AI provider and curriculum data are
+> required.
+> Users first choose either questions for one indicator or a mock/end-of-term
+> assessment. The one-indicator path guides users through subject, department,
+> class, strand, sub-strand, content standard, and indicator in that order.
+> The broader assessment supports browsing or searching across topics. A batch must
+> request at least one question per selected indicator (up to 40); generation
+> fails visibly if the provider does not attribute at least one question to each
+> selection. Users can review settings before consenting and edit their results.
+> Leaving an unfinished setup, generation,
+> edit, or an unsaved batch prompts a warning. A browser-storage failure is
+> reported so users can copy their questions before leaving.
+> Question controls include visible focus states and selection guidance; the
+> navigation warning is a keyboard-accessible modal.
+
 **Date Completed:** 2026-11-14  
 **Status:** Production-Ready (100% Components Built)  
 **Backend Integration:** Ready for API Connection

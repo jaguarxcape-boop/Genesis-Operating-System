@@ -396,3 +396,41 @@ class CurriculumIndicatorSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = fields
 
+
+class PublicQuestionGenerationSerializer(serializers.Serializer):
+    indicator = serializers.PrimaryKeyRelatedField(
+        queryset=CurriculumIndicator.objects.select_related(
+            'content_standard__sub_strand__strand__subject',
+            'content_standard__sub_strand__strand__level',
+        ),
+        required=False,
+    )
+    indicators = serializers.ListField(
+        child=serializers.PrimaryKeyRelatedField(
+            queryset=CurriculumIndicator.objects.select_related(
+                'content_standard__sub_strand__strand__subject',
+                'content_standard__sub_strand__strand__level',
+            ),
+        ),
+        required=False,
+        allow_empty=False,
+        max_length=40,
+    )
+    quantity = serializers.IntegerField(min_value=1, max_value=40)
+    bloom_level = serializers.ChoiceField(choices=[3, 4, 5, 6])
+    difficulty_level = serializers.ChoiceField(choices=['foundation', 'core', 'extended'])
+
+    def validate(self, attrs):
+        if ('indicator' in attrs) == ('indicators' in attrs):
+            raise serializers.ValidationError('Select either one indicator or a list of indicators.')
+        indicators = attrs.get('indicators', [attrs.get('indicator')])
+        if len({item.pk for item in indicators}) != len(indicators):
+            raise serializers.ValidationError({'indicators': 'Select each indicator only once.'})
+        if len(indicators) > attrs['quantity']:
+            raise serializers.ValidationError({'indicators': 'Request at least one question per selected indicator.'})
+        strands = [item.content_standard.sub_strand.strand for item in indicators]
+        if len({(strand.subject_id, strand.level_id) for strand in strands}) != 1:
+            raise serializers.ValidationError({'indicators': 'Indicators must belong to the same subject and class.'})
+        attrs['indicators'] = indicators
+        return attrs
+

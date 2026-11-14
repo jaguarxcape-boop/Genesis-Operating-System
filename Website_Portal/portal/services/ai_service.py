@@ -804,9 +804,10 @@ CRITICAL STANDARDS:
 9. Include brief explanation (1-2 sentences) for each question
 
 OUTPUT REQUIREMENTS:
-- Return ONLY a JSON array of question objects
+- Return ONLY a JSON object with a "questions" array of question objects
 - No markdown, no preamble, no extra text
 - Each question must have all 5 fields: question_text, options, correct_answer, explanation, difficulty
+- options must be a JSON object with exactly the keys "A", "B", "C", and "D", each containing the option text
 - Validate that correct_answer is one of A, B, C, D
 - Ensure all options exist before setting correct_answer"""
 
@@ -832,10 +833,32 @@ Exemplars: {', '.join(indicator.get('exemplars', []) or [])}
 
 Generate {quantity} questions that align with this indicator, testing Bloom level {bloom_level} thinking."""
 
+		indicators = curriculum_context.get('indicators', [])
+		if len(indicators) > 1:
+			indicator_details = [
+				{
+					'id': item['id'],
+					'code': item['code'],
+					'description': item['description'],
+					'exemplars': item.get('exemplars', []),
+					'core_competencies': item.get('core_competencies', []),
+				}
+				for item in indicators
+			]
+			curriculum_context_text = f"""CURRICULUM CONTEXT:
+Subject: {subject_name}
+Level: {level.get('name', 'Unknown')}
+Target Bloom Level: {bloom_level} (Apply+)
+Difficulty: {difficulty}
+Selected indicators: {json.dumps(indicator_details, ensure_ascii=False)}
+
+Generate {quantity} questions across the selected indicators. Cover every indicator at least once.
+Each question must include an "indicator_id" field containing the exact numeric id of its selected indicator."""
+
 		# Combine into final prompt
 		prompt = f"""{curriculum_context_text}
 
-Return a JSON array of exactly {quantity} questions."""
+Return a JSON object with a "questions" array containing exactly {quantity} questions."""
 
 		# Call AIService
 		try:
@@ -855,6 +878,10 @@ Return a JSON array of exactly {quantity} questions."""
 				)
 				return [], error_msg or "Generation returned no results", provider
 
+			# Providers configured for JSON object output wrap the question array.
+			if isinstance(parsed, dict):
+				parsed = parsed.get('questions')
+
 			# Validate response is a list
 			if not isinstance(parsed, list):
 				logger.warning(f"WAEC generation returned non-list: {type(parsed)}")
@@ -863,6 +890,12 @@ Return a JSON array of exactly {quantity} questions."""
 			# Validate and filter questions
 			valid_questions = []
 			for idx, q in enumerate(parsed):
+				if isinstance(q, dict) and isinstance(q.get('options'), list):
+					options = q['options']
+					if len(options) == 4 and all(isinstance(item, str) for item in options):
+						matches = [re.fullmatch(r'\s*([A-D])[.):]\s*(\S.*?)\s*', item) for item in options]
+						if all(matches) and {match.group(1) for match in matches} == {'A', 'B', 'C', 'D'}:
+							q = {**q, 'options': {match.group(1): match.group(2) for match in matches}}
 				if cls._validate_waec_question(q):
 					valid_questions.append(q)
 				else:

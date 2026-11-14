@@ -396,6 +396,7 @@ REST_FRAMEWORK = {
     "EXCEPTION_HANDLER": "portal.exceptions.global_exception_handler",
     "DEFAULT_THROTTLE_RATES": {
         "anon": "5/hour",
+        "public_question_generation": "5/hour",
         "public_quick_help": "30/hour",
         "public_weekly_plan_steps": "40/hour",
         "public_plan_feedback": "30/hour",
