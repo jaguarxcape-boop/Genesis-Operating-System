@@ -786,7 +786,9 @@
 }
 
 .weekly-final-review-edit {
-  margin-top: 14px;
+  display: block;
+  min-height: 44px;
+  margin-top: 10px;
   padding: 7px 10px;
   border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.16));
   border-radius: var(--radius-sm, 8px);
@@ -813,15 +815,6 @@
   color: var(--color-text-primary, #f1f5f9);
   font-size: 0.84rem;
 }
-
-.weekly-final-review-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 14px;
-}
-
-.weekly-final-review-edit { margin-top: 0; }
 
 .weekly-final-review-edit:hover {
   border-color: rgba(129, 140, 248, 0.55);

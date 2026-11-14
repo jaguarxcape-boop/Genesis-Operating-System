@@ -1267,7 +1267,8 @@
     right: 0;
     bottom: 0;
     left: 0;
-    max-height: min(82dvh, 740px);
+    height: 94vh;
+    height: 94dvh;
     display: grid;
     grid-template-rows: auto auto minmax(0, 1fr) auto;
     overflow: hidden;
@@ -1301,6 +1302,8 @@
     grid-template-columns: minmax(0, 1fr) 44px;
     gap: 10px;
     padding: 10px 14px 12px;
+    max-height: 35vh;
+    overflow-y: auto;
     border-bottom: 1px solid var(--apple-border);
   }
 
@@ -1435,6 +1438,12 @@
     background: var(--color-surface, #0f172a);
     color: var(--color-text-primary, #f1f5f9);
     font: inherit;
+    font-size: 16px;
+  }
+
+  .mobile-performance-item input.is-added {
+    border-color: var(--apple-success, #34c759);
+    box-shadow: 0 0 0 2px var(--apple-success, #34c759);
   }
 
   .mobile-performance-item > button {
@@ -1485,13 +1494,8 @@
     font-weight: 700;
   }
 
-  .mobile-performance-add > button:disabled:not(.is-added) {
+  .mobile-performance-add > button:disabled {
     opacity: 0.6;
-  }
-
-  .mobile-performance-add > button.is-added {
-    background: var(--apple-success, #34c759);
-    color: #0f172a;
   }
 
   .mobile-performance-add > button:focus-visible {

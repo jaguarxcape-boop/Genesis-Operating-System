@@ -386,14 +386,8 @@
     grid-template-columns: 1fr;
   }
 
-  .learner-plan-wizard .weekly-final-review-actions {
-    display: grid;
-    grid-template-columns: 1fr;
-  }
-
   .learner-plan-wizard .weekly-final-review-edit {
     min-height: 44px;
-    width: 100%;
   }
 
   .learner-plan-wizard .touch-stepper-wrap {
