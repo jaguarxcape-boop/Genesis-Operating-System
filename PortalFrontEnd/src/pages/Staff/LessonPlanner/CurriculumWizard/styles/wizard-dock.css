@@ -84,7 +84,7 @@
   font-size: 0.88rem;
   font-weight: 500;
   padding: 8px 18px;
-  min-height: 40px;
+  min-height: 44px;
   border-radius: var(--apple-radius-pill);
   cursor: pointer;
   transition:
@@ -122,7 +122,7 @@
   font-size: 0.85rem;
   font-weight: 500;
   padding: 8px 14px;
-  min-height: 40px;
+  min-height: 44px;
   border-radius: var(--apple-radius-pill);
   cursor: pointer;
   transition:
@@ -161,22 +161,33 @@
 .nav-dock-stepper {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  background: var(--apple-surface-subtle);
-  border: 1px solid var(--apple-border);
-  border-radius: var(--apple-radius-pill);
+  gap: 4px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .nav-dock-stepper .stepper-step {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: 0 0 44px;
+  width: 44px;
+  min-width: 44px;
+  min-height: 44px;
   padding: 0;
   background: transparent;
   border: none;
   cursor: pointer;
   transition: transform var(--apple-press-duration) var(--apple-spring-fast);
+}
+
+.nav-dock-stepper .stepper-step:focus-visible {
+  outline: 2px solid var(--apple-accent);
+  outline-offset: 2px;
+  border-radius: 50%;
 }
 
 .nav-dock-stepper .stepper-step:active:not(:disabled) {
@@ -190,6 +201,7 @@
 .nav-dock-stepper .step-circle {
   width: 28px;
   height: 28px;
+  flex: 0 0 28px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -237,7 +249,8 @@
 
 /* Connector Line */
 .nav-dock-stepper .stepper-connector {
-  width: 14px;
+  flex: 0 0 12px;
+  width: 12px;
   height: 2px;
   background: var(--apple-border);
   border-radius: var(--apple-radius-pill);
@@ -268,7 +281,7 @@
   font-size: 0.9rem;
   font-weight: 600;
   padding: 9px 24px;
-  min-height: 42px;
+  min-height: 44px;
   border-radius: var(--apple-radius-pill);
   border: 1px solid rgba(255, 255, 255, 0.18);
   cursor: pointer;
@@ -304,6 +317,13 @@
   box-shadow: none !important;
 }
 
+.btn-dock-next.is-indicator-required:disabled {
+  opacity: 1;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-color: var(--color-border);
+}
+
 .btn-dock-generate {
   background: linear-gradient(135deg, var(--apple-accent) 0%, #6366f1 100%);
 }
@@ -320,31 +340,24 @@
     width: auto;
     padding: 8px 14px;
   }
-  .nav-dock-stepper {
-    padding: 3px 6px;
-    gap: 4px;
-  }
-  .nav-dock-stepper .stepper-connector {
-    width: 8px;
-  }
   .btn-dock-next {
     padding: 8px 18px;
     font-size: 0.85rem;
   }
 }
 
-/* Mobile Ergonomics (Fluid Apple Glass bottom card) */
-@media (max-width: 560px) {
+/* Compact progress summary keeps the full stepper from crowding the actions. */
+@media (max-width: 1080px) {
   .learner-plan-wizard .wizard-navigation-dock,
   .wizard-navigation-dock {
     position: fixed;
-    bottom: max(10px, env(safe-area-inset-bottom, 10px));
-    left: 10px;
-    right: 10px;
+    bottom: max(12px, env(safe-area-inset-bottom, 12px));
+    left: 12px;
+    right: 12px;
     width: auto;
-    max-width: calc(100vw - 20px);
+    max-width: calc(100vw - 24px);
     margin: 0 auto;
-    padding: 10px 12px;
+    padding: 10px 14px;
     border-radius: var(--apple-radius-lg);
     box-sizing: border-box;
     overflow: hidden;
@@ -370,48 +383,64 @@
     width: 100%;
     min-width: 0;
     display: flex;
-    justify-content: center;
-    align-items: center;
+    justify-content: stretch;
+    align-items: stretch;
     box-sizing: border-box;
-    overflow: hidden;
   }
 
   .learner-plan-wizard .nav-dock-stepper,
   .nav-dock-stepper {
-    display: inline-flex !important;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    padding: 2px 4px;
-    background: transparent;
-    border: none;
-    max-width: 100%;
-    box-sizing: border-box;
-    overflow-x: auto;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .learner-plan-wizard .nav-dock-stepper::-webkit-scrollbar,
-  .nav-dock-stepper::-webkit-scrollbar {
     display: none;
   }
 
-  .learner-plan-wizard .nav-dock-stepper .step-circle,
-  .nav-dock-stepper .step-circle {
-    width: 24px;
-    height: 24px;
-    min-width: 24px;
-    min-height: 24px;
-    font-size: 0.72rem;
-    box-sizing: border-box;
+  .learner-plan-wizard .nav-dock-mobile-progress,
+  .nav-dock-mobile-progress {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+    width: 100%;
+    min-width: 0;
   }
 
-  .learner-plan-wizard .nav-dock-stepper .stepper-connector,
-  .nav-dock-stepper .stepper-connector {
-    width: 6px;
-    min-width: 4px;
-    flex-shrink: 1;
+  .nav-dock-progress-copy {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .nav-dock-progress-copy strong {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--apple-text-primary);
+    font-size: 0.84rem;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .nav-dock-progress-copy > span {
+    flex: 0 0 auto;
+    color: var(--apple-text-tertiary);
+    font-size: 0.76rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .nav-dock-progress-track {
+    height: 3px;
+    overflow: hidden;
+    background: var(--apple-border);
+    border-radius: var(--apple-radius-pill);
+  }
+
+  .nav-dock-progress-track > span {
+    display: block;
+    height: 100%;
+    background: var(--apple-accent);
+    border-radius: inherit;
+    transition: width 240ms var(--apple-spring-ui);
   }
 
   .learner-plan-wizard .nav-dock-left,
@@ -420,7 +449,7 @@
     grid-row: 2;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
     min-width: 0;
     flex-shrink: 0;
     box-sizing: border-box;
@@ -432,7 +461,7 @@
     align-items: center;
     justify-content: center;
     min-height: 44px;
-    padding: 0 14px;
+    padding: 0 12px;
     font-size: 0.82rem;
     white-space: nowrap;
     border-radius: var(--apple-radius-pill);
@@ -466,7 +495,7 @@
   .btn-dock-next {
     width: 100%;
     min-height: 44px;
-    padding: 0 14px;
+    padding: 0 12px;
     font-size: 0.84rem;
     min-width: 0;
     display: inline-flex;
@@ -485,6 +514,31 @@
   }
 }
 
+@media (max-width: 560px) {
+  .wizard-navigation-dock {
+    left: 10px;
+    right: 10px;
+    max-width: calc(100vw - 20px);
+    padding: 9px 10px;
+  }
+
+  .nav-dock-container {
+    gap: 8px;
+  }
+
+  .btn-dock-back {
+    padding-inline: 10px;
+  }
+
+  .btn-dock-reset {
+    padding-inline: 6px;
+  }
+
+  .btn-dock-next {
+    padding-inline: 10px;
+  }
+}
+
 /* Universal suppression of redundant footer duplicate buttons */
 .learner-plan-wizard .wizard-step-footer {
   display: none !important;
@@ -500,6 +554,9 @@
   .btn-dock-next,
   .step-circle {
     transform: none !important;
+    transition: none !important;
+  }
+  .nav-dock-progress-track > span {
     transition: none !important;
   }
 }

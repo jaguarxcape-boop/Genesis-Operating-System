@@ -635,23 +635,6 @@ export default function CurriculumSelector({
     return currentStrand.sub_strands?.find(ss => ss.code === selectedSubStrandCode) || null;
   }, [currentStrand, selectedSubStrandCode]);
 
-  const canGoToStep = useCallback((step) => {
-    const targetStep = isLearnerNotes
-      ? ({ 3: 4, 6: 8, 7: 8 }[step] || step)
-      : step;
-    const prerequisites = {
-      1: true,
-      2: Boolean(docType),
-      3: Boolean(docType && selectedLevel && selectedSubject),
-      4: Boolean(docType && selectedLevel && selectedSubject),
-      5: Boolean(docType && selectedLevel && selectedSubject && selectedStrandCode && selectedSubStrandCode),
-      6: Boolean(docType && selectedLevel && selectedSubject && selectedStrandCode && selectedSubStrandCode && selectedIndicatorCodes.length > 0),
-      7: Boolean(docType && selectedLevel && selectedSubject && selectedStrandCode && selectedSubStrandCode && selectedIndicatorCodes.length > 0),
-      8: Boolean(docType && selectedLevel && selectedSubject && selectedStrandCode && selectedSubStrandCode && selectedIndicatorCodes.length > 0),
-    };
-    return Boolean(prerequisites[targetStep]);
-  }, [isLearnerNotes, docType, selectedLevel, selectedSubject, selectedStrandCode, selectedSubStrandCode, selectedIndicatorCodes.length]);
-
   const currentContentStandard = useMemo(() => {
     if (!currentSubStrand || !selectedIndicatorCode) return null;
     return (
@@ -996,8 +979,8 @@ export default function CurriculumSelector({
                {isChecked && (
   <div className="inline-pi-card">
     <div className="pi-card-header">
-      <span className="pi-card-title">Performance Indicators (Optional)</span>
-      <span className="pi-card-subtitle">Define what learners will do, or let AI suggest from the curriculum</span>
+      <span className="pi-card-title">Performance Indicators {docType === 'coverage_plan' && !isIndicatorBasedLesson ? '(Optional)' : '(Required)'}</span>
+      <span className="pi-card-subtitle">Define what learners will be able to do.</span>
     </div>
 
     {/* List of items */}
@@ -1396,7 +1379,7 @@ export default function CurriculumSelector({
     selectedIndicatorCodes.every((code) => hasIndicatorPi(code));
   const canDraftWithAi = docType === 'learner_notes' || isIndicatorBasedLesson;
   const requiresPerformanceIndicators =
-    docType === 'lesson_plan' ||
+    docType === 'lesson_plan' || docType === 'learner_notes' ||
     (docType === 'coverage_plan' && isIndicatorBasedLesson);
   const isStep5Valid = docType === 'lesson_plan'
     ? selectedIndicatorCodes.length >= 1 && selectedIndicatorCodes.length <= 8 &&
@@ -1418,6 +1401,24 @@ export default function CurriculumSelector({
     ? isStep1Valid && isStep2Valid && isStep4Valid && isStep5Valid
     : isStep1Valid && isStep2Valid && isStep3Valid &&
       isStep4Valid && isStep5Valid && isStep6Valid && isStep7Valid;
+
+  const canGoToStep = useCallback((step) => {
+    const targetStep = isLearnerNotes
+      ? ({ 3: 4, 6: 8, 7: 8 }[step] || step)
+      : step;
+    const hasTopic = Boolean(docType && selectedLevel && selectedSubject && selectedStrandCode && selectedSubStrandCode);
+    const prerequisites = {
+      1: true,
+      2: Boolean(docType),
+      3: Boolean(docType && selectedLevel && selectedSubject),
+      4: Boolean(docType && selectedLevel && selectedSubject),
+      5: hasTopic,
+      6: hasTopic && isStep5Valid,
+      7: hasTopic && isStep5Valid,
+      8: hasTopic && isStep5Valid,
+    };
+    return Boolean(prerequisites[targetStep]);
+  }, [isLearnerNotes, docType, selectedLevel, selectedSubject, selectedStrandCode, selectedSubStrandCode, isStep5Valid]);
 
   const validByStep = useMemo(() => ({
     1: isStep1Valid,
@@ -1485,6 +1486,17 @@ export default function CurriculumSelector({
           subjectOptions={subjectOptions}
           weekNumber={weekNumber}
         />
+        {activeStep > 5 && requiresPerformanceIndicators && !hasEnteredPerformanceIndicators && (
+          <div className="wizard-retry-banner" role="alert">
+            <div className="retry-banner-text">
+              <strong>Performance indicators required</strong>
+              <p>Add at least one performance indicator for each selected NaCCA indicator before continuing.</p>
+            </div>
+            <button type="button" className="btn-retry-now" onClick={() => goToStep(5)}>
+              Add performance indicators
+            </button>
+          </div>
+        )}
        
         {/* -- STEP 1: DOCUMENT TYPE ---------------------------------- */}
         {activeStep === 1 && (
@@ -1558,6 +1570,7 @@ export default function CurriculumSelector({
             docType={docType}
             selectedIndicatorCodes={selectedIndicatorCodes}
             hasEnteredPerformanceIndicators={hasEnteredPerformanceIndicators}
+            requiresPerformanceIndicators={requiresPerformanceIndicators}
             currentSubStrand={currentSubStrand}
             currentStrand={currentStrand}
             handleToggleAllStandards={toggleAllStandards}
@@ -1628,7 +1641,7 @@ export default function CurriculumSelector({
             currentSubStrand={currentSubStrand}
             selectedIndicators={selectedIndicators}
             requiresPerformanceIndicators={requiresPerformanceIndicators}
-            targetPerformanceIndicator={targetPerformanceIndicator}
+            targetPerformanceIndicator={selectedIndicatorCodes.flatMap((code) => getIndicatorPiList(code)).join('\n')}
             durationMinutes={durationMinutes}
             lessonCountMode={lessonCountMode}
             teachingDays={teachingDays}
@@ -1665,6 +1678,7 @@ export default function CurriculumSelector({
         isAllValid={isAllValid}
         rateLimitBlocked={rateLimitBlocked}
         performanceIndicatorRateLimited={performanceIndicatorRateLimited}
+        needsPerformanceIndicators={requiresPerformanceIndicators && selectedIndicatorCodes.length > 0 && !hasEnteredPerformanceIndicators}
         stepCompleted={stepCompleted}
       />
       <NetlifyErrorBar

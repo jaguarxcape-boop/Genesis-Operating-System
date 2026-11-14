@@ -742,6 +742,28 @@
   color: #b91c1c;
 }
 /* Clean theme-aware inline objective card without header clutter */
+.performance-required-notice {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border-left: 3px solid var(--color-danger);
+  border-radius: 8px;
+  background: var(--card-bg-danger);
+  color: var(--color-text);
+  line-height: 1.5;
+}
+
+.performance-required-notice > svg {
+  flex: 0 0 auto;
+  color: var(--color-danger);
+}
+
+.performance-required-notice p {
+  margin: 4px 0 0;
+}
+
 .inline-pi-card {
   margin-top: 10px;
   padding: 14px 16px;
@@ -1415,8 +1437,7 @@
     font: inherit;
   }
 
-  .mobile-performance-item button,
-  .mobile-performance-add button {
+  .mobile-performance-item > button {
     width: 44px;
     height: 44px;
     display: grid;
@@ -1446,7 +1467,36 @@
   }
 
   .mobile-performance-add {
-    grid-template-columns: minmax(0, 1fr) 44px;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .mobile-performance-add > button {
+    min-width: 76px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 8px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--wizard-primary, #4f46e5);
+    color: #fff;
+    font-weight: 700;
+  }
+
+  .mobile-performance-add > button:disabled:not(.is-added) {
+    opacity: 0.6;
+  }
+
+  .mobile-performance-add > button.is-added {
+    background: var(--apple-success, #34c759);
+    color: #0f172a;
+  }
+
+  .mobile-performance-add > button:focus-visible {
+    outline: 3px solid var(--apple-accent, #0071e3);
+    outline-offset: 2px;
   }
 
   .mobile-indicator-option input {

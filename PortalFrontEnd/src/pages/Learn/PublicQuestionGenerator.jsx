@@ -16,6 +16,11 @@ const STORAGE_KEY = 'genesis_public_question_batch';
 const STEPS = ['Choose topic', 'Set options', 'Review'];
 const BLOOM_LABELS = { 3: 'Apply', 4: 'Analyze', 5: 'Evaluate', 6: 'Create' };
 const DIFFICULTY_LABELS = { foundation: 'Foundation', core: 'Core', extended: 'Extended' };
+const DIFFICULTY_HELP = {
+  foundation: 'Introductory questions with less challenge.',
+  core: 'Questions with a standard level of challenge.',
+  extended: 'More challenging questions.',
+};
 const SCOPES = [
   { value: 'all', label: 'All topics' },
   { value: 'strand', label: 'Strand' },
@@ -336,7 +341,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange }) {
         </nav>}
 
         {mode === 'single' && step < 4 && visiblePath.length > 0 && <nav className="public-questions-path" aria-label="Curriculum selection">
-          <span className="public-questions-path-label">Your selection</span>
+          <span className="public-questions-path-label">Your selection{visiblePath.length > 1 && <span className="public-questions-path-hint">Scroll to see all</span>}</span>
           <ol>
             {visiblePath.map((item) => <li key={item.stage}>
               <button type="button" aria-label={`Change ${item.stage}: ${item.label}`} onClick={() => goToSingleStage(item.stage)}>{item.label}</button>
@@ -372,11 +377,11 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange }) {
         {step === 1 && mode === 'single' && <>
           <div className="public-questions-section-heading public-questions-heading-with-action public-questions-single-heading">
             <div>
-              <p className="public-questions-kicker">ONE INDICATOR · {singleStageIndex + 1} OF {SINGLE_STAGES.length}</p>
+              <p className="public-questions-kicker"><span className="public-questions-stage-full">ONE INDICATOR</span><span className="public-questions-stage-short">INDICATOR</span> · {singleStageIndex + 1} OF {SINGLE_STAGES.length}</p>
               <h2 ref={headingRef} tabIndex={-1}>Choose {singleStage === 'indicator' ? 'an' : singleStage === 'department' ? 'your' : 'a'} {singleStage === 'department' ? 'school section' : singleStage}</h2>
               <p>{singleStage === 'subject' ? 'Start with the subject you want to teach.' : singleStage === 'department' ? 'Choose the school section for your learners.' : singleStage === 'class' ? 'Choose the class you are preparing questions for.' : 'Follow the curriculum to find your learning outcome.'}</p>
             </div>
-            <button type="button" className="public-questions-text-button" onClick={() => { setMode(null); playNavigate(); }}>Change question type</button>
+            <button type="button" className="public-questions-text-button public-questions-change-type" aria-label="Change question type" onClick={() => { setMode(null); playNavigate(); }}><span className="public-questions-change-type-full">Change question type</span><span className="public-questions-change-type-short" aria-hidden="true">Change type</span></button>
           </div>
           {catalogError && <div className="public-questions-notice" role="alert">{catalogError}<button type="button" onClick={() => setCatalogAttempt((value) => value + 1)}><RefreshCw size={16} aria-hidden="true" /> Retry</button></div>}
           {!catalog && !catalogError && <p className="public-questions-state" role="status"><LoaderCircle size={18} className="public-questions-spinner" aria-hidden="true" /> Loading subjects…</p>}
@@ -461,12 +466,16 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange }) {
           <div className="public-questions-section-heading"><div><p className="public-questions-kicker">STEP 2 OF 3</p><h2 ref={headingRef} tabIndex={-1}>Set your question options</h2><p>Choose how many questions you need and the level of challenge for your learners.</p></div></div>
           <div className="public-questions-context"><ClipboardList size={20} aria-hidden="true" /><div><strong>{target.code} · {target.subject} · {target.level}</strong><span>{target.description}</span>{mode === 'mock' && <span>{selectedIndicators.length} indicator{selectedIndicators.length === 1 ? '' : 's'} selected</span>}</div></div>
           <div className="public-questions-fields">
-            <div><label htmlFor="question-count">Number of questions</label><input id="question-count" type="number" min="1" max="40" step="1" value={quantity} aria-invalid={!quantityValid} aria-describedby="question-count-hint" onChange={(event) => setQuantity(event.target.value)} /><small id="question-count-hint" className={!quantityValid ? 'public-questions-field-error' : ''}>{!quantityInRange ? 'Enter a whole number between 1 and 40.' : !quantityValid ? `Choose at least ${selectedIndicators.length} questions, one for each selected indicator.` : 'Choose between 1 and 40.'}</small></div>
+            <div>
+              <label htmlFor="question-count">Number of questions</label>
+              <input id="question-count" type="number" min="1" max="40" step="1" value={quantity} aria-invalid={!quantityValid} aria-describedby="question-count-hint" onChange={(event) => setQuantity(event.target.value)} />
+              <small id="question-count-hint" className={!quantityValid ? 'public-questions-field-error' : ''}>{!quantityInRange ? 'Enter a whole number between 1 and 40.' : !quantityValid ? `Choose at least ${selectedIndicators.length} questions, one for each selected indicator.` : 'Choose between 1 and 40.'}</small>
+              <div className="public-questions-presets" role="group" aria-label="Quick question counts">
+                {[5, 10, 15, 20].map((value) => <button type="button" key={value} aria-pressed={Number(quantity) === value} className={Number(quantity) === value ? 'selected' : ''} onClick={() => { setQuantity(value); playSelect(); }}>{value}</button>)}
+              </div>
+            </div>
             <div><label htmlFor="question-bloom">Thinking skill</label><select id="question-bloom" value={bloom} onChange={(event) => { setBloom(Number(event.target.value)); playSelect(); }}>{Object.entries(BLOOM_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select><small>Application and higher-order skills.</small></div>
-            <div><label htmlFor="question-difficulty">Difficulty</label><select id="question-difficulty" value={difficulty} onChange={(event) => { setDifficulty(event.target.value); playSelect(); }}>{Object.entries(DIFFICULTY_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select><small>Match your learners’ level.</small></div>
-          </div>
-          <div className="public-questions-presets" role="group" aria-label="Quick question counts">
-            {[5, 10, 15, 20].map((value) => <button type="button" key={value} aria-pressed={Number(quantity) === value} className={Number(quantity) === value ? 'selected' : ''} onClick={() => { setQuantity(value); playSelect(); }}>{value}</button>)}
+            <div><label htmlFor="question-difficulty">Difficulty</label><select id="question-difficulty" value={difficulty} aria-describedby="question-difficulty-hint" onChange={(event) => { setDifficulty(event.target.value); playSelect(); }}>{Object.entries(DIFFICULTY_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select><small id="question-difficulty-hint">{DIFFICULTY_HELP[difficulty]}</small></div>
           </div>
           <div className="public-questions-tip"><BookOpenCheck size={20} aria-hidden="true" /><p>Each question has four answer options. You can review and edit the results before using them.</p></div>
         </>}

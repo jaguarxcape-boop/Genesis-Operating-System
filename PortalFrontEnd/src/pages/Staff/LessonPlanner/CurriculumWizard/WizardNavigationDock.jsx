@@ -20,6 +20,7 @@ export default function WizardNavigationDock({
   isAllValid,
   rateLimitBlocked,
   performanceIndicatorRateLimited,
+  needsPerformanceIndicators,
   stepCompleted,
 }) {
   const previousVisibleStep = visibleSteps[progressStepIndex - 1];
@@ -61,8 +62,20 @@ export default function WizardNavigationDock({
         {/* Center: Stepper */}
         <div className="nav-dock-center">
           <div className="nav-dock-mobile-progress" aria-live="polite">
-            <strong>{visibleSteps[progressStepIndex]?.label}</strong>
-            <span>Step {progressStepIndex + 1} of {visibleSteps.length}</span>
+            <div className="nav-dock-progress-copy">
+              <strong>{visibleSteps[progressStepIndex]?.label}</strong>
+              <span>Step {progressStepIndex + 1} of {visibleSteps.length}</span>
+            </div>
+            <div
+              className="nav-dock-progress-track"
+              role="progressbar"
+              aria-label="Wizard progress"
+              aria-valuemin={1}
+              aria-valuemax={visibleSteps.length}
+              aria-valuenow={progressStepIndex + 1}
+            >
+              <span style={{ width: `${((progressStepIndex + 1) / visibleSteps.length) * 100}%` }} />
+            </div>
           </div>
           <div className="wizard-stepper nav-dock-stepper" role="navigation" aria-label={isLearnerNotes ? 'Learner notes steps' : 'Lesson plan steps'}>
             {visibleSteps.map((step, index) => {
@@ -113,8 +126,10 @@ export default function WizardNavigationDock({
           {progressStepIndex < visibleSteps.length - 1 ? (
             <button
               type="button"
-              className="btn-dock-action btn-dock-next"
+              className={`btn-dock-action btn-dock-next${activeStep === 5 && needsPerformanceIndicators ? ' is-indicator-required' : ''}`}
               disabled={!validByStep[activeStep] || isGenerating || (activeStep === 3 && loadingTree)}
+              aria-describedby={activeStep === 5 && needsPerformanceIndicators ? 'performance-required-notice' : undefined}
+              aria-label={activeStep === 5 && needsPerformanceIndicators ? 'Add performance indicators to continue' : undefined}
               onClick={() => {
                 const next = visibleSteps[progressStepIndex + 1];
                 if (next) {
@@ -125,7 +140,9 @@ export default function WizardNavigationDock({
               }}
             >
               <span>
-                {activeStep === 1
+                {activeStep === 5 && needsPerformanceIndicators
+                  ? 'Add indicators'
+                  : activeStep === 1
                   ? 'Continue to Class & Subject'
                   : activeStep === 2
                     ? (isLearnerNotes ? 'Continue to Topic' : 'Continue to Academic Week')
