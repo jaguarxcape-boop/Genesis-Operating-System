@@ -3,12 +3,14 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  AlertCircle, ArrowLeft, ArrowRight, BookOpenCheck, Check, ChevronLeft, ChevronRight,
-  ClipboardList, FileText, Lightbulb, LoaderCircle, Pencil, RefreshCw, Search, Sparkles, Target,
+  AlertCircle, ArrowLeft, ArrowRight, BookOpenCheck, Check, ChevronDown, ChevronLeft, ChevronRight,
+  ClipboardList, Download, FileText, Lightbulb, LoaderCircle, Pencil, Presentation, RefreshCw, Search, Sparkles, Target,
 } from 'lucide-react';
 import { API_BASE_URL } from '../../api/config';
 import { fetchCurriculumCatalog, fetchCurriculumTree } from '../../api/staff/lessons';
 import { useSound } from '../../hooks/useSound';
+import QuestionProjection from './QuestionProjection';
+import { indicatorIdsForStrand, indicatorIdsForSubStrand, suggestedQuestionCount, updateIndicatorsForStrand } from './questionCoverage';
 import './PublicQuestionGenerator.css';
 
 const API = `${API_BASE_URL}/ai-coach/question-generator/public`;
@@ -33,6 +35,7 @@ const DEPARTMENTS = [
   { name: 'JHS', levels: ['JHS 1', 'JHS 2', 'JHS 3'] },
 ];
 const SINGLE_STAGES = ['subject', 'department', 'class', 'strand', 'sub-strand', 'content standard', 'indicator'];
+const CORE_SUBJECTS = new Set(['english', 'english language', 'mathematics', 'maths', 'math', 'science', 'integrated science', 'social studies']);
 
 async function request(url, options = {}) {
   const response = await fetch(url, options);
@@ -44,7 +47,7 @@ async function request(url, options = {}) {
   return data;
 }
 
-export default function PublicQuestionGenerator({ onWorkflowStateChange }) {
+export default function PublicQuestionGenerator({ onWorkflowStateChange, onGenerationStateChange }) {
   const { playNavigate, playSelect, playGenerate, playSuccess, playError, playClick } = useSound();
   const [step, setStep] = useState(1);
   const [search, setSearch] = useState('');
@@ -56,6 +59,8 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange }) {
   const [singleStage, setSingleStage] = useState('subject');
   const [department, setDepartment] = useState('');
   const [scope, setScope] = useState('all');
+  const [coverageMode, setCoverageMode] = useState(null);
+  const [wholeStrandIds, setWholeStrandIds] = useState([]);
   const [tree, setTree] = useState(null);
   const [treeError, setTreeError] = useState('');
   const [treeAttempt, setTreeAttempt] = useState(0);
@@ -68,6 +73,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange }) {
   const [catalogAttempt, setCatalogAttempt] = useState(0);
   const [indicator, setIndicator] = useState(null);
   const [quantity, setQuantity] = useState(5);
+  const [quantityEdited, setQuantityEdited] = useState(false);
   const [bloom, setBloom] = useState(4);
   const [difficulty, setDifficulty] = useState('core');
   const [loading, setLoading] = useState(false);
@@ -75,10 +81,15 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange }) {
   const [storageError, setStorageError] = useState('');
   const [editingIndex, setEditingIndex] = useState(null);
   const [draft, setDraft] = useState(null);
+  const [projecting, setProjecting] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState('');
   const headingRef = useRef(null);
+  const generationDialogRef = useRef(null);
   const editTextRef = useRef(null);
   const editButtonRefs = useRef([]);
   const restoreEditFocus = useRef(null);
+  const optionFocusRef = useRef(null);
   const previousStep = useRef(step);
   const previousMode = useRef(mode);
   const [batch, setBatch] = useState(() => {
@@ -92,6 +103,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange }) {
   });
 
   const strand = tree?.strands.find((item) => String(item.id) === strandId);
+  const wholeStrands = (tree?.strands || []).filter((item) => wholeStrandIds.includes(String(item.id)));
   const subStrand = strand?.sub_strands.find((item) => String(item.id) === subStrandId);
   const standard = subStrand?.content_standards.find((item) => String(item.id) === standardId);
   const allIndicators = (tree?.strands || []).flatMap((item) => item.sub_strands
@@ -109,8 +121,11 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange }) {
   const selectedIndicators = mode === 'single'
     ? (indicator ? [indicator] : [])
     : allIndicators.filter((item) => selectedIds.includes(item.id));
+  const selectionValid = selectedIndicators.length > 0
+    && (mode !== 'mock' || (coverageMode && (coverageMode !== 'strand' || wholeStrands.length > 0) && selectedIndicators.length <= 40));
+  const suggestedQuantity = suggestedQuestionCount(selectedIndicators.length);
   const target = mode === 'single' ? indicator : mode === 'mock' && level && subject ? {
-    code: 'Mock or End of Term',
+    code: 'Multi-topic assessment',
     description: 'Questions from your selected curriculum indicators',
     level,
     subject,
@@ -119,10 +134,10 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange }) {
     && Number(quantity) >= 1 && Number(quantity) <= 40;
   const quantityValid = quantityInRange && Number(quantity) >= selectedIndicators.length;
   const hasDraft = loading || editingIndex !== null || Boolean(storageError) || (step !== 4 && (Boolean(indicator) || selectedIds.length > 0 || (mode === 'single' && singleStage !== 'subject')));
-  const subjects = [...new Set((catalog?.pairs || [])
-    .filter((pair) => !level || pair.level === level)
-    .map((pair) => pair.subject))].sort();
-  const levels = [...(catalog?.levels || [])].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  const subjects = [...new Set((catalog?.pairs || []).map((pair) => pair.subject))].sort();
+  const levels = [...new Set((catalog?.pairs || [])
+    .filter((pair) => pair.subject === subject)
+    .map((pair) => pair.level))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   const singleSubjects = [...new Set((catalog?.pairs || [])
     .filter((pair) => DEPARTMENTS.some((item) => item.levels.includes(pair.level)))
     .map((pair) => pair.subject))].sort();
@@ -156,6 +171,10 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange }) {
   const filteredChoices = searchableStage
     ? singleChoices.filter((item) => `${item.title} ${item.detail || ''}`.toLowerCase().includes(singleSearch.trim().toLowerCase()))
     : singleChoices;
+  const subjectGroups = [
+    { label: 'Core subjects', choices: filteredChoices.filter((item) => CORE_SUBJECTS.has(item.value.trim().toLowerCase())) },
+    { label: 'Other subjects', choices: filteredChoices.filter((item) => !CORE_SUBJECTS.has(item.value.trim().toLowerCase())) },
+  ].filter((group) => group.choices.length > 0);
 
   useEffect(() => {
     onWorkflowStateChange?.(hasDraft);
@@ -164,8 +183,27 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange }) {
   useEffect(() => () => onWorkflowStateChange?.(false), [onWorkflowStateChange]);
 
   useEffect(() => {
+    onGenerationStateChange?.(loading);
+  }, [loading, onGenerationStateChange]);
+
+  useEffect(() => () => onGenerationStateChange?.(false), [onGenerationStateChange]);
+
+  useEffect(() => {
+    if (!loading) return undefined;
+    const dialog = generationDialogRef.current;
+    dialog.showModal();
+    dialog.focus();
+    return () => dialog.close();
+  }, [loading]);
+
+  useEffect(() => {
     if (previousStep.current !== step) {
-      headingRef.current?.focus();
+      if (step === 2 && optionFocusRef.current) {
+        document.getElementById(optionFocusRef.current)?.focus();
+        optionFocusRef.current = null;
+      } else {
+        headingRef.current?.focus();
+      }
       previousStep.current = step;
     }
   }, [step]);
@@ -220,7 +258,13 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange }) {
   function moveTo(nextStep) {
     playNavigate();
     setError('');
+    if (nextStep === 2 && mode === 'mock' && !quantityEdited) setQuantity(suggestedQuantity);
     setStep(nextStep);
+  }
+
+  function editOption(fieldId) {
+    optionFocusRef.current = fieldId;
+    moveTo(2);
   }
 
   function resetSetup() {
@@ -234,6 +278,8 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange }) {
     setSubject('');
     setDepartment('');
     setScope('all');
+    setCoverageMode(null);
+    setWholeStrandIds([]);
     setTree(null);
     setTreeError('');
     setStrandId('');
@@ -242,6 +288,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange }) {
     setSelectedIds([]);
     setIndicator(null);
     setQuantity(5);
+    setQuantityEdited(false);
     setBloom(4);
     setDifficulty('core');
     setError('');
@@ -302,7 +349,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange }) {
   }
 
   async function generate() {
-    if (loading || !target || !selectedIndicators.length || !quantityValid) return;
+    if (loading || !target || !selectionValid || !quantityValid) return;
     playGenerate();
     setLoading(true);
     setError('');
@@ -329,6 +376,22 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange }) {
     }
   }
 
+  async function exportQuestions() {
+    setExporting(true);
+    setExportError('');
+    try {
+      const { downloadQuestionDocument } = await import('./questionWordExport');
+      await downloadQuestionDocument(batch);
+      playSuccess();
+    } catch (err) {
+      console.error('Could not export questions to Word.', err);
+      setExportError('Could not export the Word document. Please try again.');
+      playError();
+    } finally {
+      setExporting(false);
+    }
+  }
+
   return (
     <section className="public-questions" aria-labelledby="questions-title">
 
@@ -351,24 +414,24 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange }) {
 
         {step === 1 && !mode && <>
           <div className="public-questions-section-heading public-questions-mode-heading">
-            <div><h2 ref={headingRef} tabIndex={-1}>What objective questions would you like to create?</h2></div>
-        <p>Turn your curriculum into WAEC-style multiple-choice questions.</p>
+            <div><h2 ref={headingRef} tabIndex={-1}>What would you like to assess?</h2></div>
+            <p>Turn your curriculum into WAEC-style multiple-choice questions.</p>
           </div>
           <div className="learn-create-page">
             <div className="learn-choice-grid learn-choice-grid--two">
               <button type="button" className="learn-choice-card" onClick={() => { setMode('single'); setSingleStage('subject'); setScope('all'); setSearch(''); setPage(1); playNavigate(); }}>
                 <span className="learn-choice-card-heading"><span className="learn-choice-icon"><Target size={28} aria-hidden="true" /></span><span className="learn-choice-eyebrow">FOR A LESSON</span></span>
-                <strong className="learn-choice-title">One indicator</strong>
-                <span className="learn-choice-description">Create questions for one learning outcome.</span>
-                <span className="learn-choice-details">Focus on a specific curriculum indicator for a lesson, class activity or practice.</span>
+                <strong className="learn-choice-title">Single-indicator practice</strong>
+                <span className="learn-choice-description">Create questions focused on <strong>one curriculum indicator</strong>.</span>
+                <span className="learn-choice-details">Useful for: lesson checks, homework, and focused revision.</span>
                 <span className="learn-choice-action">Choose an indicator <ArrowRight size={18} aria-hidden="true" /></span>
               </button>
               <button type="button" className="learn-choice-card" onClick={() => { setMode('mock'); setScope('all'); setSearch(''); setPage(1); playNavigate(); }}>
                 <span className="learn-choice-card-heading"><span className="learn-choice-icon"><FileText size={28} aria-hidden="true" /></span><span className="learn-choice-eyebrow">FOR A BROADER ASSESSMENT</span></span>
-                <strong className="learn-choice-title">Mock or End of Term</strong>
-                <span className="learn-choice-description">Create questions covering several topics.</span>
-                <span className="learn-choice-details">Choose indicators across your curriculum to build a broader assessment for your class.</span>
-                <span className="learn-choice-action">Choose topics <ArrowRight size={18} aria-hidden="true" /></span>
+                <strong className="learn-choice-title">Multi-topic assessment</strong>
+                <span className="learn-choice-description">Choose indicators from <strong>one or more topics</strong> in the same class and subject.</span>
+                <span className="learn-choice-details">Useful for: end-of-topic tests, mock exams, and end-of-term revision.</span>
+                <span className="learn-choice-action">Choose indicators <ArrowRight size={18} aria-hidden="true" /></span>
               </button>
             </div>
           </div>
@@ -377,9 +440,12 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange }) {
         {step === 1 && mode === 'single' && <>
           <div className="public-questions-section-heading public-questions-heading-with-action public-questions-single-heading">
             <div>
-              <p className="public-questions-kicker"><span className="public-questions-stage-full">ONE INDICATOR</span><span className="public-questions-stage-short">INDICATOR</span> · {singleStageIndex + 1} OF {SINGLE_STAGES.length}</p>
+              <p className="public-questions-kicker public-questions-stage-label"><Target size={15} aria-hidden="true" /><span>Indicator selection</span><span>{singleStageIndex + 1} of {SINGLE_STAGES.length}</span></p>
+              <div className="public-questions-stage-progress" role="progressbar" aria-label="Indicator selection progress" aria-valuemin={1} aria-valuemax={SINGLE_STAGES.length} aria-valuenow={singleStageIndex + 1}>
+                <span style={{ width: `${((singleStageIndex + 1) / SINGLE_STAGES.length) * 100}%` }} />
+              </div>
               <h2 ref={headingRef} tabIndex={-1}>Choose {singleStage === 'indicator' ? 'an' : singleStage === 'department' ? 'your' : 'a'} {singleStage === 'department' ? 'school section' : singleStage}</h2>
-              <p>{singleStage === 'subject' ? 'Start with the subject you want to teach.' : singleStage === 'department' ? 'Choose the school section for your learners.' : singleStage === 'class' ? 'Choose the class you are preparing questions for.' : 'Follow the curriculum to find your learning outcome.'}</p>
+              <p>{singleStage === 'department' ? 'Choose the school section for your learners.' : singleStage === 'class' ? 'Choose the class you are preparing questions for.' : ''}</p>
             </div>
             <button type="button" className="public-questions-text-button public-questions-change-type" aria-label="Change question type" onClick={() => { setMode(null); playNavigate(); }}><span className="public-questions-change-type-full">Change question type</span><span className="public-questions-change-type-short" aria-hidden="true">Change type</span></button>
           </div>
@@ -389,10 +455,18 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange }) {
           {singleStageIndex >= 3 && treeError && <div className="public-questions-notice" role="alert"><AlertCircle size={19} aria-hidden="true" /><span>{treeError}</span><button type="button" onClick={() => { setTreeError(''); setTree(null); setTreeAttempt((value) => value + 1); }}><RefreshCw size={16} aria-hidden="true" /> Retry</button></div>}
           {catalog && singleStage !== 'indicator' && (singleStageIndex < 3 || tree) && <>
             {searchableStage && <div className="public-questions-search public-questions-single-search">
-              <label htmlFor="question-single-search">Search {singleStage === 'subject' ? 'subjects' : 'strands'}</label>
-              <div className="public-questions-search-input"><Search size={19} aria-hidden="true" /><input id="question-single-search" value={singleSearch} onChange={(event) => setSingleSearch(event.target.value)} placeholder={singleStage === 'subject' ? 'Search subjects' : 'Search strands or codes'} /></div>
+              <div className="public-questions-search-input"><Search size={19} aria-hidden="true" /><input id="question-single-search" aria-label={singleStage === 'subject' ? 'Search subjects' : 'Search strands'} value={singleSearch} onChange={(event) => setSingleSearch(event.target.value)} placeholder={singleStage === 'subject' ? 'Choose or search subjects' : 'Search strands or codes'} /></div>
             </div>}
-            {filteredChoices.length > 0 ? <div className={`public-questions-single-choices public-questions-single-choices--${singleStage.replace(' ', '-')}`}>
+            {filteredChoices.length > 0 && singleStage === 'subject' ? <div className="public-questions-subject-groups">
+              {subjectGroups.map((group) => <section key={group.label} className="public-questions-subject-group" aria-label={group.label}>
+                <h3>{group.label}</h3>
+                <div className="public-questions-single-choices public-questions-single-choices--subject">
+                  {group.choices.map((item) => <button type="button" key={item.value} onClick={() => chooseSingleStage(singleStage, item.value)}>
+                    <span>{item.title}</span><ArrowRight size={17} aria-hidden="true" />
+                  </button>)}
+                </div>
+              </section>)}
+            </div> : filteredChoices.length > 0 ? <div className={`public-questions-single-choices public-questions-single-choices--${singleStage.replace(' ', '-')}`}>
               {filteredChoices.map((item) => <button type="button" key={item.value} onClick={() => chooseSingleStage(singleStage, item.value)}>
                 <span><strong>{item.title}</strong>{item.detail && <small>{item.detail}</small>}</span><ArrowRight size={20} aria-hidden="true" />
               </button>)}
@@ -410,21 +484,83 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange }) {
 
         {step === 1 && mode === 'mock' && <>
           <div className="public-questions-section-heading public-questions-heading-with-action">
-            <div><p className="public-questions-kicker">STEP 1 OF 3</p><h2 ref={headingRef} tabIndex={-1}>Choose what to assess</h2><p>Choose your class and subject, then select indicators from one or more topics.</p></div>
+            <div><p className="public-questions-kicker">STEP 1 OF 3</p><h2 ref={headingRef} tabIndex={-1}>Choose what to assess</h2><p>Choose your subject, then your class, and select indicators from one or more topics.</p></div>
             <button type="button" className="public-questions-text-button" onClick={() => { setMode(null); playNavigate(); }}>Change question type</button>
           </div>
           <div className="public-questions-fields">
-            <div><label htmlFor="question-level">Class level</label><select id="question-level" value={level} disabled={!catalog} onChange={(event) => { setLevel(event.target.value); setSubject(''); setIndicator(null); setTree(null); setTreeError(''); setStrandId(''); setSubStrandId(''); setStandardId(''); setSelectedIds([]); setPage(1); playSelect(); }}><option value="">Choose a class</option>{levels.map((item) => <option key={item} value={item}>{item}</option>)}</select></div>
-            <div><label htmlFor="question-subject">Subject</label><select id="question-subject" value={subject} disabled={!catalog || !level} onChange={(event) => { setSubject(event.target.value); setIndicator(null); setTree(null); setTreeError(''); setStrandId(''); setSubStrandId(''); setStandardId(''); setSelectedIds([]); setPage(1); playSelect(); }}><option value="">Choose a subject</option>{subjects.map((item) => <option key={item} value={item}>{item}</option>)}</select></div>
+            <div><label htmlFor="question-subject">Subject</label><select id="question-subject" value={subject} disabled={!catalog} onChange={(event) => { setSubject(event.target.value); setLevel(''); setCoverageMode(null); setWholeStrandIds([]); setIndicator(null); setTree(null); setTreeError(''); setStrandId(''); setSubStrandId(''); setStandardId(''); setSelectedIds([]); setPage(1); playSelect(); }}><option value="">Choose a subject</option>{subjects.map((item) => <option key={item} value={item}>{item}</option>)}</select></div>
+            <div><label htmlFor="question-level">Class level</label><select id="question-level" value={level} disabled={!catalog || !subject} onChange={(event) => { setLevel(event.target.value); setCoverageMode(null); setWholeStrandIds([]); setIndicator(null); setTree(null); setTreeError(''); setStrandId(''); setSubStrandId(''); setStandardId(''); setSelectedIds([]); setPage(1); playSelect(); }}><option value="">Choose a class</option>{levels.map((item) => <option key={item} value={item}>{item}</option>)}</select></div>
           </div>
           {(indicator || selectedIds.length > 0) && <p className="public-questions-helper">Changing the class or subject clears your indicator choices.</p>}
           {catalogError && <p className="public-questions-notice" role="status">{catalogError} <button type="button" className="public-questions-text-button" onClick={() => setCatalogAttempt((value) => value + 1)}>Retry</button></p>}
-          {!level || !subject ? <div className="public-questions-tip"><Lightbulb size={20} aria-hidden="true" /><p>Choose a class and subject first to browse the curriculum.</p></div> : null}
+          {!level || !subject ? <div className="public-questions-tip"><Lightbulb size={20} aria-hidden="true" /><p>Choose a subject and class first to browse the curriculum.</p></div> : null}
           <>
             {level && subject && !tree && !treeError && <p className="public-questions-state" role="status"><LoaderCircle size={18} aria-hidden="true" /> Loading curriculum…</p>}
             {treeError && <div className="public-questions-notice" role="alert"><AlertCircle size={19} aria-hidden="true" /><span>{treeError}</span><button type="button" onClick={() => { setTreeError(''); setTree(null); setTreeAttempt((value) => value + 1); }}><RefreshCw size={16} aria-hidden="true" /> Retry</button></div>}
             {tree && level && subject && <>
               {tree.strands.length === 0 ? <div className="public-questions-empty"><strong>No curriculum found</strong><p>Try another class or subject.</p></div> : <>
+              <div className="public-questions-coverage">
+                <strong>How would you like to choose coverage?</strong>
+                <div className="public-questions-coverage-modes" role="group" aria-label="Choose assessment coverage">
+                  <button type="button" className={coverageMode === 'strand' ? 'selected' : ''} aria-pressed={coverageMode === 'strand'} onClick={() => { if (coverageMode !== 'strand') { setCoverageMode('strand'); setWholeStrandIds([]); } playSelect(); }}>
+                    <span><strong>Whole strands</strong><small>Include every indicator, then remove any you do not need.</small></span><Check size={18} aria-hidden="true" />
+                  </button>
+                  <button type="button" className={coverageMode === 'topics' ? 'selected' : ''} aria-pressed={coverageMode === 'topics'} onClick={() => { setCoverageMode('topics'); setWholeStrandIds([]); playSelect(); }}>
+                    <span><strong>Choose specific topics</strong><small>Pick indicators across one or more areas.</small></span><Check size={18} aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+              {coverageMode === 'strand' && <div className="public-questions-coverage">
+                <fieldset className="public-questions-strand-picker">
+                  <legend>Choose one or more strands</legend>
+                  {tree.strands.map((item) => {
+                    const id = String(item.id);
+                    const ids = indicatorIdsForStrand(item);
+                    return <label key={item.id} className={`public-questions-coverage-item${wholeStrandIds.includes(id) ? ' selected' : ''}`}>
+                      <input type="checkbox" checked={wholeStrandIds.includes(id)} onChange={(event) => {
+                        const checked = event.target.checked;
+                        setWholeStrandIds((current) => checked ? [...current, id] : current.filter((value) => value !== id));
+                        setSelectedIds((current) => updateIndicatorsForStrand(current, ids, checked, wholeStrandIds.length === 0));
+                        playSelect();
+                      }} />
+                      <span><strong>{item.code} · {item.name}</strong><small>{ids.length} indicator{ids.length === 1 ? '' : 's'}</small></span>
+                    </label>;
+                  })}
+                </fieldset>
+                {wholeStrands.length === 0 && selectedIds.length > 0 && <p>Choosing the first strand replaces your current indicator selection. Your selection is retained if you return to specific topics.</p>}
+                {wholeStrands.length > 0 && <>
+                  <div className="public-questions-results-heading" aria-live="polite"><div><strong>Refine your strands</strong><p>Expand a sub-strand to remove or restore indicators.</p></div><span>{selectedIndicators.length} selected</span></div>
+                  {selectedIndicators.length > 40 && <div className="public-questions-notice" role="status"><AlertCircle size={19} aria-hidden="true" /><span>Remove {selectedIndicators.length - 40} indicator{selectedIndicators.length - 40 === 1 ? '' : 's'} to reach the 40-indicator limit.</span></div>}
+                  <div className="public-questions-strand-groups">
+                    {wholeStrands.map((selectedStrand) => <section key={selectedStrand.id} className="public-questions-strand-section">
+                    <h3>{selectedStrand.code} · {selectedStrand.name}</h3>
+                    {selectedStrand.sub_strands.map((sub) => {
+                      const ids = indicatorIdsForSubStrand(sub);
+                      const selectedCount = ids.filter((id) => selectedIds.includes(id)).length;
+                      return <details key={sub.id} className="public-questions-strand-group">
+                        <summary><span><strong>{sub.code} · {sub.name}</strong><small>{selectedCount} of {ids.length} selected</small></span><ChevronDown size={20} aria-hidden="true" /></summary>
+                        <div className="public-questions-strand-group-content">
+                          {ids.length > 0 && <button type="button" onClick={() => {
+                            setSelectedIds((current) => selectedCount === ids.length ? current.filter((id) => !ids.includes(id)) : [...new Set([...current, ...ids])]);
+                            playSelect();
+                          }}>{selectedCount === ids.length ? 'Remove sub-strand' : 'Include entire sub-strand'}</button>}
+                          {sub.content_standards.map((itemStandard) => <div key={itemStandard.id} className="public-questions-strand-standard">
+                            <strong>{itemStandard.code} · {itemStandard.description}</strong>
+                            {itemStandard.indicators.map((item) => <label key={item.id} className={`public-questions-coverage-item${selectedIds.includes(item.id) ? ' selected' : ''}`}>
+                              <input type="checkbox" checked={selectedIds.includes(item.id)} onChange={(event) => { setSelectedIds((current) => event.target.checked ? [...new Set([...current, item.id])] : current.filter((id) => id !== item.id)); playSelect(); }} />
+                              <span><strong>{item.code}</strong><span>{item.description}</span></span>
+                            </label>)}
+                          </div>)}
+                          {ids.length === 0 && <p>No indicators available in this sub-strand.</p>}
+                        </div>
+                      </details>;
+                    })}
+                    </section>)}
+                  </div>
+                </>}
+              </div>}
+              {coverageMode === 'topics' && <>
+              {selectedIndicators.length > 40 && <div className="public-questions-notice" role="status"><AlertCircle size={19} aria-hidden="true" /><span>Remove {selectedIndicators.length - 40} indicator{selectedIndicators.length - 40 === 1 ? '' : 's'} to reach the 40-indicator limit.</span></div>}
               <div className="public-questions-coverage">
                 <strong>Browse by curriculum area</strong>
                 <div className="public-questions-scope" role="group" aria-label="Browse curriculum">
@@ -439,7 +575,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange }) {
               <div className="public-questions-coverage">
                 <div className="public-questions-search"><label htmlFor="question-indicator-search">Search indicators</label><div className="public-questions-search-input"><Search size={19} aria-hidden="true" /><input id="question-indicator-search" value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} placeholder="Try a topic or indicator code" /></div></div>
                 <div className="public-questions-results-heading"><div><strong>Choose indicators to include</strong><p>Select what you want the questions to cover.</p></div><span>{selectedIndicators.length} selected</span></div>
-                {selectedIndicators.length > 0 && <details className="public-questions-selected-list"><summary>View selected indicators ({selectedIndicators.length})</summary><ul>{selectedIndicators.map((item) => <li key={item.id}>{item.code} · {item.description}</li>)}</ul></details>}
+                {selectedIndicators.length > 0 && <details className="public-questions-selected-list"><summary>View selected indicators ({selectedIndicators.length})</summary><ul>{selectedIndicators.map((item) => <li key={item.id}><span>{item.code} · {item.description}</span><button type="button" aria-label={`Remove ${item.code}`} onClick={() => { setSelectedIds((current) => current.filter((id) => id !== item.id)); playSelect(); }}>Remove</button></li>)}</ul></details>}
                 <div className="public-questions-coverage-actions"><button type="button" disabled={!unselectedVisibleCount || selectedIds.length + unselectedVisibleCount > 40} onClick={() => { setSelectedIds([...new Set([...selectedIds, ...visibleIndicators.map((item) => item.id)])]); playSelect(); }}>Select shown</button><button type="button" disabled={!selectedIds.length} onClick={() => { setSelectedIds([]); playClick(); }}>Clear selection</button></div>
                 <p>Choose up to 40 indicators. Your choices stay selected when you browse another topic.</p>
                 {selectedIds.length + unselectedVisibleCount > 40 && <p>Narrow the topic or search to select all shown, or select indicators individually.</p>}
@@ -458,6 +594,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange }) {
                 </>}
               </div>
               </>}
+              </>}
             </>}
           </>
         </>}
@@ -468,11 +605,13 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange }) {
           <div className="public-questions-fields">
             <div>
               <label htmlFor="question-count">Number of questions</label>
-              <input id="question-count" type="number" min="1" max="40" step="1" value={quantity} aria-invalid={!quantityValid} aria-describedby="question-count-hint" onChange={(event) => setQuantity(event.target.value)} />
-              <small id="question-count-hint" className={!quantityValid ? 'public-questions-field-error' : ''}>{!quantityInRange ? 'Enter a whole number between 1 and 40.' : !quantityValid ? `Choose at least ${selectedIndicators.length} questions, one for each selected indicator.` : 'Choose between 1 and 40.'}</small>
-              <div className="public-questions-presets" role="group" aria-label="Quick question counts">
-                {[5, 10, 15, 20].map((value) => <button type="button" key={value} aria-pressed={Number(quantity) === value} className={Number(quantity) === value ? 'selected' : ''} onClick={() => { setQuantity(value); playSelect(); }}>{value}</button>)}
+              <div className="public-questions-count-field">
+                <input id="question-count" type="number" min="1" max="40" step="1" value={quantity} aria-invalid={!quantityValid} aria-describedby="question-count-hint" onChange={(event) => { setQuantity(event.target.value); setQuantityEdited(true); }} />
+                <div className="public-questions-presets" role="group" aria-label="Quick question counts">
+                  {[5, 10, 15, 20].map((value) => <button type="button" key={value} aria-label={`${value} questions`} aria-pressed={Number(quantity) === value} className={Number(quantity) === value ? 'selected' : ''} onClick={() => { setQuantity(value); setQuantityEdited(true); playSelect(); }}>{value}</button>)}
+                </div>
               </div>
+              <small id="question-count-hint" className={!quantityValid ? 'public-questions-field-error' : ''}>{!quantityInRange ? 'Enter a whole number between 1 and 40.' : !quantityValid ? `Choose at least ${selectedIndicators.length} questions, one for each selected indicator.` : mode === 'mock' ? `Suggested: ${suggestedQuantity} questions for ${selectedIndicators.length} selected indicator${selectedIndicators.length === 1 ? '' : 's'}. You can change this.` : 'Choose between 1 and 40.'}</small>
             </div>
             <div><label htmlFor="question-bloom">Thinking skill</label><select id="question-bloom" value={bloom} onChange={(event) => { setBloom(Number(event.target.value)); playSelect(); }}>{Object.entries(BLOOM_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select><small>Application and higher-order skills.</small></div>
             <div><label htmlFor="question-difficulty">Difficulty</label><select id="question-difficulty" value={difficulty} aria-describedby="question-difficulty-hint" onChange={(event) => { setDifficulty(event.target.value); playSelect(); }}>{Object.entries(DIFFICULTY_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select><small id="question-difficulty-hint">{DIFFICULTY_HELP[difficulty]}</small></div>
@@ -484,28 +623,38 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange }) {
           <div className="public-questions-section-heading"><div><p className="public-questions-kicker">STEP 3 OF 3</p><h2 ref={headingRef} tabIndex={-1}>Review before generating</h2><p>Check that these settings are right for your class. Nothing is generated until you confirm.</p></div></div>
           <div className="public-questions-context"><ClipboardList size={20} aria-hidden="true" /><div><strong>{target.code} · {target.subject} · {target.level}</strong><span>{target.description}</span></div><button type="button" aria-label="Change curriculum selection" onClick={() => moveTo(1)}>Change</button></div>
           {mode === 'mock' && <div className="public-questions-review-coverage"><strong>Indicators to cover</strong><ul>{selectedIndicators.map((item) => <li key={item.id}><strong>{item.code}</strong> {item.description}</li>)}</ul><p>At least one question will be assigned to each indicator. Check its alignment during review.</p></div>}
-          <dl className="public-questions-review"><div><dt>Questions</dt><dd>{quantity}</dd></div><div><dt>Thinking skill</dt><dd>{BLOOM_LABELS[bloom]}</dd></div><div><dt>Difficulty</dt><dd>{DIFFICULTY_LABELS[difficulty]}</dd></div></dl>
-          <button type="button" className="public-questions-text-button" onClick={() => moveTo(2)}>Change question options</button>
+          <dl className="public-questions-review">
+            <div><dt>Questions</dt><dd><span>{quantity}</span><button type="button" className="public-questions-text-button" aria-label="Change number of questions" onClick={() => editOption('question-count')}>Change</button></dd></div>
+            <div><dt>Thinking skill</dt><dd><span>{BLOOM_LABELS[bloom]}</span><button type="button" className="public-questions-text-button" aria-label="Change thinking skill" onClick={() => editOption('question-bloom')}>Change</button></dd></div>
+            <div><dt>Difficulty</dt><dd><span>{DIFFICULTY_LABELS[difficulty]}</span><button type="button" className="public-questions-text-button" aria-label="Change difficulty" onClick={() => editOption('question-difficulty')}>Change</button></dd></div>
+          </dl>
           <div className="public-questions-tip"><AlertCircle size={20} aria-hidden="true" /><p>AI can make mistakes. Check that each question has only one correct answer before using it.{batch && ' A successful new generation replaces your previous saved batch on this device.'}</p></div>
         </>}
 
         {error && <div className="public-questions-notice" role="alert"><AlertCircle size={19} aria-hidden="true" /><span>{error}</span></div>}
         {storageError && <div className="public-questions-notice" role="alert">{storageError}</div>}
         {mode && step < 4 && <div className="public-questions-actions public-questions-workflow-actions">
-          {step === 1 && (mode !== 'single' || singleStage === 'indicator') && !selectedIndicators.length && <p id="question-selection-hint" className="public-questions-action-hint">Select {mode === 'single' ? 'an indicator' : 'at least one indicator'} to continue.</p>}
+          {step === 1 && (mode !== 'single' || singleStage === 'indicator') && !selectionValid && <p id="question-selection-hint" className="public-questions-action-hint">{mode === 'mock' && selectedIndicators.length > 40 ? `Remove ${selectedIndicators.length - 40} indicator${selectedIndicators.length - 40 === 1 ? '' : 's'} to continue.` : mode === 'mock' && (!coverageMode || (coverageMode === 'strand' && !wholeStrands.length)) ? 'Choose how to select your coverage to continue.' : 'Select at least one indicator to continue.'}</p>}
           <div className="public-questions-action-row">
             {step === 1 && <button type="button" aria-label={`Back to ${mode === 'mock' || singleStageIndex === 0 ? 'question type' : SINGLE_STAGES[singleStageIndex - 1]}`} onClick={() => { if (mode === 'mock' || singleStageIndex === 0) { setSingleSearch(''); setMode(null); playNavigate(); } else goToSingleStage(SINGLE_STAGES[singleStageIndex - 1]); }}><ArrowLeft size={18} aria-hidden="true" /> Back</button>}
             {step > 1 && <button type="button" aria-label={`Back to ${step === 2 ? 'indicator selection' : 'question options'}`} onClick={() => moveTo(step - 1)} disabled={loading}><ArrowLeft size={18} aria-hidden="true" /> Back</button>}
             <button type="button" onClick={resetSetup} disabled={loading} aria-label="Reset current setup"><RefreshCw size={16} aria-hidden="true" /> Reset</button>
-            {(step !== 1 || mode !== 'single' || singleStage === 'indicator') && (step < 3 ? <button className="primary" type="button" aria-label={`Continue to ${step === 1 ? 'question options' : 'review'}`} aria-describedby={step === 1 && !selectedIndicators.length ? 'question-selection-hint' : step === 2 && !quantityValid ? 'question-count-hint' : undefined} disabled={step === 1 ? !selectedIndicators.length : !quantityValid} onClick={() => moveTo(step + 1)}>Continue <ArrowRight size={18} aria-hidden="true" /></button>
+            {(step !== 1 || mode !== 'single' || singleStage === 'indicator') && (step < 3 ? <button className="primary" type="button" aria-label={`Continue to ${step === 1 ? 'question options' : 'review'}`} aria-describedby={step === 1 && !selectionValid ? 'question-selection-hint' : step === 2 && !quantityValid ? 'question-count-hint' : undefined} disabled={step === 1 ? !selectionValid : !quantityValid} onClick={() => moveTo(step + 1)}>Continue <ArrowRight size={18} aria-hidden="true" /></button>
               : <button className="primary" type="button" onClick={generate} disabled={loading}>{loading ? <><LoaderCircle size={18} className="public-questions-spinner" aria-hidden="true" /> Generating…</> : <>Generate questions <Sparkles size={18} aria-hidden="true" /></>}</button>
             )}
           </div>
         </div>}
-        {loading && <p className="public-questions-loading" role="status">Creating your questions. This may take a little while; please keep this page open.</p>}
-
         {step === 4 && batch && <>
           <div className="public-questions-section-heading"><div><p className="public-questions-kicker">READY TO REVIEW</p><h2 ref={headingRef} tabIndex={-1}>Your questions</h2><p>{batch.questions.length} of {batch.quantity} requested · {batch.indicator.code} · {batch.indicator.subject}</p></div></div>
+          <div className="public-questions-share">
+            <div><strong>Ready to use your questions?</strong><p>Download a Word document with a separate answer key, or present one question at a time.</p></div>
+            <div className="public-questions-share-actions">
+              <button type="button" disabled={!batch.questions.length || editingIndex !== null || exporting} onClick={exportQuestions}><Download size={18} aria-hidden="true" />{exporting ? 'Exporting…' : 'Export to Word'}</button>
+              <button type="button" className="primary" disabled={!batch.questions.length || editingIndex !== null} onClick={() => { setProjecting(true); playNavigate(); }}><Presentation size={18} aria-hidden="true" /> Project questions</button>
+            </div>
+          </div>
+          {editingIndex !== null && <p role="status">Save or cancel your edit before exporting or projecting.</p>}
+          {exportError && <div className="public-questions-notice" role="alert">{exportError}</div>}
           <div className="public-questions-tip"><AlertCircle size={20} aria-hidden="true" /><p>Review the wording, options and answer for every question. AI-generated answers can be incorrect or ambiguous.</p></div>
           {batch.questions.length < batch.quantity && <div className="public-questions-notice" role="status">Fewer questions were returned than requested. Review these or generate another batch.</div>}
           <ol className="public-questions-results">{batch.questions.map((question, index) => <li key={index}>
@@ -536,11 +685,19 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange }) {
           {editingIndex !== null && <p role="status">Save or cancel your edit before starting another batch.</p>}
           <button type="button" className="primary" disabled={editingIndex !== null} onClick={() => moveTo(1)}>Create another batch</button>
         </>}
+        {projecting && <QuestionProjection batch={batch} onClose={() => { setProjecting(false); playNavigate(); }} playNavigate={playNavigate} playClick={playClick} />}
       </div>
       <footer className="public-questions-footer">
         <span>Questions are saved only in this browser.</span>
         {step === 1 && batch && <button type="button" className="public-questions-saved" onClick={() => moveTo(4)}>View last saved batch</button>}
       </footer>
+      <dialog ref={generationDialogRef} className="public-questions-generation-dialog" aria-labelledby="question-generation-title" aria-describedby="question-generation-description" tabIndex={-1} onCancel={(event) => event.preventDefault()}>
+        <div className="public-questions-generation-icon"><Sparkles size={24} aria-hidden="true" /></div>
+        <h2 id="question-generation-title">Generating your questions</h2>
+        <p id="question-generation-description">This may take a little while. Please keep this page open until your questions are ready.</p>
+        <div className="public-questions-generation-progress" role="progressbar" aria-label="Question generation in progress"><span /></div>
+        <p className="public-questions-generation-status" role="status">Creating {quantity} question{Number(quantity) === 1 ? '' : 's'}...</p>
+      </dialog>
     </section>
   );
 }
