@@ -10,6 +10,7 @@ export default function NetlifyErrorBar({
   rateLimitRemaining,
   onDismiss,
   onRetry,
+  noticeAction,
   className = '',
 }) {
   const isRateLimited = Boolean(rateLimitNotice && rateLimitRemaining > 0);
@@ -80,6 +81,16 @@ export default function NetlifyErrorBar({
           >
             <RotateCcw size={13} />
             <span>Retry</span>
+          </button>
+        )}
+        {isNotice && noticeAction && (
+          <button
+            type="button"
+            className="btn-netlify-retry"
+            onClick={noticeAction.onClick}
+            disabled={noticeAction.disabled}
+          >
+            {noticeAction.label}
           </button>
         )}
         {onDismiss && (

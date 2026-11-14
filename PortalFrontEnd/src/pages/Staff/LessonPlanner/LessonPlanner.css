@@ -710,6 +710,10 @@
   margin-top: 1px;
 }
 
+.weekly-finalize-action {
+  margin-top: 12px;
+}
+
 [data-theme='light'] .generating-inline-alert {
   background: #fef2f2;
   border-color: #fecaca;

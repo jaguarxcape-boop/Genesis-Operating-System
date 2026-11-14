@@ -8,6 +8,7 @@
   left: 50%;
   transform: translateX(-50%);
   width: min(880px, calc(100% - 32px));
+  box-sizing: border-box;
   z-index: 2147483647;
   background: var(--color-slate-900, #0f172a);
   color: var(--color-slate-50, #f8fafc);
@@ -136,6 +137,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-height: 44px;
   background: rgba(255, 255, 255, 0.1);
   border: 1px solid rgba(255, 255, 255, 0.2);
   color: #ffffff;
@@ -150,6 +152,16 @@
 .btn-netlify-retry:hover {
   background: rgba(255, 255, 255, 0.2);
   border-color: rgba(255, 255, 255, 0.35);
+}
+
+.btn-netlify-retry:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-netlify-retry:focus-visible {
+  outline: 3px solid var(--color-primary, #3b82f6);
+  outline-offset: 2px;
 }
 
 .btn-netlify-dismiss {

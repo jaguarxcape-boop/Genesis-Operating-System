@@ -975,6 +975,18 @@ export default function LessonPlanner({
     isPublic,
     payload: lastPayload,
   }) ? weeklyJob : null;
+  const canFinalizeWeeklyPlan = Boolean(
+    lastPayload?.weekly_plan &&
+    generationProgress?.failedStep === 'finalize' &&
+    activeWeeklyJob?.outlineApproved &&
+    activeWeeklyJob.outline?.lessons?.length &&
+    activeWeeklyJob.outline.lessons.every((_, index) => {
+      const lesson = activeWeeklyJob.lessons[index];
+      return lesson && !lesson.missing_phases?.length;
+    })
+  );
+  const finalizeWeeklyPlan = () => handleGeneratePlan(lastPayload);
+  const finalizationBlocked = isGenerating || Boolean(phaseRetryState) || rateLimitBlocked;
   const normalizedSavedPlanSearch = savedPlanSearch.trim().toLocaleLowerCase();
   const savedPlanSubjects = [...new Set(savedPlans.map((plan) => {
     const planData = plan.plan_data || plan;
@@ -1165,6 +1177,11 @@ export default function LessonPlanner({
           setRateLimitNotice(null);
         }}
         onRetry={lastPayload ? () => handleGeneratePlan(lastPayload) : null}
+        noticeAction={activeView === 'generating' && canFinalizeWeeklyPlan && generateNotice ? {
+          label: 'Finalize & view lesson plan',
+          onClick: finalizeWeeklyPlan,
+          disabled: finalizationBlocked,
+        } : null}
       />
 
       {/* View 1: Generating State Animation */}
@@ -1175,9 +1192,9 @@ export default function LessonPlanner({
           </div>
           <div className="skeleton-copy">
             <h3>{lastPayload?.weekly_plan
-              ? generateNotice
+              ? canFinalizeWeeklyPlan
                 ? 'Weekly Plan Ready for Finalization'
-                : generateError
+                : generateError || generateNotice
                   ? 'Weekly Plan Needs Attention'
                   : 'Building Your Weekly Teacher Lesson Plan...'
               : lastPayload?.artifact_type === 'coverage_plan'
@@ -1204,6 +1221,16 @@ export default function LessonPlanner({
                 <span>{generateNotice || generateError}</span>
               </div>
             ) : null}
+            {canFinalizeWeeklyPlan && (
+              <button
+                type="button"
+                className="btn-generate weekly-finalize-action"
+                onClick={finalizeWeeklyPlan}
+                disabled={finalizationBlocked}
+              >
+                Finalize &amp; view lesson plan
+              </button>
+            )}
           </div>
 
           <div className="skeleton-steps">
@@ -1516,12 +1543,13 @@ export default function LessonPlanner({
                         )}
                       </>
                     )}
-                    {!isGenerating && activeWeeklyJob.outlineApproved && generateError && !activeWeeklyJob.lessons.some(
+                    {!isGenerating && !canFinalizeWeeklyPlan && activeWeeklyJob.outlineApproved && generateError && !activeWeeklyJob.lessons.some(
                       (lesson) => lesson?.missing_phases?.length,
                     ) && (
                       <button
                         type="button"
                         className="btn-generate"
+                        disabled={rateLimitBlocked || Boolean(phaseRetryState)}
                         onClick={() => lastPayload && handleGeneratePlan(lastPayload)}
                       >
                         {generationProgress?.failedStep === 'finalize'

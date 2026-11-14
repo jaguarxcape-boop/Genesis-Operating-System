@@ -317,10 +317,6 @@ export function DocumentToolbar({
   children,
 }) {
   const busy = editor.saving;
-  // Exporting an unsaved draft would put a document in a teacher's hands that
-  // the school's record does not contain, so both downloads wait for the save.
-  const downloadBlocked = editor.editing && editor.dirty;
-
   return (
     <div className="no-print lesson-toolbar">
       <button
@@ -401,8 +397,9 @@ export function DocumentToolbar({
             onDownloadPdf();
           }}
           className="btn-toolbar btn-toolbar--primary"
-          disabled={downloadBlocked}
-          title={downloadBlocked ? 'Save or discard your changes before downloading.' : 'Download the formatted PDF document.'}
+          disabled
+          title="PDF download is temporarily unavailable."
+          aria-label="PDF download temporarily unavailable"
         >
           <FileDown size={16} />
           <span className="btn-toolbar-label">PDF</span>
