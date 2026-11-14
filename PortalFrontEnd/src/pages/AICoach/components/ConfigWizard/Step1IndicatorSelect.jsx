@@ -1,50 +1,34 @@
 import React from 'react';
+import { useGetIndicators } from '../../hooks/useAPI';
 import styles from '../../styles/components.module.css';
 
 /**
  * Step 1: Indicator Selection
- * Searchable list of curriculum indicators
+ * Searchable list of curriculum indicators from the backend
  */
 export default function Step1IndicatorSelect({ value, onChange }) {
   const [search, setSearch] = React.useState('');
+  const [debouncedSearch, setDebouncedSearch] = React.useState('');
+  const { indicators, loading, error } = useGetIndicators(debouncedSearch);
 
-  // Mock data - in production, fetch from API
-  const mockIndicators = React.useMemo(() => [
-    {
-      id: '1',
-      name: 'Photosynthesis',
-      subject: 'Science',
-      strand: 'Biology',
-      subStrand: 'Plant Functions',
-      description: 'Understand the process of photosynthesis in green plants'
-    },
-    {
-      id: '2',
-      name: 'Mitochondria Function',
-      subject: 'Science',
-      strand: 'Biology',
-      subStrand: 'Cell Biology',
-      description: 'Learn about mitochondrial structure and ATP production'
-    },
-    {
-      id: '3',
-      name: 'Quadratic Equations',
-      subject: 'Mathematics',
-      strand: 'Algebra',
-      subStrand: 'Polynomial Functions',
-      description: 'Solve and analyze quadratic equations'
-    },
-  ], []);
+  // Debounce search input
+  React.useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search);
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [search]);
 
   const filteredIndicators = React.useMemo(() => {
-    if (!search) return mockIndicators;
+    if (!search) return indicators;
     const lowerSearch = search.toLowerCase();
-    return mockIndicators.filter(ind =>
-      ind.name.toLowerCase().includes(lowerSearch) ||
-      ind.subject.toLowerCase().includes(lowerSearch) ||
-      ind.description.toLowerCase().includes(lowerSearch)
+    return indicators.filter(ind =>
+      (ind.name?.toLowerCase().includes(lowerSearch) ||
+       ind.subject?.toLowerCase().includes(lowerSearch) ||
+       ind.description?.toLowerCase().includes(lowerSearch))
     );
-  }, [search, mockIndicators]);
+  }, [search, indicators]);
 
   return (
     <div>
@@ -56,15 +40,25 @@ export default function Step1IndicatorSelect({ value, onChange }) {
           placeholder="Search by name, subject, or keyword..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
+          disabled={loading}
           aria-label="Search indicators"
         />
+        {error && (
+          <p style={{ color: 'var(--learn-error, #ef4444)', fontSize: 'var(--text-xs)', marginTop: '8px' }}>
+            Error loading indicators: {error}
+          </p>
+        )}
         <p className={styles.helperText}>
-          {filteredIndicators.length} indicator{filteredIndicators.length !== 1 ? 's' : ''} found
+          {loading ? 'Loading indicators...' : `${filteredIndicators.length} indicator${filteredIndicators.length !== 1 ? 's' : ''} found`}
         </p>
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', maxHeight: '400px', overflowY: 'auto' }}>
-        {filteredIndicators.length > 0 ? (
+        {loading ? (
+          <div style={{ padding: '32px', textAlign: 'center', color: 'var(--learn-muted)' }}>
+            Loading indicators...
+          </div>
+        ) : filteredIndicators.length > 0 ? (
           filteredIndicators.map((indicator) => (
             <div
               key={indicator.id}

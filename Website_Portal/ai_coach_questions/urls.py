@@ -4,6 +4,7 @@ URL routing for ai_coach_questions app.
 Routes:
 - /api/v1/ai-coach/question-generator/configs/ - Question generator configs
 - /api/v1/ai-coach/question-generator/questions/ - Generated questions
+- /api/v1/ai-coach/question-generator/indicators/ - Curriculum indicators
 - /api/v1/ai-coach/question-generator/bulk-actions/ - Bulk operations
 """
 
@@ -14,6 +15,7 @@ from .views import (
     QuestionGeneratorConfigViewSet,
     GeneratedQuestionViewSet,
     QuestionBulkActionViewSet,
+    CurriculumIndicatorViewSet,
 )
 
 app_name = 'ai_coach_questions'
@@ -29,6 +31,11 @@ router.register(
     r'questions',
     GeneratedQuestionViewSet,
     basename='question'
+)
+router.register(
+    r'indicators',
+    CurriculumIndicatorViewSet,
+    basename='indicator'
 )
 router.register(
     r'bulk-actions',

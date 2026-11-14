@@ -361,3 +361,38 @@ class QuestionGenerationStatusSerializer(serializers.Serializer):
         required=False,
         help_text='When task completed'
     )
+
+
+class CurriculumIndicatorSerializer(serializers.ModelSerializer):
+    """Serializer for curriculum indicators (for question generation)."""
+
+    subject = serializers.CharField(
+        source='content_standard.sub_strand.strand.subject.name',
+        read_only=True
+    )
+    level = serializers.CharField(
+        source='content_standard.sub_strand.strand.level.name',
+        read_only=True
+    )
+    strand = serializers.CharField(
+        source='content_standard.sub_strand.strand.name',
+        read_only=True
+    )
+    sub_strand = serializers.CharField(
+        source='content_standard.sub_strand.name',
+        read_only=True
+    )
+    content_standard_description = serializers.CharField(
+        source='content_standard.description',
+        read_only=True
+    )
+
+    class Meta:
+        model = CurriculumIndicator
+        fields = [
+            'id', 'code', 'description', 'subject', 'level', 'strand',
+            'sub_strand', 'content_standard_description', 'core_competencies',
+            'subject_specific_practices', 'exemplars',
+        ]
+        read_only_fields = fields
+

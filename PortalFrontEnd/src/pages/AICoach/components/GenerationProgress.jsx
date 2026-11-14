@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
-import styles from '../../styles/components.module.css';
-import { usePollStatus } from '../../hooks/useAPI';
+import styles from '../styles/components.module.css';
+import { usePollStatus } from '../hooks/useAPI';
 import { CheckCircle, AlertCircle, Loader } from 'lucide-react';
 
 /**

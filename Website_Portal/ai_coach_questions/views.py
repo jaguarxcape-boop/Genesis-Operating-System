@@ -22,6 +22,8 @@ from django.utils.timezone import now
 import json
 import uuid
 
+from lessons.models import CurriculumIndicator
+
 from .models import (
     QuestionGeneratorConfig,
     GeneratedQuestion,
@@ -38,6 +40,7 @@ from .serializers import (
     QuestionGenerationRequestSerializer,
     QuestionGenerationStatusSerializer,
     QuestionEditHistorySerializer,
+    CurriculumIndicatorSerializer,
 )
 from .services import (
     RateLimitService,
@@ -514,3 +517,31 @@ class QuestionBulkActionViewSet(viewsets.ViewSet):
                 {'error': f'Format {fmt} not yet supported'},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+
+
+class CurriculumIndicatorViewSet(viewsets.ReadOnlyModelViewSet):
+    """
+    Read-only endpoints for curriculum indicators.
+    Used for indicator selection in question generation UI.
+    """
+    queryset = CurriculumIndicator.objects.select_related(
+        'content_standard__sub_strand__strand__subject',
+        'content_standard__sub_strand__strand__level',
+    )
+    serializer_class = CurriculumIndicatorSerializer
+    permission_classes = [IsAuthenticated]
+    pagination_class = StandardPagination
+    filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
+    search_fields = [
+        'code', 'description', 'content_standard__description',
+        'content_standard__sub_strand__name',
+        'content_standard__sub_strand__strand__name',
+        'content_standard__sub_strand__strand__subject__name',
+    ]
+    filterset_fields = [
+        'content_standard__sub_strand__strand__subject__name',
+        'content_standard__sub_strand__strand__level__name',
+    ]
+    ordering_fields = ['code', 'description']
+    ordering = ['code']
+

@@ -15,6 +15,7 @@ import {
   History,
   Layers,
   Moon,
+  Newspaper,
   NotebookPen,
   Printer,
   ShieldCheck,
@@ -33,6 +34,8 @@ import oforiRebeccaPortrait from '../../assets/team/ofori-rebecca.jpg';
 import LessonPlanner from '../Staff/LessonPlanner/LessonPlanner';
 import NotFound from '../Common/NotFound';
 import PrivacyPolicy from '../Marketing/PrivacyPolicy';
+import BlogList from './BlogList';
+import BlogDetail from './BlogDetail';
 import { getLearnPageMetadata, LEARN_PATHS, LEARN_PRIMARY_NAV } from './learnRoutes';
 import './LearnWorkspace.css';
 
@@ -41,6 +44,8 @@ const NAV_ICONS = {
   create: FileText,
   guide: BookOpenCheck,
   materials: History,
+  blog: Newspaper,
+  'ai-coach': Sparkles,
 };
 
 function useLocalPlans() {
@@ -698,7 +703,7 @@ export default function LearnWorkspace() {
     const currentPage = getLearnPageMetadata(location.pathname);
     return {
       ...currentPage,
-      canonical: `https://learn.genesisengine.org${currentPage.canonicalPath}`,
+      canonical: `${window.location.origin}${currentPage.canonicalPath}`,
     };
   }, [location.pathname]);
 
@@ -747,7 +752,7 @@ export default function LearnWorkspace() {
           '@context': 'https://schema.org',
           '@type': 'SoftwareApplication',
           name: 'GenesisOs AI Coach',
-          url: 'https://learn.genesisengine.org/',
+          url: window.location.origin + '/',
           applicationCategory: 'EducationalApplication',
           operatingSystem: 'Web browser',
           description: 'A curriculum-grounded teaching and learning assistant for Ghanaian schools.',
@@ -807,6 +812,9 @@ export default function LearnWorkspace() {
                 path={LEARN_PATHS.PRIVACY}
                 element={<PrivacyPolicy canonicalUrl="https://learn.genesisengine.org/privacy" />}
               />
+              <Route path={LEARN_PATHS.BLOG} element={<BlogList />} />
+              <Route path={LEARN_PATHS.BLOG_POST} element={<BlogDetail />} />
+              <Route path={LEARN_PATHS.AI_COACH} element={<Navigate to="/staff/ai-coach" replace />} />
               <Route path={LEARN_PATHS.LEGACY_PLAN} element={<Navigate to={LEARN_PATHS.CREATE} replace />} />
               <Route path="*" element={<NotFound />} />
             </Routes>

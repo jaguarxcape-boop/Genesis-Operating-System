@@ -81,6 +81,7 @@ const AdmissionsManagement = lazy(() => import('../pages/Staff/AdmissionsManagem
 const AcademicGradingOverview = lazy(() => import('../pages/Staff/AcademicGradingOverview'));
 const AssignmentDeficitMonitor = lazy(() => import('../pages/Staff/AssignmentDeficitMonitor'));
 const LessonPlanner = lazy(() => import('../pages/Staff/LessonPlanner/LessonPlanner'));
+const AICoach = lazy(() => import('../pages/AICoach'));
 
 // Admin Pages
 const TimetableAdminContainer = lazy(() => import('../pages/Admin/Timetable/TimetableAdminContainer'));
@@ -264,6 +265,7 @@ export const router = createBrowserRouter([
                     { path: PATHS.STAFF.VP_ASSIGNMENT_DEFICITS, element: <SuspenseWrapper><AssignmentDeficitMonitor /></SuspenseWrapper> },
                     { path: PATHS.STAFF.MOCK_EXAMS, element: <SuspenseWrapper><StaffMockExamManager /></SuspenseWrapper> },
                     { path: PATHS.STAFF.LESSON_PLANNER, element: <SuspenseWrapper><LessonPlanner /></SuspenseWrapper> },
+                    { path: PATHS.STAFF.AI_COACH, element: <SuspenseWrapper><AICoach /></SuspenseWrapper> },
                     { path: '/staff/my-employment', element: <Navigate to={PATHS.STAFF.PAYSLIPS} replace /> },
                     { path: PATHS.STAFF.PAYSLIPS, element: <SuspenseWrapper><MyPayslips /></SuspenseWrapper> },
                 ]

@@ -88,6 +88,7 @@ export const PATHS = {
     PROFILE: '/staff/profile',
     AUDIT_LOG: '/staff/audit-log',
     MOCK_EXAMS: '/staff/mock-exams',
+    AI_COACH: '/staff/ai-coach',
     PAYSLIPS: '/staff/my-employment/payslips',
     LESSON_PLANNER: '/staff/lesson-planner',
   },

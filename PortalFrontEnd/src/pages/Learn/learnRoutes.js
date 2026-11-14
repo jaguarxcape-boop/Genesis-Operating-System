@@ -5,6 +5,9 @@ export const LEARN_PATHS = Object.freeze({
   GUIDE: '/guide',
   MATERIALS: '/materials',
   PRIVACY: '/privacy',
+  BLOG: '/blog',
+  BLOG_POST: '/blog/:slug',
+  AI_COACH: '/ai-coach',
   LEGACY_PLAN: '/plan',
 });
 
@@ -63,6 +66,26 @@ export const LEARN_ROUTES = Object.freeze([
     description: 'Read the GenesisOs Privacy Policy. Learn how we collect, use, and protect data for Ghanaian educational institutions.',
     robots: 'noindex,follow',
   },
+  {
+    id: 'blog',
+    path: LEARN_PATHS.BLOG,
+    label: 'Blog',
+    mobileLabel: 'Blog',
+    primaryNavigation: true,
+    title: 'GenesisOs AI Coach Blog | NaCCA Curriculum & Teaching Resources',
+    description: 'Read the GenesisOs AI Coach blog for NaCCA curriculum guides, lesson planning tips, and teaching resources for Ghanaian Basic Schools.',
+    robots: 'index,follow,max-image-preview:large',
+  },
+  {
+    id: 'ai-coach',
+    path: LEARN_PATHS.AI_COACH,
+    label: 'AI Coach',
+    mobileLabel: 'AI Coach',
+    primaryNavigation: true,
+    title: 'WAEC Question Generator | GenesisOs AI Coach',
+    description: 'Generate WAEC-standard objective questions that test critical thinking. AI-powered question generation aligned with curriculum indicators.',
+    robots: 'noindex,follow',
+  },
 ]);
 
 export const LEARN_PRIMARY_NAV = LEARN_ROUTES.filter((route) => route.primaryNavigation);
@@ -72,12 +95,25 @@ export function getLearnPageMetadata(pathname) {
   const route = LEARN_ROUTES.find((candidate) => candidate.path === normalizedPath);
 
   if (route) {
-    return { ...route, canonicalPath: route.path };
+    // Blog URLs are canonicalised with a trailing slash to match the server-rendered pages.
+    const canonicalPath = route.id === 'blog' ? `${route.path}/` : route.path;
+    return { ...route, canonicalPath };
   }
 
   if (normalizedPath === LEARN_PATHS.LEGACY_PLAN) {
     const createRoute = LEARN_ROUTES.find((candidate) => candidate.id === 'create');
     return { ...createRoute, canonicalPath: LEARN_PATHS.CREATE };
+  }
+
+  // Handle blog detail routes: /blog/:slug
+  const blogMatch = normalizedPath.match(/^\/blog\/([^/]+)$/);
+  if (blogMatch) {
+    return {
+      title: 'Blog Post | GenesisOs AI Coach',
+      description: 'Read NaCCA curriculum and teaching articles from GenesisOs AI Coach.',
+      robots: 'index,follow,max-image-preview:large',
+      canonicalPath: `${normalizedPath}/`,
+    };
   }
 
   return {
