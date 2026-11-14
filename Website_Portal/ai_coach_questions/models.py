@@ -1,0 +1,609 @@
+import uuid
+from decimal import Decimal
+from django.db import models
+from django.conf import settings
+from django.core.validators import MinValueValidator, MaxValueValidator
+from portal.mixins import TenantAwareModel
+from lessons.models import CurriculumIndicator
+from django.utils import timezone
+
+
+class QuestionGeneratorConfig(models.Model):
+    """
+    Configuration for generating WAEC-standard objective questions
+    linked to a specific curriculum indicator.
+
+    Questions are system-wide (no school FK), but configs are user-scoped.
+    """
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+
+    # --- Curriculum Link ---
+    indicator = models.ForeignKey(
+        CurriculumIndicator,
+        on_delete=models.CASCADE,
+        related_name='question_configs',
+        help_text="Curriculum indicator that questions will be based on"
+    )
+
+    # --- Configuration ---
+    name = models.CharField(
+        max_length=100,
+        help_text="User-friendly name for this configuration"
+    )
+
+    # --- Question Parameters ---
+    DIFFICULTY_CHOICES = [
+        ('foundation', 'Foundation'),
+        ('core', 'Core'),
+        ('extended', 'Extended'),
+    ]
+    difficulty_level = models.CharField(
+        max_length=20,
+        choices=DIFFICULTY_CHOICES,
+        default='core',
+        help_text="Question difficulty aligned with curriculum level"
+    )
+
+    QUESTION_TYPE_CHOICES = [
+        ('MC', 'Multiple Choice (4 options)'),
+        ('TF', 'True/False'),
+        ('Matching', 'Matching Pairs'),
+        ('FillBlank', 'Fill-in-the-Blank'),
+    ]
+    question_type = models.CharField(
+        max_length=20,
+        choices=QUESTION_TYPE_CHOICES,
+        default='MC',
+        help_text="Type of objective question"
+    )
+
+    quantity = models.PositiveIntegerField(
+        default=5,
+        validators=[MinValueValidator(1), MaxValueValidator(40)],
+        help_text="Number of questions to generate (max 40)"
+    )
+
+    BLOOM_CHOICES = [
+        (3, 'Apply (Bloom 3)'),
+        (4, 'Analyze (Bloom 4)'),
+        (5, 'Evaluate (Bloom 5)'),
+        (6, 'Create (Bloom 6)'),
+    ]
+    bloom_level = models.PositiveIntegerField(
+        choices=BLOOM_CHOICES,
+        default=3,
+        help_text="Minimum Bloom's taxonomy level (no recall-only questions)"
+    )
+
+    # --- Metadata ---
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='question_generator_configs'
+    )
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'Question Generator Configuration'
+        verbose_name_plural = 'Question Generator Configurations'
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['indicator', 'created_by']),
+            models.Index(fields=['created_at']),
+        ]
+
+    def __str__(self):
+        return f"{self.name} ({self.indicator.code})"
+
+    def get_context_for_ai(self):
+        """
+        Build complete curriculum context for AI question generation.
+        This is sent to the AIService to inform question creation.
+        """
+        indicator = self.indicator
+        content_standard = indicator.content_standard
+        sub_strand = content_standard.sub_strand
+        strand = sub_strand.strand
+
+        return {
+            "indicator": {
+                "code": indicator.code,
+                "description": indicator.description,
+                "exemplars": indicator.exemplars or [],
+                "learner_content": indicator.learner_content or {},
+                "core_competencies": indicator.core_competencies or [],
+                "subject_specific_practices": indicator.subject_specific_practices or [],
+            },
+            "subject": {
+                "name": strand.subject.name,
+                "code": strand.subject.code or "",
+                "framework": strand.subject.framework or "",
+            },
+            "level": {
+                "name": strand.level.name,
+                "code": strand.level.code or "",
+            },
+            "strand": {
+                "code": strand.code,
+                "name": strand.name,
+            },
+            "sub_strand": {
+                "code": sub_strand.code,
+                "name": sub_strand.name,
+            },
+            "content_standard": {
+                "code": content_standard.code,
+                "description": content_standard.description,
+            },
+            "config": {
+                "difficulty_level": self.difficulty_level,
+                "question_type": self.question_type,
+                "quantity": self.quantity,
+                "bloom_level": self.bloom_level,
+            }
+        }
+
+
+class GeneratedQuestion(models.Model):
+    """
+    A WAEC-standard objective question generated by AI, linked to a curriculum indicator.
+
+    Questions are SYSTEM-WIDE (not school-scoped) and shared globally.
+    Edits create new versions, preserving original.
+    """
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+
+    # --- Links ---
+    config = models.ForeignKey(
+        QuestionGeneratorConfig,
+        on_delete=models.CASCADE,
+        related_name='generated_questions',
+        help_text="Configuration that generated this question"
+    )
+    indicator = models.ForeignKey(
+        CurriculumIndicator,
+        on_delete=models.CASCADE,
+        related_name='generated_questions',
+        help_text="Curriculum indicator this question tests"
+    )
+
+    # --- Question Content ---
+    question_text = models.TextField(
+        help_text="The stem/prompt of the question"
+    )
+    options = models.JSONField(
+        help_text='{"A": "Option text", "B": "...", "C": "...", "D": "..."}'
+    )
+    correct_answer = models.CharField(
+        max_length=1,
+        choices=[('A', 'A'), ('B', 'B'), ('C', 'C'), ('D', 'D'), ('T', 'True'), ('F', 'False')],
+        help_text="The correct option letter"
+    )
+    explanation = models.TextField(
+        blank=True,
+        help_text="Why this answer is correct (for feedback)"
+    )
+
+    # --- Quality Metrics ---
+    bloom_level = models.PositiveIntegerField(
+        choices=QuestionGeneratorConfig.BLOOM_CHOICES,
+        help_text="Bloom's taxonomy level tested"
+    )
+    critical_thinking_score = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal('0')), MaxValueValidator(Decimal('100'))],
+        help_text="Score 0-100: How well does this test critical thinking?"
+    )
+    quality_score = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal('0')), MaxValueValidator(Decimal('100'))],
+        help_text="Composite quality score: 0-100 (structure + content + wording + Bloom + subject)"
+    )
+
+    # --- Approval & Editing ---
+    APPROVAL_CHOICES = [
+        ('pending', 'Pending Review'),
+        ('approved', 'Approved'),
+        ('approved_with_warnings', 'Approved with Warnings'),
+        ('needs_refinement', 'Needs Refinement'),
+        ('rejected', 'Rejected'),
+    ]
+    approval_status = models.CharField(
+        max_length=30,
+        choices=APPROVAL_CHOICES,
+        default='pending',
+        db_index=True,
+        help_text="Review status (auto-populated based on quality score)"
+    )
+
+    original_version = models.ForeignKey(
+        'self',
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='edited_versions',
+        help_text="If edited, links to the original version"
+    )
+    edited_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='edited_questions',
+        help_text="Teacher who edited this question"
+    )
+    edited_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        help_text="When this version was edited"
+    )
+    edit_reason = models.TextField(
+        blank=True,
+        help_text="Why this question was edited"
+    )
+
+    # --- Metadata ---
+    usage_count = models.PositiveIntegerField(
+        default=0,
+        help_text="Number of times this question has been used in exams"
+    )
+    
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'Generated Question'
+        verbose_name_plural = 'Generated Questions'
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['indicator', 'approval_status']),
+            models.Index(fields=['bloom_level', 'quality_score']),
+            models.Index(fields=['created_at']),
+        ]
+
+    def __str__(self):
+        return f"Q#{self.id} ({self.indicator.code}) - {self.quality_score}/100"
+
+    def approve(self):
+        """Auto-approve based on quality score."""
+        if self.quality_score >= 80:
+            self.approval_status = 'approved'
+        elif self.quality_score >= 65:
+            self.approval_status = 'approved_with_warnings'
+        elif self.quality_score >= 50:
+            self.approval_status = 'needs_refinement'
+        else:
+            self.approval_status = 'rejected'
+        self.save()
+
+    def create_edited_version(self, edited_by, question_text=None, options=None,
+                             correct_answer=None, explanation=None, reason=""):
+        """
+        Create a new version of this question with edits.
+        Preserves original, links to it.
+        """
+        new_version = GeneratedQuestion.objects.create(
+            config=self.config,
+            indicator=self.indicator,
+            question_text=question_text or self.question_text,
+            options=options or self.options,
+            correct_answer=correct_answer or self.correct_answer,
+            explanation=explanation or self.explanation,
+            bloom_level=self.bloom_level,
+            critical_thinking_score=self.critical_thinking_score,
+            quality_score=self.quality_score,  # Re-validate separately
+            approval_status='pending',  # Edited questions need re-review
+            original_version=self.original_version or self,
+            edited_by=edited_by,
+            edited_at=timezone.now(),
+            edit_reason=reason,
+        )
+
+        # Log the edit
+        QuestionEditHistory.objects.create(
+            question=self,
+            edited_by=edited_by,
+            changes={
+                'question_text_changed': question_text != self.question_text if question_text else False,
+                'options_changed': options != self.options if options else False,
+                'correct_answer_changed': correct_answer != self.correct_answer if correct_answer else False,
+                'explanation_changed': explanation != self.explanation if explanation else False,
+            },
+            reason=reason,
+        )
+
+        return new_version
+
+
+class QuestionEditHistory(models.Model):
+    """
+    Audit trail of edits made to questions.
+    Tracks who edited what and when.
+    """
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+
+    question = models.ForeignKey(
+        GeneratedQuestion,
+        on_delete=models.CASCADE,
+        related_name='edit_history'
+    )
+    edited_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name='question_edits'
+    )
+    
+    # What changed
+    changes = models.JSONField(
+        default=dict,
+        help_text="Dict of which fields were changed"
+    )
+    reason = models.TextField(
+        blank=True,
+        help_text="Why this edit was made"
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        verbose_name = 'Question Edit History'
+        verbose_name_plural = 'Question Edit Histories'
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['question', 'created_at']),
+        ]
+
+    def __str__(self):
+        return f"Edit to {self.question.id} by {self.edited_by} on {self.created_at}"
+
+
+class QuestionUsageLog(models.Model):
+    """
+    Track where and how questions are used (exams, assignments, practice).
+    Helps identify popular questions and usage patterns.
+    """
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+
+    question = models.ForeignKey(
+        GeneratedQuestion,
+        on_delete=models.CASCADE,
+        related_name='usage_logs'
+    )
+
+    # Where it was used
+    USAGE_TYPE_CHOICES = [
+        ('mock_exam', 'Mock Examination'),
+        ('assignment', 'Assignment'),
+        ('practice', 'Practice Question'),
+        ('assessment', 'Assessment'),
+    ]
+    used_in = models.CharField(
+        max_length=20,
+        choices=USAGE_TYPE_CHOICES
+    )
+    
+    # Reference to the external object
+    reference_id = models.CharField(
+        max_length=100,
+        help_text="FK to MockExamination, Assignment, etc. (not enforced for flexibility)"
+    )
+
+    # Optional: student response data (for analytics)
+    student_responses = models.JSONField(
+        null=True,
+        blank=True,
+        help_text="Aggregated student answer distribution {A: 45, B: 12, C: 8, D: 5}"
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        verbose_name = 'Question Usage Log'
+        verbose_name_plural = 'Question Usage Logs'
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['question', 'created_at']),
+        ]
+
+    def __str__(self):
+        return f"{self.question.id} used in {self.get_used_in_display()}"
+
+
+class RateLimitTracker(models.Model):
+    """
+    Track user question generation rate limits.
+    Enforces: 100/hour, 500/day per user; 5000/day system-wide.
+    """
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='rate_limit_tracker'
+    )
+
+    # Current period usage
+    questions_generated_hour = models.PositiveIntegerField(
+        default=0,
+        help_text="Questions generated in the last hour"
+    )
+    questions_generated_day = models.PositiveIntegerField(
+        default=0,
+        help_text="Questions generated today"
+    )
+
+    # Rate limit status
+    is_rate_limited = models.BooleanField(
+        default=False,
+        db_index=True,
+        help_text="Whether user is currently rate-limited"
+    )
+    rate_limit_reason = models.CharField(
+        max_length=100,
+        blank=True,
+        help_text="'hourly' or 'daily'"
+    )
+
+    # When limits reset
+    hour_reset_at = models.DateTimeField(
+        default=timezone.now,
+        help_text="When hourly limit resets"
+    )
+    day_reset_at = models.DateTimeField(
+        default=timezone.now,
+        help_text="When daily limit resets"
+    )
+
+    last_request_time = models.DateTimeField(
+        null=True,
+        blank=True,
+        help_text="Last time user requested question generation"
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'Rate Limit Tracker'
+        verbose_name_plural = 'Rate Limit Trackers'
+
+    def __str__(self):
+        status = "LIMITED" if self.is_rate_limited else "OK"
+        return f"{self.user.username} - {status} ({self.questions_generated_day}/500 today)"
+
+    def check_rate_limit(self):
+        """
+        Check if user can generate more questions.
+        Returns: (can_generate: bool, reason: str, retry_after_seconds: int)
+        """
+        now = timezone.now()
+
+        # Reset counters if periods have passed
+        if now >= self.hour_reset_at:
+            self.questions_generated_hour = 0
+            self.hour_reset_at = now + timezone.timedelta(hours=1)
+
+        if now >= self.day_reset_at:
+            self.questions_generated_day = 0
+            self.day_reset_at = now + timezone.timedelta(days=1)
+
+        # Check hourly limit (100/hour)
+        if self.questions_generated_hour >= 100:
+            self.is_rate_limited = True
+            self.rate_limit_reason = 'hourly'
+            retry_after = int((self.hour_reset_at - now).total_seconds())
+            self.save()
+            return False, 'Hourly limit (100/hour) exceeded', retry_after
+
+        # Check daily limit (500/day)
+        if self.questions_generated_day >= 500:
+            self.is_rate_limited = True
+            self.rate_limit_reason = 'daily'
+            retry_after = int((self.day_reset_at - now).total_seconds())
+            self.save()
+            return False, 'Daily limit (500/day) exceeded', retry_after
+
+        # OK to proceed
+        self.is_rate_limited = False
+        self.rate_limit_reason = ''
+        self.save()
+        return True, 'OK', 0
+
+    def increment_usage(self, quantity):
+        """Record that user generated `quantity` questions."""
+        self.questions_generated_hour += quantity
+        self.questions_generated_day += quantity
+        self.last_request_time = timezone.now()
+        self.save()
+
+
+class SystemRateLimitTracker(models.Model):
+    """
+    Track system-wide question generation rate limits.
+    Enforces: 5000/day, 1000/hour system-wide (prevents runaway costs).
+    """
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+
+    questions_generated_hour = models.PositiveIntegerField(
+        default=0,
+        help_text="Questions generated in the last hour (system-wide)"
+    )
+    questions_generated_day = models.PositiveIntegerField(
+        default=0,
+        help_text="Questions generated today (system-wide)"
+    )
+
+    is_rate_limited = models.BooleanField(
+        default=False,
+        db_index=True
+    )
+    rate_limit_reason = models.CharField(
+        max_length=100,
+        blank=True,
+        help_text="'hourly' or 'daily'"
+    )
+
+    hour_reset_at = models.DateTimeField(
+        default=timezone.now
+    )
+    day_reset_at = models.DateTimeField(
+        default=timezone.now
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'System Rate Limit Tracker'
+
+    def __str__(self):
+        status = "LIMITED" if self.is_rate_limited else "OK"
+        return f"System-wide - {status} ({self.questions_generated_day}/5000 today)"
+
+    def check_rate_limit(self):
+        """
+        Check if system can generate more questions.
+        Returns: (can_generate: bool, reason: str, retry_after_seconds: int)
+        """
+        now = timezone.now()
+
+        # Reset counters if periods have passed
+        if now >= self.hour_reset_at:
+            self.questions_generated_hour = 0
+            self.hour_reset_at = now + timezone.timedelta(hours=1)
+
+        if now >= self.day_reset_at:
+            self.questions_generated_day = 0
+            self.day_reset_at = now + timezone.timedelta(days=1)
+
+        # Check hourly limit (1000/hour)
+        if self.questions_generated_hour >= 1000:
+            self.is_rate_limited = True
+            self.rate_limit_reason = 'hourly'
+            retry_after = int((self.hour_reset_at - now).total_seconds())
+            self.save()
+            return False, 'System hourly limit (1000/hour) exceeded', retry_after
+
+        # Check daily limit (5000/day)
+        if self.questions_generated_day >= 5000:
+            self.is_rate_limited = True
+            self.rate_limit_reason = 'daily'
+            retry_after = int((self.day_reset_at - now).total_seconds())
+            self.save()
+            return False, 'System daily limit (5000/day) exceeded', retry_after
+
+        # OK to proceed
+        self.is_rate_limited = False
+        self.rate_limit_reason = ''
+        self.save()
+        return True, 'OK', 0
+
+    def increment_usage(self, quantity):
+        """Record that system generated `quantity` questions."""
+        self.questions_generated_hour += quantity
+        self.questions_generated_day += quantity
+        self.save()

@@ -163,6 +163,8 @@ INSTALLED_APPS = [
     "finance",
     "communications",
     "lessons",
+    "blog",
+    "ai_coach_questions",  # AI Coach WAEC Question Generator
 ]
 
 MIDDLEWARE = [

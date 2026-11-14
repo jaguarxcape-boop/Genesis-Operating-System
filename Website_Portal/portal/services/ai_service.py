@@ -731,3 +731,197 @@ class AIService:
 				for key, item in value.items()
 			}
 		return value
+
+	# ---------------------------------------------------------------- WAEC Questions
+	@classmethod
+	def generate_waec_questions(
+		cls,
+		curriculum_context: dict,
+		quantity: int = 5,
+		temperature: float = 0.3,
+		max_tokens: int = 4000,
+		provider_override: str = None,
+		budget_seconds: float = None,
+	) -> tuple[list[dict], str, str]:
+		"""
+		Generate WAEC-standard objective questions from curriculum context.
+
+		Args:
+			curriculum_context: {
+				'indicator': {
+					'code': str,
+					'description': str,
+					'exemplars': list[str],
+					'learner_content': dict,
+					'core_competencies': list[str],
+				},
+				'subject': {'name': str, 'code': str},
+				'level': {'name': str, 'code': str},
+				'strand': {'code': str, 'name': str},
+				'config': {
+					'bloom_level': int (3-6),
+					'difficulty_level': str,
+					'question_type': str ('MC', 'TF', etc),
+					'quantity': int
+				}
+			}
+			quantity: Number of questions to generate (1-40, max)
+			temperature: 0.2-0.5 for focused/reproducible (0.3 recommended)
+			max_tokens: Approximate tokens per question (~1000)
+			provider_override: Force provider ('openrouter'|'gemini'|'groq'|'nvidia'|None)
+			budget_seconds: Max seconds for entire request
+
+		Returns:
+			(questions_list, error_or_none, provider_used_or_none)
+
+		Each question in list: {
+			'question_text': str (15-40 words),
+			'options': {
+				'A': str, 'B': str, 'C': str, 'D': str
+			},
+			'correct_answer': 'A'|'B'|'C'|'D',
+			'explanation': str (1-2 sentences),
+			'difficulty': 'foundation'|'core'|'extended',
+			'bloom_level': int (3-6),
+		}
+
+		Error return if generation fails:
+			- ([], error_message, provider)
+		"""
+		# Build system prompt with WAEC standards
+		system_prompt = """You are an expert WAEC (West African Examinations Council) assessment designer.
+Generate high-quality WAEC-standard objective multiple-choice questions that test critical thinking.
+
+CRITICAL STANDARDS:
+1. Each question must be at Bloom level 3+ (Apply, Analyze, Evaluate, or Create)
+2. Question stem: 15-40 words, clear, unambiguous, no trick wording
+3. All 4 options must be plausible and from the same knowledge category
+4. Correct answer must be unquestionably correct (not "best" or "may be")
+5. Distractors must require genuine knowledge to eliminate
+6. Reading level: Grade 8-10 appropriate (no excessive jargon)
+7. No ambiguous punctuation or grammatical clues
+8. No obviously wrong answers (e.g., "shoe" in biology question)
+9. Include brief explanation (1-2 sentences) for each question
+
+OUTPUT REQUIREMENTS:
+- Return ONLY a JSON array of question objects
+- No markdown, no preamble, no extra text
+- Each question must have all 5 fields: question_text, options, correct_answer, explanation, difficulty
+- Validate that correct_answer is one of A, B, C, D
+- Ensure all options exist before setting correct_answer"""
+
+		# Build curriculum context section
+		indicator = curriculum_context.get('indicator', {})
+		subject = curriculum_context.get('subject', {})
+		level = curriculum_context.get('level', {})
+		config = curriculum_context.get('config', {})
+
+		bloom_level = config.get('bloom_level', 3)
+		difficulty = config.get('difficulty_level', 'core')
+		subject_name = subject.get('name', 'Science')
+
+		curriculum_context_text = f"""CURRICULUM CONTEXT:
+Subject: {subject_name}
+Level: {level.get('name', 'Unknown')}
+Indicator Code: {indicator.get('code', 'Unknown')}
+Indicator: {indicator.get('description', 'No description')}
+Target Bloom Level: {bloom_level} (Apply+)
+Difficulty: {difficulty}
+Core Competencies: {', '.join(indicator.get('core_competencies', []) or [])}
+Exemplars: {', '.join(indicator.get('exemplars', []) or [])}
+
+Generate {quantity} questions that align with this indicator, testing Bloom level {bloom_level} thinking."""
+
+		# Combine into final prompt
+		prompt = f"""{curriculum_context_text}
+
+Return a JSON array of exactly {quantity} questions."""
+
+		# Call AIService
+		try:
+			config_data = cls.get_provider_config()
+			parsed, error_msg, provider = cls.generate_chat_json(
+				prompt=prompt,
+				system_message=system_prompt,
+				temperature=temperature,
+				max_tokens=max_tokens,
+				budget_seconds=budget_seconds,
+				provider_override=provider_override,
+			)
+
+			if error_msg or parsed is None:
+				logger.warning(
+					f"WAEC question generation failed: {error_msg} (provider: {provider})"
+				)
+				return [], error_msg or "Generation returned no results", provider
+
+			# Validate response is a list
+			if not isinstance(parsed, list):
+				logger.warning(f"WAEC generation returned non-list: {type(parsed)}")
+				return [], f"Generation returned {type(parsed)} instead of list", provider
+
+			# Validate and filter questions
+			valid_questions = []
+			for idx, q in enumerate(parsed):
+				if cls._validate_waec_question(q):
+					valid_questions.append(q)
+				else:
+					logger.warning(f"WAEC question {idx} failed validation")
+
+			if not valid_questions:
+				return [], "No valid questions generated (all failed validation)", provider
+
+			logger.info(
+				f"Generated {len(valid_questions)}/{len(parsed)} valid WAEC questions "
+				f"(provider: {provider}, subject: {subject_name})"
+			)
+			return valid_questions, None, provider
+
+		except AIProviderRateLimitError as e:
+			error = f"Rate limited by AI provider: {cls._redact_error(e)}"
+			logger.warning(error)
+			return [], error, None
+		except Exception as e:
+			error = f"WAEC generation error: {cls._redact_error(e)}"
+			logger.error(error, exc_info=True)
+			return [], error, None
+
+	@staticmethod
+	def _validate_waec_question(question: dict) -> bool:
+		"""
+		Validate that a question object has all required fields and correct structure.
+		Returns True if valid, False if should be filtered out.
+		"""
+		if not isinstance(question, dict):
+			return False
+
+		# Required fields
+		required = {'question_text', 'options', 'correct_answer', 'explanation', 'difficulty'}
+		if not all(field in question for field in required):
+			return False
+
+		# Validate types
+		if not isinstance(question['question_text'], str) or len(question['question_text'].strip()) < 10:
+			return False
+		if not isinstance(question['options'], dict):
+			return False
+		if not isinstance(question['correct_answer'], str):
+			return False
+		if not isinstance(question['explanation'], str) or len(question['explanation'].strip()) < 5:
+			return False
+
+		# Validate options
+		options = question['options']
+		expected_keys = {'A', 'B', 'C', 'D'}
+		if set(options.keys()) != expected_keys:
+			return False
+
+		# Validate all option values are non-empty strings
+		if not all(isinstance(v, str) and len(v.strip()) > 0 for v in options.values()):
+			return False
+
+		# Validate correct_answer is one of the options
+		if question['correct_answer'] not in expected_keys:
+			return False
+
+		return True

@@ -211,6 +211,7 @@ def _inject_learn_page_metadata(content, request, metadata):
     return content
 
 from portal.admin_site import admin_site
+from blog.views import BlogRedirectView
 from accounts.views import TenantTokenObtainPairView, TenantTokenRefreshView, CurrentUserView, LogoutView, VerifyOTPView
 from portal.webhook_views import PaystackWebhookView
 
@@ -243,12 +244,24 @@ def robots_txt(request):
 
 def sitemap_xml(request):
     if _is_genesis_learn_host(request):
-        body = '''<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://learn.genesisengine.org/</loc></url>
-  <url><loc>https://learn.genesisengine.org/team</loc></url>
-  <url><loc>https://learn.genesisengine.org/guide</loc></url>
-</urlset>'''
+        from blog.models import BlogPost
+
+        blog_urls = [
+            '  <url><loc>https://learn.genesisengine.org/blog/{}/</loc><lastmod>{}</lastmod></url>'.format(
+                xml_escape(slug), updated_at.date().isoformat()
+            )
+            for slug, updated_at in BlogPost.objects.published().values_list('slug', 'updated_at')
+        ]
+        body = '\n'.join([
+            '<?xml version="1.0" encoding="UTF-8"?>',
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+            '  <url><loc>https://learn.genesisengine.org/</loc></url>',
+            '  <url><loc>https://learn.genesisengine.org/team</loc></url>',
+            '  <url><loc>https://learn.genesisengine.org/guide</loc></url>',
+            '  <url><loc>https://learn.genesisengine.org/blog/</loc></url>',
+            *blog_urls,
+            '</urlset>',
+        ])
     else:
         from lessons.models import CurriculumIndicator, CurriculumStrand
         from django.db.models import Count
@@ -386,7 +399,13 @@ urlpatterns = [
     path('api/marketing/', include('marketing.urls')),
     path('api/ambassadors/', include('ambassadors.urls')),
     path('api/lessons/', include('lessons.urls')),
-    
+    path('api/blog/', include('blog.api_urls')),
+    path('api/ai-coach/question-generator/', include('ai_coach_questions.urls')),
+
+    # Blog (server-rendered for SEO on learn host)
+    path('blog/', include('blog.urls')),
+    path('blog', BlogRedirectView.as_view(url='/blog/', permanent=True, query_string=True)),
+
     # -------------------------------------------------------------------------
     # Core Finance Module API Routes
     path('api/finance/', include('finance.urls', namespace='finance')),
