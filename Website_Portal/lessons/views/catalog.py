@@ -214,3 +214,73 @@ class B5ScienceCurriculumTreeView(CurriculumTreeView):
         query_params.setdefault('level', self.DEFAULT_LEVEL)
         request._request.GET = query_params
         return super().get(request, *args, **kwargs)
+
+
+class CurriculumSearchIndexView(APIView):
+    """
+    GET /api/lessons/search-index/
+    Returns a compact list of all curriculum indicators across all subjects and levels
+    for high-speed client-side search in Question Generator and Lesson Planner.
+    Publicly accessible and cached in Django and browser.
+    """
+    permission_classes = [permissions.AllowAny]
+
+    def get(self, request, *args, **kwargs):
+        from django.core.cache import cache
+        from django.http import JsonResponse
+
+        cache_key = 'curriculum_search_index_v1'
+        cached_data = cache.get(cache_key)
+        if cached_data:
+            response = JsonResponse(cached_data, safe=False)
+            response['Cache-Control'] = 'public, max-age=86400'
+            return response
+
+        indicators = (
+            CurriculumIndicator.objects
+            .select_related(
+                'content_standard__sub_strand__strand__subject',
+                'content_standard__sub_strand__strand__level',
+                'content_standard__sub_strand__strand',
+            )
+            .values(
+                'id',
+                'code',
+                'description',
+                'content_standard__description',
+                'content_standard__sub_strand__name',
+                'content_standard__sub_strand__strand__name',
+                'content_standard__sub_strand__strand__subject__name',
+                'content_standard__sub_strand__strand__level__name',
+            )
+            .order_by('code')
+        )
+
+        index = []
+        for ind in indicators:
+            lvl = ind['content_standard__sub_strand__strand__level__name']
+            if _excluded_from_planner(lvl):
+                continue
+            index.append({
+                'id': ind['id'],
+                'code': ind['code'],
+                'description': ind['description'],
+                'subject': ind['content_standard__sub_strand__strand__subject__name'],
+                'level': lvl,
+                'strand': ind['content_standard__sub_strand__strand__name'],
+                'sub_strand': ind['content_standard__sub_strand__name'],
+                'standard': ind['content_standard__description'],
+            })
+
+        payload = {
+            'version': '1.0',
+            'count': len(index),
+            'indicators': index,
+        }
+
+        # Cache for 24 hours
+        cache.set(cache_key, payload, 86400)
+
+        response = JsonResponse(payload, safe=False)
+        response['Cache-Control'] = 'public, max-age=86400'
+        return response

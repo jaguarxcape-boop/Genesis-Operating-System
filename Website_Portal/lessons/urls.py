@@ -3,6 +3,7 @@ from .views import (
     B5ScienceCurriculumTreeView,
     CurriculumCatalogView,
     CurriculumTreeView,
+    CurriculumSearchIndexView,
     AILessonPlanView,
     PublicAILessonPlanView,
     PublicPlanFeedbackView,
@@ -22,6 +23,9 @@ urlpatterns = [
     # Generic cascading selector tree: /api/lessons/tree/?subject=Mathematics&level=Basic 5
     # (defaults to Science / Basic 5 when no params are given).
     path('tree/', CurriculumTreeView.as_view(), name='curriculum_tree'),
+
+    # Compact full-curriculum search index for high-speed client-side searching
+    path('search-index/', CurriculumSearchIndexView.as_view(), name='curriculum_search_index'),
 
     # Backwards-compatible alias for older clients (Science / Basic 5).
     path('b5-science/tree/', B5ScienceCurriculumTreeView.as_view(), name='b5_science_tree'),

@@ -6,6 +6,7 @@ The `urlpatterns` list routes URLs to views. For more information please see:
 """
 import logging
 import hashlib
+import json
 import re
 from pathlib import Path
 
@@ -218,7 +219,17 @@ from portal.webhook_views import PaystackWebhookView
 
 def _is_genesis_learn_host(request):
     hostname = request.get_host().split(':', 1)[0].lower()
-    return hostname in {'learn.genesisengine.org', 'learn.localhost'}
+    learn_hosts = getattr(settings, 'LEARN_HOSTS', None)
+    if learn_hosts:
+        return hostname in learn_hosts or hostname.startswith('learn.')
+    return (
+        hostname in {
+            'learn.genesisengine.org',
+            'learn.localhost',
+            'learn.genesis-operating-system.st.addinysite.com',
+        }
+        or hostname.startswith('learn.')
+    )
 
 
 def robots_txt(request):
@@ -323,6 +334,31 @@ def sitemap_xml(request):
     return HttpResponse(body, content_type='application/xml; charset=utf-8')
 
 
+def _inject_runtime_config(content, request):
+    """
+    Injects window.__GENESIS_CONFIG__ into the HTML head so React client-side
+    routing and tenant resolution dynamically knows the active platform domains
+    without requiring frontend rebuilds.
+    """
+    parent_hosts = getattr(settings, 'PARENT_HOSTS', ['genesisengine.org'])
+    learn_hosts = list(getattr(settings, 'LEARN_HOSTS', []))
+    config = {
+        'parentHosts': parent_hosts,
+        'learnHosts': learn_hosts,
+        'currentHost': request.get_host().split(':', 1)[0].lower(),
+    }
+    config_script = (
+        '<script id="genesis-runtime-config">'
+        f'window.__GENESIS_CONFIG__={json.dumps(config)};'
+        '</script>'
+    )
+    if '<head>' in content:
+        return content.replace('<head>', f'<head>\n    {config_script}', 1)
+    elif '<head ' in content:
+        return re.sub(r'(<head[^>]*>)', r'\1\n    ' + config_script, content, count=1, flags=re.IGNORECASE)
+    return config_script + content
+
+
 def frontend_app(request):
     template_name = 'learn.html' if _is_genesis_learn_host(request) else 'index.html'
 
@@ -355,6 +391,7 @@ def frontend_app(request):
         index_path = settings.FRONTEND_DIST / template_name
         if index_path.exists():
             content = index_path.read_text(encoding='utf-8')
+            content = _inject_runtime_config(content, request)
             return HttpResponse(
                 _inject_learn_page_metadata(content, request, metadata),
                 content_type='text/html; charset=utf-8',
@@ -362,10 +399,13 @@ def frontend_app(request):
     elif template_name == 'index.html':
         metadata = _public_lesson_metadata(request.path)
         index_path = settings.FRONTEND_DIST / template_name
-        if metadata and index_path.exists():
+        if index_path.exists():
             content = index_path.read_text(encoding='utf-8')
+            content = _inject_runtime_config(content, request)
+            if metadata:
+                content = _inject_public_lesson_metadata(content, request, metadata)
             return HttpResponse(
-                _inject_public_lesson_metadata(content, request, metadata),
+                content,
                 content_type='text/html; charset=utf-8',
             )
     return TemplateView.as_view(template_name=template_name)(request)

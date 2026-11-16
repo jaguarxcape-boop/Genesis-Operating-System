@@ -1,4 +1,5 @@
 // src/routes/paths.js
+import { PLATFORM_DOMAIN } from '../api/config';
 /**
  * Global Routing Registry
  * This emulates Django's reverse() mapping natively for React Router, preventing 404 string typos
@@ -174,8 +175,16 @@ export function getLearnCoachUrl() {
   const configuredUrl = import.meta.env.VITE_LEARN_APP_URL;
   if (configuredUrl) return configuredUrl;
 
-  if (typeof window !== 'undefined' && window.location.port === '5173') {
-    return `${window.location.protocol}//learn.localhost:5173/static/`;
+  if (typeof window !== 'undefined') {
+    const { port, protocol } = window.location;
+    if (port === '5173') {
+      return `${protocol}//learn.localhost:5173/static/`;
+    }
+    const domain = PLATFORM_DOMAIN;
+    if (domain && domain !== 'localhost') {
+      const portStr = port && port !== '80' && port !== '443' ? `:${port}` : '';
+      return `${protocol}//learn.${domain}${portStr}/`;
+    }
   }
 
   return 'https://learn.genesisengine.org/';

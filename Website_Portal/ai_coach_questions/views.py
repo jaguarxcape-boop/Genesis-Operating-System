@@ -54,6 +54,7 @@ from .services import (
 )
 from .validators import WAECValidationService
 from portal.services.ai_service import AIService
+from lessons.rate_limits import ai_rate_limit_response
 
 
 class StandardPagination(PageNumberPagination):
@@ -141,6 +142,9 @@ class QuestionGeneratorConfigViewSet(viewsets.ModelViewSet):
                 )
                 
                 if error_msg:
+                    rate_limit_resp = ai_rate_limit_response(error_msg)
+                    if rate_limit_resp is not None:
+                        return rate_limit_resp
                     return Response(
                         {
                             'error': f'AI generation failed: {error_msg}',
@@ -586,14 +590,18 @@ class PublicQuestionGenerationView(APIView):
             if (tracker.questions_generated_hour + data['quantity'] > RateLimitService.HOURLY_LIMIT_SYSTEM
                     or tracker.questions_generated_day + data['quantity'] > RateLimitService.DAILY_LIMIT_SYSTEM):
                 return Response(
-                    {'error': 'System question generation limit reached. Try again later.'},
+                    {
+                        'error': 'System question generation limit reached. Please wait for the current window to reset before generating more questions.',
+                        'rate_limited': True,
+                        'retry_after_seconds': retry or 3600,
+                    },
                     status=status.HTTP_429_TOO_MANY_REQUESTS,
                 )
             tracker.increment_usage(data['quantity'])
 
         config = QuestionGeneratorConfig(
             indicator=indicators[0],
-            quantity=data['quantity'],
+            quantity=min(max(1, data['quantity']), 40),
             bloom_level=int(data['bloom_level']),
             difficulty_level=data['difficulty_level'],
             question_type='MC',
@@ -613,6 +621,9 @@ class PublicQuestionGenerationView(APIView):
             budget_seconds=30,
         )
         if error:
+            rate_limit_resp = ai_rate_limit_response(error)
+            if rate_limit_resp is not None:
+                return rate_limit_resp
             return Response({'error': error}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
         if not questions:
             return Response(

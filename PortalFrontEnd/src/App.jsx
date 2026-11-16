@@ -19,6 +19,7 @@ import { router } from './routes'
 import GenesisLogo from './components/GenesisLogo'
 import GenesisLoader from './components/Common/GenesisLoader'
 import { PremiumNotificationProvider } from './context/PremiumNotificationProvider'
+import { isLearnHostname } from './api/config'
 import './App.css'
 
 const learnRouters = new Map()
@@ -58,7 +59,7 @@ function App() {
 
   // Initialize auth and tenant on app load
   useEffect(() => {
-    const isLearnHost = ['learn.genesisengine.org', 'learn.localhost'].includes(window.location.hostname)
+    const isLearnHost = isLearnHostname(window.location.hostname)
     const tenantBootstrap = hydrateTenant()
     if (isLearnHost) {
       Promise.resolve(tenantBootstrap).finally(() => setHasBootstrapped(true))

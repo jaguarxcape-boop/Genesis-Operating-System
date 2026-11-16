@@ -104,16 +104,48 @@ elif not DEBUG:
             "DJANGO_SECRET_KEY must be a long, random value (50+ chars) in production."
         )
 
+# ---------------------------------------------------------------------------
+# Platform Domains Configuration (Multi-Tenant & Root Apex Domains)
+# ---------------------------------------------------------------------------
+# Accepts comma-separated list of apex domains in PARENT_HOSTS or PARENT_HOST
+_raw_parent_hosts = os.environ.get("PARENT_HOSTS") or os.environ.get("PARENT_HOST", "genesisengine.org,genesisengine.net,genesis-operating-system.st.addinysite.com")
+PARENT_HOSTS = [
+    h.strip().lower().replace("https://", "").replace("http://", "").split(":")[0]
+    for h in _raw_parent_hosts.split(",")
+    if h.strip()
+]
+if not PARENT_HOSTS:
+    PARENT_HOSTS = ["genesisengine.org", "genesisengine.net"]
+
+# Primary apex host for single-domain references
+PARENT_HOST = PARENT_HOSTS[0]
+
+# Learn workspace app domains
+_raw_learn_hosts = os.environ.get("LEARN_HOSTS", "")
+if _raw_learn_hosts:
+    LEARN_HOSTS = [
+        h.strip().lower().replace("https://", "").replace("http://", "").split(":")[0]
+        for h in _raw_learn_hosts.split(",")
+        if h.strip()
+    ]
+else:
+    LEARN_HOSTS = ["learn.localhost"] + [f"learn.{d}" for d in PARENT_HOSTS]
+
 default_hosts = ["localhost", ".localhost", "127.0.0.1", "testserver"] if DEBUG else []
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", default=default_hosts)
 
-# Explicitly allow Genesis domains if not already in env vars
-for domain in ["genesisengine.org", "genesisengine.net"]:
+# Explicitly allow configured platform parent domains and their wildcard subdomains
+for domain in PARENT_HOSTS:
     if domain not in ALLOWED_HOSTS:
         ALLOWED_HOSTS.append(domain)
     # Also allow subdomains
     if f".{domain}" not in ALLOWED_HOSTS:
         ALLOWED_HOSTS.append(f".{domain}")
+
+# Allow explicit learn hosts
+for lhost in LEARN_HOSTS:
+    if lhost not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(lhost)
 
 # Automatically trust Render domains
 IS_ON_RENDER = os.environ.get("RENDER") == "true"
@@ -131,6 +163,22 @@ if not DEBUG and not ALLOWED_HOSTS:
     raise ImproperlyConfigured("DJANGO_ALLOWED_HOSTS must be set when DEBUG is False.")
 
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS", default=[])
+
+# Auto-trust CSRF origins for all parent domains and learn hosts
+for domain in PARENT_HOSTS:
+    for scheme in ("https://", "http://"):
+        origin = f"{scheme}{domain}"
+        wildcard_origin = f"{scheme}*.{domain}"
+        if origin not in CSRF_TRUSTED_ORIGINS:
+            CSRF_TRUSTED_ORIGINS.append(origin)
+        if wildcard_origin not in CSRF_TRUSTED_ORIGINS:
+            CSRF_TRUSTED_ORIGINS.append(wildcard_origin)
+
+for lhost in LEARN_HOSTS:
+    for scheme in ("https://", "http://"):
+        origin = f"{scheme}{lhost}"
+        if origin not in CSRF_TRUSTED_ORIGINS:
+            CSRF_TRUSTED_ORIGINS.append(origin)
 
 
 # Application definition
@@ -485,7 +533,7 @@ CSRF_TRUSTED_ORIGINS += ["http://*.localhost:8000", "http://*.localhost:5173"]
 
 # Production Domains for CSRF
 if not DEBUG:
-    for domain in ["genesisengine.org", "genesisengine.net"]:
+    for domain in ["genesisengine.org"]:
         urls = [f"https://{domain}", f"https://www.{domain}", f"https://*.{domain}"]
         for url in urls:
             if url not in CSRF_TRUSTED_ORIGINS:
@@ -591,7 +639,7 @@ LEAD_NOTIFICATIONS_ASYNC = env_bool("LEAD_NOTIFICATIONS_ASYNC", default=True)
 # ---------------------------------------------------------------------------
 # Portal URL Configuration
 # ---------------------------------------------------------------------------
-PARENT_HOST = os.environ.get("PARENT_HOST", "genesisengine.org")
+# PARENT_HOST & PARENT_HOSTS initialized above with environment auto-discovery
 PORTAL_PROTOCOL = os.environ.get("PORTAL_PROTOCOL", "https" if not DEBUG else "http")
 # Used for local development redirecting (e.g. localhost:5173)
 LOCAL_DEV_URL = os.environ.get("LOCAL_DEV_URL", "localhost:5173")

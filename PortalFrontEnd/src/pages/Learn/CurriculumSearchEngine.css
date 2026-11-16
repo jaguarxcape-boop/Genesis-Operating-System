@@ -1,0 +1,568 @@
+/* CurriculumSearchEngine.css - Apple-Grade Glass Search Component & Responsive Standard */
+
+.curriculum-search {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin-bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+/* ==========================================================================
+   1. Search Bar & Input
+   ========================================================================== */
+.curriculum-search-bar {
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: var(--learn-surface-raised, rgba(15, 23, 42, 0.65));
+  border: 1px solid var(--learn-border, rgba(51, 65, 85, 0.45));
+  border-radius: 14px;
+  padding: 0.5rem 0.75rem;
+  min-height: 52px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.16);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              background 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.curriculum-search-bar:focus-within {
+  border-color: var(--learn-accent, #06b6d4);
+  box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.22), 0 8px 24px rgba(0, 0, 0, 0.28);
+  background: var(--learn-surface-overlay, rgba(15, 23, 42, 0.9));
+}
+
+.curriculum-search-icon {
+  color: var(--learn-muted, #94a3b8);
+  margin-right: 0.65rem;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.18s ease;
+}
+
+.curriculum-search-bar:focus-within .curriculum-search-icon {
+  color: var(--learn-accent, #06b6d4);
+}
+
+/* Input enforces 16px to prevent iOS Safari auto-zooming */
+.curriculum-search-input {
+  box-sizing: border-box;
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-size: 16px; /* Mandated for mobile iOS Safari auto-zoom prevention */
+  color: var(--learn-text, #f8fafc);
+  font-family: inherit;
+  min-width: 0;
+  padding: 0.2rem 0;
+  line-height: 1.4;
+}
+
+.curriculum-search-input::placeholder {
+  color: var(--learn-muted, #64748b);
+  font-size: 0.92rem;
+}
+
+/* Clear button with minimum 44x44px touch target area */
+.curriculum-search-clear {
+  position: relative;
+  background: transparent;
+  border: none;
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--learn-muted, #94a3b8);
+  cursor: pointer;
+  padding: 0;
+  margin-left: 0.25rem;
+  border-radius: 50%;
+  flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.curriculum-search-clear-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.09);
+  transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease;
+}
+
+.curriculum-search-clear:hover .curriculum-search-clear-inner {
+  background: rgba(255, 255, 255, 0.2);
+  color: var(--learn-text, #ffffff);
+}
+
+.curriculum-search-clear:active .curriculum-search-clear-inner {
+  transform: scale(0.92);
+}
+
+.curriculum-search-clear:focus-visible {
+  outline: 2px solid var(--learn-accent, #06b6d4);
+  outline-offset: 2px;
+}
+
+.curriculum-search-counter {
+  font-size: 0.75rem;
+  font-weight: 650;
+  padding: 0.22rem 0.6rem;
+  background: rgba(6, 182, 212, 0.12);
+  color: var(--learn-accent, #38bdf8);
+  border: 1px solid rgba(6, 182, 212, 0.28);
+  border-radius: 9999px;
+  margin-left: 0.4rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   2. Filter Chips Rail
+   ========================================================================== */
+.curriculum-search-filters-rail {
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  padding: 0.15rem 0.1rem 0.35rem;
+}
+
+.curriculum-search-filters-rail::-webkit-scrollbar {
+  height: 4px;
+}
+.curriculum-search-filters-rail::-webkit-scrollbar-track {
+  background: transparent;
+}
+.curriculum-search-filters-rail::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 9999px;
+}
+
+.curriculum-search-filters {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.45rem;
+  width: max-content;
+}
+
+.curriculum-filter-pill {
+  box-sizing: border-box;
+  font-size: 0.8rem;
+  font-weight: 550;
+  min-height: 36px;
+  padding: 0.35rem 0.85rem;
+  border-radius: 9999px;
+  border: 1px solid var(--learn-border, rgba(51, 65, 85, 0.45));
+  background: var(--learn-surface, rgba(15, 23, 42, 0.5));
+  color: var(--learn-muted, #94a3b8);
+  cursor: pointer;
+  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.curriculum-filter-pill:hover {
+  border-color: rgba(6, 182, 212, 0.55);
+  color: var(--learn-text, #f8fafc);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.curriculum-filter-pill:active {
+  transform: scale(0.96);
+}
+
+.curriculum-filter-pill.active {
+  background: var(--learn-accent, #06b6d4);
+  color: #ffffff;
+  border-color: var(--learn-accent, #06b6d4);
+  font-weight: 650;
+  box-shadow: 0 2px 10px rgba(6, 182, 212, 0.35);
+}
+
+.curriculum-filter-pill:focus-visible {
+  outline: 2px solid var(--learn-accent, #06b6d4);
+  outline-offset: 2px;
+}
+
+.curriculum-filter-separator {
+  width: 1px;
+  height: 20px;
+  background: var(--learn-border, rgba(51, 65, 85, 0.5));
+  margin: 0 0.2rem;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   3. Meta / Status Bar
+   ========================================================================== */
+.curriculum-search-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  color: var(--learn-muted, #94a3b8);
+  padding: 0 0.25rem;
+  flex-wrap: wrap;
+}
+
+.curriculum-filter-reset {
+  background: transparent;
+  border: none;
+  color: var(--learn-accent, #38bdf8);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.curriculum-filter-reset:hover {
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   4. Results List
+   ========================================================================== */
+.curriculum-search-results {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  max-height: 480px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-right: 0.35rem;
+  border-radius: 12px;
+  scroll-behavior: smooth;
+}
+
+.curriculum-search-results::-webkit-scrollbar {
+  width: 6px;
+}
+.curriculum-search-results::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.2);
+  border-radius: 3px;
+}
+.curriculum-search-results::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.3);
+  border-radius: 3px;
+}
+.curriculum-search-results::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.5);
+}
+
+/* Result Card */
+.curriculum-result-card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.9rem 1.05rem;
+  background: var(--learn-surface-raised, rgba(15, 23, 42, 0.55));
+  border: 1px solid var(--learn-border, rgba(51, 65, 85, 0.35));
+  border-radius: 14px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+              background 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.curriculum-result-card:hover,
+.curriculum-result-card.highlighted {
+  border-color: var(--learn-accent, #06b6d4);
+  background: var(--learn-accent-soft, rgba(6, 182, 212, 0.09));
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+}
+
+.curriculum-result-card:active {
+  transform: scale(0.99);
+}
+
+.curriculum-result-card:focus-visible {
+  outline: 3px solid var(--learn-accent, #06b6d4);
+  outline-offset: 2px;
+}
+
+.curriculum-result-card.selected {
+  border-color: var(--learn-accent, #06b6d4);
+  background: var(--learn-accent-soft, rgba(6, 182, 212, 0.15));
+}
+
+.curriculum-result-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.curriculum-result-badges {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+/* Tags: Neutral, cohesive, and non-distracting to keep focus on action & highlights */
+.curriculum-code-badge,
+.curriculum-subject-badge,
+.curriculum-level-badge {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--learn-muted, #94a3b8);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--learn-border, rgba(51, 65, 85, 0.45));
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.curriculum-code-badge {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-weight: 600;
+  color: var(--learn-text, #cbd5e1);
+}
+
+.curriculum-subject-badge,
+.curriculum-level-badge {
+  color: var(--learn-muted, #94a3b8);
+}
+
+.curriculum-action-btn {
+  box-sizing: border-box;
+  font-size: 0.78rem;
+  font-weight: 650;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 8px;
+  border: 1px solid var(--learn-accent, #06b6d4);
+  background: rgba(6, 182, 212, 0.15);
+  color: var(--learn-accent, #38bdf8);
+  transition: all 0.15s ease;
+  margin-left: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.curriculum-result-card:hover .curriculum-action-btn,
+.curriculum-action-btn:hover {
+  background: var(--learn-accent, #06b6d4);
+  color: #ffffff;
+}
+
+.curriculum-action-btn:active {
+  transform: scale(0.96);
+}
+
+.curriculum-action-btn.added {
+  background: #10b981;
+  border-color: #10b981;
+  color: #ffffff;
+}
+
+.curriculum-result-breadcrumbs {
+  font-size: 0.75rem;
+  color: var(--learn-muted, #94a3b8);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.curriculum-result-breadcrumbs span {
+  color: var(--learn-text, #cbd5e1);
+  font-weight: 550;
+}
+
+.curriculum-result-desc {
+  font-size: 0.88rem;
+  color: var(--learn-text, #f1f5f9);
+  line-height: 1.5;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.curriculum-highlight {
+  background: rgba(245, 158, 11, 0.28);
+  color: #fef08a;
+  border-radius: 3px;
+  padding: 0.05rem 0.2rem;
+  font-weight: 650;
+}
+
+/* Empty & Loading States */
+.curriculum-search-empty {
+  padding: 2.25rem 1.25rem;
+  text-align: center;
+  color: var(--learn-muted, #94a3b8);
+  background: rgba(15, 23, 42, 0.35);
+  border: 1px dashed var(--learn-border, rgba(51, 65, 85, 0.45));
+  border-radius: 14px;
+}
+
+.curriculum-search-empty strong {
+  display: block;
+  font-size: 0.95rem;
+  color: var(--learn-text, #f1f5f9);
+}
+
+.curriculum-search-empty p {
+  margin: 0.4rem 0 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.curriculum-search-clear-filters-btn {
+  margin-top: 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 1rem;
+  min-height: 40px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--learn-accent, #38bdf8);
+  background: rgba(6, 182, 212, 0.12);
+  border: 1px solid var(--learn-accent, #06b6d4);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.curriculum-search-clear-filters-btn:hover {
+  background: var(--learn-accent, #06b6d4);
+  color: #ffffff;
+}
+
+.curriculum-search-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 2rem 1rem;
+  color: var(--learn-muted, #94a3b8);
+  font-size: 0.88rem;
+}
+
+/* ==========================================================================
+   5. Responsive Breakpoint Adaptations
+   ========================================================================== */
+
+/* Tablet & Phablet (<= 768px) */
+@media (max-width: 768px) {
+  .curriculum-search-bar {
+    min-height: 50px;
+    padding: 0.45rem 0.65rem;
+  }
+
+  .curriculum-search-input {
+    font-size: 16px !important; /* Strict iOS auto-zoom prevention */
+  }
+
+  .curriculum-search-results {
+    max-height: min(420px, 55dvh);
+  }
+
+  .curriculum-filter-pill {
+    min-height: 40px; /* Touch geometry */
+    padding: 0.4rem 0.85rem;
+    font-size: 0.82rem;
+  }
+}
+
+/* Mobile Small (< 480px) */
+@media (max-width: 480px) {
+  .curriculum-search {
+    margin-bottom: 1.25rem;
+    gap: 0.75rem;
+  }
+
+  .curriculum-search-bar {
+    padding: 0.4rem 0.55rem;
+    border-radius: 12px;
+  }
+
+  .curriculum-search-counter {
+    display: none; /* Hide counter to maximize input area on tiny screens */
+  }
+
+  .curriculum-search-results {
+    max-height: min(380px, 50dvh);
+    gap: 0.55rem;
+  }
+
+  .curriculum-result-card {
+    padding: 0.75rem 0.85rem;
+    border-radius: 12px;
+  }
+
+  .curriculum-result-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .curriculum-action-btn {
+    width: 100%;
+    min-height: 44px; /* Apple HIG standard hit target */
+    justify-content: center;
+    margin-top: 0.25rem;
+    font-size: 0.82rem;
+  }
+
+  .curriculum-code-badge,
+  .curriculum-subject-badge,
+  .curriculum-level-badge {
+    font-size: 0.72rem;
+    padding: 0.18rem 0.45rem;
+  }
+
+  .curriculum-result-desc {
+    font-size: 0.84rem;
+  }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .curriculum-search-bar,
+  .curriculum-filter-pill,
+  .curriculum-result-card,
+  .curriculum-action-btn,
+  .curriculum-search-clear-inner {
+    transition: none !important;
+    transform: none !important;
+  }
+  .curriculum-search-results {
+    scroll-behavior: auto;
+  }
+}

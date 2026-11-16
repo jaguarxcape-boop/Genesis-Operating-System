@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { ENDPOINTS, PLATFORM_DOMAIN } from '../api/config';
+import { ENDPOINTS, PLATFORM_DOMAIN, isLearnHostname } from '../api/config';
 
 const getManifestIconSrc = (logo) => {
     if (!logo || typeof logo !== 'string') return '/static/icon-512.png';
@@ -64,7 +64,7 @@ const useTenantStore = create((set, get) => ({
 
             const hostname = window.location.hostname;
 
-            const isLearnHost = hostname === 'learn.genesisengine.org' || hostname === 'learn.localhost';
+            const isLearnHost = isLearnHostname(hostname);
             if (isLearnHost) {
                 set({
                     isLearnApp: true,
