@@ -1450,6 +1450,7 @@
   border: 1px solid var(--learn-border);
   border-radius: 20px;
   box-shadow: 0 24px 56px rgba(0, 0, 0, 0.35);
+  margin:auto !important;
 }
 
 .learn-leave-dialog-eyebrow {
