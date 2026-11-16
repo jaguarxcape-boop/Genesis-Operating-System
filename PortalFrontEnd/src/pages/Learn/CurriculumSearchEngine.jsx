@@ -1,35 +1,175 @@
-import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import { Search, X, Check, ArrowRight, Plus, LoaderCircle, Sparkles, Filter } from 'lucide-react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import {
+  Search,
+  X,
+  Check,
+  ArrowRight,
+  Plus,
+  LoaderCircle,
+  RotateCcw,
+  SlidersHorizontal,
+} from 'lucide-react';
+
 import { fetchCurriculumSearchIndex } from '../../api/staff/lessons';
+import useModalBackIntercept from '../../hooks/useModalBackIntercept';
 import './CurriculumSearchEngine.css';
 
 const DEPARTMENT_LEVELS = {
   'Lower Primary': ['Basic 1', 'Basic 2', 'Basic 3'],
   'Upper Primary': ['Basic 4', 'Basic 5', 'Basic 6'],
-  'JHS': ['JHS 1', 'JHS 2', 'JHS 3', 'Basic 7', 'Basic 8', 'Basic 9'],
+  JHS: ['JHS 1', 'JHS 2', 'JHS 3', 'Basic 7', 'Basic 8', 'Basic 9'],
 };
 
-/**
- * Highlights matches of query tokens in text safely.
- */
-function HighlightText({ text, query }) {
-  if (!text || !query || !query.trim()) return <span>{text}</span>;
-  const tokens = query.trim().split(/\s+/).filter(Boolean).map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-  if (tokens.length === 0) return <span>{text}</span>;
-  
-  const regex = new RegExp(`(${tokens.join('|')})`, 'gi');
-  const parts = text.split(regex);
+const SUBJECT_ACRONYM_MAP = {
+  'religious and moral education': ['rme'],
+  'career technology': ['ct', 'cat', 'ca-tech', 'catech'],
+  'creative arts and design': ['cad', 'ca', 'arts'],
+  'creative arts': ['cad', 'ca', 'arts'],
+  'social studies': ['ss', 'soc'],
+  'information and communications technology': ['ict', 'it'],
+  computing: ['ict', 'it', 'comp'],
+  'integrated science': ['sci', 'int sci', 'science'],
+  science: ['sci'],
+  mathematics: ['math', 'maths'],
+  'english language': ['eng', 'english'],
+  'physical and health education': ['phe', 'pe'],
+  'physical education': ['pe', 'phe'],
+  'our world and our people': ['owop'],
+  'ghanaian language': ['gh', 'glc'],
+  'ghanaian language and culture': ['gh', 'glc'],
+  french: ['fr', 'french'],
+  'early childhood education': ['ece'],
+};
+
+const ACRONYM_TO_KEYWORDS = {
+  rme: ['religious', 'moral', 'education'],
+  ct: ['career', 'technology'],
+  cat: ['career', 'technology'],
+  'ca-tech': ['career', 'technology'],
+  catech: ['career', 'technology'],
+  cad: ['creative', 'arts', 'design'],
+  ca: ['creative', 'arts'],
+  ss: ['social', 'studies'],
+  ict: ['computing', 'information', 'technology'],
+  it: ['computing', 'information'],
+  sci: ['science'],
+  math: ['mathematics'],
+  maths: ['mathematics'],
+  eng: ['english'],
+  phe: ['physical', 'health', 'education'],
+  pe: ['physical', 'education'],
+  owop: ['our', 'world', 'people'],
+  glc: ['ghanaian', 'language'],
+  gh: ['ghanaian', 'language'],
+  ece: ['early', 'childhood'],
+};
+
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function HighlightText({ text = '', query = '' }) {
+  const value = String(text ?? '');
+  const tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+
+  if (!value || !tokens.length) return <>{value}</>;
+
+  const expanded = new Set();
+  tokens.forEach((token) => {
+    expanded.add(token);
+    const clean = token.replace(/^b/i, '');
+    if (clean) expanded.add(clean);
+    (ACRONYM_TO_KEYWORDS[token] || []).forEach((word) => expanded.add(word));
+  });
+
+  const alternatives = [...expanded]
+    .filter(Boolean)
+    .sort((a, b) => b.length - a.length)
+    .map(escapeRegExp);
+
+  if (!alternatives.length) return <>{value}</>;
+
+  const regex = new RegExp(`(${alternatives.join('|')})`, 'gi');
+  const parts = value.split(regex);
 
   return (
-    <span>
-      {parts.map((part, i) =>
-        regex.test(part) ? (
-          <mark key={i} className="curriculum-highlight">{part}</mark>
+    <>
+      {parts.map((part, index) =>
+        index % 2 === 1 ? (
+          <mark className="curriculum-highlight" key={`${part}-${index}`}>
+            {part}
+          </mark>
         ) : (
-          part
-        )
+          <React.Fragment key={`${part}-${index}`}>{part}</React.Fragment>
+        ),
       )}
-    </span>
+    </>
+  );
+}
+
+function SearchInput({
+  inputRef,
+  value,
+  placeholder,
+  loading,
+  resultCount,
+  showCount,
+  onChange,
+  onClear,
+  onFocus,
+  onKeyDown,
+  inputId,
+}) {
+  return (
+    <div className="curriculum-search-bar">
+      <span className="curriculum-search-icon" aria-hidden="true">
+        {loading ? (
+          <LoaderCircle size={18} className="curriculum-search-spinner" />
+        ) : (
+          <Search size={18} />
+        )}
+      </span>
+
+      <input
+        id={inputId}
+        ref={inputRef}
+        type="search"
+        className="curriculum-search-input"
+        placeholder={placeholder}
+        value={value}
+        role="combobox"
+        aria-label="Search curriculum by topic, subject or code"
+        aria-autocomplete="list"
+        aria-expanded={resultCount > 0}
+        aria-controls="curriculum-search-results-list"
+        onFocus={onFocus}
+        onChange={(event) => onChange(event.target.value)}
+        onKeyDown={onKeyDown}
+      />
+
+      {value && (
+        <button
+          type="button"
+          className="curriculum-search-clear"
+          onClick={onClear}
+          aria-label="Clear search"
+        >
+          <X size={17} />
+        </button>
+      )}
+
+      {showCount && (
+        <span className="curriculum-search-counter">
+          {resultCount} {resultCount === 1 ? 'match' : 'matches'}
+        </span>
+      )}
+    </div>
   );
 }
 
@@ -39,414 +179,577 @@ export default function CurriculumSearchEngine({
   onToggleIndicator,
   selectedIds = [],
   autoFocus = false,
-  placeholder = 'Search any curriculum topic, keyword, or code (e.g. B4.2.1, fractions, digestive system)...',
+  placeholder = 'Search topic, subject or curriculum code...',
 }) {
-  const [query, setQuery] = useState('');
+  const [inputValue, setInputValue] = useState('');
+  const [debouncedQuery, setDebouncedQuery] = useState('');
   const [selectedSubject, setSelectedSubject] = useState('ALL');
   const [selectedDept, setSelectedDept] = useState('ALL');
   const [indicators, setIndicators] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
-  const inputRef = useRef(null);
+  const [isMobileSheetOpen, setIsMobileSheetOpen] = useState(false);
+
+  const desktopInputRef = useRef(null);
+  const sheetInputRef = useRef(null);
   const resultsRef = useRef(null);
   const itemRefs = useRef([]);
+  const touchStartY = useRef(0);
+
+  useModalBackIntercept(isMobileSheetOpen, () => setIsMobileSheetOpen(false));
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedQuery(inputValue), 160);
+    return () => window.clearTimeout(timer);
+  }, [inputValue]);
 
   useEffect(() => {
     let active = true;
+
     fetchCurriculumSearchIndex()
       .then((data) => {
-        if (active) {
-          setIndicators(data || []);
-          setLoading(false);
-        }
+        if (!active) return;
+        setIndicators(Array.isArray(data) ? data : []);
+        setLoading(false);
       })
       .catch((err) => {
-        if (active) {
-          console.error('Failed to load curriculum search index', err);
-          setError('Could not load curriculum data for search.');
-          setLoading(false);
-        }
+        if (!active) return;
+        console.error('Failed to load curriculum search index', err);
+        setError('Curriculum data could not be loaded. Please try again.');
+        setLoading(false);
       });
-    return () => { active = false; };
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
-    if (autoFocus && inputRef.current) {
-      inputRef.current.focus();
-    }
+    if (autoFocus) desktopInputRef.current?.focus();
   }, [autoFocus]);
 
-  // Extract unique subjects
+  useEffect(() => {
+    if (!isMobileSheetOpen) return undefined;
+    const timer = window.setTimeout(() => sheetInputRef.current?.focus(), 120);
+    return () => window.clearTimeout(timer);
+  }, [isMobileSheetOpen]);
+
   const availableSubjects = useMemo(() => {
-    const subs = new Set();
-    indicators.forEach((item) => {
-      if (item.subject) subs.add(item.subject);
-    });
-    return Array.from(subs).sort();
+    return [...new Set(indicators.map((item) => item.subject).filter(Boolean))].sort(
+      (a, b) => a.localeCompare(b),
+    );
   }, [indicators]);
 
-  // Fast In-Memory Search & Scoring
   const searchResults = useMemo(() => {
     if (!indicators.length) return [];
-    const trimmed = query.trim().toLowerCase();
 
-    // Base filtering by subject and department
     let pool = indicators;
+
     if (selectedSubject !== 'ALL') {
       pool = pool.filter((item) => item.subject === selectedSubject);
     }
+
     if (selectedDept !== 'ALL') {
-      const allowedLevels = DEPARTMENT_LEVELS[selectedDept] || [];
-      pool = pool.filter((item) => allowedLevels.includes(item.level));
+      const levels = DEPARTMENT_LEVELS[selectedDept] || [];
+      pool = pool.filter((item) => levels.includes(item.level));
     }
 
-    if (!trimmed) {
-      // If no query, return first 24 in current filter
-      return pool.slice(0, 24);
-    }
+    const query = debouncedQuery.trim().toLowerCase().replace(/\s+/g, ' ');
+    if (!query) return pool.slice(0, 24);
 
-    const tokens = trimmed.split(/\s+/).filter(Boolean);
-
+    const tokens = query.split(' ').filter(Boolean);
+    const cleanQuery = query.replace(/^b/i, '');
+    const numericQuery = query.replace(/\D/g, '');
     const scored = [];
-    for (let i = 0; i < pool.length; i++) {
-      const item = pool[i];
-      const code = (item.code || '').toLowerCase();
-      const desc = (item.description || '').toLowerCase();
-      const strand = (item.strand || '').toLowerCase();
-      const subStrand = (item.sub_strand || '').toLowerCase();
-      const standard = (item.standard || '').toLowerCase();
-      const subject = (item.subject || '').toLowerCase();
-      const level = (item.level || '').toLowerCase();
+
+    pool.forEach((item) => {
+      const code = String(item.code || '').toLowerCase();
+      const cleanCode = code.replace(/^b/i, '');
+      const numericCode = code.replace(/\D/g, '');
+      const description = String(item.description || '').toLowerCase();
+      const strand = String(item.strand || '').toLowerCase();
+      const subStrand = String(item.sub_strand || '').toLowerCase();
+      const standard = String(item.standard || '').toLowerCase();
+      const subject = String(item.subject || '').toLowerCase();
+      const level = String(item.level || '').toLowerCase();
+      const aliases = SUBJECT_ACRONYM_MAP[subject] || [];
 
       let score = 0;
 
-      // Exact or prefix code match (highest relevance)
-      if (code === trimmed) {
-        score += 160;
-      } else if (code.startsWith(trimmed)) {
-        score += 100;
-      } else if (code.includes(trimmed)) {
-        score += 60;
-      }
+      if (code === query || cleanCode === cleanQuery) score += 200;
+      else if (code.startsWith(query) || cleanCode.startsWith(cleanQuery)) score += 120;
+      else if (code.includes(query) || cleanCode.includes(cleanQuery)) score += 80;
+      else if (numericQuery.length >= 3 && numericCode.includes(numericQuery)) score += 70;
 
-      // Exact phrase match in description
-      if (desc.includes(trimmed)) {
-        score += 45;
-      }
+      if (description.includes(query)) score += 50;
+      if (strand.includes(query) || subStrand.includes(query)) score += 45;
+      if (subject.includes(query)) score += 40;
 
-      // All token match check
       let allTokensMatch = true;
-      for (let t = 0; t < tokens.length; t++) {
-        const token = tokens[t];
-        if (
-          code.includes(token) ||
-          desc.includes(token) ||
+
+      for (const token of tokens) {
+        const cleanToken = token.replace(/^b/i, '');
+        const matchesCode =
+          code.includes(token) || (cleanToken && cleanCode.includes(cleanToken));
+        const matchesSubject = subject.includes(token) || aliases.includes(token);
+        const matchesTopic =
+          description.includes(token) ||
           strand.includes(token) ||
           subStrand.includes(token) ||
           standard.includes(token) ||
-          subject.includes(token) ||
-          level.includes(token)
-        ) {
-          score += 12;
-        } else {
+          level.includes(token);
+
+        if (matchesCode) score += 25;
+        else if (matchesSubject) score += 20;
+        else if (matchesTopic) score += 15;
+        else {
           allTokensMatch = false;
           break;
         }
       }
 
-      if (allTokensMatch || score >= 40) {
-        scored.push({ item, score });
-      }
-    }
+      if (allTokensMatch || score >= 40) scored.push({ item, score });
+    });
 
-    scored.sort((a, b) => b.score - a.score);
-    return scored.slice(0, 40).map(s => s.item);
-  }, [indicators, query, selectedSubject, selectedDept]);
+    return scored
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 40)
+      .map(({ item }) => item);
+  }, [indicators, debouncedQuery, selectedSubject, selectedDept]);
 
-  // Keep highlighted item in view during keyboard navigation
   useEffect(() => {
-    if (highlightedIndex >= 0 && itemRefs.current[highlightedIndex]) {
-      const element = itemRefs.current[highlightedIndex];
-      element.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    }
+    setHighlightedIndex((current) => {
+      if (!searchResults.length) return -1;
+      return Math.min(current, searchResults.length - 1);
+    });
+    itemRefs.current = [];
+  }, [searchResults]);
+
+  useEffect(() => {
+    if (highlightedIndex < 0) return;
+    itemRefs.current[highlightedIndex]?.scrollIntoView({
+      block: 'nearest',
+      behavior: 'smooth',
+    });
   }, [highlightedIndex]);
 
-  const handleItemClick = useCallback((item) => {
-    if (mode === 'mock' && onToggleIndicator) {
-      onToggleIndicator(item);
-    } else if (onSelectIndicator) {
-      onSelectIndicator(item);
-    }
-  }, [mode, onSelectIndicator, onToggleIndicator]);
-
-  // Keyboard navigation
-  const handleKeyDown = (e) => {
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      setHighlightedIndex((prev) => (prev < searchResults.length - 1 ? prev + 1 : prev));
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      setHighlightedIndex((prev) => (prev > 0 ? prev - 1 : 0));
-    } else if (e.key === 'Enter') {
-      if (highlightedIndex >= 0 && searchResults[highlightedIndex]) {
-        e.preventDefault();
-        handleItemClick(searchResults[highlightedIndex]);
-      } else if (searchResults.length > 0) {
-        // Spotlight style: selecting top match if none specifically highlighted
-        e.preventDefault();
-        handleItemClick(searchResults[0]);
-      }
-    } else if (e.key === 'Escape') {
-      setQuery('');
-      setHighlightedIndex(-1);
-    }
-  };
-
-  const selectedSet = useMemo(() => new Set(selectedIds.map(String)), [selectedIds]);
+  const selectedSet = useMemo(
+    () => new Set((selectedIds || []).map(String)),
+    [selectedIds],
+  );
 
   const isFiltering = selectedSubject !== 'ALL' || selectedDept !== 'ALL';
-  const activeDescendantId = highlightedIndex >= 0 && searchResults[highlightedIndex]
-    ? `curriculum-option-${searchResults[highlightedIndex].id}`
-    : undefined;
+  const hasQuery = Boolean(debouncedQuery.trim());
 
-  return (
-    <div className="curriculum-search" role="search" aria-label="Curriculum Search Engine">
-      {/* Search Input Bar */}
-      <div className="curriculum-search-bar">
-        <span className="curriculum-search-icon" aria-hidden="true">
-          {loading ? <LoaderCircle size={19} className="public-questions-spinner" /> : <Search size={19} />}
-        </span>
-        <input
-          ref={inputRef}
-          type="text"
-          className="curriculum-search-input"
-          placeholder={placeholder}
-          value={query}
-          role="combobox"
-          aria-autocomplete="list"
-          aria-expanded={searchResults.length > 0}
-          aria-controls="curriculum-search-results-list"
-          aria-activedescendant={activeDescendantId}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setHighlightedIndex(-1);
-          }}
-          onKeyDown={handleKeyDown}
-          aria-label="Search curriculum by topic or code"
-        />
-        {query && (
-          <button
-            type="button"
-            className="curriculum-search-clear"
-            onClick={() => {
-              setQuery('');
-              setHighlightedIndex(-1);
-              inputRef.current?.focus();
-            }}
-            aria-label="Clear search query"
-          >
-            <span className="curriculum-search-clear-inner">
-              <X size={15} aria-hidden="true" />
-            </span>
-          </button>
-        )}
-        {!loading && searchResults.length > 0 && query.trim() && (
-          <span className="curriculum-search-counter">
-            {searchResults.length} match{searchResults.length !== 1 ? 'es' : ''}
-          </span>
-        )}
-      </div>
+  const handleClear = useCallback(() => {
+    setInputValue('');
+    setDebouncedQuery('');
+    setHighlightedIndex(-1);
+    if (isMobileSheetOpen) sheetInputRef.current?.focus();
+    else desktopInputRef.current?.focus();
+  }, [isMobileSheetOpen]);
 
-      {/* Filter Chips Rail */}
-      <div className="curriculum-search-filters-rail" tabIndex={0} role="region" aria-label="Filter subjects and classes">
-        <div className="curriculum-search-filters">
-          <button
-            type="button"
-            className={`curriculum-filter-pill ${selectedSubject === 'ALL' ? 'active' : ''}`}
-            aria-pressed={selectedSubject === 'ALL'}
-            onClick={() => setSelectedSubject('ALL')}
-          >
-            All Subjects
-          </button>
-          {availableSubjects.map((sub) => (
-            <button
-              key={sub}
-              type="button"
-              className={`curriculum-filter-pill ${selectedSubject === sub ? 'active' : ''}`}
-              aria-pressed={selectedSubject === sub}
-              onClick={() => setSelectedSubject(selectedSubject === sub ? 'ALL' : sub)}
-            >
-              {sub}
-            </button>
-          ))}
+  const handleItemClick = useCallback(
+    (item) => {
+      if (mode === 'mock') {
+        onToggleIndicator?.(item);
+      } else {
+        onSelectIndicator?.(item);
+        setIsMobileSheetOpen(false);
+      }
+    },
+    [mode, onSelectIndicator, onToggleIndicator],
+  );
 
-          <div className="curriculum-filter-separator" aria-hidden="true" />
+  const handleKeyDown = useCallback(
+    (event) => {
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        setHighlightedIndex((current) =>
+          Math.min(current + 1, searchResults.length - 1),
+        );
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        setHighlightedIndex((current) => Math.max(current - 1, 0));
+      } else if (event.key === 'Enter') {
+        const item =
+          highlightedIndex >= 0
+            ? searchResults[highlightedIndex]
+            : searchResults[0];
+        if (item) {
+          event.preventDefault();
+          handleItemClick(item);
+        }
+      } else if (event.key === 'Escape') {
+        if (isMobileSheetOpen) setIsMobileSheetOpen(false);
+        else if (inputValue) handleClear();
+      }
+    },
+    [
+      searchResults,
+      highlightedIndex,
+      handleItemClick,
+      isMobileSheetOpen,
+      inputValue,
+      handleClear,
+    ],
+  );
 
-          <button
-            type="button"
-            className={`curriculum-filter-pill ${selectedDept === 'ALL' ? 'active' : ''}`}
-            aria-pressed={selectedDept === 'ALL'}
-            onClick={() => setSelectedDept('ALL')}
-          >
-            All Levels
-          </button>
-          {Object.keys(DEPARTMENT_LEVELS).map((dept) => (
-            <button
-              key={dept}
-              type="button"
-              className={`curriculum-filter-pill ${selectedDept === dept ? 'active' : ''}`}
-              aria-pressed={selectedDept === dept}
-              onClick={() => setSelectedDept(selectedDept === dept ? 'ALL' : dept)}
-            >
-              {dept}
-            </button>
-          ))}
-        </div>
-      </div>
+  const resetFilters = useCallback(() => {
+    setSelectedSubject('ALL');
+    setSelectedDept('ALL');
+  }, []);
 
-      {/* Subheader / Status Info */}
-      {!loading && !error && (
-        <div className="curriculum-search-meta">
-          <span>
-            {query.trim()
-              ? `Search results for "${query.trim()}"`
-              : isFiltering
-              ? `Filtered curriculum indicators (${searchResults.length} shown)`
-              : 'Browse popular curriculum indicators or type above to search:'}
-          </span>
-          {isFiltering && (
-            <button
-              type="button"
-              className="curriculum-filter-reset"
-              onClick={() => {
-                setSelectedSubject('ALL');
-                setSelectedDept('ALL');
-              }}
-            >
-              Reset filters
-            </button>
-          )}
-        </div>
-      )}
+  const resetSearchAndFilters = useCallback(() => {
+    setInputValue('');
+    setDebouncedQuery('');
+    resetFilters();
+    setHighlightedIndex(-1);
+  }, [resetFilters]);
 
-      {/* Search Results List */}
-      {loading ? (
-        <div className="curriculum-search-loading" role="status">
-          <LoaderCircle size={20} className="public-questions-spinner" aria-hidden="true" />
-          <span>Indexing 2,200+ NaCCA curriculum indicators…</span>
-        </div>
-      ) : error ? (
-        <div className="curriculum-search-empty" role="alert">
-          <strong>{error}</strong>
-        </div>
-      ) : searchResults.length > 0 ? (
-        <div
-          id="curriculum-search-results-list"
-          className="curriculum-search-results"
-          ref={resultsRef}
-          role="listbox"
-          aria-label="Curriculum Indicators"
+  const handleSearchFocus = useCallback(() => {
+    if (typeof window !== 'undefined' && window.innerWidth <= 768) {
+      setIsMobileSheetOpen(true);
+    }
+  }, []);
+
+  const handleTouchStart = (event) => {
+    touchStartY.current = event.touches[0].clientY;
+  };
+
+  const handleTouchEnd = (event) => {
+    const endY = event.changedTouches[0]?.clientY ?? touchStartY.current;
+    if (endY - touchStartY.current > 70) setIsMobileSheetOpen(false);
+  };
+
+  const renderFilters = () => (
+    <div className="curriculum-filter-row">
+      <label className="curriculum-filter-control">
+        <span>Subject</span>
+        <select
+          value={selectedSubject}
+          onChange={(event) => setSelectedSubject(event.target.value)}
+          aria-label="Filter by subject"
         >
-          {searchResults.map((item, index) => {
-            const isSelected = selectedSet.has(String(item.id));
-            const isHighlighted = highlightedIndex === index;
+          <option value="ALL">All subjects</option>
+          {availableSubjects.map((subject) => (
+            <option value={subject} key={subject}>
+              {subject}
+            </option>
+          ))}
+        </select>
+      </label>
 
-            return (
-              <div
-                key={item.id}
-                id={`curriculum-option-${item.id}`}
-                ref={(el) => (itemRefs.current[index] = el)}
-                role="option"
-                aria-selected={isSelected}
-                tabIndex={0}
-                className={`curriculum-result-card ${isSelected ? 'selected' : ''} ${isHighlighted ? 'highlighted' : ''}`}
-                onClick={() => handleItemClick(item)}
-                onMouseEnter={() => setHighlightedIndex(index)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    handleItemClick(item);
-                  }
-                }}
-              >
-                <div className="curriculum-result-header">
-                  <div className="curriculum-result-badges">
-                    <span className="curriculum-code-badge">
-                      <HighlightText text={item.code} query={query} />
-                    </span>
-                    <span className="curriculum-subject-badge">{item.subject}</span>
-                    <span className="curriculum-level-badge">{item.level}</span>
-                  </div>
+      <label className="curriculum-filter-control">
+        <span>School level</span>
+        <select
+          value={selectedDept}
+          onChange={(event) => setSelectedDept(event.target.value)}
+          aria-label="Filter by school level"
+        >
+          <option value="ALL">All levels</option>
+          {Object.keys(DEPARTMENT_LEVELS).map((department) => (
+            <option value={department} key={department}>
+              {department}
+            </option>
+          ))}
+        </select>
+      </label>
 
-                  {mode === 'mock' ? (
-                    <button
-                      type="button"
-                      className={`curriculum-action-btn ${isSelected ? 'added' : ''}`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleItemClick(item);
-                      }}
-                      aria-label={`${isSelected ? 'Remove' : 'Add'} indicator ${item.code}`}
-                    >
-                      {isSelected ? (
-                        <>
-                          <Check size={14} aria-hidden="true" /> Added
-                        </>
-                      ) : (
-                        <>
-                          <Plus size={14} aria-hidden="true" /> Add to Assessment
-                        </>
-                      )}
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      className="curriculum-action-btn"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleItemClick(item);
-                      }}
-                      aria-label={`Select indicator ${item.code} for questions`}
-                    >
-                      <span>Select for Questions</span>
-                      <ArrowRight size={14} aria-hidden="true" />
-                    </button>
-                  )}
-                </div>
-
-                <div className="curriculum-result-breadcrumbs">
-                  <span>{item.strand}</span> › {item.sub_strand}
-                </div>
-
-                <p className="curriculum-result-desc">
-                  <HighlightText text={item.description} query={query} />
-                </p>
-              </div>
-            );
-          })}
-        </div>
-      ) : (
-        <div className="curriculum-search-empty">
-          <strong>No matching curriculum indicators found</strong>
-          <p>
-            Try searching by different terms like &ldquo;forces&rdquo;, &ldquo;ratios&rdquo;, &ldquo;water cycle&rdquo;, or indicator code &ldquo;B5.1&rdquo;.
-          </p>
-          {isFiltering && (
-            <button
-              type="button"
-              className="curriculum-search-clear-filters-btn"
-              onClick={() => {
-                setSelectedSubject('ALL');
-                setSelectedDept('ALL');
-              }}
-            >
-              Clear Subject &amp; Level Filters
-            </button>
-          )}
-        </div>
+      {isFiltering && (
+        <button
+          type="button"
+          className="curriculum-filter-reset"
+          onClick={resetFilters}
+        >
+          <RotateCcw size={14} aria-hidden="true" />
+          Clear filters
+        </button>
       )}
     </div>
   );
-}
 
+  const renderResult = (item, index) => {
+    const isSelected = selectedSet.has(String(item.id));
+    const isHighlighted = highlightedIndex === index;
+
+    return (
+      <article
+        key={item.id}
+        id={`curriculum-option-${item.id}`}
+        ref={(element) => {
+          itemRefs.current[index] = element;
+        }}
+        className={[
+          'curriculum-result-card',
+          isSelected ? 'selected' : '',
+          isHighlighted ? 'highlighted' : '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
+        role="option"
+        aria-selected={isSelected}
+        onClick={() => handleItemClick(item)}
+        onMouseEnter={() => setHighlightedIndex(index)}
+      >
+        <div className="curriculum-result-main">
+          <div className="curriculum-result-meta">
+            <span className="curriculum-code-badge">
+              <HighlightText text={item.code} query={debouncedQuery} />
+            </span>
+            <span className="curriculum-result-subject">
+              {item.subject}
+            </span>
+            <span className="curriculum-result-level">{item.level}</span>
+          </div>
+
+          <div className="curriculum-result-hierarchy">
+            {item.strand && <span>{item.strand}</span>}
+            {item.strand && item.sub_strand && <span aria-hidden="true">/</span>}
+            {item.sub_strand && <span>{item.sub_strand}</span>}
+          </div>
+
+          <p className="curriculum-result-description">
+            <HighlightText text={item.description} query={debouncedQuery} />
+          </p>
+        </div>
+
+        <button
+          type="button"
+          className={`curriculum-result-action ${isSelected ? 'added' : ''}`}
+          onClick={(event) => {
+            event.stopPropagation();
+            handleItemClick(item);
+          }}
+          aria-label={
+            mode === 'mock'
+              ? `${isSelected ? 'Remove' : 'Add'} indicator ${item.code}`
+              : `Select indicator ${item.code}`
+          }
+        >
+          {mode === 'mock' ? (
+            isSelected ? (
+              <>
+                <Check size={15} aria-hidden="true" />
+                Added
+              </>
+            ) : (
+              <>
+                <Plus size={15} aria-hidden="true" />
+                Add
+              </>
+            )
+          ) : (
+            <>
+              Select
+              <ArrowRight size={15} aria-hidden="true" />
+            </>
+          )}
+        </button>
+      </article>
+    );
+  };
+
+  const renderResults = (inSheet = false) => {
+    if (loading) {
+      return (
+        <div className="curriculum-search-state" role="status">
+          <LoaderCircle size={20} className="curriculum-search-spinner" />
+          <span>Loading curriculum indicators…</span>
+        </div>
+      );
+    }
+
+    if (error) {
+      return (
+        <div className="curriculum-search-state is-error" role="alert">
+          {error}
+        </div>
+      );
+    }
+
+    if (!searchResults.length) {
+      return (
+        <div className="curriculum-search-empty" role="status">
+          <div className="curriculum-empty-icon">
+            <Search size={20} aria-hidden="true" />
+          </div>
+          <strong>No matching indicators</strong>
+          <p>
+            {hasQuery
+              ? `No results for “${debouncedQuery.trim()}”. Try another topic, subject or curriculum code.`
+              : 'Try changing the subject or school level filters.'}
+          </p>
+          {(hasQuery || isFiltering) && (
+            <button
+              type="button"
+              className="curriculum-empty-reset"
+              onClick={resetSearchAndFilters}
+            >
+              <RotateCcw size={14} aria-hidden="true" />
+              Reset search
+            </button>
+          )}
+        </div>
+      );
+    }
+
+    return (
+      <div
+        id={inSheet ? 'curriculum-sheet-results-list' : 'curriculum-search-results-list'}
+        className="curriculum-search-results"
+        ref={inSheet ? undefined : resultsRef}
+        role="listbox"
+        aria-label="Curriculum indicators"
+      >
+        {searchResults.map(renderResult)}
+      </div>
+    );
+  };
+
+  const statusText = hasQuery
+    ? `${searchResults.length} ${searchResults.length === 1 ? 'result' : 'results'} for “${debouncedQuery.trim()}”`
+    : isFiltering
+      ? `${searchResults.length} indicators match your filters`
+      : 'Browse indicators or search by topic, subject or code';
+
+  return (
+    <section
+      className="curriculum-search"
+      role="search"
+      aria-label="Curriculum indicator search"
+    >
+      <div className="curriculum-search-desktop">
+        <SearchInput
+          inputRef={desktopInputRef}
+          inputId="curriculum-search-input"
+          value={inputValue}
+          placeholder={placeholder}
+          loading={loading}
+          resultCount={searchResults.length}
+          showCount={hasQuery && !loading}
+          onChange={(value) => {
+            setInputValue(value);
+            setHighlightedIndex(-1);
+          }}
+          onClear={handleClear}
+          onFocus={handleSearchFocus}
+          onKeyDown={handleKeyDown}
+        />
+
+        <div className="curriculum-search-toolbar">
+          <div className="curriculum-search-toolbar-label">
+            <SlidersHorizontal size={15} aria-hidden="true" />
+            <span>Refine results</span>
+          </div>
+          {renderFilters()}
+        </div>
+
+        <div className="curriculum-search-status">
+          <span>{statusText}</span>
+          {mode === 'mock' && (
+            <span className="curriculum-selection-count">
+              {selectedSet.size} selected
+            </span>
+          )}
+        </div>
+
+        {renderResults()}
+      </div>
+
+      <button
+        type="button"
+        className="curriculum-mobile-search-trigger"
+        onClick={() => setIsMobileSheetOpen(true)}
+      >
+        <Search size={18} aria-hidden="true" />
+        <span>{inputValue || placeholder}</span>
+        <SlidersHorizontal size={17} aria-hidden="true" />
+      </button>
+
+      {isMobileSheetOpen && (
+        <button
+          type="button"
+          className="curriculum-sheet-backdrop"
+          aria-label="Close curriculum search"
+          onClick={() => setIsMobileSheetOpen(false)}
+        />
+      )}
+
+      <div
+        className={`curriculum-sheet-container ${isMobileSheetOpen ? 'open' : ''}`}
+        role="dialog"
+        aria-modal={isMobileSheetOpen ? 'true' : undefined}
+        aria-hidden={!isMobileSheetOpen}
+        aria-label="Find curriculum indicators"
+      >
+        <div
+          className="curriculum-sheet-handle-bar"
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+        >
+          <span className="curriculum-sheet-handle" />
+        </div>
+
+        <div className="curriculum-sheet-header">
+          <div>
+            <span className="curriculum-sheet-eyebrow">CURRICULUM LIBRARY</span>
+            <h2>Find an indicator</h2>
+          </div>
+          <button
+            type="button"
+            className="curriculum-sheet-close"
+            onClick={() => setIsMobileSheetOpen(false)}
+            aria-label="Close search"
+          >
+            <X size={19} />
+          </button>
+        </div>
+
+        <SearchInput
+          inputRef={sheetInputRef}
+          inputId="curriculum-sheet-search-input"
+          value={inputValue}
+          placeholder={placeholder}
+          loading={loading}
+          resultCount={searchResults.length}
+          showCount={hasQuery && !loading}
+          onChange={(value) => {
+            setInputValue(value);
+            setHighlightedIndex(-1);
+          }}
+          onClear={handleClear}
+          onKeyDown={handleKeyDown}
+        />
+
+        <div className="curriculum-sheet-filters">{renderFilters()}</div>
+
+        <div className="curriculum-search-status">
+          <span>{statusText}</span>
+          {mode === 'mock' && (
+            <span className="curriculum-selection-count">
+              {selectedSet.size} selected
+            </span>
+          )}
+        </div>
+
+        <div className="curriculum-sheet-results">{renderResults(true)}</div>
+
+        <div className="curriculum-sheet-footer">
+          <span>
+            {mode === 'mock'
+              ? `${selectedSet.size} indicators selected`
+              : 'Choose an indicator to continue'}
+          </span>
+          <button
+            type="button"
+            onClick={() => setIsMobileSheetOpen(false)}
+          >
+            Done
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}

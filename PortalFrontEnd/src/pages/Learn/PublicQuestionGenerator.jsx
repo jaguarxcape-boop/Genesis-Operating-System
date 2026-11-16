@@ -450,7 +450,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
           <CurriculumSearchEngine
             mode="single"
             onSelectIndicator={handleSelectIndicatorFromSearch}
-            placeholder="Search curriculum by topic, concept, or code (e.g. B4.2.1, fractions, photosynthesis)..."
+            placeholder="Search topic or code..."
           />
 
           <div className="public-questions-or-divider" role="separator" aria-label="Or browse by assessment mode">
