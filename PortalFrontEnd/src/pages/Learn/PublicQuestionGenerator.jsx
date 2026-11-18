@@ -728,7 +728,13 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             <div><strong>Ready to use your questions?</strong><p>Download a Word document with a separate answer key, or present one question at a time.</p></div>
             <div className="public-questions-share-actions">
               <button type="button" disabled={!batch.questions.length || editingIndex !== null || exporting} onClick={exportQuestions}><Download size={18} aria-hidden="true" />{exporting ? 'Exporting…' : 'Export to Word'}</button>
-              <button type="button" className="primary" disabled={!batch.questions.length || editingIndex !== null} onClick={() => { setProjecting(true); playNavigate(); }}><Presentation size={18} aria-hidden="true" /> Project questions</button>
+              <button type="button" className="primary" disabled={!batch.questions.length || editingIndex !== null} onClick={() => {
+                if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+                  document.documentElement.requestFullscreen().catch(() => {});
+                }
+                setProjecting(true);
+                playNavigate();
+              }}><Presentation size={18} aria-hidden="true" /> Project questions</button>
             </div>
           </div>
           {editingIndex !== null && <p role="status">Save or cancel your edit before exporting or projecting.</p>}

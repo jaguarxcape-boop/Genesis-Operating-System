@@ -1,55 +1,412 @@
-import { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Eye, EyeOff, Presentation, X } from 'lucide-react';
+import { useState, useRef, useEffect, useCallback } from 'react';
+import ProjectionNavbar from './Projection/ProjectionNavbar';
+import ProjectionSettingsTray from './Projection/ProjectionSettingsTray';
+import ProjectionCard from './Projection/ProjectionCard';
+import ProjectionFooter from './Projection/ProjectionFooter';
+import ProjectionBlackout from './Projection/ProjectionBlackout';
+import { useProjectionKeyboard } from './Projection/useProjectionKeyboard';
+import './QuestionProjection.css';
 
-export default function QuestionProjection({ batch, onClose, playNavigate, playClick }) {
+const SETTINGS_KEY = 'questionProjectionSettings';
+
+const DEFAULT_SETTINGS = {
+  textSize: 1.5,
+  contrastMode: 'medium',
+  colorBlindnessMode: 'none',
+  timerDuration: 30,
+  autoStartNext: true,
+  revealOnExpire: true,
+  autoAdvance: false,
+  isMuted: false,
+  maxWidth: 'standard'
+};
+
+function loadSavedSettings() {
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if (!raw) return DEFAULT_SETTINGS;
+    const parsed = JSON.parse(raw);
+    return {
+      ...DEFAULT_SETTINGS,
+      ...parsed,
+      textSize: typeof parsed.textSize === 'number' ? Math.min(2.0, Math.max(1.0, parsed.textSize)) : DEFAULT_SETTINGS.textSize,
+      timerDuration: Number.isInteger(parsed.timerDuration) && parsed.timerDuration > 0 ? parsed.timerDuration : DEFAULT_SETTINGS.timerDuration
+    };
+  } catch (e) {
+    console.error('Error loading projection settings:', e);
+    return DEFAULT_SETTINGS;
+  }
+}
+
+export default function QuestionProjection({
+  batch,
+  onClose,
+  playNavigate,
+  playClick
+}) {
   const dialogRef = useRef(null);
+
+  const questions = batch?.questions || [];
+  const totalQuestions = questions.length;
+
+  // Presentation State
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
-  const question = batch.questions[index];
+  const [explanationExpanded, setExplanationExpanded] = useState(true);
+  const [selectedOption, setSelectedOption] = useState(null);
+  const [eliminatedOptions, setEliminatedOptions] = useState(new Set());
+  const [revealedMap, setRevealedMap] = useState({});
 
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    dialog.showModal();
-    return () => dialog.close();
+  // Settings & HUD State
+  const [settings, setSettings] = useState(loadSavedSettings);
+  const [showSettings, setShowSettings] = useState(false);
+  const [isBlackout, setIsBlackout] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(Boolean(document.fullscreenElement));
+
+  // Timer State
+  const [timerRunning, setTimerRunning] = useState(false);
+  const [timerSeconds, setTimerSeconds] = useState(settings.timerDuration);
+
+  const currentQuestion = questions[index];
+
+  const enterFullscreen = useCallback(() => {
+    const elem = document.documentElement;
+    if (!document.fullscreenElement && elem.requestFullscreen) {
+      elem.requestFullscreen().catch(() => {
+        dialogRef.current?.requestFullscreen?.().catch(() => {});
+      });
+    }
   }, []);
 
-  function navigate(nextIndex) {
-    if (nextIndex < 0 || nextIndex >= batch.questions.length) return;
+  const exitFullscreen = useCallback(() => {
+    if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    }
+  }, []);
+
+  const handleToggleFullscreen = useCallback(() => {
+    if (!document.fullscreenElement) {
+      enterFullscreen();
+    } else {
+      exitFullscreen();
+    }
+  }, [enterFullscreen, exitFullscreen]);
+
+  // --------------------------------------------------
+  // Dialog Open/Close Lifecycle & Auto-Fullscreen
+  // --------------------------------------------------
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    if (!dialog.open) {
+      dialog.showModal();
+    }
+
+    // Automatically enter true app-like fullscreen mode on launch
+    enterFullscreen();
+
+    const onFullscreenChange = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    };
+
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+
+    return () => {
+      document.removeEventListener('fullscreenchange', onFullscreenChange);
+      exitFullscreen();
+      if (dialog.open) {
+        dialog.close();
+      }
+    };
+  }, [enterFullscreen, exitFullscreen]);
+
+  // --------------------------------------------------
+  // CSS Custom Properties Sync
+  // --------------------------------------------------
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    const contrastFilters = {
+      high: 'contrast(1.5) brightness(1.1)',
+      soft: 'contrast(0.8) saturate(0.9)',
+      medium: 'none'
+    };
+
+    const colorFilters = {
+      none: 'none',
+      deuteranopia: 'saturate(0.5) hue-rotate(-60deg)',
+      protanopia: 'saturate(0.5) hue-rotate(-30deg)',
+      tritanopia: 'saturate(0.5) hue-rotate(15deg)'
+    };
+
+    dialog.style.setProperty('--qproj-font-size-base', `${settings.textSize}rem`);
+    dialog.style.setProperty('--qproj-contrast-filter', contrastFilters[settings.contrastMode] || 'none');
+    dialog.style.setProperty('--qproj-color-filter', colorFilters[settings.colorBlindnessMode] || 'none');
+    dialog.style.setProperty('--qproj-max-width', settings.maxWidth === 'wide' ? '1100px' : '860px');
+  }, [settings]);
+
+  // --------------------------------------------------
+  // LocalStorage Persistence
+  // --------------------------------------------------
+  useEffect(() => {
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    } catch (e) {
+      console.error('Could not save projection settings:', e);
+    }
+  }, [settings]);
+
+  // --------------------------------------------------
+  // Timer Countdown Logic
+  // --------------------------------------------------
+  useEffect(() => {
+    if (!timerRunning || timerSeconds <= 0) return;
+
+    const interval = setInterval(() => {
+      setTimerSeconds((prev) => Math.max(0, prev - 1));
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [timerRunning, timerSeconds]);
+
+  // Timer Expiration Handler
+  useEffect(() => {
+    if (!timerRunning || timerSeconds !== 0) return;
+
+    setTimerRunning(false);
+
+    if (!settings.isMuted) {
+      playClick?.();
+    }
+
+    if (settings.revealOnExpire && currentQuestion?.correct_answer) {
+      setRevealed(true);
+      setExplanationExpanded(true);
+      setRevealedMap((prev) => ({ ...prev, [index]: true }));
+    }
+
+    if (settings.autoAdvance && index < totalQuestions - 1) {
+      const timeout = setTimeout(() => {
+        handleNavigate(index + 1);
+      }, 3000);
+      return () => clearTimeout(timeout);
+    }
+  }, [timerRunning, timerSeconds, settings, currentQuestion, index, totalQuestions, playClick]);
+
+  // --------------------------------------------------
+  // Navigation & Question State
+  // --------------------------------------------------
+  const handleNavigate = useCallback((nextIndex) => {
+    if (nextIndex < 0 || nextIndex >= totalQuestions) return;
+
     setIndex(nextIndex);
     setRevealed(false);
-    playNavigate();
+    setSelectedOption(null);
+    setEliminatedOptions(new Set());
+    setExplanationExpanded(true);
+
+    if (settings.autoStartNext) {
+      setTimerSeconds(settings.timerDuration);
+      setTimerRunning(true);
+    } else {
+      setTimerRunning(false);
+      setTimerSeconds(settings.timerDuration);
+    }
+
+    playNavigate?.();
+  }, [totalQuestions, settings.autoStartNext, settings.timerDuration, playNavigate]);
+
+  const handleToggleReveal = useCallback(() => {
+    setRevealed((prev) => {
+      const next = !prev;
+      if (next) {
+        setRevealedMap((m) => ({ ...m, [index]: true }));
+        setExplanationExpanded(true);
+      }
+      return next;
+    });
+  }, [index]);
+
+  const handleToggleTimer = useCallback(() => {
+    if (timerRunning) {
+      setTimerRunning(false);
+    } else {
+      if (timerSeconds <= 0) {
+        setTimerSeconds(settings.timerDuration);
+      }
+      setTimerRunning(true);
+    }
+  }, [timerRunning, timerSeconds, settings.timerDuration]);
+
+  const handleExtendTimer = useCallback((secondsToAdd = 15) => {
+    setTimerSeconds((prev) => Math.min(3600, prev + secondsToAdd));
+  }, []);
+
+  const handleToggleBlackout = useCallback(() => {
+    setIsBlackout((prev) => !prev);
+  }, []);
+
+
+  const handleUpdateSetting = useCallback((key, value) => {
+    setSettings((prev) => {
+      const updated = { ...prev, [key]: value };
+      if (key === 'timerDuration' && !timerRunning) {
+        setTimerSeconds(value);
+      }
+      return updated;
+    });
+  }, [timerRunning]);
+
+  const handleResetSettings = useCallback(() => {
+    setSettings(DEFAULT_SETTINGS);
+    setTimerSeconds(DEFAULT_SETTINGS.timerDuration);
+    setTimerRunning(false);
+  }, []);
+
+  const handleChangeTextSize = useCallback((delta) => {
+    setSettings((prev) => ({
+      ...prev,
+      textSize: Math.min(2.0, Math.max(1.0, Math.round((prev.textSize + delta) * 100) / 100))
+    }));
+  }, []);
+
+  const handleCycleContrast = useCallback(() => {
+    setSettings((prev) => {
+      const cycle = { medium: 'high', high: 'soft', soft: 'medium' };
+      return { ...prev, contrastMode: cycle[prev.contrastMode] || 'medium' };
+    });
+  }, []);
+
+  const handleCycleColorBlindness = useCallback(() => {
+    setSettings((prev) => {
+      const cycle = {
+        none: 'deuteranopia',
+        deuteranopia: 'protanopia',
+        protanopia: 'tritanopia',
+        tritanopia: 'none'
+      };
+      return { ...prev, colorBlindnessMode: cycle[prev.colorBlindnessMode] || 'none' };
+    });
+  }, []);
+
+  const handleToggleEliminateOption = useCallback((optionKey) => {
+    setEliminatedOptions((prev) => {
+      const next = new Set(prev);
+      if (next.has(optionKey)) {
+        next.delete(optionKey);
+      } else {
+        next.add(optionKey);
+      }
+      return next;
+    });
+  }, []);
+
+  // --------------------------------------------------
+  // Presentation Clicker & Keyboard Control
+  // --------------------------------------------------
+  useProjectionKeyboard({
+    dialogRef,
+    onNext: () => handleNavigate(index + 1),
+    onPrev: () => handleNavigate(index - 1),
+    onToggleReveal: handleToggleReveal,
+    onToggleTimer: handleToggleTimer,
+    onExtendTimer: handleExtendTimer,
+    onToggleBlackout: handleToggleBlackout,
+    onToggleSettings: (forcedState) => setShowSettings(forcedState !== undefined ? forcedState : (s) => !s),
+    onToggleFullscreen: handleToggleFullscreen,
+    onResetSettings: handleResetSettings,
+    onChangeTextSize: handleChangeTextSize,
+    onCycleContrast: handleCycleContrast,
+    onCycleColorBlindness: handleCycleColorBlindness,
+    onSelectOption: (key) => !revealed && setSelectedOption((curr) => curr === key ? null : key),
+    onClose,
+    isBlackout,
+    showSettings
+  });
+
+  if (!currentQuestion) {
+    return null;
   }
 
-  function handleKeyDown(event) {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-      event.preventDefault();
-      navigate(index + (event.key === 'ArrowRight' ? 1 : -1));
-    }
-  }
+  const contrastClass =
+    settings.contrastMode === 'high'
+      ? 'question-projection--contrast-high'
+      : settings.contrastMode === 'soft'
+        ? 'question-projection--contrast-soft'
+        : '';
 
   return (
-    <dialog ref={dialogRef} className="question-projection" aria-labelledby="projection-title" onCancel={(event) => { event.preventDefault(); onClose(); }} onKeyDown={handleKeyDown}>
-      <header className="question-projection-header">
-        <div className="question-projection-brand"><Presentation size={20} aria-hidden="true" /><span>Projection mode</span></div>
-        <span className="question-projection-context">{[batch.indicator.subject, batch.indicator.level].filter(Boolean).join(' · ')}</span>
-        <button type="button" onClick={onClose} aria-label="Exit projection mode"><X size={20} aria-hidden="true" /><span>Exit</span></button>
-      </header>
+    <dialog
+      ref={dialogRef}
+      className={`question-projection ${contrastClass}`}
+      aria-labelledby="projection-question-title"
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose?.();
+      }}
+    >
+      {/* 1. Dedicated Top Navigation Bar */}
+      <ProjectionNavbar
+        batch={batch}
+        currentIndex={index}
+        totalQuestions={totalQuestions}
+        revealedMap={revealedMap}
+        onNavigate={handleNavigate}
+        timerRunning={timerRunning}
+        timerSeconds={timerSeconds}
+        onToggleTimer={handleToggleTimer}
+        onExtendTimer={handleExtendTimer}
+        isBlackout={isBlackout}
+        onToggleBlackout={handleToggleBlackout}
+        isFullscreen={isFullscreen}
+        onToggleFullscreen={handleToggleFullscreen}
+        showSettings={showSettings}
+        onToggleSettings={setShowSettings}
+        onClose={onClose}
+        contrastMode={settings.contrastMode}
+        colorBlindnessMode={settings.colorBlindnessMode}
+      />
+
+      {/* 2. Dedicated Settings Drawer / HUD Tray */}
+      <ProjectionSettingsTray
+        isOpen={showSettings}
+        onClose={() => setShowSettings(false)}
+        settings={settings}
+        onUpdateSetting={handleUpdateSetting}
+        onResetSettings={handleResetSettings}
+      />
+
+      {/* 3. Blackout Focus Curtain */}
+      {isBlackout && <ProjectionBlackout onResume={handleToggleBlackout} />}
+
+      {/* 4. Main Interactive Question Stage */}
       <main className="question-projection-content">
-        <div className="question-projection-card" aria-live="polite" aria-atomic="true">
-          <div className="question-projection-eyebrow"><span>QUESTION {index + 1}</span><span>{String(index + 1).padStart(2, '0')} / {String(batch.questions.length).padStart(2, '0')}</span></div>
-          <h2 id="projection-title">{question.question_text}</h2>
-          <ul className="question-projection-options">
-            {Object.entries(question.options).map(([key, value]) => <li key={key} className={revealed && key === question.correct_answer ? 'is-answer' : ''}><span>{key}</span><div>{value}</div></li>)}
-          </ul>
-          {revealed && <div className="question-projection-answer"><strong>Answer: {question.correct_answer}</strong>{question.explanation && <p>{question.explanation}</p>}</div>}
-        </div>
+        <ProjectionCard
+          question={currentQuestion}
+          currentIndex={index}
+          totalQuestions={totalQuestions}
+          revealed={revealed}
+          selectedOption={selectedOption}
+          onSelectOption={setSelectedOption}
+          eliminatedOptions={eliminatedOptions}
+          onToggleEliminateOption={handleToggleEliminateOption}
+          explanationExpanded={explanationExpanded}
+          onToggleExplanation={() => setExplanationExpanded((e) => !e)}
+        />
       </main>
-      <footer className="question-projection-footer">
-        <button type="button" onClick={() => navigate(index - 1)} disabled={index === 0}><ChevronLeft size={20} aria-hidden="true" /> Previous</button>
-        <button type="button" className="question-projection-reveal" onClick={() => { setRevealed(!revealed); playClick(); }}>{revealed ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}{revealed ? 'Hide answer' : 'Show answer'}</button>
-        <button type="button" onClick={() => navigate(index + 1)} disabled={index === batch.questions.length - 1}>Next <ChevronRight size={20} aria-hidden="true" /></button>
-      </footer>
+
+      {/* 5. Clean, Distraction-Free Presentation Footer */}
+      <ProjectionFooter
+        currentIndex={index}
+        totalQuestions={totalQuestions}
+        revealed={revealed}
+        selectedOption={selectedOption}
+        onPrev={() => handleNavigate(index - 1)}
+        onNext={() => handleNavigate(index + 1)}
+        onToggleReveal={handleToggleReveal}
+      />
     </dialog>
   );
 }
