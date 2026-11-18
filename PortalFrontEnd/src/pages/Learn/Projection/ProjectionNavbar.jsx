@@ -4,7 +4,8 @@ import {
   Minimize2,
   SlidersHorizontal,
   Moon,
-  X
+  X,
+  SettingsIcon
 } from 'lucide-react';
 import ProjectionTimer from './ProjectionTimer';
 
@@ -116,7 +117,7 @@ export default function ProjectionNavbar({
             aria-expanded={showSettings}
           >
             <SlidersHorizontal size={16} />
-            <span className="projection-settings-label">Settings</span>
+            <span className="projection-settings-label"><SettingsIcon /></span>
             {hasActiveModifiers && (
               <span className="projection-settings-indicator-dot" title="Accessibility mode active" />
             )}

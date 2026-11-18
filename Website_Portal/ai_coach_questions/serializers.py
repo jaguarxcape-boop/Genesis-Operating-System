@@ -16,6 +16,7 @@ from .models import (
     GeneratedQuestion,
     QuestionEditHistory,
     QuestionUsageLog,
+    PublicQuestionGeneration,
 )
 from lessons.models import CurriculumIndicator
 
@@ -398,6 +399,8 @@ class CurriculumIndicatorSerializer(serializers.ModelSerializer):
 
 
 class PublicQuestionGenerationSerializer(serializers.Serializer):
+    visitor_id = serializers.UUIDField(required=False, allow_null=True)
+    is_regeneration = serializers.BooleanField(required=False, default=False)
     indicator = serializers.PrimaryKeyRelatedField(
         queryset=CurriculumIndicator.objects.select_related(
             'content_standard__sub_strand__strand__subject',
@@ -433,4 +436,44 @@ class PublicQuestionGenerationSerializer(serializers.Serializer):
             raise serializers.ValidationError({'indicators': 'Indicators must belong to the same subject and class.'})
         attrs['indicators'] = indicators
         return attrs
+
+
+class PublicQuestionEventSerializer(serializers.Serializer):
+    EVENT_CHOICES = [
+        ('launched_projection', 'Launched QuestionProjection'),
+        ('exported_word_doc', 'Exported Word Document'),
+        ('copied_to_clipboard', 'Copied to Clipboard'),
+    ]
+    generation_id = serializers.IntegerField(min_value=1)
+    event = serializers.ChoiceField(choices=EVENT_CHOICES)
+
+
+class PublicQuestionFeedbackSerializer(serializers.Serializer):
+    generation_id = serializers.IntegerField(min_value=1)
+    helpful = serializers.BooleanField()
+    rating = serializers.IntegerField(min_value=1, max_value=5, required=False, allow_null=True)
+    reason = serializers.CharField(max_length=30, required=False, allow_blank=True)
+    comment = serializers.CharField(max_length=1000, required=False, allow_blank=True)
+
+
+class PublicQuestionRecentItemSerializer(serializers.ModelSerializer):
+    """Summarized item for visitor recent generations history."""
+    class Meta:
+        model = PublicQuestionGeneration
+        fields = [
+            'id',
+            'status',
+            'subject',
+            'level',
+            'indicator_codes',
+            'bloom_level',
+            'difficulty_level',
+            'quantity_requested',
+            'quantity_generated',
+            'launched_projection',
+            'exported_word_doc',
+            'created_at',
+        ]
+
+
 

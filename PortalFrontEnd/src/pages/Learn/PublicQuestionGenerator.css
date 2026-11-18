@@ -437,3 +437,235 @@
   .public-questions .learn-choice-card:hover { transform: none; }
   .public-questions-strand-group summary svg { transition: none; }
 }
+
+
+/* --------------------------------------------------------------------------
+   Recent Classes Memory Strip (Bit 1)
+   -------------------------------------------------------------------------- */
+.public-questions-recent-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 20px;
+  padding: 10px 14px;
+  background: var(--learn-surface-raised);
+  border: 1px solid var(--learn-border);
+  border-radius: 12px;
+}
+
+.public-questions-recent-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--learn-muted);
+  font-size: 0.775rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.public-questions-recent-label svg {
+  color: var(--learn-accent);
+}
+
+.public-questions-recent-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.public-questions-recent-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  min-height: 32px !important;
+  height: 32px !important;
+  padding: 0 12px !important;
+  border-radius: 999px !important;
+  background: var(--learn-surface) !important;
+  border: 1px solid var(--learn-border) !important;
+  color: var(--learn-text) !important;
+  font-size: 0.825rem !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  transition: all 0.15s ease !important;
+  white-space: nowrap;
+}
+
+.public-questions-recent-pill:hover {
+  background: var(--learn-accent-soft) !important;
+  border-color: var(--learn-accent) !important;
+  color: var(--learn-accent) !important;
+  transform: translateY(-1px);
+}
+
+.public-questions-recent-pill strong {
+  font-weight: 700;
+  color: var(--learn-text);
+}
+
+.public-questions-recent-pill:hover strong {
+  color: var(--learn-accent);
+}
+
+
+/* --------------------------------------------------------------------------
+   Jump Back In Hero Card (Bit 2)
+   -------------------------------------------------------------------------- */
+.public-questions-resume-card {
+  position: relative;
+  margin: 0 0 24px;
+  padding: clamp(16px, 2.5vw, 24px);
+  background: radial-gradient(ellipse at 80% 0%, rgba(56, 189, 248, 0.08), var(--learn-surface-raised) 70%);
+  border: 1px solid var(--learn-border);
+  border-left: 4px solid var(--learn-accent);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.25);
+}
+
+.public-questions-resume-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.public-questions-resume-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--learn-accent);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.public-questions-resume-time {
+  font-size: 0.775rem;
+  color: var(--learn-muted);
+}
+
+.public-questions-resume-title {
+  margin: 0 0 6px;
+  font-size: clamp(1.1rem, 2.5vw, 1.35rem);
+  font-weight: 750;
+  color: var(--learn-text);
+  letter-spacing: -0.015em;
+}
+
+.public-questions-resume-desc {
+  margin: 0 0 16px;
+  font-size: 0.9rem;
+  color: var(--learn-muted);
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.public-questions-resume-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.public-questions-resume-actions button {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-height: 38px !important;
+  height: 38px !important;
+  padding: 0 16px !important;
+  font-size: 0.85rem !important;
+  font-weight: 650 !important;
+  border-radius: 999px !important;
+}
+
+.public-questions-resume-actions button.primary {
+  background: var(--learn-accent) !important;
+  color: var(--learn-surface) !important;
+  border-color: var(--learn-accent) !important;
+}
+
+
+/* --------------------------------------------------------------------------
+   Bit 3: Next in Syllabus Card (Step 4 — after question list)
+   -------------------------------------------------------------------------- */
+.public-questions-next-indicator-card {
+  position: relative;
+  margin: 24px 0 0;
+  padding: clamp(18px, 2.5vw, 28px);
+  background: radial-gradient(ellipse at 20% 100%, rgba(56, 189, 248, 0.07), var(--learn-surface-raised) 70%);
+  border: 1px solid var(--learn-border);
+  border-left: 4px solid var(--learn-accent);
+  border-radius: 16px;
+  box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.18);
+}
+
+.public-questions-next-kicker {
+  display: inline-block;
+  color: var(--learn-accent);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.public-questions-next-title {
+  margin: 0 0 4px;
+  font-size: clamp(1.05rem, 2.2vw, 1.25rem);
+  font-weight: 750;
+  color: var(--learn-text);
+  letter-spacing: -0.015em;
+}
+
+.public-questions-next-desc {
+  margin: 0 0 16px;
+  font-size: 0.875rem;
+  color: var(--learn-muted);
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.public-questions-next-indicator-card button.primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 20px;
+  font-size: 0.875rem;
+  font-weight: 650;
+  border-radius: 999px;
+  background: var(--learn-accent);
+  color: var(--learn-surface);
+  border: 1px solid var(--learn-accent);
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+
+.public-questions-next-indicator-card button.primary:hover {
+  filter: brightness(1.12);
+}
+
+/* Responsive: stack on small screens */
+@media (max-width: 480px) {
+  .public-questions-next-indicator-card {
+    padding: 14px;
+    border-radius: 12px;
+  }
+  .public-questions-next-indicator-card button.primary {
+    width: 100%;
+    justify-content: center;
+  }
+}

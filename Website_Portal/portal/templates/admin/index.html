@@ -20,5 +20,25 @@
       </p>
     </section>
   {% endif %}
+  {% if public_question_generator %}
+    <section class="module" aria-labelledby="public-question-generator-heading" style="margin-bottom: 20px;">
+      <h2 id="public-question-generator-heading">Public Question Generator — last {{ public_question_generator.window_days }} days</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; padding: 16px;">
+        <div><strong>{{ public_question_generator.unique_visitors }}</strong><br>Unique browsers with questions</div>
+        <div><strong>{{ public_question_generator.total_questions }}</strong><br>Total questions generated</div>
+        <div><strong>{{ public_question_generator.successful_requests }}</strong><br>Successful requests</div>
+        <div><strong>{{ public_question_generator.failed_requests }}</strong><br>Failed requests</div>
+        <div><strong>{{ public_question_generator.projection_sessions }}</strong><br>Classroom projection ({{ public_question_generator.projection_rate }}%)</div>
+        <div><strong>{{ public_question_generator.word_exports }}</strong><br>Word doc exports</div>
+        <div><strong>{{ public_question_generator.avg_quality }}/100</strong><br>Avg WAEC quality score</div>
+        <div><strong>{{ public_question_generator.feedback_responses }}</strong><br>Feedback ({{ public_question_generator.helpful_rate }}% helpful)</div>
+      </div>
+      <p style="padding: 0 16px 12px;">
+        <a href="{% url 'portal_admin:ai_coach_questions_publicquestionfeedback_changelist' %}">Review question feedback</a>
+        &nbsp;|&nbsp;
+        <a href="{% url 'portal_admin:ai_coach_questions_publicquestiongeneration_changelist' %}">View question generation records</a>
+      </p>
+    </section>
+  {% endif %}
   {{ block.super }}
 {% endblock %}

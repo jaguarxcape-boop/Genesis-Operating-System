@@ -1,4 +1,6 @@
 from django.contrib import admin
+from django.db.models import Count, Q, Avg, Sum
+
 from .models import (
     QuestionGeneratorConfig,
     GeneratedQuestion,
@@ -6,7 +8,21 @@ from .models import (
     QuestionUsageLog,
     RateLimitTracker,
     SystemRateLimitTracker,
+    PublicQuestionGeneration,
+    PublicQuestionFeedback,
 )
+
+
+class SuperuserOnlyMetricsAdmin(admin.ModelAdmin):
+    def has_module_permission(self, request):
+        return request.user.is_superuser
+
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_superuser
+
 
 
 class QuestionGeneratorConfigAdmin(admin.ModelAdmin):
@@ -88,6 +104,111 @@ class SystemRateLimitTrackerAdmin(admin.ModelAdmin):
     readonly_fields = ('id', 'created_at', 'updated_at')
 
 
+class PublicQuestionGenerationAdmin(SuperuserOnlyMetricsAdmin):
+    list_display = (
+        'id', 'created_at', 'visitor_id', 'subject', 'level',
+        'quantity_generated', 'avg_quality_score', 'status',
+        'launched_projection', 'exported_word_doc', 'duration_ms', 'provider',
+    )
+    list_filter = (
+        'status', 'subject', 'level', 'launched_projection',
+        'exported_word_doc', 'bloom_level', 'difficulty_level',
+        'provider', 'is_regeneration', 'created_at',
+    )
+    search_fields = ('visitor_id', 'subject', 'level')
+    readonly_fields = (
+        'id', 'visitor_id', 'user', 'status', 'subject', 'level',
+        'indicator_codes', 'bloom_level', 'difficulty_level',
+        'quantity_requested', 'quantity_generated', 'avg_quality_score',
+        'provider', 'duration_ms', 'http_status', 'is_regeneration',
+        'error_message', 'launched_projection', 'exported_word_doc',
+        'copied_to_clipboard', 'created_at', 'completed_at',
+    )
+    change_list_template = 'admin/ai_coach_questions/publicquestiongeneration/change_list.html'
+
+    def has_add_permission(self, request):
+        return False
+
+    def changelist_view(self, request, extra_context=None):
+        response = super().changelist_view(request, extra_context=extra_context)
+        if hasattr(response, 'context_data') and 'cl' in response.context_data:
+            filtered_rows = response.context_data['cl'].queryset
+            agg = filtered_rows.aggregate(
+                unique_browsers=Count('visitor_id', distinct=True),
+                successful_browsers=Count(
+                    'visitor_id',
+                    filter=Q(status=PublicQuestionGeneration.STATUS_SUCCEEDED),
+                    distinct=True,
+                ),
+                total_requests=Count('id'),
+                successful_requests=Count(
+                    'id',
+                    filter=Q(status=PublicQuestionGeneration.STATUS_SUCCEEDED),
+                ),
+                failed_requests=Count(
+                    'id',
+                    filter=Q(status=PublicQuestionGeneration.STATUS_FAILED),
+                ),
+                rate_limited_requests=Count(
+                    'id',
+                    filter=Q(status=PublicQuestionGeneration.STATUS_RATE_LIMITED),
+                ),
+                total_questions=Sum(
+                    'quantity_generated',
+                    filter=Q(status=PublicQuestionGeneration.STATUS_SUCCEEDED),
+                ),
+                projection_sessions=Count(
+                    'id',
+                    filter=Q(launched_projection=True),
+                ),
+                word_exports=Count(
+                    'id',
+                    filter=Q(exported_word_doc=True),
+                ),
+                avg_quality=Avg(
+                    'avg_quality_score',
+                    filter=Q(status=PublicQuestionGeneration.STATUS_SUCCEEDED),
+                ),
+                avg_duration=Avg(
+                    'duration_ms',
+                    filter=Q(status=PublicQuestionGeneration.STATUS_SUCCEEDED),
+                ),
+                feedback_responses=Count('feedback', distinct=True),
+                helpful_feedbacks=Count(
+                    'feedback',
+                    filter=Q(feedback__helpful=True),
+                    distinct=True,
+                ),
+            )
+            agg['total_questions'] = agg['total_questions'] or 0
+            agg['avg_quality'] = round(agg['avg_quality'], 1) if agg['avg_quality'] is not None else 0.0
+            agg['avg_duration_sec'] = round((agg['avg_duration'] or 0) / 1000, 1)
+            agg['projection_rate'] = (
+                round(agg['projection_sessions'] * 100 / agg['successful_requests'], 1)
+                if agg['successful_requests'] else 0
+            )
+            agg['feedback_rate'] = (
+                round(agg['feedback_responses'] * 100 / agg['successful_requests'], 1)
+                if agg['successful_requests'] else 0
+            )
+            agg['helpful_rate'] = (
+                round(agg['helpful_feedbacks'] * 100 / agg['feedback_responses'], 1)
+                if agg['feedback_responses'] else 0
+            )
+            response.context_data['question_metrics'] = agg
+        return response
+
+
+class PublicQuestionFeedbackAdmin(SuperuserOnlyMetricsAdmin):
+    list_display = ('id', 'created_at', 'generation', 'helpful', 'rating', 'reason')
+    list_filter = ('helpful', 'rating', 'reason', 'created_at')
+    search_fields = ('generation__subject', 'generation__level', 'comment')
+    readonly_fields = ('generation', 'helpful', 'rating', 'reason', 'comment', 'created_at', 'updated_at')
+
+    def has_add_permission(self, request):
+        return False
+
+
 # Register models
 try:
     admin.site.register(QuestionGeneratorConfig, QuestionGeneratorConfigAdmin)
@@ -96,5 +217,7 @@ try:
     admin.site.register(QuestionUsageLog, QuestionUsageLogAdmin)
     admin.site.register(RateLimitTracker, RateLimitTrackerAdmin)
     admin.site.register(SystemRateLimitTracker, SystemRateLimitTrackerAdmin)
+    admin.site.register(PublicQuestionGeneration, PublicQuestionGenerationAdmin)
+    admin.site.register(PublicQuestionFeedback, PublicQuestionFeedbackAdmin)
 except admin.sites.AlreadyRegistered:
     pass

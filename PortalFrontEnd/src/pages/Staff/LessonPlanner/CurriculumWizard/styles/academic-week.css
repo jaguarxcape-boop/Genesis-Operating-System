@@ -218,6 +218,43 @@
   box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
 }
 
+.logistics-input--invalid {
+  border-color: #f87171;
+  background: rgba(248, 113, 113, 0.08);
+  color: #fca5a5;
+}
+
+.logistics-input--invalid:focus {
+  border-color: #f87171;
+  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.2);
+}
+
+.date-range-field--invalid label {
+  color: #fca5a5;
+}
+
+.weekly-indicator-warning--invalid {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgba(248, 113, 113, 0.1);
+  border: 1px solid rgba(248, 113, 113, 0.3);
+  border-radius: 8px;
+  color: #fca5a5;
+  font-size: 0.82rem;
+}
+
+.disclosure-chevron {
+  font-size: 0.65rem;
+  color: var(--color-text-muted, #64748b);
+  transition: transform 0.2s ease;
+}
+
+.academic-week-details[open] .disclosure-chevron {
+  transform: rotate(180deg);
+}
+
 .selector-hint {
   display: block;
   font-size: 0.78rem;
@@ -341,6 +378,23 @@
 /* ──────────────────────────────────────────────────────────────────────────
    Responsive Breakpoints
    ────────────────────────────────────────────────────────────────────────── */
+@media (min-width: 769px) and (max-width: 1151px) {
+  .logistics-input {
+    min-height: 48px;
+    font-size: 1rem;
+  }
+
+  .selector-label {
+    font-size: 0.92rem;
+    margin-bottom: 10px;
+  }
+
+  .academic-week-fields {
+    gap: 24px;
+    margin-bottom: 28px;
+  }
+}
+
 @media (max-width: 680px) {
   .academic-week-summary {
     align-items: stretch;

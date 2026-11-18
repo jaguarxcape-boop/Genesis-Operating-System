@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, CalendarDays } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarDays, AlertCircle } from 'lucide-react';
 import { formatDateLabel } from './utils';
 
 export default function Step3AcademicWeek({
@@ -45,18 +45,42 @@ export default function Step3AcademicWeek({
           <div className="selector-field">
             <label className="selector-label" htmlFor="planner-date-start">Dates for this plan (optional)</label>
             <div className="date-range-inputs">
-              <div className="date-range-field">
+              <div className={`date-range-field${dateRangeStart && dateRangeEnd && dateRangeEnd < dateRangeStart ? ' date-range-field--invalid' : ''}`}>
                 <label htmlFor="planner-date-start">Start date</label>
-                <input id="planner-date-start" type="date" value={dateRangeStart} onChange={(event) => handleWeekStartChange(event.target.value)} className="logistics-input" />
+                <input
+                  id="planner-date-start"
+                  type="date"
+                  value={dateRangeStart}
+                  onChange={(event) => handleWeekStartChange(event.target.value)}
+                  className={`logistics-input${dateRangeStart && dateRangeEnd && dateRangeEnd < dateRangeStart ? ' logistics-input--invalid' : ''}`}
+                  aria-invalid={dateRangeStart && dateRangeEnd && dateRangeEnd < dateRangeStart ? 'true' : 'false'}
+                />
               </div>
               <span className="date-range-arrow" aria-hidden="true"><ArrowRight size={16} /></span>
-              <div className="date-range-field">
+              <div className={`date-range-field${dateRangeStart && dateRangeEnd && dateRangeEnd < dateRangeStart ? ' date-range-field--invalid' : ''}`}>
                 <label htmlFor="planner-date-end">End date</label>
-                <input id="planner-date-end" type="date" value={dateRangeEnd} onChange={(event) => setDateRangeEnd(event.target.value)} className="logistics-input" />
+                <input
+                  id="planner-date-end"
+                  type="date"
+                  min={dateRangeStart || undefined}
+                  value={dateRangeEnd}
+                  onChange={(event) => setDateRangeEnd(event.target.value)}
+                  className={`logistics-input${dateRangeStart && dateRangeEnd && dateRangeEnd < dateRangeStart ? ' logistics-input--invalid' : ''}`}
+                  aria-invalid={dateRangeStart && dateRangeEnd && dateRangeEnd < dateRangeStart ? 'true' : 'false'}
+                  aria-errormessage={dateRangeStart && dateRangeEnd && dateRangeEnd < dateRangeStart ? 'date-range-error' : undefined}
+                />
               </div>
             </div>
-            {Boolean(dateRangeStart) !== Boolean(dateRangeEnd) && <p className="weekly-indicator-warning">Enter both dates, or clear both dates.</p>}
-            {dateRangeStart && dateRangeEnd && dateRangeEnd < dateRangeStart && <p className="weekly-indicator-warning">The end date must not be before the start date.</p>}
+            {Boolean(dateRangeStart) !== Boolean(dateRangeEnd) && (
+              <p className="weekly-indicator-warning" role="alert">
+                <AlertCircle size={14} aria-hidden="true" /> Enter both dates, or clear both dates.
+              </p>
+            )}
+            {dateRangeStart && dateRangeEnd && dateRangeEnd < dateRangeStart && (
+              <p className="weekly-indicator-warning weekly-indicator-warning--invalid" id="date-range-error" role="alert">
+                <AlertCircle size={14} aria-hidden="true" /> The end date must not be before the start date.
+              </p>
+            )}
           </div>
           <div className="selector-field academic-week-number-field">
             <label className="selector-label" htmlFor="planner-week">Week number</label>
@@ -68,6 +92,7 @@ export default function Step3AcademicWeek({
           <summary>
             <span>Term and class stream</span>
             {(term || classStream) && <small>{[term, classStream].filter(Boolean).join(' · ')}</small>}
+            <span className="disclosure-chevron" aria-hidden="true">▾</span>
           </summary>
           <div className="academic-week-details-fields">
             <div className="selector-field"><label className="selector-label" htmlFor="planner-term">Academic term (optional)</label><input id="planner-term" maxLength={80} value={term} onChange={(event) => setTerm(event.target.value)} className="logistics-input" placeholder="e.g. Term 1" /></div>

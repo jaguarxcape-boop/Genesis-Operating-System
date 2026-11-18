@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
+import { ChevronRight } from 'lucide-react';
 import ProjectionNavbar from './Projection/ProjectionNavbar';
 import ProjectionSettingsTray from './Projection/ProjectionSettingsTray';
 import ProjectionCard from './Projection/ProjectionCard';
@@ -40,7 +41,9 @@ function loadSavedSettings() {
 
 export default function QuestionProjection({
   batch,
+  nextIndicator,
   onClose,
+  onNextIndicator,
   playNavigate,
   playClick
 }) {
@@ -395,6 +398,24 @@ export default function QuestionProjection({
           explanationExpanded={explanationExpanded}
           onToggleExplanation={() => setExplanationExpanded((e) => !e)}
         />
+
+        {/* Bit 3: Next in Syllabus prompt — visible on last question after reveal */}
+        {nextIndicator && index === totalQuestions - 1 && revealed && (
+          <div className="projection-next-indicator-banner" role="complementary" aria-label="Next syllabus indicator">
+            <span className="projection-next-kicker">NEXT IN SYLLABUS</span>
+            <p className="projection-next-label">{nextIndicator.code}: {nextIndicator.description}</p>
+            <button
+              type="button"
+              className="projection-next-btn"
+              onClick={() => {
+                onClose?.();
+                onNextIndicator?.(nextIndicator);
+              }}
+            >
+              Prepare next indicator <ChevronRight size={16} aria-hidden="true" />
+            </button>
+          </div>
+        )}
       </main>
 
       {/* 5. Clean, Distraction-Free Presentation Footer */}

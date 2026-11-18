@@ -1,10 +1,11 @@
 
 
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   AlertCircle, ArrowLeft, ArrowRight, BookOpenCheck, Check, ChevronDown, ChevronLeft, ChevronRight,
-  ClipboardList, Download, FileText, Lightbulb, LoaderCircle, Pencil, Presentation, RefreshCw, Search, Sparkles, Target,
+  ClipboardList, Download, FileText, Lightbulb, LoaderCircle, Pencil, Presentation, RefreshCw, RotateCcw, Search, Sparkles, Target,
 } from 'lucide-react';
 import { API_BASE_URL } from '../../api/config';
 import { fetchCurriculumCatalog, fetchCurriculumTree } from '../../api/staff/lessons';
@@ -12,7 +13,10 @@ import { useSound } from '../../hooks/useSound';
 import QuestionProjection from './QuestionProjection';
 import { indicatorIdsForStrand, indicatorIdsForSubStrand, suggestedQuestionCount, updateIndicatorsForStrand } from './questionCoverage';
 import CurriculumSearchEngine from './CurriculumSearchEngine';
+import { getPublicQuestionVisitorId, recordQuestionEvent } from '../../utils/publicQuestionAnalytics';
+import { getRecentClasses, recordClassContext, recordLastBatch, getLastBatch, formatRelativeTime, syncRecentGenerationsFromServer } from '../../utils/publicQuestionMemory';
 import './PublicQuestionGenerator.css';
+import '../../styles/shared-components.css';
 
 const API = `${API_BASE_URL}/ai-coach/question-generator/public`;
 const STORAGE_KEY = 'genesis_public_question_batch';
@@ -55,24 +59,89 @@ async function request(url, options = {}) {
 
 export default function PublicQuestionGenerator({ onWorkflowStateChange, onGenerationStateChange }) {
   const { playNavigate, playSelect, playGenerate, playSuccess, playError, playClick } = useSound();
-  const [step, setStep] = useState(1);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [step, setStep] = useState(() => {
+    try {
+      const search = new URLSearchParams(window.location.search);
+      const paramStep = Number(search.get('step'));
+      if (paramStep >= 2 && paramStep <= 4) return paramStep;
+    } catch {
+      // fallback
+    }
+    return 1;
+  });
   const [search, setSearch] = useState('');
   const [singleSearch, setSingleSearch] = useState('');
   const [page, setPage] = useState(1);
-  const [level, setLevel] = useState('');
-  const [subject, setSubject] = useState('');
-  const [mode, setMode] = useState(null);
-  const [singleStage, setSingleStage] = useState('subject');
-  const [department, setDepartment] = useState('');
+  const [level, setLevel] = useState(() => {
+    try {
+      const search = new URLSearchParams(window.location.search);
+      return search.get('level') || '';
+    } catch {}
+    return '';
+  });
+  const [subject, setSubject] = useState(() => {
+    try {
+      const search = new URLSearchParams(window.location.search);
+      return search.get('subject') || '';
+    } catch {}
+    return '';
+  });
+  const [mode, setMode] = useState(() => {
+    try {
+      const search = new URLSearchParams(window.location.search);
+      const paramMode = search.get('mode');
+      if (paramMode === 'single' || paramMode === 'mock') return paramMode;
+    } catch {}
+    return null;
+  });
+  const [singleStage, setSingleStage] = useState(() => {
+    try {
+      const search = new URLSearchParams(window.location.search);
+      const paramStage = search.get('stage');
+      if (paramStage && SINGLE_STAGES.includes(paramStage)) return paramStage;
+    } catch {}
+    return 'subject';
+  });
+  const [department, setDepartment] = useState(() => {
+    try {
+      const search = new URLSearchParams(window.location.search);
+      const dept = search.get('department');
+      if (dept) return dept;
+      const lvl = search.get('level');
+      if (lvl) {
+        return DEPARTMENTS.find((item) => item.levels.includes(lvl))?.name || '';
+      }
+    } catch {}
+    return '';
+  });
   const [scope, setScope] = useState('all');
   const [coverageMode, setCoverageMode] = useState(null);
   const [wholeStrandIds, setWholeStrandIds] = useState([]);
   const [tree, setTree] = useState(null);
   const [treeError, setTreeError] = useState('');
   const [treeAttempt, setTreeAttempt] = useState(0);
-  const [strandId, setStrandId] = useState('');
-  const [subStrandId, setSubStrandId] = useState('');
-  const [standardId, setStandardId] = useState('');
+  const [strandId, setStrandId] = useState(() => {
+    try {
+      const search = new URLSearchParams(window.location.search);
+      return search.get('strand') || '';
+    } catch {}
+    return '';
+  });
+  const [subStrandId, setSubStrandId] = useState(() => {
+    try {
+      const search = new URLSearchParams(window.location.search);
+      return search.get('sub_strand') || '';
+    } catch {}
+    return '';
+  });
+  const [standardId, setStandardId] = useState(() => {
+    try {
+      const search = new URLSearchParams(window.location.search);
+      return search.get('standard') || '';
+    } catch {}
+    return '';
+  });
   const [selectedIds, setSelectedIds] = useState([]);
   const [catalog, setCatalog] = useState(null);
   const [catalogError, setCatalogError] = useState('');
@@ -99,6 +168,8 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   const previousStep = useRef(step);
   const previousMode = useRef(mode);
   const [singleSearchMode, setSingleSearchMode] = useState(false);
+  const [recentClasses, setRecentClasses] = useState(() => getRecentClasses());
+  const [lastBatch, setLastBatch] = useState(() => getLastBatch());
   const [batch, setBatch] = useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
@@ -108,6 +179,203 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
       return null;
     }
   });
+
+  // Bit 4: Background sync recent classes from backend if local storage has none
+  useEffect(() => {
+    if (recentClasses.length === 0) {
+      const visitorId = getPublicQuestionVisitorId();
+      syncRecentGenerationsFromServer(visitorId).then((serverRecents) => {
+        if (serverRecents && serverRecents.length > 0) {
+          setRecentClasses(getRecentClasses());
+        }
+      });
+    }
+  }, [recentClasses.length]);
+
+  // Phase 1 (Navigation): Sync projection modal with URL searchParams & browser history
+  const isProjectionRequested = searchParams.get('view') === 'projection';
+
+  useEffect(() => {
+    if (isProjectionRequested && batch && !projecting) {
+      setProjecting(true);
+    } else if (!isProjectionRequested && projecting) {
+      setProjecting(false);
+    }
+  }, [isProjectionRequested, batch, projecting]);
+
+  const handleOpenProjection = useCallback(() => {
+    if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    }
+    if (batch?.generation_id) {
+      recordQuestionEvent(batch.generation_id, 'launched_projection');
+    }
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set('view', 'projection');
+      return next;
+    });
+    setProjecting(true);
+    playNavigate();
+  }, [batch, setSearchParams, playNavigate]);
+
+  const handleCloseProjection = useCallback(() => {
+    if (searchParams.get('view') === 'projection') {
+      setSearchParams((prev) => {
+        const next = new URLSearchParams(prev);
+        next.delete('view');
+        return next;
+      });
+    }
+    setProjecting(false);
+    playNavigate();
+  }, [searchParams, setSearchParams, playNavigate]);
+
+  // Phase 2 (Navigation): Sync step with URL searchParams (browser Back / Forward support)
+  useEffect(() => {
+    const rawStep = searchParams.get('step');
+    const paramStep = rawStep ? Number(rawStep) : 1;
+    const targetStep = paramStep >= 1 && paramStep <= 4 ? paramStep : 1;
+    // Step 4 is only safe if a batch exists in state or localStorage
+    const safeStep = targetStep === 4 && !batch ? 1 : targetStep;
+    if (safeStep !== step) {
+      setStep(safeStep);
+    }
+  }, [searchParams, batch, step]);
+
+  // Phase 3 (Navigation): Sync mode and singleStage with URL searchParams (browser Back/Forward in Step 1)
+  useEffect(() => {
+    const paramMode = searchParams.get('mode');
+    const safeMode = paramMode === 'single' || paramMode === 'mock' ? paramMode : null;
+    if (safeMode !== mode) {
+      setMode(safeMode);
+    }
+
+    const paramStage = searchParams.get('stage');
+    if (safeMode === 'single') {
+      const safeStage = paramStage && SINGLE_STAGES.includes(paramStage) ? paramStage : 'subject';
+      if (safeStage !== singleStage) {
+        setSingleStage(safeStage);
+      }
+    }
+  }, [searchParams, mode, singleStage]);
+
+  const switchMode = useCallback((newMode, { replace = false } = {}) => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (newMode) {
+        next.set('mode', newMode);
+        if (newMode === 'single') {
+          next.set('stage', singleStage || 'subject');
+        } else {
+          next.delete('stage');
+        }
+      } else {
+        next.delete('mode');
+        next.delete('stage');
+      }
+      return next;
+    }, { replace });
+    setMode(newMode);
+  }, [singleStage, setSearchParams]);
+
+  const advanceSingleStage = useCallback((nextStage, { replace = false } = {}) => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set('mode', 'single');
+      next.set('stage', nextStage);
+      return next;
+    }, { replace });
+    setSingleStage(nextStage);
+  }, [setSearchParams]);
+
+  // Phase 4 (Navigation): Sync curriculum parameters with URL searchParams (browser Back / Forward support)
+  useEffect(() => {
+    const paramSubject = searchParams.get('subject') || '';
+    if (paramSubject !== subject) {
+      setSubject(paramSubject);
+    }
+
+    const paramLevel = searchParams.get('level') || '';
+    if (paramLevel !== level) {
+      setLevel(paramLevel);
+    }
+
+    const paramDept = searchParams.get('department') || '';
+    if (paramDept !== department) {
+      if (paramDept) {
+        setDepartment(paramDept);
+      } else if (paramLevel) {
+        const autoDept = DEPARTMENTS.find((item) => item.levels.includes(paramLevel))?.name || '';
+        setDepartment(autoDept);
+      } else {
+        setDepartment('');
+      }
+    }
+
+    const paramStrand = searchParams.get('strand') || '';
+    if (paramStrand !== strandId) {
+      setStrandId(paramStrand);
+    }
+
+    const paramSubStrand = searchParams.get('sub_strand') || '';
+    if (paramSubStrand !== subStrandId) {
+      setSubStrandId(paramSubStrand);
+    }
+
+    const paramStandard = searchParams.get('standard') || '';
+    if (paramStandard !== standardId) {
+      setStandardId(paramStandard);
+    }
+
+    const paramIndicator = searchParams.get('indicator');
+    if (!paramIndicator && indicator && step === 1) {
+      setIndicator(null);
+    }
+  }, [searchParams, subject, level, department, strandId, subStrandId, standardId, indicator, step]);
+
+  // Phase 4 (Navigation): URL Deep-Linking & Hydration: locate indicator in tree when tree loads or changes
+  useEffect(() => {
+    if (!tree) return;
+    const targetIndCodeOrId = searchParams.get('indicator');
+    if (!targetIndCodeOrId) return;
+    if (indicator && (indicator.code === targetIndCodeOrId || String(indicator.id) === targetIndCodeOrId)) return;
+
+    for (const st of tree.strands || []) {
+      for (const sub of st.sub_strands || []) {
+        for (const cs of sub.content_standards || []) {
+          const match = cs.indicators.find(
+            (ind) => ind.code === targetIndCodeOrId || String(ind.id) === targetIndCodeOrId
+          );
+          if (match) {
+            setStrandId(String(st.id));
+            setSubStrandId(String(sub.id));
+            setStandardId(String(cs.id));
+            setIndicator({
+              id: match.id,
+              code: match.code,
+              description: match.description,
+              strand: st.name,
+              sub_strand: sub.name,
+              standard: cs.code,
+              subject,
+              level,
+            });
+            // If the teacher arrived with an indicator param and step is 1, auto-advance to step 2 options
+            const currentStepParam = searchParams.get('step');
+            if (!currentStepParam || currentStepParam === '1') {
+              moveTo(2, { replace: true });
+            }
+            return;
+          }
+        }
+      }
+    }
+  }, [tree, searchParams, indicator, subject, level, moveTo]);
+
+
+
+
 
   const strand = tree?.strands.find((item) => String(item.id) === strandId);
   const wholeStrands = (tree?.strands || []).filter((item) => wholeStrandIds.includes(String(item.id)));
@@ -140,6 +408,34 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   const quantityInRange = quantity !== '' && Number.isInteger(Number(quantity))
     && Number(quantity) >= 1 && Number(quantity) <= 40;
   const quantityValid = quantityInRange && Number(quantity) >= selectedIndicators.length;
+
+  // ── Bit 3: Resolve the next sibling indicator within the same Content Standard ──
+  const nextIndicator = React.useMemo(() => {
+    if (!batch?.indicator?.code || !tree) return null;
+    const batchCode = batch.indicator.code;
+    for (const st of tree.strands || []) {
+      for (const sub of st.sub_strands || []) {
+        for (const cs of sub.content_standards || []) {
+          const idx = cs.indicators.findIndex((ind) => ind.code === batchCode);
+          if (idx !== -1 && idx < cs.indicators.length - 1) {
+            const next = cs.indicators[idx + 1];
+            return {
+              id: next.id,
+              code: next.code,
+              description: next.description,
+              strand: st.name,
+              sub_strand: sub.name,
+              standard: cs.code,
+              subject: batch.indicator.subject || subject,
+              level: batch.indicator.level || level,
+            };
+          }
+        }
+      }
+    }
+    return null;
+  }, [batch?.indicator?.code, tree, subject, level]);
+
   const hasDraft = loading || editingIndex !== null || Boolean(storageError) || (step !== 4 && (Boolean(indicator) || selectedIds.length > 0 || (mode === 'single' && singleStage !== 'subject')));
   const subjects = [...new Set((catalog?.pairs || []).map((pair) => pair.subject))].sort();
   const levels = [...new Set((catalog?.pairs || [])
@@ -262,12 +558,21 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     return () => { active = false; };
   }, [mode, level, subject, treeAttempt]);
 
-  function moveTo(nextStep) {
+  const moveTo = useCallback((nextStep, { replace = false } = {}) => {
     playNavigate();
     setError('');
     if (nextStep === 2 && mode === 'mock' && !quantityEdited) setQuantity(suggestedQuantity);
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (nextStep === 1) {
+        next.delete('step');
+      } else {
+        next.set('step', String(nextStep));
+      }
+      return next;
+    }, { replace });
     setStep(nextStep);
-  }
+  }, [mode, quantityEdited, suggestedQuantity, setSearchParams, playNavigate]);
 
   function editOption(fieldId) {
     optionFocusRef.current = fieldId;
@@ -275,10 +580,14 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   }
 
   function resetSetup() {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams();
+      return next;
+    });
     setStep(1);
     setMode(null);
-    setSingleSearchMode(false);
     setSingleStage('subject');
+    setSingleSearchMode(false);
     setSearch('');
     setSingleSearch('');
     setPage(1);
@@ -305,13 +614,185 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
 
   function goToSingleStage(stage) {
     setSingleSearch('');
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set('mode', 'single');
+      next.set('stage', stage);
+      next.delete('step');
+      const stageIdx = SINGLE_STAGES.indexOf(stage);
+      if (stageIdx <= 0) {
+        next.delete('department');
+        next.delete('level');
+        next.delete('strand');
+        next.delete('sub_strand');
+        next.delete('standard');
+        next.delete('indicator');
+      } else if (stageIdx <= 1) {
+        next.delete('level');
+        next.delete('strand');
+        next.delete('sub_strand');
+        next.delete('standard');
+        next.delete('indicator');
+      } else if (stageIdx <= 2) {
+        next.delete('strand');
+        next.delete('sub_strand');
+        next.delete('standard');
+        next.delete('indicator');
+      } else if (stageIdx <= 3) {
+        next.delete('sub_strand');
+        next.delete('standard');
+        next.delete('indicator');
+      } else if (stageIdx <= 4) {
+        next.delete('standard');
+        next.delete('indicator');
+      } else if (stageIdx <= 5) {
+        next.delete('indicator');
+      }
+      return next;
+    });
     setSingleStage(stage);
     setStep(1);
     setError('');
     playNavigate();
   }
 
+  function jumpToRecentClass(rc) {
+    if (!rc) return;
+    playSelect();
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set('mode', 'single');
+      next.set('stage', 'strand');
+      next.set('subject', rc.subject);
+      next.set('level', rc.level);
+      if (rc.department) next.set('department', rc.department);
+      next.delete('step');
+      next.delete('strand');
+      next.delete('sub_strand');
+      next.delete('standard');
+      next.delete('indicator');
+      return next;
+    });
+    setSingleStage('strand');
+    setSubject(rc.subject);
+    setDepartment(rc.department || '');
+    setLevel(rc.level);
+    setStep(1);
+    setSingleSearch('');
+    setSearch('');
+    setStrandId('');
+    setSubStrandId('');
+    setStandardId('');
+    setIndicator(null);
+    setSelectedIds([]);
+    if (rc.quantity) setQuantity(rc.quantity);
+    if (rc.bloom) setBloom(rc.bloom);
+    if (rc.difficulty) setDifficulty(rc.difficulty);
+    setError('');
+  }
+
+  function handleResumeRepeat(lb) {
+    if (!lb?.indicator) return;
+    playSelect();
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set('mode', 'single');
+      next.set('stage', 'indicator');
+      next.set('subject', lb.subject);
+      next.set('level', lb.level);
+      if (lb.department) next.set('department', lb.department);
+      if (lb.indicator.code) next.set('indicator', lb.indicator.code);
+      next.set('step', '2');
+      return next;
+    });
+    setSingleStage('indicator');
+    setSubject(lb.subject);
+    setDepartment(lb.department || '');
+    setLevel(lb.level);
+    setIndicator(lb.indicator);
+    if (lb.quantity) setQuantity(lb.quantity);
+    if (lb.bloom) setBloom(lb.bloom);
+    if (lb.difficulty) setDifficulty(lb.difficulty);
+    setError('');
+    setStep(2);
+  }
+
+  function handleResumeExplore(lb) {
+    if (!lb) return;
+    playSelect();
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set('mode', 'single');
+      next.set('stage', 'strand');
+      next.set('subject', lb.subject);
+      next.set('level', lb.level);
+      if (lb.department) next.set('department', lb.department);
+      next.delete('step');
+      next.delete('strand');
+      next.delete('sub_strand');
+      next.delete('standard');
+      next.delete('indicator');
+      return next;
+    });
+    setSingleStage('strand');
+    setSubject(lb.subject);
+    setDepartment(lb.department || '');
+    setLevel(lb.level);
+    setStep(1);
+    setSingleSearch('');
+    setSearch('');
+    setStrandId('');
+    setSubStrandId('');
+    setStandardId('');
+    setIndicator(null);
+    setSelectedIds([]);
+    setError('');
+  }
+
   function chooseSingleStage(stage, value) {
+    const nextStage = SINGLE_STAGES[SINGLE_STAGES.indexOf(stage) + 1];
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set('mode', 'single');
+      next.set('stage', nextStage);
+
+      if (stage === 'subject') {
+        next.set('subject', value);
+        next.delete('department');
+        next.delete('level');
+        next.delete('strand');
+        next.delete('sub_strand');
+        next.delete('standard');
+        next.delete('indicator');
+      } else if (stage === 'department') {
+        next.set('department', value);
+        next.delete('level');
+        next.delete('strand');
+        next.delete('sub_strand');
+        next.delete('standard');
+        next.delete('indicator');
+      } else if (stage === 'class') {
+        next.set('level', value);
+        next.delete('strand');
+        next.delete('sub_strand');
+        next.delete('standard');
+        next.delete('indicator');
+      } else if (stage === 'strand') {
+        next.set('strand', value);
+        next.delete('sub_strand');
+        next.delete('standard');
+        next.delete('indicator');
+      } else if (stage === 'sub-strand') {
+        next.set('sub_strand', value);
+        next.delete('standard');
+        next.delete('indicator');
+      } else if (stage === 'content standard') {
+        next.set('standard', value);
+        next.delete('indicator');
+      }
+      return next;
+    });
+
     if (stage === 'subject') {
       if (value !== subject) {
         setSubject(value); setDepartment(''); setLevel(''); setTree(null); setTreeError('');
@@ -341,13 +822,23 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
       }
     }
     setSingleSearch('');
-    setSingleStage(SINGLE_STAGES[SINGLE_STAGES.indexOf(stage) + 1]);
+    setSingleStage(nextStage);
     playSelect();
   }
 
   function handleSelectIndicatorFromSearch(item) {
     playSelect();
-    setMode('single');
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set('mode', 'single');
+      next.set('stage', 'indicator');
+      next.set('subject', item.subject);
+      next.set('level', item.level);
+      if (item.code) next.set('indicator', item.code);
+      next.set('step', '2');
+      return next;
+    });
+    setSingleStage('indicator');
     setSubject(item.subject);
     setLevel(item.level);
     const indObj = {
@@ -362,7 +853,29 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     };
     setIndicator(indObj);
     setError('');
-    moveTo(2);
+    setStep(2);
+  }
+
+  /** Bit 3: Advance to the next indicator in the same Content Standard, keeping preferences. */
+  function prepareNextIndicator(nextInd) {
+    if (!nextInd) return;
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete('view');
+      next.set('mode', 'single');
+      next.set('stage', 'indicator');
+      if (nextInd.subject) next.set('subject', nextInd.subject);
+      if (nextInd.level) next.set('level', nextInd.level);
+      if (nextInd.code) next.set('indicator', nextInd.code);
+      next.set('step', '2');
+      return next;
+    });
+    setProjecting(false);
+    playSelect();
+    setSingleStage('indicator');
+    setIndicator(nextInd);
+    setError('');
+    setStep(2);
   }
 
   function saveBatch(result) {
@@ -383,17 +896,42 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     setError('');
     try {
       const safeQuantity = Math.min(Math.max(1, Number(quantity) || 1), 40);
+      const visitorId = getPublicQuestionVisitorId();
+      const isRegeneration = Boolean(batch && batch.questions?.length);
       const data = await request(`${API}/generate/`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...(mode === 'single' ? { indicator: indicator.id } : { indicators: selectedIndicators.map((item) => item.id) }),
           quantity: safeQuantity, bloom_level: bloom, difficulty_level: difficulty,
+          visitor_id: visitorId,
+          is_regeneration: isRegeneration,
         }),
       });
-      saveBatch({ indicator: target, scope: mode === 'single' ? 'indicator' : 'mock', selectedIndicators, quantity: safeQuantity, bloom, difficulty, questions: data.questions });
+      saveBatch({
+        indicator: target,
+        scope: mode === 'single' ? 'indicator' : 'mock',
+        selectedIndicators,
+        quantity: safeQuantity,
+        bloom,
+        difficulty,
+        questions: data.questions,
+        generation_id: data.generation_id,
+      });
+      recordLastBatch({
+        generation_id: data.generation_id,
+        subject: target?.subject || subject,
+        level: target?.level || level,
+        department,
+        indicator: target,
+        quantity: safeQuantity,
+        bloom,
+        difficulty,
+      });
+      setRecentClasses(getRecentClasses());
+      setLastBatch(getLastBatch());
       playSuccess();
-      setStep(4);
+      moveTo(4);
     } catch (err) {
       console.error('Question generation failed.', err);
       playError();
@@ -411,6 +949,9 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     try {
       const { downloadQuestionDocument } = await import('./questionWordExport');
       await downloadQuestionDocument(batch);
+      if (batch?.generation_id) {
+        recordQuestionEvent(batch.generation_id, 'exported_word_doc');
+      }
       playSuccess();
     } catch (err) {
       console.error('Could not export questions to Word.', err);
@@ -447,6 +988,85 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             <p>Search any topic across the Ghana NaCCA curriculum or choose an assessment mode below.</p>
           </div>
 
+          {lastBatch?.indicator && (
+            <section className="public-questions-resume-card" aria-label="Resume previous session">
+              <div className="public-questions-resume-head">
+                <div className="public-questions-resume-badge">
+                  <Sparkles size={14} aria-hidden="true" />
+                  <span>JUMP BACK IN</span>
+                </div>
+                {lastBatch.timestamp && (
+                  <span className="public-questions-resume-time">{formatRelativeTime(lastBatch.timestamp)}</span>
+                )}
+              </div>
+
+              <div className="public-questions-resume-body">
+                <h3 className="public-questions-resume-title">
+                  {lastBatch.subject} · {lastBatch.level} · {lastBatch.indicator.code}
+                </h3>
+                <p className="public-questions-resume-desc">
+                  {lastBatch.indicator.description}
+                </p>
+              </div>
+
+              <div className="public-questions-resume-actions">
+                <button
+                  type="button"
+                  className="primary"
+                  onClick={() => handleResumeRepeat(lastBatch)}
+                  title="Prepare questions for this indicator"
+                >
+                  <RefreshCw size={15} aria-hidden="true" />
+                  <span>Generate Questions ({lastBatch.quantity || 5} Qs)</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleResumeExplore(lastBatch)}
+                  title="Explore siblings and other topics in this curriculum"
+                >
+                  <BookOpenCheck size={15} aria-hidden="true" />
+                  <span>Explore Sibling Topics</span>
+                </button>
+
+                {batch?.questions?.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => moveTo(4)}
+                    title="View last saved questions in this browser"
+                  >
+                    <FileText size={15} aria-hidden="true" />
+                    <span>View Saved Batch</span>
+                  </button>
+                )}
+              </div>
+            </section>
+          )}
+
+          {recentClasses.length > 0 && (
+            <div className="public-questions-recent-strip" aria-label="Recent Teaching Classes">
+              <span className="public-questions-recent-label">
+                <RotateCcw size={13} aria-hidden="true" />
+                <span>Recent classes:</span>
+              </span>
+              <div className="public-questions-recent-pills">
+                {recentClasses.map((rc, idx) => (
+                  <button
+                    key={`${rc.subject}-${rc.level}-${idx}`}
+                    type="button"
+                    className="public-questions-recent-pill"
+                    onClick={() => jumpToRecentClass(rc)}
+                    title={`Fast-track to ${rc.subject} for ${rc.level}`}
+                  >
+                    <strong>{rc.subject}</strong>
+                    <span>·</span>
+                    <span>{rc.level}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           <CurriculumSearchEngine
             mode="single"
             onSelectIndicator={handleSelectIndicatorFromSearch}
@@ -461,15 +1081,15 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
 
           <div className="learn-create-page">
             <div className="learn-choice-grid learn-choice-grid--two">
-              <button type="button" className="learn-choice-card" onClick={() => { setMode('single'); setSingleStage('subject'); setScope('all'); setSearch(''); setPage(1); setSingleSearchMode(false); playNavigate(); }}>
-                <span className="learn-choice-card-heading"><span className="learn-choice-icon"><Target size={28} aria-hidden="true" /></span><span className="learn-choice-eyebrow">FOR A LESSON</span></span>
+              <button type="button" className="learn-choice-card" onClick={() => { switchMode('single'); advanceSingleStage('subject'); setScope('all'); setSearch(''); setPage(1); setSingleSearchMode(false); playNavigate(); }}>
+                <span className="learn-choice-card-heading"><span className="learn-choice-icon"><Target size={28} aria-hidden="true" /></span></span>
                 <strong className="learn-choice-title">Single-indicator practice</strong>
                 <span className="learn-choice-description">Create questions focused on <strong>one curriculum indicator</strong>.</span>
                 <span className="learn-choice-details">Useful for: lesson checks, homework, and focused revision.</span>
                 <span className="learn-choice-action">Choose an indicator <ArrowRight size={18} aria-hidden="true" /></span>
               </button>
-              <button type="button" className="learn-choice-card" onClick={() => { setMode('mock'); setScope('all'); setSearch(''); setPage(1); playNavigate(); }}>
-                <span className="learn-choice-card-heading"><span className="learn-choice-icon"><FileText size={28} aria-hidden="true" /></span><span className="learn-choice-eyebrow">FOR A BROADER ASSESSMENT</span></span>
+              <button type="button" className="learn-choice-card" onClick={() => { switchMode('mock'); setScope('all'); setSearch(''); setPage(1); playNavigate(); }}>
+                <span className="learn-choice-card-heading"><span className="learn-choice-icon"><FileText size={28} aria-hidden="true" /></span></span>
                 <strong className="learn-choice-title">Multi-topic assessment</strong>
                 <span className="learn-choice-description">Choose indicators from <strong>one or more topics</strong> in the same class and subject.</span>
                 <span className="learn-choice-details">Useful for: end-of-topic tests, mock exams, and end-of-term revision.</span>
@@ -493,7 +1113,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
               <button type="button" className="public-questions-text-button" onClick={() => { setSingleSearchMode(!singleSearchMode); playClick(); }}>
                 {singleSearchMode ? 'Step-by-step browse' : 'Quick topic search'}
               </button>
-              <button type="button" className="public-questions-text-button public-questions-change-type" aria-label="Change question type" onClick={() => { setMode(null); playNavigate(); }}><span className="public-questions-change-type-full">Change question type</span><span className="public-questions-change-type-short" aria-hidden="true">Change type</span></button>
+              <button type="button" className="public-questions-text-button public-questions-change-type" aria-label="Change question type" onClick={() => { switchMode(null); playNavigate(); }}><span className="public-questions-change-type-full">Change question type</span><span className="public-questions-change-type-short" aria-hidden="true">Change type</span></button>
             </div>
           </div>
           {singleSearchMode ? (
@@ -509,6 +1129,29 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
               {singleStageIndex >= 3 && !tree && !treeError && <p className="public-questions-state" role="status"><LoaderCircle size={18} className="public-questions-spinner" aria-hidden="true" /> Loading curriculum…</p>}
               {singleStageIndex >= 3 && treeError && <div className="public-questions-notice" role="alert"><AlertCircle size={19} aria-hidden="true" /><span>{treeError}</span><button type="button" onClick={() => { setTreeError(''); setTree(null); setTreeAttempt((value) => value + 1); }}><RefreshCw size={16} aria-hidden="true" /> Retry</button></div>}
               {catalog && singleStage !== 'indicator' && (singleStageIndex < 3 || tree) && <>
+                {recentClasses.length > 0 && singleStage === 'subject' && (
+                  <div className="public-questions-recent-strip" aria-label="Recent Teaching Classes">
+                    <span className="public-questions-recent-label">
+                      <RotateCcw size={13} aria-hidden="true" />
+                      <span>Recent classes:</span>
+                    </span>
+                    <div className="public-questions-recent-pills">
+                      {recentClasses.map((rc, idx) => (
+                        <button
+                          key={`${rc.subject}-${rc.level}-${idx}`}
+                          type="button"
+                          className="public-questions-recent-pill"
+                          onClick={() => jumpToRecentClass(rc)}
+                          title={`Fast-track to ${rc.subject} for ${rc.level}`}
+                        >
+                          <strong>{rc.subject}</strong>
+                          <span>·</span>
+                          <span>{rc.level}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
                 {searchableStage && <div className="public-questions-search public-questions-single-search">
                   <div className="public-questions-search-input"><Search size={19} aria-hidden="true" /><input id="question-single-search" aria-label={singleStage === 'subject' ? 'Search subjects' : 'Search strands'} value={singleSearch} onChange={(event) => setSingleSearch(event.target.value)} placeholder={singleStage === 'subject' ? 'Choose or search subjects' : 'Search strands or codes'} /></div>
                 </div>}
@@ -529,7 +1172,16 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
               </>}
               {singleStage === 'indicator' && tree && <>
                 {standard?.indicators.length ? <div className="public-questions-single-indicators">
-                  {standard.indicators.map((item) => <button type="button" className={`public-questions-indicator${indicator?.id === item.id ? ' selected' : ''}`} key={item.id} onClick={() => { setIndicator(allIndicators.find((entry) => entry.id === item.id)); playSelect(); }} aria-pressed={indicator?.id === item.id}>
+                  {standard.indicators.map((item) => <button type="button" className={`public-questions-indicator${indicator?.id === item.id ? ' selected' : ''}`} key={item.id} onClick={() => {
+                    const fullInd = allIndicators.find((entry) => entry.id === item.id);
+                    setIndicator(fullInd);
+                    setSearchParams((prev) => {
+                      const next = new URLSearchParams(prev);
+                      if (item.code) next.set('indicator', item.code);
+                      return next;
+                    });
+                    playSelect();
+                  }} aria-pressed={indicator?.id === item.id}>
                     <span className="public-questions-indicator-copy"><strong>{item.code}</strong><span>{item.description}</span></span>
                     <span className="public-questions-select-mark" aria-hidden="true">{indicator?.id === item.id && <Check size={16} />}</span>
                   </button>)}
@@ -542,11 +1194,32 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
         {step === 1 && mode === 'mock' && <>
           <div className="public-questions-section-heading public-questions-heading-with-action">
             <div><p className="public-questions-kicker">STEP 1 OF 3</p><h2 ref={headingRef} tabIndex={-1}>Choose what to assess</h2><p>Choose your subject, then your class, and select indicators from one or more topics.</p></div>
-            <button type="button" className="public-questions-text-button" onClick={() => { setMode(null); playNavigate(); }}>Change question type</button>
+            <button type="button" className="public-questions-text-button" onClick={() => { switchMode(null); playNavigate(); }}>Change question type</button>
           </div>
           <div className="public-questions-fields">
-            <div><label htmlFor="question-subject">Subject</label><select id="question-subject" value={subject} disabled={!catalog} onChange={(event) => { setSubject(event.target.value); setLevel(''); setCoverageMode(null); setWholeStrandIds([]); setIndicator(null); setTree(null); setTreeError(''); setStrandId(''); setSubStrandId(''); setStandardId(''); setSelectedIds([]); setPage(1); playSelect(); }}><option value="">Choose a subject</option>{subjects.map((item) => <option key={item} value={item}>{item}</option>)}</select></div>
-            <div><label htmlFor="question-level">Class level</label><select id="question-level" value={level} disabled={!catalog || !subject} onChange={(event) => { setLevel(event.target.value); setCoverageMode(null); setWholeStrandIds([]); setIndicator(null); setTree(null); setTreeError(''); setStrandId(''); setSubStrandId(''); setStandardId(''); setSelectedIds([]); setPage(1); playSelect(); }}><option value="">Choose a class</option>{levels.map((item) => <option key={item} value={item}>{item}</option>)}</select></div>
+            <div><label htmlFor="question-subject">Subject</label><select id="question-subject" value={subject} disabled={!catalog} onChange={(event) => {
+              const val = event.target.value;
+              setSubject(val); setLevel(''); setCoverageMode(null); setWholeStrandIds([]); setIndicator(null); setTree(null); setTreeError(''); setStrandId(''); setSubStrandId(''); setStandardId(''); setSelectedIds([]); setPage(1);
+              setSearchParams((prev) => {
+                const next = new URLSearchParams(prev);
+                next.set('mode', 'mock');
+                if (val) next.set('subject', val); else next.delete('subject');
+                next.delete('level');
+                return next;
+              });
+              playSelect();
+            }}><option value="">Choose a subject</option>{subjects.map((item) => <option key={item} value={item}>{item}</option>)}</select></div>
+            <div><label htmlFor="question-level">Class level</label><select id="question-level" value={level} disabled={!catalog || !subject} onChange={(event) => {
+              const val = event.target.value;
+              setLevel(val); setCoverageMode(null); setWholeStrandIds([]); setIndicator(null); setTree(null); setTreeError(''); setStrandId(''); setSubStrandId(''); setStandardId(''); setSelectedIds([]); setPage(1);
+              setSearchParams((prev) => {
+                const next = new URLSearchParams(prev);
+                next.set('mode', 'mock');
+                if (val) next.set('level', val); else next.delete('level');
+                return next;
+              });
+              playSelect();
+            }}><option value="">Choose a class</option>{levels.map((item) => <option key={item} value={item}>{item}</option>)}</select></div>
           </div>
           {(indicator || selectedIds.length > 0) && <p className="public-questions-helper">Changing the class or subject clears your indicator choices.</p>}
           {catalogError && <p className="public-questions-notice" role="status">{catalogError} <button type="button" className="public-questions-text-button" onClick={() => setCatalogAttempt((value) => value + 1)}>Retry</button></p>}
@@ -714,7 +1387,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
         {mode && step < 4 && <div className="public-questions-actions public-questions-workflow-actions">
           {step === 1 && (mode !== 'single' || singleStage === 'indicator') && !selectionValid && <p id="question-selection-hint" className="public-questions-action-hint">{mode === 'mock' && selectedIndicators.length > 40 ? `Remove ${selectedIndicators.length - 40} indicator${selectedIndicators.length - 40 === 1 ? '' : 's'} to continue.` : mode === 'mock' && (!coverageMode || (coverageMode === 'strand' && !wholeStrands.length)) ? 'Choose how to select your coverage to continue.' : 'Select at least one indicator to continue.'}</p>}
           <div className="public-questions-action-row">
-            {step === 1 && <button type="button" aria-label={`Back to ${mode === 'mock' || singleStageIndex === 0 ? 'question type' : SINGLE_STAGES[singleStageIndex - 1]}`} onClick={() => { if (mode === 'mock' || singleStageIndex === 0) { setSingleSearch(''); setMode(null); playNavigate(); } else goToSingleStage(SINGLE_STAGES[singleStageIndex - 1]); }}><ArrowLeft size={18} aria-hidden="true" /> Back</button>}
+            {step === 1 && <button type="button" aria-label={`Back to ${mode === 'mock' || singleStageIndex === 0 ? 'question type' : SINGLE_STAGES[singleStageIndex - 1]}`} onClick={() => { if (mode === 'mock' || singleStageIndex === 0) { setSingleSearch(''); switchMode(null); playNavigate(); } else goToSingleStage(SINGLE_STAGES[singleStageIndex - 1]); }}><ArrowLeft size={18} aria-hidden="true" /> Back</button>}
             {step > 1 && <button type="button" aria-label={`Back to ${step === 2 ? 'indicator selection' : 'question options'}`} onClick={() => moveTo(step - 1)} disabled={loading}><ArrowLeft size={18} aria-hidden="true" /> Back</button>}
             <button type="button" onClick={resetSetup} disabled={loading} aria-label="Reset current setup"><RefreshCw size={16} aria-hidden="true" /> Reset</button>
             {(step !== 1 || mode !== 'single' || singleStage === 'indicator') && (step < 3 ? <button className="primary" type="button" aria-label={`Continue to ${step === 1 ? 'question options' : 'review'}`} aria-describedby={step === 1 && !selectionValid ? 'question-selection-hint' : step === 2 && !quantityValid ? 'question-count-hint' : undefined} disabled={step === 1 ? !selectionValid : !quantityValid} onClick={() => moveTo(step + 1)}>Continue <ArrowRight size={18} aria-hidden="true" /></button>
@@ -728,13 +1401,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             <div><strong>Ready to use your questions?</strong><p>Download a Word document with a separate answer key, or present one question at a time.</p></div>
             <div className="public-questions-share-actions">
               <button type="button" disabled={!batch.questions.length || editingIndex !== null || exporting} onClick={exportQuestions}><Download size={18} aria-hidden="true" />{exporting ? 'Exporting…' : 'Export to Word'}</button>
-              <button type="button" className="primary" disabled={!batch.questions.length || editingIndex !== null} onClick={() => {
-                if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
-                  document.documentElement.requestFullscreen().catch(() => {});
-                }
-                setProjecting(true);
-                playNavigate();
-              }}><Presentation size={18} aria-hidden="true" /> Project questions</button>
+              <button type="button" className="primary" disabled={!batch.questions.length || editingIndex !== null} onClick={handleOpenProjection}><Presentation size={18} aria-hidden="true" /> Project questions</button>
             </div>
           </div>
           {editingIndex !== null && <p role="status">Save or cancel your edit before exporting or projecting.</p>}
@@ -769,10 +1436,19 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
               {(question.validation_issues?.length > 0 || question.validation_warnings?.length > 0) && <details><summary>{question.edited ? 'Review notes from original question' : 'Review notes'}</summary><ul>{[...(question.validation_issues || []), ...(question.validation_warnings || [])].map((note, i) => <li key={i}>{note}</li>)}</ul></details>}
             </>}
           </li>)}</ol>
+          {/* ── Bit 3: Next in Syllabus Card ── */}
+          {nextIndicator && editingIndex === null && <div className="public-questions-next-indicator-card">
+            <span className="public-questions-next-kicker">NEXT IN SYLLABUS</span>
+            <h3 className="public-questions-next-title">{nextIndicator.code}</h3>
+            <p className="public-questions-next-desc">{nextIndicator.description}</p>
+            <button type="button" className="primary" onClick={() => prepareNextIndicator(nextIndicator)}>
+              Prepare questions for next indicator <ChevronRight size={18} aria-hidden="true" />
+            </button>
+          </div>}
           {editingIndex !== null && <p role="status">Save or cancel your edit before starting another batch.</p>}
           <button type="button" className="primary" disabled={editingIndex !== null} onClick={() => moveTo(1)}>Create another batch</button>
         </>}
-        {projecting && <QuestionProjection batch={batch} onClose={() => { setProjecting(false); playNavigate(); }} playNavigate={playNavigate} playClick={playClick} />}
+        {projecting && <QuestionProjection batch={batch} nextIndicator={nextIndicator} onClose={handleCloseProjection} onNextIndicator={prepareNextIndicator} playNavigate={playNavigate} playClick={playClick} />}
       </div>
       <footer className="public-questions-footer">
         <span>Questions are saved only in this browser.</span>

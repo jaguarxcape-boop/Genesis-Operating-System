@@ -9,6 +9,9 @@ Tests:
 - Tasks (async generation)
 """
 
+import uuid
+from rest_framework import status
+from rest_framework.test import APIClient
 from decimal import Decimal
 from django.test import TestCase
 from django.utils import timezone
@@ -21,6 +24,7 @@ from .models import (
     QuestionEditHistory,
     RateLimitTracker,
     SystemRateLimitTracker,
+    PublicQuestionGeneration,
 )
 from .services import (
     RateLimitService,
@@ -580,3 +584,59 @@ class QuestionGeneratorConfigTests(TestCase):
         self.assertEqual(context['subject']['name'], 'Science')
         self.assertEqual(context['config']['bloom_level'], 4)
         self.assertEqual(context['config']['quantity'], 5)
+
+
+class PublicQuestionRecentApiTests(TestCase):
+    """Test suite for recent public question generations endpoint."""
+
+    def setUp(self):
+        self.client = APIClient()
+        self.visitor_id = uuid.uuid4()
+        self.url = '/api/ai-coach/question-generator/public/recent/'
+
+        # Seed 3 generations
+        self.gen1 = PublicQuestionGeneration.objects.create(
+            visitor_id=self.visitor_id,
+            status=PublicQuestionGeneration.STATUS_SUCCEEDED,
+            subject='Science',
+            level='Basic 5',
+            indicator_codes=['B5.1.1.1.1'],
+            quantity_requested=5,
+            quantity_generated=5,
+        )
+        self.gen2 = PublicQuestionGeneration.objects.create(
+            visitor_id=self.visitor_id,
+            status=PublicQuestionGeneration.STATUS_SUCCEEDED,
+            subject='Mathematics',
+            level='Basic 6',
+            indicator_codes=['B6.2.1.1.1'],
+            quantity_requested=10,
+            quantity_generated=10,
+        )
+        # Failed generation should not appear in successful recents
+        self.gen3_failed = PublicQuestionGeneration.objects.create(
+            visitor_id=self.visitor_id,
+            status=PublicQuestionGeneration.STATUS_FAILED,
+            subject='English',
+            level='Basic 4',
+        )
+
+    def test_missing_visitor_id_returns_400(self):
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_invalid_uuid_returns_400(self):
+        response = self.client.get(f"{self.url}?visitor_id=invalid-uuid")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_returns_recent_successful_generations_ordered(self):
+        response = self.client.get(f"{self.url}?visitor_id={self.visitor_id}")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        results = response.data.get('results', [])
+        self.assertEqual(len(results), 2)
+        # Most recent first
+        self.assertEqual(results[0]['id'], self.gen2.id)
+        self.assertEqual(results[0]['subject'], 'Mathematics')
+        self.assertEqual(results[1]['id'], self.gen1.id)
+        self.assertEqual(results[1]['subject'], 'Science')
+

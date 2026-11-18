@@ -24,6 +24,7 @@ from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from django.utils.timezone import now
 import json
+import time
 import uuid
 
 from lessons.models import CurriculumIndicator
@@ -33,6 +34,8 @@ from .models import (
     GeneratedQuestion,
     QuestionEditHistory,
     QuestionUsageLog,
+    PublicQuestionGeneration,
+    PublicQuestionFeedback,
 )
 from .serializers import (
     QuestionGeneratorConfigSerializer,
@@ -46,6 +49,9 @@ from .serializers import (
     QuestionEditHistorySerializer,
     CurriculumIndicatorSerializer,
     PublicQuestionGenerationSerializer,
+    PublicQuestionEventSerializer,
+    PublicQuestionFeedbackSerializer,
+    PublicQuestionRecentItemSerializer,
 )
 from .services import (
     RateLimitService,
@@ -566,16 +572,40 @@ class PublicQuestionGenerationThrottle(AnonRateThrottle):
 
 
 class PublicQuestionGenerationView(APIView):
-    """Generate an ephemeral question batch for the Learn guest workspace."""
+    """Generate an ephemeral question batch for the Learn guest workspace and log telemetry."""
     authentication_classes = []
     permission_classes = [AllowAny]
     throttle_classes = [PublicQuestionGenerationThrottle]
 
     def post(self, request):
+        start_time = time.monotonic()
         serializer = PublicQuestionGenerationSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
         indicators = data['indicators']
+
+        # Determine curriculum context metadata
+        first_indicator = indicators[0]
+        strand = first_indicator.content_standard.sub_strand.strand
+        subject_name = strand.subject.name if hasattr(strand, 'subject') and strand.subject else ''
+        level_name = strand.level.name if hasattr(strand, 'level') and strand.level else ''
+        indicator_codes = [ind.code for ind in indicators]
+        visitor_id = data.get('visitor_id') or uuid.uuid4()
+        is_regeneration = data.get('is_regeneration', False)
+
+        # Create tracking record in pending state
+        gen_record = PublicQuestionGeneration.objects.create(
+            visitor_id=visitor_id,
+            user=request.user if getattr(request, 'user', None) and request.user.is_authenticated else None,
+            status=PublicQuestionGeneration.STATUS_PENDING,
+            subject=subject_name,
+            level=level_name,
+            indicator_codes=indicator_codes,
+            bloom_level=int(data['bloom_level']),
+            difficulty_level=data['difficulty_level'],
+            quantity_requested=data['quantity'],
+            is_regeneration=is_regeneration,
+        )
 
         # Reserve the system quota before making a paid provider request.
         with transaction.atomic():
@@ -583,17 +613,31 @@ class PublicQuestionGenerationView(APIView):
             tracker = type(tracker).objects.select_for_update().get(pk=tracker.pk)
             allowed, reason, retry = tracker.check_rate_limit()
             if not allowed:
+                gen_record.status = PublicQuestionGeneration.STATUS_RATE_LIMITED
+                gen_record.http_status = status.HTTP_429_TOO_MANY_REQUESTS
+                gen_record.duration_ms = int((time.monotonic() - start_time) * 1000)
+                gen_record.completed_at = now()
+                gen_record.error_message = reason or 'Rate limited'
+                gen_record.save(update_fields=['status', 'http_status', 'duration_ms', 'completed_at', 'error_message'])
                 return Response(
-                    {'error': reason, 'retry_after_seconds': retry},
+                    {'error': reason, 'retry_after_seconds': retry, 'generation_id': gen_record.id},
                     status=status.HTTP_429_TOO_MANY_REQUESTS,
                 )
             if (tracker.questions_generated_hour + data['quantity'] > RateLimitService.HOURLY_LIMIT_SYSTEM
                     or tracker.questions_generated_day + data['quantity'] > RateLimitService.DAILY_LIMIT_SYSTEM):
+                error_msg = 'System question generation limit reached. Please wait for the current window to reset before generating more questions.'
+                gen_record.status = PublicQuestionGeneration.STATUS_RATE_LIMITED
+                gen_record.http_status = status.HTTP_429_TOO_MANY_REQUESTS
+                gen_record.duration_ms = int((time.monotonic() - start_time) * 1000)
+                gen_record.completed_at = now()
+                gen_record.error_message = error_msg
+                gen_record.save(update_fields=['status', 'http_status', 'duration_ms', 'completed_at', 'error_message'])
                 return Response(
                     {
-                        'error': 'System question generation limit reached. Please wait for the current window to reset before generating more questions.',
+                        'error': error_msg,
                         'rate_limited': True,
                         'retry_after_seconds': retry or 3600,
+                        'generation_id': gen_record.id,
                     },
                     status=status.HTTP_429_TOO_MANY_REQUESTS,
                 )
@@ -613,6 +657,7 @@ class PublicQuestionGenerationView(APIView):
                 config.indicator = indicator
                 indicator_context = config.get_context_for_ai()['indicator']
                 context['indicators'].append({'id': indicator.pk, **indicator_context})
+
         questions, error, provider = AIService.generate_waec_questions(
             curriculum_context=context,
             quantity=config.quantity,
@@ -621,13 +666,29 @@ class PublicQuestionGenerationView(APIView):
             budget_seconds=30,
         )
         if error:
+            gen_record.status = PublicQuestionGeneration.STATUS_FAILED
+            gen_record.http_status = status.HTTP_503_SERVICE_UNAVAILABLE
+            gen_record.provider = provider or ''
+            gen_record.duration_ms = int((time.monotonic() - start_time) * 1000)
+            gen_record.completed_at = now()
+            gen_record.error_message = str(error)
+            gen_record.save(update_fields=['status', 'http_status', 'provider', 'duration_ms', 'completed_at', 'error_message'])
+
             rate_limit_resp = ai_rate_limit_response(error)
             if rate_limit_resp is not None:
                 return rate_limit_resp
-            return Response({'error': error}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+            return Response({'error': error, 'generation_id': gen_record.id}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+
         if not questions:
+            gen_record.status = PublicQuestionGeneration.STATUS_FAILED
+            gen_record.http_status = status.HTTP_503_SERVICE_UNAVAILABLE
+            gen_record.provider = provider or ''
+            gen_record.duration_ms = int((time.monotonic() - start_time) * 1000)
+            gen_record.completed_at = now()
+            gen_record.error_message = 'No questions generated by provider'
+            gen_record.save(update_fields=['status', 'http_status', 'provider', 'duration_ms', 'completed_at', 'error_message'])
             return Response(
-                {'error': 'No questions were generated. Please try again.'},
+                {'error': 'No questions were generated. Please try again.', 'generation_id': gen_record.id},
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
             )
 
@@ -635,8 +696,16 @@ class PublicQuestionGenerationView(APIView):
         if len(indicators) > 1:
             used_ids = {str(question.get('indicator_id', '')) for question in questions[:config.quantity]}
             if not used_ids.issubset(indicators_by_id) or used_ids != set(indicators_by_id):
+                error_msg = 'The generated questions did not cover every selected indicator. Please try again.'
+                gen_record.status = PublicQuestionGeneration.STATUS_FAILED
+                gen_record.http_status = status.HTTP_503_SERVICE_UNAVAILABLE
+                gen_record.provider = provider or ''
+                gen_record.duration_ms = int((time.monotonic() - start_time) * 1000)
+                gen_record.completed_at = now()
+                gen_record.error_message = error_msg
+                gen_record.save(update_fields=['status', 'http_status', 'provider', 'duration_ms', 'completed_at', 'error_message'])
                 return Response(
-                    {'error': 'The generated questions did not cover every selected indicator. Please try again.'},
+                    {'error': error_msg, 'generation_id': gen_record.id},
                     status=status.HTTP_503_SERVICE_UNAVAILABLE,
                 )
 
@@ -660,5 +729,104 @@ class PublicQuestionGenerationView(APIView):
                 'validation_warnings': validation['warnings'],
                 'indicator_code': indicator.code,
             })
-        return Response({'questions': results, 'provider': provider}, status=status.HTTP_200_OK)
+
+        # Calculate average WAEC quality score and save success record
+        avg_quality = round(sum(q['quality_score'] for q in results) / len(results), 1) if results else None
+        gen_record.status = PublicQuestionGeneration.STATUS_SUCCEEDED
+        gen_record.http_status = status.HTTP_200_OK
+        gen_record.provider = provider or ''
+        gen_record.quantity_generated = len(results)
+        gen_record.avg_quality_score = avg_quality
+        gen_record.duration_ms = int((time.monotonic() - start_time) * 1000)
+        gen_record.completed_at = now()
+        gen_record.save(update_fields=[
+            'status', 'http_status', 'provider', 'quantity_generated',
+            'avg_quality_score', 'duration_ms', 'completed_at'
+        ])
+
+        return Response(
+            {
+                'questions': results,
+                'provider': provider,
+                'generation_id': gen_record.id,
+            },
+            status=status.HTTP_200_OK,
+        )
+
+
+class PublicQuestionEventView(APIView):
+    """Record user classroom & tool interactions (projection launch, docx export, copy)."""
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = PublicQuestionEventSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        gen_id = serializer.validated_data['generation_id']
+        event = serializer.validated_data['event']
+
+        try:
+            gen = PublicQuestionGeneration.objects.get(pk=gen_id)
+            if event == 'launched_projection':
+                gen.launched_projection = True
+                gen.save(update_fields=['launched_projection'])
+            elif event == 'exported_word_doc':
+                gen.exported_word_doc = True
+                gen.save(update_fields=['exported_word_doc'])
+            elif event == 'copied_to_clipboard':
+                gen.copied_to_clipboard = True
+                gen.save(update_fields=['copied_to_clipboard'])
+            return Response({'status': 'ok', 'event': event}, status=status.HTTP_200_OK)
+        except PublicQuestionGeneration.DoesNotExist:
+            return Response({'error': 'Generation record not found'}, status=status.HTTP_404_NOT_FOUND)
+
+
+class PublicQuestionFeedbackView(APIView):
+    """Submit anonymous feedback on a public question generation."""
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = PublicQuestionFeedbackSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        gen_id = serializer.validated_data['generation_id']
+
+        try:
+            gen = PublicQuestionGeneration.objects.get(pk=gen_id)
+            feedback = PublicQuestionFeedback.objects.create(
+                generation=gen,
+                helpful=serializer.validated_data['helpful'],
+                rating=serializer.validated_data.get('rating'),
+                reason=serializer.validated_data.get('reason', ''),
+                comment=serializer.validated_data.get('comment', ''),
+            )
+            return Response({'status': 'ok', 'feedback_id': feedback.id}, status=status.HTTP_201_CREATED)
+        except PublicQuestionGeneration.DoesNotExist:
+            return Response({'error': 'Generation record not found'}, status=status.HTTP_404_NOT_FOUND)
+
+
+class PublicQuestionRecentView(APIView):
+    """List recent successful question generations for a persistent visitor_id."""
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        visitor_id = request.query_params.get('visitor_id')
+        if not visitor_id:
+            return Response({'error': 'visitor_id query parameter is required.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            val = uuid.UUID(str(visitor_id))
+        except (ValueError, AttributeError):
+            return Response({'error': 'Invalid visitor_id UUID format.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        recent_gens = PublicQuestionGeneration.objects.filter(
+            visitor_id=val,
+            status=PublicQuestionGeneration.STATUS_SUCCEEDED,
+        ).order_by('-created_at')[:6]
+
+        serializer = PublicQuestionRecentItemSerializer(recent_gens, many=True)
+        return Response({'results': serializer.data})
+
+
 

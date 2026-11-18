@@ -990,3 +990,32 @@
   .experience-type-card.is-active,
   .experience-type-card.is-active:hover { transition: none; transform: none; }
 }
+
+/* ──────────────────────────────────────────────────────────────────────────
+   TABLET PORTRAIT — 768 × 1151 (Material Type Step 1)
+   Compact card density, larger description type, stronger selected state
+   ────────────────────────────────────────────────────────────────────────── */
+@media (min-width: 768px) and (max-width: 1151px) {
+  .experience-type-card {
+    padding: 16px;
+  }
+
+  .material-type-carousel .experience-type-desc {
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  .experience-type-card.is-active {
+    border-width: 3px;
+  }
+
+  .material-type-carousel-controls {
+    gap: 12px;
+    margin: 8px 0 10px;
+  }
+
+  .selector-hint {
+    font-size: 0.92rem;
+    margin-top: 12px;
+  }
+}

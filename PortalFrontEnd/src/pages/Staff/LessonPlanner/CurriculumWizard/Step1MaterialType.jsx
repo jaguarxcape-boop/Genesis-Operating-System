@@ -1,5 +1,6 @@
 import { CalendarDays, Check, GraduationCap, Layers } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import '../../../../styles/shared-components.css';
 
 const MATERIAL_TYPE_OPTIONS = [
   { id: 'lesson_plan', label: 'Weekly Lesson Plan', badge: 'Teacher', Icon: CalendarDays, iconClass: 'icon--indigo', badgeClass: 'badge--indigo', title: 'Weekly Lesson Plan', description: 'Plan a week of teaching with learning objectives, lesson starters, activities and assessments based on your selected NaCCA indicators.', chips: ['1-5 Lessons', 'GES-aligned'] },
@@ -182,7 +183,7 @@ export default function Step1MaterialType({
               key={id}
               ref={(element) => { optionsRef.current[index] = element; }}
               type="button"
-              className={`experience-type-card card--${id.replace('_', '-')} ${selected ? 'is-active' : ''}`}
+              className={`experience-type-card card--compact card--${id.replace('_', '-')} ${selected ? 'is-active card--selected' : ''}`}
               role="radio"
               aria-checked={selected}
               aria-label={`${title}${badge ? `, ${badge}` : ''}`}
@@ -215,9 +216,6 @@ export default function Step1MaterialType({
                   <span className="experience-type-title card-desktop-title">{title}</span>
                   <span className="experience-type-desc">{description}</span>
                 </span>
-              </span>
-              <span className="card-feature-chips card-desktop-chips" aria-hidden="true">
-                {chips.map((chip) => <span className="feature-chip" key={chip}>{chip}</span>)}
               </span>
             </button>
           );

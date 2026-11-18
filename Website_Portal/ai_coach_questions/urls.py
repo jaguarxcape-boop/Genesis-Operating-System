@@ -18,6 +18,9 @@ from .views import (
     CurriculumIndicatorViewSet,
     PublicCurriculumIndicatorViewSet,
     PublicQuestionGenerationView,
+    PublicQuestionEventView,
+    PublicQuestionFeedbackView,
+    PublicQuestionRecentView,
 )
 
 app_name = 'ai_coach_questions'
@@ -52,5 +55,8 @@ router.register(
 
 urlpatterns = [
     path('public/generate/', PublicQuestionGenerationView.as_view(), name='public-generate'),
+    path('public/events/', PublicQuestionEventView.as_view(), name='public-events'),
+    path('public/feedback/', PublicQuestionFeedbackView.as_view(), name='public-feedback'),
+    path('public/recent/', PublicQuestionRecentView.as_view(), name='public-recent'),
     path('', include(router.urls)),
 ]

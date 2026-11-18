@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   BookOpen,
   Layers,
@@ -194,6 +195,7 @@ export default function CurriculumSelector({
   rateLimitBlocked = false,
   onDraftStateChange,
 }) {
+  const [searchParams, setSearchParams] = useSearchParams();
   const storedDraft = useMemo(() => loadSavedDraft(), []);
   const weekPreferences = useMemo(() => loadWeekPreferences(), []);
   const defaultWeekDates = useMemo(() => getCurrentWeekDates(), []);
@@ -202,9 +204,16 @@ export default function CurriculumSelector({
     : storedDraft;
   const startsWithLearnerNotes = (initialDocType || initialDraft?.docType) === 'learner_notes';
 
-  // Clamp the restored draft step to the current wizard.
+  // Clamp the restored draft step or URL param to the current wizard.
   const [activeStep, setActiveStep] = useState(() => {
-    const s = initialDraft?.activeStep;
+    let rawStep = null;
+    try {
+      const search = new URLSearchParams(window.location.search);
+      const param = Number(search.get('step'));
+      if (param >= 1 && param <= 8) rawStep = param;
+    } catch {}
+
+    const s = rawStep !== null ? rawStep : initialDraft?.activeStep;
     const restoredStep = initialDraft?.wizardStepVersion === WIZARD_STEP_VERSION
       ? s
       : initialDraft?.wizardStepVersion === 3
@@ -281,7 +290,14 @@ export default function CurriculumSelector({
   const [durationMinutes, setDurationMinutes] = useState(initialDraft?.durationMinutes || 60);
   const [classSize, setClassSize] = useState(initialDraft?.classSize || 35);
   const [teacherNotes, setTeacherNotes] = useState(initialDraft?.teacherNotes || '');
-  const [docType, setDocType] = useState(initialDocType || initialDraft?.docType || null);
+  const [docType, setDocType] = useState(() => {
+    try {
+      const search = new URLSearchParams(window.location.search);
+      const m = search.get('material');
+      if (m && ['lesson_plan', 'learner_notes', 'coverage_plan'].includes(m)) return m;
+    } catch {}
+    return initialDocType || initialDraft?.docType || null;
+  });
   const [aiSuggestingForCode, setAiSuggestingForCode] = useState(null);
   const [isAddingForCode, setIsAddingForCode] = useState(null);
   const [newPiText, setNewPiText] = useState('');
@@ -349,13 +365,22 @@ export default function CurriculumSelector({
   const classSizeInputRef = useRef(null);
 
   // Navigate to a step and always scroll wizard top into view
-  const goToStep = useCallback((step) => {
+  const goToStep = useCallback((step, { replace = false } = {}) => {
     const targetStep = isLearnerNotes
       ? ({ 3: 4, 6: 8, 7: 8 }[step] || step)
       : step;
     setStepDirection(targetStep < activeStepRef.current ? 'backward' : 'forward');
     activeStepRef.current = targetStep;
     setActiveStep(targetStep);
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (targetStep === 1) {
+        next.delete('step');
+      } else {
+        next.set('step', String(targetStep));
+      }
+      return next;
+    }, { replace });
     playSound('navigate');
     // Allow React to paint the new step before scrolling
     requestAnimationFrame(() => {
@@ -367,12 +392,35 @@ export default function CurriculumSelector({
       const top = stepTop + window.scrollY - breadcrumbHeight - 12;
       window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? 'auto' : 'smooth' });
     });
-  }, [isLearnerNotes]);
+  }, [isLearnerNotes, setSearchParams]);
+
+  // Sync activeStep with URL searchParams (supports browser Back / Forward and mobile swipe-to-back)
+  useEffect(() => {
+    const raw = searchParams.get('step');
+    const paramStep = raw ? Number(raw) : 1;
+    const clampedStep = paramStep >= 1 && paramStep <= 8 ? paramStep : 1;
+    const safeStep = isLearnerNotes && [3, 6, 7].includes(clampedStep)
+      ? (clampedStep === 3 ? 4 : 8)
+      : clampedStep;
+
+    if (safeStep !== activeStepRef.current) {
+      setStepDirection(safeStep < activeStepRef.current ? 'backward' : 'forward');
+      activeStepRef.current = safeStep;
+      setActiveStep(safeStep);
+    }
+  }, [searchParams, isLearnerNotes]);
 
   const handleResetForm = () => {
     if (isGenerating || isDraftingPerformanceIndicators) return;
     const confirmed = window.confirm('Start a new form? This clears the selections and entries in your current draft.');
     if (!confirmed) return;
+
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete('step');
+      next.delete('material');
+      return next;
+    });
 
     const week = getCurrentWeekDates();
     activeStepRef.current = 1;
@@ -1232,6 +1280,15 @@ export default function CurriculumSelector({
       setObjectiveApplied(false);
       setIsEditingObjective(false);
       setPerformanceIndicatorError('');
+      setSearchParams((prev) => {
+        const next = new URLSearchParams(prev);
+        if (nextType) {
+          next.set('material', nextType);
+        } else {
+          next.delete('material');
+        }
+        return next;
+      }, { replace: true });
     }
     if (nextType !== 'lesson_plan' && selectedIndicatorCodes.length > 1) {
       const [firstCode] = selectedIndicatorCodes;

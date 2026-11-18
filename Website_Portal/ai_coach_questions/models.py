@@ -607,3 +607,119 @@ class SystemRateLimitTracker(models.Model):
         self.questions_generated_hour += quantity
         self.questions_generated_day += quantity
         self.save()
+
+
+class PublicQuestionGeneration(models.Model):
+    """Usage metadata and telemetry for one public question generation request; does not store question text."""
+
+    STATUS_PENDING = 'pending'
+    STATUS_SUCCEEDED = 'succeeded'
+    STATUS_FAILED = 'failed'
+    STATUS_RATE_LIMITED = 'rate_limited'
+    STATUS_CHOICES = [
+        (STATUS_PENDING, 'Pending'),
+        (STATUS_SUCCEEDED, 'Succeeded'),
+        (STATUS_FAILED, 'Failed'),
+        (STATUS_RATE_LIMITED, 'Rate Limited'),
+    ]
+
+    visitor_id = models.UUIDField(db_index=True, help_text="Persistent anonymous client browser UUID")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='public_question_generations',
+        help_text="Authenticated user context if logged in",
+    )
+    status = models.CharField(
+        max_length=16,
+        choices=STATUS_CHOICES,
+        default=STATUS_PENDING,
+        db_index=True,
+    )
+
+    # Curriculum & pedagogical context
+    subject = models.CharField(max_length=100, blank=True, db_index=True)
+    level = models.CharField(max_length=100, blank=True, db_index=True)
+    indicator_codes = models.JSONField(default=list, blank=True, help_text="Indicator codes requested")
+    bloom_level = models.PositiveSmallIntegerField(default=2, help_text="1=Knowledge ... 6=Evaluation")
+    difficulty_level = models.CharField(max_length=20, default='core')
+
+    # Quantities & validation metrics
+    quantity_requested = models.PositiveSmallIntegerField(default=5)
+    quantity_generated = models.PositiveSmallIntegerField(default=0)
+    avg_quality_score = models.FloatField(null=True, blank=True, help_text="Average WAEC quality score (0-100)")
+
+    # Performance & provider telemetry
+    provider = models.CharField(max_length=50, blank=True, help_text="AI provider / model used")
+    duration_ms = models.PositiveIntegerField(null=True, blank=True, help_text="End-to-end generation latency in ms")
+    http_status = models.PositiveSmallIntegerField(null=True, blank=True)
+    is_regeneration = models.BooleanField(default=False)
+    error_message = models.TextField(blank=True)
+
+    # Post-generation classroom / tool action tracking
+    launched_projection = models.BooleanField(default=False, db_index=True, help_text="User launched QuestionProjection mode")
+    exported_word_doc = models.BooleanField(default=False, help_text="User downloaded batch as Word document")
+    copied_to_clipboard = models.BooleanField(default=False, help_text="User copied question batch")
+
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = 'Public Question Generation'
+        verbose_name_plural = 'Public Question Generations'
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['status', 'created_at']),
+            models.Index(fields=['visitor_id', 'created_at']),
+            models.Index(fields=['subject', 'level']),
+            models.Index(fields=['launched_projection', 'created_at']),
+        ]
+
+    def __str__(self):
+        return f"Public question gen #{self.pk} ({self.status}) - {self.subject} ({self.quantity_generated} qs)"
+
+
+class PublicQuestionFeedback(models.Model):
+    """Anonymous feedback attached to a public question generation."""
+
+    REASON_ACCURACY = 'accuracy'
+    REASON_FORMATTING = 'formatting'
+    REASON_CURRICULUM = 'curriculum'
+    REASON_DIFFICULTY = 'difficulty'
+    REASON_OTHER = 'other'
+    REASON_CHOICES = [
+        (REASON_ACCURACY, 'Answer / Question Accuracy'),
+        (REASON_FORMATTING, 'Formatting or Layout'),
+        (REASON_CURRICULUM, 'Curriculum Alignment'),
+        (REASON_DIFFICULTY, 'Difficulty Level Mismatch'),
+        (REASON_OTHER, 'Other'),
+    ]
+
+    generation = models.ForeignKey(
+        PublicQuestionGeneration,
+        on_delete=models.CASCADE,
+        related_name='feedback',
+    )
+    helpful = models.BooleanField()
+    rating = models.PositiveSmallIntegerField(
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(1), MaxValueValidator(5)],
+        help_text="1 to 5 star rating",
+    )
+    reason = models.CharField(max_length=30, choices=REASON_CHOICES, blank=True)
+    comment = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'Public Question Feedback'
+        verbose_name_plural = 'Public Question Feedbacks'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        sentiment = "Helpful" if self.helpful else "Not Helpful"
+        return f"Question Feedback #{self.pk} - {sentiment} for Gen #{self.generation_id}"
+
