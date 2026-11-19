@@ -250,6 +250,11 @@
   }
 }
 
+/* Ensure sub-strand column always has scroll margin for smart scroll clearance */
+.topic-substrand-column {
+  scroll-margin-top: 76px;
+}
+
 @media (max-width: 560px) {
   .topic-card-surface {
     padding: 14px 12px;
