@@ -152,6 +152,9 @@ class BlogPost(models.Model):
             self.slug = self._generate_unique_slug()
         if self.status == self.STATUS_PUBLISHED and self.is_published and not self.published_at:
             self.published_at = timezone.now()
+        if (not self.reading_time or self.reading_time == 0) and self.content:
+            word_count = len(self.content.split())
+            self.reading_time = max(1, round(word_count / 200))
         super().save(*args, **kwargs)
 
     def __str__(self):

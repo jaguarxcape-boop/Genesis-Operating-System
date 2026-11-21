@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { fetchBlogPosts, fetchBlogStats } from '../../api/public/blog';
 import { getLearnPageMetadata, LEARN_PATHS } from './learnRoutes';
+import './Blog.css';
 
 export default function BlogList() {
   const location = useLocation();

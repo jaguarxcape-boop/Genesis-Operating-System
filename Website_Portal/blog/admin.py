@@ -3,20 +3,38 @@ from django.contrib.admin.sites import AlreadyRegistered
 from .models import BlogCategory, BlogTag, BlogPost
 
 
-class BlogCategoryAdmin(admin.ModelAdmin):
+class StaffBlogAdminMixin:
+    """Allows platform superusers and institutional staff (e.g. school admins) to manage blog content."""
+    def has_module_permission(self, request):
+        return bool(request.user and request.user.is_authenticated and (request.user.is_staff or request.user.is_superuser))
+
+    def has_view_permission(self, request, obj=None):
+        return bool(request.user and request.user.is_authenticated and (request.user.is_staff or request.user.is_superuser))
+
+    def has_add_permission(self, request):
+        return bool(request.user and request.user.is_authenticated and (request.user.is_staff or request.user.is_superuser))
+
+    def has_change_permission(self, request, obj=None):
+        return bool(request.user and request.user.is_authenticated and (request.user.is_staff or request.user.is_superuser))
+
+    def has_delete_permission(self, request, obj=None):
+        return bool(request.user and request.user.is_authenticated and (request.user.is_superuser or (request.user.is_staff and getattr(request.user, 'role', '') == 'ADMIN')))
+
+
+class BlogCategoryAdmin(StaffBlogAdminMixin, admin.ModelAdmin):
     list_display = ('name', 'slug', 'created_at')
     list_filter = ('created_at',)
     search_fields = ('name', 'description')
     prepopulated_fields = {'slug': ('name',)}
 
 
-class BlogTagAdmin(admin.ModelAdmin):
+class BlogTagAdmin(StaffBlogAdminMixin, admin.ModelAdmin):
     list_display = ('name', 'slug', 'created_at')
     search_fields = ('name',)
     prepopulated_fields = {'slug': ('name',)}
 
 
-class BlogPostAdmin(admin.ModelAdmin):
+class BlogPostAdmin(StaffBlogAdminMixin, admin.ModelAdmin):
     list_display = ('title', 'category', 'status', 'is_published', 'published_at', 'reading_time')
     list_filter = ('status', 'is_published', 'category', 'tags', 'published_at')
     search_fields = ('title', 'excerpt', 'content', 'seo_title', 'seo_description')
