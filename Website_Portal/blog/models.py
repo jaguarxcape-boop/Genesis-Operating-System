@@ -118,8 +118,8 @@ class BlogPost(models.Model):
                                     help_text='Comma-separated keywords.')
     canonical_url = models.URLField(blank=True,
                                     help_text='Canonical URL if this post is syndicated elsewhere.')
-    reading_time = models.PositiveIntegerField(default=5,
-                                               help_text='Estimated reading time in minutes.')
+    reading_time = models.PositiveIntegerField(default=5, blank=True,
+                                               help_text='Estimated reading time in minutes (auto-calculated if blank).')
 
     class Meta:
         verbose_name = 'Blog Post'

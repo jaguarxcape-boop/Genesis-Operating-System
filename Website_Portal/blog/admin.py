@@ -5,6 +5,8 @@ from .models import BlogCategory, BlogTag, BlogPost
 
 class StaffBlogAdminMixin:
     """Allows platform superusers and institutional staff (e.g. school admins) to manage blog content."""
+    save_on_top = True
+
     def has_module_permission(self, request):
         return bool(request.user and request.user.is_authenticated and (request.user.is_staff or request.user.is_superuser))
 
@@ -57,6 +59,14 @@ class BlogPostAdmin(StaffBlogAdminMixin, admin.ModelAdmin):
             'classes': ('collapse',),
         }),
     )
+
+    class Media:
+        css = {
+            'all': ('blog/css/admin_blog_editor.css',)
+        }
+        js = (
+            'blog/js/admin_blog_editor.js',
+        )
 
     def save_model(self, request, obj, form, change):
         if not obj.author_id:
