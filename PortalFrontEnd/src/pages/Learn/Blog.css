@@ -314,6 +314,71 @@
   margin: 3rem 0;
 }
 
+/* --- 7b. Data & Curriculum Tables --- */
+.blog-table-wrapper {
+  margin: 2.25rem 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+}
+
+.blog-table {
+  width: 100%;
+  min-width: 580px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: #334155;
+}
+
+.blog-thead {
+  background: #0f172a;
+}
+
+.blog-th {
+  padding: 14px 18px;
+  color: #f8fafc;
+  font-weight: 700;
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-bottom: 2px solid #f59e0b;
+  white-space: nowrap;
+}
+
+.blog-tbody tr {
+  border-bottom: 1px solid #f1f5f9;
+  transition: background-color 0.15s ease;
+}
+
+.blog-tbody tr:nth-child(even) {
+  background-color: #f8fafc;
+}
+
+.blog-tbody tr:hover {
+  background-color: #f1f5f9;
+}
+
+.blog-tbody tr:last-child {
+  border-bottom: none;
+}
+
+.blog-td {
+  padding: 14px 18px;
+  vertical-align: top;
+}
+
+.blog-td:first-child {
+  font-weight: 600;
+  color: #0f172a;
+}
+
 /* --- 8. Tags Section --- */
 .blog-tags-container {
   display: flex;

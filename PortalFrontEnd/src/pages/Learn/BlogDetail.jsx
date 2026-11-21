@@ -2,6 +2,7 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import {
   Clock,
   Calendar,
@@ -293,6 +294,7 @@ export default function BlogDetail() {
         {/* Rich Markdown Article Body */}
         <div className="post-content prose">
           <ReactMarkdown
+            remarkPlugins={[remarkGfm]}
             components={{
               h1: ({ node, children, ...props }) => {
                 const text = String(children);
@@ -321,6 +323,33 @@ export default function BlogDetail() {
                   </h3>
                 );
               },
+              table: ({ node, children, ...props }) => (
+                <div className="blog-table-wrapper" tabIndex={0} role="region" aria-label="Data Table">
+                  <table className="blog-table" {...props}>
+                    {children}
+                  </table>
+                </div>
+              ),
+              thead: ({ node, children, ...props }) => (
+                <thead className="blog-thead" {...props}>
+                  {children}
+                </thead>
+              ),
+              tbody: ({ node, children, ...props }) => (
+                <tbody className="blog-tbody" {...props}>
+                  {children}
+                </tbody>
+              ),
+              th: ({ node, children, ...props }) => (
+                <th className="blog-th" scope="col" {...props}>
+                  {children}
+                </th>
+              ),
+              td: ({ node, children, ...props }) => (
+                <td className="blog-td" {...props}>
+                  {children}
+                </td>
+              ),
               a: ({ node, href, children, ...props }) => {
                 const isExternal = href?.startsWith('http') && !href?.includes(window.location.hostname);
                 return (

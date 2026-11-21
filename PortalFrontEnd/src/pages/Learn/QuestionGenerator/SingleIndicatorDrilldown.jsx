@@ -67,33 +67,22 @@ export default function SingleIndicatorDrilldown({
   return (
     <div ref={stageContainerRef}>
       <div className="public-questions-section-heading public-questions-heading-with-action public-questions-single-heading">
-        <div>
-          <p className="public-questions-kicker public-questions-stage-label">
-            <Target size={15} aria-hidden="true" />
-            <span>Indicator selection</span>
-            <span>
-              {singleSearchMode
-                ? 'Direct Search'
-                : `${singleStageIndex + 1} of ${SINGLE_STAGES.length}`}
+        <div className="public-questions-heading-lead">
+          <div className="public-questions-kicker-row">
+            <span className="public-questions-stage-badge">
+              <Target size={13} aria-hidden="true" />
+              <span>
+                {singleSearchMode
+                  ? 'Direct Search'
+                  : `Stage ${singleStageIndex + 1} of ${SINGLE_STAGES.length}`}
+              </span>
             </span>
-          </p>
-
-          {!singleSearchMode && (
-            <div
-              className="public-questions-stage-progress"
-              role="progressbar"
-              aria-label="Indicator selection progress"
-              aria-valuemin={1}
-              aria-valuemax={SINGLE_STAGES.length}
-              aria-valuenow={singleStageIndex + 1}
-            >
-              <span
-                style={{
-                  width: `${((singleStageIndex + 1) / SINGLE_STAGES.length) * 100}%`,
-                }}
-              />
-            </div>
-          )}
+            {!singleSearchMode && (
+              <span className="public-questions-stage-type-name">
+                {singleStage === 'department' ? 'Section' : singleStage}
+              </span>
+            )}
+          </div>
 
           <h2 ref={headingRef} tabIndex={-1}>
             {singleSearchMode
@@ -111,21 +100,44 @@ export default function SingleIndicatorDrilldown({
                 }`}
           </h2>
 
-          <p>
-            {singleSearchMode
-              ? 'Find and select any indicator across all classes and subjects instantly.'
-              : singleStage === 'department'
-              ? 'Choose the school section for your learners.'
-              : singleStage === 'class'
-              ? 'Choose the class you are preparing questions for.'
-              : ''}
-          </p>
+          {(singleSearchMode || singleStage === 'department' || singleStage === 'class') && (
+            <p className="public-questions-subtext">
+              {singleSearchMode
+                ? 'Find and select any indicator across all classes and subjects instantly.'
+                : singleStage === 'department'
+                ? 'Choose the school section for your learners.'
+                : 'Choose the class you are preparing questions for.'}
+            </p>
+          )}
         </div>
 
         <div className="public-questions-heading-actions">
+          {!singleSearchMode && searchableStage && (
+            <div className="public-questions-search-input public-questions-search-compact">
+              <Search size={16} aria-hidden="true" />
+              <input
+                id="question-single-search"
+                aria-label={
+                  singleStage === 'subject'
+                    ? 'Search subjects'
+                    : 'Search strands'
+                }
+                value={singleSearch}
+                onChange={(event) =>
+                  setSingleSearch(event.target.value)
+                }
+                placeholder={
+                  singleStage === 'subject'
+                    ? 'Search subjects…'
+                    : 'Search strands or codes…'
+                }
+              />
+            </div>
+          )}
+
           <button
             type="button"
-            className="public-questions-text-button"
+            className="public-questions-text-button public-questions-action-pill"
             onClick={() => {
               setSingleSearchMode(!singleSearchMode);
               playClick?.();
@@ -138,7 +150,7 @@ export default function SingleIndicatorDrilldown({
 
           <button
             type="button"
-            className="public-questions-text-button public-questions-change-type"
+            className="public-questions-text-button public-questions-change-type public-questions-action-pill"
             aria-label="Change question type"
             onClick={() => {
               switchMode(null);
@@ -255,31 +267,7 @@ export default function SingleIndicatorDrilldown({
                     </div>
                   )}
 
-                {searchableStage && (
-                  <div className="public-questions-search public-questions-single-search">
-                    <div className="public-questions-search-input">
-                      <Search size={19} aria-hidden="true" />
 
-                      <input
-                        id="question-single-search"
-                        aria-label={
-                          singleStage === 'subject'
-                            ? 'Search subjects'
-                            : 'Search strands'
-                        }
-                        value={singleSearch}
-                        onChange={(event) =>
-                          setSingleSearch(event.target.value)
-                        }
-                        placeholder={
-                          singleStage === 'subject'
-                            ? 'Choose or search subjects'
-                            : 'Search strands or codes'
-                        }
-                      />
-                    </div>
-                  </div>
-                )}
 
                 {filteredChoices.length > 0 &&
                 singleStage === 'subject' ? (

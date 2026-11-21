@@ -30,6 +30,7 @@
         <button type="button" class="genesis-btn" data-action="ol" title="Numbered List">1. List</button>
         <button type="button" class="genesis-btn" data-action="link" title="Insert Link">🔗 Link</button>
         <button type="button" class="genesis-btn" data-action="image" title="Insert Image">🖼️ Image</button>
+        <button type="button" class="genesis-btn" data-action="table" title="Insert Table">⊞ Table</button>
         <button type="button" class="genesis-btn" data-action="code" title="Code Block">&lt;/&gt;</button>
         <span style="color: #cbd5e1; margin: 0 2px;">|</span>
         <button type="button" class="genesis-btn btn-special" data-action="nacca" title="Insert NaCCA Exemplar Callout">💡 NaCCA Box</button>
@@ -126,6 +127,47 @@
       // Lists: Ordered
       html = html.replace(/^\s*\d+\.\s+(.*$)/gim, '<li>$1</li>');
 
+      // Markdown Tables (| Header | Header | ... )
+      html = html.replace(/((?:^\|[^\r\n]*\|(?:\r?\n|$))+)/gm, function (tableBlock) {
+        const rawLines = tableBlock.trim().split(/\r?\n/).filter(function (l) { return l.trim().length > 0; });
+        if (rawLines.length < 2) return tableBlock;
+
+        let tableHtml = '<div class="genesis-preview-table-wrapper"><table class="genesis-preview-table">';
+        let hasHeader = false;
+
+        rawLines.forEach(function (line, index) {
+          const trimmedLine = line.trim();
+          // Separator row e.g. | --- | --- |
+          if (/^\|?(\s*:?-+:?\s*\|)+\s*:?-+:?\s*\|?$/.test(trimmedLine)) {
+            hasHeader = true;
+            return;
+          }
+
+          const rawCells = trimmedLine.split('|');
+          // Handle standard pipe-bounded lines: | col1 | col2 |
+          const cells = (rawCells[0].trim() === '' && rawCells[rawCells.length - 1].trim() === '')
+            ? rawCells.slice(1, -1)
+            : rawCells;
+
+          if (index === 0 && !hasHeader) {
+            tableHtml += '<thead><tr>';
+            cells.forEach(function (c) {
+              tableHtml += '<th>' + c.trim() + '</th>';
+            });
+            tableHtml += '</tr></thead><tbody>';
+          } else {
+            tableHtml += '<tr>';
+            cells.forEach(function (c) {
+              tableHtml += '<td>' + c.trim() + '</td>';
+            });
+            tableHtml += '</tr>';
+          }
+        });
+
+        tableHtml += '</tbody></table></div>';
+        return tableHtml;
+      });
+
       // Paragraphs (double newlines)
       const blocks = html.split(/\n{2,}/);
       const parsedBlocks = blocks.map(function (block) {
@@ -136,6 +178,7 @@
           trimmed.startsWith('<h3') ||
           trimmed.startsWith('<pre') ||
           trimmed.startsWith('<blockquote') ||
+          trimmed.startsWith('<div class="genesis-preview-table-wrapper"') ||
           trimmed.startsWith('<hr') ||
           trimmed.startsWith('<li>')
         ) {
@@ -230,6 +273,13 @@
             break;
           case 'image':
             insertFormatting('![', '](https://genesisengine.org/image.png)', 'Alt Description');
+            break;
+          case 'table':
+            insertFormatting(
+              '\n\n| Phase | Time | Activities & Competencies |\n| --- | --- | --- |\n| Starter | 10 min | ',
+              ' |\n| Main | 25 min | Core activities and group inquiry |\n| Reflection | 10 min | Formative questions and wrap-up |\n\n',
+              'Review prior knowledge and starter inquiry'
+            );
             break;
           case 'code':
             insertFormatting('\n```javascript\n', '\n```\n', '// Add code or structured data here');

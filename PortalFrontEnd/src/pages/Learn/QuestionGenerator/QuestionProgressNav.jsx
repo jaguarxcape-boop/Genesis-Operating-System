@@ -30,7 +30,7 @@ export default function QuestionProgressNav({
       {mode === 'single' && step < 4 && visiblePath.length > 0 && (
         <nav className="public-questions-path" aria-label="Curriculum selection">
           <span className="public-questions-path-label">
-            Your selection{visiblePath.length > 1 && <span className="public-questions-path-hint">Scroll to see all</span>}
+            Your selection:
           </span>
           <ol>
             {visiblePath.map((item) => (
