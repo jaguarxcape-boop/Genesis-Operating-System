@@ -31,6 +31,8 @@ export default function ProjectionSettingsTray({
     autoAdvance = false,
     defaultExpandExplanation = true,
     maxWidth = 'standard',
+    defaultMode = 'interactive',
+    timedDuration = 45,
 
     // Group 2: Display & Vision
     textSize = 1.5,
@@ -310,6 +312,50 @@ export default function ProjectionSettingsTray({
                     </button>
                   </div>
                 </div>
+
+                {/* Default Mode Preference */}
+                <div className="projection-setting-row column" style={{ marginTop: '0.75rem' }}>
+                  <div className="projection-setting-info">
+                    <label>Default Projection Mode</label>
+                    <p>Default format when launching the classroom projector</p>
+                  </div>
+                  <div className="projection-chips-row">
+                    {[
+                      { id: 'interactive', label: 'Interactive Stage' },
+                      { id: 'test', label: 'Test & Assessment' },
+                      { id: 'timed', label: 'Timed Challenge' }
+                    ].map((modeOpt) => (
+                      <button
+                        key={modeOpt.id}
+                        type="button"
+                        className={`projection-chip ${defaultMode === modeOpt.id ? 'is-active' : ''}`}
+                        onClick={() => onUpdateSetting('defaultMode', modeOpt.id)}
+                      >
+                        {modeOpt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Timed Challenge Question Limit */}
+                <div className="projection-setting-row column" style={{ marginTop: '0.75rem' }}>
+                  <div className="projection-setting-info">
+                    <label>Timed Challenge Pace (Per Question)</label>
+                    <p>Countdown timer allotted before answering each question</p>
+                  </div>
+                  <div className="projection-chips-row">
+                    {[30, 45, 60, 90].map((dur) => (
+                      <button
+                        key={dur}
+                        type="button"
+                        className={`projection-chip ${timedDuration === dur ? 'is-active' : ''}`}
+                        onClick={() => onUpdateSetting('timedDuration', dur)}
+                      >
+                        {dur} seconds
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
           )}
@@ -421,7 +467,11 @@ export default function ProjectionSettingsTray({
                   { key: 'PageDown / → / Space', action: 'Next question (standard presentation clicker forward)' },
                   { key: 'PageUp / ←', action: 'Previous question (clicker back)' },
                   { key: '1, 2, 3, 4', action: 'Select option A, B, C, or D' },
-                  { key: 'Enter', action: 'Check & reveal correct answer (triggers Duolingo audio)' },
+                  { key: 'Enter', action: 'Check & reveal answer (Interactive mode) / Submit test' },
+                  { key: 'K', action: 'Toggle "I don\'t know the answer" (Skip) in Test Mode' },
+                  { key: 'M', action: 'Cycle projection modes (Interactive → Test → Timed)' },
+                  { key: 'Alt + 1, 2, 3', action: 'Jump directly to Interactive (1), Test (2), or Timed (3)' },
+                  { key: 'Ctrl + Enter', action: 'Submit completed test in Test Mode' },
                   { key: 'B or .', action: 'Curtain / Blackout screen for whiteboard focus' },
                   { key: 'F', action: 'Toggle full-screen projection' },
                   { key: 'S', action: 'Toggle this Settings HUD tray' },

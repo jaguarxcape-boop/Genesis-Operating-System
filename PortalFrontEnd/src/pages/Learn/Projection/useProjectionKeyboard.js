@@ -17,9 +17,16 @@ export function useProjectionKeyboard({
   onCycleContrast,
   onCycleColorBlindness,
   onSelectOption,
+  onToggleSkip,
+  onSubmitTest,
+  onCycleMode,
   onClose,
   isBlackout,
-  showSettings
+  showSettings,
+  showLeaveConfirm = false,
+  onDismissLeaveConfirm,
+  isTestMode = false,
+  isReviewMode = false
 }) {
   useEffect(() => {
     function handleKeyDown(event) {
@@ -44,6 +51,10 @@ export function useProjectionKeyboard({
       // Escape key precedence
       if (event.key === 'Escape') {
         event.preventDefault();
+        if (showLeaveConfirm) {
+          onDismissLeaveConfirm?.();
+          return;
+        }
         if (showSettings) {
           onToggleSettings(false);
           return;
@@ -77,6 +88,13 @@ export function useProjectionKeyboard({
             event.preventDefault();
             onResetSettings();
             break;
+          case 'enter':
+            // Ctrl+Enter submits test in test mode
+            if (isTestMode && !isReviewMode && onSubmitTest) {
+              event.preventDefault();
+              onSubmitTest();
+            }
+            break;
           default:
             break;
         }
@@ -100,7 +118,12 @@ export function useProjectionKeyboard({
 
         if (event.key === 'Enter') {
           event.preventDefault();
-          onToggleReveal();
+          if (isTestMode && !isReviewMode) {
+            // In test mode, enter does not reveal answers; it can trigger submit if on last question or all answered
+            onSubmitTest?.();
+          } else if (!isTestMode) {
+            onToggleReveal();
+          }
           return;
         }
 
@@ -132,6 +155,13 @@ export function useProjectionKeyboard({
           return;
         }
 
+        // 'K' or 'k' toggles "I don't know the answer" (Skip) in Test Mode
+        if ((event.key === 'k' || event.key === 'K') && isTestMode && !isReviewMode) {
+          event.preventDefault();
+          onToggleSkip?.();
+          return;
+        }
+
         // Number keys 1-4 or A-D select options
         const optionKeys = {
           '1': 'A', 'a': 'A',
@@ -159,8 +189,13 @@ export function useProjectionKeyboard({
     onCycleContrast,
     onCycleColorBlindness,
     onSelectOption,
+    onToggleSkip,
+    onSubmitTest,
+    onCycleMode,
     onClose,
     isBlackout,
-    showSettings
+    showSettings,
+    isTestMode,
+    isReviewMode
   ]);
 }

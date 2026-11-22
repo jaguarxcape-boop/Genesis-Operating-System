@@ -1,27 +1,66 @@
-import { Check, X, ChevronDown, ChevronUp, Sparkles, Ban, Eye, EyeOff } from 'lucide-react';
+import { useRef, useEffect } from 'react';
+import { Check, X, ChevronDown, ChevronUp, Sparkles, Ban, Eye, EyeOff, HelpCircle, ArrowLeft, Zap, AlertTriangle } from 'lucide-react';
 
 export default function ProjectionCard({
   question,
   currentIndex,
   totalQuestions,
-  revealed,
-  selectedOption,
+  mode = 'interactive',
+  revealed = false,
+  selectedOption = null,
   onSelectOption,
-  eliminatedOptions,
+  eliminatedOptions = new Set(),
   onToggleEliminateOption,
-  explanationExpanded,
+  explanationExpanded = true,
   onToggleExplanation,
   onToggleReveal,
-  instantFeedback
+  instantFeedback = false,
+  // Test & Review Props
+  isReviewMode = false,
+  isSkipped = false,
+  onToggleSkip,
+  onExitReview,
+  // Timed Props
+  timedSecondsLeft = null,
+  timedDuration = 45
 }) {
   if (!question) return null;
 
   const options = question.options || {};
   const optionEntries = Object.entries(options);
 
+  const isTestTaking = mode === 'test' && !isReviewMode;
+  const isTimed = mode === 'timed';
+
+  const answerBoxRef = useRef(null);
+
+  // Automatically scroll explanation into focus upon reveal
+  useEffect(() => {
+    if (revealed && answerBoxRef.current) {
+      const timer = setTimeout(() => {
+        answerBoxRef.current?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'nearest'
+        });
+        answerBoxRef.current?.focus?.({ preventScroll: true });
+      }, 70);
+      return () => clearTimeout(timer);
+    }
+  }, [revealed]);
+
+  const handleRevealClick = () => {
+    onToggleReveal();
+    setTimeout(() => {
+      answerBoxRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'nearest'
+      });
+    }, 70);
+  };
+
   return (
-    <article className="projection-interactive-card" aria-live="polite">
-      {/* Eyebrow: Current Index & Indicator */}
+    <article className={`projection-interactive-card ${isReviewMode ? 'is-in-review' : ''}`} aria-live="polite">
+      {/* Eyebrow: Current Index & Mode Status Indicator */}
       <div className="projection-card-eyebrow">
         <div className="projection-card-badge">
           <span>QUESTION</span>
@@ -29,10 +68,58 @@ export default function ProjectionCard({
           <span className="projection-badge-total">/ {String(totalQuestions).padStart(2, '0')}</span>
         </div>
 
-        {selectedOption && !revealed && (
+        {/* Review Mode Banner */}
+        {isReviewMode && (
+          <div className="projection-review-walkthrough-pill" title="Reviewing answered test question">
+            <Sparkles size={14} />
+            <span>Review Walkthrough</span>
+            {onExitReview && (
+              <button
+                type="button"
+                className="projection-review-back-link"
+                onClick={onExitReview}
+                title="Return to score breakdown"
+              >
+                <ArrowLeft size={13} />
+                <span>Summary</span>
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* Timed Challenge Countdown Pill */}
+        {isTimed && timedSecondsLeft !== null && (
+          <div
+            className={`projection-timed-countdown-pill ${
+              timedSecondsLeft <= 5 ? 'is-urgent' : timedSecondsLeft <= 10 ? 'is-warning' : ''
+            }`}
+            title="Question time limit"
+          >
+            <Zap size={14} className="projection-timed-icon" />
+            <span>00:{String(timedSecondsLeft).padStart(2, '0')}</span>
+          </div>
+        )}
+
+        {/* Interactive Mode Class Guess Pill */}
+        {!isReviewMode && !isTestTaking && selectedOption && !revealed && (
           <div className="projection-class-choice-pill" title="Class prediction staged">
             <Sparkles size={14} />
             <span>Class Guess: Option {selectedOption}</span>
+          </div>
+        )}
+
+        {/* Test Mode Selected Answer Pill */}
+        {isTestTaking && selectedOption && (
+          <div className="projection-test-staged-pill" title="Saved test response">
+            <span>Staged: Option {selectedOption}</span>
+          </div>
+        )}
+
+        {/* Test Mode Skipped Pill */}
+        {isTestTaking && isSkipped && (
+          <div className="projection-test-skipped-pill" title="Question marked as skipped">
+            <HelpCircle size={14} />
+            <span>Skipped (Don't Know)</span>
           </div>
         )}
       </div>
@@ -42,33 +129,51 @@ export default function ProjectionCard({
         {question.question_text}
       </h2>
 
+      {/* Review Mode Banner: If Question was Skipped */}
+      {isReviewMode && isSkipped && (
+        <div className="projection-skipped-review-banner" role="status">
+          <HelpCircle size={16} />
+          <span>This question was marked <strong>"I don't know the answer"</strong> during the test.</span>
+        </div>
+      )}
+
       {/* Multiple-Choice Options Grid */}
-      <ul className="projection-card-options-grid" role="list">
+      <ul className={`projection-card-options-grid ${isSkipped && isTestTaking ? 'is-dimmed-by-skip' : ''}`} role="list">
         {optionEntries.map(([key, value]) => {
           const isSelected = selectedOption === key;
-          const isEliminated = eliminatedOptions.has(key);
-          const isCorrect = revealed && key === question.correct_answer;
-          const isIncorrectGuess = revealed && isSelected && !isCorrect;
+          const isEliminated = eliminatedOptions?.has?.(key);
+
+          // Evaluation in interactive vs test vs review
+          let isCorrect = false;
+          let isIncorrectGuess = false;
+
+          if (isReviewMode) {
+            isCorrect = key === question.correct_answer;
+            isIncorrectGuess = isSelected && !isCorrect;
+          } else if (revealed) {
+            isCorrect = key === question.correct_answer;
+            isIncorrectGuess = isSelected && !isCorrect;
+          }
 
           let stateClass = '';
           if (isCorrect) stateClass = 'is-correct';
           else if (isIncorrectGuess) stateClass = 'is-incorrect';
-          else if (isSelected && !revealed) stateClass = 'is-selected';
-          else if (isEliminated) stateClass = 'is-eliminated';
+          else if (isSelected && !revealed && !isReviewMode) stateClass = 'is-selected';
+          else if (isEliminated && !isTestTaking) stateClass = 'is-eliminated';
 
           return (
             <li
               key={key}
               className={`projection-card-option-item ${stateClass}`}
               onClick={() => {
-                if (!revealed) {
+                if (!revealed && !isReviewMode) {
                   onSelectOption(key);
                 }
               }}
               onContextMenu={(e) => {
                 e.preventDefault();
-                if (!revealed) {
-                  onToggleEliminateOption(key);
+                if (!revealed && !isTestTaking && !isReviewMode) {
+                  onToggleEliminateOption?.(key);
                 }
               }}
               role="button"
@@ -77,7 +182,7 @@ export default function ProjectionCard({
               aria-label={`Option ${key}: ${value}${isCorrect ? ' (Correct)' : ''}${isEliminated ? ' (Eliminated)' : ''}`}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
-                  if (!revealed) {
+                  if (!revealed && !isReviewMode) {
                     onSelectOption(key);
                   }
                 }
@@ -93,8 +198,8 @@ export default function ProjectionCard({
                 {value}
               </div>
 
-              {/* Distractor Elimination Button */}
-              {!revealed && (
+              {/* Interactive Distractor Elimination Button (Hidden in Test Mode) */}
+              {!revealed && !isTestTaking && !isReviewMode && onToggleEliminateOption && (
                 <button
                   type="button"
                   className={`projection-eliminate-btn ${isEliminated ? 'is-eliminated' : ''}`}
@@ -109,15 +214,15 @@ export default function ProjectionCard({
                 </button>
               )}
 
-              {/* Reveal Status Badges */}
+              {/* Reveal / Review Status Badges */}
               {isCorrect && (
-                <div className="projection-option-verdict-badge is-correct" aria-hidden="true">
+                <div className="projection-option-verdict-badge is-correct" aria-hidden="true" title="Correct Key">
                   <Check size={18} strokeWidth={2.5} />
                 </div>
               )}
 
               {isIncorrectGuess && (
-                <div className="projection-option-verdict-badge is-incorrect" aria-hidden="true">
+                <div className="projection-option-verdict-badge is-incorrect" aria-hidden="true" title="Selected incorrect answer">
                   <X size={18} strokeWidth={2.5} />
                 </div>
               )}
@@ -126,39 +231,79 @@ export default function ProjectionCard({
         })}
       </ul>
 
-      {/* Repositioned Reveal Answer Action */}
-      <div className="projection-card-reveal-area">
-        <button
-          type="button"
-          className={`projection-card-reveal-btn ${revealed ? 'is-revealed' : ''}`}
-          onClick={onToggleReveal}
-          title="Reveal Correct Answer & Explanation (Enter)"
-          aria-label={revealed ? 'Hide answer' : 'Reveal answer'}
-        >
-          {revealed ? (
-            <>
-              <EyeOff size={18} />
-              <span>Hide Answer</span>
-            </>
-          ) : (
-            <>
-              {selectedOption ? <Sparkles size={18} /> : <Eye size={18} />}
-              <span>{selectedOption ? `Check & Reveal (Option ${selectedOption})` : 'Reveal Answer (Enter)'}</span>
-            </>
-          )}
-        </button>
-      </div>
+      {/* Test Mode: "I Don't Know the Answer" Checkbox Toggle */}
+      {isTestTaking && (
+        <div className="projection-skip-question-card">
+          <label className={`projection-skip-label ${isSkipped ? 'is-checked' : ''}`}>
+            <input
+              type="checkbox"
+              className="projection-skip-native-input"
+              checked={isSkipped}
+              onChange={(e) => onToggleSkip?.(e.target.checked)}
+              aria-label="I don't know the answer for this question"
+            />
+            <div className="projection-skip-custom-indicator" aria-hidden="true">
+              {isSkipped && <Check size={14} strokeWidth={3} />}
+            </div>
+            <div className="projection-skip-label-content">
+              <span className="projection-skip-primary-text">
+                I do not know the answer to this question
+              </span>
+              <span className="projection-skip-sub-text">
+                Mark as skipped. You must answer or skip every question before submitting the test.
+              </span>
+            </div>
+          </label>
+        </div>
+      )}
 
-      {/* Answer & Explanation Box */}
-      {revealed && (
-        <section className="projection-card-answer-box" aria-label="Question Explanation">
+      {/* Interactive Mode Reveal Action (Strictly Hidden during Test Taking) */}
+      {!isTestTaking && !isReviewMode && (
+        <div className="projection-card-reveal-area">
+          <button
+            type="button"
+            className={`projection-card-reveal-btn ${revealed ? 'is-revealed' : ''}`}
+            onClick={handleRevealClick}
+            title="Reveal Correct Answer & Explanation (Enter)"
+            aria-label={revealed ? 'Hide answer' : 'Reveal answer'}
+          >
+            {revealed ? (
+              <>
+                <EyeOff size={18} />
+                <span>Hide Answer</span>
+              </>
+            ) : (
+              <>
+                {selectedOption ? <Sparkles size={18} /> : <Eye size={18} />}
+                <span>{selectedOption ? `Check & Reveal (Option ${selectedOption})` : 'Reveal Answer (Enter)'}</span>
+              </>
+            )}
+          </button>
+        </div>
+      )}
+
+      {/* Answer & Explanation Box (Shown in Interactive on reveal OR in Review Mode) */}
+      {(revealed || isReviewMode) && (
+        <section
+          ref={answerBoxRef}
+          tabIndex={-1}
+          className="projection-card-answer-box"
+          aria-label="Question Explanation"
+        >
           <div className="projection-answer-box-header">
             <div className="projection-answer-title-group">
               <span className="projection-answer-label">Correct Answer:</span>
               <span className="projection-answer-key-pill">{question.correct_answer}</span>
               {selectedOption && (
                 <span className={`projection-verdict-text ${selectedOption === question.correct_answer ? 'is-match' : 'is-miss'}`}>
-                  {selectedOption === question.correct_answer ? '✨ Correct! Excellent choice!' : `Option ${selectedOption} chosen · Correct: Option ${question.correct_answer}`}
+                  {selectedOption === question.correct_answer
+                    ? '✨ Correct! Excellent job!'
+                    : `Your choice: Option ${selectedOption} · Key: Option ${question.correct_answer}`}
+                </span>
+              )}
+              {isSkipped && (
+                <span className="projection-verdict-text is-skipped-text">
+                  Question skipped (no answer submitted)
                 </span>
               )}
             </div>
