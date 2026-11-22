@@ -1566,22 +1566,9 @@
     display: none;
   }
 
-  /* Matrix pills: scrollable track, slightly smaller */
-  .projection-matrix-pill {
-    min-width: 28px;
-    height: 28px;
-    padding: 0 6px;
-    font-size: 0.75rem;
-    border-radius: 6px;
-  }
-
-  /* Timer: hide the extend button to save horizontal space */
-  .projection-timer-extend-btn {
-    display: none;
-  }
-
-  .projection-timer-digits {
-    font-size: 0.8rem;
+  /* Number cards should not show on small screens */
+  .projection-navbar-center {
+    display: none !important;
   }
 
   /* Action buttons: icon-only squares */
@@ -1737,25 +1724,6 @@
 
 /* ── 480px: Small phone ────────────────────────────────────────────────── */
 @media (max-width: 480px) {
-  /* Collapse matrix track: show at most ~4 pills before scrolling */
-  .projection-navbar-center {
-    flex: 0 1 auto;
-    min-width: 0;
-    max-width: 130px;
-  }
-
-  .projection-matrix-track {
-    padding: 2px 4px;
-    gap: 4px;
-  }
-
-  .projection-matrix-pill {
-    min-width: 26px;
-    height: 26px;
-    font-size: 0.7rem;
-    border-radius: 5px;
-  }
-
   /* Give the left brand side more breathing room */
   .projection-navbar-left {
     gap: 6px;
@@ -1787,23 +1755,6 @@
   .projection-smart-navbar {
     height: 48px;
     padding: 0 6px;
-  }
-
-  /* Only show current question number, hide full matrix */
-  .projection-navbar-center {
-    max-width: 80px;
-  }
-
-  .projection-matrix-pill:not(.is-active) {
-    display: none;
-  }
-
-  /* Show active pill prominently */
-  .projection-matrix-pill.is-active {
-    min-width: 60px;
-    padding: 0 10px;
-    font-size: 0.8rem;
-    justify-content: center;
   }
 
   .projection-footer-reveal-btn {

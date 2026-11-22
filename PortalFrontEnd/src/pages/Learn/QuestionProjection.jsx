@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { ChevronRight } from 'lucide-react';
 import ProjectionNavbar from './Projection/ProjectionNavbar';
-import ProjectionTimer from './Projection/ProjectionTimer';
 import ProjectionSettingsTray from './Projection/ProjectionSettingsTray';
 import ProjectionCard from './Projection/ProjectionCard';
 import ProjectionFooter from './Projection/ProjectionFooter';
@@ -15,16 +14,11 @@ const SETTINGS_KEY = 'questionProjectionSettings';
 const DEFAULT_SETTINGS = {
   // Group 1: Question Flow & Evaluation
   soundOnSelect: true,
-  revealOnExpire: true,
   autoAdvance: false,
-  autoStartNext: true,
   defaultExpandExplanation: true,
   maxWidth: 'standard',
 
-  // Group 2: Pacing & Timer
-  timerDuration: 30,
-
-  // Group 3: Display & Vision
+  // Group 2: Display & Vision
   textSize: 1.5,
   contrastMode: 'medium',
   colorBlindnessMode: 'none'
@@ -39,8 +33,8 @@ function loadSavedSettings() {
       ...DEFAULT_SETTINGS,
       ...parsed,
       textSize: typeof parsed.textSize === 'number' ? Math.min(2.0, Math.max(1.0, parsed.textSize)) : DEFAULT_SETTINGS.textSize,
-      timerDuration: Number.isInteger(parsed.timerDuration) && parsed.timerDuration > 0 ? parsed.timerDuration : DEFAULT_SETTINGS.timerDuration,
       soundOnSelect: typeof parsed.soundOnSelect === 'boolean' ? parsed.soundOnSelect : DEFAULT_SETTINGS.soundOnSelect,
+      autoAdvance: typeof parsed.autoAdvance === 'boolean' ? parsed.autoAdvance : DEFAULT_SETTINGS.autoAdvance,
       defaultExpandExplanation: typeof parsed.defaultExpandExplanation === 'boolean' ? parsed.defaultExpandExplanation : DEFAULT_SETTINGS.defaultExpandExplanation
     };
   } catch (e) {
@@ -53,9 +47,7 @@ export default function QuestionProjection({
   batch,
   nextIndicator,
   onClose,
-  onNextIndicator,
-  playNavigate,
-  playClick
+  onNextIndicator
 }) {
   const dialogRef = useRef(null);
 
@@ -75,10 +67,6 @@ export default function QuestionProjection({
   const [showSettings, setShowSettings] = useState(false);
   const [isBlackout, setIsBlackout] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(Boolean(document.fullscreenElement));
-
-  // Timer State
-  const [timerRunning, setTimerRunning] = useState(false);
-  const [timerSeconds, setTimerSeconds] = useState(settings.timerDuration);
 
   const currentQuestion = questions[index];
 
@@ -172,41 +160,6 @@ export default function QuestionProjection({
   }, [settings]);
 
   // --------------------------------------------------
-  // Timer Countdown Logic
-  // --------------------------------------------------
-  useEffect(() => {
-    if (!timerRunning || timerSeconds <= 0) return;
-
-    const interval = setInterval(() => {
-      setTimerSeconds((prev) => Math.max(0, prev - 1));
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [timerRunning, timerSeconds]);
-
-  // Timer Expiration Handler
-  useEffect(() => {
-    if (!timerRunning || timerSeconds !== 0) return;
-
-    setTimerRunning(false);
-
-    // Note: Audio is played strictly and only after selecting an answer (Duolingo style)
-
-    if (settings.revealOnExpire && currentQuestion?.correct_answer) {
-      setRevealed(true);
-      setExplanationExpanded(settings.defaultExpandExplanation);
-      setRevealedMap((prev) => ({ ...prev, [index]: true }));
-    }
-
-    if (settings.autoAdvance && index < totalQuestions - 1) {
-      const timeout = setTimeout(() => {
-        handleNavigate(index + 1);
-      }, 3000);
-      return () => clearTimeout(timeout);
-    }
-  }, [timerRunning, timerSeconds, settings, currentQuestion, index, totalQuestions]);
-
-  // --------------------------------------------------
   // Navigation & Question State
   // --------------------------------------------------
   const handleNavigate = useCallback((nextIndex) => {
@@ -217,16 +170,8 @@ export default function QuestionProjection({
     setSelectedOption(null);
     setEliminatedOptions(new Set());
     setExplanationExpanded(settings.defaultExpandExplanation);
-
-    if (settings.autoStartNext) {
-      setTimerSeconds(settings.timerDuration);
-      setTimerRunning(true);
-    } else {
-      setTimerRunning(false);
-      setTimerSeconds(settings.timerDuration);
-    }
-    // Audio is strictly played only after selecting an answer
-  }, [totalQuestions, settings.autoStartNext, settings.timerDuration, settings.defaultExpandExplanation]);
+    // Audio is strictly played only after selecting an answer upon reveal
+  }, [totalQuestions, settings.defaultExpandExplanation]);
 
   // --------------------------------------------------
   // Answer Selection Handler (Never reveals until explicitly clicking reveal)
@@ -251,50 +196,28 @@ export default function QuestionProjection({
           const isCorrect = selectedOption === currentQuestion.correct_answer;
           playSound(isCorrect ? 'duo_correct' : 'duo_incorrect');
         }
+
+        // Auto-advance after reveal if enabled
+        if (settings.autoAdvance && index < totalQuestions - 1) {
+          setTimeout(() => {
+            handleNavigate(index + 1);
+          }, 3000);
+        }
       }
       return next;
     });
-  }, [index, settings.defaultExpandExplanation, selectedOption, settings.soundOnSelect, currentQuestion]);
-
-  const handleToggleTimer = useCallback(() => {
-    if (timerRunning) {
-      setTimerRunning(false);
-    } else {
-      if (timerSeconds <= 0) {
-        setTimerSeconds(settings.timerDuration);
-      }
-      setTimerRunning(true);
-    }
-  }, [timerRunning, timerSeconds, settings.timerDuration]);
-
-  const handleExtendTimer = useCallback((secondsToAdd = 15) => {
-    setTimerSeconds((prev) => Math.min(3600, prev + secondsToAdd));
-  }, []);
-
-  const handleResetTimer = useCallback(() => {
-    setTimerSeconds(settings.timerDuration);
-    setTimerRunning(false);
-  }, [settings.timerDuration]);
+  }, [index, settings.defaultExpandExplanation, selectedOption, settings.soundOnSelect, settings.autoAdvance, totalQuestions, currentQuestion, handleNavigate]);
 
   const handleToggleBlackout = useCallback(() => {
     setIsBlackout((prev) => !prev);
   }, []);
 
-
   const handleUpdateSetting = useCallback((key, value) => {
-    setSettings((prev) => {
-      const updated = { ...prev, [key]: value };
-      if (key === 'timerDuration' && !timerRunning) {
-        setTimerSeconds(value);
-      }
-      return updated;
-    });
-  }, [timerRunning]);
+    setSettings((prev) => ({ ...prev, [key]: value }));
+  }, []);
 
   const handleResetSettings = useCallback(() => {
     setSettings(DEFAULT_SETTINGS);
-    setTimerSeconds(DEFAULT_SETTINGS.timerDuration);
-    setTimerRunning(false);
   }, []);
 
   const handleChangeTextSize = useCallback((delta) => {
@@ -343,8 +266,6 @@ export default function QuestionProjection({
     onNext: () => handleNavigate(index + 1),
     onPrev: () => handleNavigate(index - 1),
     onToggleReveal: handleToggleReveal,
-    onToggleTimer: handleToggleTimer,
-    onExtendTimer: handleExtendTimer,
     onToggleBlackout: handleToggleBlackout,
     onToggleSettings: (forcedState) => setShowSettings(forcedState !== undefined ? forcedState : (s) => !s),
     onToggleFullscreen: handleToggleFullscreen,
@@ -397,18 +318,7 @@ export default function QuestionProjection({
         colorBlindnessMode={settings.colorBlindnessMode}
       />
 
-      {/* 2. Dedicated Timer Section — out of the top header */}
-      <section className="projection-timer-section" aria-label="Question Pacing Timer">
-        <ProjectionTimer
-          timerRunning={timerRunning}
-          timerSeconds={timerSeconds}
-          onToggleTimer={handleToggleTimer}
-          onExtendTimer={handleExtendTimer}
-          onResetTimer={handleResetTimer}
-        />
-      </section>
-
-      {/* 3. Dedicated Settings Drawer / HUD Tray */}
+      {/* 2. Dedicated Settings Drawer / HUD Tray */}
       <ProjectionSettingsTray
         isOpen={showSettings}
         onClose={() => setShowSettings(false)}
@@ -417,10 +327,10 @@ export default function QuestionProjection({
         onResetSettings={handleResetSettings}
       />
 
-      {/* 4. Blackout Focus Curtain */}
+      {/* 3. Blackout Focus Curtain */}
       {isBlackout && <ProjectionBlackout onResume={handleToggleBlackout} />}
 
-      {/* 5. Main Interactive Question Stage */}
+      {/* 4. Main Interactive Question Stage */}
       <main className="question-projection-content">
         <ProjectionCard
           question={currentQuestion}
@@ -436,7 +346,7 @@ export default function QuestionProjection({
           onToggleReveal={handleToggleReveal}
         />
 
-        {/* Bit 3: Next in Syllabus prompt — visible on last question after reveal */}
+        {/* Next in Syllabus prompt — visible on last question after reveal */}
         {nextIndicator && index === totalQuestions - 1 && revealed && (
           <div className="projection-next-indicator-banner" role="complementary" aria-label="Next syllabus indicator">
             <span className="projection-next-kicker">NEXT IN SYLLABUS</span>
@@ -455,7 +365,7 @@ export default function QuestionProjection({
         )}
       </main>
 
-      {/* 6. Clean Stage Navigation Footer */}
+      {/* 5. Clean Stage Navigation Footer */}
       <ProjectionFooter
         currentIndex={index}
         totalQuestions={totalQuestions}

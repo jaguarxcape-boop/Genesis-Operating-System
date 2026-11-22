@@ -9,8 +9,6 @@ export function useProjectionKeyboard({
   onNext,
   onPrev,
   onToggleReveal,
-  onToggleTimer,
-  onExtendTimer,
   onToggleBlackout,
   onToggleSettings,
   onToggleFullscreen,
@@ -75,10 +73,6 @@ export function useProjectionKeyboard({
             event.preventDefault();
             onCycleColorBlindness();
             break;
-          case 't':
-            event.preventDefault();
-            onToggleTimer();
-            break;
           case 'r':
             event.preventDefault();
             onResetSettings();
@@ -138,20 +132,6 @@ export function useProjectionKeyboard({
           return;
         }
 
-        // 'T' or 't' toggles timer
-        if (event.key === 't' || event.key === 'T') {
-          event.preventDefault();
-          onToggleTimer();
-          return;
-        }
-
-        // '+' or '=' adds 15s to timer
-        if (event.key === '+' || event.key === '=') {
-          event.preventDefault();
-          onExtendTimer(15);
-          return;
-        }
-
         // Number keys 1-4 or A-D select options
         const optionKeys = {
           '1': 'A', 'a': 'A',
@@ -171,8 +151,6 @@ export function useProjectionKeyboard({
     onNext,
     onPrev,
     onToggleReveal,
-    onToggleTimer,
-    onExtendTimer,
     onToggleBlackout,
     onToggleSettings,
     onToggleFullscreen,

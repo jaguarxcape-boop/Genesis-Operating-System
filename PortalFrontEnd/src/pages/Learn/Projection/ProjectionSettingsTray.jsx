@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import {
   HelpCircle,
-  Volume2,
-  Clock,
   Sliders,
   Keyboard,
   RotateCcw,
@@ -25,16 +23,11 @@ export default function ProjectionSettingsTray({
   const {
     // Group 1: Question Flow & Behavior
     soundOnSelect = true,
-    revealOnExpire = true,
     autoAdvance = false,
-    autoStartNext = true,
     defaultExpandExplanation = true,
     maxWidth = 'standard',
 
-    // Group 2: Pacing & Timer
-    timerDuration = 30,
-
-    // Group 3: Display & Vision
+    // Group 2: Display & Vision
     textSize = 1.5,
     contrastMode = 'medium',
     colorBlindnessMode = 'none'
@@ -47,8 +40,6 @@ export default function ProjectionSettingsTray({
     { label: 'Large IFP', value: 1.75 },
     { label: 'Hall', value: 2.0 }
   ];
-
-  const timerPresets = [15, 30, 45, 60, 90];
 
   return (
     <aside className="projection-settings-tray" aria-label="Projection Settings Drawer">
@@ -96,18 +87,6 @@ export default function ProjectionSettingsTray({
           >
             <HelpCircle size={15} />
             <span>Question Flow</span>
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'timer'}
-            className={`projection-settings-tab ${activeTab === 'timer' ? 'is-active' : ''}`}
-            onClick={() => setActiveTab('timer')}
-            title="Pacing & Countdown Timer"
-          >
-            <Clock size={15} />
-            <span>Pacing</span>
           </button>
 
           <button
@@ -176,18 +155,6 @@ export default function ProjectionSettingsTray({
                   <label className="projection-toggle-item">
                     <input
                       type="checkbox"
-                      checked={revealOnExpire}
-                      onChange={(e) => onUpdateSetting('revealOnExpire', e.target.checked)}
-                    />
-                    <div className="projection-toggle-text">
-                      <strong>Auto-reveal answer when timer expires</strong>
-                      <span>Automatically shows correct option and explanation at 0 seconds</span>
-                    </div>
-                  </label>
-
-                  <label className="projection-toggle-item">
-                    <input
-                      type="checkbox"
                       checked={defaultExpandExplanation}
                       onChange={(e) => onUpdateSetting('defaultExpandExplanation', e.target.checked)}
                     />
@@ -218,18 +185,6 @@ export default function ProjectionSettingsTray({
                       <span>Automatically navigates to the next question 3s after answer is revealed</span>
                     </div>
                   </label>
-
-                  <label className="projection-toggle-item">
-                    <input
-                      type="checkbox"
-                      checked={autoStartNext}
-                      onChange={(e) => onUpdateSetting('autoStartNext', e.target.checked)}
-                    />
-                    <div className="projection-toggle-text">
-                      <strong>Auto-start timer on question advance</strong>
-                      <span>Immediately starts countdown when navigating to the next question</span>
-                    </div>
-                  </label>
                 </div>
 
                 <div className="projection-setting-row" style={{ marginTop: '0.75rem' }}>
@@ -258,31 +213,7 @@ export default function ProjectionSettingsTray({
             </div>
           )}
 
-          {/* TAB 2: Pacing & Timer */}
-          {activeTab === 'timer' && (
-            <div className="projection-tab-content">
-              <div className="projection-setting-row">
-                <div className="projection-setting-info">
-                  <label>Question Thinking Duration</label>
-                  <p>Countdown seconds budgeted per multiple-choice question</p>
-                </div>
-                <div className="projection-chips-row compact">
-                  {timerPresets.map((sec) => (
-                    <button
-                      key={sec}
-                      type="button"
-                      className={`projection-chip ${timerDuration === sec ? 'is-active' : ''}`}
-                      onClick={() => onUpdateSetting('timerDuration', sec)}
-                    >
-                      {sec}s
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* TAB 3: Display & Vision (Hardware & Physical Environment) */}
+          {/* TAB 2: Display & Vision (Hardware & Physical Environment) */}
           {activeTab === 'display' && (
             <div className="projection-tab-content">
               {/* Typography Scale Factor */}
@@ -381,20 +312,18 @@ export default function ProjectionSettingsTray({
             </div>
           )}
 
-          {/* TAB 4: Clicker & Shortcuts */}
+          {/* TAB 3: Clicker & Shortcuts */}
           {activeTab === 'shortcuts' && (
             <div className="projection-tab-content">
               <div className="projection-shortcuts-grid">
                 {[
                   { key: 'PageDown / → / Space', action: 'Next question (standard presentation clicker forward)' },
                   { key: 'PageUp / ←', action: 'Previous question (clicker back)' },
-                  { key: '1, 2, 3, 4', action: 'Select option A, B, C, or D (triggers Duolingo audio)' },
-                  { key: 'Enter', action: 'Stage class choice or reveal correct answer' },
+                  { key: '1, 2, 3, 4', action: 'Select option A, B, C, or D' },
+                  { key: 'Enter', action: 'Check & reveal correct answer (triggers Duolingo audio)' },
                   { key: 'B or .', action: 'Curtain / Blackout screen for whiteboard focus' },
                   { key: 'F', action: 'Toggle full-screen projection' },
                   { key: 'S', action: 'Toggle this Settings HUD tray' },
-                  { key: 'T', action: 'Play / Pause countdown timer' },
-                  { key: '+ or =', action: 'Add +15 seconds snooze to timer' },
                   { key: 'Ctrl + C', action: 'Cycle contrast profiles' },
                   { key: 'Ctrl + A', action: 'Cycle color-blindness modes' },
                   { key: 'Ctrl + R', action: 'Reset projection settings to default' },
