@@ -254,7 +254,8 @@ class QuestionGeneratorConfigViewSet(viewsets.ModelViewSet):
                 'bloom_level': config.bloom_level,
             })
         
-        return questions
+        from portal.services.question_balancer import QuestionBalancer
+        return QuestionBalancer.balance_batch(questions)
 
 
 class GeneratedQuestionViewSet(viewsets.ModelViewSet):

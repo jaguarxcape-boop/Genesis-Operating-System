@@ -7,6 +7,8 @@ from typing import Any
 
 import requests
 
+from portal.services.question_balancer import QuestionBalancer
+
 
 logger = logging.getLogger('portal')
 
@@ -802,6 +804,8 @@ CRITICAL STANDARDS:
 7. No ambiguous punctuation or grammatical clues
 8. No obviously wrong answers (e.g., "shoe" in biology question)
 9. Include brief explanation (1-2 sentences) for each question
+10. Never use self-referential options like "All of the above", "None of the above", "Both A and B", or "Neither A nor B"
+11. In explanations, explain why the concept is correct without mentioning option letters (do not say "Option B is correct")
 
 OUTPUT REQUIREMENTS:
 - Return ONLY a JSON object with a "questions" array of question objects
@@ -903,6 +907,9 @@ Return a JSON object with a "questions" array containing exactly {quantity} ques
 
 			if not valid_questions:
 				return [], "No valid questions generated (all failed validation)", provider
+
+			# Silently rebalance options to guarantee an even spread across A, B, C, D
+			valid_questions = QuestionBalancer.balance_batch(valid_questions)
 
 			logger.info(
 				f"Generated {len(valid_questions)}/{len(parsed)} valid WAEC questions "
