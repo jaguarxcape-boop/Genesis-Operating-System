@@ -1,13 +1,10 @@
-import { ChevronLeft, ChevronRight, Eye, EyeOff, Sparkles } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 export default function ProjectionFooter({
   currentIndex,
   totalQuestions,
-  revealed,
-  selectedOption,
   onPrev,
-  onNext,
-  onToggleReveal
+  onNext
 }) {
   const isFirst = currentIndex === 0;
   const isLast = currentIndex === totalQuestions - 1;
@@ -29,27 +26,11 @@ export default function ProjectionFooter({
         </button>
       </div>
 
-      {/* Main Reveal / Stage Action Button */}
+      {/* Center Slot: Stage Question Position */}
       <div className="projection-footer-center-slot">
-        <button
-          type="button"
-          className={`projection-footer-reveal-btn ${revealed ? 'is-revealed' : ''}`}
-          onClick={onToggleReveal}
-          title="Reveal Correct Answer & Explanation (Enter)"
-          aria-label={revealed ? 'Hide answer' : 'Reveal answer'}
-        >
-          {revealed ? (
-            <>
-              <EyeOff size={18} />
-              <span>Hide Answer</span>
-            </>
-          ) : (
-            <>
-              {selectedOption ? <Sparkles size={18} /> : <Eye size={18} />}
-              <span>{selectedOption ? `Confirm & Reveal (Option ${selectedOption})` : 'Reveal Answer (Enter)'}</span>
-            </>
-          )}
-        </button>
+        <div className="projection-footer-counter" aria-live="polite">
+          <span>Question {currentIndex + 1} of {totalQuestions}</span>
+        </div>
       </div>
 
       {/* Next Question Button */}

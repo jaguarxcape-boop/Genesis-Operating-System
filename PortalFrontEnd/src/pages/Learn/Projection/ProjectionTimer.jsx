@@ -1,10 +1,11 @@
-import { Play, Pause, Plus } from 'lucide-react';
+import { Play, Pause, Plus, RotateCcw, Timer as TimerIcon } from 'lucide-react';
 
 export default function ProjectionTimer({
   timerRunning,
   timerSeconds,
   onToggleTimer,
-  onExtendTimer
+  onExtendTimer,
+  onResetTimer
 }) {
   const isWarning = timerSeconds <= 10 && timerSeconds > 3;
   const isUrgent = timerSeconds <= 3 && timerRunning;
@@ -15,6 +16,11 @@ export default function ProjectionTimer({
 
   return (
     <div className={`projection-timer-dock ${isUrgent ? 'is-urgent' : isWarning ? 'is-warning' : ''}`}>
+      <div className="projection-timer-badge" aria-hidden="true">
+        <TimerIcon size={14} className="projection-timer-badge-icon" />
+        <span className="projection-timer-badge-label">Timer</span>
+      </div>
+
       <button
         type="button"
         className="projection-timer-main-btn"
@@ -38,6 +44,18 @@ export default function ProjectionTimer({
         <Plus size={12} strokeWidth={3} />
         <span>15s</span>
       </button>
+
+      {onResetTimer && (
+        <button
+          type="button"
+          className="projection-timer-reset-btn"
+          onClick={onResetTimer}
+          title="Reset timer"
+          aria-label="Reset timer"
+        >
+          <RotateCcw size={13} />
+        </button>
+      )}
     </div>
   );
 }

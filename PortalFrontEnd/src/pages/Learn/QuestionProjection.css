@@ -232,19 +232,68 @@
 }
 
 /* --------------------------------------------------------------------------
-   Smart Pacing Timer Dock
+   Dedicated Pacing Timer Section (Moved out of top header)
    -------------------------------------------------------------------------- */
+.projection-timer-section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px clamp(12px, 2.5vw, 24px);
+  background: hsl(220 38% 9% / 0.95);
+  border-bottom: 1px solid var(--qproj-border-subtle);
+  flex-shrink: 0;
+  z-index: 15;
+}
 
-/* ── Timer Dock: invisible shell at rest, only surfaces on warning/urgent ── */
+/* ── Timer Dock ── */
 .projection-timer-dock {
   display: inline-flex;
   align-items: center;
-  background: transparent;
-  border: 1px solid transparent;
+  background: var(--qproj-bg-surface);
+  border: 1px solid var(--qproj-border-subtle);
   border-radius: 999px;
-  padding: 2px 4px 2px 8px;
-  gap: 6px;
+  padding: 3px 6px 3px 10px;
+  gap: 8px;
   transition: all 0.2s ease;
+}
+
+.projection-timer-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding-right: 4px;
+}
+
+.projection-timer-badge-icon {
+  color: var(--qproj-accent);
+}
+
+.projection-timer-badge-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--qproj-text-muted);
+}
+
+.projection-timer-reset-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: hsla(220 35% 20% / 0.6);
+  border: 1px solid var(--qproj-border-subtle);
+  color: var(--qproj-text-muted);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.projection-timer-reset-btn:hover {
+  background: var(--qproj-bg-surface);
+  color: var(--qproj-text-main);
+  border-color: var(--qproj-border);
 }
 
 .projection-timer-dock.is-warning {
@@ -1185,15 +1234,74 @@
 }
 
 /* --------------------------------------------------------------------------
-   5. Footer — 60% base bar, 30% nav buttons, 10% reveal CTA
+   Card Reveal Action Button (Repositioned onto Card)
+   -------------------------------------------------------------------------- */
+.projection-card-reveal-area {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(14px, 2.5vw, 24px);
+  margin-bottom: 6px;
+  width: 100%;
+}
+
+.projection-card-reveal-btn,
+.projection-footer-reveal-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: min(100%, 300px);
+  padding: 12px 28px;
+  border-radius: 999px;
+  background: var(--qproj-accent);
+  color: var(--qproj-bg-deep);
+  border: none;
+  font-size: clamp(0.95rem, 1.1vw, 1.1rem);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  box-shadow: 0 4px 18px var(--qproj-accent-glow);
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.projection-card-reveal-btn:hover,
+.projection-footer-reveal-btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 24px var(--qproj-accent-glow);
+}
+
+.projection-card-reveal-btn:active,
+.projection-footer-reveal-btn:active {
+  transform: translateY(0);
+}
+
+/* After reveal: demote back to surface styling so attention shifts to explanation */
+.projection-card-reveal-btn.is-revealed,
+.projection-footer-reveal-btn.is-revealed {
+  background: var(--qproj-bg-surface);
+  color: var(--qproj-text-muted);
+  border: 1px solid var(--qproj-border-subtle);
+  box-shadow: none;
+  font-weight: 650;
+}
+
+.projection-card-reveal-btn.is-revealed:hover,
+.projection-footer-reveal-btn.is-revealed:hover {
+  color: var(--qproj-text-main);
+  border-color: var(--qproj-border);
+}
+
+/* --------------------------------------------------------------------------
+   5. Footer — Stage Navigation Controls (Dedicated to Prev/Next)
    -------------------------------------------------------------------------- */
 
 .projection-smart-footer {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  display: flex;
   align-items: center;
-  padding: 10px clamp(12px, 3vw, 32px);
-  padding-bottom: max(10px, env(safe-area-inset-bottom));
+  justify-content: space-between;
+  padding: 12px clamp(16px, 3vw, 36px);
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
   background: hsl(220 40% 8%);
   border-top: 1px solid var(--qproj-border-subtle);
   flex-shrink: 0;
@@ -1201,23 +1309,34 @@
 }
 
 .projection-footer-nav-slot.left {
-  justify-self: start;
+  display: flex;
+  justify-content: flex-start;
 }
 
 .projection-footer-nav-slot.right {
-  justify-self: end;
+  display: flex;
+  justify-content: flex-end;
 }
 
 .projection-footer-center-slot {
-  justify-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-/* 30% surface nav buttons — quiet, recede into background */
+.projection-footer-counter {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--qproj-text-muted);
+  letter-spacing: 0.04em;
+}
+
+/* Nav buttons — clear hit targets, separated from reveal */
 .projection-footer-nav-btn {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 8px 16px;
+  padding: 8px 18px;
   border-radius: var(--qproj-radius-sm);
   background: transparent;
   border: 1px solid var(--qproj-border-subtle);
@@ -1241,40 +1360,6 @@
 
 .projection-footer-nav-btn.is-next {
   background: transparent;
-}
-
-/* 10% accent: the ONE dominant CTA in the footer */
-.projection-footer-reveal-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  min-width: 230px;
-  padding: 10px 24px;
-  border-radius: 999px;
-  background: var(--qproj-accent);
-  color: var(--qproj-bg-deep);
-  border: none;
-  font-size: 0.95rem;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  cursor: pointer;
-  box-shadow: 0 2px 14px var(--qproj-accent-glow);
-  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.projection-footer-reveal-btn:hover {
-  filter: brightness(1.08);
-  transform: translateY(-1px);
-}
-
-/* After reveal: demote back to 30% surface so attention shifts to card */
-.projection-footer-reveal-btn.is-revealed {
-  background: var(--qproj-bg-surface);
-  color: var(--qproj-text-muted);
-  border: 1px solid var(--qproj-border-subtle);
-  box-shadow: none;
-  font-weight: 650;
 }
 
 /* --------------------------------------------------------------------------
@@ -1497,46 +1582,43 @@
     height: 30px;
   }
 
-  /* ── Footer: stacked layout ── */
-  /* Reveal full-width on top; Prev / Next share the row below */
+  /* ── Footer: clean side-by-side navigation row ── */
   .projection-smart-footer {
     display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
     padding: 10px 12px;
     padding-bottom: max(10px, env(safe-area-inset-bottom));
   }
 
   .projection-footer-center-slot {
-    order: 1;
-    width: 100%;
+    display: none;
   }
 
-  .projection-footer-reveal-btn {
+  .projection-footer-nav-slot.left,
+  .projection-footer-nav-slot.right {
+    flex: 1;
+    width: auto;
+  }
+
+  .projection-footer-nav-btn {
+    width: 100%;
+    justify-content: center;
+    height: 42px;
+    padding: 0 12px;
+    font-size: 0.875rem;
+  }
+
+  /* Card reveal button takes comfortable full width on mobile */
+  .projection-card-reveal-btn {
     width: 100%;
     min-width: 0;
     height: 46px;
     font-size: 0.925rem;
     border-radius: 10px;
     padding: 10px 16px;
-  }
-
-  .projection-footer-nav-slot.left {
-    order: 2;
-    flex: 1;
-  }
-
-  .projection-footer-nav-slot.right {
-    order: 3;
-    flex: 1;
-  }
-
-  .projection-footer-nav-btn {
-    width: 100%;
-    justify-content: center;
-    height: 40px;
-    padding: 0 12px;
-    font-size: 0.875rem;
   }
 
   /* ── Settings tray: full-width sheet on mobile ── */
@@ -1750,6 +1832,7 @@
     padding: 16px clamp(32px, 4vw, 64px);
   }
 
+  .projection-card-reveal-btn,
   .projection-footer-reveal-btn {
     min-width: 320px;
     padding: 14px 36px;
@@ -1828,6 +1911,7 @@
     padding: 0 10px;
   }
 
+  .projection-card-reveal-btn,
   .projection-footer-reveal-btn {
     min-width: 400px;
     padding: 18px 48px;

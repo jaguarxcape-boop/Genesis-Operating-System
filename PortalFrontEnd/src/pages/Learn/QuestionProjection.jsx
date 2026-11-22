@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { ChevronRight } from 'lucide-react';
 import ProjectionNavbar from './Projection/ProjectionNavbar';
+import ProjectionTimer from './Projection/ProjectionTimer';
 import ProjectionSettingsTray from './Projection/ProjectionSettingsTray';
 import ProjectionCard from './Projection/ProjectionCard';
 import ProjectionFooter from './Projection/ProjectionFooter';
@@ -247,6 +248,11 @@ export default function QuestionProjection({
     setTimerSeconds((prev) => Math.min(3600, prev + secondsToAdd));
   }, []);
 
+  const handleResetTimer = useCallback(() => {
+    setTimerSeconds(settings.timerDuration);
+    setTimerRunning(false);
+  }, [settings.timerDuration]);
+
   const handleToggleBlackout = useCallback(() => {
     setIsBlackout((prev) => !prev);
   }, []);
@@ -357,10 +363,6 @@ export default function QuestionProjection({
         totalQuestions={totalQuestions}
         revealedMap={revealedMap}
         onNavigate={handleNavigate}
-        timerRunning={timerRunning}
-        timerSeconds={timerSeconds}
-        onToggleTimer={handleToggleTimer}
-        onExtendTimer={handleExtendTimer}
         isBlackout={isBlackout}
         onToggleBlackout={handleToggleBlackout}
         isFullscreen={isFullscreen}
@@ -372,7 +374,18 @@ export default function QuestionProjection({
         colorBlindnessMode={settings.colorBlindnessMode}
       />
 
-      {/* 2. Dedicated Settings Drawer / HUD Tray */}
+      {/* 2. Dedicated Timer Section — out of the top header */}
+      <section className="projection-timer-section" aria-label="Question Pacing Timer">
+        <ProjectionTimer
+          timerRunning={timerRunning}
+          timerSeconds={timerSeconds}
+          onToggleTimer={handleToggleTimer}
+          onExtendTimer={handleExtendTimer}
+          onResetTimer={handleResetTimer}
+        />
+      </section>
+
+      {/* 3. Dedicated Settings Drawer / HUD Tray */}
       <ProjectionSettingsTray
         isOpen={showSettings}
         onClose={() => setShowSettings(false)}
@@ -381,10 +394,10 @@ export default function QuestionProjection({
         onResetSettings={handleResetSettings}
       />
 
-      {/* 3. Blackout Focus Curtain */}
+      {/* 4. Blackout Focus Curtain */}
       {isBlackout && <ProjectionBlackout onResume={handleToggleBlackout} />}
 
-      {/* 4. Main Interactive Question Stage */}
+      {/* 5. Main Interactive Question Stage */}
       <main className="question-projection-content">
         <ProjectionCard
           question={currentQuestion}
@@ -397,6 +410,7 @@ export default function QuestionProjection({
           onToggleEliminateOption={handleToggleEliminateOption}
           explanationExpanded={explanationExpanded}
           onToggleExplanation={() => setExplanationExpanded((e) => !e)}
+          onToggleReveal={handleToggleReveal}
         />
 
         {/* Bit 3: Next in Syllabus prompt — visible on last question after reveal */}
@@ -418,15 +432,12 @@ export default function QuestionProjection({
         )}
       </main>
 
-      {/* 5. Clean, Distraction-Free Presentation Footer */}
+      {/* 6. Clean Stage Navigation Footer */}
       <ProjectionFooter
         currentIndex={index}
         totalQuestions={totalQuestions}
-        revealed={revealed}
-        selectedOption={selectedOption}
         onPrev={() => handleNavigate(index - 1)}
         onNext={() => handleNavigate(index + 1)}
-        onToggleReveal={handleToggleReveal}
       />
     </dialog>
   );

@@ -1,4 +1,4 @@
-import { Check, X, ChevronDown, ChevronUp, Sparkles, Ban } from 'lucide-react';
+import { Check, X, ChevronDown, ChevronUp, Sparkles, Ban, Eye, EyeOff } from 'lucide-react';
 
 export default function ProjectionCard({
   question,
@@ -10,7 +10,8 @@ export default function ProjectionCard({
   eliminatedOptions,
   onToggleEliminateOption,
   explanationExpanded,
-  onToggleExplanation
+  onToggleExplanation,
+  onToggleReveal
 }) {
   if (!question) return null;
 
@@ -123,6 +124,29 @@ export default function ProjectionCard({
           );
         })}
       </ul>
+
+      {/* Repositioned Reveal Answer Action */}
+      <div className="projection-card-reveal-area">
+        <button
+          type="button"
+          className={`projection-card-reveal-btn ${revealed ? 'is-revealed' : ''}`}
+          onClick={onToggleReveal}
+          title="Reveal Correct Answer & Explanation (Enter)"
+          aria-label={revealed ? 'Hide answer' : 'Reveal answer'}
+        >
+          {revealed ? (
+            <>
+              <EyeOff size={18} />
+              <span>Hide Answer</span>
+            </>
+          ) : (
+            <>
+              {selectedOption ? <Sparkles size={18} /> : <Eye size={18} />}
+              <span>{selectedOption ? `Confirm & Reveal (Option ${selectedOption})` : 'Reveal Answer (Enter)'}</span>
+            </>
+          )}
+        </button>
+      </div>
 
       {/* Answer & Explanation Box */}
       {revealed && (

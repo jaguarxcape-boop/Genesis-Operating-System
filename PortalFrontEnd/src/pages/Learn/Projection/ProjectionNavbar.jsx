@@ -7,7 +7,6 @@ import {
   X,
   SettingsIcon
 } from 'lucide-react';
-import ProjectionTimer from './ProjectionTimer';
 
 export default function ProjectionNavbar({
   batch,
@@ -15,10 +14,6 @@ export default function ProjectionNavbar({
   totalQuestions,
   revealedMap,
   onNavigate,
-  timerRunning,
-  timerSeconds,
-  onToggleTimer,
-  onExtendTimer,
   isBlackout,
   onToggleBlackout,
   isFullscreen,
@@ -76,14 +71,6 @@ export default function ProjectionNavbar({
 
       {/* Right: Controls & Settings Toggle */}
       <div className="projection-navbar-right">
-        {/* Pacing Timer */}
-        <ProjectionTimer
-          timerRunning={timerRunning}
-          timerSeconds={timerSeconds}
-          onToggleTimer={onToggleTimer}
-          onExtendTimer={onExtendTimer}
-        />
-
         <div className="projection-navbar-actions">
           {/* Blackout / Whiteboard Curtain */}
           <button
