@@ -188,11 +188,14 @@ export default function ProjectionSettingsTray({
                       disabled={!soundOnSelect}
                       className="projection-volume-slider"
                       aria-label="Chime Volume Percentage"
+                      style={{
+                        background: `linear-gradient(to right, var(--qproj-accent) 0%, var(--qproj-accent) ${Math.round(soundVolume * 100)}%, var(--qproj-border) ${Math.round(soundVolume * 100)}%, var(--qproj-border) 100%)`
+                      }}
                     />
                   </div>
 
                   {/* Volume Presets */}
-                  <div className="projection-volume-presets">
+                  <div className="projection-volume-presets" role="group" aria-label="Volume level presets">
                     {volumePresets.map((preset) => (
                       <button
                         key={preset.value}
@@ -212,27 +215,32 @@ export default function ProjectionSettingsTray({
 
                   {/* Live Sound Previews for Testing Loudness */}
                   <div className="projection-volume-test-actions">
-                    <span className="projection-volume-test-hint">Test Loudness:</span>
-                    <button
-                      type="button"
-                      className="projection-sound-test-btn is-correct"
-                      onClick={() => playSound('duo_correct')}
-                      disabled={!soundOnSelect}
-                      title="Test loud correct chime"
-                    >
-                      <Volume2 size={13} />
-                      <span>Test Correct</span>
-                    </button>
-                    <button
-                      type="button"
-                      className="projection-sound-test-btn is-incorrect"
-                      onClick={() => playSound('duo_incorrect')}
-                      disabled={!soundOnSelect}
-                      title="Test loud incorrect chime"
-                    >
-                      <Volume2 size={13} />
-                      <span>Test Incorrect</span>
-                    </button>
+                    <div className="projection-volume-test-label-row">
+                      <span className="projection-volume-test-hint">Test Audio Output</span>
+                      <span className="projection-volume-test-subtext">Click to preview in room</span>
+                    </div>
+                    <div className="projection-volume-test-grid">
+                      <button
+                        type="button"
+                        className="projection-sound-test-btn is-correct"
+                        onClick={() => playSound('duo_correct')}
+                        disabled={!soundOnSelect}
+                        title="Test loud correct chime"
+                      >
+                        <Check size={14} strokeWidth={2.5} />
+                        <span>Preview Correct</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="projection-sound-test-btn is-incorrect"
+                        onClick={() => playSound('duo_incorrect')}
+                        disabled={!soundOnSelect}
+                        title="Test loud incorrect chime"
+                      >
+                        <X size={14} strokeWidth={2.5} />
+                        <span>Preview Incorrect</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>

@@ -884,66 +884,120 @@
   letter-spacing: 0.03em;
 }
 
+/* ── Slider Row & Range Track (Hard override against global .public-questions input styles) ── */
 .projection-volume-slider-row {
   width: 100%;
+  padding: 6px 2px;
+  display: flex;
+  align-items: center;
 }
 
+.public-questions input[type="range"].projection-volume-slider,
+.projection-volume-slider-row input[type="range"],
+input[type="range"].projection-volume-slider,
 .projection-volume-slider {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 100%;
-  height: 6px;
-  border-radius: 9999px;
-  background: var(--qproj-border);
-  outline: none;
-  cursor: pointer;
-  transition: background 0.15s ease;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  height: 8px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  outline: none !important;
+  cursor: pointer !important;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45) !important;
+  transition: opacity 0.15s ease;
 }
 
+/* WebKit (Chrome, Edge, Safari) */
+.public-questions input[type="range"].projection-volume-slider::-webkit-slider-runnable-track,
+.projection-volume-slider::-webkit-slider-runnable-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 9999px;
+  background: transparent;
+  border: none;
+}
+
+.public-questions input[type="range"].projection-volume-slider::-webkit-slider-thumb,
 .projection-volume-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
+  margin-top: -7px; /* (8px track - 22px thumb) / 2 = -7px */
   border-radius: 50%;
-  background: var(--qproj-accent);
+  background: #22d3ee;
+  border: 2.5px solid hsl(220 35% 12%);
+  box-shadow: 0 0 12px hsla(192 95% 55% / 0.5), 0 2px 6px rgba(0, 0, 0, 0.6);
   cursor: pointer;
-  box-shadow: 0 0 10px var(--qproj-accent-glow), 0 2px 4px rgba(0, 0, 0, 0.4);
-  transition: transform 0.1s ease, box-shadow 0.1s ease;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
 
 .projection-volume-slider::-webkit-slider-thumb:hover {
   transform: scale(1.15);
-  box-shadow: 0 0 14px var(--qproj-accent-glow);
+  box-shadow: 0 0 16px hsla(192 95% 55% / 0.7);
+}
+
+.projection-volume-slider::-webkit-slider-thumb:active {
+  transform: scale(1.22);
+}
+
+/* Gecko (Firefox) */
+.projection-volume-slider::-moz-range-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 9999px;
+  background: transparent;
+  border: none;
 }
 
 .projection-volume-slider::-moz-range-thumb {
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
-  background: var(--qproj-accent);
+  background: #22d3ee;
+  border: 2.5px solid hsl(220 35% 12%);
+  box-shadow: 0 0 12px hsla(192 95% 55% / 0.5), 0 2px 6px rgba(0, 0, 0, 0.6);
   cursor: pointer;
-  border: none;
-  box-shadow: 0 0 10px var(--qproj-accent-glow), 0 2px 4px rgba(0, 0, 0, 0.4);
+  transition: transform 0.12s ease;
 }
 
+/* ── Preset Chips Grid (2-column on mobile, 4-column on desktop) ── */
 .projection-volume-presets {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  width: 100%;
+}
+
+@media (min-width: 540px) {
+  .projection-volume-presets {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
 }
 
 .projection-preset-chip {
-  padding: 5px 4px;
-  font-size: 0.72rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 10px;
+  min-height: 38px;
+  font-size: 0.775rem;
   font-weight: 600;
   text-align: center;
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--qproj-bg-surface);
   border: 1px solid var(--qproj-border-subtle);
   color: var(--qproj-text-muted);
   cursor: pointer;
-  transition: all 0.12s ease;
+  transition: all 0.15s ease;
   white-space: nowrap;
 }
 
@@ -954,62 +1008,90 @@
 }
 
 .projection-preset-chip.is-active {
-  background: hsla(192 95% 55% / 0.15);
+  background: hsla(192 95% 55% / 0.16);
   border-color: var(--qproj-accent);
   color: var(--qproj-accent);
+  font-weight: 700;
+  box-shadow: 0 0 10px hsla(192 95% 55% / 0.18);
 }
 
+/* ── Test Sound Actions ── */
 .projection-volume-test-actions {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 8px;
-  padding-top: 6px;
+  padding-top: 10px;
   border-top: 1px solid var(--qproj-border-subtle);
 }
 
+.projection-volume-test-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
 .projection-volume-test-hint {
-  font-size: 0.72rem;
+  font-size: 0.725rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--qproj-text-muted);
+}
+
+.projection-volume-test-subtext {
+  font-size: 0.7rem;
   color: var(--qproj-text-faint);
-  font-weight: 600;
+}
+
+.projection-volume-test-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  width: 100%;
 }
 
 .projection-sound-test-btn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  border-radius: 6px;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  min-height: 38px;
+  font-size: 0.785rem;
+  font-weight: 650;
+  border-radius: 8px;
   cursor: pointer;
-  border: 1px solid transparent;
-  transition: all 0.12s ease;
+  transition: all 0.15s ease;
+  white-space: nowrap;
 }
 
 .projection-sound-test-btn.is-correct {
-  background: var(--qproj-success-bg);
-  border-color: var(--qproj-success-border);
+  background: hsla(145 68% 48% / 0.14);
+  border: 1px solid hsla(145 68% 48% / 0.35);
   color: #4ade80;
 }
 
 .projection-sound-test-btn.is-correct:hover:not(:disabled) {
-  background: hsla(145 68% 48% / 0.28);
+  background: hsla(145 68% 48% / 0.25);
+  border-color: #4ade80;
 }
 
 .projection-sound-test-btn.is-incorrect {
-  background: var(--qproj-danger-bg);
-  border-color: var(--qproj-danger);
+  background: hsla(0 84% 60% / 0.14);
+  border: 1px solid hsla(0 84% 60% / 0.35);
   color: #f87171;
 }
 
 .projection-sound-test-btn.is-incorrect:hover:not(:disabled) {
-  background: hsla(0 84% 60% / 0.28);
+  background: hsla(0 84% 60% / 0.25);
+  border-color: #f87171;
 }
 
 .projection-sound-test-btn:disabled,
 .projection-preset-chip:disabled {
-  opacity: 0.4;
+  opacity: 0.35;
   cursor: not-allowed;
+  pointer-events: none;
 }
 
 /* ── Environment / Contrast cards: compact, no heavy border ── */
