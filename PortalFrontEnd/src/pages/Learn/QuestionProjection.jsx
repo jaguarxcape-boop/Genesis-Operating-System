@@ -7,20 +7,27 @@ import ProjectionCard from './Projection/ProjectionCard';
 import ProjectionFooter from './Projection/ProjectionFooter';
 import ProjectionBlackout from './Projection/ProjectionBlackout';
 import { useProjectionKeyboard } from './Projection/useProjectionKeyboard';
+import { playSound } from '../../utils/soundEngine';
 import './QuestionProjection.css';
 
 const SETTINGS_KEY = 'questionProjectionSettings';
 
 const DEFAULT_SETTINGS = {
-  textSize: 1.5,
-  contrastMode: 'medium',
-  colorBlindnessMode: 'none',
-  timerDuration: 30,
-  autoStartNext: true,
+  // Group 1: Question Flow & Evaluation
+  soundOnSelect: true,
   revealOnExpire: true,
   autoAdvance: false,
-  isMuted: false,
-  maxWidth: 'standard'
+  autoStartNext: true,
+  defaultExpandExplanation: true,
+  maxWidth: 'standard',
+
+  // Group 2: Pacing & Timer
+  timerDuration: 30,
+
+  // Group 3: Display & Vision
+  textSize: 1.5,
+  contrastMode: 'medium',
+  colorBlindnessMode: 'none'
 };
 
 function loadSavedSettings() {
@@ -32,7 +39,9 @@ function loadSavedSettings() {
       ...DEFAULT_SETTINGS,
       ...parsed,
       textSize: typeof parsed.textSize === 'number' ? Math.min(2.0, Math.max(1.0, parsed.textSize)) : DEFAULT_SETTINGS.textSize,
-      timerDuration: Number.isInteger(parsed.timerDuration) && parsed.timerDuration > 0 ? parsed.timerDuration : DEFAULT_SETTINGS.timerDuration
+      timerDuration: Number.isInteger(parsed.timerDuration) && parsed.timerDuration > 0 ? parsed.timerDuration : DEFAULT_SETTINGS.timerDuration,
+      soundOnSelect: typeof parsed.soundOnSelect === 'boolean' ? parsed.soundOnSelect : DEFAULT_SETTINGS.soundOnSelect,
+      defaultExpandExplanation: typeof parsed.defaultExpandExplanation === 'boolean' ? parsed.defaultExpandExplanation : DEFAULT_SETTINGS.defaultExpandExplanation
     };
   } catch (e) {
     console.error('Error loading projection settings:', e);
@@ -181,13 +190,11 @@ export default function QuestionProjection({
 
     setTimerRunning(false);
 
-    if (!settings.isMuted) {
-      playClick?.();
-    }
+    // Note: Audio is played strictly and only after selecting an answer (Duolingo style)
 
     if (settings.revealOnExpire && currentQuestion?.correct_answer) {
       setRevealed(true);
-      setExplanationExpanded(true);
+      setExplanationExpanded(settings.defaultExpandExplanation);
       setRevealedMap((prev) => ({ ...prev, [index]: true }));
     }
 
@@ -197,7 +204,7 @@ export default function QuestionProjection({
       }, 3000);
       return () => clearTimeout(timeout);
     }
-  }, [timerRunning, timerSeconds, settings, currentQuestion, index, totalQuestions, playClick]);
+  }, [timerRunning, timerSeconds, settings, currentQuestion, index, totalQuestions]);
 
   // --------------------------------------------------
   // Navigation & Question State
@@ -209,7 +216,7 @@ export default function QuestionProjection({
     setRevealed(false);
     setSelectedOption(null);
     setEliminatedOptions(new Set());
-    setExplanationExpanded(true);
+    setExplanationExpanded(settings.defaultExpandExplanation);
 
     if (settings.autoStartNext) {
       setTimerSeconds(settings.timerDuration);
@@ -218,20 +225,36 @@ export default function QuestionProjection({
       setTimerRunning(false);
       setTimerSeconds(settings.timerDuration);
     }
+    // Audio is strictly played only after selecting an answer
+  }, [totalQuestions, settings.autoStartNext, settings.timerDuration, settings.defaultExpandExplanation]);
 
-    playNavigate?.();
-  }, [totalQuestions, settings.autoStartNext, settings.timerDuration, playNavigate]);
+  // --------------------------------------------------
+  // Answer Selection Handler (Never reveals until explicitly clicking reveal)
+  // --------------------------------------------------
+  const handleSelectOption = useCallback((optionKey) => {
+    if (revealed || !currentQuestion) return;
+
+    // Toggle option selection: clicking the same option again unselects it
+    setSelectedOption((curr) => (curr === optionKey ? null : optionKey));
+    // Revelation is strictly deferred until the user explicitly triggers reveal
+  }, [revealed, currentQuestion]);
 
   const handleToggleReveal = useCallback(() => {
     setRevealed((prev) => {
       const next = !prev;
       if (next) {
         setRevealedMap((m) => ({ ...m, [index]: true }));
-        setExplanationExpanded(true);
+        setExplanationExpanded(settings.defaultExpandExplanation);
+
+        // Duolingo audio feedback plays ONLY after selecting an answer upon explicit reveal
+        if (settings.soundOnSelect && selectedOption && currentQuestion) {
+          const isCorrect = selectedOption === currentQuestion.correct_answer;
+          playSound(isCorrect ? 'duo_correct' : 'duo_incorrect');
+        }
       }
       return next;
     });
-  }, [index]);
+  }, [index, settings.defaultExpandExplanation, selectedOption, settings.soundOnSelect, currentQuestion]);
 
   const handleToggleTimer = useCallback(() => {
     if (timerRunning) {
@@ -329,7 +352,7 @@ export default function QuestionProjection({
     onChangeTextSize: handleChangeTextSize,
     onCycleContrast: handleCycleContrast,
     onCycleColorBlindness: handleCycleColorBlindness,
-    onSelectOption: (key) => !revealed && setSelectedOption((curr) => curr === key ? null : key),
+    onSelectOption: handleSelectOption,
     onClose,
     isBlackout,
     showSettings
@@ -405,7 +428,7 @@ export default function QuestionProjection({
           totalQuestions={totalQuestions}
           revealed={revealed}
           selectedOption={selectedOption}
-          onSelectOption={setSelectedOption}
+          onSelectOption={handleSelectOption}
           eliminatedOptions={eliminatedOptions}
           onToggleEliminateOption={handleToggleEliminateOption}
           explanationExpanded={explanationExpanded}

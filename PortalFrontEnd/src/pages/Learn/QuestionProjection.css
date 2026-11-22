@@ -759,6 +759,65 @@
   line-height: 1.35;
 }
 
+/* ── Question Settings Sub-Groups ── */
+.projection-settings-subgroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background: hsla(220 25% 15% / 0.4);
+  border: 1px solid var(--qproj-border-subtle);
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+
+.projection-subgroup-header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--qproj-border-subtle);
+}
+
+.projection-subgroup-header h4 {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--qproj-accent);
+}
+
+.projection-subgroup-icon {
+  color: var(--qproj-accent);
+}
+
+.projection-toggle-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.projection-tag-badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  background: hsla(142 71% 45% / 0.15);
+  color: #4ade80;
+  border: 1px solid hsla(142 71% 45% / 0.3);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.projection-toggle-item.highlight-duo {
+  background: hsla(142 71% 45% / 0.05);
+  border-radius: 8px;
+  padding: 10px 10px;
+  border: 1px solid hsla(142 71% 45% / 0.2);
+  margin-bottom: 6px;
+}
+
 /* ── Environment / Contrast cards: compact, no heavy border ── */
 .projection-cards-grid {
   display: grid;

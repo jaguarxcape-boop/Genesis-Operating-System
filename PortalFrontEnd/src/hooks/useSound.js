@@ -35,6 +35,11 @@ export function useSound() {
   const playCopy = useCallback(() => playSound('copy'), []);
   const playToggle = useCallback(() => playSound('toggle'), []);
   const playDelete = useCallback(() => playSound('delete'), []);
+  const playDuoCorrect = useCallback(() => playSound('duo_correct'), []);
+  const playDuoIncorrect = useCallback(() => playSound('duo_incorrect'), []);
+  const playAnswerFeedback = useCallback((isCorrect) => {
+    playSound(isCorrect ? 'duo_correct' : 'duo_incorrect');
+  }, []);
 
   const toggle = useCallback(() => {
     const nextState = toggleSound();
@@ -65,6 +70,9 @@ export function useSound() {
     playCopy,
     playToggle,
     playDelete,
+    playDuoCorrect,
+    playDuoIncorrect,
+    playAnswerFeedback,
   };
 }
 

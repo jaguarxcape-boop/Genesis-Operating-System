@@ -96,7 +96,7 @@ export function subscribeSound(callback) {
  * Play a specific sound feedback type.
  * All sounds are designed to be subtle, calm, and non-distracting for school staff and learners.
  *
- * @param {'click' | 'tap' | 'navigate' | 'select' | 'generate' | 'success' | 'error' | 'copy' | 'toggle' | 'delete'} type
+ * @param {'click' | 'tap' | 'navigate' | 'select' | 'generate' | 'success' | 'error' | 'copy' | 'toggle' | 'delete' | 'duo_correct' | 'duo_incorrect'} type
  */
 export function playSound(type) {
   if (soundMuted) return;
@@ -328,6 +328,75 @@ export function playSound(type) {
 
         osc.start(now);
         osc.stop(now + 0.07);
+        break;
+      }
+
+      case 'duo_correct': {
+        // Duolingo-style signature correct chime: cheerful, bright two-tone ascending bell (G5 -> C6)
+        const notes = [
+          { freq: 783.99, time: 0.00, dur: 0.12, gainVal: 0.11 }, // G5
+          { freq: 1046.50, time: 0.09, dur: 0.32, gainVal: 0.14 }  // C6
+        ];
+
+        notes.forEach(({ freq, time, dur, gainVal }) => {
+          const osc = ctx.createOscillator();
+          const overtone = ctx.createOscillator();
+          const noteGain = ctx.createGain();
+          const noteTime = now + time;
+
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, noteTime);
+
+          overtone.type = 'sine';
+          overtone.frequency.setValueAtTime(freq * 2, noteTime);
+
+          noteGain.gain.setValueAtTime(0.001, noteTime);
+          noteGain.gain.linearRampToValueAtTime(gainVal, noteTime + 0.015);
+          noteGain.gain.exponentialRampToValueAtTime(0.0001, noteTime + dur);
+
+          osc.connect(noteGain);
+          overtone.connect(noteGain);
+          noteGain.connect(masterGain);
+
+          osc.start(noteTime);
+          overtone.start(noteTime);
+          osc.stop(noteTime + dur);
+          overtone.stop(noteTime + dur);
+        });
+        break;
+      }
+
+      case 'duo_incorrect': {
+        // Duolingo-style signature gentle double boop / down-tone: friendly and non-punitive
+        const notes = [
+          { startFreq: 240, endFreq: 190, time: 0.00, dur: 0.14 },
+          { startFreq: 180, endFreq: 130, time: 0.11, dur: 0.22 }
+        ];
+
+        notes.forEach(({ startFreq, endFreq, time, dur }) => {
+          const osc = ctx.createOscillator();
+          const filter = ctx.createBiquadFilter();
+          const noteGain = ctx.createGain();
+          const noteTime = now + time;
+
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(450, noteTime);
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(startFreq, noteTime);
+          osc.frequency.exponentialRampToValueAtTime(endFreq, noteTime + dur);
+
+          noteGain.gain.setValueAtTime(0.001, noteTime);
+          noteGain.gain.linearRampToValueAtTime(0.12, noteTime + 0.02);
+          noteGain.gain.exponentialRampToValueAtTime(0.0001, noteTime + dur);
+
+          osc.connect(filter);
+          filter.connect(noteGain);
+          noteGain.connect(masterGain);
+
+          osc.start(noteTime);
+          osc.stop(noteTime + dur);
+        });
         break;
       }
 

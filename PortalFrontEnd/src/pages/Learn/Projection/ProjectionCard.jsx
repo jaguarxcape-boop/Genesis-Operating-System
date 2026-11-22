@@ -11,7 +11,8 @@ export default function ProjectionCard({
   onToggleEliminateOption,
   explanationExpanded,
   onToggleExplanation,
-  onToggleReveal
+  onToggleReveal,
+  instantFeedback
 }) {
   if (!question) return null;
 
@@ -61,7 +62,7 @@ export default function ProjectionCard({
               className={`projection-card-option-item ${stateClass}`}
               onClick={() => {
                 if (!revealed) {
-                  onSelectOption(isSelected ? null : key);
+                  onSelectOption(key);
                 }
               }}
               onContextMenu={(e) => {
@@ -77,7 +78,7 @@ export default function ProjectionCard({
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   if (!revealed) {
-                    onSelectOption(isSelected ? null : key);
+                    onSelectOption(key);
                   }
                 }
               }}
@@ -142,7 +143,7 @@ export default function ProjectionCard({
           ) : (
             <>
               {selectedOption ? <Sparkles size={18} /> : <Eye size={18} />}
-              <span>{selectedOption ? `Confirm & Reveal (Option ${selectedOption})` : 'Reveal Answer (Enter)'}</span>
+              <span>{selectedOption ? `Check & Reveal (Option ${selectedOption})` : 'Reveal Answer (Enter)'}</span>
             </>
           )}
         </button>
@@ -157,7 +158,7 @@ export default function ProjectionCard({
               <span className="projection-answer-key-pill">{question.correct_answer}</span>
               {selectedOption && (
                 <span className={`projection-verdict-text ${selectedOption === question.correct_answer ? 'is-match' : 'is-miss'}`}>
-                  {selectedOption === question.correct_answer ? '🎉 Class prediction was correct!' : `(Class guessed ${selectedOption})`}
+                  {selectedOption === question.correct_answer ? '✨ Correct! Excellent choice!' : `Option ${selectedOption} chosen · Correct: Option ${question.correct_answer}`}
                 </span>
               )}
             </div>
