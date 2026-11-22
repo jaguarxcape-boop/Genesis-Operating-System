@@ -6,7 +6,7 @@ import ProjectionCard from './Projection/ProjectionCard';
 import ProjectionFooter from './Projection/ProjectionFooter';
 import ProjectionBlackout from './Projection/ProjectionBlackout';
 import { useProjectionKeyboard } from './Projection/useProjectionKeyboard';
-import { playSound } from '../../utils/soundEngine';
+import { playSound, setSoundVolume } from '../../utils/soundEngine';
 import './QuestionProjection.css';
 
 const SETTINGS_KEY = 'questionProjectionSettings';
@@ -14,6 +14,7 @@ const SETTINGS_KEY = 'questionProjectionSettings';
 const DEFAULT_SETTINGS = {
   // Group 1: Question Flow & Evaluation
   soundOnSelect: true,
+  soundVolume: 0.85, // Classroom-ready, loud and punchy default
   autoAdvance: false,
   defaultExpandExplanation: true,
   maxWidth: 'standard',
@@ -34,6 +35,7 @@ function loadSavedSettings() {
       ...parsed,
       textSize: typeof parsed.textSize === 'number' ? Math.min(2.0, Math.max(1.0, parsed.textSize)) : DEFAULT_SETTINGS.textSize,
       soundOnSelect: typeof parsed.soundOnSelect === 'boolean' ? parsed.soundOnSelect : DEFAULT_SETTINGS.soundOnSelect,
+      soundVolume: typeof parsed.soundVolume === 'number' ? Math.min(1.0, Math.max(0.0, parsed.soundVolume)) : DEFAULT_SETTINGS.soundVolume,
       autoAdvance: typeof parsed.autoAdvance === 'boolean' ? parsed.autoAdvance : DEFAULT_SETTINGS.autoAdvance,
       defaultExpandExplanation: typeof parsed.defaultExpandExplanation === 'boolean' ? parsed.defaultExpandExplanation : DEFAULT_SETTINGS.defaultExpandExplanation
     };
@@ -160,6 +162,21 @@ export default function QuestionProjection({
   }, [settings]);
 
   // --------------------------------------------------
+  // LocalStorage Persistence & Sound Engine Sync
+  // --------------------------------------------------
+  useEffect(() => {
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    } catch (e) {
+      console.error('Could not save projection settings:', e);
+    }
+
+    if (typeof settings.soundVolume === 'number') {
+      setSoundVolume(settings.soundVolume);
+    }
+  }, [settings]);
+
+  // --------------------------------------------------
   // Navigation & Question State
   // --------------------------------------------------
   const handleNavigate = useCallback((nextIndex) => {
@@ -170,7 +187,6 @@ export default function QuestionProjection({
     setSelectedOption(null);
     setEliminatedOptions(new Set());
     setExplanationExpanded(settings.defaultExpandExplanation);
-    // Audio is strictly played only after selecting an answer upon reveal
   }, [totalQuestions, settings.defaultExpandExplanation]);
 
   // --------------------------------------------------
@@ -180,9 +196,14 @@ export default function QuestionProjection({
     if (revealed || !currentQuestion) return;
 
     // Toggle option selection: clicking the same option again unselects it
-    setSelectedOption((curr) => (curr === optionKey ? null : optionKey));
-    // Revelation is strictly deferred until the user explicitly triggers reveal
-  }, [revealed, currentQuestion]);
+    setSelectedOption((curr) => {
+      const next = curr === optionKey ? null : optionKey;
+      if (next && settings.soundOnSelect) {
+        playSound('select');
+      }
+      return next;
+    });
+  }, [revealed, currentQuestion, settings.soundOnSelect]);
 
   const handleToggleReveal = useCallback(() => {
     setRevealed((prev) => {

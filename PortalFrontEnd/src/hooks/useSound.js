@@ -5,18 +5,24 @@ import {
   setSoundMuted,
   toggleSound,
   subscribeSound,
+  getSoundVolume,
+  setSoundVolume,
 } from '../utils/soundEngine';
 
 /**
  * Custom React hook for GenesisOS auditory feedback.
- * Provides easy-to-use helpers for clicks, navigation, success, errors, and actions.
+ * Provides easy-to-use helpers for clicks, navigation, success, errors, volume controls, and answer evaluation.
  */
 export function useSound() {
   const [muted, setMuted] = useState(() => isSoundMuted());
+  const [volume, setVolumeState] = useState(() => getSoundVolume());
 
   useEffect(() => {
-    const unsubscribe = subscribeSound((newMuted) => {
+    const unsubscribe = subscribeSound((newMuted, newVolume) => {
       setMuted(newMuted);
+      if (typeof newVolume === 'number') {
+        setVolumeState(newVolume);
+      }
     });
     return unsubscribe;
   }, []);
@@ -55,8 +61,15 @@ export function useSound() {
     setMuted(Boolean(val));
   }, []);
 
+  const setVolume = useCallback((val) => {
+    const next = setSoundVolume(val);
+    setVolumeState(next);
+  }, []);
+
   return {
     isMuted: muted,
+    volume,
+    setVolume,
     toggleMute: toggle,
     setMuted: setMuteState,
     play,

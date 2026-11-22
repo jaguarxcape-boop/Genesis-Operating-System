@@ -6,8 +6,12 @@ import {
   RotateCcw,
   X,
   Check,
-  Sparkles
+  Sparkles,
+  Volume2,
+  Volume1,
+  VolumeX
 } from 'lucide-react';
+import { playSound } from '../../../utils/soundEngine';
 
 export default function ProjectionSettingsTray({
   isOpen,
@@ -23,6 +27,7 @@ export default function ProjectionSettingsTray({
   const {
     // Group 1: Question Flow & Behavior
     soundOnSelect = true,
+    soundVolume = 0.85,
     autoAdvance = false,
     defaultExpandExplanation = true,
     maxWidth = 'standard',
@@ -32,6 +37,13 @@ export default function ProjectionSettingsTray({
     contrastMode = 'medium',
     colorBlindnessMode = 'none'
   } = settings;
+
+  const volumePresets = [
+    { label: 'Soft (40%)', value: 0.4 },
+    { label: 'Medium (65%)', value: 0.65 },
+    { label: 'Classroom (85%)', value: 0.85 },
+    { label: 'Max (100%)', value: 1.0 }
+  ];
 
   const textPresets = [
     { label: 'Compact', value: 1.0 },
@@ -141,6 +153,87 @@ export default function ProjectionSettingsTray({
                       <span>Plays an encouraging audio chime only after selecting an answer upon reveal (cheerful bell on correct, gentle tone on incorrect)</span>
                     </div>
                   </label>
+                </div>
+
+                {/* Volume Slider & Classroom Presets */}
+                <div className={`projection-volume-control-block ${!soundOnSelect ? 'is-disabled' : ''}`}>
+                  <div className="projection-volume-header">
+                    <div className="projection-volume-label-group">
+                      {soundVolume === 0 || !soundOnSelect ? (
+                        <VolumeX size={16} className="projection-volume-icon is-muted" />
+                      ) : soundVolume < 0.5 ? (
+                        <Volume1 size={16} className="projection-volume-icon" />
+                      ) : (
+                        <Volume2 size={16} className="projection-volume-icon" />
+                      )}
+                      <span className="projection-volume-title">Chime Volume Level</span>
+                    </div>
+                    <span className="projection-volume-percentage">
+                      {Math.round(soundVolume * 100)}%
+                      {soundVolume >= 0.85 && <span className="projection-volume-tag">Classroom Loud</span>}
+                    </span>
+                  </div>
+
+                  <div className="projection-volume-slider-row">
+                    <input
+                      type="range"
+                      min="0"
+                      max="100"
+                      step="5"
+                      value={Math.round(soundVolume * 100)}
+                      onChange={(e) => {
+                        const val = Number(e.target.value) / 100;
+                        onUpdateSetting('soundVolume', val);
+                      }}
+                      disabled={!soundOnSelect}
+                      className="projection-volume-slider"
+                      aria-label="Chime Volume Percentage"
+                    />
+                  </div>
+
+                  {/* Volume Presets */}
+                  <div className="projection-volume-presets">
+                    {volumePresets.map((preset) => (
+                      <button
+                        key={preset.value}
+                        type="button"
+                        className={`projection-preset-chip ${Math.abs(soundVolume - preset.value) < 0.04 ? 'is-active' : ''}`}
+                        onClick={() => {
+                          onUpdateSetting('soundVolume', preset.value);
+                          playSound('tap');
+                        }}
+                        disabled={!soundOnSelect}
+                        title={`Set chime volume to ${preset.label}`}
+                      >
+                        {preset.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Live Sound Previews for Testing Loudness */}
+                  <div className="projection-volume-test-actions">
+                    <span className="projection-volume-test-hint">Test Loudness:</span>
+                    <button
+                      type="button"
+                      className="projection-sound-test-btn is-correct"
+                      onClick={() => playSound('duo_correct')}
+                      disabled={!soundOnSelect}
+                      title="Test loud correct chime"
+                    >
+                      <Volume2 size={13} />
+                      <span>Test Correct</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="projection-sound-test-btn is-incorrect"
+                      onClick={() => playSound('duo_incorrect')}
+                      disabled={!soundOnSelect}
+                      title="Test loud incorrect chime"
+                    >
+                      <Volume2 size={13} />
+                      <span>Test Incorrect</span>
+                    </button>
+                  </div>
                 </div>
               </div>
 
