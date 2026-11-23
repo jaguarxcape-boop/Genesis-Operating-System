@@ -53,7 +53,7 @@ export default function Step1IndicatorSelect({ value, onChange }) {
         </p>
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', maxHeight: '400px', overflowY: 'auto' }}>
+      <div className={styles.scrollRegion} style={{ display: 'flex', flexDirection: 'column', gap: '12px', maxHeight: '400px', overflowY: 'auto' }}>
         {loading ? (
           <div style={{ padding: '32px', textAlign: 'center', color: 'var(--learn-muted)' }}>
             Loading indicators...

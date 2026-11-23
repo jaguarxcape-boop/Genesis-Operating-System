@@ -5,6 +5,13 @@ export const BLOOM_LABELS = {
   6: 'Create',
 }
 
+export const BLOOM_HELP = {
+  3: 'Use knowledge or a method in a situation.',
+  4: 'Compare information, find patterns, or identify an error.',
+  5: 'Judge a claim, answer, or method using evidence.',
+  6: 'Choose and organize ideas to form a solution or plan.',
+}
+
 export const DIFFICULTY_LABELS = {
   foundation: 'Foundation',
   core: 'Core',
@@ -12,9 +19,9 @@ export const DIFFICULTY_LABELS = {
 }
 
 export const DIFFICULTY_HELP = {
-  foundation: 'Introductory questions with less challenge.',
-  core: 'Questions with a standard level of challenge.',
-  extended: 'More challenging questions.',
+  foundation: 'Introductory challenge, usually with familiar content and fewer reasoning steps.',
+  core: 'Standard challenge, with familiar content and some reasoning.',
+  extended: 'Greater challenge, often using less familiar contexts or more reasoning steps.',
 }
 
 export const SCOPES = [

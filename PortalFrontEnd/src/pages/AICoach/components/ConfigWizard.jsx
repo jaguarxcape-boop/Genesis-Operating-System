@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ChevronRight, ChevronLeft, Check, AlertCircle } from 'lucide-react';
 import styles from '../styles/components.module.css';
 import tokens from '../styles/tokens.module.css';
@@ -8,6 +8,7 @@ import Step2Parameters from './ConfigWizard/Step2Parameters';
 import Step3Review from './ConfigWizard/Step3Review';
 import SuccessPage from './ConfigWizard/SuccessPage';
 import './ConfigWizard/ConfigWizard.module.css';
+import { scrollToElement } from '../utils/scroll';
 
 const STEPS = [
   { number: 1, title: 'Select Indicator', description: 'Choose curriculum indicator' },
@@ -35,6 +36,15 @@ export default function ConfigWizard({ onComplete }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(null);
   const [createdConfigId, setCreatedConfigId] = useState(null);
+  const stepContentRef = useRef(null);
+  const previousStepRef = useRef(currentStep);
+
+  useEffect(() => {
+    if (previousStepRef.current !== currentStep && currentStep < STEPS.length) {
+      scrollToElement(stepContentRef.current);
+    }
+    previousStepRef.current = currentStep;
+  }, [currentStep]);
 
   const handleNext = () => {
     if (currentStep < STEPS.length) {
@@ -167,7 +177,7 @@ export default function ConfigWizard({ onComplete }) {
         </div>
 
         {/* Step Content */}
-        <div style={{ marginBottom: '32px', minHeight: '300px' }}>
+        <div ref={stepContentRef} style={{ marginBottom: '32px', minHeight: '300px', scrollMarginTop: '16px' }}>
           {currentStep === 1 && (
             <Step1IndicatorSelect
               value={formData.indicator}

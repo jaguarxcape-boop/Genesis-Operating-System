@@ -20,7 +20,6 @@ export default function QuestionActionBar({
   coverageMode,
   wholeStrands,
   loading,
-  setSingleSearch,
   switchMode,
   goToSingleStage,
   moveTo,
@@ -82,7 +81,6 @@ export default function QuestionActionBar({
             aria-label={`Back to ${mode === 'mock' || singleStageIndex === 0 ? 'question type' : SINGLE_STAGES[singleStageIndex - 1]}`}
             onClick={() => {
               if (mode === 'mock' || singleStageIndex === 0) {
-                setSingleSearch('');
                 switchMode(null);
                 playNavigate?.();
               } else {

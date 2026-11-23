@@ -66,7 +66,6 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   const [showQuantityError, setShowQuantityError] = useState(false);
 
   const [search, setSearch] = useState('');
-  const [singleSearch, setSingleSearch] = useState('');
   const [page, setPage] = useState(1);
   const [level, setLevel] = useState(() => {
     try {
@@ -321,10 +320,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     ? singlePath.filter((item) => SINGLE_STAGES.indexOf(item.stage) < singleStageIndex)
     : singlePath;
 
-  const searchableStage = singleStage === 'subject' || singleStage === 'strand';
-  const filteredChoices = searchableStage
-    ? singleChoices.filter((item) => `${item.title} ${item.detail || ''}`.toLowerCase().includes(singleSearch.trim().toLowerCase()))
-    : singleChoices;
+  const filteredChoices = singleChoices;
 
   const subjectGroups = [
     { label: 'Core subjects', choices: filteredChoices.filter((item) => CORE_SUBJECTS.has(item.value.trim().toLowerCase())) },
@@ -519,7 +515,6 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     setMode(null);
     setSingleStage('subject');
     setSearch('');
-    setSingleSearch('');
     setPage(1);
     setLevel('');
     setSubject('');
@@ -543,7 +538,6 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   }
 
   function goToSingleStage(stage) {
-    setSingleSearch('');
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
       next.set('mode', 'single');
@@ -589,7 +583,6 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     setDepartment(rc.department || '');
     setLevel(rc.level);
     setStep(1);
-    setSingleSearch('');
     setSearch('');
     setStrandId('');
     setSubStrandId('');
@@ -646,7 +639,6 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     setDepartment(lb.department || '');
     setLevel(lb.level);
     setStep(1);
-    setSingleSearch('');
     setSearch('');
     setStrandId('');
     setSubStrandId('');
@@ -713,7 +705,6 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
         setStandardId(value); setIndicator(null);
       }
     }
-    setSingleSearch('');
     setSingleStage(nextStage);
     playSelect();
   }
@@ -967,7 +958,6 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             headingRef={headingRef}
             singleStage={singleStage}
             singleStageIndex={singleStageIndex}
-            switchMode={switchMode}
             catalog={catalog}
             catalogError={catalogError}
             setCatalogAttempt={setCatalogAttempt}
@@ -976,9 +966,6 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             setTreeError={setTreeError}
             setTree={setTree}
             setTreeAttempt={setTreeAttempt}
-            searchableStage={searchableStage}
-            singleSearch={singleSearch}
-            setSingleSearch={setSingleSearch}
             filteredChoices={filteredChoices}
             subjectGroups={subjectGroups}
             chooseSingleStage={chooseSingleStage}
@@ -988,8 +975,6 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             allIndicators={allIndicators}
             setSearchParams={setSearchParams}
             playSelect={playSelect}
-            playClick={playClick}
-            playNavigate={playNavigate}
           />
         )}
 
@@ -1117,7 +1102,6 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
           coverageMode={coverageMode}
           wholeStrands={wholeStrands}
           loading={loading}
-          setSingleSearch={setSingleSearch}
           switchMode={switchMode}
           goToSingleStage={goToSingleStage}
           moveTo={moveTo}
@@ -1163,14 +1147,16 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
         )}
       </div>
 
-      <footer className="public-questions-footer">
-        <span>Questions are saved only in this browser.</span>
-        {step === 1 && batch && (
-          <button type="button" className="public-questions-saved" onClick={() => moveTo(4)}>
-            View last saved batch
-          </button>
-        )}
-      </footer>
+      {((step === 1 && !mode) || (step === 4 && Boolean(batch) && !storageError)) && (
+        <footer className="public-questions-footer">
+          <span>Generated questions are saved only in this browser.</span>
+          {step === 1 && !mode && batch && (
+            <button type="button" className="public-questions-saved" onClick={() => moveTo(4)}>
+              View last saved batch
+            </button>
+          )}
+        </footer>
+      )}
 
       <GenerationDialog
         dialogRef={generationDialogRef}

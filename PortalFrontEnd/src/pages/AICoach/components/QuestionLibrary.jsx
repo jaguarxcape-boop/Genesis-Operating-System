@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo } from 'react';
+import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import {
   Search,
   Filter,
@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import styles from '../styles/components.module.css';
 import { useGetQuestions, useUpdateQuestion, useDeleteQuestion } from '../hooks/useAPI';
+import { scrollToElement } from '../utils/scroll';
 
 /**
  * QuestionLibrary - Browse, search, filter, and manage generated questions
@@ -26,6 +27,16 @@ export default function QuestionLibrary({ batchId }) {
   const [editingQuestion, setEditingQuestion] = useState(null);
   const [sortField, setSortField] = useState('created_at');
   const [sortOrder, setSortOrder] = useState('desc');
+  const resultsRef = useRef(null);
+  const previousResultsStateRef = useRef({ page, statusFilter, bloomFilter });
+
+  useEffect(() => {
+    const previous = previousResultsStateRef.current;
+    if (previous.page !== page || previous.statusFilter !== statusFilter || previous.bloomFilter !== bloomFilter) {
+      scrollToElement(resultsRef.current);
+    }
+    previousResultsStateRef.current = { page, statusFilter, bloomFilter };
+  }, [page, statusFilter, bloomFilter]);
 
   const pageSize = 25;
   const { questions, loading, error, hasMore } = useGetQuestions({
@@ -238,6 +249,7 @@ export default function QuestionLibrary({ batchId }) {
         {/* Table View */}
         {viewMode === 'table' && (
           <div
+            ref={resultsRef}
             style={{
               overflowX: 'auto',
               borderRadius: '8px',
@@ -440,6 +452,7 @@ export default function QuestionLibrary({ batchId }) {
         {/* Grid View */}
         {viewMode === 'grid' && (
           <div
+            ref={resultsRef}
             style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',

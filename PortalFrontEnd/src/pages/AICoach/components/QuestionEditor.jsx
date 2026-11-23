@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { X, Save, Trash2, AlertCircle, CheckCircle } from 'lucide-react';
 import styles from '../styles/components.module.css';
 import { useUpdateQuestion } from '../hooks/useAPI';
+import { scrollContainerToTop } from '../utils/scroll';
 
 /**
  * QuestionEditor - Modal for editing question text, options, and answers
@@ -18,6 +19,11 @@ export default function QuestionEditor({ question, isOpen, onClose, onSave }) {
   const [errors, setErrors] = useState({});
   const [qualityScore, setQualityScore] = useState(question?.quality_score || 0);
   const [isSaving, setIsSaving] = useState(false);
+  const editorContentRef = useRef(null);
+
+  useEffect(() => {
+    if (isOpen) scrollContainerToTop(editorContentRef.current);
+  }, [isOpen, question?.id]);
 
   const { updateQuestion } = useUpdateQuestion();
 
@@ -167,6 +173,8 @@ export default function QuestionEditor({ question, isOpen, onClose, onSave }) {
 
         {/* Content */}
         <div
+          ref={editorContentRef}
+          className={styles.scrollRegion}
           style={{
             flex: 1,
             overflowY: 'auto',

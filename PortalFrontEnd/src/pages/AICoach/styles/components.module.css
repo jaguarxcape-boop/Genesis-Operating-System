@@ -12,6 +12,17 @@
   max-width: 100%;
 }
 
+.scrollRegion {
+  scroll-behavior: smooth;
+  overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrollRegion {
+    scroll-behavior: auto;
+  }
+}
+
 .section {
   background: var(--learn-surface);
   border: 1px solid var(--learn-border);

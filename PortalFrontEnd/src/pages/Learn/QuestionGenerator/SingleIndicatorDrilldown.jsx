@@ -6,7 +6,6 @@ import {
   Check,
   LoaderCircle,
   RefreshCw,
-  Search,
   Target,
 } from 'lucide-react';
 
@@ -18,7 +17,6 @@ export default function SingleIndicatorDrilldown({
   headingRef,
   singleStage,
   singleStageIndex,
-  switchMode,
   catalog,
   catalogError,
   setCatalogAttempt,
@@ -27,9 +25,6 @@ export default function SingleIndicatorDrilldown({
   setTreeError,
   setTree,
   setTreeAttempt,
-  searchableStage,
-  singleSearch,
-  setSingleSearch,
   filteredChoices,
   subjectGroups,
   chooseSingleStage,
@@ -39,7 +34,6 @@ export default function SingleIndicatorDrilldown({
   allIndicators,
   setSearchParams,
   playSelect,
-  playNavigate,
 }) {
   const stageContainerRef = useRef(null);
 
@@ -67,9 +61,6 @@ export default function SingleIndicatorDrilldown({
                 {`Stage ${singleStageIndex + 1} of ${SINGLE_STAGES.length}`}
               </span>
             </span>
-            <span className="public-questions-stage-type-name">
-              {singleStage === 'department' ? 'Section' : singleStage}
-            </span>
           </div>
 
           <h2 ref={headingRef} tabIndex={-1}>
@@ -95,50 +86,6 @@ export default function SingleIndicatorDrilldown({
           )}
         </div>
 
-        <div className="public-questions-heading-actions">
-          {searchableStage && singleStage !== 'subject' && (
-            <div className="public-questions-search-input public-questions-search-compact">
-              <Search size={16} aria-hidden="true" />
-              <input
-                id="question-single-search"
-                aria-label={
-                  singleStage === 'subject'
-                    ? 'Search subjects'
-                    : 'Search strands'
-                }
-                value={singleSearch}
-                onChange={(event) =>
-                  setSingleSearch(event.target.value)
-                }
-                placeholder={
-                  singleStage === 'subject'
-                    ? 'Search subjects…'
-                    : 'Search strands or codes…'
-                }
-              />
-            </div>
-          )}
-
-          <button
-            type="button"
-            className="public-questions-text-button public-questions-change-type public-questions-action-pill"
-            aria-label="Change question type"
-            onClick={() => {
-              switchMode(null);
-              playNavigate?.();
-            }}
-          >
-            <span className="public-questions-change-type-full">
-              Change question type
-            </span>
-            <span
-              className="public-questions-change-type-short"
-              aria-hidden="true"
-            >
-              Change type
-            </span>
-          </button>
-        </div>
       </div>
 
       <>
@@ -267,14 +214,10 @@ export default function SingleIndicatorDrilldown({
                 ) : (
                   <div className="public-questions-empty">
                     <strong>
-                      {singleSearch.trim()
-                        ? `No matching ${singleStage}s`
-                        : `No ${singleStage} available`}
+                      {`No ${singleStage} available`}
                     </strong>
                     <p>
-                      {singleSearch.trim()
-                        ? 'Try another search.'
-                        : 'Go back and choose another option.'}
+                      Go back and choose another option.
                     </p>
                   </div>
                 )}

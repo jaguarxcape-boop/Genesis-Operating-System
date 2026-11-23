@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Home, Plus, BookOpen, CheckSquare, Settings } from 'lucide-react';
 import styles from './styles/components.module.css';
 import tokens from './styles/tokens.module.css';
@@ -7,6 +7,7 @@ import GenerationProgress from './components/GenerationProgress';
 import QuestionLibrary from './components/QuestionLibrary';
 import QuestionEditor from './components/QuestionEditor';
 import ApprovalDashboard from './components/ApprovalDashboard';
+import { scrollToElement } from './utils/scroll';
 
 /**
  * AICoach - Main container for WAEC question generation system
@@ -16,6 +17,11 @@ export default function AICoach() {
   const [currentView, setCurrentView] = useState('home'); // 'home', 'config', 'progress', 'library', 'approval'
   const [activeBatchId, setActiveBatchId] = useState(null);
   const [editingQuestion, setEditingQuestion] = useState(null);
+  const mainContentRef = useRef(null);
+
+  useEffect(() => {
+    scrollToElement(mainContentRef.current);
+  }, [currentView]);
 
   const handleConfigComplete = (config) => {
     setActiveBatchId(config.id);
@@ -115,6 +121,7 @@ export default function AICoach() {
 
       {/* Main Content */}
       <main
+        ref={mainContentRef}
         style={{
           marginLeft: '280px',
           minHeight: '100vh',

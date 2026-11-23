@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { BookOpenCheck, ClipboardList } from 'lucide-react';
-import { BLOOM_LABELS, DIFFICULTY_LABELS, DIFFICULTY_HELP } from './constants';
+import { BLOOM_LABELS, BLOOM_HELP, DIFFICULTY_LABELS, DIFFICULTY_HELP } from './constants';
 
 export default function QuestionOptionsStep({
   headingRef,
@@ -33,7 +33,7 @@ export default function QuestionOptionsStep({
         <div>
           <p className="public-questions-kicker">STEP 2 OF 3</p>
           <h2 ref={headingRef} tabIndex={-1}>Set your question options</h2>
-          <p>Choose how many questions you need and the level of challenge for your learners.</p>
+          <p>Thinking skill sets the kind of reasoning; difficulty sets how challenging the task is. They work together.</p>
         </div>
       </div>
 
@@ -113,6 +113,7 @@ export default function QuestionOptionsStep({
           <select
             id="question-bloom"
             value={bloom}
+            aria-describedby="question-bloom-hint"
             onChange={(event) => {
               setBloom(Number(event.target.value));
               playSelect?.();
@@ -122,7 +123,7 @@ export default function QuestionOptionsStep({
               <option key={value} value={value}>{label}</option>
             ))}
           </select>
-          <small>Application and higher-order skills.</small>
+          <small id="question-bloom-hint">{BLOOM_HELP[bloom]}</small>
         </div>
 
         <div>

@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { CheckCircle, XCircle, Trash2, AlertCircle } from 'lucide-react';
 import styles from '../styles/components.module.css';
 import { useGetQuestions, useBulkActions } from '../hooks/useAPI';
+import { scrollContainerToTop, scrollToElement } from '../utils/scroll';
 
 /**
  * ApprovalDashboard - Bulk approve/reject/delete questions
@@ -17,6 +18,21 @@ export default function ApprovalDashboard() {
   const [errorMessage, setErrorMessage] = useState('');
   const [page, setPage] = useState(1);
   const [filterStatus, setFilterStatus] = useState('pending');
+  const resultsRef = useRef(null);
+  const confirmationRef = useRef(null);
+  const previousResultsStateRef = useRef({ page, filterStatus });
+
+  useEffect(() => {
+    const previous = previousResultsStateRef.current;
+    if (previous.page !== page || previous.filterStatus !== filterStatus) {
+      scrollToElement(resultsRef.current);
+    }
+    previousResultsStateRef.current = { page, filterStatus };
+  }, [page, filterStatus]);
+
+  useEffect(() => {
+    if (actionType) scrollContainerToTop(confirmationRef.current);
+  }, [actionType]);
 
   const { questions, loading, error } = useGetQuestions({
     page,
@@ -162,6 +178,7 @@ export default function ApprovalDashboard() {
 
         {/* Table */}
         <div
+          ref={resultsRef}
           style={{
             overflowX: 'auto',
             borderRadius: '8px',
@@ -425,12 +442,16 @@ export default function ApprovalDashboard() {
           }}
         >
           <div
+            ref={confirmationRef}
+            className={styles.scrollRegion}
             style={{
               background: 'var(--learn-bg)',
               borderRadius: '12px',
               padding: '32px',
               maxWidth: '500px',
               width: '90%',
+              maxHeight: 'calc(100dvh - 32px)',
+              overflowY: 'auto',
               boxShadow: '0 20px 60px -6px rgba(0, 0, 0, 0.2)',
             }}
           >
