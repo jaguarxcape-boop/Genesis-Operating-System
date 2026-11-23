@@ -7,6 +7,7 @@ export default function PreGenerationReviewStep({
   target,
   mode,
   selectedIndicators,
+  selectedCoverage = [],
   quantity,
   bloom,
   difficulty,
@@ -39,15 +40,29 @@ export default function PreGenerationReviewStep({
 
       {mode === 'mock' && (
         <div className="public-questions-review-coverage">
-          <strong>Indicators to cover</strong>
-          <ul>
-            {selectedIndicators.map((item) => (
-              <li key={item.id}>
-                <strong>{item.code}</strong> {item.description}
+          <div className="public-questions-review-impact">
+            <span>Generation scope</span>
+            <strong>{quantity} questions across {selectedIndicators.length} indicators</strong>
+          </div>
+          <ul className="public-questions-review-strands">
+            {selectedCoverage.map((group) => (
+              <li key={group.strand}>
+                <strong>{group.strand}</strong>
+                <span>{group.subStrands.map((sub) => `${sub.name} (${sub.count})`).join(' · ')}</span>
               </li>
             ))}
           </ul>
-          <p>At least one question will be assigned to each indicator. Check its alignment during review.</p>
+          <details>
+            <summary>Review selected indicators ({selectedIndicators.length})</summary>
+            <ul>
+              {selectedIndicators.map((item) => (
+                <li key={item.id}>
+                  <strong>{item.code}</strong> {item.description}
+                </li>
+              ))}
+            </ul>
+          </details>
+          <p>Each selected indicator receives at least one question. Larger batches use more AI generation capacity; an exact cost estimate is not available here.</p>
         </div>
       )}
 
@@ -99,10 +114,14 @@ export default function PreGenerationReviewStep({
       <div className="public-questions-ai-notice" role="note">
         <AlertCircle size={16} aria-hidden="true" />
         <p>
-          <strong>AI Notice:</strong> Check that each question has only one correct answer before using it.
-          {batch && ' A successful new generation replaces your previous saved batch on this device.'}
+          <strong>Before you generate:</strong> Check that each question has only one correct answer before using it.
         </p>
       </div>
+      {batch?.questions?.length > 0 && (
+        <div className="public-questions-replacement-warning" role="alert">
+          Generating a new set replaces your saved batch of {batch.questions.length} question{batch.questions.length === 1 ? '' : 's'} on this device.
+        </div>
+      )}
     </>
   );
 }

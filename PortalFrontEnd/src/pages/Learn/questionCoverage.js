@@ -14,3 +14,18 @@ export function updateIndicatorsForStrand(current, ids, checked, firstStrand) {
 export function suggestedQuestionCount(indicatorCount) {
   return Math.min(40, Math.max(5, indicatorCount));
 }
+
+export function summarizeIndicatorCoverage(indicators = []) {
+  const strands = new Map();
+  indicators.forEach((indicator) => {
+    const strandName = indicator.strand || 'Selected curriculum';
+    const subStrandName = indicator.sub_strand || 'Other indicators';
+    if (!strands.has(strandName)) strands.set(strandName, new Map());
+    const subStrands = strands.get(strandName);
+    subStrands.set(subStrandName, (subStrands.get(subStrandName) || 0) + 1);
+  });
+  return [...strands.entries()].map(([strand, subStrands]) => ({
+    strand,
+    subStrands: [...subStrands.entries()].map(([name, count]) => ({ name, count })),
+  }));
+}

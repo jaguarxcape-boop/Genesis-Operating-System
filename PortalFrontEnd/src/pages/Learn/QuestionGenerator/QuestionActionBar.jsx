@@ -12,6 +12,9 @@ export default function QuestionActionBar({
   selectionValid,
   quantityValid,
   selectedIndicators,
+  selectedCoverage = [],
+  quantity,
+  suggestedQuantity,
   coverageMode,
   wholeStrands,
   loading,
@@ -27,6 +30,32 @@ export default function QuestionActionBar({
 
   return (
     <div className="public-questions-actions public-questions-workflow-actions">
+      {selectedIndicators.length > 0 && (
+        <div className="public-questions-impact-summary" role="group" aria-label="Generation impact summary" aria-live="polite" tabIndex={-1}>
+          <div>
+            <strong>
+              {step === 1 ? suggestedQuantity : Number(quantity)} question{Number(step === 1 ? suggestedQuantity : quantity) === 1 ? '' : 's'}
+            </strong>
+            <span>{selectedIndicators.length} indicator{selectedIndicators.length === 1 ? '' : 's'} selected</span>
+            {mode === 'mock' && selectedCoverage.length > 0 && (
+              <span className="public-questions-impact-topics">
+                {selectedCoverage.slice(0, 2).map((group) => group.strand).join(' · ')}
+                {selectedCoverage.length > 2 ? ` · +${selectedCoverage.length - 2} strands` : ''}
+              </span>
+            )}
+          </div>
+          {Math.max(selectedIndicators.length, Number(step === 1 ? suggestedQuantity : quantity)) >= 20 && (
+            <span className="public-questions-impact-warning">
+              Larger requests use more AI capacity. Review the scope before generating.
+            </span>
+          )}
+          {step > 1 && mode === 'mock' && (
+            <button type="button" className="public-questions-text-button" onClick={() => moveTo(1)}>
+              Change scope
+            </button>
+          )}
+        </div>
+      )}
       {step === 1 && (mode !== 'single' || singleStage === 'indicator') && !selectionValid && (
         <p id="question-selection-hint" className="public-questions-action-hint">
           {mode === 'mock' && selectedIndicators.length > 40
@@ -101,7 +130,7 @@ export default function QuestionActionBar({
                 </>
               ) : (
                 <>
-                  Generate questions <Sparkles size={18} aria-hidden="true" />
+                  Generate {Number(quantity)} question{Number(quantity) === 1 ? '' : 's'} <Sparkles size={18} aria-hidden="true" />
                 </>
               )}
             </button>

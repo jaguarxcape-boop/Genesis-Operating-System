@@ -29,7 +29,6 @@ import {
   ChevronDown,
   ChevronUp,
   AlertTriangle,
-  Check,
   Lock
 } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
@@ -478,6 +477,7 @@ export default function AdminAttendanceMonitor() {
   const selectAllValidInReview = () => {
     const validIds = new Set();
     eligibleModalRecords.forEach(r => {
+      if (r.sms_sent) return;
       if (selectedChannel === 'SMS') {
         if (Boolean(r.guardian_phone && r.guardian_phone.trim())) {
           validIds.add(r.student_id);
@@ -528,6 +528,10 @@ export default function AdminAttendanceMonitor() {
       return true;
     });
   }, [eligibleModalRecords, selectedChannel, reviewFilter, reviewSearch]);
+  const selectedResendCount = useMemo(() => (
+    eligibleModalRecords.filter((record) => selectedStudentIds.has(record.student_id) && record.sms_sent).length
+  ), [eligibleModalRecords, selectedStudentIds]);
+  const selectedFirstSendCount = selectedStudentIds.size - selectedResendCount;
 
   // Submission metrics for Headmaster Monitor
   const submittedClassesCount = registerStatus.submitted?.length || 0;
@@ -538,6 +542,20 @@ export default function AdminAttendanceMonitor() {
   // Handle SMS or Email Dispatch from Step 2
   const executeDispatch = async () => {
     if (selectedStudentIds.size === 0) return;
+
+    if (selectedResendCount > 0) {
+      const resendDecision = await Swal.fire({
+        icon: 'warning',
+        title: 'Confirm resend',
+        html: `You selected <b>${selectedResendCount}</b> parent${selectedResendCount === 1 ? '' : 's'} who already received an alert. This may create duplicate messages and additional SMS cost.`,
+        showCancelButton: true,
+        confirmButtonText: `Resend ${selectedResendCount} alert${selectedResendCount === 1 ? '' : 's'}`,
+        cancelButtonText: 'Review selection',
+        confirmButtonColor: '#0284c7',
+        focusCancel: true,
+      });
+      if (!resendDecision.isConfirmed) return;
+    }
 
     if (selectedChannel === 'SMS' && !isSmsSupported) {
       Swal.fire({
@@ -1999,6 +2017,11 @@ export default function AdminAttendanceMonitor() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.75rem', color: 'var(--color-text-muted)', padding: '0 2px' }}>
                   <span>
                     Selected for {selectedChannel} dispatch: <strong style={{ color: '#0284c7', fontSize: '0.9rem' }}>{selectedStudentIds.size}</strong> parent(s)
+                    {selectedResendCount > 0 && (
+                      <strong style={{ display: 'block', color: '#f59e0b', marginTop: '4px' }}>
+                        {selectedFirstSendCount} first-time · {selectedResendCount} resend{selectedResendCount === 1 ? '' : 's'}
+                      </strong>
+                    )}
                   </span>
                   <div style={{ display: 'flex', gap: '10px' }}>
                     <button
@@ -2015,7 +2038,7 @@ export default function AdminAttendanceMonitor() {
                       disabled={dispatching}
                       style={{ background: 'none', border: 'none', color: '#818cf8', cursor: 'pointer', padding: 0, textDecoration: 'underline', fontWeight: 600 }}
                     >
-                      Select All Valid (Include Resend)
+                      Select All Pending Valid
                     </button>
                     <button
                       type="button"

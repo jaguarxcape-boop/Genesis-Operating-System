@@ -1,17 +1,17 @@
-import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
+import React, { useEffect, useRef, useState, useMemo } from 'react';
 import { AlertCircle } from 'lucide-react';
 import { API_BASE_URL } from '../../api/config';
 import { fetchCurriculumCatalog, fetchCurriculumTree } from '../../api/staff/lessons';
 import { useSound } from '../../hooks/useSound';
 import QuestionProjection from './QuestionProjection';
-import { suggestedQuestionCount } from './questionCoverage';
+import { summarizeIndicatorCoverage, suggestedQuestionCount } from './questionCoverage';
 import { getPublicQuestionVisitorId, recordQuestionEvent } from '../../utils/publicQuestionAnalytics';
 import {
   getRecentClasses, recordClassContext, recordLastBatch, getLastBatch, syncRecentGenerationsFromServer,
 } from '../../utils/publicQuestionMemory';
 
 import {
-  BLOOM_LABELS, CORE_SUBJECTS, DEPARTMENTS, DIFFICULTY_HELP, DIFFICULTY_LABELS, SCOPES, SINGLE_STAGES, STORAGE_KEY,
+  CORE_SUBJECTS, DEPARTMENTS, SINGLE_STAGES, STORAGE_KEY,
 } from './QuestionGenerator/constants';
 import { useQuestionGeneratorNav } from './QuestionGenerator/useQuestionGeneratorNav';
 import QuestionProgressNav from './QuestionGenerator/QuestionProgressNav';
@@ -36,10 +36,14 @@ async function request(url, options = {}) {
     if (response.status === 429) {
       const waitTime = data.retry_after_seconds ? ` Please wait ${Math.ceil(data.retry_after_seconds)} seconds before retrying.` : '';
       const message = (data.message || data.error || 'AI rate limit reached.') + waitTime;
-      throw new Error(message);
+      const error = new Error(message);
+      error.status = response.status;
+      throw error;
     }
     const message = data.error || data.detail || Object.values(data).flat().join(' ') || 'Request failed.';
-    throw new Error(message);
+    const error = new Error(message);
+    error.status = response.status;
+    throw error;
   }
   return data;
 }
@@ -145,9 +149,13 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   const [projecting, setProjecting] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState('');
+  const [showGenerationConfirm, setShowGenerationConfirm] = useState(false);
 
   const headingRef = useRef(null);
+  const errorRef = useRef(null);
   const generationDialogRef = useRef(null);
+  const generationConfirmDialogRef = useRef(null);
+  const generationInFlightRef = useRef(false);
   const editTextRef = useRef(null);
   const editButtonRefs = useRef([]);
   const restoreEditFocus = useRef(null);
@@ -182,12 +190,15 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
 
   // Derived tree & curriculum nodes
   const strand = tree?.strands.find((item) => String(item.id) === strandId);
-  const wholeStrands = (tree?.strands || []).filter((item) => wholeStrandIds.includes(String(item.id)));
+  const wholeStrands = useMemo(
+    () => (tree?.strands || []).filter((item) => wholeStrandIds.includes(String(item.id))),
+    [tree, wholeStrandIds],
+  );
   const subStrand = strand?.sub_strands.find((item) => String(item.id) === subStrandId);
   const standard = subStrand?.content_standards.find((item) => String(item.id) === standardId);
   const allIndicators = useMemo(() => (tree?.strands || []).flatMap((item) => item.sub_strands
     .flatMap((sub) => sub.content_standards.flatMap((itemStandard) => itemStandard.indicators
-      .map((entry) => ({ id: entry.id, code: entry.code, description: entry.description, strand: item.name, subject, level }))))), [tree, subject, level]);
+      .map((entry) => ({ id: entry.id, code: entry.code, description: entry.description, strand: item.name, sub_strand: sub.name, subject, level }))))), [tree, subject, level]);
 
   const standards = scope === 'all'
     ? (tree?.strands || []).flatMap((item) => item.sub_strands.flatMap((sub) => sub.content_standards))
@@ -203,6 +214,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   const selectedIndicators = mode === 'single'
     ? (indicator ? [indicator] : [])
     : allIndicators.filter((item) => selectedIds.includes(item.id));
+  const selectedCoverage = summarizeIndicatorCoverage(selectedIndicators);
 
   const selectionValid = selectedIndicators.length > 0
     && (mode !== 'mock' || (coverageMode && (coverageMode !== 'strand' || wholeStrands.length > 0) && selectedIndicators.length <= 40));
@@ -397,6 +409,17 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   }, [loading]);
 
   useEffect(() => {
+    const dialog = generationConfirmDialogRef.current;
+    if (!showGenerationConfirm) {
+      dialog?.close();
+      return undefined;
+    }
+    dialog?.showModal();
+    dialog?.querySelector('button')?.focus();
+    return () => dialog?.close();
+  }, [showGenerationConfirm]);
+
+  useEffect(() => {
     if (previousStep.current !== step) {
       if (step === 2 && optionFocusRef.current) {
         document.getElementById(optionFocusRef.current)?.focus();
@@ -407,6 +430,12 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
       previousStep.current = step;
     }
   }, [step]);
+
+  useEffect(() => {
+    if (!error) return;
+    errorRef.current?.focus();
+    errorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [error]);
 
   useEffect(() => {
     if (previousMode.current !== mode && step === 1) headingRef.current?.focus();
@@ -729,7 +758,8 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   }
 
   async function generate() {
-    if (loading || !target || !selectionValid || !quantityValid) return;
+    if (generationInFlightRef.current || !target || !selectionValid || !quantityValid) return;
+    generationInFlightRef.current = true;
     playGenerate();
     setLoading(true);
     setError('');
@@ -774,11 +804,36 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
       moveTo(4);
     } catch (err) {
       console.error('Could not create questions.', err);
-      setError(err.message || 'Could not generate questions. Check your connection and try again.');
+      const retryNote = err.status === 503
+        ? ' A retry may use additional AI provider capacity; review the question count and scope before trying again.'
+        : '';
+      setError((err.message || 'Could not generate questions. Check your connection and try again.') + retryNote);
       playError();
     } finally {
       setLoading(false);
+      generationInFlightRef.current = false;
     }
+  }
+
+  function requestGeneration() {
+    if (selectedIndicators.length >= 20 || Number(quantity) >= 20 || (batch && batch.questions?.length)) {
+      setShowGenerationConfirm(true);
+      return;
+    }
+    generate();
+  }
+
+  function confirmGeneration() {
+    setShowGenerationConfirm(false);
+    generate();
+  }
+
+  function focusSelectionSummary() {
+    window.requestAnimationFrame(() => {
+      const summary = document.querySelector('.public-questions-impact-summary');
+      summary?.focus();
+      summary?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
   }
 
   async function exportQuestions() {
@@ -897,9 +952,9 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             treeError={treeError}
             setTreeAttempt={setTreeAttempt}
             coverageMode={coverageMode}
-            wholeStrandIds={wholeStrandIds}
             wholeStrands={wholeStrands}
             selectedIndicators={selectedIndicators}
+            onBulkSelectionConfirmed={focusSelectionSummary}
             scope={scope}
             setScope={setScope}
             strandId={strandId}
@@ -945,6 +1000,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             target={target}
             mode={mode}
             selectedIndicators={selectedIndicators}
+            selectedCoverage={selectedCoverage}
             quantity={quantity}
             bloom={bloom}
             difficulty={difficulty}
@@ -955,7 +1011,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
         )}
 
         {error && (
-          <div className="public-questions-notice" role="alert">
+          <div ref={errorRef} className="public-questions-notice" role="alert" tabIndex={-1}>
             <AlertCircle size={19} aria-hidden="true" />
             <span>{error}</span>
           </div>
@@ -975,6 +1031,9 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
           selectionValid={selectionValid}
           quantityValid={quantityValid}
           selectedIndicators={selectedIndicators}
+          selectedCoverage={selectedCoverage}
+          quantity={quantity}
+          suggestedQuantity={suggestedQuantity}
           coverageMode={coverageMode}
           wholeStrands={wholeStrands}
           loading={loading}
@@ -983,7 +1042,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
           goToSingleStage={goToSingleStage}
           moveTo={moveTo}
           resetSetup={resetSetup}
-          generate={generate}
+          generate={requestGeneration}
           playNavigate={playNavigate}
         />
 
@@ -1036,6 +1095,42 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
         dialogRef={generationDialogRef}
         quantity={quantity}
       />
+      <dialog
+        ref={generationConfirmDialogRef}
+        className="public-questions-bulk-dialog public-questions-generation-confirm"
+        aria-labelledby="generation-confirm-title"
+        aria-describedby="generation-confirm-description"
+        onCancel={(event) => {
+          event.preventDefault();
+          setShowGenerationConfirm(false);
+        }}
+      >
+        <p className="public-questions-kicker">FINAL GENERATION CHECK</p>
+        <h2 id="generation-confirm-title">Generate this question set?</h2>
+        <div id="generation-confirm-description" className="public-questions-bulk-summary">
+          <strong>{quantity} questions across {selectedIndicators.length} indicators</strong>
+          <p>Larger batches use more AI generation capacity. An exact cost is not available in this flow.</p>
+          {batch?.questions?.length > 0 && (
+            <p className="public-questions-replacement-warning">
+              This will replace your saved batch of {batch.questions.length} question{batch.questions.length === 1 ? '' : 's'} on this device.
+            </p>
+          )}
+          <ul className="public-questions-confirm-coverage">
+            {selectedCoverage.map((group) => (
+              <li key={group.strand}>
+                <strong>{group.strand}</strong>
+                <span>{group.subStrands.map((sub) => `${sub.name} (${sub.count})`).join(' · ')}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="public-questions-bulk-actions">
+          <button type="button" onClick={() => setShowGenerationConfirm(false)}>Go back</button>
+          <button type="button" className="primary" onClick={confirmGeneration}>
+            Generate {quantity} questions
+          </button>
+        </div>
+      </dialog>
     </section>
   );
 }

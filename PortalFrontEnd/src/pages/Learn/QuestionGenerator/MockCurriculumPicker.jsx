@@ -1,10 +1,99 @@
 import { smartScrollTo } from '../../../utils/scrollUtils';
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
-  AlertCircle, Check, ChevronDown, ChevronLeft, ChevronRight, Lightbulb, LoaderCircle, RefreshCw, Search,
+  AlertCircle, Check, ChevronLeft, ChevronRight, Lightbulb, LoaderCircle, RefreshCw, Search,
 } from 'lucide-react';
 import { SCOPES } from './constants';
-import { indicatorIdsForStrand, indicatorIdsForSubStrand, updateIndicatorsForStrand } from '../questionCoverage';
+import { indicatorIdsForStrand, indicatorIdsForSubStrand } from '../questionCoverage';
+
+function BulkHierarchyToggle({ ids, label, selectedIds, onToggle, className = '', children, showCount = true }) {
+  const inputRef = useRef(null);
+  const selectedCount = ids.filter((id) => selectedIds.has(id)).length;
+  const checked = ids.length > 0 && selectedCount === ids.length;
+  const additionCount = ids.length - selectedCount;
+
+  useEffect(() => {
+    if (inputRef.current) inputRef.current.indeterminate = selectedCount > 0 && selectedCount < ids.length;
+  }, [ids.length, selectedCount]);
+
+  return (
+    <label className={`public-questions-bulk-toggle ${className}`}>
+      <input
+        ref={inputRef}
+        type="checkbox"
+        checked={checked}
+        aria-label={label}
+        disabled={!checked && selectedIds.size + additionCount > 40}
+        onChange={(event) => onToggle(ids, event.target.checked)}
+      />
+      {children || (
+        <span>
+          <strong>{label}</strong>
+          {showCount && <small>{selectedCount} of {ids.length} indicators selected</small>}
+        </span>
+      )}
+    </label>
+  );
+}
+
+function summarizeHierarchySelection(hierarchy, indicatorIds) {
+  const selectedIds = new Set(indicatorIds);
+  let contentStandards = 0;
+  const subStrandNames = [];
+  const standardNames = [];
+
+  (hierarchy?.sub_strands || []).forEach((subStrand) => {
+    let subStrandHasSelection = false;
+    (subStrand.content_standards || []).forEach((standard) => {
+      const standardHasSelection = (standard.indicators || []).some((indicator) => selectedIds.has(indicator.id));
+      if (standardHasSelection) {
+        contentStandards += 1;
+        standardNames.push(`${standard.code} · ${standard.description}`);
+        subStrandHasSelection = true;
+      }
+    });
+    if (subStrandHasSelection) subStrandNames.push(subStrand.name);
+  });
+
+  return {
+    indicators: indicatorIds.length,
+    contentStandards,
+    subStrands: subStrandNames.length,
+    subStrandNames,
+    standardNames,
+  };
+}
+
+function buildHierarchyHeading(action, summary, strandLabel, isWholeStrand) {
+  const verb = action === 'remove' ? 'Remove' : 'Add';
+  if (isWholeStrand) {
+    return action === 'remove'
+      ? `Remove all ${summary.indicators} indicators in ${strandLabel}?`
+      : `Include all ${summary.indicators} indicators in ${strandLabel}?`;
+  }
+  if (summary.subStrands === 1 && summary.contentStandards === 1) {
+    const [standard] = summary.standardNames;
+    return `${verb} ${summary.indicators} indicators from ${standard}?`;
+  }
+  if (summary.subStrands === 1) {
+    return `${verb} ${summary.indicators} indicators to ${summary.subStrandNames[0]}?`;
+  }
+  return `${verb} ${summary.indicators} indicators across ${summary.subStrands} sub-strands?`;
+}
+
+function describeHierarchySelection(summary, strandLabel, isWholeStrand = false) {
+  const standardLabel = `${summary.contentStandards} content standard${summary.contentStandards === 1 ? '' : 's'}`;
+  if (isWholeStrand) {
+    return `Across ${standardLabel} and ${summary.subStrands} sub-strand${summary.subStrands === 1 ? '' : 's'} in ${strandLabel}.`;
+  }
+  if (summary.subStrands === 1 && summary.contentStandards === 1) {
+    return `Under ${summary.subStrandNames[0]} · ${strandLabel}.`;
+  }
+  if (summary.subStrands === 1) {
+    return `They cover ${standardLabel} within ${summary.subStrandNames[0]} · ${strandLabel}.`;
+  }
+  return `They cover ${standardLabel} in ${strandLabel}.`;
+}
 
 export default function MockCurriculumPicker({
   headingRef,
@@ -35,9 +124,9 @@ export default function MockCurriculumPicker({
   treeError,
   setTreeAttempt,
   coverageMode,
-  wholeStrandIds,
   wholeStrands,
   selectedIndicators,
+  onBulkSelectionConfirmed,
   scope,
   setScope,
   strandId,
@@ -56,9 +145,12 @@ export default function MockCurriculumPicker({
 }) {
   const coverageModeRef = useRef(null);
   const strandRef = useRef(null);
-  const subStrandRef = useRef(null);
   const standardRef = useRef(null);
   const indicatorsRef = useRef(null);
+  const bulkDialogRef = useRef(null);
+  const bulkSummaryRef = useRef(null);
+  const [pendingBulkAction, setPendingBulkAction] = useState(null);
+  const [draftSelectedIds, setDraftSelectedIds] = useState([]);
 
   // Trigger 1: When subject and level are selected and tree loads, scroll to coverage mode
   useEffect(() => {
@@ -88,19 +180,16 @@ export default function MockCurriculumPicker({
     return () => window.cancelAnimationFrame(frame);
   }, [coverageMode]);
 
-  // Trigger 3: When sub-strands are revealed after selecting a strand, scroll to refine section
   useEffect(() => {
-    if (coverageMode !== 'strand' || !Array.isArray(wholeStrands) || wholeStrands.length === 0) return;
-    const frame = window.requestAnimationFrame(() => {
-      smartScrollTo(subStrandRef.current, {
-        offset: 88,
-        align: 'start',
-        behavior: 'smooth',
-        focusTarget: true,
-      });
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, [coverageMode, wholeStrands]);
+    const dialog = bulkDialogRef.current;
+    if (!pendingBulkAction) {
+      dialog?.close();
+      return undefined;
+    }
+    dialog?.showModal();
+    bulkSummaryRef.current?.focus();
+    return () => dialog?.close();
+  }, [pendingBulkAction]);
 
   // Trigger 4: When specific topics mode is selected, scroll to content standard
   useEffect(() => {
@@ -138,9 +227,97 @@ export default function MockCurriculumPicker({
   const safeWholeStrands = Array.isArray(wholeStrands) ? wholeStrands : [];
   const safeAvailableIndicators = Array.isArray(availableIndicators) ? availableIndicators : [];
   const safeVisibleIndicators = Array.isArray(visibleIndicators) ? visibleIndicators : [];
-  const safeWholeStrandIds = Array.isArray(wholeStrandIds) ? wholeStrandIds.map(String) : [];
   const currentPage = Number.isFinite(Number(page)) && Number(page) > 0 ? Number(page) : 1;
   const totalPages = Math.max(1, Math.ceil(safeAvailableIndicators.length / 25));
+  const currentSelectionSet = new Set(safeSelectedIds);
+  const draftSelectionSet = new Set(draftSelectedIds);
+  const pendingAddedCount = draftSelectedIds.filter((id) => !currentSelectionSet.has(id)).length;
+  const pendingRemovedCount = safeSelectedIds.filter((id) => !draftSelectionSet.has(id)).length;
+  const pendingAddedIds = draftSelectedIds.filter((id) => !currentSelectionSet.has(id));
+  const pendingRemovedIds = safeSelectedIds.filter((id) => !draftSelectionSet.has(id));
+  const pendingAddedSummary = summarizeHierarchySelection(pendingBulkAction?.hierarchy, pendingAddedIds);
+  const pendingRemovedSummary = summarizeHierarchySelection(pendingBulkAction?.hierarchy, pendingRemovedIds);
+  const pendingChangeCount = pendingAddedCount + pendingRemovedCount;
+  const pendingAfterCount = draftSelectedIds.length;
+  const pendingExceedsLimit = pendingAfterCount > 40;
+  const pendingStrandIds = pendingBulkAction?.hierarchy ? indicatorIdsForStrand(pendingBulkAction.hierarchy) : [];
+  const pendingStrandSelectedCount = pendingStrandIds.filter((id) => draftSelectionSet.has(id)).length;
+  const selectedCoverageByStrand = safeWholeStrands.map((strand) => {
+    let selectedIndicatorsInStrand = 0;
+    let selectedContentStandards = 0;
+    let selectedSubStrands = 0;
+    (strand.sub_strands || []).forEach((subStrand) => {
+      let subStrandHasSelection = false;
+      (subStrand.content_standards || []).forEach((standard) => {
+        const count = (standard.indicators || []).filter((item) => safeSelectedIds.includes(item.id)).length;
+        if (count > 0) {
+          selectedIndicatorsInStrand += count;
+          selectedContentStandards += 1;
+          subStrandHasSelection = true;
+        }
+      });
+      if (subStrandHasSelection) selectedSubStrands += 1;
+    });
+    return { strand, selectedIndicators: selectedIndicatorsInStrand, selectedContentStandards, selectedSubStrands };
+  }).filter((item) => item.selectedIndicators > 0);
+  const selectedStrandCount = selectedCoverageByStrand.length;
+  const addingWholeStrand = pendingAddedCount > 0 && pendingAddedCount === pendingStrandIds.length
+    && pendingStrandSelectedCount === pendingStrandIds.length && pendingRemovedCount === 0;
+  const removingWholeStrand = pendingRemovedCount > 0 && pendingRemovedCount === pendingStrandIds.length
+    && pendingStrandSelectedCount === 0 && pendingAddedCount === 0;
+  const bulkSelectionHeading = pendingAddedCount > 0 && pendingRemovedCount > 0
+    ? 'Update your indicator selection?'
+    : pendingAddedCount > 0
+      ? buildHierarchyHeading('add', pendingAddedSummary, pendingBulkAction?.label || '', addingWholeStrand)
+      : pendingRemovedCount > 0
+        ? buildHierarchyHeading('remove', pendingRemovedSummary, pendingBulkAction?.label || '', removingWholeStrand)
+        : pendingBulkAction?.mode === 'edit'
+          ? `Edit coverage in ${pendingBulkAction.label}?`
+          : 'No selection changes';
+  const requestBulkSelection = (action) => {
+    const next = new Set(safeSelectedIds);
+    action.ids.forEach((id) => action.mode === 'add' ? next.add(id) : next.delete(id));
+    setDraftSelectedIds([...next]);
+    setPendingBulkAction(action);
+  };
+
+  const requestEditSelection = (strand) => {
+    setDraftSelectedIds(safeSelectedIds);
+    setPendingBulkAction({
+      id: String(strand.id),
+      ids: indicatorIdsForStrand(strand),
+      kind: 'strand',
+      label: `${strand.code} · ${strand.name}`,
+      hierarchy: strand,
+      mode: 'edit',
+    });
+  };
+
+  const toggleDraftSelection = (ids, checked) => {
+    const next = new Set(draftSelectedIds);
+    ids.forEach((id) => checked ? next.add(id) : next.delete(id));
+    if (next.size > 40) return;
+    setDraftSelectedIds([...next]);
+  };
+
+  const clearSelection = () => {
+    setSelectedIds([]);
+    setWholeStrandIds([]);
+    playSelect?.();
+  };
+
+  const confirmBulkAction = () => {
+    if (!pendingBulkAction || pendingExceedsLimit || (pendingChangeCount === 0 && pendingBulkAction.mode !== 'edit')) return;
+    const { id } = pendingBulkAction;
+    const strandHasSelection = pendingStrandIds.some((indicatorId) => draftSelectionSet.has(indicatorId));
+    setSelectedIds(draftSelectedIds);
+    setWholeStrandIds((current) => strandHasSelection
+      ? (current.includes(id) ? current : [...current, id])
+      : current.filter((value) => value !== id));
+    setPendingBulkAction(null);
+    playSelect?.();
+    onBulkSelectionConfirmed?.();
+  };
 
   return (
     <>
@@ -305,7 +482,7 @@ export default function MockCurriculumPicker({
                     >
                       <span>
                         <strong>Whole strands</strong>
-                        <small>Include every indicator, then remove any you do not need.</small>
+                        <small>Choose strands, then confirm before adding all their indicators.</small>
                       </span>
                       <Check size={18} aria-hidden="true" />
                     </button>
@@ -335,112 +512,63 @@ export default function MockCurriculumPicker({
                       {safeStrands.map((item) => {
                         const id = String(item.id);
                         const ids = indicatorIdsForStrand(item);
+                        const selectedCount = ids.filter((indicatorId) => safeSelectedIds.includes(indicatorId)).length;
                         return (
-                          <label key={item.id} className={`public-questions-coverage-item${safeWholeStrandIds.includes(id) ? ' selected' : ''}`}>
+                          <label key={item.id} className={`public-questions-coverage-item${selectedCount > 0 ? ' selected' : ''}${selectedCount > 0 && selectedCount < ids.length ? ' partial' : ''}`}>
                             <input
                               type="checkbox"
-                              checked={safeWholeStrandIds.includes(id)}
+                              checked={ids.length > 0 && selectedCount === ids.length}
+                              aria-checked={selectedCount > 0 && selectedCount < ids.length ? 'mixed' : selectedCount === ids.length && ids.length > 0}
+                              ref={(element) => {
+                                if (element) element.indeterminate = selectedCount > 0 && selectedCount < ids.length;
+                              }}
                               onChange={(event) => {
                                 const checked = event.target.checked;
-                                setWholeStrandIds((current) => checked
-                                  ? (current.includes(id) ? current : [...current, id])
-                                  : current.filter((value) => value !== id));
-                                setSelectedIds((current) => updateIndicatorsForStrand(
-                                  current, ids, checked, safeWholeStrandIds.length === 0,
-                                ));
-                                playSelect?.();
+                                requestBulkSelection({
+                                  id,
+                                  ids,
+                                  kind: 'strand',
+                                  label: `${item.code} · ${item.name}`,
+                                  hierarchy: item,
+                                  mode: checked ? 'add' : 'remove',
+                                });
                               }}
                             />
                             <span>
                               <strong>{item.code} · {item.name}</strong>
-                              <small>{ids.length} indicator{ids.length === 1 ? '' : 's'}</small>
+                              <small>{selectedCount} of {ids.length} indicators selected</small>
                             </span>
                           </label>
                         );
                       })}
                     </fieldset>
-                    {safeWholeStrands.length === 0 && safeSelectedIds.length > 0 && (
-                      <p>Choosing the first strand replaces your current indicator selection. Your selection is retained if you return to specific topics.</p>
-                    )}
-                    {safeWholeStrands.length > 0 && (
-                      <>
-                        <div className="public-questions-results-heading" aria-live="polite">
+                    {selectedCoverageByStrand.length > 0 && (
+                      <section className="public-questions-selected-coverage" aria-live="polite">
+                        <div className="public-questions-selected-coverage-heading">
                           <div>
-                            <strong>Refine your strands</strong>
-                            <p>Expand a sub-strand to remove or restore indicators.</p>
+                            <strong>{safeSelectedIndicators.length} indicators selected</strong>
+                            <p>Across {selectedStrandCount} strand{selectedStrandCount === 1 ? '' : 's'}, {selectedCoverageByStrand.reduce((total, item) => total + item.selectedSubStrands, 0)} sub-strands, and {selectedCoverageByStrand.reduce((total, item) => total + item.selectedContentStandards, 0)} content standards.</p>
                           </div>
-                          <span>{safeSelectedIndicators.length} selected</span>
+                          <button type="button" className="public-questions-text-button" onClick={clearSelection}>Clear selection</button>
                         </div>
                         {safeSelectedIndicators.length > 40 && (
                           <div className="public-questions-notice" role="status">
                             <AlertCircle size={19} aria-hidden="true" />
-                            <span>Remove {safeSelectedIndicators.length - 40} indicator{safeSelectedIndicators.length - 40 === 1 ? '' : 's'} to reach the 40-indicator limit.</span>
+                            <span>Remove {safeSelectedIndicators.length - 40} indicators to reach the 40-indicator limit.</span>
                           </div>
                         )}
-                        <div ref={subStrandRef} className="public-questions-strand-groups">
-                          {safeWholeStrands.map((selectedStrand) => (
-                            <section key={selectedStrand.id} className="public-questions-strand-section">
-                              <h3>{selectedStrand.code} · {selectedStrand.name}</h3>
-                              {(Array.isArray(selectedStrand.sub_strands) ? selectedStrand.sub_strands : []).map((sub) => {
-                                const ids = indicatorIdsForSubStrand(sub);
-                                const selectedCount = ids.filter((id) => safeSelectedIds.includes(id)).length;
-                                const wouldExceedLimit = selectedCount < ids.length
-                                  && safeSelectedIds.length + (ids.length - selectedCount) > 40;
-                                return (
-                                  <details key={sub.id} className="public-questions-strand-group">
-                                    <summary>
-                                      <span>
-                                        <strong>{sub.code} · {sub.name}</strong>
-                                        <small>{selectedCount} of {ids.length} selected</small>
-                                      </span>
-                                      <ChevronDown size={20} aria-hidden="true" />
-                                    </summary>
-                                    <div className="public-questions-strand-group-content">
-                                      {ids.length > 0 && (
-                                        <button
-                                          type="button"
-                                          disabled={wouldExceedLimit}
-                                          onClick={() => {
-                                            setSelectedIds((current) => selectedCount === ids.length ? current.filter((id) => !ids.includes(id)) : [...new Set([...current, ...ids])]);
-                                            playSelect?.();
-                                          }}
-                                        >
-                                          {selectedCount === ids.length ? 'Remove sub-strand' : 'Include entire sub-strand'}
-                                        </button>
-                                      )}
-                                      {(Array.isArray(sub.content_standards) ? sub.content_standards : []).map((itemStandard) => (
-                                        <div key={itemStandard.id} className="public-questions-strand-standard">
-                                          <strong>{itemStandard.code} · {itemStandard.description}</strong>
-                                          {(Array.isArray(itemStandard.indicators) ? itemStandard.indicators : []).map((item) => (
-                                            <label key={item.id} className={`public-questions-coverage-item${safeSelectedIds.includes(item.id) ? ' selected' : ''}`}>
-                                              <input
-                                                type="checkbox"
-                                                checked={safeSelectedIds.includes(item.id)}
-                                                disabled={!safeSelectedIds.includes(item.id) && safeSelectedIds.length >= 40}
-                                                onChange={(event) => {
-                                                  setSelectedIds((current) => event.target.checked
-                                                    ? (current.includes(item.id) ? current : [...current, item.id])
-                                                    : current.filter((id) => id !== item.id));
-                                                  playSelect?.();
-                                                }}
-                                              />
-                                              <span>
-                                                <strong>{item.code}</strong>
-                                                <span>{item.description}</span>
-                                              </span>
-                                            </label>
-                                          ))}
-                                        </div>
-                                      ))}
-                                      {ids.length === 0 && <p>No indicators available in this sub-strand.</p>}
-                                    </div>
-                                  </details>
-                                );
-                              })}
-                            </section>
+                        <ul className="public-questions-selected-coverage-list">
+                          {selectedCoverageByStrand.map(({ strand, selectedIndicators: count, selectedSubStrands, selectedContentStandards }) => (
+                            <li key={strand.id}>
+                              <div>
+                                <strong>{strand.code} · {strand.name}</strong>
+                                <small>{count} indicators · {selectedSubStrands} sub-strands · {selectedContentStandards} content standards</small>
+                              </div>
+                              <button type="button" onClick={() => requestEditSelection(strand)}>Edit coverage</button>
+                            </li>
                           ))}
-                        </div>
-                      </>
+                        </ul>
+                      </section>
                     )}
                   </div>
                 )}
@@ -557,7 +685,10 @@ export default function MockCurriculumPicker({
                           <strong>Choose indicators to include</strong>
                           <p>Select what you want the questions to cover.</p>
                         </div>
-                        <span>{safeSelectedIndicators.length} selected</span>
+                        <div className="public-questions-selection-tools">
+                          <span>{safeSelectedIndicators.length} selected</span>
+                          <button type="button" className="public-questions-text-button" onClick={clearSelection} disabled={!safeSelectedIndicators.length}>Clear selection</button>
+                        </div>
                       </div>
                       {safeSelectedIndicators.length > 0 && (
                         <details className="public-questions-selected-list">
@@ -667,6 +798,146 @@ export default function MockCurriculumPicker({
           </>
         )}
       </>
+
+      <dialog
+        ref={bulkDialogRef}
+        className="public-questions-bulk-dialog"
+        aria-labelledby="bulk-selection-title"
+        aria-describedby="bulk-selection-description"
+        onCancel={(event) => {
+          event.preventDefault();
+          setPendingBulkAction(null);
+        }}
+      >
+        {pendingBulkAction && (
+          <>
+            <p className="public-questions-kicker">{pendingBulkAction.mode === 'edit' ? 'EDIT COVERAGE' : 'REVIEW BULK SELECTION'}</p>
+            <h2 id="bulk-selection-title">{bulkSelectionHeading}</h2>
+            <div
+              id="bulk-selection-description"
+              ref={bulkSummaryRef}
+              className="public-questions-bulk-summary"
+              tabIndex={-1}
+            >
+              <strong>{pendingBulkAction.label}</strong>
+              <p>
+                {pendingAddedCount > 0 && describeHierarchySelection(pendingAddedSummary, pendingBulkAction.label, addingWholeStrand)}
+                {pendingAddedCount > 0 && pendingRemovedCount > 0 && ' '}
+                {pendingRemovedCount > 0 && describeHierarchySelection(pendingRemovedSummary, pendingBulkAction.label, removingWholeStrand)}
+                {pendingChangeCount === 0 && (pendingBulkAction.mode === 'edit'
+                  ? 'Your current coverage is selected. Make any changes, then save.'
+                  : 'Use the checkboxes below to change the selected coverage.')}
+              </p>
+              {pendingBulkAction.kind === 'strand' && pendingBulkAction.hierarchy && (
+                <div className="public-questions-bulk-hierarchy">
+                  <span>Select or clear coverage to include</span>
+                  <BulkHierarchyToggle
+                    ids={pendingStrandIds}
+                    label={`Select all indicators in ${pendingBulkAction.label}`}
+                    selectedIds={draftSelectionSet}
+                    onToggle={toggleDraftSelection}
+                    className="public-questions-bulk-strand-toggle"
+                  >
+                    <span>
+                      <strong>Entire strand</strong>
+                      <small>{pendingStrandSelectedCount} of {pendingStrandIds.length} indicators selected</small>
+                    </span>
+                  </BulkHierarchyToggle>
+                  <ul>
+                    {(pendingBulkAction.hierarchy.sub_strands || []).map((sub) => (
+                      <li key={sub.id}>
+                        <BulkHierarchyToggle
+                          ids={indicatorIdsForSubStrand(sub)}
+                          label={`Select all indicators in sub-strand ${sub.code} ${sub.name}`}
+                          selectedIds={draftSelectionSet}
+                          onToggle={toggleDraftSelection}
+                          className="public-questions-bulk-substrand-toggle"
+                        >
+                          <span>
+                            <strong>{sub.code} · {sub.name}</strong>
+                            <small>{indicatorIdsForSubStrand(sub).filter((id) => draftSelectionSet.has(id)).length} of {indicatorIdsForSubStrand(sub).length} indicators selected</small>
+                          </span>
+                        </BulkHierarchyToggle>
+                        <ul>
+                          {(sub.content_standards || []).map((standard) => (
+                            <li key={standard.id} className="public-questions-bulk-standard">
+                              <BulkHierarchyToggle
+                                ids={(standard.indicators || []).map((item) => item.id)}
+                                label={`Select content standard ${standard.code} ${standard.description}`}
+                                selectedIds={draftSelectionSet}
+                                onToggle={toggleDraftSelection}
+                                className="public-questions-bulk-standard-toggle"
+                              >
+                                <span>
+                                  <strong>Content standard</strong>
+                                  <small>{standard.code} · {standard.description}</small>
+                                  <small>{(standard.indicators || []).filter((item) => draftSelectionSet.has(item.id)).length} of {standard.indicators?.length || 0} indicators selected</small>
+                                </span>
+                              </BulkHierarchyToggle>
+                              <ul className="public-questions-bulk-indicators" aria-label={`Indicators for content standard ${standard.code}`}>
+                                {(standard.indicators || []).map((indicator) => (
+                                  <li key={indicator.id} className={draftSelectionSet.has(indicator.id) ? 'selected' : ''}>
+                                    <BulkHierarchyToggle
+                                      ids={[indicator.id]}
+                                      label={`Select indicator ${indicator.code} ${indicator.description}`}
+                                      selectedIds={draftSelectionSet}
+                                      onToggle={toggleDraftSelection}
+                                      className="public-questions-bulk-indicator-toggle"
+                                      showCount={false}
+                                    >
+                                      <strong>{indicator.code}</strong>
+                                    </BulkHierarchyToggle>
+                                    <span
+                                      className="public-questions-bulk-indicator-description"
+                                      title={indicator.description}
+                                      aria-label={indicator.description}
+                                    >
+                                      {indicator.description}
+                                    </span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </li>
+                          ))}
+                        </ul>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              <dl>
+                <div><dt>Current selection</dt><dd>{safeSelectedIds.length}</dd></div>
+                <div><dt>After this change</dt><dd>{pendingAfterCount}</dd></div>
+              </dl>
+            </div>
+            {pendingExceedsLimit && (
+              <div className="public-questions-notice" role="alert">
+                <AlertCircle size={19} aria-hidden="true" />
+                <span>
+                  This selection exceeds the 40-indicator limit. Uncheck sub-strands, content standards, or indicators to continue.
+                </span>
+              </div>
+            )}
+            <div className="public-questions-bulk-actions">
+              <button type="button" onClick={() => setPendingBulkAction(null)}>Cancel</button>
+              <button
+                type="button"
+                className={pendingAddedCount > 0 || pendingBulkAction.mode === 'edit' ? 'primary' : 'danger'}
+                onClick={confirmBulkAction}
+                disabled={pendingExceedsLimit || (pendingChangeCount === 0 && pendingBulkAction.mode !== 'edit')}
+              >
+                {pendingBulkAction.mode === 'edit'
+                  ? pendingChangeCount === 0 ? 'Done' : 'Save selection'
+                  : pendingAddedCount > 0 && pendingRemovedCount > 0
+                    ? 'Apply selection changes'
+                    : pendingAddedCount > 0
+                      ? `Add ${pendingAddedCount} indicator${pendingAddedCount === 1 ? '' : 's'}`
+                      : `Remove ${pendingRemovedCount} indicator${pendingRemovedCount === 1 ? '' : 's'}`}
+              </button>
+            </div>
+          </>
+        )}
+      </dialog>
     </>
   );
 }
