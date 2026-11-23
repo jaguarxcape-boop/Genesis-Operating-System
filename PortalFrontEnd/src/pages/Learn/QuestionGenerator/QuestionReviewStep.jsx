@@ -64,7 +64,10 @@ export default function QuestionReviewStep({
       )}
 
       {exportError && (
-        <div className="public-questions-notice" role="alert">{exportError}</div>
+        <div className="public-questions-notice public-questions-notice--error" role="alert">
+          <AlertCircle size={19} aria-hidden="true" />
+          <span>{exportError}</span>
+        </div>
       )}
 
       <div className="public-questions-ai-notice" role="note">
@@ -73,7 +76,7 @@ export default function QuestionReviewStep({
       </div>
 
       {batch.questions.length < batch.quantity && (
-        <div className="public-questions-notice" role="status">
+        <div className="public-questions-notice public-questions-notice--warning" role="status">
           Fewer questions were returned than requested. Review these or generate another batch.
         </div>
       )}

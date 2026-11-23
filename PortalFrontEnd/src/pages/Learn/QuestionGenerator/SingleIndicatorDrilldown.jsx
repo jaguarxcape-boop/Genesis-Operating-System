@@ -179,7 +179,8 @@ export default function SingleIndicatorDrilldown({
       ) : (
         <>
           {catalogError && (
-            <div className="public-questions-notice" role="alert">
+            <div className="public-questions-notice public-questions-notice--error" role="alert">
+              <AlertCircle size={19} aria-hidden="true" />
               {catalogError}
               <button
                 type="button"
@@ -216,7 +217,7 @@ export default function SingleIndicatorDrilldown({
           )}
 
           {singleStageIndex >= 3 && treeError && (
-            <div className="public-questions-notice" role="alert">
+            <div className="public-questions-notice public-questions-notice--error" role="alert">
               <AlertCircle size={19} aria-hidden="true" />
               <span>{treeError}</span>
 

@@ -1011,14 +1011,15 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
         )}
 
         {error && (
-          <div ref={errorRef} className="public-questions-notice" role="alert" tabIndex={-1}>
+          <div ref={errorRef} className="public-questions-notice public-questions-notice--error" role="alert" tabIndex={-1}>
             <AlertCircle size={19} aria-hidden="true" />
             <span>{error}</span>
           </div>
         )}
 
         {storageError && (
-          <div className="public-questions-notice" role="alert">
+          <div className="public-questions-notice public-questions-notice--error" role="alert">
+            <AlertCircle size={19} aria-hidden="true" />
             {storageError}
           </div>
         )}

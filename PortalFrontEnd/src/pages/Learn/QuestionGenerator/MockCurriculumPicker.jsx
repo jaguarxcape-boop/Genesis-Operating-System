@@ -419,7 +419,8 @@ export default function MockCurriculumPicker({
       )}
 
       {catalogError && (
-        <p className="public-questions-notice" role="status">
+        <p className="public-questions-notice public-questions-notice--error" role="alert">
+          <AlertCircle size={19} aria-hidden="true" />
           {catalogError}{' '}
           <button type="button" className="public-questions-text-button" onClick={() => setCatalogAttempt((value) => value + 1)}>
             Retry
@@ -441,7 +442,7 @@ export default function MockCurriculumPicker({
           </p>
         )}
         {treeError && level && subject && (
-          <div className="public-questions-notice" role="alert">
+          <div className="public-questions-notice public-questions-notice--error" role="alert">
             <AlertCircle size={19} aria-hidden="true" />
             <span>{treeError}</span>
             <button
@@ -552,7 +553,7 @@ export default function MockCurriculumPicker({
                           <button type="button" className="public-questions-text-button" onClick={clearSelection}>Clear selection</button>
                         </div>
                         {safeSelectedIndicators.length > 40 && (
-                          <div className="public-questions-notice" role="status">
+                          <div className="public-questions-notice public-questions-notice--warning" role="status">
                             <AlertCircle size={19} aria-hidden="true" />
                             <span>Remove {safeSelectedIndicators.length - 40} indicators to reach the 40-indicator limit.</span>
                           </div>
@@ -576,7 +577,7 @@ export default function MockCurriculumPicker({
                 {coverageMode === 'topics' && (
                   <>
                     {safeSelectedIndicators.length > 40 && (
-                      <div className="public-questions-notice" role="status">
+                      <div className="public-questions-notice public-questions-notice--warning" role="status">
                         <AlertCircle size={19} aria-hidden="true" />
                         <span>Remove {safeSelectedIndicators.length - 40} indicator{safeSelectedIndicators.length - 40 === 1 ? '' : 's'} to reach the 40-indicator limit.</span>
                       </div>
@@ -910,14 +911,6 @@ export default function MockCurriculumPicker({
                 <div><dt>After this change</dt><dd>{pendingAfterCount}</dd></div>
               </dl>
             </div>
-            {pendingExceedsLimit && (
-              <div className="public-questions-notice" role="alert">
-                <AlertCircle size={19} aria-hidden="true" />
-                <span>
-                  This selection exceeds the 40-indicator limit. Uncheck sub-strands, content standards, or indicators to continue.
-                </span>
-              </div>
-            )}
             <div className="public-questions-bulk-actions">
               <button type="button" onClick={() => setPendingBulkAction(null)}>Cancel</button>
               <button
@@ -934,6 +927,14 @@ export default function MockCurriculumPicker({
                       ? `Add ${pendingAddedCount} indicator${pendingAddedCount === 1 ? '' : 's'}`
                       : `Remove ${pendingRemovedCount} indicator${pendingRemovedCount === 1 ? '' : 's'}`}
               </button>
+              {pendingExceedsLimit && (
+                <div className="public-questions-notice public-questions-notice--warning" role="alert">
+                  <AlertCircle size={19} aria-hidden="true" />
+                  <span>
+                    This selection exceeds the 40-indicator limit. Uncheck sub-strands, content standards, or indicators to continue.
+                  </span>
+                </div>
+              )}
             </div>
           </>
         )}

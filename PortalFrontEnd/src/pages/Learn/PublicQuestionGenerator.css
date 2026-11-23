@@ -211,7 +211,15 @@
   font-weight: 700;
   margin-right: 4px;
 }
-.public-questions-notice { align-items: center; flex-wrap: wrap; color: var(--learn-text); }
+.public-questions-notice { align-items: center; flex-wrap: wrap; color: var(--learn-text); border: 1px solid transparent; border-left-width: 3px; }
+.public-questions-notice--info { background: color-mix(in srgb, #38bdf8 11%, var(--learn-surface)); border-color: color-mix(in srgb, #38bdf8 28%, transparent); border-left-color: #38bdf8; }
+.public-questions .public-questions-notice--info > svg { color: #38bdf8; }
+.public-questions-notice--warning { background: color-mix(in srgb, #f59e0b 12%, var(--learn-surface)); border-color: color-mix(in srgb, #f59e0b 34%, transparent); border-left-color: #f59e0b; }
+.public-questions .public-questions-notice--warning > svg { color: #fbbf24; }
+.public-questions-notice--error { background: color-mix(in srgb, #ef4444 12%, var(--learn-surface)); border-color: color-mix(in srgb, #ef4444 36%, transparent); border-left-color: #ef4444; }
+.public-questions .public-questions-notice--error > svg { color: #f87171; }
+.public-questions-notice--success { background: color-mix(in srgb, #22c55e 11%, var(--learn-surface)); border-color: color-mix(in srgb, #22c55e 30%, transparent); border-left-color: #22c55e; }
+.public-questions .public-questions-notice--success > svg { color: #4ade80; }
 .public-questions-notice button, .public-questions-pagination button, .public-questions-actions button, .public-questions-question-head button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .public-questions-state { display: flex; align-items: center; gap: 10px; padding: 16px 0; }
 .public-questions-empty { display: grid; justify-items: start; gap: 8px; padding: 24px; background: var(--learn-surface-raised); border-radius: 12px; }
@@ -328,8 +336,9 @@
 .public-questions-bulk-summary dl div { display: grid; gap: 2px; padding: 10px; background: var(--learn-surface); border-radius: 8px; }
 .public-questions-bulk-summary dt { color: var(--learn-muted); font-size: .75rem; }
 .public-questions-bulk-summary dd { margin: 0; font-size: 1.15rem; font-weight: 800; }
-.public-questions-bulk-actions { position: sticky; bottom: 0; z-index: 3; display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin: 16px -2px -2px; padding: 12px 2px 2px; background: linear-gradient(to bottom, color-mix(in srgb, var(--learn-surface) 0%, transparent), var(--learn-surface) 24%); }
+.public-questions-bulk-actions { position: sticky; bottom: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; margin: 16px -2px -2px; padding: 12px 2px 2px; background: linear-gradient(to bottom, color-mix(in srgb, var(--learn-surface) 0%, transparent), var(--learn-surface) 24%); }
 .public-questions-bulk-actions button { min-height: 48px; }
+.public-questions-bulk-actions > .public-questions-notice { flex: 0 0 100%; order: 1; margin: 2px 0 0; padding: 10px 12px; font-size: .875rem; line-height: 1.45; }
 .public-questions-review div {
   padding: 8px 12px;
   background: var(--learn-surface-raised);
