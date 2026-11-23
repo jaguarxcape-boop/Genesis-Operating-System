@@ -12,18 +12,24 @@ export default function QuestionProgressNav({
     <>
       {mode && step < 4 && (
         <nav aria-label="Question creation progress" className="public-questions-progress">
-          {STEPS.map((label, index) => (
-            <div
-              key={label}
-              className={`public-questions-progress-item${step === index + 1 ? ' active' : ''}${step > index + 1 ? ' complete' : ''}`}
-              aria-current={step === index + 1 ? 'step' : undefined}
-            >
-              <span className="public-questions-progress-number">
-                {step > index + 1 ? <Check size={16} aria-hidden="true" /> : index + 1}
-              </span>
-              <span>{label}</span>
-            </div>
-          ))}
+          <ol className="public-questions-progress-list">
+            {STEPS.map((label, index) => (
+              <li
+                key={label}
+                className={`public-questions-progress-item${step === index + 1 ? ' active' : ''}${step > index + 1 ? ' complete' : ''}`}
+                aria-label={`Step ${index + 1}: ${label}`}
+                aria-current={step === index + 1 ? 'step' : undefined}
+              >
+                <span className="public-questions-progress-number">
+                  {step > index + 1 ? <Check size={16} aria-hidden="true" /> : index + 1}
+                </span>
+                <span className="public-questions-progress-label">{label}</span>
+                <span className="public-questions-progress-label-compact">
+                  {['Choose', 'Options', 'Review'][index]}
+                </span>
+              </li>
+            ))}
+          </ol>
         </nav>
       )}
 

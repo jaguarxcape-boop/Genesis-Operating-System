@@ -81,18 +81,16 @@ function buildHierarchyHeading(action, summary, strandLabel, isWholeStrand) {
   return `${verb} ${summary.indicators} indicators across ${summary.subStrands} sub-strands?`;
 }
 
-function describeHierarchySelection(summary, strandLabel, isWholeStrand = false) {
+function describeHierarchySelection(summary) {
   const standardLabel = `${summary.contentStandards} content standard${summary.contentStandards === 1 ? '' : 's'}`;
-  if (isWholeStrand) {
-    return `Across ${standardLabel} and ${summary.subStrands} sub-strand${summary.subStrands === 1 ? '' : 's'} in ${strandLabel}.`;
-  }
   if (summary.subStrands === 1 && summary.contentStandards === 1) {
-    return `Under ${summary.subStrandNames[0]} · ${strandLabel}.`;
+    return `Within ${summary.subStrandNames[0]}.`;
   }
   if (summary.subStrands === 1) {
-    return `They cover ${standardLabel} within ${summary.subStrandNames[0]} · ${strandLabel}.`;
+    return `${standardLabel} under ${summary.subStrandNames[0]}.`;
   }
-  return `They cover ${standardLabel} in ${strandLabel}.`;
+  if (summary.subStrands > 1) return `${standardLabel} across ${summary.subStrands} sub-strands.`;
+  return `Selected from ${standardLabel}.`;
 }
 
 export default function MockCurriculumPicker({
@@ -124,8 +122,12 @@ export default function MockCurriculumPicker({
   treeError,
   setTreeAttempt,
   coverageMode,
+  coverageStep = '',
   wholeStrands,
   selectedIndicators,
+  selectionValidationAttempt = 0,
+  showRequiredErrors = false,
+  resetSelectionValidation,
   onBulkSelectionConfirmed,
   scope,
   setScope,
@@ -144,13 +146,19 @@ export default function MockCurriculumPicker({
   playNavigate,
 }) {
   const coverageModeRef = useRef(null);
-  const strandRef = useRef(null);
+  const subjectFieldRef = useRef(null);
+  const levelFieldRef = useRef(null);
+  const strandPickerRef = useRef(null);
+  const lastFocusedValidationAttemptRef = useRef(0);
   const standardRef = useRef(null);
   const indicatorsRef = useRef(null);
   const bulkDialogRef = useRef(null);
   const bulkSummaryRef = useRef(null);
   const [pendingBulkAction, setPendingBulkAction] = useState(null);
   const [draftSelectedIds, setDraftSelectedIds] = useState([]);
+  const strandSelectionStep = coverageStep === 'strand';
+  const topicSelectionStep = coverageStep === 'topics';
+  const coverageSelectionStep = strandSelectionStep || topicSelectionStep;
 
   // Trigger 1: When subject and level are selected and tree loads, scroll to coverage mode
   useEffect(() => {
@@ -166,11 +174,14 @@ export default function MockCurriculumPicker({
     return () => window.cancelAnimationFrame(frame);
   }, [subject, level, tree]);
 
-  // Trigger 2: When whole strands mode is selected, scroll to strand checklist
+  // Trigger 2: Keep the separate strand-selection wizard step in view.
   useEffect(() => {
-    if (coverageMode !== 'strand') return;
+    const target = coverageSelectionStep
+      ? headingRef.current
+      : coverageMode ? coverageModeRef.current : null;
+    if (!target) return;
     const frame = window.requestAnimationFrame(() => {
-      smartScrollTo(strandRef.current, {
+      smartScrollTo(target, {
         offset: 88,
         align: 'start',
         behavior: 'smooth',
@@ -178,7 +189,7 @@ export default function MockCurriculumPicker({
       });
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [coverageMode]);
+  }, [coverageSelectionStep, coverageMode, headingRef]);
 
   useEffect(() => {
     const dialog = bulkDialogRef.current;
@@ -191,11 +202,11 @@ export default function MockCurriculumPicker({
     return () => dialog?.close();
   }, [pendingBulkAction]);
 
-  // Trigger 4: When specific topics mode is selected, scroll to content standard
+  // Trigger 4: Open the topic-selection wizard stage after its history entry changes.
   useEffect(() => {
-    if (coverageMode !== 'topics') return;
+    if (!topicSelectionStep) return;
     const frame = window.requestAnimationFrame(() => {
-      smartScrollTo(standardRef.current, {
+      smartScrollTo(standardRef.current || indicatorsRef.current, {
         offset: 88,
         align: 'start',
         behavior: 'smooth',
@@ -203,7 +214,7 @@ export default function MockCurriculumPicker({
       });
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [coverageMode]);
+  }, [topicSelectionStep]);
 
   // Trigger 5: When content standard is selected, scroll to indicators
   useEffect(() => {
@@ -261,6 +272,29 @@ export default function MockCurriculumPicker({
     return { strand, selectedIndicators: selectedIndicatorsInStrand, selectedContentStandards, selectedSubStrands };
   }).filter((item) => item.selectedIndicators > 0);
   const selectedStrandCount = selectedCoverageByStrand.length;
+  useEffect(() => {
+    if (!showRequiredErrors || !selectionValidationAttempt || selectionValidationAttempt <= lastFocusedValidationAttemptRef.current) return;
+    lastFocusedValidationAttemptRef.current = selectionValidationAttempt;
+    let target = null;
+    if (!subject) target = subjectFieldRef.current;
+    else if (!level) target = levelFieldRef.current;
+    else if (!coverageMode) target = coverageModeRef.current;
+    else if (safeSelectedIndicators.length > 40) {
+      target = coverageMode === 'strand' ? strandPickerRef.current : indicatorsRef.current;
+    } else if (coverageMode === 'strand' && !safeWholeStrands.length) {
+      target = strandPickerRef.current;
+    } else if (coverageMode === 'topics' && !safeSelectedIndicators.length) {
+      target = indicatorsRef.current;
+    }
+    if (target) {
+      smartScrollTo(target, {
+        offset: 120,
+        align: 'center',
+        behavior: 'smooth',
+        focusTarget: true,
+      });
+    }
+  }, [selectionValidationAttempt, showRequiredErrors, subject, level, coverageMode, safeWholeStrands.length, safeSelectedIndicators.length]);
   const addingWholeStrand = pendingAddedCount > 0 && pendingAddedCount === pendingStrandIds.length
     && pendingStrandSelectedCount === pendingStrandIds.length && pendingRemovedCount === 0;
   const removingWholeStrand = pendingRemovedCount > 0 && pendingRemovedCount === pendingStrandIds.length
@@ -274,6 +308,20 @@ export default function MockCurriculumPicker({
         : pendingBulkAction?.mode === 'edit'
           ? `Edit coverage in ${pendingBulkAction.label}?`
           : 'No selection changes';
+  const pendingBulkButtonLabel = pendingBulkAction?.mode === 'edit'
+    ? pendingChangeCount === 0 ? 'Done' : 'Save selection'
+    : pendingAddedCount > 0 && pendingRemovedCount > 0
+      ? 'Apply selection changes'
+      : pendingAddedCount > 0
+        ? `Add ${pendingAddedCount} indicator${pendingAddedCount === 1 ? '' : 's'}`
+        : `Remove ${pendingRemovedCount} indicator${pendingRemovedCount === 1 ? '' : 's'}`;
+  const compactBulkButtonLabel = pendingBulkAction?.mode === 'edit'
+    ? pendingChangeCount === 0 ? 'Done' : 'Save'
+    : pendingAddedCount > 0 && pendingRemovedCount > 0
+      ? 'Apply changes'
+      : pendingAddedCount > 0
+        ? `Add ${pendingAddedCount}`
+        : `Remove ${pendingRemovedCount}`;
   const requestBulkSelection = (action) => {
     const next = new Set(safeSelectedIds);
     action.ids.forEach((id) => action.mode === 'add' ? next.add(id) : next.delete(id));
@@ -319,35 +367,76 @@ export default function MockCurriculumPicker({
     onBulkSelectionConfirmed?.();
   };
 
+  const setCoverageWizardStep = (nextStep, options = {}) => {
+    setSearchParams?.((currentParams) => {
+      const nextParams = new URLSearchParams(currentParams);
+      if (nextStep) nextParams.set('coverage_step', nextStep);
+      else nextParams.delete('coverage_step');
+      return nextParams;
+    }, options);
+  };
+
   return (
     <>
       <div className="public-questions-section-heading public-questions-heading-with-action">
         <div>
-          <p className="public-questions-kicker">STEP 1 OF 3</p>
-          <h2 ref={headingRef} tabIndex={-1}>Choose what to assess</h2>
-          <p>Choose your subject, then your class, and select indicators from one or more topics.</p>
+          <p className="public-questions-kicker">{coverageSelectionStep ? 'COVERAGE · STEP 2 OF 2' : 'STEP 1 OF 3'}</p>
+          <h2 ref={headingRef} tabIndex={-1}>
+            {strandSelectionStep ? 'Choose strands' : topicSelectionStep ? 'Choose specific topics' : 'Choose what to assess'}
+          </h2>
+          <p>
+            {strandSelectionStep
+              ? `${subject} · ${level} · Choose the strands to include in your assessment.`
+              : topicSelectionStep
+                ? 'Choose the indicators and curriculum areas to include.'
+                : 'Choose your subject, then your class, and select indicators from one or more topics.'}
+          </p>
         </div>
-        <button
-          type="button"
-          className="public-questions-text-button"
-          onClick={() => {
-            switchMode(null);
-            playNavigate?.();
-          }}
-        >
-          Change question type
-        </button>
+        <div className="public-questions-heading-actions">
+          {coverageSelectionStep && (
+            <button
+              type="button"
+              className="public-questions-strand-back"
+              aria-label="Back to coverage choices"
+              onClick={() => {
+                resetSelectionValidation?.();
+                setCoverageWizardStep(null, { replace: true });
+                playNavigate?.();
+              }}
+            >
+              <ChevronLeft size={17} aria-hidden="true" /> Back
+            </button>
+          )}
+          <button
+            type="button"
+            className="public-questions-text-button"
+            onClick={() => {
+              switchMode(null);
+              playNavigate?.();
+            }}
+          >
+            Change question type
+          </button>
+        </div>
       </div>
 
-      <div className="public-questions-fields">
-        <div>
-          <label htmlFor="question-subject">Subject</label>
+      {!coverageSelectionStep && <div className="public-questions-fields">
+        <div className={`public-questions-required-field${showRequiredErrors && !subject ? ' is-invalid' : ''}`}>
+          <label htmlFor="question-subject">
+            Subject <span className="public-questions-required-marker" aria-hidden="true">*</span>
+            <span className="public-questions-required-label">(Required)</span>
+          </label>
           <select
+            ref={subjectFieldRef}
             id="question-subject"
+            required
             value={subject}
+            aria-invalid={showRequiredErrors && !subject}
+            aria-describedby={showRequiredErrors && !subject ? 'question-subject-error' : undefined}
             disabled={!catalog}
             onChange={(event) => {
               const val = event.target.value;
+              resetSelectionValidation?.();
               setSubject(val);
               setLevel('');
               setCoverageMode(null);
@@ -366,6 +455,7 @@ export default function MockCurriculumPicker({
                 if (val) next.set('subject', val);
                 else next.delete('subject');
                 next.delete('level');
+                next.delete('coverage_step');
                 return next;
               });
               playSelect?.();
@@ -376,15 +466,24 @@ export default function MockCurriculumPicker({
               <option key={item} value={item}>{item}</option>
             ))}
           </select>
+          {showRequiredErrors && !subject && <small id="question-subject-error" className="public-questions-field-error" role="alert">Choose a subject.</small>}
         </div>
-        <div>
-          <label htmlFor="question-level">Class level</label>
+        <div className={`public-questions-required-field${showRequiredErrors && !level ? ' is-invalid' : ''}`}>
+          <label htmlFor="question-level">
+            Class level <span className="public-questions-required-marker" aria-hidden="true">*</span>
+            <span className="public-questions-required-label">(Required)</span>
+          </label>
           <select
+            ref={levelFieldRef}
             id="question-level"
+            required
             value={level}
+            aria-invalid={showRequiredErrors && !level}
+            aria-describedby={showRequiredErrors && !level ? 'question-level-error' : undefined}
             disabled={!catalog || !subject}
             onChange={(event) => {
               const val = event.target.value;
+              resetSelectionValidation?.();
               setLevel(val);
               setCoverageMode(null);
               setWholeStrandIds([]);
@@ -401,6 +500,7 @@ export default function MockCurriculumPicker({
                 next.set('mode', 'mock');
                 if (val) next.set('level', val);
                 else next.delete('level');
+                next.delete('coverage_step');
                 return next;
               });
               playSelect?.();
@@ -411,10 +511,11 @@ export default function MockCurriculumPicker({
               <option key={item} value={item}>{item}</option>
             ))}
           </select>
+          {showRequiredErrors && !level && <small id="question-level-error" className="public-questions-field-error" role="alert">Choose a class level.</small>}
         </div>
-      </div>
+      </div>}
 
-      {(indicator || safeSelectedIds.length > 0) && (
+      {!coverageSelectionStep && (indicator || safeSelectedIds.length > 0) && (
         <p className="public-questions-helper">Changing the class or subject clears your indicator choices.</p>
       )}
 
@@ -466,9 +567,18 @@ export default function MockCurriculumPicker({
               </div>
             ) : (
               <>
-                <div ref={coverageModeRef} className="public-questions-coverage">
-                  <strong>How would you like to choose coverage?</strong>
-                  <div className="public-questions-coverage-modes" role="group" aria-label="Choose assessment coverage">
+                {!coverageSelectionStep && <div ref={coverageModeRef} className="public-questions-coverage" tabIndex={-1}>
+                  <strong>
+                    How would you like to choose coverage? <span className="public-questions-required-marker" aria-hidden="true">*</span>
+                    <span className="public-questions-required-label">(Required)</span>
+                  </strong>
+                  <div
+                    className={`public-questions-coverage-modes${showRequiredErrors && !coverageMode ? ' is-invalid' : ''}`}
+                    role="group"
+                    aria-label="Choose assessment coverage"
+                    aria-invalid={showRequiredErrors && !coverageMode}
+                    aria-describedby={showRequiredErrors && !coverageMode ? 'question-coverage-mode-error' : undefined}
+                  >
                     <button
                       type="button"
                       className={coverageMode === 'strand' ? 'selected' : ''}
@@ -478,6 +588,8 @@ export default function MockCurriculumPicker({
                           setCoverageMode('strand');
                           setWholeStrandIds([]);
                         }
+                        resetSelectionValidation?.();
+                        setCoverageWizardStep('strand');
                         playSelect?.();
                       }}
                     >
@@ -494,6 +606,8 @@ export default function MockCurriculumPicker({
                       onClick={() => {
                         setCoverageMode('topics');
                         setWholeStrandIds([]);
+                        resetSelectionValidation?.();
+                        setCoverageWizardStep('topics');
                         playSelect?.();
                       }}
                     >
@@ -504,12 +618,26 @@ export default function MockCurriculumPicker({
                       <Check size={18} aria-hidden="true" />
                     </button>
                   </div>
-                </div>
+                  {showRequiredErrors && !coverageMode && (
+                    <small id="question-coverage-mode-error" className="public-questions-field-error" role="alert">
+                      Choose how you want to select coverage.
+                    </small>
+                  )}
+                </div>}
 
-                {coverageMode === 'strand' && (
-                  <div ref={strandRef} className="public-questions-coverage">
-                    <fieldset className="public-questions-strand-picker">
-                      <legend>Choose one or more strands</legend>
+                {coverageMode === 'strand' && strandSelectionStep && (
+                  <div className="public-questions-coverage public-questions-strand-step">
+                    <fieldset
+                      ref={strandPickerRef}
+                      tabIndex={-1}
+                      className={`public-questions-strand-picker${showRequiredErrors && !safeWholeStrands.length ? ' is-invalid' : ''}`}
+                      aria-invalid={showRequiredErrors && !safeWholeStrands.length}
+                      aria-describedby={showRequiredErrors && !safeWholeStrands.length ? 'question-strand-error' : undefined}
+                    >
+                      <legend>
+                        Choose one or more strands <span className="public-questions-required-marker" aria-hidden="true">*</span>
+                        <span className="public-questions-required-label">(Required)</span>
+                      </legend>
                       {safeStrands.map((item) => {
                         const id = String(item.id);
                         const ids = indicatorIdsForStrand(item);
@@ -543,6 +671,11 @@ export default function MockCurriculumPicker({
                         );
                       })}
                     </fieldset>
+                    {showRequiredErrors && !safeWholeStrands.length && (
+                      <small id="question-strand-error" className="public-questions-field-error" role="alert">
+                        Choose at least one strand to continue.
+                      </small>
+                    )}
                     {selectedCoverageByStrand.length > 0 && (
                       <section className="public-questions-selected-coverage" aria-live="polite">
                         <div className="public-questions-selected-coverage-heading">
@@ -574,7 +707,7 @@ export default function MockCurriculumPicker({
                   </div>
                 )}
 
-                {coverageMode === 'topics' && (
+                {topicSelectionStep && (
                   <>
                     {safeSelectedIndicators.length > 40 && (
                       <div className="public-questions-notice public-questions-notice--warning" role="status">
@@ -665,7 +798,7 @@ export default function MockCurriculumPicker({
                         )}
                       </div>
                     )}
-                    <div ref={indicatorsRef} className="public-questions-coverage">
+                    <div ref={indicatorsRef} className="public-questions-coverage" tabIndex={-1}>
                       <div className="public-questions-search">
                         <label htmlFor="question-indicator-search">Search indicators</label>
                         <div className="public-questions-search-input">
@@ -681,9 +814,12 @@ export default function MockCurriculumPicker({
                           />
                         </div>
                       </div>
-                      <div className="public-questions-results-heading">
+                      <div className={`public-questions-results-heading${showRequiredErrors && coverageMode === 'topics' && !safeSelectedIndicators.length ? ' is-invalid' : ''}`}>
                         <div>
-                          <strong>Choose indicators to include</strong>
+                          <strong>
+                            Choose indicators to include <span className="public-questions-required-marker" aria-hidden="true">*</span>
+                            <span className="public-questions-required-label">(Required)</span>
+                          </strong>
                           <p>Select what you want the questions to cover.</p>
                         </div>
                         <div className="public-questions-selection-tools">
@@ -691,6 +827,11 @@ export default function MockCurriculumPicker({
                           <button type="button" className="public-questions-text-button" onClick={clearSelection} disabled={!safeSelectedIndicators.length}>Clear selection</button>
                         </div>
                       </div>
+                      {showRequiredErrors && coverageMode === 'topics' && !safeSelectedIndicators.length && (
+                        <small id="question-indicator-error" className="public-questions-field-error" role="alert">
+                          Select at least one indicator to continue.
+                        </small>
+                      )}
                       {safeSelectedIndicators.length > 0 && (
                         <details className="public-questions-selected-list">
                           <summary>View selected indicators ({safeSelectedIndicators.length})</summary>
@@ -744,7 +885,13 @@ export default function MockCurriculumPicker({
                         <p>No indicators match. Choose a curriculum area or try another search.</p>
                       ) : (
                         <>
-                          <div className="public-questions-indicators">
+                          <div
+                            className={`public-questions-indicators${showRequiredErrors && coverageMode === 'topics' && !safeSelectedIndicators.length ? ' is-invalid' : ''}`}
+                            role="group"
+                            aria-label="Indicators to include"
+                            aria-invalid={showRequiredErrors && coverageMode === 'topics' && !safeSelectedIndicators.length}
+                            aria-describedby={showRequiredErrors && coverageMode === 'topics' && !safeSelectedIndicators.length ? 'question-indicator-error' : undefined}
+                          >
                             {safeVisibleIndicators.map((item) => (
                               <label key={item.id} className={`public-questions-coverage-item${safeSelectedIds.includes(item.id) ? ' selected' : ''}`}>
                                 <input
@@ -822,16 +969,16 @@ export default function MockCurriculumPicker({
             >
               <strong>{pendingBulkAction.label}</strong>
               <p>
-                {pendingAddedCount > 0 && describeHierarchySelection(pendingAddedSummary, pendingBulkAction.label, addingWholeStrand)}
+                {pendingAddedCount > 0 && describeHierarchySelection(pendingAddedSummary)}
                 {pendingAddedCount > 0 && pendingRemovedCount > 0 && ' '}
-                {pendingRemovedCount > 0 && describeHierarchySelection(pendingRemovedSummary, pendingBulkAction.label, removingWholeStrand)}
+                {pendingRemovedCount > 0 && describeHierarchySelection(pendingRemovedSummary)}
                 {pendingChangeCount === 0 && (pendingBulkAction.mode === 'edit'
                   ? 'Your current coverage is selected. Make any changes, then save.'
                   : 'Use the checkboxes below to change the selected coverage.')}
               </p>
               {pendingBulkAction.kind === 'strand' && pendingBulkAction.hierarchy && (
                 <div className="public-questions-bulk-hierarchy">
-                  <span>Select or clear coverage to include</span>
+                  <span>Coverage to include</span>
                   <BulkHierarchyToggle
                     ids={pendingStrandIds}
                     label={`Select all indicators in ${pendingBulkAction.label}`}
@@ -916,16 +1063,12 @@ export default function MockCurriculumPicker({
               <button
                 type="button"
                 className={pendingAddedCount > 0 || pendingBulkAction.mode === 'edit' ? 'primary' : 'danger'}
+                aria-label={pendingBulkButtonLabel}
                 onClick={confirmBulkAction}
                 disabled={pendingExceedsLimit || (pendingChangeCount === 0 && pendingBulkAction.mode !== 'edit')}
               >
-                {pendingBulkAction.mode === 'edit'
-                  ? pendingChangeCount === 0 ? 'Done' : 'Save selection'
-                  : pendingAddedCount > 0 && pendingRemovedCount > 0
-                    ? 'Apply selection changes'
-                    : pendingAddedCount > 0
-                      ? `Add ${pendingAddedCount} indicator${pendingAddedCount === 1 ? '' : 's'}`
-                      : `Remove ${pendingRemovedCount} indicator${pendingRemovedCount === 1 ? '' : 's'}`}
+                <span className="public-questions-bulk-action-full">{pendingBulkButtonLabel}</span>
+                <span className="public-questions-bulk-action-compact" aria-hidden="true">{compactBulkButtonLabel}</span>
               </button>
               {pendingExceedsLimit && (
                 <div className="public-questions-notice public-questions-notice--warning" role="alert">

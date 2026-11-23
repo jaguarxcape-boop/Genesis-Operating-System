@@ -141,6 +141,28 @@
 .learn-topbar-title strong { font-size: 0.93rem; }
 .learn-topbar-title span { color: var(--learn-muted); font-size: 0.76rem; }
 
+.learn-sidebar-toggle {
+  display: inline-flex;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  flex: 0 0 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 12px;
+  color: var(--learn-muted);
+  background: transparent;
+  border: 1px solid var(--learn-border);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: color var(--learn-motion-fast), background var(--learn-motion-fast), border-color var(--learn-motion-fast), transform var(--learn-motion-fast);
+}
+.learn-sidebar-toggle:hover { color: var(--learn-text); background: var(--learn-accent-soft); border-color: var(--learn-accent); }
+.learn-sidebar-toggle:active { transform: scale(0.96); }
+.learn-sidebar-toggle:focus-visible { outline: 2px solid var(--learn-accent); outline-offset: 2px; }
+
 .learn-topbar-actions {
   display: flex;
   align-items: center;
@@ -207,7 +229,9 @@
   display: grid;
   grid-template-columns: 248px minmax(0, 1fr);
   min-height: calc(100vh - 68px);
+  transition: grid-template-columns var(--learn-motion-ui) var(--learn-motion-ease);
 }
+.learn-workspace-layout.is-sidebar-collapsed { grid-template-columns: 72px minmax(0, 1fr); }
 
 .learn-sidebar {
   position: sticky;
@@ -219,7 +243,10 @@
   padding: 18px 12px 14px;
   background: var(--learn-surface);
   border-right: 1px solid var(--learn-border);
+  overflow: hidden;
+  transition: padding var(--learn-motion-ui) var(--learn-motion-ease), width var(--learn-motion-ui) var(--learn-motion-ease);
 }
+.learn-sidebar.is-collapsed { align-items: center; padding-inline: 8px; }
 
 .learn-sidebar-brand {
   display: flex;
@@ -230,6 +257,11 @@
 }
 
 .learn-sidebar-brand > span:last-child { display: grid; gap: 3px; }
+.learn-sidebar.is-collapsed .learn-sidebar-brand { justify-content: center; padding-inline: 0; }
+.learn-sidebar.is-collapsed .learn-sidebar-brand-copy,
+.learn-sidebar.is-collapsed .learn-nav-caption,
+.learn-sidebar.is-collapsed .learn-nav-label,
+.learn-sidebar.is-collapsed .learn-sidebar-footnote-copy { display: none; }
 .learn-sidebar-brand strong { font-size: 0.95rem; }
 .learn-sidebar-brand small { color: var(--learn-accent); font-size: 0.61rem; font-weight: 800; letter-spacing: 0.09em; }
 
@@ -266,6 +298,9 @@
 .learn-nav-link.is-active { color: var(--learn-text); background: var(--learn-accent-soft); border-color: var(--learn-accent); }
 .learn-nav-link:hover > svg { transform: translateX(2px); }
 .learn-nav-link > svg { transition: transform var(--learn-motion-fast) ease; }
+.learn-sidebar.is-collapsed .learn-sidebar-nav { width: 100%; }
+.learn-sidebar.is-collapsed .learn-nav-link { justify-content: center; padding-inline: 0; }
+.learn-sidebar.is-collapsed .learn-sidebar-footnote { justify-content: center; padding-inline: 0; }
 
 /* Skip to content link — visually hidden until focused */
 .learn-skip-content {
@@ -346,6 +381,8 @@
 
 .learn-sidebar-footnote svg { flex: 0 0 auto; color: #10b981; }
 
+.learn-sidebar-backdrop { display: none; }
+
 .learn-main-content {
   display: flex;
   min-width: 0;
@@ -353,6 +390,10 @@
   gap: 24px;
   padding: 24px clamp(18px, 3vw, 42px) 18px;
 }
+
+.learn-workspace-layout.is-sidebar-collapsed .public-questions { max-width: 1220px; }
+.learn-workspace-layout.is-sidebar-collapsed .learn-tool-page .learner-plan-wizard { max-width: 1280px; }
+.learn-workspace-layout.is-sidebar-collapsed .learn-dashboard { max-width: 1280px; }
 
 .learn-dashboard { width: min(1160px, 100%); margin: 0 auto; }
 
@@ -1320,6 +1361,7 @@
 
 @media (max-width: 980px) {
   .learn-workspace-layout { grid-template-columns: 218px minmax(0, 1fr); }
+  .learn-workspace-layout.is-sidebar-collapsed { grid-template-columns: 72px minmax(0, 1fr); }
   .learn-sidebar { padding-inline: 9px; }
   .learn-main-content { padding-inline: 18px; }
   .learn-welcome-card { grid-template-columns: minmax(0, 1fr) minmax(245px, 0.9fr); gap: 18px; padding: 24px; }
@@ -1340,6 +1382,15 @@
   .learn-local-save-chip { min-height: 32px; padding-inline: 9px; font-size: 0.68rem; }
   .learn-workspace-layout { display: block; min-height: calc(100vh - 60px); }
   .learn-sidebar { display: none; }
+  .learn-sidebar.is-expanded { position: fixed; z-index: 72; top: 60px; bottom: 0; left: 0; display: flex; width: min(300px, calc(100vw - 48px)); height: auto; min-height: 0; align-items: stretch; padding: 17px 12px calc(18px + env(safe-area-inset-bottom, 0px)); border-right: 1px solid var(--learn-border); box-shadow: 16px 0 38px rgba(0, 0, 0, 0.28); animation: learn-sidebar-enter 200ms var(--learn-motion-ease) both; }
+  .learn-sidebar-backdrop { position: fixed; z-index: 71; inset: 60px 0 0; display: block; width: 100%; padding: 0; background: rgba(3, 12, 22, 0.52); border: 0; }
+  .learn-sidebar.is-expanded .learn-sidebar-brand { justify-content: flex-start; padding-inline: 7px; }
+  .learn-sidebar.is-expanded .learn-sidebar-brand-copy,
+  .learn-sidebar.is-expanded .learn-nav-caption,
+  .learn-sidebar.is-expanded .learn-nav-label,
+  .learn-sidebar.is-expanded .learn-sidebar-footnote-copy { display: initial; }
+  .learn-sidebar.is-expanded .learn-nav-link { justify-content: flex-start; padding-inline: 11px; }
+  .learn-sidebar.is-expanded .learn-sidebar-footnote { justify-content: flex-start; padding-inline: 9px; }
   .learn-main-content { min-height: calc(100vh - 108px); gap: 18px; padding: 16px 14px calc(82px + env(safe-area-inset-bottom, 0px)); }
   .learn-welcome-card { min-height: 0; grid-template-columns: 1fr; gap: 22px; padding: 22px 18px; border-radius: 16px; }
   .learn-welcome-card h1 { font-size: 1.5rem; }
@@ -1433,6 +1484,8 @@
   .learn-mobile-nav a.active { color: var(--learn-text); background: var(--learn-accent-soft); }
   .learn-mobile-nav a:active { transform: scale(0.96); }
 }
+
+@keyframes learn-sidebar-enter { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
 
 .learn-leave-dialog::backdrop {
   background: rgba(7, 19, 33, 0.72);

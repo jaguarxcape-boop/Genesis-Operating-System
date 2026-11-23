@@ -5,6 +5,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Search,
   X,
@@ -179,6 +180,8 @@ export default function CurriculumSearchEngine({
   onToggleIndicator,
   selectedIds = [],
   autoFocus = false,
+  showResultsOnQuery = false,
+  compact = false,
   placeholder = 'Search topic, subject or curriculum code...',
 }) {
   const [inputValue, setInputValue] = useState('');
@@ -193,6 +196,8 @@ export default function CurriculumSearchEngine({
 
   const desktopInputRef = useRef(null);
   const sheetInputRef = useRef(null);
+  const desktopSearchLaunchRef = useRef(null);
+  const mobileSearchLaunchRef = useRef(null);
   const resultsRef = useRef(null);
   const itemRefs = useRef([]);
   const touchStartY = useRef(0);
@@ -233,6 +238,19 @@ export default function CurriculumSearchEngine({
     if (!isMobileSheetOpen) return undefined;
     const timer = window.setTimeout(() => sheetInputRef.current?.focus(), 120);
     return () => window.clearTimeout(timer);
+  }, [isMobileSheetOpen]);
+
+  useEffect(() => {
+    if (!isMobileSheetOpen) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      const launchRef = window.matchMedia('(max-width: 768px)').matches
+        ? mobileSearchLaunchRef
+        : desktopSearchLaunchRef;
+      launchRef.current?.focus();
+    };
   }, [isMobileSheetOpen]);
 
   const availableSubjects = useMemo(() => {
@@ -614,14 +632,52 @@ export default function CurriculumSearchEngine({
       ? `${searchResults.length} indicators match your filters`
       : 'Browse indicators or search by topic, subject or code';
 
+  const handleDialogKeyDown = (event) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      setIsMobileSheetOpen(false);
+      return;
+    }
+    if (event.key !== 'Tab') return;
+
+    const focusableElements = event.currentTarget.querySelectorAll(
+      'button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex="0"]',
+    );
+    const firstElement = focusableElements[0];
+    const lastElement = focusableElements[focusableElements.length - 1];
+    if (!firstElement || !lastElement) return;
+
+    if (event.shiftKey && document.activeElement === firstElement) {
+      event.preventDefault();
+      lastElement.focus();
+    } else if (!event.shiftKey && document.activeElement === lastElement) {
+      event.preventDefault();
+      firstElement.focus();
+    }
+  };
+
   return (
     <section
-      className="curriculum-search"
+      className={`curriculum-search${compact ? ' is-compact' : ''}`}
       role="search"
       aria-label="Curriculum indicator search"
     >
       <div className="curriculum-search-desktop">
-        <SearchInput
+        {compact ? (
+          <button
+            type="button"
+            ref={desktopSearchLaunchRef}
+            className="curriculum-search-launch"
+            onClick={() => setIsMobileSheetOpen(true)}
+            aria-haspopup="dialog"
+            aria-expanded={isMobileSheetOpen}
+          >
+            <Search size={18} aria-hidden="true" />
+            <span>{inputValue || placeholder}</span>
+            <SlidersHorizontal size={17} aria-hidden="true" />
+          </button>
+        ) : (
+          <SearchInput
           inputRef={desktopInputRef}
           inputId="curriculum-search-input"
           value={inputValue}
@@ -636,120 +692,133 @@ export default function CurriculumSearchEngine({
           onClear={handleClear}
           onFocus={handleSearchFocus}
           onKeyDown={handleKeyDown}
-        />
+          />
+        )}
 
-        <div className="curriculum-search-toolbar">
-          <div className="curriculum-search-toolbar-label">
-            <SlidersHorizontal size={15} aria-hidden="true" />
-            <span>Refine results</span>
-          </div>
-          {renderFilters()}
-        </div>
+        {!compact && (!showResultsOnQuery || hasQuery) && (
+          <>
+            <div className="curriculum-search-toolbar">
+              <div className="curriculum-search-toolbar-label">
+                <SlidersHorizontal size={15} aria-hidden="true" />
+                <span>Refine results</span>
+              </div>
+              {renderFilters()}
+            </div>
 
-        <div className="curriculum-search-status">
-          <span>{statusText}</span>
-          {mode === 'mock' && (
-            <span className="curriculum-selection-count">
-              {selectedSet.size} selected
-            </span>
-          )}
-        </div>
+            <div className="curriculum-search-status">
+              <span>{statusText}</span>
+              {mode === 'mock' && (
+                <span className="curriculum-selection-count">
+                  {selectedSet.size} selected
+                </span>
+              )}
+            </div>
 
-        {renderResults()}
+            {renderResults()}
+          </>
+        )}
       </div>
 
       <button
         type="button"
         className="curriculum-mobile-search-trigger"
+        ref={mobileSearchLaunchRef}
         onClick={() => setIsMobileSheetOpen(true)}
+        aria-haspopup="dialog"
+        aria-expanded={isMobileSheetOpen}
       >
         <Search size={18} aria-hidden="true" />
         <span>{inputValue || placeholder}</span>
         <SlidersHorizontal size={17} aria-hidden="true" />
       </button>
 
-      {isMobileSheetOpen && (
-        <button
-          type="button"
-          className="curriculum-sheet-backdrop"
-          aria-label="Close curriculum search"
-          onClick={() => setIsMobileSheetOpen(false)}
-        />
-      )}
+      {isMobileSheetOpen && createPortal(
+        <>
+          <div
+            className="curriculum-sheet-backdrop"
+            aria-hidden="true"
+            onClick={() => setIsMobileSheetOpen(false)}
+          />
+          <div
+            className="curriculum-sheet-container open"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="curriculum-search-dialog-title"
+            onKeyDown={handleDialogKeyDown}
+          >
+            <div
+              className="curriculum-sheet-handle-bar"
+              onTouchStart={handleTouchStart}
+              onTouchEnd={handleTouchEnd}
+            >
+              <span className="curriculum-sheet-handle" />
+            </div>
 
-      <div
-        className={`curriculum-sheet-container ${isMobileSheetOpen ? 'open' : ''}`}
-        role="dialog"
-        aria-modal={isMobileSheetOpen ? 'true' : undefined}
-        aria-hidden={!isMobileSheetOpen}
-        aria-label="Find curriculum indicators"
-      >
-        <div
-          className="curriculum-sheet-handle-bar"
-          onTouchStart={handleTouchStart}
-          onTouchEnd={handleTouchEnd}
-        >
-          <span className="curriculum-sheet-handle" />
-        </div>
+            <div className="curriculum-sheet-header">
+              <div>
+                <span className="curriculum-sheet-eyebrow">CURRICULUM LIBRARY</span>
+                <h2 id="curriculum-search-dialog-title">Find an indicator</h2>
+              </div>
+              <button
+                type="button"
+                className="curriculum-sheet-close"
+                onClick={() => setIsMobileSheetOpen(false)}
+                aria-label="Close search"
+              >
+                <X size={19} />
+              </button>
+            </div>
 
-        <div className="curriculum-sheet-header">
-          <div>
-            <span className="curriculum-sheet-eyebrow">CURRICULUM LIBRARY</span>
-            <h2>Find an indicator</h2>
+            <SearchInput
+              inputRef={sheetInputRef}
+              inputId="curriculum-sheet-search-input"
+              value={inputValue}
+              placeholder={placeholder}
+              loading={loading}
+              resultCount={searchResults.length}
+              showCount={hasQuery && !loading}
+              onChange={(value) => {
+                setInputValue(value);
+                setHighlightedIndex(-1);
+              }}
+              onClear={handleClear}
+              onKeyDown={handleKeyDown}
+            />
+
+            {(!showResultsOnQuery || hasQuery) && (
+              <>
+                <div className="curriculum-sheet-filters">{renderFilters()}</div>
+
+                <div className="curriculum-search-status">
+                  <span>{statusText}</span>
+                  {mode === 'mock' && (
+                    <span className="curriculum-selection-count">
+                      {selectedSet.size} selected
+                    </span>
+                  )}
+                </div>
+
+                <div className="curriculum-sheet-results">{renderResults(true)}</div>
+              </>
+            )}
+
+            <div className="curriculum-sheet-footer">
+              <span>
+                {mode === 'mock'
+                  ? `${selectedSet.size} indicators selected`
+                  : 'Choose an indicator to continue'}
+              </span>
+              <button
+                type="button"
+                onClick={() => setIsMobileSheetOpen(false)}
+              >
+                Done
+              </button>
+            </div>
           </div>
-          <button
-            type="button"
-            className="curriculum-sheet-close"
-            onClick={() => setIsMobileSheetOpen(false)}
-            aria-label="Close search"
-          >
-            <X size={19} />
-          </button>
-        </div>
-
-        <SearchInput
-          inputRef={sheetInputRef}
-          inputId="curriculum-sheet-search-input"
-          value={inputValue}
-          placeholder={placeholder}
-          loading={loading}
-          resultCount={searchResults.length}
-          showCount={hasQuery && !loading}
-          onChange={(value) => {
-            setInputValue(value);
-            setHighlightedIndex(-1);
-          }}
-          onClear={handleClear}
-          onKeyDown={handleKeyDown}
-        />
-
-        <div className="curriculum-sheet-filters">{renderFilters()}</div>
-
-        <div className="curriculum-search-status">
-          <span>{statusText}</span>
-          {mode === 'mock' && (
-            <span className="curriculum-selection-count">
-              {selectedSet.size} selected
-            </span>
-          )}
-        </div>
-
-        <div className="curriculum-sheet-results">{renderResults(true)}</div>
-
-        <div className="curriculum-sheet-footer">
-          <span>
-            {mode === 'mock'
-              ? `${selectedSet.size} indicators selected`
-              : 'Choose an indicator to continue'}
-          </span>
-          <button
-            type="button"
-            onClick={() => setIsMobileSheetOpen(false)}
-          >
-            Done
-          </button>
-        </div>
-      </div>
+        </>,
+        document.querySelector('.learn-app-root') || document.body,
+      )}
     </section>
   );
 }

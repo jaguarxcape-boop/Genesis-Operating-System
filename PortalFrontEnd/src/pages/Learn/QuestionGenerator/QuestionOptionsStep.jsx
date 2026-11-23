@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { BookOpenCheck, ClipboardList } from 'lucide-react';
 import { BLOOM_LABELS, DIFFICULTY_LABELS, DIFFICULTY_HELP } from './constants';
 
@@ -12,6 +12,8 @@ export default function QuestionOptionsStep({
   setQuantityEdited,
   quantityInRange,
   quantityValid,
+  showQuantityError,
+  quantityValidationAttempt = 0,
   suggestedQuantity,
   bloom,
   setBloom,
@@ -19,6 +21,12 @@ export default function QuestionOptionsStep({
   setDifficulty,
   playSelect,
 }) {
+  const questionCountRef = useRef(null);
+
+  useEffect(() => {
+    if (quantityValidationAttempt > 0 && showQuantityError && !quantityValid) questionCountRef.current?.focus();
+  }, [quantityValidationAttempt, showQuantityError, quantityValid]);
+
   return (
     <>
       <div className="public-questions-section-heading">
@@ -43,17 +51,22 @@ export default function QuestionOptionsStep({
       )}
 
       <div className="public-questions-fields">
-        <div>
-          <label htmlFor="question-count">Number of questions</label>
+        <div className={`public-questions-required-field${showQuantityError && !quantityValid ? ' is-invalid' : ''}`}>
+          <label htmlFor="question-count">
+            Number of questions <span className="public-questions-required-marker" aria-hidden="true">*</span>
+            <span className="public-questions-required-label">(Required)</span>
+          </label>
           <div className="public-questions-count-field">
             <input
+              ref={questionCountRef}
               id="question-count"
               type="number"
               min="1"
               max="40"
               step="1"
+              required
               value={quantity}
-              aria-invalid={!quantityValid}
+              aria-invalid={showQuantityError && !quantityValid}
               aria-describedby="question-count-hint"
               onChange={(event) => {
                 let val = event.target.value;
@@ -84,7 +97,7 @@ export default function QuestionOptionsStep({
               ))}
             </div>
           </div>
-          <small id="question-count-hint" className={!quantityValid ? 'public-questions-field-error' : ''}>
+          <small id="question-count-hint" className={showQuantityError && !quantityValid ? 'public-questions-field-error' : ''}>
             {!quantityInRange
               ? 'Enter a whole number between 1 and 40.'
               : !quantityValid

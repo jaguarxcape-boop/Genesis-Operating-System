@@ -32,6 +32,8 @@ import {
   savePublicPlan,
   deletePublicPlan,
   updatePublicPlanFeedbackStatus,
+  recordPublicGenerationSettings,
+  updatePublicGenerationStatus,
 } from '../../../utils/publicLessonStorage';
 import NetlifyErrorBar from './components/NetlifyErrorBar';
 import MobileToast from './components/MobileToast';
@@ -350,6 +352,9 @@ export default function LessonPlanner({
     generationInFlightRef.current = true;
     setIsGenerating(true);
     setLastPayload(payload);
+    const generationHistoryId = isPublic && payload.mode !== 'learner_notes'
+      ? recordPublicGenerationSettings(payload)
+      : null;
     setActiveView('generating');
     setGenerateError(null);
     setGenerateNotice(null);
@@ -447,6 +452,7 @@ export default function LessonPlanner({
           setGenerateError(null);
           setGenerateNotice('Review the completed phase content below and retry only the missing phases. The plan will not be finalized until all phases pass validation.');
           setActiveView('generating');
+          updatePublicGenerationStatus(generationHistoryId, 'needs_review');
           return;
         }
 
@@ -501,6 +507,7 @@ export default function LessonPlanner({
       }
 
       setActiveView('viewer');
+      updatePublicGenerationStatus(generationHistoryId, 'complete');
       loadSavedHistory(); // refresh history list in background
       const artifactLabel = getArtifactLabel(
         payload.artifact_type ||
@@ -515,6 +522,7 @@ export default function LessonPlanner({
         !isPublic && documentResponse._persistence_pending ? 'error' : 'success',
       );
     } catch (err) {
+      updatePublicGenerationStatus(generationHistoryId, 'failed');
       console.error('Lesson plan generation failed:', err);
       const rateLimitErrorMessage = registerAiRateLimit(err);
       const technicalGenerationError = err?.status === 502 || err?.data?.error_code === 'ai_output_invalid';

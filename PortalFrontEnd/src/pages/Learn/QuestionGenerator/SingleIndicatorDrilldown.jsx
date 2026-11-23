@@ -6,24 +6,19 @@ import {
   Check,
   LoaderCircle,
   RefreshCw,
-  RotateCcw,
   Search,
   Target,
 } from 'lucide-react';
 
-import CurriculumSearchEngine from '../CurriculumSearchEngine';
 import { SINGLE_STAGES } from './constants';
 
 import { smartScrollTo } from '../../../utils/scrollUtils';
 
 export default function SingleIndicatorDrilldown({
   headingRef,
-  singleSearchMode,
-  setSingleSearchMode,
   singleStage,
   singleStageIndex,
   switchMode,
-  handleSelectIndicatorFromSearch,
   catalog,
   catalogError,
   setCatalogAttempt,
@@ -32,8 +27,6 @@ export default function SingleIndicatorDrilldown({
   setTreeError,
   setTree,
   setTreeAttempt,
-  recentClasses,
-  jumpToRecentClass,
   searchableStage,
   singleSearch,
   setSingleSearch,
@@ -46,7 +39,6 @@ export default function SingleIndicatorDrilldown({
   allIndicators,
   setSearchParams,
   playSelect,
-  playClick,
   playNavigate,
 }) {
   const stageContainerRef = useRef(null);
@@ -72,39 +64,31 @@ export default function SingleIndicatorDrilldown({
             <span className="public-questions-stage-badge">
               <Target size={13} aria-hidden="true" />
               <span>
-                {singleSearchMode
-                  ? 'Direct Search'
-                  : `Stage ${singleStageIndex + 1} of ${SINGLE_STAGES.length}`}
+                {`Stage ${singleStageIndex + 1} of ${SINGLE_STAGES.length}`}
               </span>
             </span>
-            {!singleSearchMode && (
-              <span className="public-questions-stage-type-name">
-                {singleStage === 'department' ? 'Section' : singleStage}
-              </span>
-            )}
+            <span className="public-questions-stage-type-name">
+              {singleStage === 'department' ? 'Section' : singleStage}
+            </span>
           </div>
 
           <h2 ref={headingRef} tabIndex={-1}>
-            {singleSearchMode
-              ? 'Search any curriculum indicator'
-              : `Choose ${
-                  singleStage === 'indicator'
-                    ? 'an'
-                    : singleStage === 'department'
-                    ? 'your'
-                    : 'a'
-                } ${
-                  singleStage === 'department'
-                    ? 'school section'
-                    : singleStage
-                }`}
+            {`Choose ${
+              singleStage === 'indicator'
+                ? 'an'
+                : singleStage === 'department'
+                ? 'your'
+                : 'a'
+            } ${
+              singleStage === 'department'
+                ? 'school section'
+                : singleStage
+            }`}
           </h2>
 
-          {(singleSearchMode || singleStage === 'department' || singleStage === 'class') && (
+          {(singleStage === 'department' || singleStage === 'class') && (
             <p className="public-questions-subtext">
-              {singleSearchMode
-                ? 'Find and select any indicator across all classes and subjects instantly.'
-                : singleStage === 'department'
+              {singleStage === 'department'
                 ? 'Choose the school section for your learners.'
                 : 'Choose the class you are preparing questions for.'}
             </p>
@@ -112,7 +96,7 @@ export default function SingleIndicatorDrilldown({
         </div>
 
         <div className="public-questions-heading-actions">
-          {!singleSearchMode && searchableStage && (
+          {searchableStage && singleStage !== 'subject' && (
             <div className="public-questions-search-input public-questions-search-compact">
               <Search size={16} aria-hidden="true" />
               <input
@@ -137,19 +121,6 @@ export default function SingleIndicatorDrilldown({
 
           <button
             type="button"
-            className="public-questions-text-button public-questions-action-pill"
-            onClick={() => {
-              setSingleSearchMode(!singleSearchMode);
-              playClick?.();
-            }}
-          >
-            {singleSearchMode
-              ? 'Step-by-step browse'
-              : 'Quick topic search'}
-          </button>
-
-          <button
-            type="button"
             className="public-questions-text-button public-questions-change-type public-questions-action-pill"
             aria-label="Change question type"
             onClick={() => {
@@ -170,14 +141,7 @@ export default function SingleIndicatorDrilldown({
         </div>
       </div>
 
-      {singleSearchMode ? (
-        <CurriculumSearchEngine
-          mode="single"
-          onSelectIndicator={handleSelectIndicatorFromSearch}
-          autoFocus={true}
-        />
-      ) : (
-        <>
+      <>
           {catalogError && (
             <div className="public-questions-notice public-questions-notice--error" role="alert">
               <AlertCircle size={19} aria-hidden="true" />
@@ -239,37 +203,6 @@ export default function SingleIndicatorDrilldown({
             singleStage !== 'indicator' &&
             (singleStageIndex < 3 || tree) && (
               <>
-                {recentClasses.length > 0 &&
-                  singleStage === 'subject' && (
-                    <div
-                      className="public-questions-recent-strip"
-                      aria-label="Recent Teaching Classes"
-                    >
-                      <span className="public-questions-recent-label">
-                        <RotateCcw size={13} aria-hidden="true" />
-                        <span>Recent classes:</span>
-                      </span>
-
-                      <div className="public-questions-recent-pills">
-                        {recentClasses.map((rc, idx) => (
-                          <button
-                            key={`${rc.subject}-${rc.level}-${idx}`}
-                            type="button"
-                            className="public-questions-recent-pill"
-                            onClick={() => jumpToRecentClass(rc)}
-                            title={`Fast-track to ${rc.subject} for ${rc.level}`}
-                          >
-                            <strong>{rc.subject}</strong>
-                            <span>·</span>
-                            <span>{rc.level}</span>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-
-
                 {filteredChoices.length > 0 &&
                 singleStage === 'subject' ? (
                   <div className="public-questions-subject-groups">
@@ -405,7 +338,6 @@ export default function SingleIndicatorDrilldown({
             </>
           )}
         </>
-      )}
     </div>
   );
 }

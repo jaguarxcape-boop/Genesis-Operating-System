@@ -116,6 +116,7 @@ export function useQuestionGeneratorNav({
         next.delete('mode');
         next.delete('stage');
       }
+      next.delete('coverage_step');
       return next;
     }, { replace });
     setMode(newMode);
@@ -126,6 +127,7 @@ export function useQuestionGeneratorNav({
       const next = new URLSearchParams(prev);
       next.set('mode', 'single');
       next.set('stage', nextStage);
+      next.delete('coverage_step');
       return next;
     }, { replace });
     setSingleStage(nextStage);

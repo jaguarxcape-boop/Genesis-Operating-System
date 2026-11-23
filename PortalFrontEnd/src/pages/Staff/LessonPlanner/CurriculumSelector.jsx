@@ -25,10 +25,12 @@ import {
   X,
   GraduationCap,
   CalendarDays,
+  History,
 } from 'lucide-react';
 import { fetchCurriculumCatalog, fetchCurriculumTree, generateLearnerNotesIndicators, generateIndicatorBasedLessonIndicators, suggestPerformanceIndicators } from '../../../api/staff/lessons';
 import { generateLearnerNotesIndicatorsPublic, generateIndicatorBasedLessonIndicatorsPublic, suggestPerformanceIndicatorsPublic } from '../../../api/public/lessons';
 import { playSound } from '../../../utils/soundEngine';
+import { getPublicGenerationHistory, PUBLIC_LESSON_STORAGE_UPDATED } from '../../../utils/publicLessonStorage';
 import NetlifyErrorBar from './components/NetlifyErrorBar';
 import Step2ClassSubject from './CurriculumWizard/Step2ClassSubject';
 import WizardNavigationDock from './CurriculumWizard/WizardNavigationDock';
@@ -196,6 +198,36 @@ export default function CurriculumSelector({
   onDraftStateChange,
 }) {
   const [searchParams, setSearchParams] = useSearchParams();
+  const [generationHistory, setGenerationHistory] = useState(() => (
+    isPublic ? getPublicGenerationHistory() : []
+  ));
+  const [isGenerationHistoryOpen, setIsGenerationHistoryOpen] = useState(false);
+  const generationHistoryToggleRef = useRef(null);
+
+  useEffect(() => {
+    if (!isPublic) return undefined;
+    const refreshHistory = () => setGenerationHistory(getPublicGenerationHistory());
+    window.addEventListener('focus', refreshHistory);
+    window.addEventListener('storage', refreshHistory);
+    window.addEventListener(PUBLIC_LESSON_STORAGE_UPDATED, refreshHistory);
+    return () => {
+      window.removeEventListener('focus', refreshHistory);
+      window.removeEventListener('storage', refreshHistory);
+      window.removeEventListener(PUBLIC_LESSON_STORAGE_UPDATED, refreshHistory);
+    };
+  }, [isPublic]);
+
+  useEffect(() => {
+    if (!isGenerationHistoryOpen) return undefined;
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') {
+        setIsGenerationHistoryOpen(false);
+        generationHistoryToggleRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [isGenerationHistoryOpen]);
   const storedDraft = useMemo(() => loadSavedDraft(), []);
   const weekPreferences = useMemo(() => loadWeekPreferences(), []);
   const defaultWeekDates = useMemo(() => getCurrentWeekDates(), []);
@@ -1524,6 +1556,77 @@ export default function CurriculumSelector({
 
   return (
     <div className="learner-plan-wizard" ref={wizardTopRef} data-step-direction={stepDirection} data-active-step={activeStep}>
+      {isPublic && docType === 'lesson_plan' && (
+        <div className="lesson-generation-history">
+          <button
+            ref={generationHistoryToggleRef}
+            type="button"
+            className="lesson-generation-history-toggle"
+            aria-expanded={isGenerationHistoryOpen}
+            aria-controls="lesson-generation-history-panel"
+            onClick={() => setIsGenerationHistoryOpen((open) => !open)}
+          >
+            <History size={17} aria-hidden="true" />
+            <span>Recent lesson settings</span>
+            <small>{generationHistory.length}</small>
+            <ChevronDown size={15} aria-hidden="true" />
+          </button>
+          {isGenerationHistoryOpen && (
+            <aside id="lesson-generation-history-panel" className="lesson-generation-history-panel" aria-label="Recent lesson plan generation settings">
+              <header>
+                <div>
+                  <strong>Recent lesson settings</strong>
+                  <p>Open a generation to review the settings used.</p>
+                </div>
+                <button
+                  type="button"
+                  aria-label="Close recent lesson settings"
+                  onClick={() => {
+                    setIsGenerationHistoryOpen(false);
+                    generationHistoryToggleRef.current?.focus();
+                  }}
+                >
+                  <X size={17} aria-hidden="true" />
+                </button>
+              </header>
+              <div className="lesson-generation-history-list">
+                {generationHistory.length === 0 ? (
+                  <div className="lesson-generation-history-empty">
+                    <History size={19} aria-hidden="true" />
+                    <strong>No lesson plans generated yet</strong>
+                    <span>Your recent settings will appear here after generation.</span>
+                  </div>
+                ) : generationHistory.map((entry) => (
+                  <details className="lesson-generation-history-entry" key={entry.id}>
+                    <summary>
+                      <span>
+                        <strong>{entry.subject || 'Lesson plan'}{entry.level ? ` · ${entry.level}` : ''}</strong>
+                        <small>{new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(entry.created_at))}</small>
+                      </span>
+                      <em className={`is-${entry.status || 'complete'}`}>
+                        {entry.status === 'needs_review' ? 'Needs review' : entry.status === 'failed' ? 'Failed' : entry.status === 'generating' ? 'Generating' : 'Complete'}
+                      </em>
+                    </summary>
+                    <dl>
+                      <div><dt>Plan</dt><dd>{entry.weekly_plan ? 'Weekly lesson plan' : 'Lesson plan'}</dd></div>
+                      {entry.term && <div><dt>Term</dt><dd>{entry.term}</dd></div>}
+                      {entry.week_number && <div><dt>Week</dt><dd>{entry.week_number}</dd></div>}
+                      {entry.class_stream && <div><dt>Class / stream</dt><dd>{entry.class_stream}</dd></div>}
+                      {entry.lesson_count && <div><dt>Number of lessons</dt><dd>{entry.lesson_count}</dd></div>}
+                      {entry.lesson_count_mode && <div><dt>Lesson count</dt><dd>{entry.lesson_count_mode === 'teacher_selected' ? 'Teacher selected' : 'AI decided'}</dd></div>}
+                      {entry.teaching_days?.length > 0 && <div><dt>Teaching days</dt><dd>{entry.teaching_days.join(', ')}</dd></div>}
+                      {entry.date_range?.start && <div><dt>Date range</dt><dd>{entry.date_range.start} – {entry.date_range.end}</dd></div>}
+                      {entry.duration_minutes && <div><dt>Duration</dt><dd>{entry.duration_minutes} minutes</dd></div>}
+                      {entry.class_size && <div><dt>Class size</dt><dd>{entry.class_size} learners</dd></div>}
+                      {entry.indicator_codes?.length > 0 && <div><dt>Indicators</dt><dd>{entry.indicator_codes.join(', ')}</dd></div>}
+                    </dl>
+                  </details>
+                ))}
+              </div>
+            </aside>
+          )}
+        </div>
+      )}
       <div className="wizard-main">
         <WizardBreadcrumbs
           activeStep={activeStep}

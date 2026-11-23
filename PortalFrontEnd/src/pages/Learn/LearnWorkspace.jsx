@@ -14,6 +14,7 @@ import {
   FileText,
   History,
   Layers,
+  Menu,
   Moon,
   Newspaper,
   NotebookPen,
@@ -597,7 +598,7 @@ function MaterialsLibrary() {
   );
 }
 
-function WorkspaceNav() {
+function WorkspaceNav({ isCollapsed, onNavigate }) {
   const { playNavigate } = useSound();
   const location = useLocation();
 
@@ -615,14 +616,14 @@ function WorkspaceNav() {
       >
         Skip to main content
       </a>
-      <aside className="learn-sidebar" aria-label="Learn app navigation">
+      <aside className={`learn-sidebar${isCollapsed ? ' is-collapsed' : ' is-expanded'}`} aria-label="Learn app navigation">
         <div className="learn-sidebar-brand">
           <Link to="/" className="learn-brand-link" aria-label="GenesisOs AI Coach home">
             <span className="learn-brand-icon"><BookOpenCheck size={21} aria-hidden="true" /></span>
           </Link>
-          <span><strong>GenesisOs AI Coach</strong><small>TEACHER WORKSPACE</small></span>
+          <span className="learn-sidebar-brand-copy"><strong>GenesisOs AI Coach</strong><small>TEACHER WORKSPACE</small></span>
         </div>
-        <nav className="learn-sidebar-nav" aria-label="Main navigation">
+        <nav id="learn-sidebar-navigation" className="learn-sidebar-nav" aria-label="Main navigation">
           <span className="learn-nav-caption">WORKSPACE</span>
           {LEARN_PRIMARY_NAV.map(({ id, label, path }) => {
             const Icon = NAV_ICONS[id];
@@ -632,19 +633,25 @@ function WorkspaceNav() {
               to={path}
               end={id === 'home'}
               className={`learn-nav-link${activeId === id ? ' is-active' : ''}`}
+              aria-label={label}
               aria-current={activeId === id ? 'page' : undefined}
-              onClick={() => playNavigate()}
+              title={isCollapsed ? label : undefined}
+              onClick={() => {
+                playNavigate();
+                if (window.matchMedia('(max-width: 720px)').matches) onNavigate();
+              }}
             >
-              <Icon size={18} aria-hidden="true" /><span>{label}</span>
+              <Icon size={18} aria-hidden="true" /><span className="learn-nav-label">{label}</span>
             </NavLink>
             );
           })}
         </nav>
         <div className="learn-sidebar-footnote">
           <CheckCircle2 size={16} aria-hidden="true" />
-          <span>Curriculum-grounded for Ghanaian Basic Schools.</span>
+          <span className="learn-sidebar-footnote-copy">Curriculum-grounded for Ghanaian Basic Schools.</span>
         </div>
       </aside>
+      {!isCollapsed && <button className="learn-sidebar-backdrop" type="button" aria-label="Close navigation" onClick={onNavigate} />}
       <nav className="learn-mobile-nav" aria-label="Mobile navigation">
         {LEARN_PRIMARY_NAV.map(({ id, mobileLabel, path }) => {
           const Icon = NAV_ICONS[id];
@@ -655,7 +662,7 @@ function WorkspaceNav() {
             end={id === 'home'}
             className={`learn-mobile-nav-link${activeId === id ? ' is-active' : ''}`}
             aria-current={activeId === id ? 'page' : undefined}
-            onClick={() => playNavigate()}
+            onClick={() => { playNavigate(); onNavigate(); }}
           >
             <Icon size={18} aria-hidden="true" /><span>{mobileLabel}</span>
           </NavLink>
@@ -707,6 +714,7 @@ export default function LearnWorkspace() {
   const { isMuted, toggleMute, playToggle } = useSound();
   const plans = useLocalPlans();
   const location = useLocation();
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(true);
   const [hasActiveCreationDraft, setHasActiveCreationDraft] = useState(false);
   const [hasQuestionDraft, setHasQuestionDraft] = useState(false);
   const pageMeta = useMemo(() => {
@@ -769,6 +777,20 @@ export default function LearnWorkspace() {
         })}</script>
       </Helmet>
       <header className="learn-topbar">
+        <button
+          type="button"
+          className="learn-sidebar-toggle"
+          aria-label={isSidebarCollapsed ? 'Open navigation' : 'Close navigation'}
+          aria-expanded={!isSidebarCollapsed}
+          aria-controls="learn-sidebar-navigation"
+          title={isSidebarCollapsed ? 'Open navigation' : 'Close navigation'}
+          onClick={() => {
+            playToggle();
+            setIsSidebarCollapsed((collapsed) => !collapsed);
+          }}
+        >
+          <Menu size={20} aria-hidden="true" />
+        </button>
         <Link className="learn-mobile-brand" to="/" aria-label="GenesisOs AI Coach home">
           <span className="learn-brand-icon"><BookOpenCheck size={20} aria-hidden="true" /></span><strong>GenesisOs AI Coach</strong>
         </Link>
@@ -808,8 +830,8 @@ export default function LearnWorkspace() {
         </div>
       </header>
 
-      <div className="learn-workspace-layout">
-        <WorkspaceNav />
+      <div className={`learn-workspace-layout${isSidebarCollapsed ? ' is-sidebar-collapsed' : ''}`}>
+        <WorkspaceNav isCollapsed={isSidebarCollapsed} onNavigate={() => setIsSidebarCollapsed(true)} />
         <main className="learn-main-content" id="learn-main" tabIndex={-1}>
           <div key={location.pathname} className="learn-route-stage">
             <Routes>

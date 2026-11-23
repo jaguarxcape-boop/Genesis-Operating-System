@@ -1,9 +1,8 @@
 import React from 'react';
 import {
-  ArrowRight, BookOpenCheck, FileText, RefreshCw, RotateCcw, Sparkles, Target,
+  ArrowRight, BookOpenCheck, ChevronDown, FileText, RefreshCw, RotateCcw, Sparkles, Target,
 } from 'lucide-react';
 import { formatRelativeTime } from '../../../utils/publicQuestionMemory';
-import CurriculumSearchEngine from '../CurriculumSearchEngine';
 
 export default function QuestionGeneratorLanding({
   headingRef,
@@ -13,13 +12,11 @@ export default function QuestionGeneratorLanding({
   handleResumeRepeat,
   handleResumeExplore,
   jumpToRecentClass,
-  handleSelectIndicatorFromSearch,
   switchMode,
   advanceSingleStage,
   setScope,
   setSearch,
   setPage,
-  setSingleSearchMode,
   playNavigate,
   moveTo,
 }) {
@@ -27,63 +24,10 @@ export default function QuestionGeneratorLanding({
     <>
       <div className="public-questions-section-heading public-questions-mode-heading">
         <div><h2 ref={headingRef} tabIndex={-1}>What would you like to assess?</h2></div>
-        <p>Search any topic across the Ghana NaCCA curriculum or choose an assessment mode below.</p>
+         
       </div>
 
-      {lastBatch?.indicator && (
-        <section className="public-questions-resume-card" aria-label="Resume previous session">
-          <div className="public-questions-resume-head">
-            <div className="public-questions-resume-badge">
-              <Sparkles size={14} aria-hidden="true" />
-              <span>JUMP BACK IN</span>
-            </div>
-            {lastBatch.timestamp && (
-              <span className="public-questions-resume-time">{formatRelativeTime(lastBatch.timestamp)}</span>
-            )}
-          </div>
-
-          <div className="public-questions-resume-body">
-            <h3 className="public-questions-resume-title">
-              {lastBatch.subject} · {lastBatch.level} · {lastBatch.indicator.code}
-            </h3>
-            <p className="public-questions-resume-desc">
-              {lastBatch.indicator.description}
-            </p>
-          </div>
-
-          <div className="public-questions-resume-actions">
-            <button
-              type="button"
-              className="primary"
-              onClick={() => handleResumeRepeat(lastBatch)}
-              title="Prepare questions for this indicator"
-            >
-              <RefreshCw size={15} aria-hidden="true" />
-              <span>Generate Questions ({lastBatch.quantity || 5} Qs)</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleResumeExplore(lastBatch)}
-              title="Explore siblings and other topics in this curriculum"
-            >
-              <BookOpenCheck size={15} aria-hidden="true" />
-              <span>Explore Sibling Topics</span>
-            </button>
-
-            {batch?.questions?.length > 0 && (
-              <button
-                type="button"
-                onClick={() => moveTo(4)}
-                title="View last saved questions in this browser"
-              >
-                <FileText size={15} aria-hidden="true" />
-                <span>View Saved Batch</span>
-              </button>
-            )}
-          </div>
-        </section>
-      )}
+    
 
       {recentClasses.length > 0 && (
         <div className="public-questions-recent-strip" aria-label="Recent Teaching Classes">
@@ -109,18 +53,6 @@ export default function QuestionGeneratorLanding({
         </div>
       )}
 
-      <CurriculumSearchEngine
-        mode="single"
-        onSelectIndicator={handleSelectIndicatorFromSearch}
-        placeholder="Search topic or code..."
-      />
-
-      <div className="public-questions-or-divider" role="separator" aria-label="Or browse by assessment mode">
-        <span className="public-questions-or-line" />
-        <span className="public-questions-or-text">Or browse by assessment mode</span>
-        <span className="public-questions-or-line" />
-      </div>
-
       <div className="learn-create-page">
         <div className="learn-choice-grid learn-choice-grid--two">
           <button
@@ -132,7 +64,6 @@ export default function QuestionGeneratorLanding({
               setScope('all');
               setSearch('');
               setPage(1);
-              setSingleSearchMode(false);
               playNavigate?.();
             }}
           >

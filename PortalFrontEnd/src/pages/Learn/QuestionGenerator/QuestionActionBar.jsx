@@ -15,6 +15,8 @@ export default function QuestionActionBar({
   selectedCoverage = [],
   quantity,
   suggestedQuantity,
+  subject,
+  level,
   coverageMode,
   wholeStrands,
   loading,
@@ -22,6 +24,7 @@ export default function QuestionActionBar({
   switchMode,
   goToSingleStage,
   moveTo,
+  requestStepValidation,
   resetSetup,
   generate,
   playNavigate,
@@ -60,9 +63,15 @@ export default function QuestionActionBar({
         <p id="question-selection-hint" className="public-questions-action-hint">
           {mode === 'mock' && selectedIndicators.length > 40
             ? `Remove ${selectedIndicators.length - 40} indicator${selectedIndicators.length - 40 === 1 ? '' : 's'} to continue.`
-            : mode === 'mock' && (!coverageMode || (coverageMode === 'strand' && !wholeStrands.length))
+            : mode === 'mock' && !subject
+              ? 'Choose a subject to continue.'
+              : mode === 'mock' && !level
+                ? 'Choose a class level to continue.'
+                : mode === 'mock' && !coverageMode
             ? 'Choose how to select your coverage to continue.'
-            : 'Select at least one indicator to continue.'}
+            : mode === 'mock' && coverageMode === 'strand' && !wholeStrands.length
+              ? 'Choose at least one strand to continue.'
+              : 'Select at least one indicator to continue.'}
         </p>
       )}
 
@@ -112,8 +121,18 @@ export default function QuestionActionBar({
               type="button"
               aria-label={`Continue to ${step === 1 ? 'question options' : 'review'}`}
               aria-describedby={step === 1 && !selectionValid ? 'question-selection-hint' : step === 2 && !quantityValid ? 'question-count-hint' : undefined}
-              disabled={step === 1 ? !selectionValid : !quantityValid}
-              onClick={() => moveTo(step + 1)}
+              disabled={loading || (step === 1 && mode !== 'mock' && !selectionValid)}
+              onClick={() => {
+                if (step === 1 && !selectionValid) {
+                  requestStepValidation?.(1);
+                  return;
+                }
+                if (step === 2 && !quantityValid) {
+                  requestStepValidation?.(2);
+                  return;
+                }
+                moveTo(step + 1);
+              }}
             >
               Continue <ArrowRight size={18} aria-hidden="true" />
             </button>

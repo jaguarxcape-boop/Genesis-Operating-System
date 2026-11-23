@@ -4,6 +4,7 @@ import { API_BASE_URL } from '../../api/config';
 import { fetchCurriculumCatalog, fetchCurriculumTree } from '../../api/staff/lessons';
 import { useSound } from '../../hooks/useSound';
 import QuestionProjection from './QuestionProjection';
+import CurriculumSearchEngine from './CurriculumSearchEngine';
 import { summarizeIndicatorCoverage, suggestedQuestionCount } from './questionCoverage';
 import { getPublicQuestionVisitorId, recordQuestionEvent } from '../../utils/publicQuestionAnalytics';
 import {
@@ -59,6 +60,10 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     } catch {}
     return 1;
   });
+  const [selectionValidationAttempt, setSelectionValidationAttempt] = useState(0);
+  const [quantityValidationAttempt, setQuantityValidationAttempt] = useState(0);
+  const [showSelectionErrors, setShowSelectionErrors] = useState(false);
+  const [showQuantityError, setShowQuantityError] = useState(false);
 
   const [search, setSearch] = useState('');
   const [singleSearch, setSingleSearch] = useState('');
@@ -163,7 +168,6 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   const previousStep = useRef(step);
   const previousMode = useRef(mode);
 
-  const [singleSearchMode, setSingleSearchMode] = useState(false);
   const [recentClasses, setRecentClasses] = useState(() => getRecentClasses());
   const [lastBatch, setLastBatch] = useState(() => getLastBatch());
   const [batch, setBatch] = useState(() => {
@@ -217,7 +221,9 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   const selectedCoverage = summarizeIndicatorCoverage(selectedIndicators);
 
   const selectionValid = selectedIndicators.length > 0
-    && (mode !== 'mock' || (coverageMode && (coverageMode !== 'strand' || wholeStrands.length > 0) && selectedIndicators.length <= 40));
+    && (mode !== 'mock' || (subject && level && coverageMode
+      && (coverageMode !== 'strand' || wholeStrands.length > 0)
+      && selectedIndicators.length <= 40));
 
   const suggestedQuantity = suggestedQuestionCount(selectedIndicators.length);
   const target = mode === 'single' ? indicator : mode === 'mock' && level && subject ? {
@@ -230,6 +236,22 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   const quantityInRange = quantity !== '' && Number.isInteger(Number(quantity))
     && Number(quantity) >= 1 && Number(quantity) <= 40;
   const quantityValid = quantityInRange && Number(quantity) >= selectedIndicators.length;
+
+  useEffect(() => {
+    setShowSelectionErrors(false);
+    setShowQuantityError(false);
+  }, [step]);
+
+  const requestStepValidation = (invalidStep) => {
+    if (invalidStep === 1) {
+      setShowSelectionErrors(true);
+      setSelectionValidationAttempt((attempt) => attempt + 1);
+    }
+    if (invalidStep === 2) {
+      setShowQuantityError(true);
+      setQuantityValidationAttempt((attempt) => attempt + 1);
+    }
+  };
 
   // Next sibling indicator resolution
   const nextIndicator = useMemo(() => {
@@ -490,11 +512,12 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   }
 
   function resetSetup() {
+    setShowSelectionErrors(false);
+    setShowQuantityError(false);
     setSearchParams(new URLSearchParams());
     setStep(1);
     setMode(null);
     setSingleStage('subject');
-    setSingleSearchMode(false);
     setSearch('');
     setSingleSearch('');
     setPage(1);
@@ -725,6 +748,35 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     setStep(2);
   }
 
+  function handleToggleIndicatorFromSearch(item) {
+    if (!item?.id) return;
+    const alreadySelected = selectedIds.some((id) => String(id) === String(item.id));
+    if (alreadySelected) {
+      setSelectedIds((current) => current.filter((id) => String(id) !== String(item.id)));
+      setError('');
+      return;
+    }
+    if (selectedIds.length >= 40) {
+      setError('Choose up to 40 indicators for one assessment.');
+      window.requestAnimationFrame(() => errorRef.current?.focus());
+      return;
+    }
+    if (!subject || !level) {
+      setError('Choose a subject and class below before adding indicators from search.');
+      window.requestAnimationFrame(() => errorRef.current?.focus());
+      return;
+    }
+    if (item.subject !== subject || item.level !== level) {
+      setError(`Multi-topic assessments must use one subject and class. Your current selection is ${subject} · ${level}.`);
+      window.requestAnimationFrame(() => errorRef.current?.focus());
+      return;
+    }
+
+    setError('');
+    setSelectedIds((current) => [...new Set([...current, item.id])]);
+    playSelect();
+  }
+
   function prepareNextIndicator(nextInd) {
     if (!nextInd) return;
     setSearchParams((prev) => {
@@ -874,27 +926,48 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             handleResumeRepeat={handleResumeRepeat}
             handleResumeExplore={handleResumeExplore}
             jumpToRecentClass={jumpToRecentClass}
-            handleSelectIndicatorFromSearch={handleSelectIndicatorFromSearch}
             switchMode={switchMode}
             advanceSingleStage={advanceSingleStage}
             setScope={setScope}
             setSearch={setSearch}
             setPage={setPage}
-            setSingleSearchMode={setSingleSearchMode}
             playNavigate={playNavigate}
             moveTo={moveTo}
           />
         )}
 
         {step === 1 && mode === 'single' && (
+          <div className="public-questions-assessment-search">
+          
+            <CurriculumSearchEngine
+              mode="single"
+              onSelectIndicator={handleSelectIndicatorFromSearch}
+              showResultsOnQuery
+              compact
+              placeholder="Search curriculum topic or code..."
+            />
+          </div>
+        )}
+
+        {step === 1 && mode === 'mock' && !searchParams.get('coverage_step') && (
+          <div className="public-questions-assessment-search">
+            <CurriculumSearchEngine
+              mode="mock"
+              selectedIds={selectedIds}
+              onToggleIndicator={handleToggleIndicatorFromSearch}
+              showResultsOnQuery
+              compact
+              placeholder="Search indicators after choosing the subject and class below..."
+            />
+          </div>
+        )}
+
+        {step === 1 && mode === 'single' && (
           <SingleIndicatorDrilldown
             headingRef={headingRef}
-            singleSearchMode={singleSearchMode}
-            setSingleSearchMode={setSingleSearchMode}
             singleStage={singleStage}
             singleStageIndex={singleStageIndex}
             switchMode={switchMode}
-            handleSelectIndicatorFromSearch={handleSelectIndicatorFromSearch}
             catalog={catalog}
             catalogError={catalogError}
             setCatalogAttempt={setCatalogAttempt}
@@ -903,8 +976,6 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             setTreeError={setTreeError}
             setTree={setTree}
             setTreeAttempt={setTreeAttempt}
-            recentClasses={recentClasses}
-            jumpToRecentClass={jumpToRecentClass}
             searchableStage={searchableStage}
             singleSearch={singleSearch}
             setSingleSearch={setSingleSearch}
@@ -952,8 +1023,12 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             treeError={treeError}
             setTreeAttempt={setTreeAttempt}
             coverageMode={coverageMode}
+            coverageStep={searchParams.get('coverage_step') || ''}
             wholeStrands={wholeStrands}
             selectedIndicators={selectedIndicators}
+            selectionValidationAttempt={selectionValidationAttempt}
+            showRequiredErrors={showSelectionErrors}
+            resetSelectionValidation={() => setShowSelectionErrors(false)}
             onBulkSelectionConfirmed={focusSelectionSummary}
             scope={scope}
             setScope={setScope}
@@ -985,6 +1060,8 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             setQuantityEdited={setQuantityEdited}
             quantityInRange={quantityInRange}
             quantityValid={quantityValid}
+            showQuantityError={showQuantityError}
+            quantityValidationAttempt={quantityValidationAttempt}
             suggestedQuantity={suggestedQuantity}
             bloom={bloom}
             setBloom={setBloom}
@@ -1035,6 +1112,8 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
           selectedCoverage={selectedCoverage}
           quantity={quantity}
           suggestedQuantity={suggestedQuantity}
+          subject={subject}
+          level={level}
           coverageMode={coverageMode}
           wholeStrands={wholeStrands}
           loading={loading}
@@ -1042,6 +1121,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
           switchMode={switchMode}
           goToSingleStage={goToSingleStage}
           moveTo={moveTo}
+          requestStepValidation={requestStepValidation}
           resetSetup={resetSetup}
           generate={requestGeneration}
           playNavigate={playNavigate}
