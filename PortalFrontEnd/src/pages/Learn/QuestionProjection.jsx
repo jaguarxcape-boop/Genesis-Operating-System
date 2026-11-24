@@ -7,6 +7,7 @@ import ProjectionFooter from './Projection/ProjectionFooter';
 import ProjectionBlackout from './Projection/ProjectionBlackout';
 import ProjectionTestSummary from './Projection/ProjectionTestSummary';
 import ProjectionLaunchpad from './Projection/ProjectionLaunchpad';
+import InteractiveVoiceTutor from './Projection/InteractiveVoiceTutor';
 import { useProjectionKeyboard } from './Projection/useProjectionKeyboard';
 import { playSound, setSoundVolume } from '../../utils/soundEngine';
 import './QuestionProjection.css';
@@ -17,7 +18,6 @@ const DEFAULT_SETTINGS = {
   // Group 1: Question Flow & Evaluation
   soundOnSelect: true,
   soundVolume: 0.85,
-  autoAdvance: false,
   defaultExpandExplanation: true,
   maxWidth: 'standard',
   defaultMode: 'interactive', // 'interactive' | 'test' | 'timed'
@@ -40,7 +40,6 @@ function loadSavedSettings() {
       textSize: typeof parsed.textSize === 'number' ? Math.min(2.0, Math.max(1.0, parsed.textSize)) : DEFAULT_SETTINGS.textSize,
       soundOnSelect: typeof parsed.soundOnSelect === 'boolean' ? parsed.soundOnSelect : DEFAULT_SETTINGS.soundOnSelect,
       soundVolume: typeof parsed.soundVolume === 'number' ? Math.min(1.0, Math.max(0.0, parsed.soundVolume)) : DEFAULT_SETTINGS.soundVolume,
-      autoAdvance: typeof parsed.autoAdvance === 'boolean' ? parsed.autoAdvance : DEFAULT_SETTINGS.autoAdvance,
       defaultExpandExplanation: typeof parsed.defaultExpandExplanation === 'boolean' ? parsed.defaultExpandExplanation : DEFAULT_SETTINGS.defaultExpandExplanation,
       defaultMode: ['interactive', 'test', 'timed'].includes(parsed.defaultMode) ? parsed.defaultMode : DEFAULT_SETTINGS.defaultMode,
       timedDuration: typeof parsed.timedDuration === 'number' ? parsed.timedDuration : DEFAULT_SETTINGS.timedDuration
@@ -71,6 +70,7 @@ export default function QuestionProjection({
   // Mode Selection: 'interactive' | 'test' | 'timed'
   const [mode, setMode] = useState(settings.defaultMode || 'interactive');
   const [sessionStarted, setSessionStarted] = useState(false);
+  const [voiceTutorEnabled, setVoiceTutorEnabled] = useState(false);
 
   // Presentation State (Interactive Mode)
   const [index, setIndex] = useState(0);
@@ -295,6 +295,7 @@ export default function QuestionProjection({
   // --------------------------------------------------
   const handleChangeMode = useCallback((newMode) => {
     setMode(newMode);
+    if (newMode !== 'interactive') setVoiceTutorEnabled(false);
     playSound('toggle');
 
     if (newMode === 'timed') {
@@ -468,15 +469,10 @@ export default function QuestionProjection({
           playSound(isCorrect ? 'duo_correct' : 'duo_incorrect');
         }
 
-        if (settings.autoAdvance && index < totalQuestions - 1) {
-          setTimeout(() => {
-            handleNavigate(index + 1);
-          }, 3000);
-        }
       }
       return next;
     });
-  }, [mode, isReviewMode, index, settings.defaultExpandExplanation, selectedOption, currentQuestion, settings.soundOnSelect, settings.autoAdvance, totalQuestions, handleNavigate]);
+  }, [mode, isReviewMode, index, settings.defaultExpandExplanation, selectedOption, currentQuestion, settings.soundOnSelect]);
 
   const handleToggleBlackout = useCallback(() => {
     setIsBlackout((prev) => !prev);
@@ -753,6 +749,22 @@ export default function QuestionProjection({
           timedSecondsLeft={timedSecondsLeft}
           timedDuration={settings.timedDuration || 45}
         />
+
+        {mode === 'interactive' && !isReviewMode && (
+          <InteractiveVoiceTutor
+            active={voiceTutorEnabled}
+            onStart={() => setVoiceTutorEnabled(true)}
+            onStop={() => setVoiceTutorEnabled(false)}
+            batch={batch}
+            question={currentQuestion}
+            questionIndex={index}
+            selectedOption={selectedOption}
+            revealed={revealed}
+            onSelectOption={handleSelectOption}
+            mode={mode}
+            isReviewMode={isReviewMode}
+          />
+        )}
 
         {/* Next in Syllabus prompt — visible on last question after reveal in interactive mode */}
         {mode === 'interactive' && nextIndicator && index === totalQuestions - 1 && revealed && (

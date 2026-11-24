@@ -1,0 +1,25 @@
+MATHEMATICS MODULE
+
+Apply this module only when the selected subject is Mathematics.
+
+DOMAIN GUIDANCE (all difficulty levels)
+- Use numbers, notation, units, and representations appropriate to the selected
+  class and indicator.
+- Number size and calculation load are not difficulty by themselves unless
+  calculation, number magnitude, or fluency is part of the indicator.
+- Keep units consistent. Require conversion only when it is part of the
+  indicator or a stated prerequisite.
+- Avoid accidental numerical coincidences where a common wrong operation or
+  misconception produces the correct answer.
+- Derive distractors from plausible mathematical errors on the same task, such
+  as an incorrect operation, place-value reading, sign, sequence, or confusion
+  between related measures.
+- Use a table, diagram, number line, or other representation only when it
+  supports the indicator and can be represented clearly in the stem.
+
+FOUNDATION EMPHASIS (only when requested difficulty is Foundation)
+- Prefer friendly values that keep arithmetic from obscuring the selected
+  thinking skill, unless the indicator itself targets calculation or number
+  fluency.
+- Keep the number of quantities and operations low while preserving the
+  mathematical reasoning required by the selected Bloom skill.

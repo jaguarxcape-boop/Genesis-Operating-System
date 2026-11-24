@@ -1252,17 +1252,24 @@ input[type="range"].projection-volume-slider,
 
 .question-projection-content {
   display: flex;
+  flex-direction: column;
   flex: 1;
   min-height: 0;
-  /* Fits whole viewport cleanly without page scroll */
+  min-width: 0;
+  /* The question and optional tutor form one vertical, scrollable stage. */
   padding: clamp(6px, 1vh, 16px) clamp(10px, 2vw, 24px);
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
+  gap: clamp(10px, 1.5vh, 18px);
 }
 
 .projection-interactive-card {
   box-sizing: border-box;
+  flex: 0 0 auto;
   width: 100%;
   max-width: min(92vw, var(--qproj-max-width));
   /* Constrained to viewport so everything fits on page without scrolling */
@@ -1281,6 +1288,12 @@ input[type="range"].projection-volume-slider,
   flex-direction: column;
   justify-content: center;
   gap: clamp(6px, 1vh, 12px);
+}
+
+/* Keep the question readable when the tutor or long content adds stage height. */
+.question-projection-content .projection-interactive-card {
+  max-height: none;
+  margin: 0 auto;
 }
 
 .projection-card-eyebrow {
@@ -4114,5 +4127,817 @@ input[type="range"].projection-volume-slider,
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+}
+
+/* Interactive Stage voice tutor */
+.projection-voice-tutor {
+  width: min(100%, 960px);
+  max-width: 100%;
+  min-width: 0;
+  margin: 18px auto 28px;
+  padding: 16px 18px;
+  box-sizing: border-box;
+  border: 1px solid var(--qproj-border);
+  border-radius: var(--qproj-radius-md);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--qproj-bg-surface) 88%, var(--qproj-accent) 12%), var(--qproj-bg-raised));
+  box-shadow: 0 12px 28px -20px rgba(0, 0, 0, 0.75);
+}
+
+.projection-voice-tutor--inactive {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.projection-voice-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: min(100%, 680px);
+  align-self: center;
+  margin: 8px 0 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--qproj-accent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--qproj-bg-deep) 84%, var(--qproj-accent) 16%);
+}
+
+.projection-voice-live-text {
+  width: min(100%, 680px);
+  align-self: center;
+  margin: 8px 0 2px;
+  padding: 8px 12px;
+  border-left: 2px solid var(--qproj-accent);
+  border-radius: 0 10px 10px 0;
+  background: color-mix(in srgb, var(--qproj-bg-deep) 55%, transparent);
+}
+
+.projection-voice-live-text span {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--qproj-accent);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.projection-voice-live-text p {
+  display: -webkit-box;
+  max-height: 4.2em;
+  overflow: hidden;
+  margin: 0;
+  color: var(--qproj-text-main);
+  font-size: 0.84rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.projection-voice-confirm p {
+  flex: 1 1 100%;
+  margin: 0;
+  color: var(--qproj-text-main);
+  text-align: center;
+}
+
+.projection-voice-confirm button {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--qproj-border-subtle);
+  border-radius: 999px;
+  color: var(--qproj-text-main);
+  background: var(--qproj-bg-raised);
+  cursor: pointer;
+}
+
+.projection-voice-confirm button:first-of-type {
+  border-color: var(--qproj-accent);
+  color: var(--qproj-accent);
+}
+
+@media (max-width: 768px) {
+  .projection-voice-tutor {
+    padding: 15px;
+  }
+
+  .projection-voice-tutor-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .projection-voice-tutor-actions {
+    align-self: flex-end;
+  }
+}
+
+.projection-voice-tutor-header,
+.projection-voice-tutor-copy,
+.projection-voice-tutor-actions {
+  display: flex;
+  align-items: center;
+}
+
+.projection-voice-tutor-header {
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.projection-voice-tutor-copy {
+  min-width: 0;
+  gap: 12px;
+}
+
+.projection-voice-tutor-icon {
+  display: grid;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--qproj-accent) 42%, transparent);
+  border-radius: 13px;
+  color: var(--qproj-accent);
+  background: color-mix(in srgb, var(--qproj-accent) 13%, var(--qproj-bg-deep));
+}
+
+.projection-voice-tutor-icon.is-listening {
+  color: var(--qproj-success);
+  border-color: var(--qproj-success-border);
+  background: var(--qproj-success-bg);
+  animation: projection-voice-pulse 1.5s ease-in-out infinite;
+}
+
+.projection-voice-tutor-icon.is-responding {
+  color: var(--qproj-amber);
+  border-color: color-mix(in srgb, var(--qproj-amber) 45%, transparent);
+}
+
+.projection-voice-tutor-copy strong {
+  display: block;
+  color: var(--qproj-text-main);
+  font-size: 0.98rem;
+  font-weight: 750;
+  line-height: 1.25;
+}
+
+.projection-voice-tutor-copy p {
+  margin: 4px 0 0;
+  color: var(--qproj-text-muted);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.projection-voice-tutor-actions {
+  flex: 0 0 auto;
+  gap: 8px;
+}
+
+.projection-voice-tutor-start,
+.projection-voice-control,
+.projection-voice-stop,
+.projection-voice-text-form button {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 13px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  color: var(--qproj-text-main);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 160ms ease, background-color 180ms ease, border-color 180ms ease;
+}
+
+.projection-voice-tutor-start {
+  flex: 0 0 auto;
+  color: var(--qproj-bg-deep);
+  background: var(--qproj-accent);
+}
+
+.projection-voice-control {
+  border-color: var(--qproj-border);
+  background: var(--qproj-bg-raised);
+}
+
+.projection-voice-stop {
+  border-color: var(--qproj-border);
+  color: var(--qproj-text-muted);
+  background: transparent;
+}
+
+.projection-voice-tutor-start:hover,
+.projection-voice-control:hover,
+.projection-voice-stop:hover,
+.projection-voice-text-form button:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+
+.projection-voice-tutor-start:active,
+.projection-voice-control:active,
+.projection-voice-stop:active,
+.projection-voice-text-form button:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+.projection-voice-tutor-start:focus-visible,
+.projection-voice-control:focus-visible,
+.projection-voice-stop:focus-visible,
+.projection-voice-text-form input:focus-visible,
+.projection-voice-text-form button:focus-visible {
+  outline: 3px solid var(--qproj-accent);
+  outline-offset: 3px;
+}
+
+.projection-voice-tutor-start:disabled,
+.projection-voice-control:disabled,
+.projection-voice-stop:disabled,
+.projection-voice-text-form button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.projection-voice-privacy {
+  margin: 12px 0 0 54px;
+  color: var(--qproj-text-faint);
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+
+.projection-voice-transcript {
+  display: grid;
+  max-height: 190px;
+  gap: 8px;
+  overflow-y: auto;
+  margin: 14px 0 0 54px;
+  padding: 0;
+  list-style: none;
+}
+
+.projection-voice-transcript li {
+  max-width: min(88%, 720px);
+  padding: 9px 12px;
+  border: 1px solid var(--qproj-border-subtle);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--qproj-bg-deep) 56%, transparent);
+}
+
+.projection-voice-transcript li.is-user {
+  justify-self: end;
+  border-color: color-mix(in srgb, var(--qproj-accent) 30%, var(--qproj-border));
+}
+
+.projection-voice-transcript li span {
+  color: var(--qproj-accent);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.projection-voice-transcript li p {
+  margin: 3px 0 0;
+  color: var(--qproj-text-main);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.projection-voice-text-form {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0 0 54px;
+}
+
+.projection-voice-text-form input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid var(--qproj-border);
+  border-radius: 11px;
+  color: var(--qproj-text-main);
+  background: var(--qproj-bg-deep);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.projection-voice-text-form input::placeholder {
+  color: var(--qproj-text-faint);
+}
+
+.projection-voice-text-form button {
+  flex: 0 0 auto;
+  color: var(--qproj-bg-deep);
+  background: var(--qproj-accent);
+}
+
+.projection-voice-spinner {
+  animation: projection-voice-spin 1s linear infinite;
+}
+
+.projection-voice-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+@keyframes projection-voice-pulse {
+  50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--qproj-success) 12%, transparent); }
+}
+
+@keyframes projection-voice-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 600px) {
+  .projection-voice-tutor {
+    margin: 14px auto 22px;
+    padding: 14px 12px;
+  }
+
+  .projection-voice-tutor--inactive,
+  .projection-voice-tutor-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .projection-voice-tutor-start {
+    width: 100%;
+  }
+
+  .projection-voice-tutor-actions {
+    justify-content: flex-end;
+  }
+
+  .projection-voice-tutor-copy {
+    align-items: flex-start;
+  }
+
+  .projection-voice-privacy,
+  .projection-voice-transcript,
+  .projection-voice-text-form {
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .projection-voice-tutor-icon.is-listening,
+  .projection-voice-spinner {
+    animation: none;
+  }
+
+  .projection-voice-tutor-start,
+  .projection-voice-control,
+  .projection-voice-stop,
+  .projection-voice-text-form button {
+    transition: none;
+  }
+}
+
+/* Compact, ChatGPT-style voice dock: keeps the question in view while speaking. */
+.projection-voice-consent {
+  display: flex;
+  width: min(100%, 960px);
+  max-width: 100%;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 0 auto 8px;
+  padding: 12px 14px;
+  box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, var(--qproj-accent) 35%, var(--qproj-border));
+  border-radius: var(--qproj-radius-md);
+  background: color-mix(in srgb, var(--qproj-bg-surface) 92%, var(--qproj-accent) 8%);
+}
+
+.projection-voice-consent-copy {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.projection-voice-consent-icon {
+  display: grid;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--qproj-accent) 42%, transparent);
+  border-radius: 50%;
+  color: var(--qproj-accent);
+  background: color-mix(in srgb, var(--qproj-accent) 13%, var(--qproj-bg-deep));
+}
+
+.projection-voice-consent-copy strong {
+  display: block;
+  color: var(--qproj-text-main);
+  font-size: 0.95rem;
+}
+
+.projection-voice-consent-copy p {
+  max-width: 72ch;
+  margin: 4px 0 0;
+  color: var(--qproj-text-muted);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.projection-voice-consent-copy .projection-voice-consent-error {
+  color: var(--qproj-danger);
+}
+
+.projection-voice-consent-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.projection-voice-consent-cancel {
+  min-width: 72px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--qproj-border);
+  border-radius: 12px;
+  color: var(--qproj-text-muted);
+  background: transparent;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.projection-voice-consent-actions button:focus-visible {
+  outline: 3px solid var(--qproj-accent);
+  outline-offset: 3px;
+}
+
+.projection-voice-consent-actions button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.projection-voice-tutor--active {
+  position: sticky;
+  z-index: 5;
+  bottom: 8px;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 0;
+  margin: 0 auto 8px;
+  padding: 8px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--qproj-bg-raised) 94%, var(--qproj-accent) 6%);
+  box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.projection-voice-tutor--inactive {
+  margin-top: 0;
+  margin-bottom: 8px;
+  padding: 10px 14px;
+}
+
+.projection-voice-tutor--active .projection-voice-tutor-header {
+  min-width: 0;
+  align-items: center;
+  flex-direction: row;
+  gap: 10px;
+}
+
+.projection-voice-tutor--active .projection-voice-tutor-copy {
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.projection-voice-tutor--active .projection-voice-tutor-icon {
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--qproj-accent) 38%, var(--qproj-bg-surface)), var(--qproj-bg-deep));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--qproj-accent) 15%, transparent), 0 0 18px color-mix(in srgb, var(--qproj-accent) 16%, transparent);
+}
+
+.projection-voice-tutor--active .projection-voice-tutor-status {
+  min-width: 0;
+}
+
+.projection-voice-tutor--active .projection-voice-tutor-copy strong {
+  font-size: 0.9rem;
+}
+
+.projection-voice-tutor--active .projection-voice-tutor-copy p {
+  max-width: min(52vw, 560px);
+  overflow: hidden;
+  margin-top: 2px;
+  font-size: 0.78rem;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.projection-voice-tutor--active .projection-voice-tutor-actions {
+  align-items: center;
+  gap: 6px;
+}
+
+.projection-voice-tutor--active .projection-voice-control,
+.projection-voice-tutor--active .projection-voice-stop {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 999px;
+}
+
+.projection-voice-tutor--active .projection-voice-mic-control.is-listening {
+  border-color: var(--qproj-success-border);
+  color: var(--qproj-success);
+  background: var(--qproj-success-bg);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--qproj-success) 12%, transparent);
+}
+
+.projection-voice-tutor--active .projection-voice-stop {
+  color: var(--qproj-text-main);
+  background: color-mix(in srgb, var(--qproj-bg-deep) 38%, transparent);
+}
+
+.projection-voice-conversation {
+  width: min(100%, 680px);
+  align-self: center;
+  margin: 10px 0 2px;
+  padding-top: 10px;
+  border-top: 1px solid var(--qproj-border-subtle);
+}
+
+.projection-voice-conversation .projection-voice-privacy {
+  margin: 0 4px 8px;
+  font-size: 0.75rem;
+}
+
+.projection-voice-conversation .projection-voice-transcript,
+.projection-voice-conversation .projection-voice-text-form {
+  margin: 8px 0 0;
+}
+
+.projection-voice-conversation .projection-voice-transcript {
+  max-height: 112px;
+}
+
+@media (max-width: 600px) {
+  .projection-voice-consent {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .projection-voice-consent-copy p {
+    font-size: 0.8rem;
+  }
+
+  .projection-voice-consent-actions {
+    justify-content: flex-end;
+  }
+
+  .projection-voice-tutor--active {
+    bottom: 6px;
+    width: 100%;
+    padding: 7px;
+    border-radius: 18px;
+  }
+
+  .projection-voice-tutor--active .projection-voice-tutor-header {
+    align-items: center;
+    flex-direction: row;
+    gap: 6px;
+  }
+
+  .projection-voice-tutor--active .projection-voice-tutor-copy {
+    gap: 8px;
+  }
+
+  .projection-voice-tutor--active .projection-voice-tutor-icon {
+    flex-basis: 38px;
+    width: 38px;
+    height: 38px;
+  }
+
+  .projection-voice-tutor--active .projection-voice-tutor-copy p {
+    max-width: 38vw;
+    font-size: 0.75rem;
+  }
+
+  .projection-voice-tutor--active .projection-voice-tutor-actions {
+    gap: 4px;
+  }
+
+  .projection-voice-tutor--active .projection-voice-control,
+  .projection-voice-tutor--active .projection-voice-stop {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 8px;
+  }
+
+  .projection-voice-tutor--active .projection-voice-stop span {
+    display: none;
+  }
+
+  .projection-voice-tutor--active.is-expanded {
+    border-radius: 18px;
+  }
+
+  .projection-voice-tutor--active.is-expanded .projection-voice-conversation {
+    max-height: min(35dvh, 220px);
+    overflow-y: auto;
+  }
+
+  .projection-voice-tutor--inactive {
+    align-items: center;
+    flex-direction: row;
+    gap: 8px;
+    padding: 8px 10px;
+  }
+
+  .projection-voice-tutor--inactive .projection-voice-tutor-copy {
+    flex: 1 1 auto;
+    gap: 8px;
+  }
+
+  .projection-voice-tutor--inactive .projection-voice-tutor-icon {
+    flex-basis: 38px;
+    width: 38px;
+    height: 38px;
+  }
+
+  .projection-voice-tutor--inactive .projection-voice-tutor-start span {
+    display: none;
+  }
+
+  .projection-voice-tutor--inactive .projection-voice-tutor-copy p {
+    display: block;
+    max-width: 40vw;
+    font-size: 0.75rem;
+    line-height: 1.3;
+  }
+
+  .projection-voice-tutor--inactive .projection-voice-tutor-start::after {
+    content: 'Start';
+  }
+}
+
+/* Final narrow-screen layout: status and controls occupy separate rows. */
+.projection-voice-tutor--active {
+  width: min(100%, 960px);
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.projection-voice-tutor--active .projection-voice-tutor-copy,
+.projection-voice-tutor--active .projection-voice-tutor-status {
+  min-width: 0;
+}
+
+.projection-voice-tutor--active .projection-voice-tutor-status {
+  flex: 1 1 auto;
+}
+
+@media (max-width: 840px) {
+  .projection-voice-tutor--active .projection-voice-tutor-header,
+  .projection-voice-tutor--active .projection-voice-tutor-actions {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 600px) {
+  .projection-voice-tutor--active {
+    width: 100%;
+    padding: 9px;
+    border-radius: 16px;
+  }
+
+  .projection-voice-tutor--active .projection-voice-tutor-header {
+    align-items: stretch;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .projection-voice-tutor--active .projection-voice-tutor-copy {
+    width: 100%;
+    flex: 0 0 auto;
+    align-items: center;
+  }
+
+  .projection-voice-tutor--active .projection-voice-tutor-copy strong {
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+
+  .projection-voice-tutor--active .projection-voice-tutor-copy p {
+    display: -webkit-box;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .projection-voice-tutor--active .projection-voice-tutor-actions {
+    width: 100%;
+    align-self: stretch;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .projection-voice-tutor--active .projection-voice-control,
+  .projection-voice-tutor--active .projection-voice-stop {
+    flex: 0 0 44px;
+    width: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+  }
+
+  .projection-voice-tutor--active .projection-voice-mic-control {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 44px;
+    padding: 0 10px;
+  }
+
+  .projection-voice-tutor--active .projection-voice-live-text {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+@media (max-width: 380px) {
+  .projection-smart-navbar {
+    width: 100%;
+    min-width: 0;
+    gap: 4px;
+    padding-inline: 6px;
+    box-sizing: border-box;
+  }
+
+  .projection-navbar-left {
+    flex: 1 1 auto;
+    gap: 4px;
+  }
+
+  .projection-navbar-mode-badge {
+    max-width: 76px;
+    gap: 4px;
+    padding-inline: 6px;
+    font-size: 0.68rem;
+  }
+
+  .projection-navbar-mode-badge span {
+    max-width: 48px;
+  }
+
+  .projection-navbar-right {
+    flex: 0 0 auto;
+    gap: 4px;
+  }
+
+  .projection-nav-action-btn {
+    width: 34px;
+    min-width: 34px;
+    height: 38px;
+    min-height: 38px;
+  }
+
+  .projection-voice-tutor--active .projection-voice-tutor-actions {
+    gap: 4px;
+  }
+
+  .projection-voice-tutor--active .projection-voice-mic-control {
+    flex: 0 0 44px;
+    padding: 0;
+  }
+
+  .projection-voice-tutor--active .projection-voice-mic-control span,
+  .projection-voice-tutor--active .projection-voice-stop span {
+    display: none;
   }
 }

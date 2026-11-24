@@ -438,6 +438,64 @@ class PublicQuestionGenerationSerializer(serializers.Serializer):
         return attrs
 
 
+class PublicQuestionTutorTurnSerializer(serializers.Serializer):
+    role = serializers.ChoiceField(choices=['user', 'assistant'])
+    content = serializers.CharField(max_length=500, allow_blank=False, trim_whitespace=True)
+
+
+class PublicQuestionTutorSerializer(serializers.Serializer):
+    projection_mode = serializers.ChoiceField(choices=['interactive'])
+    stage = serializers.ChoiceField(choices=['before_reveal', 'after_reveal'])
+    subject = serializers.CharField(max_length=100, trim_whitespace=True)
+    class_level = serializers.CharField(max_length=60, trim_whitespace=True)
+    indicator_code = serializers.CharField(max_length=80, required=False, allow_blank=True)
+    indicator_description = serializers.CharField(max_length=1500, required=False, allow_blank=True)
+    question_text = serializers.CharField(max_length=3000, trim_whitespace=True)
+    options = serializers.DictField(
+        child=serializers.CharField(max_length=500, trim_whitespace=True),
+        required=False,
+    )
+    selected_option = serializers.ChoiceField(
+        choices=['A', 'B', 'C', 'D'], required=False, allow_null=True,
+    )
+    correct_answer = serializers.ChoiceField(
+        choices=['A', 'B', 'C', 'D'], required=False,
+    )
+    explanation = serializers.CharField(max_length=2000, required=False, allow_blank=True)
+    learner_message = serializers.CharField(max_length=600, trim_whitespace=True)
+    history = serializers.ListField(
+        child=PublicQuestionTutorTurnSerializer(), required=False,
+        allow_empty=True, max_length=6,
+    )
+
+    def validate_options(self, value):
+        if set(value) not in ({'A', 'B', 'C'}, {'A', 'B', 'C', 'D'}):
+            raise serializers.ValidationError('Provide exactly options A, B, and C, with optional D.')
+        return value
+
+    def validate(self, attrs):
+        if attrs.get('options') is not None and set(attrs['options']) not in ({'A', 'B', 'C'}, {'A', 'B', 'C', 'D'}):
+            raise serializers.ValidationError({'options': 'Provide exactly options A, B, and C, with optional D.'})
+        if attrs['stage'] == 'after_reveal' and not attrs.get('options'):
+            raise serializers.ValidationError({'options': 'Options are required for post-reveal tutoring.'})
+        if attrs['stage'] == 'after_reveal' and attrs.get('correct_answer') and attrs['correct_answer'] not in attrs.get('options', {}):
+            raise serializers.ValidationError({
+                'correct_answer': 'The revealed answer must match one of the supplied options.'
+            })
+        if attrs['stage'] == 'after_reveal' and not attrs.get('correct_answer'):
+            raise serializers.ValidationError({
+                'correct_answer': 'The revealed answer is required for post-reveal tutoring.'
+            })
+        if attrs['stage'] == 'before_reveal':
+            # Do not forward answer-key material to the model before the learner
+            # explicitly reveals it in Interactive Stage.
+            attrs.pop('correct_answer', None)
+            attrs.pop('explanation', None)
+            attrs.pop('options', None)
+            attrs.pop('selected_option', None)
+        return attrs
+
+
 class PublicQuestionEventSerializer(serializers.Serializer):
     EVENT_CHOICES = [
         ('launched_projection', 'Launched QuestionProjection'),

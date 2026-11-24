@@ -8,9 +8,22 @@ from typing import Any
 import requests
 
 from portal.services.question_balancer import QuestionBalancer
+from lessons.prompting import read_prompt_text
 
 
 logger = logging.getLogger('portal')
+
+QUESTION_SUBJECT_MODULES = {
+	'mathematics': 'mathematics', 'maths': 'mathematics', 'math': 'mathematics',
+	'english': 'language_reading', 'english language': 'language_reading',
+	'ghanaian language': 'language_reading', 'ghanaian languages': 'language_reading',
+	'french': 'language_reading',
+	'science': 'scientific_reasoning', 'integrated science': 'scientific_reasoning',
+	'social studies': 'social_values', 'history': 'social_values',
+	'religious and moral education': 'social_values', 'rme': 'social_values',
+	'computing': 'practical_applied', 'creative arts': 'practical_applied',
+	'career technology': 'practical_applied',
+}
 
 
 def _env_seconds(name, default):
@@ -790,22 +803,20 @@ class AIService:
 		Error return if generation fails:
 			- ([], error_message, provider)
 		"""
-		# Build system prompt with WAEC standards
-		system_prompt = """You are an expert WAEC (West African Examinations Council) assessment designer.
-Generate high-quality WAEC-standard objective multiple-choice questions that test critical thinking.
+		# Build shared assessment instructions. NaCCA indicator and class-level
+		# context below define the scope; this generator serves Basic School learners.
+		system_prompt = """You are an expert assessment designer for Ghanaian Basic School learners.
+Generate clear, curriculum-aligned multiple-choice questions grounded in the supplied NaCCA context.
 
 CRITICAL STANDARDS:
-1. Each question must be at Bloom level 3+ (Apply, Analyze, Evaluate, or Create)
-2. Question stem: 15-40 words, clear, unambiguous, no trick wording
-3. All 4 options must be plausible and from the same knowledge category
-4. Correct answer must be unquestionably correct (not "best" or "may be")
-5. Distractors must require genuine knowledge to eliminate
-6. Reading level: Grade 8-10 appropriate (no excessive jargon)
-7. No ambiguous punctuation or grammatical clues
-8. No obviously wrong answers (e.g., "shoe" in biology question)
-9. Include brief explanation (1-2 sentences) for each question
-10. Never use self-referential options like "All of the above", "None of the above", "Both A and B", or "Neither A nor B"
-11. In explanations, explain why the concept is correct without mentioning option letters (do not say "Option B is correct")
+1. Test the exact selected Bloom skill: Apply, Analyze, Evaluate, or Create. Never lower or change it to make an item easier.
+2. Keep each stem concise, clear, unambiguous, and appropriate to the selected class level. Do not impose a fixed word count.
+3. Provide exactly four plausible options from the same knowledge category and exactly one correct answer.
+4. Make each distractor reflect a plausible learner error or misconception related to the indicator; keep all distractors clearly wrong when the skill is applied correctly.
+5. Keep options similar in length and grammatical form so the correct answer does not stand out.
+6. Make the correct answer unquestionably correct and provide a brief explanation (one or two sentences).
+7. Do not use trick wording, grammatical clues, absurd options, or "All of the above" / "None of the above" options.
+8. Explain the concept without referring to answer letters; option positions may be rebalanced after generation.
 
 OUTPUT REQUIREMENTS:
 - Return ONLY a JSON object with a "questions" array of question objects
@@ -813,7 +824,9 @@ OUTPUT REQUIREMENTS:
 - Each question must have all 5 fields: question_text, options, correct_answer, explanation, difficulty
 - options must be a JSON object with exactly the keys "A", "B", "C", and "D", each containing the option text
 - Validate that correct_answer is one of A, B, C, D
-- Ensure all options exist before setting correct_answer"""
+- Ensure all options exist before setting correct_answer
+- Do not output question numbers, skill checks, difficulty checks, distractor rationales, or subject-module QA fields
+- For multiple selected indicators, also include the exact numeric indicator_id for each question as required by the request"""
 
 		# Build curriculum context section
 		indicator = curriculum_context.get('indicator', {})
@@ -824,18 +837,30 @@ OUTPUT REQUIREMENTS:
 		bloom_level = config.get('bloom_level', 3)
 		difficulty = config.get('difficulty_level', 'core')
 		subject_name = subject.get('name', 'Science')
+		difficulty_guidance = read_prompt_text(
+			'question_generation/difficulty_rules.txt'
+		).strip()
+		subject_module = QUESTION_SUBJECT_MODULES.get(
+			str(subject_name or '').strip().casefold(), 'general'
+		)
+		difficulty_guidance += '\n\n' + read_prompt_text(
+			f'question_generation/subjects/{subject_module}.txt'
+		).strip()
+		bloom_label = {3: 'Apply', 4: 'Analyze', 5: 'Evaluate', 6: 'Create'}.get(
+			bloom_level, str(bloom_level)
+		)
 
 		curriculum_context_text = f"""CURRICULUM CONTEXT:
 Subject: {subject_name}
 Level: {level.get('name', 'Unknown')}
 Indicator Code: {indicator.get('code', 'Unknown')}
 Indicator: {indicator.get('description', 'No description')}
-Target Bloom Level: {bloom_level} (Apply+)
+Target thinking skill: {bloom_label} (Bloom level {bloom_level})
 Difficulty: {difficulty}
 Core Competencies: {', '.join(indicator.get('core_competencies', []) or [])}
 Exemplars: {', '.join(indicator.get('exemplars', []) or [])}
 
-Generate {quantity} questions that align with this indicator, testing Bloom level {bloom_level} thinking."""
+Generate {quantity} questions that align with this indicator and test the selected {bloom_label} skill."""
 
 		indicators = curriculum_context.get('indicators', [])
 		if len(indicators) > 1:
@@ -852,7 +877,7 @@ Generate {quantity} questions that align with this indicator, testing Bloom leve
 			curriculum_context_text = f"""CURRICULUM CONTEXT:
 Subject: {subject_name}
 Level: {level.get('name', 'Unknown')}
-Target Bloom Level: {bloom_level} (Apply+)
+Target thinking skill: {bloom_label} (Bloom level {bloom_level})
 Difficulty: {difficulty}
 Selected indicators: {json.dumps(indicator_details, ensure_ascii=False)}
 
@@ -862,7 +887,13 @@ Each question must include an "indicator_id" field containing the exact numeric 
 		# Combine into final prompt
 		prompt = f"""{curriculum_context_text}
 
-Return a JSON object with a "questions" array containing exactly {quantity} questions."""
+DIFFICULTY RUBRIC AND SUBJECT MODULE:
+{difficulty_guidance}
+
+Apply the subject-module self-check internally. Do not add module-specific fields to the JSON response.
+
+Return a JSON object with a "questions" array containing exactly {quantity} questions.
+Every question's difficulty field must be exactly "{difficulty}"."""
 
 		# Call AIService
 		try:
@@ -893,6 +924,9 @@ Return a JSON object with a "questions" array containing exactly {quantity} ques
 
 			# Validate and filter questions
 			valid_questions = []
+			expected_indicator_ids = {
+				str(item.get('id')) for item in indicators if item.get('id') is not None
+			} if len(indicators) > 1 else None
 			for idx, q in enumerate(parsed):
 				if isinstance(q, dict) and isinstance(q.get('options'), list):
 					options = q['options']
@@ -900,13 +934,22 @@ Return a JSON object with a "questions" array containing exactly {quantity} ques
 						matches = [re.fullmatch(r'\s*([A-D])[.):]\s*(\S.*?)\s*', item) for item in options]
 						if all(matches) and {match.group(1) for match in matches} == {'A', 'B', 'C', 'D'}:
 							q = {**q, 'options': {match.group(1): match.group(2) for match in matches}}
-				if cls._validate_waec_question(q):
+				if cls._validate_waec_question(
+					q,
+					expected_difficulty=difficulty,
+					expected_indicator_ids=expected_indicator_ids,
+				):
 					valid_questions.append(q)
 				else:
 					logger.warning(f"WAEC question {idx} failed validation")
 
 			if not valid_questions:
 				return [], "No valid questions generated (all failed validation)", provider
+			if len(valid_questions) != quantity:
+				return [], (
+					f"Generated {len(valid_questions)} valid questions; "
+					f"exactly {quantity} were requested. Please try again."
+				), provider
 
 			# Silently rebalance options to guarantee an even spread across A, B, C, D
 			valid_questions = QuestionBalancer.balance_batch(valid_questions)
@@ -927,7 +970,11 @@ Return a JSON object with a "questions" array containing exactly {quantity} ques
 			return [], error, None
 
 	@staticmethod
-	def _validate_waec_question(question: dict) -> bool:
+	def _validate_waec_question(
+		question: dict,
+		expected_difficulty: str | None = None,
+		expected_indicator_ids: set[str] | None = None,
+	) -> bool:
 		"""
 		Validate that a question object has all required fields and correct structure.
 		Returns True if valid, False if should be filtered out.
@@ -949,6 +996,16 @@ Return a JSON object with a "questions" array containing exactly {quantity} ques
 			return False
 		if not isinstance(question['explanation'], str) or len(question['explanation'].strip()) < 5:
 			return False
+		if not isinstance(question['difficulty'], str) or question['difficulty'] not in {
+			'foundation', 'core', 'extended'
+		}:
+			return False
+		if expected_difficulty and question['difficulty'] != expected_difficulty:
+			return False
+		if expected_indicator_ids is not None:
+			indicator_id = question.get('indicator_id')
+			if indicator_id is None or str(indicator_id) not in expected_indicator_ids:
+				return False
 
 		# Validate options
 		options = question['options']

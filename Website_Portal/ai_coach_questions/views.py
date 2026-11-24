@@ -9,6 +9,8 @@ Provides REST endpoints for:
 - Tracking generation status
 """
 
+import logging
+
 from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -52,6 +54,7 @@ from .serializers import (
     PublicQuestionEventSerializer,
     PublicQuestionFeedbackSerializer,
     PublicQuestionRecentItemSerializer,
+    PublicQuestionTutorSerializer,
 )
 from .services import (
     RateLimitService,
@@ -61,6 +64,9 @@ from .services import (
 from .validators import WAECValidationService
 from portal.services.ai_service import AIService
 from lessons.rate_limits import ai_rate_limit_response
+from lessons.prompting import read_prompt_text, render_prompt
+
+logger = logging.getLogger(__name__)
 
 
 class StandardPagination(PageNumberPagination):
@@ -753,6 +759,77 @@ class PublicQuestionGenerationView(APIView):
             },
             status=status.HTTP_200_OK,
         )
+
+
+class PublicQuestionTutorThrottle(AnonRateThrottle):
+    scope = 'public_question_tutor'
+
+
+class PublicQuestionTutorView(APIView):
+    """Return one ephemeral, current-question tutor response for Interactive Stage."""
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    throttle_classes = [PublicQuestionTutorThrottle]
+
+    def post(self, request):
+        serializer = PublicQuestionTutorSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+
+        prompt = render_prompt(
+            'question_generation/tutor_request.txt',
+            {
+                'SUBJECT': data['subject'],
+                'CLASS_LEVEL': data['class_level'],
+                'INDICATOR_CODE': data.get('indicator_code') or 'Not supplied',
+                'INDICATOR_DESCRIPTION': data.get('indicator_description') or 'Not supplied',
+                'QUESTION_TEXT': data['question_text'],
+                'OPTIONS_JSON': json.dumps(data.get('options') or 'Not supplied before reveal', ensure_ascii=False),
+                'SELECTED_OPTION': data.get('selected_option') or 'None selected',
+                'ANSWER_REVEALED': 'Yes' if data['stage'] == 'after_reveal' else 'No',
+                'CORRECT_ANSWER': data.get('correct_answer', 'Not supplied before reveal'),
+                'EXPLANATION': data.get('explanation', 'Not supplied before reveal'),
+                'CONVERSATION_HISTORY': json.dumps(data.get('history', []), ensure_ascii=False),
+                'LEARNER_MESSAGE': data['learner_message'],
+            },
+        )
+
+        try:
+            result, error, provider = AIService.generate_chat_json(
+                prompt=prompt,
+                system_message=read_prompt_text('question_generation/tutor_system.txt'),
+                temperature=0.35,
+                max_tokens=220,
+                budget_seconds=20,
+            )
+        except Exception as exc:
+            logger.exception('Interactive question tutor request failed.')
+            error = AIService._redact_error(exc)
+            result = None
+            provider = None
+
+        if error or not isinstance(result, dict):
+            rate_limit_response = ai_rate_limit_response(error or 'Tutor returned no response')
+            if rate_limit_response is not None:
+                return rate_limit_response
+            logger.warning(
+                'Interactive question tutor failed (provider=%s): %s',
+                provider or 'unknown', error or 'invalid response',
+            )
+            return Response(
+                {'error': 'The voice tutor could not respond just now. You can keep answering or try again.'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        reply = result.get('reply')
+        if not isinstance(reply, str) or not reply.strip() or len(reply) > 900:
+            logger.warning('Interactive question tutor returned an invalid reply.')
+            return Response(
+                {'error': 'The voice tutor could not form a clear response. Please try again.'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        return Response({'reply': reply.strip()}, status=status.HTTP_200_OK)
 
 
 class PublicQuestionEventView(APIView):

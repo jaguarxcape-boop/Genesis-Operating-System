@@ -28,7 +28,6 @@ export default function ProjectionSettingsTray({
     // Group 1: Question Flow & Behavior
     soundOnSelect = true,
     soundVolume = 0.85,
-    autoAdvance = false,
     defaultExpandExplanation = true,
     maxWidth = 'standard',
     defaultMode = 'interactive',
@@ -276,19 +275,7 @@ export default function ProjectionSettingsTray({
                   <h4>Question Progression &amp; Layout</h4>
                 </div>
 
-                <div className="projection-toggles-list">
-                  <label className="projection-toggle-item">
-                    <input
-                      type="checkbox"
-                      checked={autoAdvance}
-                      onChange={(e) => onUpdateSetting('autoAdvance', e.target.checked)}
-                    />
-                    <div className="projection-toggle-text">
-                      <strong>Auto-advance to next question</strong>
-                      <span>Automatically navigates to the next question 3s after answer is revealed</span>
-                    </div>
-                  </label>
-                </div>
+                <p className="projection-settings-note">Question progression is teacher controlled. Use the Next button when the class is ready.</p>
 
                 <div className="projection-setting-row" style={{ marginTop: '0.75rem' }}>
                   <div className="projection-setting-info">

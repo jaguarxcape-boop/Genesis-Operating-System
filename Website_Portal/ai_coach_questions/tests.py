@@ -31,6 +31,7 @@ from .services import (
     QuestionApprovalService,
     QuestionGeneratorService,
 )
+from .serializers import PublicQuestionTutorSerializer
 from .validators import WAECValidationService
 from lessons.models import (
     CurriculumSubject,
@@ -44,6 +45,60 @@ from unittest.mock import patch
 from django.core.cache import cache
 from django.test import override_settings
 from rest_framework.test import APIClient
+
+
+class PublicQuestionTutorAnswerProtectionTests(TestCase):
+    def payload(self, **overrides):
+        data = {
+            'projection_mode': 'interactive', 'stage': 'before_reveal', 'subject': 'Mathematics',
+            'class_level': 'Basic 5', 'question_text': 'Which number is even?',
+            'options': {'A': '3', 'B': '4', 'C': '5'}, 'selected_option': 'B',
+            'correct_answer': 'B', 'explanation': 'Four is divisible by two.',
+            'learner_message': 'Can I have a hint?',
+        }
+        data.update(overrides)
+        return data
+
+    def test_pre_reveal_serializer_strips_options_and_answer_material(self):
+        serializer = PublicQuestionTutorSerializer(data=self.payload())
+        self.assertTrue(serializer.is_valid(), serializer.errors)
+        for key in ('options', 'selected_option', 'correct_answer', 'explanation'):
+            self.assertNotIn(key, serializer.validated_data)
+
+    def test_pre_reveal_accepts_request_without_options(self):
+        data = self.payload()
+        data.pop('options')
+        data.pop('selected_option')
+        data.pop('correct_answer')
+        data.pop('explanation')
+        serializer = PublicQuestionTutorSerializer(data=data)
+        self.assertTrue(serializer.is_valid(), serializer.errors)
+        self.assertNotIn('options', serializer.validated_data)
+
+    def test_after_reveal_requires_options_and_matching_answer(self):
+        data = self.payload(stage='after_reveal')
+        serializer = PublicQuestionTutorSerializer(data=data)
+        self.assertTrue(serializer.is_valid(), serializer.errors)
+        missing = self.payload(stage='after_reveal')
+        missing.pop('options')
+        serializer = PublicQuestionTutorSerializer(data=missing)
+        self.assertFalse(serializer.is_valid())
+        invalid = self.payload(stage='after_reveal', correct_answer='D')
+        serializer = PublicQuestionTutorSerializer(data=invalid)
+        self.assertFalse(serializer.is_valid())
+
+    @patch('ai_coach_questions.views.AIService.generate_chat_json')
+    def test_pre_reveal_view_prompt_does_not_include_choices_or_answer_key(self, generate):
+        from rest_framework.test import APIClient
+        from django.core.cache import cache
+        cache.clear()
+        generate.return_value = ({'reply': 'Look for a number that divides into two equal groups.'}, None, 'mock')
+        response = APIClient().post('/api/ai-coach/question-generator/public/tutor/', self.payload(), format='json')
+        self.assertEqual(response.status_code, 200, response.data)
+        prompt = generate.call_args.kwargs['prompt']
+        self.assertNotIn('Options: {"A": "3"', prompt)
+        self.assertNotIn('Correct option, if already revealed: B', prompt)
+        self.assertNotIn('Four is divisible', prompt)
 
 
 @override_settings(
@@ -147,7 +202,9 @@ class PublicQuestionGenerationTests(TestCase):
         generate.return_value = ({'questions': [question]}, None, 'test')
         response = self.client.post(self.url, self.payload, format='json')
         self.assertEqual(response.status_code, 200, response.data)
-        self.assertEqual(response.data['questions'][0]['options'], self.question['options'])
+        result = response.data['questions'][0]
+        self.assertEqual(set(result['options'].values()), set(self.question['options'].values()))
+        self.assertEqual(result['options'][result['correct_answer']], self.question['options']['A'])
 
     @patch('portal.services.ai_service.AIService.generate_chat_json')
     def test_multiple_selected_indicators_are_covered_and_attributed(self, generate):
