@@ -5111,15 +5111,18 @@ input[type="range"].projection-volume-slider,
   }
 
   .projection-voice-tutor--inactive .projection-voice-tutor-copy {
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr);
     width: 100%;
+    box-sizing: border-box;
     min-width: 0;
     flex: 0 1 auto;
-    align-items: flex-start;
+    align-items: start;
     gap: 10px;
   }
 
   .projection-voice-tutor--inactive .projection-voice-tutor-copy > div {
-    flex: 1 1 auto;
+    width: 100%;
     min-width: 0;
   }
 
