@@ -343,7 +343,7 @@ export default function InteractiveVoiceTutor({
       stream.getTracks().forEach((track) => track.stop());
       setConsentGranted(true);
       setConsentRequested(false);
-      onStart?.();
+      if (sessionIdRef.current) controllerRef.current?.listen(sessionIdRef.current);
     } catch (error) {
       setPermissionError(error?.name === 'NotAllowedError' || error?.name === 'PermissionDeniedError'
         ? 'Microphone access was denied. Allow it in browser settings, then try again.'
@@ -360,12 +360,16 @@ export default function InteractiveVoiceTutor({
   };
 
   const requestVoiceStart = () => {
-    if (consentGranted) onStart?.();
-    else setConsentRequested(true);
+    onStart?.();
   };
 
   const handleMic = () => {
     const sessionId = sessionIdRef.current;
+    if (!consentGranted) {
+      setPermissionError('');
+      setConsentRequested(true);
+      return;
+    }
     if ([VOICE_STATUS.LISTENING, VOICE_STATUS.PROCESSING].includes(status)) {
       controllerRef.current?.stopListening(sessionId);
     } else if (status !== VOICE_STATUS.RESPONDING) {
@@ -420,23 +424,36 @@ export default function InteractiveVoiceTutor({
     processLearnerText(text, sessionIdRef.current, 'typed');
   };
 
-  if (!active) {
-    if (consentRequested) return (
+  if (consentRequested) return (
       <section className="projection-voice-consent" aria-labelledby="projection-voice-consent-title">
         <div className="projection-voice-consent-copy"><span className="projection-voice-consent-icon" aria-hidden="true"><Mic size={19} /></span><div>
-          <strong id="projection-voice-consent-title">Allow voice tutoring?</strong>
-          <p>Continue lets your browser ask for microphone permission. Then tap Speak when you are ready; your browser may process audio through its speech service. Genesis Learn sends recognized text to the tutor and does not save microphone audio. AI voice is optional, sends read-aloud text to OpenRouter, and may incur usage charges.</p>
+          <strong id="projection-voice-consent-title">Allow microphone access?</strong>
+          <p>This is only needed for spoken answers. Your browser may process microphone audio on this device or through its speech service. Genesis Learn sends recognized text to the tutor and does not save microphone audio. {voiceSettings.voiceMode === 'ai' ? 'With AI voice selected, read-aloud text is sent to OpenRouter and usage charges may apply.' : 'With Browser voice selected, narration uses a speech voice available in this browser.'}</p>
           {permissionError && <p className="projection-voice-consent-error" role="alert">{permissionError}</p>}
         </div></div>
         <div className="projection-voice-consent-actions">
           <button type="button" className="projection-voice-consent-cancel" onClick={() => setConsentRequested(false)} disabled={permissionPending}>Cancel</button>
-          <button type="button" className="projection-voice-tutor-start" onClick={acceptVoiceConsent} disabled={permissionPending}><Mic size={17} aria-hidden="true" /><span>{permissionPending ? 'Waiting for permission' : 'Continue'}</span></button>
+          <button type="button" className="projection-voice-tutor-start" onClick={acceptVoiceConsent} disabled={permissionPending}><Mic size={17} aria-hidden="true" /><span>{permissionPending ? 'Waiting for permission' : 'Allow microphone'}</span></button>
           {permissionError && <button type="button" className="projection-voice-consent-typed" onClick={continueWithoutMicrophone}>Continue with typed help</button>}
         </div>
       </section>
     );
+
+  if (!active) {
     return <section className="projection-voice-tutor projection-voice-tutor--inactive" aria-label="Interactive voice tutor">
-      <div className="projection-voice-tutor-copy"><span className="projection-voice-tutor-icon" aria-hidden="true"><Volume2 size={19} /></span><div><strong>Voice tutor</strong><p>Speech may be processed online by your browser.</p></div></div>
+      <div className="projection-voice-tutor-copy"><span className="projection-voice-tutor-icon" aria-hidden="true"><Volume2 size={19} /></span><div><strong>Choose a tutor voice</strong><p>The speaking voice is separate from microphone access.</p></div></div>
+      <fieldset className="projection-voice-mode projection-voice-mode--prestart">
+        <legend>How should the tutor speak?</legend>
+        <label className={voiceSettings.voiceMode === 'device' ? 'is-selected' : ''}>
+          <input type="radio" name="projection-voice-mode" value="device" checked={voiceSettings.voiceMode === 'device'} onChange={() => updateVoiceSettings({ voiceMode: 'device' })} />
+          <span><strong>Browser voice (fallback)</strong><small>Uses this browser’s built-in speech voice. No AI voice generation.</small></span>
+        </label>
+        <label className={voiceSettings.voiceMode === 'ai' ? 'is-selected' : ''}>
+          <input type="radio" name="projection-voice-mode" value="ai" checked={voiceSettings.voiceMode === 'ai'} onChange={() => updateVoiceSettings({ voiceMode: 'ai' })} />
+          <span><strong>AI voice</strong><small>Natural generated speech with browser voice as fallback. Read-aloud text goes to OpenRouter; usage charges may apply.</small></span>
+        </label>
+      </fieldset>
+      <p className="projection-voice-prestart-note">Microphone permission is requested only when you tap Speak.</p>
       <button className="projection-voice-tutor-start" type="button" onClick={requestVoiceStart} aria-label="Start voice tutor"><Mic size={17} aria-hidden="true" /><span>Start voice tutor</span></button>
     </section>;
   }
@@ -472,17 +489,17 @@ export default function InteractiveVoiceTutor({
         <legend>Speech voice</legend>
         <label className={voiceSettings.voiceMode === 'device' ? 'is-selected' : ''}>
           <input type="radio" name="projection-voice-mode" value="device" checked={voiceSettings.voiceMode === 'device'} onChange={() => updateVoiceSettings({ voiceMode: 'device' })} />
-          <span><strong>Device voice</strong><small>Uses speech voices available in this browser.</small></span>
+          <span><strong>Browser voice</strong><small>Uses speech voices available in this browser.</small></span>
         </label>
         <label className={voiceSettings.voiceMode === 'ai' ? 'is-selected' : ''}>
           <input type="radio" name="projection-voice-mode" value="ai" checked={voiceSettings.voiceMode === 'ai'} onChange={() => updateVoiceSettings({ voiceMode: 'ai' })} />
-          <span><strong>AI voice</strong><small>Natural generated speech. OpenRouter usage may be billed, including for auto-read.</small></span>
+          <span><strong>AI voice</strong><small>Natural generated speech with browser voice as fallback. OpenRouter usage may be billed, including for auto-read.</small></span>
         </label>
       </fieldset>
       <div className="projection-voice-settings">
         {voiceSettings.voiceMode === 'ai' ? <label htmlFor="projection-ai-voice-choice"><span>AI voice</span><select ref={voiceSelectRef} id="projection-ai-voice-choice" value={voiceSettings.aiVoice} onChange={(event) => updateVoiceSettings({ aiVoice: event.target.value })}>
           <option value="Kore">Kore</option><option value="Aoede">Aoede</option><option value="Puck">Puck</option><option value="Zephyr">Zephyr</option><option value="Charon">Charon</option>
-        </select></label> : <label htmlFor="projection-voice-choice"><span>Device voice</span><select ref={voiceSelectRef} id="projection-voice-choice" value={selectedVoiceURI} onChange={(event) => updateVoiceSettings({ voiceURI: event.target.value })}>
+        </select></label> : <label htmlFor="projection-voice-choice"><span>Browser voice</span><select ref={voiceSelectRef} id="projection-voice-choice" value={selectedVoiceURI} onChange={(event) => updateVoiceSettings({ voiceURI: event.target.value })}>
           <option value="">{defaultVoice ? `Best available (${defaultVoice.name})` : 'Browser default voice'}</option>
           {availableSpeechVoices.map((voice) => <option key={voice.voiceURI || `${voice.name}-${voice.lang}`} value={voice.voiceURI}>{voice.name} ? {voice.lang}</option>)}
         </select></label>}
