@@ -353,7 +353,7 @@ export class VoiceSessionController {
     this.speechPaused = false;
   }
 
-  async speak(text, sessionId) {
+  async speak(text, sessionId, statusMessage = 'Tutor speaking. Listening is off until you tap Speak.') {
     if (!this.isCurrent(sessionId)) return false;
     const operation = ++this.operation;
     this.recognitionStarting = false;
@@ -377,7 +377,7 @@ export class VoiceSessionController {
     this.speechPartIndex = 0;
     this.activeKind = 'speech';
     this.speechPaused = false;
-    this._emitForOperation(sessionId, operation, 'speaking', 'Tutor speaking. Listening is off until you tap Speak.');
+    this._emitForOperation(sessionId, operation, 'speaking', statusMessage);
 
     const voice = await waitForSpeechVoice(this.speechSynthesis, this.language, this.voiceTimeoutMs, this.voiceURI);
     if (!this._isOperationCurrent(sessionId, operation)) return false;
@@ -399,7 +399,7 @@ export class VoiceSessionController {
       utterance.rate = this.rate;
       if (voice) utterance.voice = voice;
       this.speechUtterance = utterance;
-      utterance.onstart = () => this._emitForOperation(sessionId, operation, 'speaking', 'Tutor speaking. Listening is off until you tap Speak.');
+      utterance.onstart = () => this._emitForOperation(sessionId, operation, 'speaking', statusMessage);
       utterance.onend = () => {
         if (!this._isOperationCurrent(sessionId, operation)) return;
         this.speechUtterance = null;

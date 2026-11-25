@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Home, Plus, BookOpen, CheckSquare, Settings } from 'lucide-react';
+import { Home, Plus, BookOpen, CheckSquare, Settings, Menu, X } from 'lucide-react';
 import styles from './styles/components.module.css';
 import tokens from './styles/tokens.module.css';
 import ConfigWizard from './components/ConfigWizard';
@@ -17,6 +17,7 @@ export default function AICoach() {
   const [currentView, setCurrentView] = useState('home'); // 'home', 'config', 'progress', 'library', 'approval'
   const [activeBatchId, setActiveBatchId] = useState(null);
   const [editingQuestion, setEditingQuestion] = useState(null);
+  const [isNavOpen, setIsNavOpen] = useState(false);
   const mainContentRef = useRef(null);
 
   useEffect(() => {
@@ -33,20 +34,26 @@ export default function AICoach() {
   };
 
   return (
-    <div className={`${tokens.tokens}`} style={{ minHeight: '100vh', background: 'var(--learn-bg)' }}>
+    <div className={`${tokens.tokens} ${styles.staffShell}`}>
+      <button
+        type="button"
+        className={`${styles.staffNavToggle} ${isNavOpen ? styles.staffNavToggleOpen : ''}`}
+        aria-label={isNavOpen ? 'Close navigation' : 'Open navigation'}
+        aria-expanded={isNavOpen}
+        aria-controls="staff-ai-coach-navigation"
+        onClick={() => setIsNavOpen((open) => !open)}
+      >
+        {isNavOpen ? <X size={20} /> : <Menu size={20} />}
+      </button>
+      {isNavOpen && <button type="button" className={styles.staffNavBackdrop} aria-label="Close navigation" onClick={() => setIsNavOpen(false)} />}
       {/* Navigation Sidebar */}
       <nav
+        id="staff-ai-coach-navigation"
+        className={`${styles.staffSidebar} ${isNavOpen ? styles.staffSidebarOpen : ''}`}
         style={{
-          position: 'fixed',
-          left: 0,
-          top: 0,
-          width: '280px',
-          height: '100vh',
           background: 'var(--learn-surface)',
           borderRight: '1px solid var(--learn-border)',
           padding: '20px',
-          overflowY: 'auto',
-          zIndex: 100,
         }}
       >
         <div style={{ marginBottom: '40px' }}>
@@ -67,7 +74,7 @@ export default function AICoach() {
           ].map(({ id, label, icon: Icon }) => (
             <button
               key={id}
-              onClick={() => setCurrentView(id)}
+              onClick={() => { setCurrentView(id); setIsNavOpen(false); }}
               style={{
                 padding: '12px 16px',
                 background: currentView === id ? 'var(--learn-accent)' : 'transparent',
@@ -122,11 +129,7 @@ export default function AICoach() {
       {/* Main Content */}
       <main
         ref={mainContentRef}
-        style={{
-          marginLeft: '280px',
-          minHeight: '100vh',
-          background: 'var(--learn-bg)',
-        }}
+        className={styles.staffMain}
       >
         {currentView === 'home' && <Dashboard onNavigate={setCurrentView} />}
         {currentView === 'config' && <ConfigWizard onComplete={handleConfigComplete} />}

@@ -180,7 +180,7 @@
 .public-questions-results-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; margin: 24px 0 10px; }
 .public-questions-results-heading.is-invalid { margin-top: 16px; padding: 10px 12px; border: 1px solid #ef4444; border-radius: 10px; box-shadow: 0 0 0 2px color-mix(in srgb, #ef4444 16%, transparent); }
 .public-questions-results-heading span { color: var(--learn-muted); font-size: .875rem; }
-.public-questions-indicators { display: grid; gap: 8px; max-height: 440px; overflow-y: auto; overscroll-behavior: contain; }
+.public-questions-indicators { display: grid; gap: 8px; min-width: 0; }
 .public-questions-indicators.is-invalid { padding: 8px; border: 1px solid #ef4444; border-radius: 12px; box-shadow: 0 0 0 2px color-mix(in srgb, #ef4444 18%, transparent); }
 .public-questions button.public-questions-indicator { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; width: 100%; padding: 16px; text-align: left; line-height: 1.5; }
 .public-questions-indicator-copy { display: grid; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
@@ -297,7 +297,7 @@
 .public-questions-review-strands span, .public-questions-confirm-coverage span { color: var(--learn-muted); font-size: .875rem; line-height: 1.45; overflow-wrap: anywhere; }
 .public-questions-replacement-warning { margin: 10px 0 0; padding: 12px 14px; color: var(--learn-text); background: color-mix(in srgb, var(--color-danger) 12%, var(--learn-surface)); border: 1px solid color-mix(in srgb, var(--color-danger) 42%, transparent); border-radius: 10px; font-weight: 700; line-height: 1.45; }
 .public-questions-generation-confirm h2 { margin: 4px 0 16px; }
-.public-questions-confirm-coverage { max-height: min(34vh, 260px); margin: 12px 0 0; overflow-y: auto; overscroll-behavior: contain; }
+.public-questions-confirm-coverage { margin: 12px 0 0; }
 .public-questions-confirm-coverage li { background: var(--learn-surface); }
 .public-questions-bulk-dialog { box-sizing: border-box; width: min(520px, calc(100vw - 40px)); max-width: calc(100vw - 40px); max-height: calc(100dvh - 40px); margin: auto; padding: clamp(20px, 3vw, 30px); overflow-y: auto; color: var(--learn-text); background: var(--learn-surface); border: 1px solid var(--learn-border); border-radius: 18px; box-shadow: 0 20px 64px -20px rgba(0, 0, 0, .55); }
 .public-questions-bulk-dialog[open]:not(.public-questions-generation-confirm) { display: flex; flex-direction: column; width: min(960px, calc(100vw - 40px)); max-width: calc(100vw - 40px); height: min(88dvh, 880px); min-height: min(600px, calc(100dvh - 48px)); max-height: calc(100dvh - 40px); overflow: hidden; }
@@ -963,9 +963,34 @@
   .public-questions-assessment-search { min-width: 0; }
   .public-questions-assessment-search input { min-width: 0; font-size: 16px; }
   .public-questions-single-choices--subject { grid-template-columns: minmax(0, 1fr); }
+  .public-questions-subject-groups { grid-template-columns: minmax(0, 1fr); }
   .public-questions-single-choices--subject button { width: 100%; text-align: left; }
   .public-questions-single-back { padding-bottom: max(8px, env(safe-area-inset-bottom, 0px)); }
   .public-questions-workflow-actions { width: auto; max-width: calc(100% + 12px); }
+}
+
+/* Give the bulk sheet a full-height canvas on short landscape displays. */
+@media (max-width: 600px) and (max-height: 560px) {
+  .public-questions-bulk-dialog[open]:not(.public-questions-generation-confirm) {
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    min-height: 0;
+    max-height: 100dvh;
+    padding-top: max(8px, env(safe-area-inset-top, 8px));
+    padding-bottom: max(8px, env(safe-area-inset-bottom, 8px));
+    border-radius: 0;
+  }
+
+  .public-questions-bulk-dialog:not(.public-questions-generation-confirm) h2 {
+    margin-bottom: 6px;
+    font-size: 1.2rem;
+  }
+
+  .public-questions-bulk-dialog::before { margin-bottom: 6px; }
+  .public-questions-bulk-summary { padding-block: 4px 8px; }
+  .public-questions-bulk-summary p { margin-block: 4px 8px; }
+  .public-questions-bulk-actions { margin-top: 4px; padding-top: 6px; }
 }
 
 @media (max-width: 360px) {

@@ -4921,6 +4921,73 @@ input[type="range"].projection-volume-slider,
   outline-offset: 3px;
 }
 
+.projection-voice-mode {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  min-width: 0;
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+}
+
+.projection-voice-mode legend {
+  margin: 0 0 7px;
+  color: var(--qproj-text-muted);
+  font-size: 0.75rem;
+  font-weight: 750;
+}
+
+.projection-voice-mode label {
+  display: flex;
+  min-width: 0;
+  min-height: 60px;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--qproj-border-subtle);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--qproj-bg-raised) 62%, transparent);
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.projection-voice-mode label.is-selected {
+  border-color: color-mix(in srgb, var(--qproj-accent) 70%, var(--qproj-border));
+  background: color-mix(in srgb, var(--qproj-accent) 12%, var(--qproj-bg-raised));
+}
+
+.projection-voice-mode input {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: var(--qproj-accent);
+}
+
+.projection-voice-mode input:focus-visible {
+  outline: 3px solid var(--qproj-accent);
+  outline-offset: 3px;
+}
+
+.projection-voice-mode label > span {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.projection-voice-mode strong {
+  color: var(--qproj-text-main);
+  font-size: 0.84rem;
+}
+
+.projection-voice-mode small {
+  color: var(--qproj-text-muted);
+  font-size: 0.75rem;
+  font-weight: 450;
+  line-height: 1.4;
+}
+
 .projection-voice-settings {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(150px, 0.7fr) auto;
@@ -4953,6 +5020,14 @@ input[type="range"].projection-volume-slider,
   background: var(--qproj-bg-raised);
   font: inherit;
   font-size: 0.88rem;
+}
+
+.projection-voice-natural-note {
+  align-self: center;
+  margin: 0;
+  color: var(--qproj-text-muted);
+  font-size: 0.8rem;
+  line-height: 1.45;
 }
 
 .projection-voice-preview {
@@ -5025,60 +5100,6 @@ input[type="range"].projection-volume-slider,
   .projection-voice-consent-actions button {
     flex: 1 1 0;
     min-width: 0;
-  }
-
-  .projection-voice-tutor--active {
-    bottom: 6px;
-    width: 100%;
-    padding: 7px;
-    border-radius: 18px;
-  }
-
-  .projection-voice-tutor--active .projection-voice-tutor-header {
-    align-items: center;
-    flex-direction: row;
-    gap: 6px;
-  }
-
-  .projection-voice-tutor--active .projection-voice-tutor-copy {
-    gap: 8px;
-  }
-
-  .projection-voice-tutor--active .projection-voice-tutor-icon {
-    flex-basis: 38px;
-    width: 38px;
-    height: 38px;
-  }
-
-  .projection-voice-tutor--active .projection-voice-tutor-copy p {
-    max-width: 38vw;
-    font-size: 0.75rem;
-  }
-
-  .projection-voice-tutor--active .projection-voice-tutor-actions {
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 4px;
-  }
-
-  .projection-voice-tutor--active .projection-voice-control,
-  .projection-voice-tutor--active .projection-voice-stop {
-    min-width: 44px;
-    min-height: 44px;
-    padding: 0 8px;
-  }
-
-  .projection-voice-tutor--active .projection-voice-stop span {
-    display: none;
-  }
-
-  .projection-voice-tutor--active.is-expanded {
-    border-radius: 18px;
-  }
-
-  .projection-voice-tutor--active.is-expanded .projection-voice-conversation {
-    max-height: min(42dvh, 300px);
-    overflow-y: auto;
   }
 
   .projection-voice-tutor--inactive {
@@ -5228,6 +5249,12 @@ input[type="range"].projection-volume-slider,
     width: 100%;
     box-sizing: border-box;
   }
+
+  .projection-voice-tutor--active.is-expanded .projection-voice-conversation {
+    max-height: min(42dvh, 300px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
 }
 
 @media (max-width: 380px) {
@@ -5291,6 +5318,10 @@ input[type="range"].projection-volume-slider,
 }
 
 @media (max-width: 600px) {
+  .projection-voice-mode {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .projection-voice-settings-panel {
     width: 100%;
     margin-top: 8px;

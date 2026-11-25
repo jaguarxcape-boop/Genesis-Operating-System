@@ -43,8 +43,8 @@ The inactive card explains browser speech processing and offers **Start voice tu
 | **Speak** | Stops narration if needed and starts one microphone recognition attempt. |
 | **Auto-read questions** | A labeled switch in the Voice settings panel turns automatic question and post-reveal explanation narration on or off. It defaults to on for the current projection. |
 | **Replay question** | Reads the current question and options again, including when auto-read is off. |
-| **Voice settings (sliders icon)** | Opens a dedicated panel from the tutor toolbar. Choose from English voices exposed by the device, preview a voice, and select Slower, Natural, or Faster speech. The choice is saved on this device. |
-| **Pause / Resume** | Pauses or resumes browser speech synthesis while narration is active. |
+| **Voice settings (sliders icon)** | Opens a dedicated panel from the tutor toolbar. Choose Device voice or AI voice. Device voice offers the English voices exposed by the device and Slower, Natural, or Faster rates. AI voice offers Gemini TTS voices through OpenRouter. Choices are saved on this device. |
+| **Pause / Resume** | Pauses or resumes browser speech synthesis or generated AI audio while narration is active. |
 | **Open conversation** | Shows recent transcript text and a typed question field. |
 | **Stop** | Cancels the active recognition/speech session and returns to the inactive tutor card. |
 | "Option B", "choice B", "my answer is B", or a recognized letter | Creates an answer candidate. The learner must confirm it before the visible option is selected. The confirmation prompt receives keyboard focus when it appears. |
@@ -90,6 +90,19 @@ Content-Type: application/json
 ```
 
 The route is public (`AllowAny`) and has no authentication requirement. It uses the `public_question_tutor` anonymous throttle configured at **60 requests per hour**. This is a separate limit from question generation. The interface also caps AI tutor attempts at four per question; this client-side cap is for cost control and is not an API security boundary.
+
+### Optional AI speech endpoint
+
+```http
+POST /api/ai-coach/question-generator/public/tutor/speech/
+Content-Type: application/json
+```
+
+When **AI voice** is selected, the browser sends the text it is about to read and the selected Gemini voice to this server endpoint. The server calls OpenRouter's `/api/v1/audio/speech` endpoint using `google/gemini-3.8-flash-lite-tts`; the OpenRouter credential never reaches the browser. OpenRouter returns 24 kHz, 16-bit mono PCM for this model, which the server wraps in a WAV container for browser playback. Requests are limited to 6,000 characters and 30 per anonymous IP per hour. The audio response is marked `no-store`; no generated audio or speech text is saved by this feature. OpenRouter and its selected model provider still process the request according to their service policies.
+
+The voice field is restricted to `Kore`, `Aoede`, `Puck`, `Zephyr`, or `Charon`. A fixed delivery instruction asks for a warm, patient classroom tutor with clear Ghanaian English pronunciation and a steady pace. If configuration, provider generation, network playback, or browser playback fails, the current turn falls back to the selected device voice. AI speech may incur OpenRouter usage charges; the anonymous throttle limits exposure but is not a monetary spend cap. Set a usage limit on the OpenRouter key/account for a hard billing ceiling.
+
+The endpoint requires `OPENROUTER_API_KEY` in the backend environment. It logs request duration, byte count, and OpenRouter generation ID, but not the input text. The `public_question_speech` throttle is configured at **30 requests per hour** and is independent of the four-per-question AI tutor text budget.
 
 ### Request schema
 
@@ -155,7 +168,9 @@ This is a prompt and data-minimization safeguard, not a guarantee that an AI mod
 - The app receives the recognized transcript. Only tutor-directed text (a hint or ordinary question) is sent to the Genesis tutor API. Commands and answer-letter candidates are handled locally.
 - Tutor-directed API requests include the current question and curriculum context. Before reveal, answer-key material and choice text are excluded. After reveal, options, the selected option, correct option, and explanation are sent so the model can explain the answer.
 - The client stops the temporary `getUserMedia` permission stream immediately after permission succeeds. The actual recognition session is controlled through the browser Web Speech API.
-- The frontend persists only the selected speech voice identifier and speed in local storage; it does not persist tutor transcripts there. Provider-side retention/processing is governed by the configured AI provider and browser speech service; this feature does not define those services' retention policies.
+- The frontend persists the selected speech mode, voice identifier, and device speech speed in local storage; it does not persist tutor transcripts or generated audio there.
+- In AI voice mode, the text being read aloud (question narration, tutor reply, or preview text) is sent to the Genesis speech endpoint and forwarded to OpenRouter. The request does not contain microphone audio or assessment answer-key fields beyond text already visible in the selected narration. Provider-side retention and processing follow OpenRouter and the routed speech provider policies.
+- Speech is generated on demand and played from an in-memory object URL. The client aborts its pending fetch and revokes the object URL on interruption, question change, tutor stop, settings changes, or component unmount. Aborting the browser request does not guarantee that OpenRouter stops a generation already in progress or its billing.
 
 The consent copy should remain synchronized with actual browser behavior and with any future change to microphone capture, provider routing, or transcript storage.
 
@@ -172,6 +187,7 @@ The reducer/controller can report these states: `off`, `ready`, `speaking`, `pau
 | Browser speech network failure | Check the connection and retry. |
 | Recognition unsupported | Use visible choices or typed tutor conversation. If permission setup fails, choose Continue with typed help. |
 | Speech synthesis unsupported | Use visible question text, choices, and typed questions. |
+| AI voice provider or playback failure | The current turn falls back to the selected device voice. Switch to Device voice in settings if AI voice remains unavailable. |
 | Tutor endpoint/provider failure | Retry the tutor request or continue with visible assessment controls. |
 | Ambiguous spoken answer | Say one option letter at a time. |
 
@@ -186,6 +202,7 @@ The status line is announced through `aria-live="polite"`; answer candidates rec
 | Projection mounting point and interactive/review mode context | [`QuestionProjection.jsx`](../../PortalFrontEnd/src/pages/Learn/QuestionProjection.jsx) |
 | Voice tutor, consent, responsive, and projection styling | [`QuestionProjection.css`](../../PortalFrontEnd/src/pages/Learn/QuestionProjection.css) |
 | Public tutor route | [`urls.py`](../../Website_Portal/ai_coach_questions/urls.py) |
+| Public AI speech endpoint, OpenRouter call, PCM-to-WAV response | [`views.py`](../../Website_Portal/ai_coach_questions/views.py) |
 | Public tutor view, throttling class, prompt call, output validation | [`views.py`](../../Website_Portal/ai_coach_questions/views.py) |
 | API input limits and pre-reveal answer-field stripping | [`serializers.py`](../../Website_Portal/ai_coach_questions/serializers.py) |
 | Voice tutor system and request prompts | [`tutor_system.txt`](../../Website_Portal/lessons/prompt_templates/question_generation/tutor_system.txt), [`tutor_request.txt`](../../Website_Portal/lessons/prompt_templates/question_generation/tutor_request.txt) |

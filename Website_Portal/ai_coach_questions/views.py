@@ -10,10 +10,15 @@ Provides REST endpoints for:
 """
 
 import logging
+import io
+import os
+import wave
+import requests
 
 from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
+from django.http import HttpResponse
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.pagination import PageNumberPagination
 from django_filters.rest_framework import DjangoFilterBackend
@@ -55,6 +60,7 @@ from .serializers import (
     PublicQuestionFeedbackSerializer,
     PublicQuestionRecentItemSerializer,
     PublicQuestionTutorSerializer,
+    PublicQuestionSpeechSerializer,
 )
 from .services import (
     RateLimitService,
@@ -843,6 +849,113 @@ class PublicQuestionTutorView(APIView):
             provider or 'unknown', int((time.monotonic() - request_started) * 1000),
         )
         return Response({'reply': reply.strip()}, status=status.HTTP_200_OK)
+
+
+class PublicQuestionSpeechThrottle(AnonRateThrottle):
+    scope = 'public_question_speech'
+
+
+class PublicQuestionSpeechView(APIView):
+    """Generate short, optional AI speech without exposing the provider key."""
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    throttle_classes = [PublicQuestionSpeechThrottle]
+
+    OPENROUTER_SPEECH_URL = 'https://openrouter.ai/api/v1/audio/speech'
+    SPEECH_MODEL = 'google/gemini-3.8-flash-lite-tts'
+    SPEECH_VOICE_INSTRUCTIONS = (
+        'Speak as a warm, patient classroom tutor. Use a natural conversational tone, '
+        'clear Ghanaian English pronunciation, gentle sentence breaks, and a steady '
+        'moderate pace. Sound encouraging and human, never theatrical.'
+    )
+    MAX_AUDIO_BYTES = 8 * 1024 * 1024
+
+    def post(self, request):
+        serializer = PublicQuestionSpeechSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        api_key = os.environ.get('OPENROUTER_API_KEY', '').strip()
+        if not api_key:
+            return Response(
+                {'error': 'AI voice is not configured. Switch to Device voice in Voice settings.'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        started_at = time.monotonic()
+        try:
+            upstream = requests.post(
+                self.OPENROUTER_SPEECH_URL,
+                headers={
+                    'Authorization': f'Bearer {api_key}',
+                    'Content-Type': 'application/json',
+                    'HTTP-Referer': 'https://learn.genesisengine.org',
+                    'X-Title': 'Genesis Learn Voice Tutor',
+                },
+                json={
+                    'model': self.SPEECH_MODEL,
+                    'input': serializer.validated_data['input'],
+                    'voice': serializer.validated_data['voice'],
+                    'instructions': self.SPEECH_VOICE_INSTRUCTIONS,
+                    'response_format': 'pcm',
+                },
+                timeout=(5, 25),
+            )
+        except requests.RequestException:
+            logger.warning('AI tutor speech request failed before receiving a response.')
+            return Response(
+                {'error': 'AI voice could not be reached. Switch to Device voice or retry.'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        if not upstream.ok or not upstream.content:
+            logger.warning(
+                'AI tutor speech provider failed (status=%s, duration_ms=%s, generation_id=%s).',
+                upstream.status_code, int((time.monotonic() - started_at) * 1000),
+                upstream.headers.get('X-Generation-Id', 'unknown'),
+            )
+            return Response(
+                {'error': 'AI voice could not generate speech. Switch to Device voice or retry.'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        if not upstream.headers.get('Content-Type', '').lower().startswith('audio/') or len(upstream.content) % 2:
+            logger.warning('AI tutor speech provider returned an unexpected audio format.')
+            return Response(
+                {'error': 'AI voice returned an unsupported audio format. Switch to Device voice or retry.'},
+                status=status.HTTP_502_BAD_GATEWAY,
+            )
+
+        if len(upstream.content) > self.MAX_AUDIO_BYTES:
+            logger.warning('AI tutor speech response exceeded the audio size limit.')
+            return Response(
+                {'error': 'The generated audio was too large. Switch to Device voice or retry.'},
+                status=status.HTTP_502_BAD_GATEWAY,
+            )
+
+        # Gemini Flash Lite TTS returns signed 16-bit mono PCM at 24 kHz.
+        # Wrap it as WAV so browsers can play it consistently through HTMLAudio.
+        wav_buffer = io.BytesIO()
+        try:
+            with wave.open(wav_buffer, 'wb') as wav_file:
+                wav_file.setnchannels(1)
+                wav_file.setsampwidth(2)
+                wav_file.setframerate(24000)
+                wav_file.writeframes(upstream.content)
+        except (wave.Error, ValueError):
+            logger.warning('AI tutor speech provider returned invalid audio data.')
+            return Response(
+                {'error': 'AI voice returned an invalid audio clip. Switch to Device voice or retry.'},
+                status=status.HTTP_502_BAD_GATEWAY,
+            )
+
+        logger.info(
+            'AI tutor speech completed (duration_ms=%s, bytes=%s, generation_id=%s).',
+            int((time.monotonic() - started_at) * 1000), len(upstream.content),
+            upstream.headers.get('X-Generation-Id', 'unknown'),
+        )
+        response = HttpResponse(wav_buffer.getvalue(), content_type='audio/wav')
+        response['Cache-Control'] = 'no-store'
+        response['X-Content-Type-Options'] = 'nosniff'
+        return response
 
 
 class PublicQuestionEventView(APIView):

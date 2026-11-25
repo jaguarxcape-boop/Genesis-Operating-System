@@ -7,6 +7,7 @@ import {
 } from './voiceTutorCore';
 
 const TUTOR_URL = '/api/ai-coach/question-generator/public/tutor/';
+const AI_VOICE_URL = '/api/ai-coach/question-generator/public/tutor/speech/';
 const RECOGNITION_LANGUAGE = 'en-GB';
 const VOICE_SETTINGS_STORAGE_KEY = 'genesis-voice-tutor-audio-settings-v1';
 const SPEECH_RATES = [0.9, 1, 1.1];
@@ -15,10 +16,12 @@ function readVoiceSettings() {
   try {
     const saved = JSON.parse(window.localStorage.getItem(VOICE_SETTINGS_STORAGE_KEY) || '{}');
     return {
+      voiceMode: ['device', 'ai'].includes(saved.voiceMode) ? saved.voiceMode : 'device',
+      aiVoice: ['Kore', 'Aoede', 'Puck', 'Zephyr', 'Charon'].includes(saved.aiVoice) ? saved.aiVoice : 'Kore',
       voiceURI: typeof saved.voiceURI === 'string' ? saved.voiceURI : '',
       rate: SPEECH_RATES.includes(Number(saved.rate)) ? Number(saved.rate) : 1,
     };
-  } catch { return { voiceURI: '', rate: 1 }; }
+  } catch { return { voiceMode: 'device', aiVoice: 'Kore', voiceURI: '', rate: 1 }; }
 }
 
 function speechRecognitionConstructor() {
@@ -47,6 +50,11 @@ export default function InteractiveVoiceTutor({
   const controllerRef = useRef(null);
   const sessionIdRef = useRef(null);
   const requestRef = useRef(null);
+  const speechRequestRef = useRef(null);
+  const speechAudioRef = useRef(null);
+  const speechAudioUrlRef = useRef(null);
+  const speechRunRef = useRef(0);
+  const voiceSettingsRef = useRef(voiceSettings);
   const messagesRef = useRef([]);
   const requestCountRef = useRef(0);
   const requestCountsByQuestionRef = useRef(new Map());
@@ -63,10 +71,76 @@ export default function InteractiveVoiceTutor({
   const status = voiceState.status;
   const statusMessage = voiceState.message;
   autoReadQuestionsRef.current = autoReadQuestions;
+  voiceSettingsRef.current = voiceSettings;
 
-  const speak = useCallback((text, sessionId = sessionIdRef.current) => (
-    controllerRef.current?.speak(text, sessionId)
-  ), []);
+  const cancelAiSpeech = useCallback(() => {
+    const hadActiveAiSpeech = Boolean(speechRequestRef.current || speechAudioRef.current);
+    const sessionId = sessionIdRef.current;
+    speechRunRef.current += 1;
+    speechRequestRef.current?.abort();
+    speechRequestRef.current = null;
+    speechAudioRef.current?.pause();
+    speechAudioRef.current = null;
+    if (speechAudioUrlRef.current) {
+      URL.revokeObjectURL(speechAudioUrlRef.current);
+      speechAudioUrlRef.current = null;
+    }
+    if (hadActiveAiSpeech && sessionId !== null) {
+      controllerRef.current?.setStatus(sessionId, VOICE_STATUS.READY, 'AI speech stopped. Tap Speak when you are ready.');
+    }
+  }, []);
+
+  const speak = useCallback(async (text, sessionId = sessionIdRef.current) => {
+    const speechText = (Array.isArray(text) ? text : [text]).map((part) => String(part || '').trim()).filter(Boolean).join(' ');
+    if (!speechText || !controllerRef.current?.isCurrent(sessionId)) return false;
+    if (voiceSettingsRef.current.voiceMode !== 'ai') return controllerRef.current.speak(text, sessionId);
+
+    cancelAiSpeech();
+    controllerRef.current.stopSpeech(sessionId);
+    const run = speechRunRef.current;
+    const abort = new AbortController();
+    speechRequestRef.current = abort;
+    controllerRef.current.setStatus(sessionId, VOICE_STATUS.RESPONDING, 'Preparing natural AI speech…');
+    try {
+      const response = await fetch(AI_VOICE_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ input: speechText, voice: voiceSettingsRef.current.aiVoice }),
+        signal: abort.signal,
+      });
+      if (!response.ok) {
+        let message = 'AI voice could not be generated.';
+        try { message = (await response.json()).error || message; } catch { /* Keep the safe fallback message. */ }
+        throw new Error(message);
+      }
+      const audioBlob = await response.blob();
+      if (run !== speechRunRef.current || !controllerRef.current?.isCurrent(sessionId)) return false;
+      speechRequestRef.current = null;
+      const audioUrl = URL.createObjectURL(audioBlob);
+      speechAudioUrlRef.current = audioUrl;
+      const audio = new Audio(audioUrl);
+      speechAudioRef.current = audio;
+      audio.onplay = () => controllerRef.current?.setStatus(sessionId, VOICE_STATUS.SPEAKING, 'Tutor speaking with AI voice. Listening is off until you tap Speak.');
+      audio.onended = () => {
+        if (run !== speechRunRef.current) return;
+        speechAudioRef.current = null;
+        speechAudioUrlRef.current = null;
+        URL.revokeObjectURL(audioUrl);
+        controllerRef.current?.setStatus(sessionId, VOICE_STATUS.READY, 'AI voice finished. Tap Speak when you are ready.');
+      };
+      audio.onerror = () => {
+        if (run !== speechRunRef.current) return;
+        cancelAiSpeech();
+        controllerRef.current?.speak(text, sessionId, 'AI audio could not play; using your device voice for this turn.');
+      };
+      await audio.play();
+      return true;
+    } catch (error) {
+      if (error.name === 'AbortError' || run !== speechRunRef.current || !controllerRef.current?.isCurrent(sessionId)) return false;
+      cancelAiSpeech();
+      return controllerRef.current?.speak(text, sessionId, 'AI voice is unavailable; using your device voice for this turn.');
+    }
+  }, [cancelAiSpeech]);
 
   const questionNarrationKey = question
     ? JSON.stringify([`Question ${questionIndex + 1}. ${question.question_text}`, ...Object.entries(question.options || {}).map(([key, value]) => `Option ${key}. ${value}.`)])
@@ -77,13 +151,14 @@ export default function InteractiveVoiceTutor({
   }, [questionNarration, speak]);
 
   const stopTutor = useCallback(() => {
+    cancelAiSpeech();
     const sessionId = sessionIdRef.current;
     requestRef.current?.abort();
     requestRef.current = null;
     if (sessionId !== null) controllerRef.current?.endSession(sessionId);
     sessionIdRef.current = null;
     onStop?.();
-  }, [onStop]);
+  }, [cancelAiSpeech, onStop]);
 
   const processLearnerText = useCallback(async (text, sessionId, source = 'voice') => {
     if (!controllerRef.current?.isCurrent(sessionId)) return;
@@ -197,7 +272,9 @@ export default function InteractiveVoiceTutor({
   useEffect(() => {
     controllerRef.current?.setSpeechSettings(voiceSettings);
     try { window.localStorage.setItem(VOICE_SETTINGS_STORAGE_KEY, JSON.stringify(voiceSettings)); } catch { /* Settings remain available for this session. */ }
-  }, [voiceSettings]);
+    cancelAiSpeech();
+    controllerRef.current?.stopSpeech(sessionIdRef.current);
+  }, [voiceSettings, cancelAiSpeech]);
 
   useEffect(() => {
     requestCountRef.current = requestCountsByQuestionRef.current.get(questionKey) || 0;
@@ -205,6 +282,7 @@ export default function InteractiveVoiceTutor({
   }, [questionKey]);
 
   useEffect(() => {
+    cancelAiSpeech();
     requestRef.current?.abort();
     requestRef.current = null;
     messagesRef.current = [];
@@ -219,12 +297,13 @@ export default function InteractiveVoiceTutor({
     sessionIdRef.current = sessionId;
     if (questionNarration.length && autoReadQuestionsRef.current) speak(questionNarration, sessionId);
     return () => {
+      cancelAiSpeech();
       requestRef.current?.abort();
       requestRef.current = null;
       if (sessionIdRef.current === sessionId) sessionIdRef.current = null;
       controllerRef.current?.endSession(sessionId);
     };
-  }, [active, questionKey, mode, isReviewMode, questionNarration, speak]);
+  }, [active, questionKey, mode, isReviewMode, questionNarration, speak, cancelAiSpeech]);
 
   useEffect(() => {
     requestRef.current?.abort();
@@ -291,13 +370,32 @@ export default function InteractiveVoiceTutor({
       controllerRef.current?.stopListening(sessionId);
     } else if (status !== VOICE_STATUS.RESPONDING) {
       dispatch({ type: 'CLEAR_ANSWER', sessionId });
+      cancelAiSpeech();
       controllerRef.current?.listen(sessionId);
     }
   };
 
   const toggleNarrationPause = () => {
+    const audio = speechAudioRef.current;
+    if (audio) {
+      if (status === VOICE_STATUS.PAUSED) {
+        audio.play().then(() => controllerRef.current?.setStatus(sessionIdRef.current, VOICE_STATUS.SPEAKING, 'Tutor speaking with AI voice. Listening is off until you tap Speak.')).catch(() => {
+          cancelAiSpeech();
+          controllerRef.current?.speak('Please tap Replay to hear that again.', sessionIdRef.current, 'AI audio could not resume; using your device voice.');
+        });
+      } else {
+        audio.pause();
+        controllerRef.current?.setStatus(sessionIdRef.current, VOICE_STATUS.PAUSED, 'AI voice paused. Resume, or tap Speak to answer.');
+      }
+      return;
+    }
     if (status === VOICE_STATUS.PAUSED) controllerRef.current?.resumeSpeech(sessionIdRef.current);
     else controllerRef.current?.pauseSpeech(sessionIdRef.current);
+  };
+
+  const stopNarration = () => {
+    cancelAiSpeech();
+    controllerRef.current?.stopSpeech(sessionIdRef.current);
   };
 
   const confirmCandidate = () => {
@@ -327,7 +425,7 @@ export default function InteractiveVoiceTutor({
       <section className="projection-voice-consent" aria-labelledby="projection-voice-consent-title">
         <div className="projection-voice-consent-copy"><span className="projection-voice-consent-icon" aria-hidden="true"><Mic size={19} /></span><div>
           <strong id="projection-voice-consent-title">Allow voice tutoring?</strong>
-          <p>Continue lets your browser ask for microphone permission. Then tap Speak when you are ready; your browser may process audio through its speech service. Genesis Learn sends recognized text to the tutor and does not save microphone audio.</p>
+          <p>Continue lets your browser ask for microphone permission. Then tap Speak when you are ready; your browser may process audio through its speech service. Genesis Learn sends recognized text to the tutor and does not save microphone audio. AI voice is optional, sends read-aloud text to OpenRouter, and may incur usage charges.</p>
           {permissionError && <p className="projection-voice-consent-error" role="alert">{permissionError}</p>}
         </div></div>
         <div className="projection-voice-consent-actions">
@@ -359,28 +457,41 @@ export default function InteractiveVoiceTutor({
       </div>
     </div>
     {settingsExpanded && <div id="projection-voice-settings-panel" className="projection-voice-settings-panel" role="region" aria-labelledby="projection-voice-settings-title">
-      <div className="projection-voice-settings-heading"><strong id="projection-voice-settings-title">Voice settings</strong><span>Choose how the tutor sounds on this device.</span></div>
+      <div className="projection-voice-settings-heading"><strong id="projection-voice-settings-title">Voice settings</strong><span>Choose how the tutor sounds.</span></div>
       <div className="projection-voice-auto-read">
         <div><strong>Auto-read questions</strong><span className="projection-voice-auto-read-description">Read each question and revealed explanation automatically.</span></div>
         <button type="button" role="switch" aria-checked={autoReadQuestions} aria-label="Automatically read questions" className={`projection-voice-switch${autoReadQuestions ? ' is-on' : ''}`} onClick={() => {
           const nextValue = !autoReadQuestionsRef.current;
           autoReadQuestionsRef.current = nextValue;
           setAutoReadQuestions(nextValue);
-          if (!nextValue) controllerRef.current?.stopSpeech(sessionIdRef.current);
+          if (!nextValue) stopNarration();
           else speakQuestion();
         }}><span /></button>
       </div>
+      <fieldset className="projection-voice-mode">
+        <legend>Speech voice</legend>
+        <label className={voiceSettings.voiceMode === 'device' ? 'is-selected' : ''}>
+          <input type="radio" name="projection-voice-mode" value="device" checked={voiceSettings.voiceMode === 'device'} onChange={() => updateVoiceSettings({ voiceMode: 'device' })} />
+          <span><strong>Device voice</strong><small>Uses speech voices available in this browser.</small></span>
+        </label>
+        <label className={voiceSettings.voiceMode === 'ai' ? 'is-selected' : ''}>
+          <input type="radio" name="projection-voice-mode" value="ai" checked={voiceSettings.voiceMode === 'ai'} onChange={() => updateVoiceSettings({ voiceMode: 'ai' })} />
+          <span><strong>AI voice</strong><small>Natural generated speech. OpenRouter usage may be billed, including for auto-read.</small></span>
+        </label>
+      </fieldset>
       <div className="projection-voice-settings">
-        <label htmlFor="projection-voice-choice"><span>Voice</span><select ref={voiceSelectRef} id="projection-voice-choice" value={selectedVoiceURI} onChange={(event) => updateVoiceSettings({ voiceURI: event.target.value })}>
+        {voiceSettings.voiceMode === 'ai' ? <label htmlFor="projection-ai-voice-choice"><span>AI voice</span><select ref={voiceSelectRef} id="projection-ai-voice-choice" value={voiceSettings.aiVoice} onChange={(event) => updateVoiceSettings({ aiVoice: event.target.value })}>
+          <option value="Kore">Kore</option><option value="Aoede">Aoede</option><option value="Puck">Puck</option><option value="Zephyr">Zephyr</option><option value="Charon">Charon</option>
+        </select></label> : <label htmlFor="projection-voice-choice"><span>Device voice</span><select ref={voiceSelectRef} id="projection-voice-choice" value={selectedVoiceURI} onChange={(event) => updateVoiceSettings({ voiceURI: event.target.value })}>
           <option value="">{defaultVoice ? `Best available (${defaultVoice.name})` : 'Browser default voice'}</option>
           {availableSpeechVoices.map((voice) => <option key={voice.voiceURI || `${voice.name}-${voice.lang}`} value={voice.voiceURI}>{voice.name} ? {voice.lang}</option>)}
-        </select></label>
-        <label htmlFor="projection-voice-speed"><span>Speaking speed</span><select id="projection-voice-speed" value={voiceSettings.rate} onChange={(event) => updateVoiceSettings({ rate: Number(event.target.value) })}>
+        </select></label>}
+        {voiceSettings.voiceMode === 'device' ? <label htmlFor="projection-voice-speed"><span>Speaking speed</span><select id="projection-voice-speed" value={voiceSettings.rate} onChange={(event) => updateVoiceSettings({ rate: Number(event.target.value) })}>
           <option value={0.9}>Slower</option><option value={1}>Natural</option><option value={1.1}>Faster</option>
-        </select></label>
+        </select></label> : <p className="projection-voice-natural-note">AI speech uses a natural, steady teaching pace.</p>}
         <button type="button" className="projection-voice-preview" onClick={previewVoice}>Preview voice</button>
       </div>
-      {!availableSpeechVoices.length && <p className="projection-voice-no-voices">This device does not list English voices. Genesis Learn will use its browser default.</p>}
+      {voiceSettings.voiceMode === 'device' && !availableSpeechVoices.length && <p className="projection-voice-no-voices">This device does not list English voices. Genesis Learn will use its browser default.</p>}
     </div>}
     {liveText && !conversationExpanded && <div className="projection-voice-live-text" aria-live="polite" aria-atomic="true">
       <span>{liveText.speaker}</span>
@@ -392,7 +503,7 @@ export default function InteractiveVoiceTutor({
       <button type="button" onClick={() => { dispatch({ type: 'CLEAR_ANSWER', sessionId: sessionIdRef.current }); controllerRef.current?.listen(sessionIdRef.current); }}>Retry</button>
     </div>}
     {conversationExpanded && <div id="projection-voice-conversation-panel" className="projection-voice-conversation" role="region" aria-label="Voice tutor conversation">
-      <p className="projection-voice-privacy">Your browser may process speech on this device or through its speech service. Genesis Learn receives transcript text; this app does not save microphone audio.</p>
+      <p className="projection-voice-privacy">Your browser may process microphone speech on this device or through its speech service. Genesis Learn receives transcript text and does not save microphone audio. When AI voice is selected, the text being read is sent to OpenRouter to create audio.</p>
       {messages.length > 0 && <ol className="projection-voice-transcript" aria-label="Recent voice conversation">{messages.slice(-4).map((message, index) => <li key={`${message.role}-${index}`} className={`is-${message.role}`}><span>{message.role === 'user' ? 'You' : 'Tutor'}</span><p>{message.content}</p></li>)}</ol>}
       <form className="projection-voice-text-form" onSubmit={submitTypedMessage}>
         <label className="projection-voice-sr-only" htmlFor="projection-voice-message">Ask the tutor about this question</label>

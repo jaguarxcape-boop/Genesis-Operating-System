@@ -496,6 +496,14 @@ class PublicQuestionTutorSerializer(serializers.Serializer):
         return attrs
 
 
+class PublicQuestionSpeechSerializer(serializers.Serializer):
+    """Bounded speech request for the optional AI read-aloud voice."""
+    input = serializers.CharField(max_length=6000, trim_whitespace=True)
+    voice = serializers.ChoiceField(choices=[
+        'Aoede', 'Charon', 'Kore', 'Puck', 'Zephyr',
+    ], default='Kore')
+
+
 class PublicQuestionEventSerializer(serializers.Serializer):
     EVENT_CHOICES = [
         ('launched_projection', 'Launched QuestionProjection'),
