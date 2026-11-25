@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  VOICE_STATUS, VoiceSessionController, buildTutorPayload, canUseVoiceTutor,
-  initialVoiceState, interpretLearnerUtterance, postTutorMessage, voiceTutorReducer,
-  waitForSpeechVoice,
+  MAX_TUTOR_REQUESTS_PER_QUESTION, VOICE_STATUS, VoiceSessionController,
+  buildTutorPayload, canSendTutorRequest, canUseVoiceTutor,
+  initialVoiceState, interpretLearnerUtterance, listSpeechVoices, postTutorMessage,
+  selectSpeechVoice, splitSpeechText, voiceTutorReducer, waitForSpeechVoice,
 } from './voiceTutorCore.js';
 
 const options = { A: 'one', B: 'two', C: 'three' };
@@ -26,7 +27,7 @@ function fixture(overrides = {}) {
   const utterances = [];
   const synthesisActions = [];
   const synthesis = {
-    getVoices: () => [{ lang: 'en-GB', name: 'English UK' }],
+    getVoices: () => [{ lang: 'en-GB', name: 'English UK', voiceURI: 'english-uk' }],
     speak: (utterance) => { utterances.push(utterance); },
     cancel: () => {},
     pause: () => synthesisActions.push('pause'),
@@ -116,6 +117,17 @@ test('Speak interrupts narration before starting recognition, and speech cancels
   f.controller.endSession(id);
 });
 
+test('automatic narration can be stopped without ending the tutor session', async () => {
+  const f = fixture();
+  const id = f.controller.beginSession();
+  await f.controller.speak('Read the question', id);
+  assert.equal(f.controller.stopSpeech(id), true);
+  assert.equal(f.controller.activeKind, null);
+  assert.equal(f.controller.currentSessionId, id);
+  assert.equal(f.states.at(-1).status, VOICE_STATUS.READY);
+  f.controller.endSession(id);
+});
+
 test('narration can be paused and resumed explicitly', async () => {
   const f = fixture();
   const id = f.controller.beginSession();
@@ -153,6 +165,42 @@ test('replay cancels the previous utterance instead of allowing overlapping spee
   assert.equal(f.utterances.length, 2);
   assert.equal(first.onend, null);
   assert.equal(f.controller.speechUtterance, f.utterances[1]);
+  f.controller.endSession(id);
+});
+
+test('English voices are listed first and a saved voice selection takes priority', () => {
+  const voices = [
+    { lang: 'fr-FR', name: 'French Voice', voiceURI: 'fr' },
+    { lang: 'en-US', name: 'English US', voiceURI: 'us' },
+    { lang: 'en-GB', name: 'English UK', voiceURI: 'uk' },
+  ];
+  const synthesis = { getVoices: () => voices };
+  assert.deepEqual(listSpeechVoices(synthesis).map((voice) => voice.voiceURI), ['uk', 'us']);
+  assert.equal(selectSpeechVoice(voices, 'en-GB').voiceURI, 'uk');
+  assert.equal(selectSpeechVoice(voices, 'en-GB', 'us').voiceURI, 'us');
+  assert.equal(selectSpeechVoice([{ lang: 'fr-FR' }], 'en-GB'), null);
+});
+
+test('speech text separates natural sentence boundaries', () => {
+  assert.deepEqual(splitSpeechText('Hello there. Let us try this together!'), ['Hello there.', 'Let us try this together!']);
+  assert.deepEqual(splitSpeechText(''), []);
+});
+
+test('speech is split into paced utterances and uses selected voice and speed', async () => {
+  const f = fixture();
+  f.controller.setSpeechSettings({ voiceURI: 'english-uk', rate: 1.1 });
+  const id = f.controller.beginSession();
+  await f.controller.speak(['Question text.', 'Option A. First choice.'], id);
+  assert.equal(f.utterances.length, 1);
+  assert.equal(f.utterances[0].rate, 1.1);
+  assert.equal(f.utterances[0].voice.voiceURI, 'english-uk');
+  f.utterances[0].onend();
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  assert.equal(f.utterances.length, 2);
+  assert.equal(f.utterances[1].text, 'Option A. First choice.');
+  f.utterances[1].onend();
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  assert.equal(f.states.at(-1).status, VOICE_STATUS.READY);
   f.controller.endSession(id);
 });
 
@@ -226,4 +274,13 @@ test('voice tutor is enabled only in live Interactive Stage', () => {
   assert.equal(canUseVoiceTutor('test', false), false);
   assert.equal(canUseVoiceTutor('timed', false), false);
   assert.equal(canUseVoiceTutor('interactive', true), false);
+});
+
+
+test('tutor request budget allows four attempts per question and then blocks more', () => {
+  assert.equal(MAX_TUTOR_REQUESTS_PER_QUESTION, 4);
+  assert.equal(canSendTutorRequest(0), true);
+  assert.equal(canSendTutorRequest(3), true);
+  assert.equal(canSendTutorRequest(4), false);
+  assert.equal(canSendTutorRequest(Number.NaN), false);
 });

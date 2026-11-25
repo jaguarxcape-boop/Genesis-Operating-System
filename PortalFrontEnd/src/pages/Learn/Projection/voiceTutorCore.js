@@ -10,6 +10,12 @@
   ERROR: 'error',
 });
 
+export const MAX_TUTOR_REQUESTS_PER_QUESTION = 4;
+
+export function canSendTutorRequest(requestCount, limit = MAX_TUTOR_REQUESTS_PER_QUESTION) {
+  return Number.isFinite(requestCount) && Number.isFinite(limit) && requestCount < limit;
+}
+
 export const initialVoiceState = Object.freeze({
   sessionId: null,
   status: VOICE_STATUS.OFF,
@@ -176,18 +182,33 @@ export async function postTutorMessage(fetchImpl, url, payload, signal) {
   return data.reply.trim();
 }
 
-function selectSpeechVoice(voices, language) {
-  return voices.find((voice) => voice.lang?.toLowerCase() === language.toLowerCase())
+export function listSpeechVoices(speechSynthesis) {
+  if (!speechSynthesis?.getVoices) return [];
+  return speechSynthesis.getVoices()
+    .filter((voice) => voice.lang?.toLowerCase().startsWith('en'))
+    .sort((a, b) => Number(b.lang?.toLowerCase() === 'en-gb') - Number(a.lang?.toLowerCase() === 'en-gb')
+      || a.name.localeCompare(b.name));
+}
+
+export function selectSpeechVoice(voices, language = 'en-GB', preferredVoiceURI = '') {
+  return voices.find((voice) => preferredVoiceURI && voice.voiceURI === preferredVoiceURI)
+    || voices.find((voice) => voice.lang?.toLowerCase() === language.toLowerCase())
     || voices.find((voice) => voice.lang?.toLowerCase().startsWith(language.slice(0, 2).toLowerCase()))
     || voices.find((voice) => voice.lang?.toLowerCase().startsWith('en'))
-    || voices[0]
     || null;
 }
 
-export function waitForSpeechVoice(speechSynthesis, language = 'en-GB', timeoutMs = 700) {
+export function splitSpeechText(text) {
+  return String(text || '').trim()
+    .split(/(?<=[.!?])\s+(?=[A-Z0-9?'"(])/u)
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
+
+export function waitForSpeechVoice(speechSynthesis, language = 'en-GB', timeoutMs = 700, preferredVoiceURI = '') {
   if (!speechSynthesis?.getVoices) return Promise.resolve(null);
   const current = speechSynthesis.getVoices();
-  if (current.length) return Promise.resolve(selectSpeechVoice(current, language));
+  if (current.length) return Promise.resolve(selectSpeechVoice(current, language, preferredVoiceURI));
   if (typeof speechSynthesis.addEventListener !== 'function') return Promise.resolve(null);
 
   return new Promise((resolve) => {
@@ -197,7 +218,7 @@ export function waitForSpeechVoice(speechSynthesis, language = 'en-GB', timeoutM
       settled = true;
       clearTimeout(timer);
       speechSynthesis.removeEventListener?.('voiceschanged', finish);
-      resolve(selectSpeechVoice(speechSynthesis.getVoices(), language));
+      resolve(selectSpeechVoice(speechSynthesis.getVoices(), language, preferredVoiceURI));
     };
     const timer = setTimeout(finish, timeoutMs);
     speechSynthesis.addEventListener('voiceschanged', finish, { once: true });
@@ -222,6 +243,8 @@ export class VoiceSessionController {
     onState = () => {},
     onTranscript = () => {},
     language = 'en-GB',
+    voiceURI = '',
+    rate = 1,
     voiceTimeoutMs = 700,
     recognitionTimeoutMs = 15000,
     recognitionStopTimeoutMs = 2000,
@@ -232,6 +255,8 @@ export class VoiceSessionController {
     this.onState = onState;
     this.onTranscript = onTranscript;
     this.language = language;
+    this.voiceURI = voiceURI;
+    this.rate = rate;
     this.voiceTimeoutMs = voiceTimeoutMs;
     this.recognitionTimeoutMs = recognitionTimeoutMs;
     this.recognitionStopTimeoutMs = recognitionStopTimeoutMs;
@@ -243,6 +268,9 @@ export class VoiceSessionController {
     this.speechUtterance = null;
     this.activeKind = null;
     this.speechPaused = false;
+    this.speechSequenceTimer = null;
+    this.speechParts = [];
+    this.speechPartIndex = 0;
     this.recognitionTimer = null;
     this.recognitionStopTimer = null;
     this.stopRecognition = null;
@@ -294,6 +322,10 @@ export class VoiceSessionController {
     this.recognitionTimer = null;
     clearTimeout(this.recognitionStopTimer);
     this.recognitionStopTimer = null;
+    clearTimeout(this.speechSequenceTimer);
+    this.speechSequenceTimer = null;
+    this.speechParts = [];
+    this.speechPartIndex = 0;
     this.stopRecognition = null;
     clearTimeout(this.availabilityTimer);
     this.availabilityTimer = null;
@@ -334,44 +366,70 @@ export class VoiceSessionController {
       return false;
     }
 
-    const utterance = new this.SpeechSynthesisUtterance(String(text || ''));
-    utterance.lang = this.language;
-    utterance.rate = 0.94;
+    this.speechParts = Array.isArray(text)
+      ? text.map((part) => String(part || '').trim()).filter(Boolean)
+      : splitSpeechText(text);
+    if (!this.speechParts.length) {
+      this.activeKind = null;
+      this.setStatus(sessionId, VOICE_STATUS.READY, 'Nothing to read aloud.');
+      return false;
+    }
+    this.speechPartIndex = 0;
     this.activeKind = 'speech';
     this.speechPaused = false;
     this._emitForOperation(sessionId, operation, 'speaking', 'Tutor speaking. Listening is off until you tap Speak.');
 
-    const voice = await waitForSpeechVoice(this.speechSynthesis, this.language, this.voiceTimeoutMs);
+    const voice = await waitForSpeechVoice(this.speechSynthesis, this.language, this.voiceTimeoutMs, this.voiceURI);
     if (!this._isOperationCurrent(sessionId, operation)) return false;
-    if (voice) utterance.voice = voice;
-    this.speechUtterance = utterance;
-    utterance.onstart = () => this._emitForOperation(sessionId, operation, 'speaking', 'Tutor speaking. Listening is off until you tap Speak.');
-    utterance.onend = () => {
+    const speakNextPart = () => {
       if (!this._isOperationCurrent(sessionId, operation)) return;
-      this.speechUtterance = null;
-      this.activeKind = null;
-      this.speechPaused = false;
-      this._emitForOperation(sessionId, operation, 'ready', 'Mic off. Tap Speak when you are ready.');
-    };
-    utterance.onerror = (event) => {
-      if (!this._isOperationCurrent(sessionId, operation)) return;
-      this.speechUtterance = null;
-      this.activeKind = null;
-      this.speechPaused = false;
-      this._emitForOperation(sessionId, operation, 'error', event?.error === 'canceled'
-        ? 'Speech was interrupted. Tap Replay or continue with the question.'
-        : 'The tutor could not read that aloud. Use the visible text or tap Replay.');
+      if (this.speechPartIndex >= this.speechParts.length) {
+        this.speechUtterance = null;
+        this.activeKind = null;
+        this.speechPaused = false;
+        this.speechParts = [];
+        this.speechPartIndex = 0;
+        this._emitForOperation(sessionId, operation, 'ready', 'Mic off. Tap Speak when you are ready.');
+        return;
+      }
+
+      const utterance = new this.SpeechSynthesisUtterance(this.speechParts[this.speechPartIndex]);
+      this.speechPartIndex += 1;
+      utterance.lang = this.language;
+      utterance.rate = this.rate;
+      if (voice) utterance.voice = voice;
+      this.speechUtterance = utterance;
+      utterance.onstart = () => this._emitForOperation(sessionId, operation, 'speaking', 'Tutor speaking. Listening is off until you tap Speak.');
+      utterance.onend = () => {
+        if (!this._isOperationCurrent(sessionId, operation)) return;
+        this.speechUtterance = null;
+        this.speechSequenceTimer = setTimeout(speakNextPart, 180);
+      };
+      utterance.onerror = (event) => {
+        if (!this._isOperationCurrent(sessionId, operation)) return;
+        this.speechUtterance = null;
+        this.activeKind = null;
+        this.speechPaused = false;
+        this.speechParts = [];
+        this.speechPartIndex = 0;
+        this._emitForOperation(sessionId, operation, 'error', event?.error === 'canceled'
+          ? 'Speech was interrupted. Tap Replay or continue with the question.'
+          : 'The tutor could not read that aloud. Use the visible text or tap Replay.');
+      };
+
+      try {
+        this.speechSynthesis.speak(utterance);
+      } catch {
+        this.speechUtterance = null;
+        this.activeKind = null;
+        this.speechParts = [];
+        this.speechPartIndex = 0;
+        this._emitForOperation(sessionId, operation, 'error', 'The tutor could not start read-aloud. Use the visible text or tap Replay.');
+      }
     };
 
-    try {
-      this.speechSynthesis.speak(utterance);
-      return true;
-    } catch {
-      this.speechUtterance = null;
-      this.activeKind = null;
-      this._emitForOperation(sessionId, operation, 'error', 'The tutor could not start read-aloud. Use the visible text or tap Replay.');
-      return false;
-    }
+    speakNextPart();
+    return true;
   }
 
   async listen(sessionId) {
@@ -514,6 +572,20 @@ export class VoiceSessionController {
     }
   }
 
+  setSpeechSettings({ voiceURI = this.voiceURI, rate = this.rate } = {}) {
+    this.voiceURI = voiceURI;
+    this.rate = Number.isFinite(rate) ? Math.min(1.15, Math.max(0.85, rate)) : this.rate;
+  }
+
+  stopSpeech(sessionId) {
+    if (!this.isCurrent(sessionId) || this.activeKind !== 'speech') return false;
+    this.operation += 1;
+    this._cancelCurrentSpeech();
+    this.activeKind = null;
+    this.setStatus(sessionId, VOICE_STATUS.READY, 'Read-aloud stopped. Tap Speak when you want to answer.');
+    return true;
+  }
+
   pauseSpeech(sessionId) {
     if (!this.isCurrent(sessionId) || this.activeKind !== 'speech' || this.speechPaused) return false;
     try {
@@ -589,6 +661,10 @@ export class VoiceSessionController {
   }
 
   _cancelCurrentSpeech() {
+    clearTimeout(this.speechSequenceTimer);
+    this.speechSequenceTimer = null;
+    this.speechParts = [];
+    this.speechPartIndex = 0;
     const utterance = this.speechUtterance;
     this.speechUtterance = null;
     if (utterance) {

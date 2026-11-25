@@ -764,6 +764,10 @@ class PublicQuestionGenerationView(APIView):
 class PublicQuestionTutorThrottle(AnonRateThrottle):
     scope = 'public_question_tutor'
 
+    def throttle_failure(self):
+        logger.warning('Interactive question tutor throttled by anonymous request limit.')
+        return super().throttle_failure()
+
 
 class PublicQuestionTutorView(APIView):
     """Return one ephemeral, current-question tutor response for Interactive Stage."""
@@ -775,6 +779,7 @@ class PublicQuestionTutorView(APIView):
         serializer = PublicQuestionTutorSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
+        request_started = time.monotonic()
 
         prompt = render_prompt(
             'question_generation/tutor_request.txt',
@@ -813,8 +818,9 @@ class PublicQuestionTutorView(APIView):
             if rate_limit_response is not None:
                 return rate_limit_response
             logger.warning(
-                'Interactive question tutor failed (provider=%s): %s',
-                provider or 'unknown', error or 'invalid response',
+                'Interactive question tutor failed (provider=%s, duration_ms=%s): %s',
+                provider or 'unknown', int((time.monotonic() - request_started) * 1000),
+                error or 'invalid response',
             )
             return Response(
                 {'error': 'The voice tutor could not respond just now. You can keep answering or try again.'},
@@ -823,12 +829,19 @@ class PublicQuestionTutorView(APIView):
 
         reply = result.get('reply')
         if not isinstance(reply, str) or not reply.strip() or len(reply) > 900:
-            logger.warning('Interactive question tutor returned an invalid reply.')
+            logger.warning(
+                'Interactive question tutor returned an invalid reply (provider=%s, duration_ms=%s).',
+                provider or 'unknown', int((time.monotonic() - request_started) * 1000),
+            )
             return Response(
                 {'error': 'The voice tutor could not form a clear response. Please try again.'},
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
             )
 
+        logger.info(
+            'Interactive question tutor completed (provider=%s, duration_ms=%s).',
+            provider or 'unknown', int((time.monotonic() - request_started) * 1000),
+        )
         return Response({'reply': reply.strip()}, status=status.HTTP_200_OK)
 
 
