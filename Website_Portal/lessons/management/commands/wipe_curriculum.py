@@ -71,6 +71,16 @@ class Command(BaseCommand):
                 'generated lesson plans and assessment questions.'
             ),
         )
+        parser.add_argument(
+            '--noinput',
+            '--no-input',
+            action='store_true',
+            dest='noinput',
+            help=(
+                'Skip the interactive confirmation for a noninteractive staging job. '
+                'Use only together with --execute.'
+            ),
+        )
 
     def handle(self, *args, **options):
         using = options['database']
@@ -112,11 +122,23 @@ class Command(BaseCommand):
                 '--delete-linked-records to explicitly allow those cascades.'
             )
 
-        confirmation = input(
-            'This permanently deletes curriculum rows. Type WIPE CURRICULUM to confirm: '
-        )
-        if confirmation.strip() != 'WIPE CURRICULUM':
-            raise CommandError('Confirmation did not match; no records were deleted.')
+        if options['noinput']:
+            self.stdout.write(self.style.WARNING(
+                'Interactive confirmation skipped by --noinput.'
+            ))
+        else:
+            try:
+                confirmation = input(
+                    'This permanently deletes curriculum rows. '
+                    'Type WIPE CURRICULUM to confirm: '
+                )
+            except EOFError as exc:
+                raise CommandError(
+                    'No interactive input is available. Re-run with --noinput '
+                    'from a trusted staging job after reviewing the dry-run output.'
+                ) from exc
+            if confirmation.strip() != 'WIPE CURRICULUM':
+                raise CommandError('Confirmation did not match; no records were deleted.')
 
         with transaction.atomic(using=using):
             # Recollect inside the transaction so the deletion plan reflects the
