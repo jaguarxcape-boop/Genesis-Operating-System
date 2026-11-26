@@ -23,7 +23,7 @@ export default function QuestionGeneratorLanding({
   return (
     <>
       <div className="public-questions-section-heading public-questions-mode-heading">
-        <div><h2 ref={headingRef} tabIndex={-1}>What would you like to assess?</h2></div>
+        <div><h2 ref={headingRef} tabIndex={-1}>What would you like to check?</h2></div>
          
       </div>
 
@@ -70,15 +70,15 @@ export default function QuestionGeneratorLanding({
             <span className="learn-choice-card-heading">
               <span className="learn-choice-icon"><Target size={28} aria-hidden="true" /></span>
             </span>
-            <strong className="learn-choice-title">Single-indicator practice</strong>
+            <strong className="learn-choice-title">Questions on one topic</strong>
             <span className="learn-choice-description">
-              Create questions focused on <strong>one curriculum indicator</strong>.
+              Create questions about one topic.
             </span>
             <span className="learn-choice-details">
-              Useful for: lesson checks, homework, and focused revision.
+              <strong>Good for:</strong> class checks, homework, and revision.
             </span>
             <span className="learn-choice-action">
-              Choose an indicator <ArrowRight size={18} aria-hidden="true" />
+              Choose a topic <ArrowRight size={18} aria-hidden="true" />
             </span>
           </button>
 
@@ -96,15 +96,15 @@ export default function QuestionGeneratorLanding({
             <span className="learn-choice-card-heading">
               <span className="learn-choice-icon"><FileText size={28} aria-hidden="true" /></span>
             </span>
-            <strong className="learn-choice-title">Multi-topic assessment</strong>
+            <strong className="learn-choice-title">Questions on several topics</strong>
             <span className="learn-choice-description">
-              Choose indicators from <strong>one or more topics</strong> in the same class and subject.
+              Choose topics for one test. Keep to one class and subject.
             </span>
             <span className="learn-choice-details">
-              Useful for: end-of-topic tests, mock exams, and end-of-term revision.
+              <strong>Good for:</strong> topic tests, mock exams, and end-of-term revision.
             </span>
             <span className="learn-choice-action">
-              Choose indicators <ArrowRight size={18} aria-hidden="true" />
+              Choose topics <ArrowRight size={18} aria-hidden="true" />
             </span>
           </button>
         </div>

@@ -26,38 +26,42 @@ export default function QuestionReviewStep({
 }) {
   return (
     <>
-      <div className="public-questions-section-heading">
-        <div>
-          <p className="public-questions-kicker">READY TO REVIEW</p>
-          <h2 ref={headingRef} tabIndex={-1}>Your questions</h2>
-          <p>{batch.questions.length} of {batch.quantity} requested · {batch.indicator.code} · {batch.indicator.subject}</p>
+      <section className="public-questions-review-toolbar" aria-labelledby="public-questions-review-title">
+        <div className="public-questions-review-heading">
+          <h2 id="public-questions-review-title" ref={headingRef} tabIndex={-1}>Review your questions</h2>
+          <p>
+            {batch.questions.length === batch.quantity
+              ? `${batch.questions.length} questions`
+              : `${batch.questions.length} of ${batch.quantity} requested`}
+            {'  |  '}{batch.indicator.code}{'  |  '}{batch.indicator.subject}
+          </p>
         </div>
-      </div>
-
-      <div className="public-questions-share">
-        <div>
-          <strong>Ready to use your questions?</strong>
-          <p>Download a Word document with a separate answer key, or present one question at a time.</p>
+        <div className="public-questions-review-actions">
+          <span>When you're ready</span>
+          <div className="public-questions-share-actions" aria-label="Question actions">
+            <button
+              type="button"
+              disabled={!batch.questions.length || editingIndex !== null || exporting}
+              onClick={exportQuestions}
+            >
+              <Download size={18} aria-hidden="true" />
+              {exporting ? 'Exporting...' : 'Export to Word'}
+            </button>
+            <button
+              type="button"
+              className="primary"
+              disabled={!batch.questions.length || editingIndex !== null}
+              onClick={handleOpenProjection}
+            >
+              <Presentation size={18} aria-hidden="true" /> Project questions
+            </button>
+          </div>
         </div>
-        <div className="public-questions-share-actions">
-          <button
-            type="button"
-            disabled={!batch.questions.length || editingIndex !== null || exporting}
-            onClick={exportQuestions}
-          >
-            <Download size={18} aria-hidden="true" />
-            {exporting ? 'Exporting…' : 'Export to Word'}
-          </button>
-          <button
-            type="button"
-            className="primary"
-            disabled={!batch.questions.length || editingIndex !== null}
-            onClick={handleOpenProjection}
-          >
-            <Presentation size={18} aria-hidden="true" /> Project questions
-          </button>
-        </div>
-      </div>
+        <p className="public-questions-review-guidance" role="note">
+          <AlertCircle size={16} aria-hidden="true" />
+          <span>Check each question's wording, options, and answer before exporting or presenting.</span>
+        </p>
+      </section>
 
       {editingIndex !== null && (
         <p role="status">Save or cancel your edit before exporting or projecting.</p>
@@ -69,11 +73,6 @@ export default function QuestionReviewStep({
           <span>{exportError}</span>
         </div>
       )}
-
-      <div className="public-questions-ai-notice" role="note">
-        <AlertCircle size={16} aria-hidden="true" />
-        <p><strong>Review notice:</strong> Check the wording, options, and answer for every question before exporting or presenting.</p>
-      </div>
 
       {batch.questions.length < batch.quantity && (
         <div className="public-questions-notice public-questions-notice--warning" role="status">

@@ -403,11 +403,16 @@
 .public-questions-edit h3 { margin: 0 0 8px; }
 .public-questions-edit label { margin: 6px 0 0; }
 .public-questions-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
-.public-questions-share { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 18px; background: var(--learn-surface-raised); border: 1px solid var(--learn-border); border-radius: 14px; }
-.public-questions-share > div:first-child { flex: 1 1 260px; }
-.public-questions-share p { margin: 4px 0 0; font-size: .875rem; }
+.public-questions-review-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px 20px; margin: 14px 0 12px; padding: 18px; background: var(--learn-surface-raised); border: 1px solid var(--learn-border); border-radius: 14px; }
+.public-questions-review-heading { min-width: 0; }
+.public-questions-review-heading h2 { margin: 0 0 6px; font-size: clamp(1.35rem, 3vw, 1.7rem); line-height: 1.25; }
+.public-questions-review-heading p { margin: 0; color: var(--learn-muted); font-size: .875rem; line-height: 1.5; overflow-wrap: anywhere; }
+.public-questions-review-actions { display: grid; justify-items: end; gap: 7px; }
+.public-questions-review-actions > span { color: var(--learn-muted); font-size: .75rem; font-weight: 700; }
 .public-questions-share-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .public-questions-share-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.public-questions-review-guidance { display: flex; grid-column: 1 / -1; align-items: flex-start; gap: 8px; margin: 0; padding-top: 11px; color: var(--learn-muted); border-top: 1px solid var(--learn-border); font-size: .8125rem; line-height: 1.5; }
+.public-questions-review-guidance svg { flex: 0 0 auto; margin-top: 2px; color: var(--learn-accent); }
 .public-questions .question-projection {
   --projection-bg: hsl(215 50% 9%);
   --projection-surface: hsl(215 38% 15%);
@@ -564,8 +569,11 @@
   .public-questions-bulk-actions button.danger { flex: 1 1 auto; }
   .public-questions-bulk-action-full { display: none; }
   .public-questions-bulk-action-compact { display: inline; }
+  .public-questions-review-toolbar { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 14px; }
+  .public-questions-review-actions { justify-items: stretch; }
   .public-questions-share-actions { width: 100%; }
-  .public-questions-share-actions button { flex: 1 1 100%; }
+  .public-questions-share-actions button { flex: 1 1 150px; }
+  .public-questions-review-guidance { grid-column: auto; }
   .question-projection-header, .question-projection-footer { gap: 8px; padding-inline: 12px; }
   .question-projection-context { display: none; }
   .question-projection-header .question-projection-brand { flex: 1; }

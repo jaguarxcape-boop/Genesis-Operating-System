@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, Navigate, NavLink, Route, Routes, useBeforeUnload, useBlocker, useLocation, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, Route, Routes, useBeforeUnload, useBlocker, useLocation, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import {
   ArrowRight,
@@ -8,10 +8,14 @@ import {
   CalendarDays,
   Check,
   CheckCircle2,
+  ClipboardCheck,
   ChevronLeft,
+  ChevronDown,
   ChevronRight,
+  Ellipsis,
   FileCheck,
   FileText,
+  GraduationCap,
   History,
   Layers,
   Menu,
@@ -25,6 +29,8 @@ import {
   Sun,
   Volume2,
   VolumeX,
+  UsersRound,
+  X,
 } from 'lucide-react';
 import { useThemeStore } from '../../store/themeStore';
 import { useSound } from '../../hooks/useSound';
@@ -38,16 +44,23 @@ import PrivacyPolicy from '../Marketing/PrivacyPolicy';
 import BlogList from './BlogList';
 import BlogDetail from './BlogDetail';
 import PublicQuestionGenerator from './PublicQuestionGenerator';
-import { getLearnPageMetadata, LEARN_PATHS, LEARN_PRIMARY_NAV } from './learnRoutes';
+import { getLearnPageMetadata, LEARN_PATHS } from './learnRoutes';
 import './LearnWorkspace.css';
 
 const NAV_ICONS = {
   home: BookOpen,
+  assessment: ClipboardCheck,
+  learning: GraduationCap,
   create: FileText,
   guide: BookOpenCheck,
   materials: History,
   blog: Newspaper,
   'ai-coach': Sparkles,
+  lesson: CalendarDays,
+  notes: NotebookPen,
+  more: Ellipsis,
+  team: UsersRound,
+  privacy: ShieldCheck,
 };
 
 function useLocalPlans() {
@@ -69,7 +82,130 @@ function useLocalPlans() {
 }
 
 function Dashboard() {
-  return <CreateChoices isHome />;
+  const { playSelect } = useSound();
+  return (
+    <section className="learn-page learn-tool-categories" aria-labelledby="learn-category-title">
+      <div className="learn-page-intro">
+        <h1 id="learn-category-title">What would you like to create today?</h1>
+        <p>Choose a starting point. We'll help you create the right materials for your class.</p>
+      </div>
+      <div className="learn-choice-grid learn-choice-grid--two">
+        <ToolCategoryCard
+          to={LEARN_PATHS.ASSESSMENT}
+          icon={ClipboardCheck}
+          title="Assessment Tools"
+          description="Create objective questions to check learner understanding."
+          examples={[
+            'Short quizzes for one indicator',
+            'Multi-topic assessments, mock exams, and term revision',
+          ]}
+          action="Explore assessment tools"
+          onSelect={playSelect}
+        />
+        <ToolCategoryCard
+          to={LEARN_PATHS.LEARNING}
+          icon={GraduationCap}
+          title="Learning Tools"
+          description="Create lesson plans for teachers and learning notes for learners."
+          examples={[
+            'Weekly lesson plans',
+            'Learner study notes and practice exercises',
+          ]}
+          action="Explore learning tools"
+          onSelect={playSelect}
+          variant="learning"
+        />
+      </div>
+    </section>
+  );
+}
+
+function ToolCategoryCard({ to, icon: Icon, title, description, examples, action, onSelect, variant = 'assessment' }) {
+  return (
+    <Link className={`learn-category-card learn-category-card--${variant}`} to={to} onClick={onSelect}>
+      <span className="learn-category-icon"><Icon size={28} strokeWidth={1.8} aria-hidden="true" /></span>
+      <strong>{title}</strong>
+      <span className="learn-category-description">{description}</span>
+      {examples?.length > 0 && (
+        <ul className="learn-category-examples" aria-label={`${title} examples`}>
+          {examples.map((example) => <li key={example}>{example}</li>)}
+        </ul>
+      )}
+      <span className="learn-category-action">{action}<ArrowRight size={18} aria-hidden="true" /></span>
+    </Link>
+  );
+}
+
+function DashboardToolCard({ to, icon: Icon, title, description, action }) {
+  const { playSelect } = useSound();
+  return (
+    <Link className="learn-dashboard-tool-card" to={to} onClick={() => playSelect()}>
+      <span className="learn-dashboard-tool-icon"><Icon size={24} strokeWidth={1.8} aria-hidden="true" /></span>
+      <strong>{title}</strong>
+      <span className="learn-category-description">{description}</span>
+      <span className="learn-category-action">{action}<ArrowRight size={18} aria-hidden="true" /></span>
+    </Link>
+  );
+}
+
+function CategoryDashboard({ title, description, category, children }) {
+  const { playNavigate } = useSound();
+  return (
+    <section className="learn-page learn-category-dashboard" aria-labelledby="learn-dashboard-title">
+      <Link className="learn-category-back" to="/" onClick={() => playNavigate()}>
+        <ChevronLeft size={17} aria-hidden="true" /> All tools
+      </Link>
+      <div className="learn-page-intro">
+        <span className="learn-eyebrow">{category}</span>
+        <h1 id="learn-dashboard-title">{title}</h1>
+        <p>{description}</p>
+      </div>
+      <div className="learn-dashboard-tool-grid">{children}</div>
+    </section>
+  );
+}
+
+function AssessmentDashboard() {
+  return (
+    <CategoryDashboard
+      category="ASSESSMENT"
+      title="Assessment Tools"
+      description="Create questions and assessment materials to evaluate learner understanding."
+    >
+      <DashboardToolCard
+        to={LEARN_PATHS.AI_COACH}
+        icon={ClipboardCheck}
+        title="Objective Questions"
+        description="Build curriculum-aligned objective question practice or a multi-topic assessment."
+        action="Open question generator"
+      />
+    </CategoryDashboard>
+  );
+}
+
+function LearningDashboard() {
+  return (
+    <CategoryDashboard
+      category="LEARNING"
+      title="Learning Tools"
+      description="Prepare teaching and learning materials for your classroom."
+    >
+      <DashboardToolCard
+        to="/create?type=lesson_plan"
+        icon={CalendarDays}
+        title="Lesson Plan"
+        description="Plan what to teach, how to teach it, and what learners should achieve."
+        action="Create a lesson plan"
+      />
+      <DashboardToolCard
+        to="/create?type=learner_notes"
+        icon={NotebookPen}
+        title="Learner Notes"
+        description="Prepare clear, curriculum-based notes learners can understand and revise."
+        action="Create learner notes"
+      />
+    </CategoryDashboard>
+  );
 }
 
 function CreateChoices({ isHome = false }) {
@@ -598,76 +734,180 @@ function MaterialsLibrary() {
   );
 }
 
-function WorkspaceNav({ isCollapsed, onNavigate }) {
-  const { playNavigate } = useSound();
+function WorkspaceNav({ isCollapsed, isMobileOpen, isMobileViewport, onNavigate, onOpenNavigation, onExpandNavigation, sidebarRef }) {
+  const { playNavigate, playClick } = useSound();
   const location = useLocation();
+  const [isCreateExpanded, setIsCreateExpanded] = useState(() => (
+    [LEARN_PATHS.CREATE, LEARN_PATHS.ASSESSMENT, LEARN_PATHS.LEARNING, LEARN_PATHS.AI_COACH].includes(location.pathname)
+  ));
+  const [isMoreExpanded, setIsMoreExpanded] = useState(false);
+  const createPaths = [LEARN_PATHS.CREATE, LEARN_PATHS.ASSESSMENT, LEARN_PATHS.LEARNING, LEARN_PATHS.AI_COACH];
+  const morePaths = [LEARN_PATHS.GUIDE, LEARN_PATHS.BLOG, LEARN_PATHS.TEAM, LEARN_PATHS.PRIVACY];
+  const isCreateActive = createPaths.includes(location.pathname);
+  const isMoreActive = morePaths.some((path) => location.pathname === path || location.pathname.startsWith(`${path}/`));
+  const isCreateSubnavExpanded = !isCollapsed && isCreateExpanded;
+  const isMoreSubnavExpanded = !isCollapsed && isMoreExpanded;
+  const playAndClose = () => { playNavigate(); if (isMobileOpen) onNavigate({ focusMain: true }); };
 
-  const activeId = LEARN_PRIMARY_NAV.find((item) => item.path === location.pathname)?.id ?? '';
+  useEffect(() => {
+    if (isCreateActive) setIsCreateExpanded(true);
+    if (isMoreActive) setIsMoreExpanded(true);
+  }, [isCreateActive, isMoreActive]);
+
+  const renderNavLink = ({ id, label, path, end = true, className = '' }) => {
+    const Icon = NAV_ICONS[id];
+    const [targetPath, targetQuery = ''] = path.split('?');
+    const isSelected = targetQuery
+      ? location.pathname === targetPath && location.search === `?${targetQuery}`
+      : location.pathname === targetPath || (!end && location.pathname.startsWith(`${targetPath}/`));
+    return (
+      <Link
+        key={`${id}-${path}`}
+        to={path}
+        className={`learn-nav-link${isSelected ? ' is-active' : ''}${className ? ` ${className}` : ''}`}
+        aria-label={label}
+        aria-current={isSelected ? 'page' : undefined}
+        title={isCollapsed ? label : undefined}
+        onClick={playAndClose}
+      >
+        <Icon size={18} aria-hidden="true" />
+        <span className="learn-nav-label">{label}</span>
+      </Link>
+    );
+  };
+
+  const createLinks = [
+    { id: 'create', label: 'Create materials', path: LEARN_PATHS.CREATE },
+    { id: 'assessment', label: 'Assessment Tools', path: LEARN_PATHS.ASSESSMENT },
+    { id: 'ai-coach', label: 'Objective Questions', path: LEARN_PATHS.AI_COACH },
+    { id: 'learning', label: 'Learning Tools', path: LEARN_PATHS.LEARNING },
+    { id: 'lesson', label: 'Lesson Plan', path: `${LEARN_PATHS.CREATE}?type=lesson_plan` },
+    { id: 'notes', label: 'Learner Notes', path: `${LEARN_PATHS.CREATE}?type=learner_notes` },
+  ];
+  const moreLinks = [
+    { id: 'guide', label: 'How it works', path: LEARN_PATHS.GUIDE },
+    { id: 'blog', label: 'Blog', path: LEARN_PATHS.BLOG },
+    { id: 'team', label: 'Meet the team', path: LEARN_PATHS.TEAM },
+    { id: 'privacy', label: 'Privacy', path: LEARN_PATHS.PRIVACY },
+  ];
 
   return (
     <>
-      <a
-        className="learn-skip-content"
-        href="#learn-main"
-        onClick={(e) => {
-          e.preventDefault();
-          document.getElementById('learn-main')?.focus();
-        }}
+      <aside
+        ref={sidebarRef}
+        id="learn-sidebar"
+        className={`learn-sidebar${isCollapsed ? ' is-collapsed' : ' is-expanded'}${isMobileOpen ? ' is-mobile-open' : ''}`}
+        role={isMobileOpen ? 'dialog' : undefined}
+        aria-label="Main navigation"
+        aria-modal={isMobileOpen ? 'true' : undefined}
+        aria-hidden={isMobileViewport && !isMobileOpen}
+        inert={isMobileViewport && !isMobileOpen ? true : undefined}
       >
-        Skip to main content
-      </a>
-      <aside className={`learn-sidebar${isCollapsed ? ' is-collapsed' : ' is-expanded'}`} aria-label="Learn app navigation">
         <div className="learn-sidebar-brand">
-          <Link to="/" className="learn-brand-link" aria-label="GenesisOs AI Coach home">
+          <Link to="/" className="learn-brand-link" aria-label="GenesisOs AI Coach home" onClick={playAndClose}>
             <span className="learn-brand-icon"><BookOpenCheck size={21} aria-hidden="true" /></span>
           </Link>
           <span className="learn-sidebar-brand-copy"><strong>GenesisOs AI Coach</strong><small>TEACHER WORKSPACE</small></span>
+          <button type="button" className="learn-sidebar-close" aria-label="Close navigation" onClick={() => onNavigate()}>
+            <X size={19} aria-hidden="true" />
+          </button>
         </div>
         <nav id="learn-sidebar-navigation" className="learn-sidebar-nav" aria-label="Main navigation">
           <span className="learn-nav-caption">WORKSPACE</span>
-          {LEARN_PRIMARY_NAV.map(({ id, label, path }) => {
-            const Icon = NAV_ICONS[id];
-            return (
-            <NavLink
-              key={id}
-              to={path}
-              end={id === 'home'}
-              className={`learn-nav-link${activeId === id ? ' is-active' : ''}`}
-              aria-label={label}
-              aria-current={activeId === id ? 'page' : undefined}
-              title={isCollapsed ? label : undefined}
+          {renderNavLink({ id: 'home', label: 'Home', path: LEARN_PATHS.HOME })}
+
+          <div className="learn-nav-group">
+            <button
+              type="button"
+              className={`learn-nav-link learn-nav-group-toggle${isCreateActive ? ' is-active' : ''}`}
+              aria-expanded={isCreateSubnavExpanded}
+              aria-controls="learn-create-subnav"
+              aria-label={isCreateSubnavExpanded ? 'Collapse Create navigation' : 'Expand Create navigation'}
+              title={isCollapsed ? 'Create' : undefined}
               onClick={() => {
-                playNavigate();
-                if (window.matchMedia('(max-width: 720px)').matches) onNavigate();
+                playClick();
+                if (isCollapsed) {
+                  setIsCreateExpanded(true);
+                  onExpandNavigation();
+                } else {
+                  setIsCreateExpanded((expanded) => !expanded);
+                }
               }}
             >
-              <Icon size={18} aria-hidden="true" /><span className="learn-nav-label">{label}</span>
-            </NavLink>
-            );
-          })}
+              <FileText size={18} aria-hidden="true" />
+              <span className="learn-nav-label">Create</span>
+              <ChevronDown className="learn-nav-group-chevron" size={16} aria-hidden="true" />
+            </button>
+            <div className="learn-nav-subnav" id="learn-create-subnav" hidden={!isCreateExpanded || isCollapsed}>
+                {createLinks.slice(0, 1).map((item) => renderNavLink({ ...item, className: 'learn-nav-sublink' }))}
+                <span className="learn-nav-subheading">ASSESSMENT</span>
+                {createLinks.slice(1, 3).map((item) => renderNavLink({ ...item, className: 'learn-nav-sublink' }))}
+                <span className="learn-nav-subheading">LEARNING</span>
+                {createLinks.slice(3).map((item) => renderNavLink({ ...item, className: 'learn-nav-sublink' }))}
+            </div>
+          </div>
+
+          {renderNavLink({ id: 'materials', label: 'Saved materials', path: LEARN_PATHS.MATERIALS })}
+          <div className="learn-nav-group">
+            <button
+              type="button"
+              className={`learn-nav-link learn-nav-group-toggle${isMoreActive ? ' is-active' : ''}`}
+              aria-expanded={isMoreSubnavExpanded}
+              aria-controls="learn-more-subnav"
+              aria-label={isMoreSubnavExpanded ? 'Collapse More navigation' : 'Expand More navigation'}
+              title={isCollapsed ? 'More' : undefined}
+              onClick={() => {
+                playClick();
+                if (isCollapsed) {
+                  setIsMoreExpanded(true);
+                  onExpandNavigation();
+                } else {
+                  setIsMoreExpanded((expanded) => !expanded);
+                }
+              }}
+            >
+              <Ellipsis size={18} aria-hidden="true" />
+              <span className="learn-nav-label">More</span>
+              <ChevronDown className="learn-nav-group-chevron" size={16} aria-hidden="true" />
+            </button>
+            <div className="learn-nav-subnav" id="learn-more-subnav" hidden={!isMoreExpanded || isCollapsed}>
+                {moreLinks.map((item) => renderNavLink({ ...item, end: item.id !== 'blog', className: 'learn-nav-sublink' }))}
+            </div>
+          </div>
         </nav>
         <div className="learn-sidebar-footnote">
           <CheckCircle2 size={16} aria-hidden="true" />
           <span className="learn-sidebar-footnote-copy">Curriculum-grounded for Ghanaian Basic Schools.</span>
         </div>
       </aside>
-      {!isCollapsed && <button className="learn-sidebar-backdrop" type="button" aria-label="Close navigation" onClick={onNavigate} />}
+      <div
+        className={`learn-sidebar-backdrop${isMobileOpen ? ' is-visible' : ''}`}
+        aria-hidden="true"
+        onClick={() => onNavigate()}
+      />
       <nav className="learn-mobile-nav" aria-label="Mobile navigation">
-        {LEARN_PRIMARY_NAV.map(({ id, mobileLabel, path }) => {
-          const Icon = NAV_ICONS[id];
-          return (
-          <NavLink
-            key={id}
-            to={path}
-            end={id === 'home'}
-            className={`learn-mobile-nav-link${activeId === id ? ' is-active' : ''}`}
-            aria-current={activeId === id ? 'page' : undefined}
-            onClick={() => { playNavigate(); onNavigate(); }}
-          >
-            <Icon size={18} aria-hidden="true" /><span>{mobileLabel}</span>
-          </NavLink>
-          );
-        })}
+        {renderNavLink({ id: 'home', label: 'Home', path: LEARN_PATHS.HOME, className: 'learn-mobile-nav-link' })}
+        <button
+          type="button"
+          className={`learn-nav-link learn-mobile-nav-link${isCreateActive ? ' is-active' : ''}`}
+          aria-label="Open Create navigation"
+          aria-haspopup="dialog"
+          aria-controls="learn-sidebar"
+          onClick={(event) => { playClick(); setIsCreateExpanded(true); onOpenNavigation(event.currentTarget); }}
+        >
+          <FileText size={18} aria-hidden="true" /><span>Create</span>
+        </button>
+        {renderNavLink({ id: 'materials', label: 'Saved', path: LEARN_PATHS.MATERIALS, className: 'learn-mobile-nav-link' })}
+        <button
+          type="button"
+          className={`learn-nav-link learn-mobile-nav-link${isMoreActive ? ' is-active' : ''}`}
+          aria-label="More navigation options"
+          aria-haspopup="dialog"
+          aria-controls="learn-sidebar"
+          onClick={(event) => { playClick(); setIsMoreExpanded(true); onOpenNavigation(event.currentTarget); }}
+        >
+          <Ellipsis size={18} aria-hidden="true" /><span>More</span>
+        </button>
       </nav>
     </>
   );
@@ -714,7 +954,13 @@ export default function LearnWorkspace() {
   const { isMuted, toggleMute, playToggle } = useSound();
   const plans = useLocalPlans();
   const location = useLocation();
+  const [isMobileViewport, setIsMobileViewport] = useState(() => window.matchMedia('(max-width: 720px)').matches);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(true);
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+  const sidebarRef = useRef(null);
+  const sidebarToggleRef = useRef(null);
+  const mobileNavReturnFocusRef = useRef(null);
+  const previousRouteRef = useRef(`${location.pathname}${location.search}`);
   const [hasActiveCreationDraft, setHasActiveCreationDraft] = useState(false);
   const [hasQuestionDraft, setHasQuestionDraft] = useState(false);
   const pageMeta = useMemo(() => {
@@ -728,6 +974,82 @@ export default function LearnWorkspace() {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(max-width: 720px)');
+    const updateViewport = () => setIsMobileViewport(mediaQuery.matches);
+    updateViewport();
+    if (mediaQuery.addEventListener) mediaQuery.addEventListener('change', updateViewport);
+    else mediaQuery.addListener(updateViewport);
+    return () => {
+      if (mediaQuery.removeEventListener) mediaQuery.removeEventListener('change', updateViewport);
+      else mediaQuery.removeListener(updateViewport);
+    };
+  }, []);
+
+  const closeMobileNavigation = useCallback(({ focusMain = false } = {}) => {
+    setIsMobileNavOpen(false);
+    requestAnimationFrame(() => {
+      const target = focusMain ? document.getElementById('learn-main') : mobileNavReturnFocusRef.current || sidebarToggleRef.current;
+      target?.focus();
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!isMobileNavOpen) return undefined;
+    const sidebar = sidebarRef.current;
+    const previousOverflow = document.body.style.overflow;
+    const focusableSelector = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    const getFocusable = () => Array.from(sidebar?.querySelectorAll(focusableSelector) || [])
+      .filter((element) => !element.hasAttribute('hidden') && element.getAttribute('aria-hidden') !== 'true' && element.getClientRects().length > 0);
+    document.body.style.overflow = 'hidden';
+    getFocusable()[0]?.focus();
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeMobileNavigation();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const focusable = getFocusable();
+      if (!focusable.length) {
+        event.preventDefault();
+        sidebar?.focus();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (!sidebar?.contains(document.activeElement)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      } else if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isMobileNavOpen, closeMobileNavigation]);
+
+  useEffect(() => {
+    if (!isMobileViewport) setIsMobileNavOpen(false);
+  }, [isMobileViewport]);
+
+  useEffect(() => {
+    const currentRoute = `${location.pathname}${location.search}`;
+    if (previousRouteRef.current !== currentRoute) {
+      previousRouteRef.current = currentRoute;
+      if (isMobileNavOpen) closeMobileNavigation({ focusMain: true });
+    }
+  }, [location.pathname, location.search, isMobileNavOpen, closeMobileNavigation]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -776,27 +1098,50 @@ export default function LearnWorkspace() {
           description: 'A curriculum-grounded teaching and learning assistant for Ghanaian schools.',
         })}</script>
       </Helmet>
-      <header className="learn-topbar">
+      <a
+        className="learn-skip-content"
+        href="#learn-main"
+        onClick={(event) => {
+          event.preventDefault();
+          document.getElementById('learn-main')?.focus();
+        }}
+      >
+        Skip to main content
+      </a>
+      <header
+        inert={isMobileNavOpen ? true : undefined}
+        className={`learn-topbar${[LEARN_PATHS.HOME, LEARN_PATHS.ASSESSMENT, LEARN_PATHS.LEARNING].includes(location.pathname) ? ' has-page-heading' : ''}`}
+      >
         <button
           type="button"
+          ref={sidebarToggleRef}
           className="learn-sidebar-toggle"
-          aria-label={isSidebarCollapsed ? 'Open navigation' : 'Close navigation'}
-          aria-expanded={!isSidebarCollapsed}
-          aria-controls="learn-sidebar-navigation"
-          title={isSidebarCollapsed ? 'Open navigation' : 'Close navigation'}
-          onClick={() => {
+          aria-label={(isMobileViewport ? isMobileNavOpen : !isSidebarCollapsed) ? 'Close navigation' : 'Open navigation'}
+          aria-expanded={isMobileViewport ? isMobileNavOpen : !isSidebarCollapsed}
+          aria-controls="learn-sidebar"
+          title={(isMobileViewport ? isMobileNavOpen : !isSidebarCollapsed) ? 'Close navigation' : 'Open navigation'}
+          onClick={(event) => {
             playToggle();
-            setIsSidebarCollapsed((collapsed) => !collapsed);
+            if (isMobileViewport) {
+              if (isMobileNavOpen) {
+                closeMobileNavigation();
+              } else {
+                mobileNavReturnFocusRef.current = event.currentTarget;
+                setIsMobileNavOpen(true);
+              }
+            } else {
+              setIsSidebarCollapsed((collapsed) => !collapsed);
+            }
           }}
         >
-          <Menu size={20} aria-hidden="true" />
+          {isMobileViewport && isMobileNavOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
         </button>
         <Link className="learn-mobile-brand" to="/" aria-label="GenesisOs AI Coach home">
           <span className="learn-brand-icon"><BookOpenCheck size={20} aria-hidden="true" /></span><strong>GenesisOs AI Coach</strong>
         </Link>
         <div className="learn-topbar-title">
-          <strong>Welcome to GenesisOs AI Coach</strong>
-          <span>Build curriculum-grounded materials for your class.</span>
+          <strong>{pageMeta.heading || pageMeta.label || 'GenesisOs AI Coach'}</strong>
+          <span>{pageMeta.description}</span>
         </div>
         <div className="learn-topbar-actions">
           <span className="learn-country-chip"><span>GH</span> Ghana · NaCCA</span>
@@ -830,12 +1175,28 @@ export default function LearnWorkspace() {
         </div>
       </header>
 
-      <div className={`learn-workspace-layout${isSidebarCollapsed ? ' is-sidebar-collapsed' : ''}`}>
-        <WorkspaceNav isCollapsed={isSidebarCollapsed} onNavigate={() => setIsSidebarCollapsed(true)} />
-        <main className="learn-main-content" id="learn-main" tabIndex={-1}>
+      <div className={`learn-workspace-layout${isSidebarCollapsed && !isMobileNavOpen ? ' is-sidebar-collapsed' : ''}`}>
+        <WorkspaceNav
+          isCollapsed={isSidebarCollapsed && !isMobileNavOpen}
+          isMobileOpen={isMobileNavOpen}
+          isMobileViewport={isMobileViewport}
+          sidebarRef={sidebarRef}
+          onNavigate={({ focusMain = false } = {}) => {
+            setIsSidebarCollapsed(true);
+            closeMobileNavigation({ focusMain });
+          }}
+          onOpenNavigation={(trigger) => {
+            mobileNavReturnFocusRef.current = trigger;
+            setIsMobileNavOpen(true);
+          }}
+          onExpandNavigation={() => setIsSidebarCollapsed(false)}
+        />
+        <main className="learn-main-content" id="learn-main" tabIndex={-1} inert={isMobileNavOpen ? true : undefined}>
           <div key={location.pathname} className="learn-route-stage">
             <Routes>
               <Route path={LEARN_PATHS.HOME} element={<Dashboard />} />
+              <Route path={LEARN_PATHS.ASSESSMENT} element={<AssessmentDashboard />} />
+              <Route path={LEARN_PATHS.LEARNING} element={<LearningDashboard />} />
               <Route path={LEARN_PATHS.CREATE} element={<CreateMaterial onWorkflowStateChange={setHasActiveCreationDraft} />} />
               <Route path={LEARN_PATHS.TEAM} element={<TeamPage />} />
               <Route path={LEARN_PATHS.GUIDE} element={<GettingStartedPage />} />

@@ -1,5 +1,7 @@
 export const LEARN_PATHS = Object.freeze({
   HOME: '/',
+  ASSESSMENT: '/assessment',
+  LEARNING: '/learning',
   CREATE: '/create',
   TEAM: '/team',
   GUIDE: '/guide',
@@ -17,9 +19,9 @@ export const LEARN_ROUTES = Object.freeze([
     path: LEARN_PATHS.HOME,
     label: 'Home',
     mobileLabel: 'Home',
-    primaryNavigation: true,
-    title: 'Ghana NaCCA Lesson Plans & Learner Notes | GenesisOs AI Coach',
-    description: 'Create Ghana NaCCA-aligned lesson plans and learner notes for Basic Schools. Choose a material, select your curriculum, then review and edit your draft.',
+    heading: 'What would you like to create today?',
+    title: 'Create Classroom Materials | GenesisOs AI Coach',
+    description: "Choose a starting point. We'll help you create the right materials for your class.",
     robots: 'index,follow,max-image-preview:large',
   },
   {
@@ -27,9 +29,28 @@ export const LEARN_ROUTES = Object.freeze([
     path: LEARN_PATHS.CREATE,
     label: 'Create materials',
     mobileLabel: 'Create',
-    primaryNavigation: true,
     title: 'Create Learning Materials | GenesisOs AI Coach',
     description: 'Prepare Ghana NaCCA-aligned lesson plans and learner notes with GenesisOs AI Coach.',
+    robots: 'noindex,follow',
+  },
+  {
+    id: 'assessment',
+    path: LEARN_PATHS.ASSESSMENT,
+    label: 'Assessment tools',
+    mobileLabel: 'Assessment',
+    heading: 'Assessment Tools',
+    title: 'Assessment Tools | GenesisOs AI Coach',
+    description: 'Create questions and assessment materials to evaluate learner understanding.',
+    robots: 'noindex,follow',
+  },
+  {
+    id: 'learning',
+    path: LEARN_PATHS.LEARNING,
+    label: 'Learning tools',
+    mobileLabel: 'Learning',
+    heading: 'Learning Tools',
+    title: 'Learning Tools | GenesisOs AI Coach',
+    description: 'Prepare teaching and learning materials for your classroom.',
     robots: 'noindex,follow',
   },
   {
@@ -37,7 +58,6 @@ export const LEARN_ROUTES = Object.freeze([
     path: LEARN_PATHS.GUIDE,
     label: 'How it works',
     mobileLabel: 'Guide',
-    primaryNavigation: true,
     title: 'How It Works | GenesisOs AI Coach',
     description: 'See how GenesisOs AI Coach helps Ghanaian teachers move from curriculum selection to classroom-ready learning materials.',
     robots: 'index,follow,max-image-preview:large',
@@ -47,7 +67,6 @@ export const LEARN_ROUTES = Object.freeze([
     path: LEARN_PATHS.MATERIALS,
     label: 'Saved materials',
     mobileLabel: 'Library',
-    primaryNavigation: true,
     title: 'Saved Learning Materials | GenesisOs AI Coach',
     description: 'Review and manage lesson plans and learner notes created with GenesisOs AI Coach.',
     robots: 'noindex,follow',
@@ -71,7 +90,6 @@ export const LEARN_ROUTES = Object.freeze([
     path: LEARN_PATHS.BLOG,
     label: 'Blog',
     mobileLabel: 'Blog',
-    primaryNavigation: true,
     title: 'GenesisOs AI Coach Blog | NaCCA Curriculum & Teaching Resources',
     description: 'Read the GenesisOs AI Coach blog for NaCCA curriculum guides, lesson planning tips, and teaching resources for Ghanaian Basic Schools.',
     robots: 'index,follow,max-image-preview:large',
@@ -81,14 +99,12 @@ export const LEARN_ROUTES = Object.freeze([
     path: LEARN_PATHS.AI_COACH,
     label: 'Objective questions',
     mobileLabel: 'Questions',
-    primaryNavigation: true,
     title: 'WAEC Question Generator | GenesisOs AI Coach',
-    description: 'Generate WAEC-standard objective questions that test critical thinking. AI-powered question generation aligned with curriculum indicators.',
+    heading: 'Objective Questions',
+    description: 'Create curriculum-based multiple-choice questions for your class.',
     robots: 'noindex,follow',
   },
 ]);
-
-export const LEARN_PRIMARY_NAV = LEARN_ROUTES.filter((route) => route.primaryNavigation);
 
 export function getLearnPageMetadata(pathname) {
   const normalizedPath = pathname.replace(/\/+$/, '') || LEARN_PATHS.HOME;
