@@ -27,7 +27,7 @@
   margin-bottom: 14px;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 560px) {
   .learner-plan-wizard .material-type-step {
     position: fixed;
     inset: 64px 0 calc(138px + env(safe-area-inset-bottom, 0px));
@@ -281,7 +281,7 @@
   display: none;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 560px) {
   .material-type-mobile-continue {
     display: flex;
     align-items: center;
@@ -304,7 +304,7 @@
   }
 }
 
-@media (max-width: 860px) {
+@media (max-width: 560px) {
   .material-type-carousel-controls {
     display: flex;
     align-items: center;
@@ -1018,4 +1018,178 @@
     font-size: 0.92rem;
     margin-top: 12px;
   }
+}
+
+/* Material selection: spacious, editorial cards inspired by the Learn reference. */
+@media (min-width: 861px) {
+  .material-type-step .step-section-heading {
+    margin-bottom: 22px;
+  }
+
+  .material-type-step .step-section-title {
+    font-size: clamp(1.55rem, 2.1vw, 1.9rem);
+    letter-spacing: -0.035em;
+  }
+
+  .material-type-step .step-section-desc {
+    max-width: 690px;
+    margin-top: 7px;
+    color: var(--wizard-text-secondary, #64748b);
+    font-size: 0.88rem;
+    line-height: 1.55;
+  }
+
+  .material-type-step .experience-types-grid {
+    gap: 16px;
+    margin-bottom: 12px;
+  }
+
+  .material-type-step .experience-type-card {
+    min-height: 220px;
+    padding: 20px;
+    overflow: hidden;
+    align-items: stretch;
+    gap: 0;
+    border: 1px solid var(--wizard-card-border, rgba(148, 163, 184, 0.2));
+    border-radius: 15px;
+    background: var(--wizard-card-bg, #fff);
+    box-shadow: 0 7px 18px -12px rgba(15, 23, 42, 0.34), 0 2px 5px rgba(15, 23, 42, 0.04);
+    text-align: left;
+    transition: border-color 210ms cubic-bezier(0.2, 0.75, 0.25, 1), box-shadow 210ms cubic-bezier(0.2, 0.75, 0.25, 1), transform 210ms cubic-bezier(0.2, 0.75, 0.25, 1), background 210ms ease;
+  }
+
+  .material-type-step .experience-type-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(99, 102, 241, 0.42);
+    box-shadow: 0 13px 26px -16px rgba(30, 41, 59, 0.34), 0 4px 10px rgba(30, 41, 59, 0.05);
+  }
+
+  .material-type-step .experience-type-card:focus-visible {
+    outline: 3px solid rgba(99, 102, 241, 0.48);
+    outline-offset: 3px;
+  }
+
+  .material-type-step .experience-type-card.is-active {
+    border: 1.5px solid #635bff;
+    background: linear-gradient(145deg, rgba(99, 91, 255, 0.075), rgba(255, 255, 255, 0.98) 78%);
+    box-shadow: 0 0 0 1px rgba(99, 91, 255, 0.1), 0 10px 24px -17px rgba(79, 70, 229, 0.45);
+  }
+
+  .material-type-step .card-top-row {
+    position: static;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+  }
+
+  .material-type-step .card-top-identity,
+  .material-type-step .card-heading-copy {
+    display: contents;
+  }
+
+  .material-type-step .card-heading-line { display: none; }
+
+  .material-type-step .experience-type-icon {
+    width: 42px;
+    height: 42px;
+    border: 0;
+    border-radius: 11px;
+    box-shadow: none;
+  }
+
+  .material-type-step .experience-type-icon.icon--indigo,
+  .material-type-step .experience-type-icon.icon--emerald,
+  .material-type-step .experience-type-icon.icon--purple {
+    color: #4038a8;
+    background: #eeedff;
+  }
+
+  .material-type-step .card-main-row {
+    display: block;
+    margin-top: 15px;
+  }
+
+  .material-type-step .card-copy-block {
+    display: grid;
+    gap: 8px;
+  }
+
+  .material-type-step .card-desktop-title {
+    display: block;
+    color: var(--wizard-text-primary, #17263a);
+    font-size: clamp(1rem, 1.2vw, 1.12rem);
+    font-weight: 760;
+    line-height: 1.28;
+    letter-spacing: -0.02em;
+  }
+
+  .material-type-step .experience-type-desc {
+    max-width: 36ch;
+    color: var(--wizard-text-secondary, #60738a);
+    font-size: 0.8rem;
+    line-height: 1.55;
+  }
+
+  .material-type-step .card-feature-chips {
+    position: absolute;
+    right: 18px;
+    bottom: 16px;
+    left: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  .material-type-step .feature-chip {
+    min-height: 25px;
+    padding: 4px 9px;
+    border: 0;
+    border-radius: 999px;
+    color: #5146b8;
+    background: #f1efff;
+    font-size: 0.66rem;
+    line-height: 1.2;
+  }
+
+  .material-type-step .card-radio-indicator {
+    top: 13px;
+    right: 13px;
+    bottom: auto;
+    left: auto;
+    width: 22px;
+    height: 22px;
+    border-color: rgba(99, 102, 241, 0.28);
+    background: #fff;
+  }
+
+  .material-type-step .experience-type-card.is-active .card-radio-indicator {
+    color: #fff;
+    border-color: #5b50ee;
+    background: #5b50ee;
+    box-shadow: 0 2px 5px rgba(79, 70, 229, 0.22);
+  }
+
+  .material-type-step .selector-hint {
+    margin-top: 8px;
+    color: var(--wizard-text-secondary, #64748b);
+    font-size: 0.75rem;
+  }
+
+  [data-theme='dark'] .material-type-step .experience-type-card {
+    --wizard-card-bg: #122238;
+    --wizard-card-border: rgba(148, 163, 184, 0.2);
+    --wizard-text-primary: #f1f5f9;
+    --wizard-text-secondary: #a7b7c9;
+    background: var(--wizard-card-bg);
+  }
+
+  [data-theme='dark'] .material-type-step .experience-type-card.is-active {
+    background: linear-gradient(145deg, rgba(99, 91, 255, 0.16), #122238 78%);
+  }
+
+  [data-theme='dark'] .material-type-step .card-desktop-title { color: #f1f5f9; }
+  [data-theme='dark'] .material-type-step .feature-chip { color: #d8d3ff; background: rgba(129, 119, 255, 0.16); }
 }

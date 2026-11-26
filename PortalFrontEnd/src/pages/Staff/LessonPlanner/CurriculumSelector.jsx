@@ -44,6 +44,7 @@ import Step8ReviewGenerate from './CurriculumWizard/Step8ReviewGenerate';
 import WizardBreadcrumbs from './CurriculumWizard/WizardBreadcrumbs';
 import ActionVerbPicker from './CurriculumWizard/ActionVerbPicker';
 import './CurriculumSelector.css';
+import './CurriculumWizard/styles/wizard-visual-polish.css';
 
 const DRAFT_STORAGE_KEY = 'genesis_learner_plan_draft';
 const WEEK_PREFERENCES_STORAGE_KEY = 'genesis_lesson_week_preferences';
@@ -353,7 +354,6 @@ export default function CurriculumSelector({
   const isLearnerNotes = docType === 'learner_notes';
   const visibleSteps = isLearnerNotes ? LEARNER_NOTES_STEPS : LESSON_PLAN_STEPS;
   const progressStepIndex = Math.max(0, visibleSteps.findIndex((step) => step.id === activeStep));
-  const [highestProgressIndex, setHighestProgressIndex] = useState(() => progressStepIndex);
 
   const hasMeaningfulDraft = Boolean(
     activeStep > 1 ||
@@ -375,10 +375,6 @@ export default function CurriculumSelector({
   useEffect(() => () => onDraftStateChange?.(false), [onDraftStateChange]);
 
   useEffect(() => {
-    setHighestProgressIndex((prev) => Math.max(prev, progressStepIndex));
-  }, [progressStepIndex]);
-
-  useEffect(() => {
     if (performanceIndicatorRetryAfter == null) return undefined;
     if (performanceIndicatorRetryAfter <= 0) {
       setPerformanceIndicatorRetryAfter(null);
@@ -396,7 +392,7 @@ export default function CurriculumSelector({
   const levelSelectRef = useRef(null);
   const classSizeInputRef = useRef(null);
 
-  // Navigate to a step and always scroll wizard top into view
+  // Navigate to a step. The active-step effect below handles scrolling after render.
   const goToStep = useCallback((step, { replace = false } = {}) => {
     const targetStep = isLearnerNotes
       ? ({ 3: 4, 6: 8, 7: 8 }[step] || step)
@@ -414,17 +410,23 @@ export default function CurriculumSelector({
       return next;
     }, { replace });
     playSound('navigate');
-    // Allow React to paint the new step before scrolling
-    requestAnimationFrame(() => {
-      const stepContainer = document.querySelector('.learner-plan-wizard .wizard-step-container');
+  }, [isLearnerNotes, setSearchParams]);
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const stepContainer = wizardTopRef.current?.querySelector('.wizard-step-container');
+      if (!stepContainer) return;
+
       const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      const breadcrumb = document.querySelector('.learner-plan-wizard .wizard-breadcrumbs');
+      const breadcrumb = wizardTopRef.current?.querySelector('.wizard-breadcrumbs');
       const breadcrumbHeight = breadcrumb?.getBoundingClientRect().height || 0;
-      const stepTop = stepContainer?.getBoundingClientRect().top || 0;
+      const stepTop = stepContainer.getBoundingClientRect().top;
       const top = stepTop + window.scrollY - breadcrumbHeight - 12;
       window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? 'auto' : 'smooth' });
     });
-  }, [isLearnerNotes, setSearchParams]);
+
+    return () => cancelAnimationFrame(frame);
+  }, [activeStep]);
 
   // Sync activeStep with URL searchParams (supports browser Back / Forward and mobile swipe-to-back)
   useEffect(() => {
@@ -457,7 +459,6 @@ export default function CurriculumSelector({
     const week = getCurrentWeekDates();
     activeStepRef.current = 1;
     setActiveStep(1);
-    setHighestProgressIndex(0);
     setStepDirection('backward');
     setSelectedSubject('');
     setSelectedLevel('');
@@ -644,7 +645,6 @@ export default function CurriculumSelector({
   const handleLevelChange = (value) => {
     setSelectedLevel(value);
     setIsChangingLevel(false);
-    setHighestProgressIndex(1);
     setSelectedSubject('');
     setSelectedStrandCode('');
     setExpandedStrandCode('');
@@ -1307,7 +1307,6 @@ export default function CurriculumSelector({
     playSound('select');
     if (nextType !== docType) {
       setDocType(nextType);
-      setHighestProgressIndex(0);
       setTargetPerformanceIndicator('');
       setObjectiveApplied(false);
       setIsEditingObjective(false);
@@ -1520,26 +1519,6 @@ export default function CurriculumSelector({
     8: isAllValid,
   }), [isStep1Valid, isStep2Valid, isStep3Valid, isStep4Valid, isStep5Valid, isStep6Valid, isStep7Valid, isAllValid]);
 
-  const stepCompleted = useCallback((id) => {
-    const stepIndex = visibleSteps.findIndex((step) => step.id === id);
-    if (stepIndex === -1) return false;
-
-    // A step cannot be completed if it has not been reached yet
-    if (stepIndex > highestProgressIndex) return false;
-
-    // A step cannot be completed if its own inputs are invalid
-    if (!validByStep[id]) return false;
-
-    // A step cannot be completed if any preceding step in the sequence is invalid
-    for (let i = 0; i < stepIndex; i++) {
-      const priorStepId = visibleSteps[i].id;
-      if (!validByStep[priorStepId]) return false;
-    }
-
-    if (id === 8) return isAllValid && !isGenerating;
-    return true;
-  }, [visibleSteps, highestProgressIndex, validByStep, isAllValid, isGenerating]);
-
   const previousVisibleStep = visibleSteps[Math.max(0, progressStepIndex - 1)];
 
   if (loadingCatalog) {
@@ -1572,7 +1551,11 @@ export default function CurriculumSelector({
             <ChevronDown size={15} aria-hidden="true" />
           </button>
           {isGenerationHistoryOpen && (
-            <aside id="lesson-generation-history-panel" className="lesson-generation-history-panel" aria-label="Recent lesson plan generation settings">
+            <aside
+              id="lesson-generation-history-panel"
+              className={`lesson-generation-history-panel${generationHistory.length === 0 ? ' is-empty' : ''}`}
+              aria-label="Recent lesson plan generation settings"
+            >
               <header>
                 <div>
                   <strong>Recent lesson settings</strong>
@@ -1592,7 +1575,7 @@ export default function CurriculumSelector({
               <div className="lesson-generation-history-list">
                 {generationHistory.length === 0 ? (
                   <div className="lesson-generation-history-empty">
-                    <History size={19} aria-hidden="true" />
+                    <span className="lesson-generation-history-empty-icon"><History size={18} aria-hidden="true" /></span>
                     <strong>No lesson plans generated yet</strong>
                     <span>Your recent settings will appear here after generation.</span>
                   </div>
@@ -1682,7 +1665,6 @@ export default function CurriculumSelector({
             visibleSteps={visibleSteps}
             progressStepIndex={progressStepIndex}
             canGoToStep={canGoToStep}
-            stepCompleted={stepCompleted}
           />
         )}
 
@@ -1824,7 +1806,6 @@ export default function CurriculumSelector({
         progressStepIndex={progressStepIndex}
         visibleSteps={visibleSteps}
         activeStep={activeStep}
-        canGoToStep={canGoToStep}
         goToStep={goToStep}
         isGenerating={isGenerating}
         isLearnerNotes={isLearnerNotes}
@@ -1839,7 +1820,6 @@ export default function CurriculumSelector({
         rateLimitBlocked={rateLimitBlocked}
         performanceIndicatorRateLimited={performanceIndicatorRateLimited}
         needsPerformanceIndicators={requiresPerformanceIndicators && selectedIndicatorCodes.length > 0 && !hasEnteredPerformanceIndicators}
-        stepCompleted={stepCompleted}
       />
       <NetlifyErrorBar
         error={generateError || treeError || performanceIndicatorError}

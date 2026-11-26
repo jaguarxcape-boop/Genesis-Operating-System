@@ -1,0 +1,415 @@
+/* Small, scoped finishing rules for the material step and its persistent dock. */
+
+/* Step 1 has no breadcrumb content until the teacher advances. Avoid an empty strip. */
+.learner-plan-wizard .wizard-breadcrumbs:empty {
+  display: none;
+}
+
+@media (min-width: 861px) {
+  .material-type-step .step-section-title {
+    font-size: clamp(2rem, 3vw, 2.5rem);
+    line-height: 1.12;
+    letter-spacing: -0.04em;
+  }
+
+  .material-type-step .step-section-desc {
+    margin-top: 9px;
+    font-size: 0.94rem;
+    line-height: 1.5;
+  }
+
+  .material-type-step .experience-type-card {
+    min-height: 236px;
+  }
+
+  .material-type-step .card-desktop-title {
+    font-size: clamp(1.25rem, 1.65vw, 1.5rem);
+    line-height: 1.2;
+  }
+
+  .material-type-step .experience-type-desc {
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  [data-theme='light'] .material-type-step .experience-type-card.is-active {
+    background: linear-gradient(145deg, rgba(99, 91, 255, 0.045), #fff 78%);
+  }
+
+  .material-type-step .experience-type-card.is-active .feature-chip {
+    color: #4338a8;
+    background: #eeecff;
+    border-color: rgba(79, 70, 229, 0.12);
+  }
+
+  [data-theme='dark'] .material-type-step .experience-type-card.is-active {
+    background: linear-gradient(145deg, rgba(129, 119, 255, 0.12), #122238 78%);
+  }
+
+  [data-theme='dark'] .material-type-step .experience-type-card.is-active .feature-chip {
+    color: #e2deff;
+    background: rgba(129, 119, 255, 0.2);
+    border-color: rgba(167, 159, 255, 0.2);
+  }
+}
+
+@media (max-width: 860px) {
+  .material-type-step .step-section-title {
+    font-size: clamp(1.6rem, 6vw, 2rem);
+    line-height: 1.15;
+  }
+
+  .material-type-carousel .experience-type-title {
+    font-size: 1.4rem;
+    line-height: 1.22;
+  }
+}
+
+/* Give the desktop stepper its own shrinkable track between Back and Continue. */
+@media (min-width: 1081px) {
+  .wizard-navigation-dock {
+    bottom: max(20px, env(safe-area-inset-bottom, 20px));
+  }
+
+  .nav-dock-container {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 16px;
+  }
+
+  .nav-dock-center {
+    min-width: 0;
+    width: 100%;
+    justify-content: stretch;
+  }
+
+  .nav-dock-stepper {
+    display: none;
+  }
+
+  .nav-dock-mobile-progress {
+    display: grid;
+    width: 100%;
+    min-width: 0;
+    gap: 7px;
+  }
+
+  .nav-dock-progress-copy strong {
+    color: var(--apple-text-primary);
+    font-size: 0.78rem;
+  }
+
+  .nav-dock-progress-copy > span {
+    color: var(--apple-text-secondary);
+    font-size: 0.75rem;
+  }
+
+  .nav-dock-progress-track {
+    height: 4px;
+    overflow: hidden;
+    background: var(--apple-border);
+    border-radius: var(--apple-radius-pill);
+  }
+
+  .nav-dock-progress-track > span {
+    display: block;
+    height: 100%;
+    background: var(--apple-accent);
+    border-radius: inherit;
+    transition: width 240ms var(--apple-spring-ui);
+  }
+
+  .nav-dock-right {
+    display: grid;
+    justify-items: end;
+    gap: 4px;
+  }
+
+  .nav-dock-next-label {
+    color: var(--apple-text-tertiary);
+    font-size: 0.68rem;
+    line-height: 1.2;
+  }
+}
+
+@media (max-width: 1080px) {
+  .nav-dock-right {
+    display: grid;
+    align-content: center;
+    gap: 3px;
+  }
+
+  .nav-dock-next-label {
+    grid-column: 1;
+    grid-row: 1;
+    color: var(--apple-text-tertiary);
+    font-size: 0.66rem;
+    line-height: 1.15;
+    text-align: right;
+  }
+
+  .nav-dock-right .btn-dock-next {
+    grid-column: 1;
+    grid-row: 2;
+  }
+}
+
+@media (max-width: 380px) {
+  .btn-dock-reset-extra { display: none; }
+  .btn-dock-reset { min-width: 44px; }
+  .nav-dock-next-label { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+/* Improve reading size across the material chooser and progress dock. */
+.material-type-step .selector-hint {
+  font-size: 0.875rem;
+}
+
+.nav-dock-progress-copy {
+  column-gap: 14px;
+}
+
+.nav-dock-progress-copy strong {
+  font-size: 0.95rem;
+}
+
+.nav-dock-progress-copy > span {
+  font-size: 0.9rem;
+}
+
+.nav-dock-next-label {
+  font-size: 0.8rem;
+}
+
+.learner-plan-wizard .btn-dock-next {
+  font-size: 1rem;
+}
+
+@media (min-width: 861px) {
+  .material-type-step .step-section-title {
+    font-size: clamp(2.2rem, 3.3vw, 2.8rem);
+  }
+
+  .material-type-step .step-section-desc {
+    font-size: 1rem;
+  }
+
+  .material-type-step .card-desktop-title {
+    font-size: clamp(1.4rem, 1.85vw, 1.65rem);
+  }
+
+  .material-type-step .experience-type-desc {
+    font-size: 1rem;
+  }
+
+  .nav-dock-progress-copy {
+    gap: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-dock-progress-track > span {
+    transition: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .material-type-step .step-section-title {
+    font-size: clamp(1.8rem, 7vw, 2.25rem);
+  }
+
+  .material-type-step .step-section-desc {
+    font-size: 0.95rem;
+  }
+
+  .material-type-carousel .experience-type-title {
+    font-size: 1.5rem;
+  }
+
+  .material-type-carousel .experience-type-desc {
+    font-size: 0.95rem;
+  }
+
+  .nav-dock-progress-copy strong { font-size: 0.9rem; }
+  .nav-dock-progress-copy > span { font-size: 0.85rem; }
+  .nav-dock-next-label { font-size: 0.76rem; }
+  .learner-plan-wizard .btn-dock-next { font-size: 0.9rem; }
+}
+
+@media (max-width: 860px) {
+  [data-theme='light'] .learner-plan-wizard .material-type-step .step-section-title,
+  [data-theme='dark'] .learner-plan-wizard .material-type-step .step-section-title {
+    font-size: clamp(1.5rem, 6vw, 1.8rem);
+    line-height: 1.15;
+  }
+
+  .material-type-carousel .experience-type-card {
+    box-sizing: border-box;
+    flex: 0 0 min(100%, 390px);
+    min-width: min(100%, 390px);
+    min-height: 232px;
+    height: auto;
+  }
+
+  [data-theme='light'] .learner-plan-wizard .material-type-step {
+    color: #17263a;
+    background: rgba(241, 245, 249, 0.98);
+  }
+
+  [data-theme='light'] .material-type-step .step-section-title,
+  [data-theme='light'] .material-type-carousel .experience-type-title {
+    color: #17263a;
+  }
+
+  [data-theme='light'] .material-type-step .step-section-desc,
+  [data-theme='light'] .material-type-carousel .experience-type-desc {
+    color: #405873;
+  }
+
+  [data-theme='light'] .material-type-carousel .experience-type-card {
+    color: #17263a;
+    background: #fff;
+    border-color: #d7e0ea;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
+  }
+
+  [data-theme='light'] .material-type-carousel .experience-type-card.is-active {
+    background: linear-gradient(145deg, rgba(99, 91, 255, 0.08), #fff 78%);
+    border-color: #635bff;
+    box-shadow: 0 0 0 1px rgba(99, 91, 255, 0.12), 0 10px 22px rgba(79, 70, 229, 0.12);
+  }
+
+  [data-theme='dark'] .material-type-step .step-section-title,
+  [data-theme='dark'] .material-type-carousel .experience-type-title {
+    color: #f1f5f9;
+  }
+
+  [data-theme='dark'] .material-type-step .step-section-desc,
+  [data-theme='dark'] .material-type-carousel .experience-type-desc {
+    color: #cbd5e1;
+  }
+
+  [data-theme='dark'] .material-type-carousel .experience-type-card {
+    color: #f1f5f9;
+    background: #122238;
+    border-color: rgba(148, 163, 184, 0.24);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24);
+  }
+
+  [data-theme='dark'] .material-type-carousel .experience-type-card.is-active {
+    background: linear-gradient(145deg, rgba(99, 91, 255, 0.18), #122238 78%);
+    border-color: #8177ff;
+  }
+}
+
+@media (max-width: 560px) {
+  .nav-dock-next-label { display: none; }
+
+  .nav-dock-container {
+    grid-template-columns: minmax(100px, auto) minmax(136px, 1fr);
+    gap: 8px;
+  }
+
+  .nav-dock-left { gap: 3px; }
+  .btn-dock-back { padding-inline: 10px; }
+  .btn-dock-reset { padding-inline: 5px; }
+  .btn-dock-reset-extra { display: none; }
+  .learner-plan-wizard .btn-dock-next {
+    gap: 4px;
+    padding-inline: 10px;
+    font-size: 0.875rem;
+  }
+
+  .learner-plan-wizard .btn-dock-next > span {
+    overflow: visible;
+    text-overflow: clip;
+  }
+
+  .nav-dock-progress-copy {
+    justify-content: flex-start;
+    column-gap: 12px;
+  }
+}
+
+@media (max-width: 860px) {
+  .learner-plan-wizard .nav-dock-next-label { display: none; }
+}
+
+/* Keep the mobile dock readable over page content. */
+@media (max-width: 860px) {
+  .wizard-navigation-dock {
+    background-color: rgba(255, 255, 255, 0.97);
+    background-image: none;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-color: rgba(148, 163, 184, 0.32);
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.2), 0 2px 8px rgba(15, 23, 42, 0.08);
+  }
+
+  .nav-dock-progress-copy {
+    column-gap: 14px;
+  }
+
+  .nav-dock-progress-copy strong {
+    color: #17263a;
+    font-weight: 750;
+  }
+
+  .nav-dock-progress-copy > span {
+    color: #405873;
+    font-weight: 600;
+  }
+
+  .nav-dock-progress-track {
+    height: 5px;
+    background: #d6deea;
+  }
+
+  .nav-dock-progress-track > span {
+    background: #0879ac;
+  }
+
+  [data-theme='dark'] .wizard-navigation-dock {
+    background-color: rgba(18, 34, 56, 0.97);
+    border-color: rgba(148, 163, 184, 0.3);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42), 0 2px 8px rgba(0, 0, 0, 0.24);
+  }
+
+  [data-theme='dark'] .nav-dock-progress-copy strong { color: #f1f5f9; }
+  [data-theme='dark'] .nav-dock-progress-copy > span { color: #cbd5e1; }
+  [data-theme='dark'] .nav-dock-progress-track { background: #40536c; }
+  [data-theme='dark'] .nav-dock-progress-track > span { background: #38bdf8; }
+}
+
+/* Keep the full floating dock clear of browser and device edges. */
+@media (max-width: 1080px) {
+  .learner-plan-wizard .wizard-navigation-dock,
+  .wizard-navigation-dock {
+    bottom: max(18px, env(safe-area-inset-bottom, 18px));
+  }
+}
+
+@media (max-width: 860px) {
+  .learner-plan-wizard .wizard-navigation-dock,
+  .wizard-navigation-dock {
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+    border-right: 0;
+    border-bottom: 0;
+    border-left: 0;
+    border-radius: 16px 16px 0 0;
+    background: #fff;
+    box-shadow: 0 -10px 28px rgba(15, 23, 42, 0.16);
+  }
+
+  [data-theme='dark'] .learner-plan-wizard .wizard-navigation-dock,
+  [data-theme='dark'] .wizard-navigation-dock {
+    background: #122238;
+    box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.42);
+  }
+}

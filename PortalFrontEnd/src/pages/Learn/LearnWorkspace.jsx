@@ -231,6 +231,16 @@ function CreateChoices({ isHome = false }) {
       action: 'Create study notes',
       to: '/create?type=learner_notes',
     },
+    {
+      id: 'assessment-tools',
+      icon: ClipboardCheck,
+      eyebrow: 'FOR YOUR CLASSROOM',
+      title: 'Assessment tools',
+      description: 'Make questions and quizzes to check what learners understand.',
+      details: 'Create objective questions for one topic or build assessments across several topics.',
+      action: 'Create assessment tools',
+      to: LEARN_PATHS.ASSESSMENT,
+    },
   ];
 
   return (
@@ -243,7 +253,7 @@ function CreateChoices({ isHome = false }) {
             : 'Choose what you need. Whether you are preparing to teach or helping learners study, we will guide you through the process.'}
         </p>
       </div>
-      <div className="learn-choice-grid learn-choice-grid--two">
+      <div className="learn-choice-grid learn-choice-grid--three">
         {choices.map(({ id, icon: Icon, eyebrow, title, description, details, action, to }) => (
           <Link
             className={`learn-choice-card learn-choice-card--${id}`}
@@ -777,12 +787,9 @@ function WorkspaceNav({ isCollapsed, isMobileOpen, isMobileViewport, onNavigate,
   };
 
   const createLinks = [
-    { id: 'create', label: 'Create materials', path: LEARN_PATHS.CREATE },
-    { id: 'assessment', label: 'Assessment Tools', path: LEARN_PATHS.ASSESSMENT },
-    { id: 'ai-coach', label: 'Objective Questions', path: LEARN_PATHS.AI_COACH },
-    { id: 'learning', label: 'Learning Tools', path: LEARN_PATHS.LEARNING },
     { id: 'lesson', label: 'Lesson Plan', path: `${LEARN_PATHS.CREATE}?type=lesson_plan` },
-    { id: 'notes', label: 'Learner Notes', path: `${LEARN_PATHS.CREATE}?type=learner_notes` },
+    { id: 'notes', label: 'Learning Notes', path: `${LEARN_PATHS.CREATE}?type=learner_notes` },
+    { id: 'assessment', label: 'Assessment Tools', path: LEARN_PATHS.ASSESSMENT },
   ];
   const moreLinks = [
     { id: 'guide', label: 'How it works', path: LEARN_PATHS.GUIDE },
@@ -839,11 +846,7 @@ function WorkspaceNav({ isCollapsed, isMobileOpen, isMobileViewport, onNavigate,
               <ChevronDown className="learn-nav-group-chevron" size={16} aria-hidden="true" />
             </button>
             <div className="learn-nav-subnav" id="learn-create-subnav" hidden={!isCreateExpanded || isCollapsed}>
-                {createLinks.slice(0, 1).map((item) => renderNavLink({ ...item, className: 'learn-nav-sublink' }))}
-                <span className="learn-nav-subheading">ASSESSMENT</span>
-                {createLinks.slice(1, 3).map((item) => renderNavLink({ ...item, className: 'learn-nav-sublink' }))}
-                <span className="learn-nav-subheading">LEARNING</span>
-                {createLinks.slice(3).map((item) => renderNavLink({ ...item, className: 'learn-nav-sublink' }))}
+              {createLinks.map((item) => renderNavLink({ ...item, className: 'learn-nav-sublink' }))}
             </div>
           </div>
 
@@ -963,6 +966,11 @@ export default function LearnWorkspace() {
   const previousRouteRef = useRef(`${location.pathname}${location.search}`);
   const [hasActiveCreationDraft, setHasActiveCreationDraft] = useState(false);
   const [hasQuestionDraft, setHasQuestionDraft] = useState(false);
+
+  useEffect(() => {
+    if (location.pathname === LEARN_PATHS.CREATE) setIsSidebarCollapsed(true);
+  }, [location.pathname]);
+
   const pageMeta = useMemo(() => {
     const currentPage = getLearnPageMetadata(location.pathname);
     return {

@@ -935,7 +935,8 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
               onSelectIndicator={handleSelectIndicatorFromSearch}
               showResultsOnQuery
               compact
-              placeholder="Search curriculum topic or code..."
+              accented
+              placeholder="Search by topic (e.g. Basic 5 ecosystem) or code..."
             />
           </div>
         )}
@@ -948,6 +949,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
               onToggleIndicator={handleToggleIndicatorFromSearch}
               showResultsOnQuery
               compact
+              accented
               placeholder="Search indicators after choosing the subject and class below..."
             />
           </div>

@@ -182,7 +182,8 @@ export default function CurriculumSearchEngine({
   autoFocus = false,
   showResultsOnQuery = false,
   compact = false,
-  placeholder = 'Search topic, subject or curriculum code...',
+  accented = false,
+  placeholder = 'Search by topic (e.g. Basic 5 ecosystem) or code...',
 }) {
   const [inputValue, setInputValue] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
@@ -658,7 +659,7 @@ export default function CurriculumSearchEngine({
 
   return (
     <section
-      className={`curriculum-search${compact ? ' is-compact' : ''}`}
+      className={`curriculum-search${compact ? ' is-compact' : ''}${accented ? ' is-accented' : ''}`}
       role="search"
       aria-label="Curriculum indicator search"
     >
@@ -740,7 +741,7 @@ export default function CurriculumSearchEngine({
             onClick={() => setIsMobileSheetOpen(false)}
           />
           <div
-            className="curriculum-sheet-container open"
+            className={`curriculum-sheet-container open${accented ? ' is-accented' : ''}`}
             role="dialog"
             aria-modal="true"
             aria-labelledby="curriculum-search-dialog-title"

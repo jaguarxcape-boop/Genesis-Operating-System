@@ -5996,3 +5996,66 @@ td:nth-child(3) .activity-action-item::before {
   .lesson-generation-history-panel { position: fixed; z-index: 120; top: 68px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); width: min(430px, calc(100vw - 24px)); max-height: none; }
   .lesson-generation-history-toggle { min-height: 44px; font-size: .74rem; }
 }
+
+/* Recent lesson settings: crisp surfaces and a compact, readable empty state. */
+.lesson-generation-history { z-index: 40; }
+.lesson-generation-history-panel {
+  z-index: 41;
+  width: min(340px, calc(100vw - 24px));
+  color: var(--color-text-primary, #17263a);
+  background-color: var(--color-surface, #fff);
+  background-image: none;
+  opacity: 1;
+  isolation: isolate;
+  box-shadow: 0 18px 42px rgba(15, 23, 42, .2), 0 3px 10px rgba(15, 23, 42, .08);
+}
+.lesson-generation-history-panel > header {
+  align-items: center;
+  padding: 14px 14px 12px 16px;
+  background-color: var(--color-surface, #fff);
+}
+.lesson-generation-history-panel > header > div { min-width: 0; }
+.lesson-generation-history-panel > header strong { display: block; line-height: 1.35; }
+.lesson-generation-history-panel > header button {
+  width: 44px;
+  height: 44px;
+  flex-basis: 44px;
+  color: var(--color-text-secondary, #61748a);
+  background: var(--color-surface-hover, #f8fafc);
+}
+.lesson-generation-history-panel.is-empty { max-height: none; }
+.lesson-generation-history-panel.is-empty .lesson-generation-history-list {
+  flex: 0 0 auto;
+  padding: 8px;
+  background-color: var(--color-surface, #fff);
+}
+.lesson-generation-history-panel.is-empty .lesson-generation-history-empty {
+  gap: 8px;
+  padding: 18px 16px 20px;
+  color: var(--color-text-secondary, #526b83);
+}
+.lesson-generation-history-empty-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  color: var(--primary-accent, #0879ac);
+  background: var(--accent-soft, rgba(8, 121, 172, .1));
+  border-radius: 12px;
+}
+.lesson-generation-history-empty > strong { font-size: .86rem; }
+.lesson-generation-history-empty > span:last-child {
+  max-width: 250px;
+  color: var(--color-text-secondary, #526b83);
+  font-size: .75rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 640px) {
+  .lesson-generation-history-panel.is-empty {
+    right: 12px;
+    bottom: auto;
+    width: min(380px, calc(100vw - 24px));
+    max-height: calc(100dvh - 92px);
+  }
+}

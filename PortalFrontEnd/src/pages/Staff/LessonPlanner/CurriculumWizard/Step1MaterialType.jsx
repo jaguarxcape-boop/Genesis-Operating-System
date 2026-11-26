@@ -3,9 +3,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import '../../../../styles/shared-components.css';
 
 const MATERIAL_TYPE_OPTIONS = [
-  { id: 'lesson_plan', label: 'Weekly Lesson Plan', badge: 'Teacher', Icon: CalendarDays, iconClass: 'icon--indigo', badgeClass: 'badge--indigo', title: 'Weekly Lesson Plan', description: 'Plan a week of teaching with learning objectives, lesson starters, activities and assessments based on your selected NaCCA indicators.', chips: ['1-5 Lessons', 'GES-aligned'] },
-  { id: 'learner_notes', label: 'Study Notes & Exercises', badge: 'Learner', Icon: GraduationCap, iconClass: 'icon--emerald', badgeClass: 'badge--emerald', title: 'Study Notes & Exercises', description: 'Create learner-friendly explanations, summaries and practice questions for a selected NaCCA indicator.', chips: ['Study notes', 'Practice questions', 'Revision'] },
-  { id: 'coverage_plan', label: 'Complete Indicator Guide', badge: 'Full coverage', Icon: Layers, iconClass: 'icon--purple', badgeClass: 'badge--purple', title: 'Complete Indicator Guide', description: 'Work through every curriculum exemplar under one indicator with detailed explanations and teaching guidance.', chips: ['All exemplars', 'Full coverage', 'Mastery support'] },
+  { id: 'lesson_plan', Icon: CalendarDays, iconClass: 'icon--indigo', title: 'Weekly Lesson Plan', description: 'Plan a week of lessons with activities and ways to check learning.' },
+  { id: 'learner_notes', Icon: GraduationCap, iconClass: 'icon--emerald', title: 'Study Notes', description: 'Give learners clear notes and questions to practise.' },
+  { id: 'coverage_plan', Icon: Layers, iconClass: 'icon--purple', title: 'Plan a Single Lesson', description: 'Cover one NaCCA indicator with examples and teaching tips.' },
 ];
 
 export default function Step1MaterialType({
@@ -33,7 +33,7 @@ export default function Step1MaterialType({
   }, []);
 
   const handlePointerDown = (event) => {
-    if (!window.matchMedia('(max-width: 860px)').matches) return;
+    if (!window.matchMedia('(max-width: 560px)').matches) return;
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     const carousel = carouselRef.current;
     if (!carousel) return;
@@ -161,8 +161,8 @@ export default function Step1MaterialType({
     <div className="wizard-step-container material-type-step">
       <div className="step-section-heading">
         
-        <h2 className="step-section-title">What would you like to create?</h2>
-        <p className="step-section-desc">Choose the type of material you need. You can select your class and NaCCA indicator in the next steps.</p>
+        <h2 className="step-section-title">What do you want to create?</h2>
+        <p className="step-section-desc">Choose one. You can pick your class and NaCCA indicator next.</p>
       </div>
 
       <div
@@ -176,7 +176,7 @@ export default function Step1MaterialType({
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerCancel}
       >
-        {MATERIAL_TYPE_OPTIONS.map(({ id, Icon, iconClass, badgeClass, badge, title, description, chips }, index) => {
+        {MATERIAL_TYPE_OPTIONS.map(({ id, Icon, iconClass, title, description }, index) => {
           const selected = docType === id;
           return (
             <button
@@ -186,7 +186,7 @@ export default function Step1MaterialType({
               className={`experience-type-card card--compact card--${id.replace('_', '-')} ${selected ? 'is-active card--selected' : ''}`}
               role="radio"
               aria-checked={selected}
-              aria-label={`${title}${badge ? `, ${badge}` : ''}`}
+              aria-label={title}
               tabIndex={selected || (!docType && index === 0) ? 0 : -1}
               onClick={() => {
                 if (!suppressClickRef.current && Date.now() >= suppressClickUntilRef.current) {
@@ -202,10 +202,6 @@ export default function Step1MaterialType({
                   <span className="card-heading-copy">
                     <span className="card-heading-line">
                       <span className="experience-type-title">{title}</span>
-                      <span className={`card-audience-badge ${badgeClass}`}>{badge}</span>
-                    </span>
-                    <span className="card-feature-chips" aria-hidden="true">
-                      {chips.map((chip) => <span className="feature-chip" key={chip}>{chip}</span>)}
                     </span>
                   </span>
                 </span>

@@ -508,6 +508,39 @@
   white-space: nowrap;
 }
 
+/* Keep the assessment search accent on its launcher and inside its portal sheet at every width. */
+.curriculum-search.is-accented .curriculum-search-launch,
+.curriculum-search.is-accented .curriculum-mobile-search-trigger,
+.curriculum-sheet-container.is-accented .curriculum-search-bar {
+  border: 2px solid #d7ff3f;
+  background: linear-gradient(100deg, rgba(215, 255, 63, 0.12), rgba(56, 189, 248, 0.07));
+  color: var(--learn-text);
+  box-shadow: 0 0 0 1px rgba(215, 255, 63, 0.12), 0 8px 22px rgba(215, 255, 63, 0.08);
+}
+
+.curriculum-search.is-accented .curriculum-search-launch > svg,
+.curriculum-search.is-accented .curriculum-mobile-search-trigger > svg,
+.curriculum-sheet-container.is-accented .curriculum-search-icon { color: #d7ff3f; }
+
+.curriculum-search.is-accented .curriculum-search-launch:hover,
+.curriculum-search.is-accented .curriculum-mobile-search-trigger:hover {
+  border-color: #e6ff8c;
+  background: linear-gradient(100deg, rgba(215, 255, 63, 0.18), rgba(56, 189, 248, 0.1));
+}
+
+.curriculum-search.is-accented .curriculum-search-launch:focus-visible,
+.curriculum-search.is-accented .curriculum-mobile-search-trigger:focus-visible {
+  outline: 3px solid rgba(215, 255, 63, 0.58);
+  outline-offset: 3px;
+}
+
+.curriculum-sheet-container.is-accented .curriculum-search-bar:focus-within {
+  border-color: #e6ff8c;
+  box-shadow: 0 0 0 3px rgba(215, 255, 63, 0.28), 0 8px 24px rgba(215, 255, 63, 0.13);
+}
+
+.curriculum-sheet-container.is-accented .curriculum-search-input::placeholder { color: #d7e69b; }
+
 @media (min-width: 769px) {
   .curriculum-sheet-backdrop {
     position: fixed;

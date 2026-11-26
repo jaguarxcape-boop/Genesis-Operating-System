@@ -147,6 +147,7 @@ export default function WizardBreadcrumbs({
   const summaryItems = items.filter((item) =>
     ['indicators', 'academic-week', 'teaching-time', 'class-details', 'review'].includes(item.id)
   );
+  const visibleSummaryItems = summaryItems.filter((item) => item.id !== 'review');
 
   const renderItem = (item, variant = 'text') => {
     const content = <span className="breadcrumb-text">{item.label}</span>;
@@ -191,9 +192,9 @@ export default function WizardBreadcrumbs({
           ))}
         </div>
       )}
-      {summaryItems.length > 0 && (
+      {visibleSummaryItems.length > 0 && (
         <div className="breadcrumb-summary-row">
-          {summaryItems.filter((item) => item.id !== 'review').map((item) => (
+          {visibleSummaryItems.map((item) => (
             <React.Fragment key={item.id}>{renderItem(item, 'chip')}</React.Fragment>
           ))}
         </div>
