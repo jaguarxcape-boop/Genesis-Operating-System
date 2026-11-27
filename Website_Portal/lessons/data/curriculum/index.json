@@ -197,30 +197,6 @@
     },
     {
       "department": "JHS",
-      "level": "JHS 1",
-      "subject": "Career Technology",
-      "notes_mode": "exam",
-      "period_minutes": 60,
-      "taxonomy": "jhs/career-technology/jhs-1.curriculum.json"
-    },
-    {
-      "department": "JHS",
-      "level": "JHS 2",
-      "subject": "Career Technology",
-      "notes_mode": "exam",
-      "period_minutes": 60,
-      "taxonomy": "jhs/career-technology/jhs-2.curriculum.json"
-    },
-    {
-      "department": "JHS",
-      "level": "JHS 3",
-      "subject": "Career Technology",
-      "notes_mode": "exam",
-      "period_minutes": 60,
-      "taxonomy": "jhs/career-technology/jhs-3.curriculum.json"
-    },
-    {
-      "department": "JHS",
       "level": "JHS 2",
       "subject": "Creative Arts",
       "notes_mode": "exam",

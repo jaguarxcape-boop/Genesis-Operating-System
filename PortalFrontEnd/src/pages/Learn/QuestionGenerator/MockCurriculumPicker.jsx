@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle, Check, ChevronLeft, ChevronRight, Lightbulb, LoaderCircle, RefreshCw, Search,
 } from 'lucide-react';
-import { SCOPES } from './constants';
+import { choiceFlashStyle, SCOPES } from './constants';
 import { indicatorIdsForStrand, indicatorIdsForSubStrand } from '../questionCoverage';
 
 function BulkHierarchyToggle({ ids, label, selectedIds, onToggle, className = '', children, showCount = true }) {
@@ -421,7 +421,7 @@ export default function MockCurriculumPicker({
       </div>
 
       {!coverageSelectionStep && <div className="public-questions-fields">
-        <div className={`public-questions-required-field${showRequiredErrors && !subject ? ' is-invalid' : ''}`}>
+        <div className={`public-questions-required-field public-questions-choice-flash${showRequiredErrors && !subject ? ' is-invalid' : ''}`} style={choiceFlashStyle(0)}>
           <label htmlFor="question-subject">
             Subject <span className="public-questions-required-marker" aria-hidden="true">*</span>
             <span className="public-questions-required-label">(Required)</span>
@@ -468,7 +468,7 @@ export default function MockCurriculumPicker({
           </select>
           {showRequiredErrors && !subject && <small id="question-subject-error" className="public-questions-field-error" role="alert">Choose a subject.</small>}
         </div>
-        <div className={`public-questions-required-field${showRequiredErrors && !level ? ' is-invalid' : ''}`}>
+        <div className={`public-questions-required-field public-questions-choice-flash${showRequiredErrors && !level ? ' is-invalid' : ''}`} style={choiceFlashStyle(1)}>
           <label htmlFor="question-level">
             Class level <span className="public-questions-required-marker" aria-hidden="true">*</span>
             <span className="public-questions-required-label">(Required)</span>
@@ -581,7 +581,8 @@ export default function MockCurriculumPicker({
                   >
                     <button
                       type="button"
-                      className={coverageMode === 'strand' ? 'selected' : ''}
+                      className={`public-questions-choice-flash${coverageMode === 'strand' ? ' selected' : ''}`}
+                      style={choiceFlashStyle(0)}
                       aria-pressed={coverageMode === 'strand'}
                       onClick={() => {
                         if (coverageMode !== 'strand') {
@@ -601,7 +602,8 @@ export default function MockCurriculumPicker({
                     </button>
                     <button
                       type="button"
-                      className={coverageMode === 'topics' ? 'selected' : ''}
+                      className={`public-questions-choice-flash${coverageMode === 'topics' ? ' selected' : ''}`}
+                      style={choiceFlashStyle(1)}
                       aria-pressed={coverageMode === 'topics'}
                       onClick={() => {
                         setCoverageMode('topics');
@@ -638,12 +640,12 @@ export default function MockCurriculumPicker({
                         Choose one or more strands <span className="public-questions-required-marker" aria-hidden="true">*</span>
                         <span className="public-questions-required-label">(Required)</span>
                       </legend>
-                      {safeStrands.map((item) => {
+                      {safeStrands.map((item, index) => {
                         const id = String(item.id);
                         const ids = indicatorIdsForStrand(item);
                         const selectedCount = ids.filter((indicatorId) => safeSelectedIds.includes(indicatorId)).length;
                         return (
-                          <label key={item.id} className={`public-questions-coverage-item${selectedCount > 0 ? ' selected' : ''}${selectedCount > 0 && selectedCount < ids.length ? ' partial' : ''}`}>
+                          <label key={item.id} className={`public-questions-coverage-item public-questions-choice-flash${selectedCount > 0 ? ' selected' : ''}${selectedCount > 0 && selectedCount < ids.length ? ' partial' : ''}`} style={choiceFlashStyle(index)}>
                             <input
                               type="checkbox"
                               checked={ids.length > 0 && selectedCount === ids.length}
@@ -718,12 +720,13 @@ export default function MockCurriculumPicker({
                     <div className="public-questions-coverage">
                       <strong>Browse by curriculum area</strong>
                       <div className="public-questions-scope" role="group" aria-label="Browse curriculum">
-                        {SCOPES.map((item) => (
+                        {SCOPES.map((item, index) => (
                           <button
                             key={item.value}
                             type="button"
                             aria-pressed={scope === item.value}
-                            className={scope === item.value ? 'selected' : ''}
+                            className={`public-questions-choice-flash${scope === item.value ? ' selected' : ''}`}
+                            style={choiceFlashStyle(index)}
                             onClick={() => {
                               setScope(item.value);
                               setPage(1);
@@ -738,7 +741,7 @@ export default function MockCurriculumPicker({
                     </div>
                     {scope !== 'all' && (
                       <div ref={standardRef} className="public-questions-hierarchy">
-                        <div>
+                        <div className="public-questions-choice-flash" style={choiceFlashStyle(0)}>
                           <label htmlFor="question-strand">Strand</label>
                           <select
                             id="question-strand"
@@ -758,7 +761,7 @@ export default function MockCurriculumPicker({
                           </select>
                         </div>
                         {scope !== 'strand' && strand && (
-                          <div>
+                          <div className="public-questions-choice-flash" style={choiceFlashStyle(1)}>
                             <label htmlFor="question-sub-strand">Sub-strand</label>
                             <select
                               id="question-sub-strand"
@@ -778,7 +781,7 @@ export default function MockCurriculumPicker({
                           </div>
                         )}
                         {scope === 'content_standard' && subStrand && (
-                          <div>
+                          <div className="public-questions-choice-flash" style={choiceFlashStyle(2)}>
                             <label htmlFor="question-standard">Content standard</label>
                             <select
                               id="question-standard"
@@ -892,8 +895,8 @@ export default function MockCurriculumPicker({
                             aria-invalid={showRequiredErrors && coverageMode === 'topics' && !safeSelectedIndicators.length}
                             aria-describedby={showRequiredErrors && coverageMode === 'topics' && !safeSelectedIndicators.length ? 'question-indicator-error' : undefined}
                           >
-                            {safeVisibleIndicators.map((item) => (
-                              <label key={item.id} className={`public-questions-coverage-item${safeSelectedIds.includes(item.id) ? ' selected' : ''}`}>
+                            {safeVisibleIndicators.map((item, index) => (
+                              <label key={item.id} className={`public-questions-coverage-item public-questions-choice-flash${safeSelectedIds.includes(item.id) ? ' selected' : ''}`} style={choiceFlashStyle(index)}>
                                 <input
                                   type="checkbox"
                                   checked={safeSelectedIds.includes(item.id)}

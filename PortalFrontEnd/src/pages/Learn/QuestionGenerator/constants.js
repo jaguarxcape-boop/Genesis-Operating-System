@@ -52,3 +52,21 @@ export const CORE_SUBJECTS = new Set([
   'integrated science',
   'social studies',
 ])
+
+export const SAMPLE_TOPIC_TARGET = {
+  subject: 'Social Studies',
+  level: 'JHS 2',
+  code: 'B8.1.1.1.1',
+  fallbackDescription: 'Examine water pollution as an environmental challenge',
+  defaults: {
+    quantity: 5,
+    bloom: 4,
+    difficulty: 'core',
+  },
+}
+
+export const QUICK_START_STORAGE_KEY = 'genesis_dismissed_quick_start'
+
+export const choiceFlashStyle = (index = 0) => ({
+  '--question-choice-flash-delay': `${Math.max(0, index) * 380}ms`,
+});

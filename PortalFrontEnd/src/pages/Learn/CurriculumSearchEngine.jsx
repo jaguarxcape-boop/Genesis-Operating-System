@@ -19,6 +19,7 @@ import {
 
 import { fetchCurriculumSearchIndex } from '../../api/staff/lessons';
 import useModalBackIntercept from '../../hooks/useModalBackIntercept';
+import { choiceFlashStyle } from './QuestionGenerator/constants';
 import './CurriculumSearchEngine.css';
 
 const DEPARTMENT_LEVELS = {
@@ -444,7 +445,7 @@ export default function CurriculumSearchEngine({
 
   const renderFilters = () => (
     <div className="curriculum-filter-row">
-      <label className="curriculum-filter-control">
+      <label className="curriculum-filter-control public-questions-choice-flash" style={choiceFlashStyle(0)}>
         <span>Subject</span>
         <select
           value={selectedSubject}
@@ -460,7 +461,7 @@ export default function CurriculumSearchEngine({
         </select>
       </label>
 
-      <label className="curriculum-filter-control">
+      <label className="curriculum-filter-control public-questions-choice-flash" style={choiceFlashStyle(1)}>
         <span>School level</span>
         <select
           value={selectedDept}
@@ -497,11 +498,13 @@ export default function CurriculumSearchEngine({
       <article
         key={item.id}
         id={`curriculum-option-${item.id}`}
+        style={choiceFlashStyle(index)}
         ref={(element) => {
           itemRefs.current[index] = element;
         }}
         className={[
           'curriculum-result-card',
+          'public-questions-choice-flash',
           isSelected ? 'selected' : '',
           isHighlighted ? 'highlighted' : '',
         ]

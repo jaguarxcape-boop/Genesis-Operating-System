@@ -171,8 +171,22 @@
   margin-left: auto;
 }
 
-.learn-country-chip,
 .learn-local-save-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 9px;
+  color: var(--learn-muted);
+  background: var(--learn-surface-raised);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  opacity: 0.82;
+  white-space: nowrap;
+}
+
+.learn-country-chip {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -1457,9 +1471,11 @@
 .learn-tool-heading { width: min(1120px, 100%); margin: 0 auto 16px; }
 .learn-tool-heading h1 { margin: 0; font-size: clamp(1.35rem, 2vw, 1.75rem); letter-spacing: -0.025em; }
 .learn-tool-heading p { max-width: 780px; margin: 6px 0 0; color: var(--learn-muted); font-size: 0.82rem; line-height: 1.55; }
-.learn-tool-page .learner-plan-wizard { max-width: 1120px; margin-inline: auto; padding-top: 0.5rem; }
+.learn-tool-page .learner-plan-wizard { max-width: 1120px; margin-inline: auto; padding-top: 0.5rem; padding-bottom: 12px; }
 .learn-tool-page .lesson-planner-page { gap: 0; }
 .learn-tool-page .learn-guest-notice { display: block; }
+.learn-app-root.is-create-workflow .learn-main-content { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
+.learn-app-root.is-create-workflow .learn-footer { margin-top: 12px; }
 .learn-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: auto; padding: 14px 2px 0; color: var(--learn-muted); border-top: 1px solid var(--learn-border); font-size: 0.68rem; }
 .learn-footer a { color: var(--learn-accent); text-decoration: none; }
 .learn-footer span:last-child { margin-left: auto; }

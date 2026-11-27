@@ -204,6 +204,7 @@ export default function CurriculumSelector({
   ));
   const [isGenerationHistoryOpen, setIsGenerationHistoryOpen] = useState(false);
   const generationHistoryToggleRef = useRef(null);
+  const generationHistoryContainerRef = useRef(null);
 
   useEffect(() => {
     if (!isPublic) return undefined;
@@ -226,8 +227,20 @@ export default function CurriculumSelector({
         generationHistoryToggleRef.current?.focus();
       }
     };
+    const closeOnOutsideClick = (event) => {
+      if (
+        generationHistoryContainerRef.current &&
+        !generationHistoryContainerRef.current.contains(event.target)
+      ) {
+        setIsGenerationHistoryOpen(false);
+      }
+    };
     window.addEventListener('keydown', closeOnEscape);
-    return () => window.removeEventListener('keydown', closeOnEscape);
+    document.addEventListener('pointerdown', closeOnOutsideClick);
+    return () => {
+      window.removeEventListener('keydown', closeOnEscape);
+      document.removeEventListener('pointerdown', closeOnOutsideClick);
+    };
   }, [isGenerationHistoryOpen]);
   const storedDraft = useMemo(() => loadSavedDraft(), []);
   const weekPreferences = useMemo(() => loadWeekPreferences(), []);
@@ -1536,7 +1549,7 @@ export default function CurriculumSelector({
   return (
     <div className="learner-plan-wizard" ref={wizardTopRef} data-step-direction={stepDirection} data-active-step={activeStep}>
       {isPublic && docType === 'lesson_plan' && (
-        <div className="lesson-generation-history">
+        <div className="lesson-generation-history" ref={generationHistoryContainerRef}>
           <button
             ref={generationHistoryToggleRef}
             type="button"
@@ -1545,7 +1558,7 @@ export default function CurriculumSelector({
             aria-controls="lesson-generation-history-panel"
             onClick={() => setIsGenerationHistoryOpen((open) => !open)}
           >
-            <History size={17} aria-hidden="true" />
+            <History size={16} aria-hidden="true" />
             <span>Recent lesson settings</span>
             <small>{generationHistory.length}</small>
             <ChevronDown size={15} aria-hidden="true" />
@@ -1554,12 +1567,12 @@ export default function CurriculumSelector({
             <aside
               id="lesson-generation-history-panel"
               className={`lesson-generation-history-panel${generationHistory.length === 0 ? ' is-empty' : ''}`}
-              aria-label="Recent lesson plan generation settings"
+              aria-label="Recent lesson settings"
             >
               <header>
                 <div>
                   <strong>Recent lesson settings</strong>
-                  <p>Open a generation to review the settings used.</p>
+                  <p>Review settings from your previous plans.</p>
                 </div>
                 <button
                   type="button"
@@ -1569,15 +1582,22 @@ export default function CurriculumSelector({
                     generationHistoryToggleRef.current?.focus();
                   }}
                 >
-                  <X size={17} aria-hidden="true" />
+                  <X size={16} aria-hidden="true" />
                 </button>
               </header>
               <div className="lesson-generation-history-list">
                 {generationHistory.length === 0 ? (
                   <div className="lesson-generation-history-empty">
                     <span className="lesson-generation-history-empty-icon"><History size={18} aria-hidden="true" /></span>
-                    <strong>No lesson plans generated yet</strong>
-                    <span>Your recent settings will appear here after generation.</span>
+                    <strong>No recent settings yet</strong>
+                    <span>Your saved lesson settings will appear here once you create one.</span>
+                    <button
+                      type="button"
+                      className="lesson-generation-history-empty-action"
+                      onClick={() => setIsGenerationHistoryOpen(false)}
+                    >
+                      Create your first lesson plan
+                    </button>
                   </div>
                 ) : generationHistory.map((entry) => (
                   <details className="lesson-generation-history-entry" key={entry.id}>

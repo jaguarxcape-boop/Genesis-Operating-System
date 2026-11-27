@@ -20,6 +20,8 @@ export default function QuestionOptionsStep({
   difficulty,
   setDifficulty,
   playSelect,
+  isSampleActive = false,
+  onResetTopic = null,
 }) {
   const questionCountRef = useRef(null);
 
@@ -40,8 +42,20 @@ export default function QuestionOptionsStep({
       {target && (
         <div className="public-questions-context">
           <ClipboardList size={20} aria-hidden="true" />
-          <div>
-            <strong>{target.code} · {target.subject} · {target.level}</strong>
+          <div style={{ width: '100%' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+              <strong>{target.code} · {target.subject} · {target.level}</strong>
+              {isSampleActive && onResetTopic && (
+                <button
+                  type="button"
+                  className="quick-start-change-topic-btn"
+                  onClick={onResetTopic}
+                  title="Switch to your own class or subject"
+                >
+                  Change topic
+                </button>
+              )}
+            </div>
             <span>{target.description}</span>
             {mode === 'mock' && (
               <span>{selectedIndicators.length} indicator{selectedIndicators.length === 1 ? '' : 's'} selected</span>

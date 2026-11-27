@@ -9,7 +9,7 @@ import {
   Target,
 } from 'lucide-react';
 
-import { SINGLE_STAGES } from './constants';
+import { choiceFlashStyle, SINGLE_STAGES } from './constants';
 
 import { smartScrollTo } from '../../../utils/scrollUtils';
 
@@ -36,6 +36,10 @@ export default function SingleIndicatorDrilldown({
   playSelect,
 }) {
   const stageContainerRef = useRef(null);
+  const orderedChoices = singleStage === 'subject'
+    ? subjectGroups.flatMap((group) => group.choices)
+    : filteredChoices;
+  const choiceOrder = new Map(orderedChoices.map((item, index) => [item.value, index]));
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -165,7 +169,9 @@ export default function SingleIndicatorDrilldown({
                           {group.choices.map((item) => (
                             <button
                               type="button"
-                              key={item.value}
+                              key={`${singleStage}:${item.value}`}
+                              className="public-questions-choice-flash"
+                              style={choiceFlashStyle(choiceOrder.get(item.value))}
                               onClick={() =>
                                 chooseSingleStage(
                                   singleStage,
@@ -191,10 +197,12 @@ export default function SingleIndicatorDrilldown({
                       '-'
                     )}`}
                   >
-                    {filteredChoices.map((item) => (
+                    {filteredChoices.map((item, index) => (
                       <button
                         type="button"
-                        key={item.value}
+                        key={`${singleStage}:${item.value}`}
+                        className="public-questions-choice-flash"
+                        style={choiceFlashStyle(index)}
                         onClick={() =>
                           chooseSingleStage(singleStage, item.value)
                         }
@@ -228,13 +236,14 @@ export default function SingleIndicatorDrilldown({
             <>
               {standard?.indicators.length ? (
                 <div className="public-questions-single-indicators">
-                  {standard.indicators.map((item) => (
+                  {standard.indicators.map((item, index) => (
                     <button
                       type="button"
-                      className={`public-questions-indicator${
+                      className={`public-questions-indicator public-questions-choice-flash${
                         indicator?.id === item.id ? ' selected' : ''
                       }`}
                       key={item.id}
+                      style={choiceFlashStyle(index)}
                       onClick={() => {
                         const fullInd = allIndicators.find(
                           (entry) => entry.id === item.id

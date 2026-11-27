@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useRef } from 'react';
 const MATERIAL_TYPE_LABELS = {
   lesson_plan: 'Weekly Lesson Plan',
   learner_notes: 'Study Notes & Exercises',
-  coverage_plan: 'Complete Indicator Guide',
+  coverage_plan: 'Single Lesson Plan',
 };
 
 export default function WizardBreadcrumbs({
@@ -144,6 +144,9 @@ export default function WizardBreadcrumbs({
   const hierarchyItems = items.filter((item) =>
     ['level', 'subject', 'strand', 'substrand', 'content-standard'].includes(item.id)
   );
+  const visibleHierarchyItems = activeStep === 1
+    ? hierarchyItems.filter((item) => ['level', 'subject', 'strand'].includes(item.id))
+    : hierarchyItems;
   const summaryItems = items.filter((item) =>
     ['indicators', 'academic-week', 'teaching-time', 'class-details', 'review'].includes(item.id)
   );
@@ -182,14 +185,25 @@ export default function WizardBreadcrumbs({
           {renderItem(materialItem)}
         </div>
       )}
-      {hierarchyItems.length > 0 && (
+      {visibleHierarchyItems.length > 0 && (
         <div className="breadcrumb-hierarchy-row">
-          {hierarchyItems.map((item, index) => (
+          {visibleHierarchyItems.map((item, index) => (
             <React.Fragment key={item.id}>
               {index > 0 && <span className="breadcrumb-separator" aria-hidden="true">/</span>}
               {renderItem(item)}
             </React.Fragment>
           ))}
+          {activeStep === 1 && (
+            <>
+              {visibleHierarchyItems.length > 0 && <span className="breadcrumb-separator" aria-hidden="true">/</span>}
+              <span className="breadcrumb-current-location" aria-current="step">Create material</span>
+            </>
+          )}
+        </div>
+      )}
+      {activeStep === 1 && visibleHierarchyItems.length === 0 && (
+        <div className="breadcrumb-hierarchy-row">
+          <span className="breadcrumb-current-location" aria-current="step">Create material</span>
         </div>
       )}
       {visibleSummaryItems.length > 0 && (

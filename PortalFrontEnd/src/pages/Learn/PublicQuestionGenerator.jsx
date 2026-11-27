@@ -13,8 +13,10 @@ import {
 
 import {
   CORE_SUBJECTS, DEPARTMENTS, SINGLE_STAGES, STORAGE_KEY,
+  SAMPLE_TOPIC_TARGET, QUICK_START_STORAGE_KEY,
 } from './QuestionGenerator/constants';
 import { useQuestionGeneratorNav } from './QuestionGenerator/useQuestionGeneratorNav';
+import { useChoiceFlashObserver } from './QuestionGenerator/useChoiceFlashObserver';
 import QuestionProgressNav from './QuestionGenerator/QuestionProgressNav';
 import QuestionGeneratorLanding from './QuestionGenerator/QuestionGeneratorLanding';
 import SingleIndicatorDrilldown from './QuestionGenerator/SingleIndicatorDrilldown';
@@ -51,6 +53,7 @@ async function request(url, options = {}) {
 
 export default function PublicQuestionGenerator({ onWorkflowStateChange, onGenerationStateChange }) {
   const { playNavigate, playSelect, playGenerate, playSuccess, playError, playClick } = useSound();
+  useChoiceFlashObserver();
 
   const [step, setStep] = useState(() => {
     try {
@@ -178,6 +181,17 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
       return null;
     }
   });
+
+  const [showQuickStart, setShowQuickStart] = useState(() => {
+    try {
+      return localStorage.getItem(QUICK_START_STORAGE_KEY) !== 'true';
+    } catch {
+      return true;
+    }
+  });
+  const [sampleLoading, setSampleLoading] = useState(false);
+  const [sampleError, setSampleError] = useState(null);
+  const [isSampleActive, setIsSampleActive] = useState(false);
 
   // Background sync recent classes
   useEffect(() => {
@@ -508,6 +522,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   }
 
   function resetSetup() {
+    setIsSampleActive(false);
     setShowSelectionErrors(false);
     setShowQuantityError(false);
     setSearchParams(new URLSearchParams());
@@ -739,6 +754,117 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     setStep(2);
   }
 
+  function handleDismissQuickStart() {
+    setShowQuickStart(false);
+    try {
+      localStorage.setItem(QUICK_START_STORAGE_KEY, 'true');
+    } catch (e) {
+      console.warn('Could not save quick start dismissal preference.', e);
+    }
+  }
+
+  function handleRestoreQuickStart() {
+    setShowQuickStart(true);
+    setSampleError(null);
+    try {
+      localStorage.removeItem(QUICK_START_STORAGE_KEY);
+    } catch (e) {
+      console.warn('Could not reset quick start dismissal preference.', e);
+    }
+  }
+
+  async function handleApplySampleTopic() {
+    setSampleLoading(true);
+    setSampleError(null);
+    try {
+      const treeData = await fetchCurriculumTree({
+        level: SAMPLE_TOPIC_TARGET.level,
+        subject: SAMPLE_TOPIC_TARGET.subject,
+      });
+
+      let foundIndicator = null;
+      let foundStrand = null;
+      let foundSubStrand = null;
+      let foundStandard = null;
+
+      for (const st of treeData?.strands || []) {
+        for (const sub of st.sub_strands || []) {
+          for (const cs of sub.content_standards || []) {
+            for (const ind of cs.indicators || []) {
+              if (
+                ind.code === SAMPLE_TOPIC_TARGET.code ||
+                ind.description?.toLowerCase().includes('water pollution')
+              ) {
+                foundIndicator = ind;
+                foundStrand = st;
+                foundSubStrand = sub;
+                foundStandard = cs;
+                break;
+              }
+            }
+            if (foundIndicator) break;
+          }
+          if (foundIndicator) break;
+        }
+        if (foundIndicator) break;
+      }
+
+      if (!foundIndicator) {
+        setSampleError(
+          'The sample topic could not be located in the current curriculum index. Please select a topic from the list below.'
+        );
+        return;
+      }
+
+      const indObj = {
+        id: foundIndicator.id,
+        code: foundIndicator.code,
+        description: foundIndicator.description,
+        strand: foundStrand.name,
+        sub_strand: foundSubStrand.name,
+        standard: foundStandard.code,
+        subject: SAMPLE_TOPIC_TARGET.subject,
+        level: SAMPLE_TOPIC_TARGET.level,
+      };
+
+      setMode('single');
+      setSingleStage('indicator');
+      setSubject(SAMPLE_TOPIC_TARGET.subject);
+      setLevel(SAMPLE_TOPIC_TARGET.level);
+      setDepartment('JHS');
+      setStrandId(String(foundStrand.id));
+      setSubStrandId(String(foundSubStrand.id));
+      setStandardId(String(foundStandard.id));
+      setIndicator(indObj);
+      setQuantity(String(SAMPLE_TOPIC_TARGET.defaults.quantity));
+      setBloom(SAMPLE_TOPIC_TARGET.defaults.bloom);
+      setDifficulty(SAMPLE_TOPIC_TARGET.defaults.difficulty);
+      setIsSampleActive(true);
+      setTree(treeData);
+      setError('');
+      moveTo(2, {
+        params: {
+          mode: 'single',
+          stage: 'indicator',
+          subject: SAMPLE_TOPIC_TARGET.subject,
+          level: SAMPLE_TOPIC_TARGET.level,
+          indicator: indObj.code,
+        },
+      });
+      playSelect();
+    } catch (err) {
+      console.error('Failed to resolve sample curriculum topic:', err);
+      setSampleError('Could not connect to the curriculum service. Please check your internet connection.');
+    } finally {
+      setSampleLoading(false);
+    }
+  }
+
+  function handleResetSampleTopic() {
+    setIsSampleActive(false);
+    resetSetup();
+  }
+
   function handleToggleIndicatorFromSearch(item) {
     if (!item?.id) return;
     const alreadySelected = selectedIds.some((id) => String(id) === String(item.id));
@@ -924,6 +1050,19 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             setPage={setPage}
             playNavigate={playNavigate}
             moveTo={moveTo}
+            sampleInfo={{
+              subject: SAMPLE_TOPIC_TARGET.subject,
+              level: SAMPLE_TOPIC_TARGET.level,
+              code: SAMPLE_TOPIC_TARGET.code,
+              description: SAMPLE_TOPIC_TARGET.fallbackDescription,
+              loading: sampleLoading,
+              error: sampleError,
+              onRetry: handleApplySampleTopic,
+            }}
+            showQuickStart={showQuickStart}
+            onApplySample={handleApplySampleTopic}
+            onDismissQuickStart={handleDismissQuickStart}
+            onRestoreQuickStart={handleRestoreQuickStart}
           />
         )}
 
@@ -1055,6 +1194,8 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             difficulty={difficulty}
             setDifficulty={setDifficulty}
             playSelect={playSelect}
+            isSampleActive={isSampleActive}
+            onResetTopic={handleResetSampleTopic}
           />
         )}
 

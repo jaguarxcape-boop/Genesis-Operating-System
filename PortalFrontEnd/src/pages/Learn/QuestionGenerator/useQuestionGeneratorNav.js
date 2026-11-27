@@ -178,7 +178,7 @@ export function useQuestionGeneratorNav({
     }
   }, [searchParams, subject, level, department, strandId, subStrandId, standardId, indicator, step, setSubject, setLevel, setDepartment, setStrandId, setSubStrandId, setStandardId, setIndicator]);
 
-  const moveTo = useCallback((nextStep, { replace = false } = {}) => {
+  const moveTo = useCallback((nextStep, { replace = false, params = {} } = {}) => {
     playNavigate?.();
     setError?.('');
     if (nextStep === 2 && mode === 'mock' && !quantityEdited && setQuantity) {
@@ -191,6 +191,13 @@ export function useQuestionGeneratorNav({
       } else {
         next.set('step', String(nextStep));
       }
+      Object.entries(params).forEach(([key, value]) => {
+        if (value === null || value === undefined) {
+          next.delete(key);
+        } else {
+          next.set(key, String(value));
+        }
+      });
       return next;
     }, { replace });
     setStep(nextStep);

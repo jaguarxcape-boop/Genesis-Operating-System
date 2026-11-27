@@ -1193,3 +1193,58 @@
   [data-theme='dark'] .material-type-step .card-desktop-title { color: #f1f5f9; }
   [data-theme='dark'] .material-type-step .feature-chip { color: #d8d3ff; background: rgba(129, 119, 255, 0.16); }
 }
+
+/* Material choice hierarchy and selection feedback. */
+@media (min-width: 861px) {
+  .material-type-step .step-section-heading { margin-bottom: 24px; }
+  .material-type-step .step-section-title {
+    font-size: clamp(2rem, 3.2vw, 2.8rem);
+    line-height: 1.12;
+    letter-spacing: -0.045em;
+  }
+  .material-type-step .step-section-desc {
+    max-width: 720px;
+    margin-top: 10px;
+    color: var(--wizard-text-secondary, #526b83);
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+  .material-type-step .experience-type-card { min-height: 236px; padding: 22px; }
+  .material-type-step .card-main-row { margin-top: 17px; }
+  .material-type-step .card-copy-block { gap: 10px; }
+  .material-type-step .card-desktop-title {
+    font-size: clamp(1.25rem, 1.75vw, 1.5rem);
+    line-height: 1.25;
+  }
+  .material-type-step .experience-type-desc {
+    max-width: 38ch;
+    color: var(--wizard-text-secondary, #526b83);
+    font-size: 0.96rem;
+    line-height: 1.6;
+  }
+  .material-type-step .experience-type-card.is-active {
+    background: linear-gradient(145deg, rgba(99, 91, 255, 0.1), rgba(255, 255, 255, 0.98) 82%);
+    box-shadow: 0 0 0 1px rgba(99, 91, 255, 0.08), 0 12px 28px -17px rgba(79, 70, 229, 0.48);
+  }
+  [data-theme='dark'] .material-type-step .step-section-desc,
+  [data-theme='dark'] .material-type-step .experience-type-desc { color: #cbd5e1; }
+}
+
+.material-type-step .material-type-selected-label {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  min-height: 25px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  color: #463ac8;
+  background: #eeedff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+[data-theme='dark'] .material-type-step .material-type-selected-label {
+  color: #ddd9ff;
+  background: rgba(129, 119, 255, 0.2);
+}

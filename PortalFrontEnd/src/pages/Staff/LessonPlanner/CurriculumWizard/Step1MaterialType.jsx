@@ -4,8 +4,8 @@ import '../../../../styles/shared-components.css';
 
 const MATERIAL_TYPE_OPTIONS = [
   { id: 'lesson_plan', Icon: CalendarDays, iconClass: 'icon--indigo', title: 'Weekly Lesson Plan', description: 'Plan a week of lessons with activities and ways to check learning.' },
-  { id: 'learner_notes', Icon: GraduationCap, iconClass: 'icon--emerald', title: 'Study Notes', description: 'Give learners clear notes and questions to practise.' },
-  { id: 'coverage_plan', Icon: Layers, iconClass: 'icon--purple', title: 'Plan a Single Lesson', description: 'Cover one NaCCA indicator with examples and teaching tips.' },
+  { id: 'learner_notes', Icon: GraduationCap, iconClass: 'icon--emerald', title: 'Study Notes & Exercises', description: 'Give learners clear notes and questions to practise.' },
+  { id: 'coverage_plan', Icon: Layers, iconClass: 'icon--purple', title: 'Single Lesson Plan', description: 'Cover one NaCCA indicator with examples and teaching tips.' },
 ];
 
 export default function Step1MaterialType({
@@ -162,7 +162,7 @@ export default function Step1MaterialType({
       <div className="step-section-heading">
         
         <h2 className="step-section-title">What do you want to create?</h2>
-        <p className="step-section-desc">Choose one. You can pick your class and NaCCA indicator next.</p>
+        <p className="step-section-desc">Choose a material type to get started. You can pick your class and curriculum settings next.</p>
       </div>
 
       <div

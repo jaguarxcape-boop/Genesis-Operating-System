@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import {
   ArrowRight, BookOpenCheck, ChevronDown, FileText, RefreshCw, RotateCcw, Sparkles, Target,
 } from 'lucide-react';
 import { formatRelativeTime } from '../../../utils/publicQuestionMemory';
+import QuickStartBanner from './QuickStartBanner';
+import { choiceFlashStyle } from './constants';
 
 export default function QuestionGeneratorLanding({
   headingRef,
@@ -19,13 +21,50 @@ export default function QuestionGeneratorLanding({
   setPage,
   playNavigate,
   moveTo,
+  sampleInfo,
+  showQuickStart = true,
+  onApplySample,
+  onBrowseTopics,
+  onDismissQuickStart,
+  onRestoreQuickStart,
 }) {
+  const choiceGridRef = useRef(null);
+
+  const handleScrollToChoiceGrid = () => {
+    if (onBrowseTopics) {
+      onBrowseTopics();
+    } else {
+      choiceGridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
   return (
     <>
       <div className="public-questions-section-heading public-questions-mode-heading">
-        <div><h2 ref={headingRef} tabIndex={-1}>What would you like to check?</h2></div>
-         
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', width: '100%' }}>
+          <h2 ref={headingRef} tabIndex={-1}>What would you like to check?</h2>
+          {!showQuickStart && (
+            <button
+              type="button"
+              className="quick-start-toggle-chip"
+              onClick={onRestoreQuickStart}
+              aria-label="Try a sample topic"
+            >
+              <Sparkles size={14} aria-hidden="true" />
+              <span>Try a sample topic</span>
+            </button>
+          )}
+        </div>
       </div>
+
+      {showQuickStart && (
+        <QuickStartBanner
+          sampleInfo={sampleInfo}
+          onApplySample={onApplySample}
+          onBrowseTopics={handleScrollToChoiceGrid}
+          onDismiss={onDismissQuickStart}
+        />
+      )}
 
     
 
@@ -54,10 +93,11 @@ export default function QuestionGeneratorLanding({
       )}
 
       <div className="learn-create-page">
-        <div className="learn-choice-grid learn-choice-grid--two">
+        <div className="learn-choice-grid learn-choice-grid--two" ref={choiceGridRef}>
           <button
             type="button"
-            className="learn-choice-card"
+            className="learn-choice-card public-questions-choice-flash"
+            style={choiceFlashStyle(0)}
             onClick={() => {
               switchMode('single');
               advanceSingleStage('subject');
@@ -84,7 +124,8 @@ export default function QuestionGeneratorLanding({
 
           <button
             type="button"
-            className="learn-choice-card"
+            className="learn-choice-card public-questions-choice-flash"
+            style={choiceFlashStyle(1)}
             onClick={() => {
               switchMode('mock');
               setScope('all');
