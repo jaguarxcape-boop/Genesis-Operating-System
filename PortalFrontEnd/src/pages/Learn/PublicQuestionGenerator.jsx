@@ -174,6 +174,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState('');
   const [showGenerationConfirm, setShowGenerationConfirm] = useState(false);
+  const [advancedOptionsOpen, setAdvancedOptionsOpen] = useState(false);
 
   const headingRef = useRef(null);
   const errorRef = useRef(null);
@@ -565,6 +566,9 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
 
   function editOption(fieldId) {
     optionFocusRef.current = fieldId;
+    if (fieldId === 'question-bloom' || fieldId === 'question-difficulty') {
+      setAdvancedOptionsOpen(true);
+    }
     moveTo(2);
   }
 
@@ -596,6 +600,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     setQuestionFormat('multiple_choice');
     setTotalMarks('60');
     setPartLayout('nested');
+    setAdvancedOptionsOpen(false);
     setBloom(4);
     setDifficulty('core');
     setError('');
@@ -1251,6 +1256,8 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             setPartLayout={setPartLayout}
             subjectiveQuestionSuggestions={subjectiveQuestionSuggestions}
             averageMarksPerQuestion={Number(quantity) > 0 ? Number(totalMarks) / Number(quantity) : 0}
+            advancedOptionsOpen={advancedOptionsOpen}
+            setAdvancedOptionsOpen={setAdvancedOptionsOpen}
             selectedIndicators={selectedIndicators}
             quantity={quantity}
             setQuantity={setQuantity}

@@ -16,6 +16,8 @@ export default function QuestionOptionsStep({
   setPartLayout,
   subjectiveQuestionSuggestions = [4, 5, 6],
   averageMarksPerQuestion = 0,
+  advancedOptionsOpen = false,
+  setAdvancedOptionsOpen,
   selectedIndicators,
   quantity,
   setQuantity,
@@ -201,7 +203,8 @@ export default function QuestionOptionsStep({
         )}
 
         {questionFormat === 'subjective' ? (
-          <details className="public-questions-advanced-options">
+          <details className="public-questions-advanced-options" open={advancedOptionsOpen}
+            onToggle={(event) => setAdvancedOptionsOpen?.(event.currentTarget.open)}>
             <summary>More options <span>Thinking skill and difficulty</span></summary>
             <p>Optional refinements for the overall thinking demand and challenge level.</p>
             <div className="public-questions-advanced-fields">
