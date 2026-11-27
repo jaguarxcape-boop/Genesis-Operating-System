@@ -1401,7 +1401,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
         <p className="public-questions-kicker">FINAL GENERATION CHECK</p>
         <h2 id="generation-confirm-title">Generate this question set?</h2>
         <div id="generation-confirm-description" className="public-questions-bulk-summary">
-          <strong>{questionFormat === 'subjective' ? `${quantity} questions · ${totalMarks} marks` : `${quantity} questions`} across {selectedIndicators.length} indicators</strong>
+          <strong>{questionFormat === 'subjective' ? `Questions 1–${quantity} · ${totalMarks} marks` : `${quantity} questions`} across {selectedIndicators.length} indicators</strong>
           <p>Larger batches use more AI generation capacity. An exact cost is not available in this flow.</p>
           {batch?.questions?.length > 0 && (
             <p className="public-questions-replacement-warning">

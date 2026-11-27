@@ -188,6 +188,7 @@
 .public-questions-coverage-actions, .public-questions-presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
 .public-questions-presets { margin-bottom: 0; }
 .public-questions-count-field { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 4px; background: var(--learn-surface-raised); border: 1px solid var(--learn-border); border-radius: 10px; }
+.public-questions-range-prefix { flex: 0 0 auto; padding: 0 6px; color: var(--learn-muted); font-size: .875rem; font-weight: 650; white-space: nowrap; }
 .public-questions-count-field:focus-within { border-color: var(--learn-accent); }
 .public-questions .public-questions-count-field input { flex: 1 1 56px; width: 0; min-width: 56px; background: transparent; border: 0; }
 .public-questions-count-field .public-questions-presets { flex: 0 1 auto; gap: 4px; margin: 0; }

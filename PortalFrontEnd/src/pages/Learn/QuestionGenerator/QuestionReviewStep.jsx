@@ -147,7 +147,7 @@ export default function QuestionReviewStep({
           <h2 id="public-questions-review-title" ref={headingRef} tabIndex={-1}>Review your questions</h2>
           <p>
             {batch.question_format === 'subjective'
-              ? `${batch.total_marks} marks · ${batch.questions.length} main questions`
+              ? `${batch.total_marks} marks · Questions 1–${batch.questions.length}`
               : batch.questions.length === batch.quantity
               ? `${batch.questions.length} questions`
               : `${batch.questions.length} of ${batch.quantity} requested`}

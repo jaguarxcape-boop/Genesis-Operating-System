@@ -46,7 +46,7 @@ export default function PreGenerationReviewStep({
         <div className="public-questions-review-coverage">
           <div className="public-questions-review-impact">
             <span>Generation scope</span>
-            <strong>{quantity} {questionFormat === 'subjective' ? 'main questions' : 'questions'} across {selectedIndicators.length} indicators</strong>
+            <strong>{questionFormat === 'subjective' ? `Questions 1–${quantity}` : `${quantity} questions`} across {selectedIndicators.length} indicators</strong>
           </div>
           <ul className="public-questions-review-strands">
             {selectedCoverage.map((group) => (
@@ -74,13 +74,13 @@ export default function PreGenerationReviewStep({
 
       <dl className="public-questions-review">
         <div>
-          <dt>{questionFormat === 'subjective' ? 'Main questions' : 'Questions'}</dt>
+          <dt>{questionFormat === 'subjective' ? 'Question numbering' : 'Questions'}</dt>
           <dd>
-            <span>{quantity}</span>
+            <span>{questionFormat === 'subjective' ? `1–${quantity}` : quantity}</span>
             <button
               type="button"
               className="public-questions-text-button"
-              aria-label={`Change number of ${questionFormat === 'subjective' ? 'main questions' : 'questions'}`}
+              aria-label={questionFormat === 'subjective' ? 'Change question-number range' : 'Change number of questions'}
               onClick={() => editOption('question-count')}
             >
               Change

@@ -121,10 +121,11 @@ export default function QuestionOptionsStep({
 
         <div className={`public-questions-required-field${showQuantityError && !quantityValid ? ' is-invalid' : ''}`}>
           <label htmlFor="question-count">
-            {questionFormat === 'subjective' ? 'Number of main questions' : 'Number of questions'} <span className="public-questions-required-marker" aria-hidden="true">*</span>
+            {questionFormat === 'subjective' ? 'Main question numbering' : 'Number of questions'} <span className="public-questions-required-marker" aria-hidden="true">*</span>
             <span className="public-questions-required-label">(Required)</span>
           </label>
           <div className="public-questions-count-field">
+            {questionFormat === 'subjective' && <span className="public-questions-range-prefix">Questions 1 to</span>}
             <input
               ref={questionCountRef}
               id="question-count"
@@ -134,6 +135,7 @@ export default function QuestionOptionsStep({
               step="1"
               required
               value={quantity}
+              aria-label={questionFormat === 'subjective' ? 'Last main question number, starting from question 1' : 'Number of questions'}
               aria-invalid={showQuantityError && !quantityValid}
               aria-describedby="question-count-hint"
               onChange={(event) => {
@@ -146,12 +148,12 @@ export default function QuestionOptionsStep({
                 setQuantityEdited(true);
               }}
             />
-            <div className="public-questions-presets" role="group" aria-label="Quick question counts">
+            <div className="public-questions-presets" role="group" aria-label={questionFormat === 'subjective' ? 'Suggested question-number ranges' : 'Quick question counts'}>
               {(questionFormat === 'subjective' ? subjectiveQuestionSuggestions : [5, 10, 20, 40]).map((value) => (
                 <button
                   type="button"
                   key={value}
-                  aria-label={`${value} ${questionFormat === 'subjective' ? 'main questions' : 'questions'}`}
+                  aria-label={questionFormat === 'subjective' ? `Number questions 1 through ${value}` : `${value} questions`}
                   aria-pressed={Number(quantity) === value}
                   className={Number(quantity) === value ? 'selected' : ''}
                   onClick={() => {
@@ -160,7 +162,7 @@ export default function QuestionOptionsStep({
                     playSelect?.();
                   }}
                 >
-                  {value}
+                  {questionFormat === 'subjective' ? `1–${value}` : value}
                 </button>
               ))}
             </div>
@@ -171,7 +173,7 @@ export default function QuestionOptionsStep({
               : !quantityValid
               ? `Choose at least ${selectedIndicators.length} questions, one for each selected indicator.`
               : questionFormat === 'subjective'
-              ? `Suggested counts for ${totalMarks || 60} marks: ${subjectiveQuestionSuggestions.join(', ')}. This choice averages ${averageMarksPerQuestion.toFixed(1)} marks per main question.${averageMarksPerQuestion < 5 ? ' This may make each question quite short; consider choosing fewer questions.' : ''} Selected indicators can be covered across the paper.`
+              ? `Your paper will contain Questions 1–${quantity}. Suggested ranges for ${totalMarks || 60} marks: ${subjectiveQuestionSuggestions.map((value) => `1–${value}`).join(', ')}. Each main question averages ${averageMarksPerQuestion.toFixed(1)} marks.${averageMarksPerQuestion < 5 ? ' This may make each question quite short; consider choosing a shorter range.' : ''} The selected part layout is used inside each numbered question.`
               : mode === 'mock'
               ? `Suggested: ${suggestedQuantity} questions for ${selectedIndicators.length} selected indicator${selectedIndicators.length === 1 ? '' : 's'}. You can change this.`
               : 'Choose between 1 and 40.'}

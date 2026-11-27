@@ -42,7 +42,7 @@ export default function QuestionActionBar({
         <div className="public-questions-impact-summary" role="group" aria-label="Generation impact summary" aria-live="polite" tabIndex={-1}>
           <div>
             <strong>
-              {displayedQuantity} {quantityLabel}{displayedQuantity === 1 ? '' : 's'}
+              {questionFormat === 'subjective' ? `Questions 1–${displayedQuantity}` : `${displayedQuantity} ${quantityLabel}${displayedQuantity === 1 ? '' : 's'}`}
             </strong>
             <span>{selectedIndicators.length} indicator{selectedIndicators.length === 1 ? '' : 's'} selected</span>
             {mode === 'mock' && selectedCoverage.length > 0 && (
