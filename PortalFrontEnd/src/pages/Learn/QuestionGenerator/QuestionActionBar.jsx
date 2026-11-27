@@ -15,7 +15,6 @@ export default function QuestionActionBar({
   selectedCoverage = [],
   quantity,
   questionFormat = 'multiple_choice',
-  totalMarks = 60,
   suggestedQuantity,
   subject,
   level,
@@ -32,7 +31,7 @@ export default function QuestionActionBar({
 }) {
   if (!mode || step >= 4) return null;
   const displayedQuantity = questionFormat === 'subjective' && step === 1
-    ? Math.max(1, Math.min(40, Math.round(Number(totalMarks) / 15) || 4))
+    ? 4
     : step === 1 ? suggestedQuantity : Number(quantity);
   const quantityLabel = questionFormat === 'subjective' ? 'main question' : 'question';
 
@@ -154,7 +153,7 @@ export default function QuestionActionBar({
               ) : (
                 <>
               {questionFormat === 'subjective'
-                ? `Generate paper (${Number(totalMarks)} marks)`
+                ? `Generate ${Number(quantity)}-question paper`
                 : `Generate ${Number(quantity)} question${Number(quantity) === 1 ? '' : 's'}`}
               {' '}<Sparkles size={18} aria-hidden="true" />
                 </>

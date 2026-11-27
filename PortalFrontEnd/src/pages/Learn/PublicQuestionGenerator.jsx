@@ -152,7 +152,10 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     }
   });
   const [quantityEdited, setQuantityEdited] = useState(false);
+  const [customQuestionRange, setCustomQuestionRange] = useState(false);
   const [partLayout, setPartLayout] = useState('nested');
+  const [subquestionPattern, setSubquestionPattern] = useState('auto');
+  const [customSubquestionCount, setCustomSubquestionCount] = useState('5');
   const [questionFormat, setQuestionFormat] = useState(() => {
     try {
       return new URLSearchParams(window.location.search).get('format') === 'subjective'
@@ -162,7 +165,6 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
       return 'multiple_choice';
     }
   });
-  const [totalMarks, setTotalMarks] = useState('60');
   const [bloom, setBloom] = useState(4);
   const [difficulty, setDifficulty] = useState('core');
   const [loading, setLoading] = useState(false);
@@ -257,9 +259,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
       && selectedIndicators.length <= 40));
 
   const suggestedQuantity = suggestedQuestionCount(selectedIndicators.length);
-  const navigationSuggestedQuantity = questionFormat === 'subjective'
-    ? Math.max(1, Math.min(40, Math.round((Number(totalMarks) || 60) / 15)))
-    : suggestedQuantity;
+  const navigationSuggestedQuantity = suggestedQuantity;
   const target = mode === 'single' ? indicator : mode === 'mock' && level && subject ? {
     code: 'Multi-topic assessment',
     description: 'Questions from your selected curriculum indicators',
@@ -270,14 +270,17 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   const quantityInRange = quantity !== '' && Number.isInteger(Number(quantity))
     && Number(quantity) >= 1 && Number(quantity) <= 40;
   const quantityValid = quantityInRange && (questionFormat === 'subjective' || Number(quantity) >= selectedIndicators.length);
-  const totalMarksValid = totalMarks !== '' && Number.isInteger(Number(totalMarks))
-    && Number(totalMarks) >= Number(quantity) && Number(totalMarks) <= 500;
-  const subjectiveQuestionSuggestions = [...new Set([15, 12, 10]
-    .map((marksPerQuestion) => Math.max(1, Math.min(40, Math.round((Number(totalMarks) || 60) / marksPerQuestion)))))];
+  const resolvedSubquestionCount = subquestionPattern === 'auto'
+    ? null
+    : subquestionPattern === 'custom'
+      ? (Number.isInteger(Number(customSubquestionCount)) && Number(customSubquestionCount) >= 2 && Number(customSubquestionCount) <= 12 ? Number(customSubquestionCount) : null)
+      : Number(subquestionPattern);
+  const subquestionPatternValid = subquestionPattern !== 'custom' || resolvedSubquestionCount !== null;
+  const subjectiveQuestionSuggestions = [4, 5, 6];
   const subjectiveAllowed = ['mathematics', 'maths', 'math'].includes(String(subject || target?.subject || '').trim().toLowerCase())
     && /^Basic [1-6]$/i.test(String(level || target?.level || '').trim());
   const hasCompleteClassContext = Boolean((subject || target?.subject) && (level || target?.level));
-  const generationOptionsValid = quantityValid && (questionFormat !== 'subjective' || (subjectiveAllowed && totalMarksValid));
+  const generationOptionsValid = quantityValid && (questionFormat !== 'subjective' || (subjectiveAllowed && subquestionPatternValid));
 
   useEffect(() => {
     setShowSelectionErrors(false);
@@ -414,7 +417,8 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   const changeQuestionFormat = useCallback((nextFormat) => {
     setQuestionFormat(nextFormat);
     if (nextFormat === 'subjective' && !quantityEdited) {
-      setQuantity(Math.max(1, Math.min(40, Math.round((Number(totalMarks) || 60) / 15))));
+      setQuantity(4);
+      setCustomQuestionRange(false);
     }
     setSearchParams((previous) => {
       const next = new URLSearchParams(previous);
@@ -422,7 +426,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
       else next.delete('format');
       return next;
     }, { replace: true });
-  }, [quantityEdited, setSearchParams, totalMarks]);
+  }, [quantityEdited, setSearchParams]);
 
   useEffect(() => {
     if (hasCompleteClassContext && !subjectiveAllowed && questionFormat === 'subjective') {
@@ -597,9 +601,12 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     setIndicator(null);
     setQuantity(5);
     setQuantityEdited(false);
+    setCustomQuestionRange(false);
     setQuestionFormat('multiple_choice');
     setTotalMarks('60');
     setPartLayout('nested');
+    setSubquestionPattern('auto');
+    setCustomSubquestionCount('5');
     setAdvancedOptionsOpen(false);
     setBloom(4);
     setDifficulty('core');
@@ -998,7 +1005,10 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
           ...(mode === 'single' ? { indicator: indicator.id } : { indicators: selectedIndicators.map((item) => item.id) }),
           quantity: safeQuantity, bloom_level: bloom, difficulty_level: difficulty,
           question_format: questionFormat,
-          ...(questionFormat === 'subjective' ? { total_marks: Number(totalMarks), part_layout: partLayout } : {}),
+          ...(questionFormat === 'subjective' ? {
+            part_layout: partLayout,
+            ...(resolvedSubquestionCount ? { subquestion_count: resolvedSubquestionCount } : {}),
+          } : {}),
           visitor_id: visitorId,
           is_regeneration: isRegeneration,
         }),
@@ -1009,8 +1019,8 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
         scope: mode === 'single' ? 'indicator' : 'mock',
         question_format: questionFormat,
         ...(questionFormat === 'subjective' ? {
-          total_marks: Number(totalMarks),
           part_layout: partLayout,
+          subquestion_count: resolvedSubquestionCount,
           exam_metadata: data.exam_metadata,
         } : {}),
         selectedIndicators,
@@ -1030,7 +1040,10 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
       if (data.generation_id) {
         recordQuestionEvent(data.generation_id, isRegeneration ? 'regenerated_batch' : 'generated_batch', {
           quantity: safeQuantity, question_format: questionFormat,
-          ...(questionFormat === 'subjective' ? { total_marks: Number(totalMarks), part_layout: partLayout } : {}),
+          ...(questionFormat === 'subjective' ? {
+            part_layout: partLayout,
+            subquestion_count: resolvedSubquestionCount,
+          } : {}),
           bloom_level: bloom, difficulty_level: difficulty, scope: mode === 'single' ? 'indicator' : 'mock',
         });
       }
@@ -1249,13 +1262,17 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             questionFormat={questionFormat}
             setQuestionFormat={changeQuestionFormat}
             subjectiveAllowed={subjectiveAllowed}
-            totalMarks={totalMarks}
-            setTotalMarks={setTotalMarks}
-            totalMarksValid={totalMarksValid}
             partLayout={partLayout}
             setPartLayout={setPartLayout}
             subjectiveQuestionSuggestions={subjectiveQuestionSuggestions}
-            averageMarksPerQuestion={Number(quantity) > 0 ? Number(totalMarks) / Number(quantity) : 0}
+            customQuestionRange={customQuestionRange || !subjectiveQuestionSuggestions.includes(Number(quantity))}
+            setCustomQuestionRange={setCustomQuestionRange}
+            subquestionPattern={subquestionPattern}
+            setSubquestionPattern={setSubquestionPattern}
+            customSubquestionCount={customSubquestionCount}
+            setCustomSubquestionCount={setCustomSubquestionCount}
+            resolvedSubquestionCount={resolvedSubquestionCount}
+            subquestionPatternValid={subquestionPatternValid}
             advancedOptionsOpen={advancedOptionsOpen}
             setAdvancedOptionsOpen={setAdvancedOptionsOpen}
             selectedIndicators={selectedIndicators}
@@ -1286,8 +1303,9 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             selectedCoverage={selectedCoverage}
             quantity={quantity}
             questionFormat={questionFormat}
-            totalMarks={totalMarks}
             partLayout={partLayout}
+            subquestionPattern={subquestionPattern}
+            resolvedSubquestionCount={resolvedSubquestionCount}
             bloom={bloom}
             difficulty={difficulty}
             batch={batch}
@@ -1321,7 +1339,6 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
           selectedCoverage={selectedCoverage}
           quantity={quantity}
           questionFormat={questionFormat}
-          totalMarks={totalMarks}
           suggestedQuantity={suggestedQuantity}
           subject={subject}
           level={level}
@@ -1401,7 +1418,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
         <p className="public-questions-kicker">FINAL GENERATION CHECK</p>
         <h2 id="generation-confirm-title">Generate this question set?</h2>
         <div id="generation-confirm-description" className="public-questions-bulk-summary">
-          <strong>{questionFormat === 'subjective' ? `Questions 1–${quantity} · ${totalMarks} marks` : `${quantity} questions`} across {selectedIndicators.length} indicators</strong>
+          <strong>{questionFormat === 'subjective' ? `Questions 1–${quantity}` : `${quantity} questions`} across {selectedIndicators.length} indicators</strong>
           <p>Larger batches use more AI generation capacity. An exact cost is not available in this flow.</p>
           {batch?.questions?.length > 0 && (
             <p className="public-questions-replacement-warning">
@@ -1420,7 +1437,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
         <div className="public-questions-bulk-actions">
           <button type="button" onClick={() => setShowGenerationConfirm(false)}>Go back</button>
           <button type="button" className="primary" onClick={confirmGeneration}>
-            {questionFormat === 'subjective' ? `Generate ${totalMarks}-mark paper` : `Generate ${quantity} questions`}
+            {questionFormat === 'subjective' ? `Generate ${quantity}-question paper` : `Generate ${quantity} questions`}
           </button>
         </div>
       </dialog>

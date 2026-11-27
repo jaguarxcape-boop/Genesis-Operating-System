@@ -3,9 +3,10 @@
 These prompt fragments guide the curriculum question generator. Python selects
 and assembles difficulty and subject guidance for multiple-choice generation.
 The subjective templates define a separate Primary Mathematics written-response
-contract. Backend validation enforces the requested number of main questions,
-the selected lettered or letter-and-Roman part layout, nested response structure,
-mark totals, and indicator coverage across questions for the applicable format.
+contract. Backend validation enforces the requested main-question range, optional
+question-part count per main question, selected lettered or letter-and-Roman
+part layout, nested response structure, answer guidance, and indicator coverage.
+Subjective generation does not assign marks; teachers add marks after downloading.
 
 | Template | Why it exists |
 | --- | --- |
@@ -18,8 +19,8 @@ mark totals, and indicator coverage across questions for the applicable format.
 | [`subjects/general.txt`](subjects/general.txt) | Provides a curriculum-grounded fallback for subjects without a dedicated module. |
 | [`tutor_system.txt`](tutor_system.txt) | Restrains voice-tutor replies to short, curriculum-grounded help and prevents answer disclosure before reveal. |
 | [`tutor_request.txt`](tutor_request.txt) | Supplies the current question, learner turn, reveal state, and short conversation history for one voice-tutor reply. |
-| [`subjective_system.txt`](subjective_system.txt) | Sets the Primary Mathematics written-response generation role and structural requirements for selected part layouts, model answers, and marking schemes. |
-| [`subjective_request.txt`](subjective_request.txt) | Supplies the curriculum context, main-question count, part layout, selected mark total, indicator coverage rules, and required JSON shape for subjective papers. |
+| [`subjective_system.txt`](subjective_system.txt) | Sets the Primary Mathematics written-response role and structural requirements for part layouts, model answers, and unscored marking guidance. |
+| [`subjective_request.txt`](subjective_request.txt) | Supplies curriculum context, main-question count, optional part count, layout, indicator coverage, and the unscored paper JSON shape. |
 
 The multiple-choice rubric applies across all supported subjects. Python maps curriculum subject
 names to a subject module; unmapped subjects use the general module. Keep

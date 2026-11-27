@@ -591,7 +591,30 @@ class PublicQuestionGenerationView(APIView):
     throttle_classes = [PublicQuestionGenerationThrottle]
 
     @staticmethod
-    def _validate_subjective_paper(paper, quantity, total_marks, indicator_ids, part_layout='nested'):
+    def _remove_subjective_mark_allocations(value):
+        if isinstance(value, list):
+            return [PublicQuestionGenerationView._remove_subjective_mark_allocations(item) for item in value]
+        if not isinstance(value, dict):
+            return value
+        cleaned = {
+            key: PublicQuestionGenerationView._remove_subjective_mark_allocations(item)
+            for key, item in value.items()
+            if key not in {'marks', 'total_marks', 'mark_type', 'marking_scheme'}
+        }
+        if 'marking_guidance' not in cleaned and isinstance(value.get('marking_scheme'), dict):
+            old_steps = value['marking_scheme'].get('steps', [])
+            if isinstance(old_steps, list):
+                cleaned['marking_guidance'] = {
+                    'steps': [
+                        {'description': step['description']}
+                        for step in old_steps
+                        if isinstance(step, dict) and isinstance(step.get('description'), str)
+                    ]
+                }
+        return cleaned
+
+    @staticmethod
+    def _validate_subjective_paper(paper, quantity, indicator_ids, part_layout='nested', subquestion_count=None):
         if not isinstance(paper, dict) or not isinstance(paper.get('questions'), list):
             return 'The generated paper did not contain a questions list.'
         if 'instructions' in paper and (not isinstance(paper['instructions'], str) or not paper['instructions'].strip()):
@@ -599,7 +622,6 @@ class PublicQuestionGenerationView(APIView):
         questions = paper['questions']
         if len(questions) != quantity:
             return f'The generated paper contains {len(questions)} questions; {quantity} were requested.'
-        paper_marks = 0
         used_indicators = set()
         letter_labels = [chr(code) for code in range(ord('a'), ord('z') + 1)]
         roman_labels = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x']
@@ -621,81 +643,61 @@ class PublicQuestionGenerationView(APIView):
             if not question_indicator_ids or not question_indicator_ids.issubset(indicator_ids):
                 return f'Question {q_index} must reference one or more selected curriculum indicators.'
             used_indicators.update(question_indicator_ids)
-            question_marks = 0
+            answerable_part_count = [0]
             def validate_part(part, depth, position, parent_label=''):
                 label_text = str(part.get('label', position)) if isinstance(part, dict) else str(position)
                 full_label = f'Question {q_index}, part {parent_label}({label_text})' if parent_label else f'Question {q_index}, part ({label_text})'
                 if not isinstance(part, dict):
-                    return f'{full_label} is not a valid object.', 0
+                    return f'{full_label} is not a valid object.'
                 if not isinstance(part.get('label'), str) or not part['label'].strip():
-                    return f'{full_label} is missing its part label.', 0
+                    return f'{full_label} is missing its part label.'
                 expected_labels = letter_labels if depth == 0 else roman_labels
                 expected_position = expected_labels[position - 1] if position <= len(expected_labels) else None
                 if part['label'] != expected_position:
-                    return f'{full_label} has an unexpected label for the selected question layout.', 0
+                    return f'{full_label} has an unexpected label for the selected question layout.'
                 if not isinstance(part.get('prompt_text'), str) or not part['prompt_text'].strip():
-                    return f'{full_label} is missing its prompt.', 0
-                marks = part.get('marks')
-                if not isinstance(marks, int) or isinstance(marks, bool) or marks < 1:
-                    return f'{full_label} must have a positive whole-number mark value.', 0
+                    return f'{full_label} is missing its prompt.'
                 children = part.get('sub_questions', [])
                 if not isinstance(children, list):
-                    return f'{full_label} has an invalid sub-question list.', 0
+                    return f'{full_label} has an invalid sub-question list.'
                 if part_layout == 'lettered' and (depth > 0 or children):
-                    return f'{full_label} must use lettered parts only for this paper layout.', 0
+                    return f'{full_label} must use lettered parts only for this paper layout.'
                 if part_layout == 'nested' and depth == 0 and not children:
-                    return f'{full_label} must contain Roman-numbered sub-parts for this paper layout.', 0
+                    return f'{full_label} must contain Roman-numbered sub-parts for this paper layout.'
                 if depth > 1:
-                    return f'{full_label} is nested more deeply than the selected paper layout allows.', 0
+                    return f'{full_label} is nested more deeply than the selected paper layout allows.'
                 if children:
                     if depth != 0:
-                        return f'{full_label} cannot contain another level of sub-parts.', 0
-                    child_total = 0
+                        return f'{full_label} cannot contain another level of sub-parts.'
                     for child_index, child in enumerate(children, 1):
-                        error, child_marks = validate_part(child, depth + 1, child_index, f'{part["label"]}')
+                        error = validate_part(child, depth + 1, child_index, f'{part["label"]}')
                         if error:
-                            return error, 0
-                        child_total += child_marks
-                    if child_total != marks:
-                        return f'{full_label} is worth {marks} marks, but its sub-parts add up to {child_total}.', 0
-                    return None, marks
+                            return error
+                    return None
                 if not isinstance(part.get('model_answer'), str) or not part['model_answer'].strip():
-                    return f'{full_label} is missing its model answer.', 0
+                    return f'{full_label} is missing its model answer.'
                 if not isinstance(part.get('requires_diagram'), bool):
-                    return f'{full_label} must specify whether a diagram is required.', 0
+                    return f'{full_label} must specify whether a diagram is required.'
                 if part['requires_diagram'] and not isinstance(part.get('diagram_spec'), str):
-                    return f'{full_label} needs a diagram description.', 0
-                scheme = part.get('marking_scheme')
+                    return f'{full_label} needs a diagram description.'
+                scheme = part.get('marking_guidance')
                 steps = scheme.get('steps') if isinstance(scheme, dict) else None
                 if not isinstance(steps, list) or not steps:
-                    return f'{full_label} is missing marking steps.', 0
-                step_total = 0
+                    return f'{full_label} is missing marking guidance.'
                 for step_index, step in enumerate(steps, 1):
                     if not isinstance(step, dict) or not isinstance(step.get('description'), str) or not step['description'].strip():
-                        return f'{full_label}, marking step {step_index} needs a description.', 0
-                    step_marks = step.get('marks')
-                    if not isinstance(step_marks, int) or isinstance(step_marks, bool) or step_marks < 1:
-                        return f'{full_label}, marking step {step_index} must have positive whole-number marks.', 0
-                    if step.get('mark_type') not in {'method', 'accuracy', 'independent'}:
-                        return f'{full_label}, marking step {step_index} has an unsupported mark type.', 0
-                    step_total += step_marks
-                if step_total != marks:
-                    return f'{full_label} is worth {marks} marks, but its marking steps add up to {step_total}.', 0
-                return None, marks
+                        return f'{full_label}, marking guidance step {step_index} needs a description.'
+                answerable_part_count[0] += 1
+                return None
 
             for sub_index, sub in enumerate(sub_questions, 1):
-                part_error, part_marks = validate_part(sub, 0, sub_index)
+                part_error = validate_part(sub, 0, sub_index)
                 if part_error:
                     return part_error
-                question_marks += part_marks
-            declared_question_marks = question.get('total_marks')
-            if not isinstance(declared_question_marks, int) or isinstance(declared_question_marks, bool) or declared_question_marks != question_marks:
-                return f'Question {q_index} declares {declared_question_marks} marks, but its parts add up to {question_marks}.'
-            paper_marks += question_marks
+            if subquestion_count is not None and answerable_part_count[0] != subquestion_count:
+                return f'Question {q_index} contains {answerable_part_count[0]} answerable parts; {subquestion_count} were requested.'
         if used_indicators != set(indicator_ids):
             return 'The generated questions did not cover every selected curriculum indicator.'
-        if paper_marks != total_marks:
-            return f'The generated paper adds up to {paper_marks} marks; the requested total is {total_marks}.'
         return None
 
     def post(self, request):
@@ -726,7 +728,7 @@ class PublicQuestionGenerationView(APIView):
             difficulty_level=data['difficulty_level'],
             quantity_requested=data['quantity'],
             question_format=data['question_format'],
-            total_marks=data['total_marks'] if data['question_format'] == 'subjective' else None,
+            total_marks=None,
             is_regeneration=is_regeneration,
         )
 
@@ -788,8 +790,12 @@ class PublicQuestionGenerationView(APIView):
                 {
                     'CURRICULUM_CONTEXT': context_json,
                     'QUESTION_COUNT': str(config.quantity),
-                    'TOTAL_MARKS': str(data['total_marks']),
                     'QUESTION_STRUCTURE': data['part_layout'],
+                    'SUBQUESTION_RULE': (
+                        f'Each main question must contain exactly {data["subquestion_count"]} answerable parts.'
+                        if data['subquestion_count'] is not None
+                        else 'Let the generator choose a suitable number of answerable parts for each main question.'
+                    ),
                     'BLOOM_LEVEL': str(config.bloom_level),
                     'DIFFICULTY': config.difficulty_level,
                 },
@@ -801,12 +807,14 @@ class PublicQuestionGenerationView(APIView):
                 max_tokens=min(40000, max(4000, config.quantity * 1800)),
                 budget_seconds=30,
             )
+            if not error and isinstance(paper, dict):
+                paper = self._remove_subjective_mark_allocations(paper)
             validation_error = error or self._validate_subjective_paper(
                 paper,
                 config.quantity,
-                data['total_marks'],
                 {str(item.pk) for item in indicators},
                 data['part_layout'],
+                data['subquestion_count'],
             )
             if validation_error:
                 gen_record.status = PublicQuestionGeneration.STATUS_FAILED
@@ -855,11 +863,10 @@ class PublicQuestionGenerationView(APIView):
                 'generation_id': gen_record.id,
                 'question_format': 'subjective',
                 'part_layout': data['part_layout'],
-                'total_marks': data['total_marks'],
+                'subquestion_count': data['subquestion_count'],
                 'exam_metadata': {
                     'class_level': level_name,
                     'subject': subject_name,
-                    'total_marks': data['total_marks'],
                     'instructions': paper.get('instructions', 'Answer all questions.'),
                 },
             }, status=status.HTTP_200_OK)

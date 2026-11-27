@@ -402,8 +402,8 @@ class PublicQuestionGenerationSerializer(serializers.Serializer):
     visitor_id = serializers.UUIDField(required=False, allow_null=True)
     is_regeneration = serializers.BooleanField(required=False, default=False)
     question_format = serializers.ChoiceField(choices=['multiple_choice', 'subjective'], required=False, default='multiple_choice')
-    total_marks = serializers.IntegerField(min_value=1, max_value=500, required=False, default=60)
     part_layout = serializers.ChoiceField(choices=['lettered', 'nested'], required=False, default='nested')
+    subquestion_count = serializers.IntegerField(min_value=2, max_value=12, required=False, allow_null=True, default=None)
     indicator = serializers.PrimaryKeyRelatedField(
         queryset=CurriculumIndicator.objects.select_related(
             'content_standard__sub_strand__strand__subject',
@@ -438,10 +438,6 @@ class PublicQuestionGenerationSerializer(serializers.Serializer):
         if len({(strand.subject_id, strand.level_id) for strand in strands}) != 1:
             raise serializers.ValidationError({'indicators': 'Indicators must belong to the same subject and class.'})
         if attrs['question_format'] == 'subjective':
-            if attrs['total_marks'] < attrs['quantity']:
-                raise serializers.ValidationError({
-                    'total_marks': 'The total marks must allow at least one mark for each requested question.'
-                })
             strand = strands[0]
             subject_name = (strand.subject.name if strand.subject else '').strip().casefold()
             level_name = (strand.level.name if strand.level else '').strip().casefold()

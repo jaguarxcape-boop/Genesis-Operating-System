@@ -12,7 +12,6 @@ function subjectivePromptParagraphs(part, depth = 0) {
     ...(part.requires_diagram && part.diagram_spec
       ? [new Paragraph({ text: `[Diagram: ${part.diagram_spec}]`, indent: { left: 360 * (depth + 1) }, spacing: { after: 60 } })]
       : []),
-    new Paragraph({ text: `(${part.marks} marks)`, indent: { left: 360 * (depth + 1) }, spacing: { after: 100 } }),
     ...children.flatMap((child) => subjectivePromptParagraphs(child, depth + 1)),
   ];
 }
@@ -21,14 +20,14 @@ function subjectiveMarkingParagraphs(part, depth = 0) {
   const children = Array.isArray(part.sub_questions) ? part.sub_questions : [];
   if (children.length) {
     return [
-      new Paragraph({ text: `(${part.label}) ${part.prompt_text} (${part.marks} marks)`, bold: true, indent: { left: 360 * (depth + 1) }, spacing: { before: 100, after: 60 } }),
+      new Paragraph({ text: `(${part.label}) ${part.prompt_text}`, bold: true, indent: { left: 360 * (depth + 1) }, spacing: { before: 100, after: 60 } }),
       ...children.flatMap((child) => subjectiveMarkingParagraphs(child, depth + 1)),
     ];
   }
   return [
     new Paragraph({ text: `(${part.label}) Model answer: ${part.model_answer}`, bold: true, indent: { left: 360 * (depth + 1) }, spacing: { before: 100, after: 60 } }),
-    ...(part.marking_scheme?.steps || []).map((step) => new Paragraph({
-      text: `${step.description} (${step.mark_type}: ${step.marks} mark${step.marks === 1 ? '' : 's'})`,
+    ...(part.marking_guidance?.steps || []).map((step) => new Paragraph({
+      text: step.description,
       indent: { left: 360 * (depth + 2) },
       spacing: { after: 60 },
     })),
@@ -41,17 +40,17 @@ export async function createQuestionDocument(batch) {
     const paper = [
       new Paragraph({ text: 'Mathematics question paper', heading: HeadingLevel.TITLE }),
       new Paragraph({
-        text: [metadata.class_level || batch.indicator.level, metadata.subject || 'Mathematics', `${batch.total_marks || metadata.total_marks} marks`].filter(Boolean).join(' | '),
+        text: [metadata.class_level || batch.indicator.level, metadata.subject || 'Mathematics'].filter(Boolean).join(' | '),
         spacing: { after: 180 },
       }),
       new Paragraph({ text: metadata.instructions || 'Answer all questions.', spacing: { after: 260 } }),
       ...batch.questions.flatMap((question, index) => [
-        new Paragraph({ text: `${index + 1}. ${question.strand || 'Mathematics'} (${question.total_marks} marks)`, heading: HeadingLevel.HEADING_1, spacing: { before: 200, after: 100 } }),
+        new Paragraph({ text: `${index + 1}. ${question.strand || 'Mathematics'}`, heading: HeadingLevel.HEADING_1, spacing: { before: 200, after: 100 } }),
         ...question.sub_questions.flatMap((part) => subjectivePromptParagraphs(part)),
       ]),
       new Paragraph({ text: 'Teacher marking guide', heading: HeadingLevel.TITLE, pageBreakBefore: true }),
       ...batch.questions.flatMap((question, index) => [
-        new Paragraph({ text: `${index + 1}. ${question.strand || 'Mathematics'} (${question.total_marks} marks)`, heading: HeadingLevel.HEADING_1, spacing: { before: 160, after: 100 } }),
+        new Paragraph({ text: `${index + 1}. ${question.strand || 'Mathematics'}`, heading: HeadingLevel.HEADING_1, spacing: { before: 160, after: 100 } }),
         ...question.sub_questions.flatMap((part) => subjectiveMarkingParagraphs(part)),
       ]),
     ];

@@ -11,8 +11,9 @@ export default function PreGenerationReviewStep({
   selectedCoverage = [],
   quantity,
   questionFormat = 'multiple_choice',
-  totalMarks = 60,
   partLayout = 'nested',
+  subquestionPattern = 'auto',
+  resolvedSubquestionCount = null,
   bloom,
   difficulty,
   batch,
@@ -81,7 +82,7 @@ export default function PreGenerationReviewStep({
               type="button"
               className="public-questions-text-button"
               aria-label={questionFormat === 'subjective' ? 'Change question-number range' : 'Change number of questions'}
-              onClick={() => editOption('question-count')}
+              onClick={() => editOption(questionFormat === 'subjective' ? 'subjective-question-range' : 'question-count')}
             >
               Change
             </button>
@@ -93,27 +94,21 @@ export default function PreGenerationReviewStep({
         </div>
         {questionFormat === 'subjective' && (
           <div>
-            <dt>Total marks</dt>
-            <dd>
-              <span>{totalMarks} marks</span>
-              <button
-                type="button"
-                className="public-questions-text-button"
-                aria-label="Change total marks"
-                onClick={() => editOption('subjective-total-marks')}
-              >
-                Change
-              </button>
-            </dd>
-          </div>
-        )}
-        {questionFormat === 'subjective' && (
-          <div>
             <dt>Question layout</dt>
             <dd>
               <span>{SUBJECTIVE_PART_LAYOUT_LABELS[partLayout]}</span>
               <button type="button" className="public-questions-text-button" aria-label="Change question layout"
                 onClick={() => editOption('subjective-part-layout')}>Change</button>
+            </dd>
+          </div>
+        )}
+        {questionFormat === 'subjective' && (
+          <div>
+            <dt>Parts per question</dt>
+            <dd>
+              <span>{subquestionPattern !== 'auto' && resolvedSubquestionCount ? `${resolvedSubquestionCount} per main question` : 'Generator chooses'}</span>
+              <button type="button" className="public-questions-text-button" aria-label="Change question part count"
+                onClick={() => editOption('subjective-subquestion-pattern')}>Change</button>
             </dd>
           </div>
         )}

@@ -5,7 +5,7 @@ function SubjectivePromptPart({ part, depth = 0 }) {
   const children = Array.isArray(part.sub_questions) ? part.sub_questions : [];
   return (
     <li>
-      <p>{part.prompt_text} <strong>({part.marks} marks)</strong></p>
+      <p>{part.prompt_text}</p>
       {part.requires_diagram && part.diagram_spec && <p><em>Diagram: {part.diagram_spec}</em></p>}
       {children.length > 0 && (
         <ol type="i" className="projection-subjective-parts">
@@ -22,7 +22,7 @@ function SubjectiveAnswerPart({ part, depth = 0 }) {
     return (
       <li>
         <section>
-          <h4>Part · {part.marks} marks</h4>
+          <h4>Part · {part.label}</h4>
           <p>{part.prompt_text}</p>
           <ol type="i" className="projection-subjective-answer-parts">
             {children.map((child, index) => <SubjectiveAnswerPart key={`${child.label}-${index}`} part={child} depth={depth + 1} />)}
@@ -34,10 +34,10 @@ function SubjectiveAnswerPart({ part, depth = 0 }) {
   return (
     <li>
       <section>
-        <h4>Part · {part.marks} marks</h4>
+        <h4>Part · {part.label}</h4>
         <p><strong>Model answer:</strong> {part.model_answer}</p>
-        <ul>{(part.marking_scheme?.steps || []).map((step, index) => (
-          <li key={index}>{step.description} ({step.mark_type}: {step.marks} mark{step.marks === 1 ? '' : 's'})</li>
+        <ul>{(part.marking_guidance?.steps || []).map((step, index) => (
+          <li key={index}>{step.description}</li>
         ))}</ul>
       </section>
     </li>
@@ -170,7 +170,7 @@ export default function ProjectionCard({
 
       {/* Main Question Text */}
       <h2 className="projection-card-question-text" id="projection-question-title">
-        {isSubjective ? `${question.strand || 'Mathematics'} · ${question.total_marks} marks` : question.question_text}
+        {isSubjective ? `${question.strand || 'Mathematics'}` : question.question_text}
       </h2>
 
       {isSubjective && (
