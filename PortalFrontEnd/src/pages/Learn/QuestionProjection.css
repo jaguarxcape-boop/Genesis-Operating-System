@@ -5461,3 +5461,19 @@ input[type="range"].projection-volume-slider,
   .projection-matrix-pill,
   .projection-nav-action-btn { transition-duration: 0.01ms; }
 }
+.projection-subjective-parts {
+  display: grid;
+  gap: 18px;
+  margin: 20px 0;
+  padding-left: 32px;
+  font-size: 1.05em;
+  line-height: 1.55;
+}
+.projection-subjective-parts > li { padding-left: 6px; }
+.projection-subjective-answer-guide { display: grid; gap: 14px; width: 100%; }
+.projection-subjective-answer-guide h3,
+.projection-subjective-answer-guide h4 { margin: 0 0 8px; }
+.projection-subjective-answer-guide section { padding-top: 12px; border-top: 1px solid var(--qproj-border); }
+.projection-subjective-answer-guide p { margin: 8px 0; }
+.projection-subjective-answer-guide ul { padding-left: 22px; }
+.projection-launchpad-container.is-subjective .projection-launchpad-grid { grid-template-columns: minmax(0, 680px); justify-content: center; }

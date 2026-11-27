@@ -1,0 +1,49 @@
+Create a Primary Mathematics written-response paper using this curriculum context:
+{{CURRICULUM_CONTEXT}}
+
+Generate exactly {{QUESTION_COUNT}} numbered main questions with a combined total of exactly {{TOTAL_MARKS}} marks. The selected part layout is "{{QUESTION_STRUCTURE}}". The number of main questions is independent of the number of selected curriculum indicators. Assign one or more selected indicator IDs to each question using indicator_ids, and ensure that the union of those IDs covers every selected indicator. Allocate marks across the questions and parts so every total reconciles.
+
+For the "lettered" layout, each question must have lettered parts a, b, c, in order. Each part is a scored leaf question with its own prompt, answer, and marking scheme.
+For the "nested" layout, each question must have lettered groups a, b, c, in order. Each group must contain Roman-numbered scored sub-parts i, ii, iii, in order. Group marks equal the sum of their child marks. Groups have a short prompt or instruction but no separate model answer or marking scheme; each scored Roman sub-part has its own prompt, model answer, and marking scheme.
+
+Requested Bloom level: {{BLOOM_LEVEL}}
+Requested difficulty: {{DIFFICULTY}}
+
+Return one JSON object with this shape:
+{
+  "instructions": "Answer all questions.",
+  "questions": [
+    {
+      "strand": "Strand name",
+      "total_marks": 10,
+      "indicator_ids": [123],
+      "sub_questions": [
+        {
+          "label": "a",
+          "prompt_text": "Use the following information to answer the parts.",
+          "marks": 10,
+          "sub_questions": [
+            {
+              "label": "i",
+              "mathematical_skill": "Procedural fluency",
+              "profile_dimension": "Application of Knowledge",
+              "prompt_text": "Question text",
+              "requires_diagram": false,
+              "diagram_spec": null,
+              "marks": 10,
+              "model_answer": "Expected answer and working",
+              "marking_scheme": {
+                "steps": [
+                  {"description": "Valid method step", "marks": 4, "mark_type": "method"},
+                  {"description": "Correct result", "marks": 6, "mark_type": "accuracy"}
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+
+Use the exact number of numbered main questions requested and the exact selected part layout. Include indicator_ids on every question; a question may cover multiple selected indicators. Keep Primary class vocabulary and difficulty appropriate. The NaCCA profile dimensions are Knowledge and Understanding, Application of Knowledge, and Attitudes, Values and Process Skills; use them as labels where appropriate, but do not force a 30/40/30 mark split. The sample above illustrates the nested layout; for the lettered layout, omit child sub_questions and put the scored prompt, answer, and marking scheme directly on each lettered part.

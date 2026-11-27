@@ -610,7 +610,7 @@ class SystemRateLimitTracker(models.Model):
 
 
 class PublicQuestionGeneration(models.Model):
-    """Usage metadata and telemetry for one public question generation request; does not store question text."""
+    """Usage metadata for one public MC or Primary Mathematics subjective request; stores no question text."""
 
     STATUS_PENDING = 'pending'
     STATUS_SUCCEEDED = 'succeeded'
@@ -645,9 +645,16 @@ class PublicQuestionGeneration(models.Model):
     indicator_codes = models.JSONField(default=list, blank=True, help_text="Indicator codes requested")
     bloom_level = models.PositiveSmallIntegerField(default=2, help_text="1=Knowledge ... 6=Evaluation")
     difficulty_level = models.CharField(max_length=20, default='core')
+    question_format = models.CharField(
+        max_length=20,
+        choices=[('multiple_choice', 'Multiple choice'), ('subjective', 'Written response')],
+        default='multiple_choice',
+        db_index=True,
+    )
 
     # Quantities & validation metrics
     quantity_requested = models.PositiveSmallIntegerField(default=5)
+    total_marks = models.PositiveSmallIntegerField(null=True, blank=True)
     quantity_generated = models.PositiveSmallIntegerField(default=0)
     avg_quality_score = models.FloatField(null=True, blank=True, help_text="Average WAEC quality score (0-100)")
 

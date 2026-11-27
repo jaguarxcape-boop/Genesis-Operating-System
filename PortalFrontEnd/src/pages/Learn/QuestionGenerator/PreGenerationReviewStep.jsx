@@ -1,6 +1,7 @@
 import React from 'react';
 import { AlertCircle, ClipboardList } from 'lucide-react';
 import { BLOOM_LABELS, DIFFICULTY_LABELS } from './constants';
+import { SUBJECTIVE_PART_LAYOUT_LABELS } from './subjectiveQuestionUtils';
 
 export default function PreGenerationReviewStep({
   headingRef,
@@ -9,6 +10,9 @@ export default function PreGenerationReviewStep({
   selectedIndicators,
   selectedCoverage = [],
   quantity,
+  questionFormat = 'multiple_choice',
+  totalMarks = 60,
+  partLayout = 'nested',
   bloom,
   difficulty,
   batch,
@@ -42,7 +46,7 @@ export default function PreGenerationReviewStep({
         <div className="public-questions-review-coverage">
           <div className="public-questions-review-impact">
             <span>Generation scope</span>
-            <strong>{quantity} questions across {selectedIndicators.length} indicators</strong>
+            <strong>{quantity} {questionFormat === 'subjective' ? 'main questions' : 'questions'} across {selectedIndicators.length} indicators</strong>
           </div>
           <ul className="public-questions-review-strands">
             {selectedCoverage.map((group) => (
@@ -62,25 +66,57 @@ export default function PreGenerationReviewStep({
               ))}
             </ul>
           </details>
-          <p>Each selected indicator receives at least one question. Larger batches use more AI generation capacity; an exact cost estimate is not available here.</p>
+          <p>{questionFormat === 'subjective'
+            ? 'Questions may address more than one selected indicator so your chosen main-question count stays independent of the number of topics.'
+            : 'Each selected indicator receives at least one question. Larger batches use more AI generation capacity; an exact cost estimate is not available here.'}</p>
         </div>
       )}
 
       <dl className="public-questions-review">
         <div>
-          <dt>Questions</dt>
+          <dt>{questionFormat === 'subjective' ? 'Main questions' : 'Questions'}</dt>
           <dd>
             <span>{quantity}</span>
             <button
               type="button"
               className="public-questions-text-button"
-              aria-label="Change number of questions"
+              aria-label={`Change number of ${questionFormat === 'subjective' ? 'main questions' : 'questions'}`}
               onClick={() => editOption('question-count')}
             >
               Change
             </button>
           </dd>
         </div>
+        <div>
+          <dt>Response type</dt>
+          <dd><span>{questionFormat === 'subjective' ? 'Written response' : 'Multiple choice'}</span></dd>
+        </div>
+        {questionFormat === 'subjective' && (
+          <div>
+            <dt>Total marks</dt>
+            <dd>
+              <span>{totalMarks} marks</span>
+              <button
+                type="button"
+                className="public-questions-text-button"
+                aria-label="Change total marks"
+                onClick={() => editOption('subjective-total-marks')}
+              >
+                Change
+              </button>
+            </dd>
+          </div>
+        )}
+        {questionFormat === 'subjective' && (
+          <div>
+            <dt>Question layout</dt>
+            <dd>
+              <span>{SUBJECTIVE_PART_LAYOUT_LABELS[partLayout]}</span>
+              <button type="button" className="public-questions-text-button" aria-label="Change question layout"
+                onClick={() => editOption('subjective-part-layout')}>Change</button>
+            </dd>
+          </div>
+        )}
         <div>
           <dt>Thinking skill</dt>
           <dd>
@@ -114,7 +150,9 @@ export default function PreGenerationReviewStep({
       <div className="public-questions-ai-notice" role="note">
         <AlertCircle size={16} aria-hidden="true" />
         <p>
-          <strong>Before you generate:</strong> Check that each question has only one correct answer before using it.
+          <strong>Before you generate:</strong> {questionFormat === 'subjective'
+            ? 'Review the model answers and marking steps before giving the paper to learners.'
+            : 'Check that each question has only one correct answer before using it.'}
         </p>
       </div>
       {batch?.questions?.length > 0 && (

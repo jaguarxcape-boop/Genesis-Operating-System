@@ -590,6 +590,114 @@ class PublicQuestionGenerationView(APIView):
     permission_classes = [AllowAny]
     throttle_classes = [PublicQuestionGenerationThrottle]
 
+    @staticmethod
+    def _validate_subjective_paper(paper, quantity, total_marks, indicator_ids, part_layout='nested'):
+        if not isinstance(paper, dict) or not isinstance(paper.get('questions'), list):
+            return 'The generated paper did not contain a questions list.'
+        if 'instructions' in paper and (not isinstance(paper['instructions'], str) or not paper['instructions'].strip()):
+            return 'The generated paper instructions must be non-empty text.'
+        questions = paper['questions']
+        if len(questions) != quantity:
+            return f'The generated paper contains {len(questions)} questions; {quantity} were requested.'
+        paper_marks = 0
+        used_indicators = set()
+        letter_labels = [chr(code) for code in range(ord('a'), ord('z') + 1)]
+        roman_labels = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x']
+        for q_index, question in enumerate(questions, 1):
+            if not isinstance(question, dict):
+                return f'Question {q_index} is not a valid object.'
+            if not isinstance(question.get('strand'), str) or not question['strand'].strip():
+                return f'Question {q_index} is missing its curriculum strand.'
+            sub_questions = question.get('sub_questions')
+            if not isinstance(sub_questions, list) or not sub_questions:
+                return f'Question {q_index} must contain at least one sub-question.'
+            raw_indicator_ids = question.get('indicator_ids')
+            if not isinstance(raw_indicator_ids, list):
+                legacy_id = question.get('indicator_id')
+                raw_indicator_ids = [legacy_id] if legacy_id is not None else (list(indicator_ids) if len(indicator_ids) == 1 else [])
+            if any(not isinstance(value, (str, int)) or isinstance(value, bool) for value in raw_indicator_ids):
+                return f'Question {q_index} must reference curriculum indicators by ID.'
+            question_indicator_ids = {str(value) for value in raw_indicator_ids}
+            if not question_indicator_ids or not question_indicator_ids.issubset(indicator_ids):
+                return f'Question {q_index} must reference one or more selected curriculum indicators.'
+            used_indicators.update(question_indicator_ids)
+            question_marks = 0
+            def validate_part(part, depth, position, parent_label=''):
+                label_text = str(part.get('label', position)) if isinstance(part, dict) else str(position)
+                full_label = f'Question {q_index}, part {parent_label}({label_text})' if parent_label else f'Question {q_index}, part ({label_text})'
+                if not isinstance(part, dict):
+                    return f'{full_label} is not a valid object.', 0
+                if not isinstance(part.get('label'), str) or not part['label'].strip():
+                    return f'{full_label} is missing its part label.', 0
+                expected_labels = letter_labels if depth == 0 else roman_labels
+                expected_position = expected_labels[position - 1] if position <= len(expected_labels) else None
+                if part['label'] != expected_position:
+                    return f'{full_label} has an unexpected label for the selected question layout.', 0
+                if not isinstance(part.get('prompt_text'), str) or not part['prompt_text'].strip():
+                    return f'{full_label} is missing its prompt.', 0
+                marks = part.get('marks')
+                if not isinstance(marks, int) or isinstance(marks, bool) or marks < 1:
+                    return f'{full_label} must have a positive whole-number mark value.', 0
+                children = part.get('sub_questions', [])
+                if not isinstance(children, list):
+                    return f'{full_label} has an invalid sub-question list.', 0
+                if part_layout == 'lettered' and (depth > 0 or children):
+                    return f'{full_label} must use lettered parts only for this paper layout.', 0
+                if part_layout == 'nested' and depth == 0 and not children:
+                    return f'{full_label} must contain Roman-numbered sub-parts for this paper layout.', 0
+                if depth > 1:
+                    return f'{full_label} is nested more deeply than the selected paper layout allows.', 0
+                if children:
+                    if depth != 0:
+                        return f'{full_label} cannot contain another level of sub-parts.', 0
+                    child_total = 0
+                    for child_index, child in enumerate(children, 1):
+                        error, child_marks = validate_part(child, depth + 1, child_index, f'{part["label"]}')
+                        if error:
+                            return error, 0
+                        child_total += child_marks
+                    if child_total != marks:
+                        return f'{full_label} is worth {marks} marks, but its sub-parts add up to {child_total}.', 0
+                    return None, marks
+                if not isinstance(part.get('model_answer'), str) or not part['model_answer'].strip():
+                    return f'{full_label} is missing its model answer.', 0
+                if not isinstance(part.get('requires_diagram'), bool):
+                    return f'{full_label} must specify whether a diagram is required.', 0
+                if part['requires_diagram'] and not isinstance(part.get('diagram_spec'), str):
+                    return f'{full_label} needs a diagram description.', 0
+                scheme = part.get('marking_scheme')
+                steps = scheme.get('steps') if isinstance(scheme, dict) else None
+                if not isinstance(steps, list) or not steps:
+                    return f'{full_label} is missing marking steps.', 0
+                step_total = 0
+                for step_index, step in enumerate(steps, 1):
+                    if not isinstance(step, dict) or not isinstance(step.get('description'), str) or not step['description'].strip():
+                        return f'{full_label}, marking step {step_index} needs a description.', 0
+                    step_marks = step.get('marks')
+                    if not isinstance(step_marks, int) or isinstance(step_marks, bool) or step_marks < 1:
+                        return f'{full_label}, marking step {step_index} must have positive whole-number marks.', 0
+                    if step.get('mark_type') not in {'method', 'accuracy', 'independent'}:
+                        return f'{full_label}, marking step {step_index} has an unsupported mark type.', 0
+                    step_total += step_marks
+                if step_total != marks:
+                    return f'{full_label} is worth {marks} marks, but its marking steps add up to {step_total}.', 0
+                return None, marks
+
+            for sub_index, sub in enumerate(sub_questions, 1):
+                part_error, part_marks = validate_part(sub, 0, sub_index)
+                if part_error:
+                    return part_error
+                question_marks += part_marks
+            declared_question_marks = question.get('total_marks')
+            if not isinstance(declared_question_marks, int) or isinstance(declared_question_marks, bool) or declared_question_marks != question_marks:
+                return f'Question {q_index} declares {declared_question_marks} marks, but its parts add up to {question_marks}.'
+            paper_marks += question_marks
+        if used_indicators != set(indicator_ids):
+            return 'The generated questions did not cover every selected curriculum indicator.'
+        if paper_marks != total_marks:
+            return f'The generated paper adds up to {paper_marks} marks; the requested total is {total_marks}.'
+        return None
+
     def post(self, request):
         start_time = time.monotonic()
         serializer = PublicQuestionGenerationSerializer(data=request.data)
@@ -617,6 +725,8 @@ class PublicQuestionGenerationView(APIView):
             bloom_level=int(data['bloom_level']),
             difficulty_level=data['difficulty_level'],
             quantity_requested=data['quantity'],
+            question_format=data['question_format'],
+            total_marks=data['total_marks'] if data['question_format'] == 'subjective' else None,
             is_regeneration=is_regeneration,
         )
 
@@ -670,6 +780,89 @@ class PublicQuestionGenerationView(APIView):
                 config.indicator = indicator
                 indicator_context = config.get_context_for_ai()['indicator']
                 context['indicators'].append({'id': indicator.pk, **indicator_context})
+
+        if data['question_format'] == 'subjective':
+            context_json = json.dumps(context, ensure_ascii=False)
+            prompt = render_prompt(
+                'question_generation/subjective_request.txt',
+                {
+                    'CURRICULUM_CONTEXT': context_json,
+                    'QUESTION_COUNT': str(config.quantity),
+                    'TOTAL_MARKS': str(data['total_marks']),
+                    'QUESTION_STRUCTURE': data['part_layout'],
+                    'BLOOM_LEVEL': str(config.bloom_level),
+                    'DIFFICULTY': config.difficulty_level,
+                },
+            )
+            paper, error, provider = AIService.generate_chat_json(
+                prompt=prompt,
+                system_message=read_prompt_text('question_generation/subjective_system.txt'),
+                temperature=0.3,
+                max_tokens=min(40000, max(4000, config.quantity * 1800)),
+                budget_seconds=30,
+            )
+            validation_error = error or self._validate_subjective_paper(
+                paper,
+                config.quantity,
+                data['total_marks'],
+                {str(item.pk) for item in indicators},
+                data['part_layout'],
+            )
+            if validation_error:
+                gen_record.status = PublicQuestionGeneration.STATUS_FAILED
+                gen_record.http_status = status.HTTP_503_SERVICE_UNAVAILABLE
+                gen_record.provider = provider or ''
+                gen_record.duration_ms = int((time.monotonic() - start_time) * 1000)
+                gen_record.completed_at = now()
+                gen_record.error_message = str(validation_error)
+                gen_record.save(update_fields=['status', 'http_status', 'provider', 'duration_ms', 'completed_at', 'error_message'])
+                rate_limit_resp = ai_rate_limit_response(validation_error)
+                if rate_limit_resp is not None:
+                    return rate_limit_resp
+                return Response({'error': str(validation_error), 'generation_id': gen_record.id}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+
+            indicators_by_id = {str(item.pk): item for item in indicators}
+            results = []
+            for index, question in enumerate(paper['questions'], 1):
+                raw_indicator_ids = question.get('indicator_ids')
+                if not isinstance(raw_indicator_ids, list):
+                    legacy_id = question.get('indicator_id')
+                    raw_indicator_ids = [legacy_id] if legacy_id is not None else [indicators[0].pk]
+                question_indicators = [indicators_by_id[str(value)] for value in raw_indicator_ids]
+                indicator = question_indicators[0]
+                results.append({
+                    **question,
+                    'question_number': index,
+                    'indicator_code': indicator.code,
+                    'indicator_id': indicator.pk,
+                    'indicator_codes': [item.code for item in question_indicators],
+                    'indicator_ids': [item.pk for item in question_indicators],
+                })
+            gen_record.status = PublicQuestionGeneration.STATUS_SUCCEEDED
+            gen_record.http_status = status.HTTP_200_OK
+            gen_record.provider = provider or ''
+            gen_record.quantity_generated = len(results)
+            gen_record.avg_quality_score = None
+            gen_record.duration_ms = int((time.monotonic() - start_time) * 1000)
+            gen_record.completed_at = now()
+            gen_record.save(update_fields=[
+                'status', 'http_status', 'provider', 'quantity_generated',
+                'avg_quality_score', 'duration_ms', 'completed_at'
+            ])
+            return Response({
+                'questions': results,
+                'provider': provider,
+                'generation_id': gen_record.id,
+                'question_format': 'subjective',
+                'part_layout': data['part_layout'],
+                'total_marks': data['total_marks'],
+                'exam_metadata': {
+                    'class_level': level_name,
+                    'subject': subject_name,
+                    'total_marks': data['total_marks'],
+                    'instructions': paper.get('instructions', 'Answer all questions.'),
+                },
+            }, status=status.HTTP_200_OK)
 
         questions, error, provider = AIService.generate_waec_questions(
             curriculum_context=context,

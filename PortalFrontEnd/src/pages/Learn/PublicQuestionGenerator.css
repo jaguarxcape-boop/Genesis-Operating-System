@@ -209,6 +209,24 @@
 .public-questions-fields small { display: block; margin-top: 7px; color: var(--learn-muted); line-height: 1.5; }
 .public-questions-required-marker { color: #f87171; font-weight: 850; }
 .public-questions-required-label { margin-left: 4px; color: var(--learn-muted); font-size: .72rem; font-weight: 650; white-space: nowrap; }
+.public-questions-part-layout { grid-column: 1 / -1; min-width: 0; margin: 0; padding: 0; border: 0; }
+.public-questions-part-layout legend { margin-bottom: 6px; font-weight: 750; }
+.public-questions-part-layout > p { margin: 0 0 10px; color: var(--learn-muted); font-size: .875rem; line-height: 1.5; }
+.public-questions-layout-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.public-questions-layout-options > label { display: flex; align-items: flex-start; gap: 10px; min-width: 0; min-height: 60px; padding: 12px; color: var(--learn-text); background: var(--learn-surface-raised); border: 1px solid var(--learn-border); border-radius: 12px; cursor: pointer; transition: border-color var(--learn-motion-ui) var(--learn-motion-ease), background var(--learn-motion-ui) var(--learn-motion-ease); }
+.public-questions-layout-options > label.is-selected { background: var(--learn-accent-soft); border-color: var(--learn-accent); }
+.public-questions-layout-options > label input { flex: 0 0 18px; width: 18px; height: 18px; min-height: 18px; margin: 3px 0 0; accent-color: var(--learn-accent); }
+.public-questions-layout-options > label span { display: grid; gap: 5px; min-width: 0; line-height: 1.4; }
+.public-questions-layout-options small { color: var(--learn-muted); font-size: .8125rem; overflow-wrap: anywhere; }
+.public-questions-layout-preview { display: grid; gap: 3px; margin-top: 10px; padding: 10px 12px; background: var(--learn-surface); border: 1px solid var(--learn-border); border-radius: 10px; }
+.public-questions-layout-preview > span { color: var(--learn-muted); font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.public-questions-layout-preview p { margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; line-height: 1.6; overflow-wrap: anywhere; }
+.public-questions-advanced-options { grid-column: 1 / -1; min-width: 0; padding: 12px 14px; background: var(--learn-surface-raised); border: 1px solid var(--learn-border); border-radius: 12px; }
+.public-questions-advanced-options > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; color: var(--learn-text); font-weight: 750; cursor: pointer; }
+.public-questions-advanced-options > summary span { color: var(--learn-muted); font-size: .875rem; font-weight: 500; }
+.public-questions-advanced-options > summary:focus-visible { outline: 2px solid var(--learn-accent); outline-offset: 3px; border-radius: 4px; }
+.public-questions-advanced-options > p { margin: 0 0 12px; color: var(--learn-muted); font-size: .875rem; line-height: 1.5; }
+.public-questions-advanced-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .public-questions .public-questions-field-error { display: block; margin-top: 6px; color: #f87171; font-size: .8125rem; font-weight: 700; line-height: 1.45; }
 .public-questions-required-field.is-invalid select,
 .public-questions-required-field.is-invalid input { border-color: #ef4444; box-shadow: 0 0 0 2px color-mix(in srgb, #ef4444 24%, transparent); }
@@ -441,6 +459,33 @@
 .public-questions-edit { display: grid; gap: 8px; }
 .public-questions-edit h3 { margin: 0 0 8px; }
 .public-questions-edit label { margin: 6px 0 0; }
+
+.public-questions-subjective-parts { display: grid; gap: 16px; padding-left: 28px; }
+.public-questions-subjective-parts > li { padding-left: 4px; }
+.public-questions-subjective-parts > li > p { margin: 8px 0; }
+.public-questions-subjective-edit-part { min-width: 0; display: grid; gap: 8px; margin: 8px 0; padding: 16px; border: 1px solid var(--learn-border); border-radius: 12px; }
+.public-questions-subjective-edit-part legend { padding: 0 6px; color: var(--learn-text); font-weight: 700; }
+.public-questions-subjective-edit-part.depth-1 { margin-left: clamp(0px, 2vw, 20px); background: var(--learn-surface-raised); }
+.public-questions-subjective-edit-children { display: grid; gap: 8px; min-width: 0; }
+.public-questions-subjective-calculated-marks, .public-questions-subjective-edit-summary { margin: 0; color: var(--learn-muted); font-size: .875rem; line-height: 1.5; }
+.public-questions-marking-step-edit { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) 100px; gap: 8px; padding: 12px; background: var(--learn-surface); border-radius: 10px; }
+.public-questions-subjective-edit-part input,
+.public-questions-subjective-edit-part textarea,
+.public-questions-subjective-edit-part select { width: 100%; min-width: 0; box-sizing: border-box; }
+.public-questions-subjective-edit-part label:has(input[type="checkbox"]) { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.public-questions-subjective-edit-part label input[type="checkbox"] { width: 20px; height: 20px; flex: 0 0 20px; }
+.public-questions-subjective-parts details { padding: 12px; background: var(--learn-surface); border-radius: 10px; }
+.public-questions-subjective-parts details ul { padding-left: 22px; }
+
+@media (max-width: 768px) {
+  .public-questions-layout-options { grid-template-columns: 1fr; }
+  .public-questions-layout-options > label { min-height: 64px; }
+  .public-questions-advanced-fields { grid-template-columns: 1fr; }
+  .public-questions-subjective-edit-part input,
+  .public-questions-subjective-edit-part textarea,
+  .public-questions-subjective-edit-part select { font-size: 16px; }
+  .public-questions-marking-step-edit { grid-template-columns: minmax(0, 1fr); }
+}
 .public-questions-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
 .public-questions-review-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px 20px; margin: 14px 0 12px; padding: 18px; background: var(--learn-surface-raised); border: 1px solid var(--learn-border); border-radius: 14px; }
 .public-questions-review-heading { min-width: 0; }

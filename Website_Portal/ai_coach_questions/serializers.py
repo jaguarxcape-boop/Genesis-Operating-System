@@ -401,6 +401,9 @@ class CurriculumIndicatorSerializer(serializers.ModelSerializer):
 class PublicQuestionGenerationSerializer(serializers.Serializer):
     visitor_id = serializers.UUIDField(required=False, allow_null=True)
     is_regeneration = serializers.BooleanField(required=False, default=False)
+    question_format = serializers.ChoiceField(choices=['multiple_choice', 'subjective'], required=False, default='multiple_choice')
+    total_marks = serializers.IntegerField(min_value=1, max_value=500, required=False, default=60)
+    part_layout = serializers.ChoiceField(choices=['lettered', 'nested'], required=False, default='nested')
     indicator = serializers.PrimaryKeyRelatedField(
         queryset=CurriculumIndicator.objects.select_related(
             'content_standard__sub_strand__strand__subject',
@@ -429,11 +432,24 @@ class PublicQuestionGenerationSerializer(serializers.Serializer):
         indicators = attrs.get('indicators', [attrs.get('indicator')])
         if len({item.pk for item in indicators}) != len(indicators):
             raise serializers.ValidationError({'indicators': 'Select each indicator only once.'})
-        if len(indicators) > attrs['quantity']:
+        if attrs['question_format'] != 'subjective' and len(indicators) > attrs['quantity']:
             raise serializers.ValidationError({'indicators': 'Request at least one question per selected indicator.'})
         strands = [item.content_standard.sub_strand.strand for item in indicators]
         if len({(strand.subject_id, strand.level_id) for strand in strands}) != 1:
             raise serializers.ValidationError({'indicators': 'Indicators must belong to the same subject and class.'})
+        if attrs['question_format'] == 'subjective':
+            if attrs['total_marks'] < attrs['quantity']:
+                raise serializers.ValidationError({
+                    'total_marks': 'The total marks must allow at least one mark for each requested question.'
+                })
+            strand = strands[0]
+            subject_name = (strand.subject.name if strand.subject else '').strip().casefold()
+            level_name = (strand.level.name if strand.level else '').strip().casefold()
+            primary_levels = {f'basic {grade}' for grade in range(1, 7)}
+            if subject_name not in {'mathematics', 'maths', 'math'} or level_name not in primary_levels:
+                raise serializers.ValidationError({
+                    'question_format': 'Subjective generation is currently available for Primary Mathematics (Basic 1 to Basic 6) only.'
+                })
         attrs['indicators'] = indicators
         return attrs
 
@@ -534,7 +550,9 @@ class PublicQuestionRecentItemSerializer(serializers.ModelSerializer):
             'indicator_codes',
             'bloom_level',
             'difficulty_level',
+            'question_format',
             'quantity_requested',
+            'total_marks',
             'quantity_generated',
             'launched_projection',
             'exported_word_doc',

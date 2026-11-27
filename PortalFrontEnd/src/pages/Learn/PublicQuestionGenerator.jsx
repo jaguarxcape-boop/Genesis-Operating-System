@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useMemo } from 'react';
+import React, { useCallback, useEffect, useRef, useState, useMemo } from 'react';
 import { AlertCircle } from 'lucide-react';
 import { API_BASE_URL } from '../../api/config';
 import { fetchCurriculumCatalog, fetchCurriculumTree } from '../../api/staff/lessons';
@@ -144,8 +144,25 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   const [catalogError, setCatalogError] = useState('');
   const [catalogAttempt, setCatalogAttempt] = useState(0);
   const [indicator, setIndicator] = useState(null);
-  const [quantity, setQuantity] = useState(5);
+  const [quantity, setQuantity] = useState(() => {
+    try {
+      return new URLSearchParams(window.location.search).get('format') === 'subjective' ? 4 : 5;
+    } catch {
+      return 5;
+    }
+  });
   const [quantityEdited, setQuantityEdited] = useState(false);
+  const [partLayout, setPartLayout] = useState('nested');
+  const [questionFormat, setQuestionFormat] = useState(() => {
+    try {
+      return new URLSearchParams(window.location.search).get('format') === 'subjective'
+        ? 'subjective'
+        : 'multiple_choice';
+    } catch {
+      return 'multiple_choice';
+    }
+  });
+  const [totalMarks, setTotalMarks] = useState('60');
   const [bloom, setBloom] = useState(4);
   const [difficulty, setDifficulty] = useState('core');
   const [loading, setLoading] = useState(false);
@@ -239,6 +256,9 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
       && selectedIndicators.length <= 40));
 
   const suggestedQuantity = suggestedQuestionCount(selectedIndicators.length);
+  const navigationSuggestedQuantity = questionFormat === 'subjective'
+    ? Math.max(1, Math.min(40, Math.round((Number(totalMarks) || 60) / 15)))
+    : suggestedQuantity;
   const target = mode === 'single' ? indicator : mode === 'mock' && level && subject ? {
     code: 'Multi-topic assessment',
     description: 'Questions from your selected curriculum indicators',
@@ -248,7 +268,15 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
 
   const quantityInRange = quantity !== '' && Number.isInteger(Number(quantity))
     && Number(quantity) >= 1 && Number(quantity) <= 40;
-  const quantityValid = quantityInRange && Number(quantity) >= selectedIndicators.length;
+  const quantityValid = quantityInRange && (questionFormat === 'subjective' || Number(quantity) >= selectedIndicators.length);
+  const totalMarksValid = totalMarks !== '' && Number.isInteger(Number(totalMarks))
+    && Number(totalMarks) >= Number(quantity) && Number(totalMarks) <= 500;
+  const subjectiveQuestionSuggestions = [...new Set([15, 12, 10]
+    .map((marksPerQuestion) => Math.max(1, Math.min(40, Math.round((Number(totalMarks) || 60) / marksPerQuestion)))))];
+  const subjectiveAllowed = ['mathematics', 'maths', 'math'].includes(String(subject || target?.subject || '').trim().toLowerCase())
+    && /^Basic [1-6]$/i.test(String(level || target?.level || '').trim());
+  const hasCompleteClassContext = Boolean((subject || target?.subject) && (level || target?.level));
+  const generationOptionsValid = quantityValid && (questionFormat !== 'subjective' || (subjectiveAllowed && totalMarksValid));
 
   useEffect(() => {
     setShowSelectionErrors(false);
@@ -376,11 +404,30 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     setIndicator,
     playNavigate,
     setError,
-    suggestedQuantity,
+    suggestedQuantity: navigationSuggestedQuantity,
     quantityEdited,
     setQuantity,
     recordQuestionEvent,
   });
+
+  const changeQuestionFormat = useCallback((nextFormat) => {
+    setQuestionFormat(nextFormat);
+    if (nextFormat === 'subjective' && !quantityEdited) {
+      setQuantity(Math.max(1, Math.min(40, Math.round((Number(totalMarks) || 60) / 15))));
+    }
+    setSearchParams((previous) => {
+      const next = new URLSearchParams(previous);
+      if (nextFormat === 'subjective') next.set('format', 'subjective');
+      else next.delete('format');
+      return next;
+    }, { replace: true });
+  }, [quantityEdited, setSearchParams, totalMarks]);
+
+  useEffect(() => {
+    if (hasCompleteClassContext && !subjectiveAllowed && questionFormat === 'subjective') {
+      changeQuestionFormat('multiple_choice');
+    }
+  }, [hasCompleteClassContext, subjectiveAllowed, questionFormat, changeQuestionFormat]);
 
   // Deep-linking hydration for indicator
   useEffect(() => {
@@ -546,6 +593,9 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     setIndicator(null);
     setQuantity(5);
     setQuantityEdited(false);
+    setQuestionFormat('multiple_choice');
+    setTotalMarks('60');
+    setPartLayout('nested');
     setBloom(4);
     setDifficulty('core');
     setError('');
@@ -927,7 +977,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   }
 
   async function generate() {
-    if (generationInFlightRef.current || !target || !selectionValid || !quantityValid) return;
+    if (generationInFlightRef.current || !target || !selectionValid || !generationOptionsValid) return;
     generationInFlightRef.current = true;
     playGenerate();
     setLoading(true);
@@ -942,6 +992,8 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
         body: JSON.stringify({
           ...(mode === 'single' ? { indicator: indicator.id } : { indicators: selectedIndicators.map((item) => item.id) }),
           quantity: safeQuantity, bloom_level: bloom, difficulty_level: difficulty,
+          question_format: questionFormat,
+          ...(questionFormat === 'subjective' ? { total_marks: Number(totalMarks), part_layout: partLayout } : {}),
           visitor_id: visitorId,
           is_regeneration: isRegeneration,
         }),
@@ -950,6 +1002,12 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
         ...data,
         indicator: target,
         scope: mode === 'single' ? 'indicator' : 'mock',
+        question_format: questionFormat,
+        ...(questionFormat === 'subjective' ? {
+          total_marks: Number(totalMarks),
+          part_layout: partLayout,
+          exam_metadata: data.exam_metadata,
+        } : {}),
         selectedIndicators,
         subject,
         level,
@@ -966,7 +1024,9 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
       setLastBatch(getLastBatch());
       if (data.generation_id) {
         recordQuestionEvent(data.generation_id, isRegeneration ? 'regenerated_batch' : 'generated_batch', {
-          quantity: safeQuantity, bloom_level: bloom, difficulty_level: difficulty, scope: mode === 'single' ? 'indicator' : 'mock',
+          quantity: safeQuantity, question_format: questionFormat,
+          ...(questionFormat === 'subjective' ? { total_marks: Number(totalMarks), part_layout: partLayout } : {}),
+          bloom_level: bloom, difficulty_level: difficulty, scope: mode === 'single' ? 'indicator' : 'mock',
         });
       }
       playSuccess();
@@ -1036,6 +1096,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
 
         {step === 1 && !mode && (
           <QuestionGeneratorLanding
+            questionFormat={questionFormat}
             headingRef={headingRef}
             lastBatch={lastBatch}
             batch={batch}
@@ -1180,6 +1241,16 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             headingRef={headingRef}
             target={target}
             mode={mode}
+            questionFormat={questionFormat}
+            setQuestionFormat={changeQuestionFormat}
+            subjectiveAllowed={subjectiveAllowed}
+            totalMarks={totalMarks}
+            setTotalMarks={setTotalMarks}
+            totalMarksValid={totalMarksValid}
+            partLayout={partLayout}
+            setPartLayout={setPartLayout}
+            subjectiveQuestionSuggestions={subjectiveQuestionSuggestions}
+            averageMarksPerQuestion={Number(quantity) > 0 ? Number(totalMarks) / Number(quantity) : 0}
             selectedIndicators={selectedIndicators}
             quantity={quantity}
             setQuantity={setQuantity}
@@ -1207,6 +1278,9 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             selectedIndicators={selectedIndicators}
             selectedCoverage={selectedCoverage}
             quantity={quantity}
+            questionFormat={questionFormat}
+            totalMarks={totalMarks}
+            partLayout={partLayout}
             bloom={bloom}
             difficulty={difficulty}
             batch={batch}
@@ -1235,10 +1309,12 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
           singleStage={singleStage}
           singleStageIndex={singleStageIndex}
           selectionValid={selectionValid}
-          quantityValid={quantityValid}
+          quantityValid={generationOptionsValid}
           selectedIndicators={selectedIndicators}
           selectedCoverage={selectedCoverage}
           quantity={quantity}
+          questionFormat={questionFormat}
+          totalMarks={totalMarks}
           suggestedQuantity={suggestedQuantity}
           subject={subject}
           level={level}
@@ -1318,7 +1394,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
         <p className="public-questions-kicker">FINAL GENERATION CHECK</p>
         <h2 id="generation-confirm-title">Generate this question set?</h2>
         <div id="generation-confirm-description" className="public-questions-bulk-summary">
-          <strong>{quantity} questions across {selectedIndicators.length} indicators</strong>
+          <strong>{questionFormat === 'subjective' ? `${quantity} questions · ${totalMarks} marks` : `${quantity} questions`} across {selectedIndicators.length} indicators</strong>
           <p>Larger batches use more AI generation capacity. An exact cost is not available in this flow.</p>
           {batch?.questions?.length > 0 && (
             <p className="public-questions-replacement-warning">
@@ -1337,7 +1413,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
         <div className="public-questions-bulk-actions">
           <button type="button" onClick={() => setShowGenerationConfirm(false)}>Go back</button>
           <button type="button" className="primary" onClick={confirmGeneration}>
-            Generate {quantity} questions
+            {questionFormat === 'subjective' ? `Generate ${totalMarks}-mark paper` : `Generate ${quantity} questions`}
           </button>
         </div>
       </dialog>

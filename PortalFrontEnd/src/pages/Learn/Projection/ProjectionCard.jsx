@@ -1,6 +1,49 @@
 import { useRef, useEffect } from 'react';
 import { Check, X, ChevronDown, ChevronUp, Sparkles, Ban, Eye, EyeOff, HelpCircle, ArrowLeft, Zap, AlertTriangle } from 'lucide-react';
 
+function SubjectivePromptPart({ part, depth = 0 }) {
+  const children = Array.isArray(part.sub_questions) ? part.sub_questions : [];
+  return (
+    <li>
+      <p>{part.prompt_text} <strong>({part.marks} marks)</strong></p>
+      {part.requires_diagram && part.diagram_spec && <p><em>Diagram: {part.diagram_spec}</em></p>}
+      {children.length > 0 && (
+        <ol type="i" className="projection-subjective-parts">
+          {children.map((child, index) => <SubjectivePromptPart key={`${child.label}-${index}`} part={child} depth={depth + 1} />)}
+        </ol>
+      )}
+    </li>
+  );
+}
+
+function SubjectiveAnswerPart({ part, depth = 0 }) {
+  const children = Array.isArray(part.sub_questions) ? part.sub_questions : [];
+  if (children.length) {
+    return (
+      <li>
+        <section>
+          <h4>Part · {part.marks} marks</h4>
+          <p>{part.prompt_text}</p>
+          <ol type="i" className="projection-subjective-answer-parts">
+            {children.map((child, index) => <SubjectiveAnswerPart key={`${child.label}-${index}`} part={child} depth={depth + 1} />)}
+          </ol>
+        </section>
+      </li>
+    );
+  }
+  return (
+    <li>
+      <section>
+        <h4>Part · {part.marks} marks</h4>
+        <p><strong>Model answer:</strong> {part.model_answer}</p>
+        <ul>{(part.marking_scheme?.steps || []).map((step, index) => (
+          <li key={index}>{step.description} ({step.mark_type}: {step.marks} mark{step.marks === 1 ? '' : 's'})</li>
+        ))}</ul>
+      </section>
+    </li>
+  );
+}
+
 export default function ProjectionCard({
   question,
   currentIndex,
@@ -28,6 +71,7 @@ export default function ProjectionCard({
 
   const options = question.options || {};
   const optionEntries = Object.entries(options);
+  const isSubjective = Array.isArray(question.sub_questions);
 
   const isTestTaking = mode === 'test' && !isReviewMode;
   const isTimed = mode === 'timed';
@@ -101,7 +145,7 @@ export default function ProjectionCard({
         )}
 
         {/* Interactive Mode Class Guess Pill */}
-        {!isReviewMode && !isTestTaking && selectedOption && !revealed && (
+        {!isSubjective && !isReviewMode && !isTestTaking && selectedOption && !revealed && (
           <div className="projection-class-choice-pill" title="Class prediction staged">
             <Sparkles size={14} />
             <span>Class Guess: Option {selectedOption}</span>
@@ -126,8 +170,14 @@ export default function ProjectionCard({
 
       {/* Main Question Text */}
       <h2 className="projection-card-question-text" id="projection-question-title">
-        {question.question_text}
+        {isSubjective ? `${question.strand || 'Mathematics'} · ${question.total_marks} marks` : question.question_text}
       </h2>
+
+      {isSubjective && (
+        <ol className="projection-subjective-parts" type="a">
+          {question.sub_questions.map((part, partIndex) => <SubjectivePromptPart key={`${part.label}-${partIndex}`} part={part} />)}
+        </ol>
+      )}
 
       {/* Review Mode Banner: If Question was Skipped */}
       {isReviewMode && isSkipped && (
@@ -138,7 +188,7 @@ export default function ProjectionCard({
       )}
 
       {/* Multiple-Choice Options Grid */}
-      <ul className={`projection-card-options-grid ${isSkipped && isTestTaking ? 'is-dimmed-by-skip' : ''}`} role="list">
+      {!isSubjective && <ul className={`projection-card-options-grid ${isSkipped && isTestTaking ? 'is-dimmed-by-skip' : ''}`} role="list">
         {optionEntries.map(([key, value]) => {
           const isSelected = selectedOption === key;
           const isEliminated = eliminatedOptions?.has?.(key);
@@ -229,10 +279,10 @@ export default function ProjectionCard({
             </li>
           );
         })}
-      </ul>
+      </ul>}
 
       {/* Test Mode: "I Don't Know the Answer" Checkbox Toggle */}
-      {isTestTaking && (
+      {!isSubjective && isTestTaking && (
         <div className="projection-skip-question-card">
           <label className={`projection-skip-label ${isSkipped ? 'is-checked' : ''}`}>
             <input
@@ -264,8 +314,8 @@ export default function ProjectionCard({
             type="button"
             className={`projection-card-reveal-btn ${revealed ? 'is-revealed' : ''}`}
             onClick={handleRevealClick}
-            title="Reveal Correct Answer & Explanation (Enter)"
-            aria-label={revealed ? 'Hide answer' : 'Reveal answer'}
+            title={isSubjective ? 'Reveal model answers and marking guide (Enter)' : 'Reveal Correct Answer & Explanation (Enter)'}
+            aria-label={revealed ? 'Hide answer' : isSubjective ? 'Reveal model answers and marking guide' : 'Reveal answer'}
           >
             {revealed ? (
               <>
@@ -275,7 +325,7 @@ export default function ProjectionCard({
             ) : (
               <>
                 {selectedOption ? <Sparkles size={18} /> : <Eye size={18} />}
-                <span>{selectedOption ? `Check & Reveal (Option ${selectedOption})` : 'Reveal Answer (Enter)'}</span>
+                <span>{isSubjective ? 'Reveal model answers (Enter)' : selectedOption ? `Check & Reveal (Option ${selectedOption})` : 'Reveal Answer (Enter)'}</span>
               </>
             )}
           </button>
@@ -290,7 +340,14 @@ export default function ProjectionCard({
           className="projection-card-answer-box"
           aria-label="Question Explanation"
         >
-          <div className="projection-answer-box-header">
+          {isSubjective ? (
+            <div className="projection-subjective-answer-guide">
+              <h3>Model answers and marking guide</h3>
+              <ol type="a" className="projection-subjective-answer-parts">
+                {question.sub_questions.map((part, partIndex) => <SubjectiveAnswerPart key={`${part.label}-${partIndex}`} part={part} />)}
+              </ol>
+            </div>
+          ) : <div className="projection-answer-box-header">
             <div className="projection-answer-title-group">
               <span className="projection-answer-label">Correct Answer:</span>
               <span className="projection-answer-key-pill">{question.correct_answer}</span>
@@ -319,9 +376,9 @@ export default function ProjectionCard({
                 {explanationExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
               </button>
             )}
-          </div>
+          </div>}
 
-          {explanationExpanded && question.explanation && (
+          {!isSubjective && explanationExpanded && question.explanation && (
             <div className="projection-explanation-content">
               <p>{question.explanation}</p>
             </div>

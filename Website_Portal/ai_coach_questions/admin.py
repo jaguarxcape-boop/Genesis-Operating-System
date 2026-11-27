@@ -107,11 +107,11 @@ class SystemRateLimitTrackerAdmin(admin.ModelAdmin):
 class PublicQuestionGenerationAdmin(SuperuserOnlyMetricsAdmin):
     list_display = (
         'id', 'created_at', 'visitor_id', 'subject', 'level',
-        'quantity_generated', 'avg_quality_score', 'status',
+        'question_format', 'quantity_generated', 'total_marks', 'avg_quality_score', 'status',
         'launched_projection', 'exported_word_doc', 'duration_ms', 'provider',
     )
     list_filter = (
-        'status', 'subject', 'level', 'launched_projection',
+        'status', 'subject', 'level', 'question_format', 'launched_projection',
         'exported_word_doc', 'bloom_level', 'difficulty_level',
         'provider', 'is_regeneration', 'created_at',
     )
@@ -120,6 +120,7 @@ class PublicQuestionGenerationAdmin(SuperuserOnlyMetricsAdmin):
         'id', 'visitor_id', 'user', 'status', 'subject', 'level',
         'indicator_codes', 'bloom_level', 'difficulty_level',
         'quantity_requested', 'quantity_generated', 'avg_quality_score',
+        'question_format', 'total_marks',
         'provider', 'duration_ms', 'http_status', 'is_regeneration',
         'error_message', 'launched_projection', 'exported_word_doc',
         'copied_to_clipboard', 'created_at', 'completed_at',

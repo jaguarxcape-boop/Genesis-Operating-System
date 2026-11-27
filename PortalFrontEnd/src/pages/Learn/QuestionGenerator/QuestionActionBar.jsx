@@ -14,6 +14,8 @@ export default function QuestionActionBar({
   selectedIndicators,
   selectedCoverage = [],
   quantity,
+  questionFormat = 'multiple_choice',
+  totalMarks = 60,
   suggestedQuantity,
   subject,
   level,
@@ -29,6 +31,10 @@ export default function QuestionActionBar({
   playNavigate,
 }) {
   if (!mode || step >= 4) return null;
+  const displayedQuantity = questionFormat === 'subjective' && step === 1
+    ? Math.max(1, Math.min(40, Math.round(Number(totalMarks) / 15) || 4))
+    : step === 1 ? suggestedQuantity : Number(quantity);
+  const quantityLabel = questionFormat === 'subjective' ? 'main question' : 'question';
 
   return (
     <div className="public-questions-actions public-questions-workflow-actions">
@@ -36,7 +42,7 @@ export default function QuestionActionBar({
         <div className="public-questions-impact-summary" role="group" aria-label="Generation impact summary" aria-live="polite" tabIndex={-1}>
           <div>
             <strong>
-              {step === 1 ? suggestedQuantity : Number(quantity)} question{Number(step === 1 ? suggestedQuantity : quantity) === 1 ? '' : 's'}
+              {displayedQuantity} {quantityLabel}{displayedQuantity === 1 ? '' : 's'}
             </strong>
             <span>{selectedIndicators.length} indicator{selectedIndicators.length === 1 ? '' : 's'} selected</span>
             {mode === 'mock' && selectedCoverage.length > 0 && (
@@ -46,7 +52,7 @@ export default function QuestionActionBar({
               </span>
             )}
           </div>
-          {Math.max(selectedIndicators.length, Number(step === 1 ? suggestedQuantity : quantity)) >= 20 && (
+          {(questionFormat === 'subjective' ? displayedQuantity : Math.max(selectedIndicators.length, displayedQuantity)) >= 20 && (
             <span className="public-questions-impact-warning">
               Larger requests use more AI capacity. Review the scope before generating.
             </span>
@@ -147,7 +153,10 @@ export default function QuestionActionBar({
                 </>
               ) : (
                 <>
-                  Generate {Number(quantity)} question{Number(quantity) === 1 ? '' : 's'} <Sparkles size={18} aria-hidden="true" />
+              {questionFormat === 'subjective'
+                ? `Generate paper (${Number(totalMarks)} marks)`
+                : `Generate ${Number(quantity)} question${Number(quantity) === 1 ? '' : 's'}`}
+              {' '}<Sparkles size={18} aria-hidden="true" />
                 </>
               )}
             </button>

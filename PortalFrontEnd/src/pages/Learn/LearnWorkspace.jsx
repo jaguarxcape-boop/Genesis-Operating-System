@@ -50,6 +50,7 @@ import './LearnWorkspace.css';
 const NAV_ICONS = {
   home: BookOpen,
   assessment: ClipboardCheck,
+  subjective: NotebookPen,
   learning: GraduationCap,
   create: FileText,
   guide: BookOpenCheck,
@@ -767,8 +768,10 @@ function WorkspaceNav({ isCollapsed, isMobileOpen, isMobileViewport, onNavigate,
   const renderNavLink = ({ id, label, path, end = true, className = '' }) => {
     const Icon = NAV_ICONS[id];
     const [targetPath, targetQuery = ''] = path.split('?');
+    const targetParams = new URLSearchParams(targetQuery);
+    const currentParams = new URLSearchParams(location.search);
     const isSelected = targetQuery
-      ? location.pathname === targetPath && location.search === `?${targetQuery}`
+      ? location.pathname === targetPath && [...targetParams.entries()].every(([key, value]) => currentParams.get(key) === value)
       : location.pathname === targetPath || (!end && location.pathname.startsWith(`${targetPath}/`));
     return (
       <Link
@@ -790,6 +793,7 @@ function WorkspaceNav({ isCollapsed, isMobileOpen, isMobileViewport, onNavigate,
     { id: 'lesson', label: 'Lesson Plan', path: `${LEARN_PATHS.CREATE}?type=lesson_plan` },
     { id: 'notes', label: 'Learning Notes', path: `${LEARN_PATHS.CREATE}?type=learner_notes` },
     { id: 'assessment', label: 'Assessment Tools', path: LEARN_PATHS.ASSESSMENT },
+    { id: 'subjective', label: 'Subjective Questions', path: `${LEARN_PATHS.AI_COACH}?format=subjective` },
   ];
   const moreLinks = [
     { id: 'guide', label: 'How it works', path: LEARN_PATHS.GUIDE },

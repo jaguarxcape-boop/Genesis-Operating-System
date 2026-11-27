@@ -6,6 +6,16 @@ export default function QuestionOptionsStep({
   headingRef,
   target,
   mode,
+  questionFormat,
+  setQuestionFormat,
+  subjectiveAllowed = false,
+  totalMarks,
+  setTotalMarks,
+  totalMarksValid = true,
+  partLayout = 'nested',
+  setPartLayout,
+  subjectiveQuestionSuggestions = [4, 5, 6],
+  averageMarksPerQuestion = 0,
   selectedIndicators,
   quantity,
   setQuantity,
@@ -24,10 +34,13 @@ export default function QuestionOptionsStep({
   onResetTopic = null,
 }) {
   const questionCountRef = useRef(null);
+  const totalMarksRef = useRef(null);
 
   useEffect(() => {
-    if (quantityValidationAttempt > 0 && showQuantityError && !quantityValid) questionCountRef.current?.focus();
-  }, [quantityValidationAttempt, showQuantityError, quantityValid]);
+    if (quantityValidationAttempt <= 0 || !showQuantityError) return;
+    if (questionFormat === 'subjective' && !totalMarksValid) totalMarksRef.current?.focus();
+    else if (!quantityValid) questionCountRef.current?.focus();
+  }, [quantityValidationAttempt, showQuantityError, quantityValid, questionFormat, totalMarksValid]);
 
   return (
     <>
@@ -65,9 +78,48 @@ export default function QuestionOptionsStep({
       )}
 
       <div className="public-questions-fields">
+        <div className="public-questions-required-field">
+          <label htmlFor="question-format">Response type</label>
+          <select
+            id="question-format"
+            value={questionFormat}
+            onChange={(event) => {
+              setQuestionFormat(event.target.value);
+              playSelect?.();
+            }}
+          >
+            <option value="multiple_choice">Multiple choice</option>
+            <option value="subjective" disabled={!subjectiveAllowed}>Written response — Primary Mathematics</option>
+          </select>
+          <small>{subjectiveAllowed
+            ? 'Written response questions include model answers and step-by-step marking guidance.'
+            : 'Written response generation is currently available for Basic 1 to Basic 6 Mathematics.'}</small>
+        </div>
+
+        {questionFormat === 'subjective' && (
+          <div className={`public-questions-required-field${showQuantityError && !totalMarksValid ? ' is-invalid' : ''}`}>
+            <label htmlFor="subjective-total-marks">Total marks</label>
+            <input
+              ref={totalMarksRef}
+              id="subjective-total-marks"
+              type="number"
+              min="1"
+              max="500"
+              step="1"
+              value={totalMarks}
+              aria-invalid={showQuantityError && !totalMarksValid}
+              aria-describedby="subjective-total-marks-hint"
+              onChange={(event) => setTotalMarks(event.target.value)}
+            />
+            <small id="subjective-total-marks-hint" className={showQuantityError && !totalMarksValid ? 'public-questions-field-error' : ''}>
+              {!totalMarksValid ? `Enter a whole number from ${quantity} to 500 so each question can receive at least one mark.` : 'Default: 60 marks. Change this to fit your assessment.'}
+            </small>
+          </div>
+        )}
+
         <div className={`public-questions-required-field${showQuantityError && !quantityValid ? ' is-invalid' : ''}`}>
           <label htmlFor="question-count">
-            Number of questions <span className="public-questions-required-marker" aria-hidden="true">*</span>
+            {questionFormat === 'subjective' ? 'Number of main questions' : 'Number of questions'} <span className="public-questions-required-marker" aria-hidden="true">*</span>
             <span className="public-questions-required-label">(Required)</span>
           </label>
           <div className="public-questions-count-field">
@@ -93,11 +145,11 @@ export default function QuestionOptionsStep({
               }}
             />
             <div className="public-questions-presets" role="group" aria-label="Quick question counts">
-              {[5, 10, 20, 40].map((value) => (
+              {(questionFormat === 'subjective' ? subjectiveQuestionSuggestions : [5, 10, 20, 40]).map((value) => (
                 <button
                   type="button"
                   key={value}
-                  aria-label={`${value} questions`}
+                  aria-label={`${value} ${questionFormat === 'subjective' ? 'main questions' : 'questions'}`}
                   aria-pressed={Number(quantity) === value}
                   className={Number(quantity) === value ? 'selected' : ''}
                   onClick={() => {
@@ -116,52 +168,88 @@ export default function QuestionOptionsStep({
               ? 'Enter a whole number between 1 and 40.'
               : !quantityValid
               ? `Choose at least ${selectedIndicators.length} questions, one for each selected indicator.`
+              : questionFormat === 'subjective'
+              ? `Suggested counts for ${totalMarks || 60} marks: ${subjectiveQuestionSuggestions.join(', ')}. This choice averages ${averageMarksPerQuestion.toFixed(1)} marks per main question.${averageMarksPerQuestion < 5 ? ' This may make each question quite short; consider choosing fewer questions.' : ''} Selected indicators can be covered across the paper.`
               : mode === 'mock'
               ? `Suggested: ${suggestedQuantity} questions for ${selectedIndicators.length} selected indicator${selectedIndicators.length === 1 ? '' : 's'}. You can change this.`
               : 'Choose between 1 and 40.'}
           </small>
         </div>
 
-        <div>
-          <label htmlFor="question-bloom">Thinking skill</label>
-          <select
-            id="question-bloom"
-            value={bloom}
-            aria-describedby="question-bloom-hint"
-            onChange={(event) => {
-              setBloom(Number(event.target.value));
-              playSelect?.();
-            }}
-          >
-            {Object.entries(BLOOM_LABELS).map(([value, label]) => (
-              <option key={value} value={value}>{label}</option>
-            ))}
-          </select>
-          <small id="question-bloom-hint">{BLOOM_HELP[bloom]}</small>
-        </div>
+        {questionFormat === 'subjective' && (
+          <fieldset id="subjective-part-layout" className="public-questions-part-layout" tabIndex={-1}>
+            <legend>Question layout</legend>
+            <p>Choose how parts are numbered inside each main question.</p>
+            <div className="public-questions-layout-options" role="radiogroup" aria-label="Question part layout">
+              <label className={partLayout === 'lettered' ? 'is-selected' : ''}>
+                <input type="radio" name="subjective-part-layout" value="lettered" checked={partLayout === 'lettered'}
+                  onChange={() => { setPartLayout('lettered'); playSelect?.(); }} />
+                <span><strong>Lettered parts</strong><small>1(a), 1(b), 1(c)</small></span>
+              </label>
+              <label className={partLayout === 'nested' ? 'is-selected' : ''}>
+                <input type="radio" name="subjective-part-layout" value="nested" checked={partLayout === 'nested'}
+                  onChange={() => { setPartLayout('nested'); playSelect?.(); }} />
+                <span><strong>Letters + Roman sub-parts</strong><small>1(a)(i), 1(a)(ii), 1(b)(i)</small></span>
+              </label>
+            </div>
+            <div className="public-questions-layout-preview" aria-live="polite">
+              <span>Preview</span>
+              <p>1. {partLayout === 'nested' ? '(a)  (i)  (ii)  (b)  (i)  (ii)' : '(a)  (b)  (c)'}</p>
+              <p>2. {partLayout === 'nested' ? '(a)  (i)  (ii)  (b)  (i)  (ii)' : '(a)  (b)  (c)'}</p>
+            </div>
+          </fieldset>
+        )}
 
-        <div>
-          <label htmlFor="question-difficulty">Difficulty</label>
-          <select
-            id="question-difficulty"
-            value={difficulty}
-            aria-describedby="question-difficulty-hint"
-            onChange={(event) => {
-              setDifficulty(event.target.value);
-              playSelect?.();
-            }}
-          >
-            {Object.entries(DIFFICULTY_LABELS).map(([value, label]) => (
-              <option key={value} value={value}>{label}</option>
-            ))}
-          </select>
-          <small id="question-difficulty-hint">{DIFFICULTY_HELP[difficulty]}</small>
-        </div>
+        {questionFormat === 'subjective' ? (
+          <details className="public-questions-advanced-options">
+            <summary>More options <span>Thinking skill and difficulty</span></summary>
+            <p>Optional refinements for the overall thinking demand and challenge level.</p>
+            <div className="public-questions-advanced-fields">
+              <div>
+                <label htmlFor="question-bloom">Thinking skill</label>
+                <select id="question-bloom" value={bloom} aria-describedby="question-bloom-hint"
+                  onChange={(event) => { setBloom(Number(event.target.value)); playSelect?.(); }}>
+                  {Object.entries(BLOOM_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                </select>
+                <small id="question-bloom-hint">{BLOOM_HELP[bloom]}</small>
+              </div>
+              <div>
+                <label htmlFor="question-difficulty">Difficulty</label>
+                <select id="question-difficulty" value={difficulty} aria-describedby="question-difficulty-hint"
+                  onChange={(event) => { setDifficulty(event.target.value); playSelect?.(); }}>
+                  {Object.entries(DIFFICULTY_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                </select>
+                <small id="question-difficulty-hint">{DIFFICULTY_HELP[difficulty]}</small>
+              </div>
+            </div>
+          </details>
+        ) : (
+          <>
+            <div>
+              <label htmlFor="question-bloom">Thinking skill</label>
+              <select id="question-bloom" value={bloom} aria-describedby="question-bloom-hint"
+                onChange={(event) => { setBloom(Number(event.target.value)); playSelect?.(); }}>
+                {Object.entries(BLOOM_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              </select>
+              <small id="question-bloom-hint">{BLOOM_HELP[bloom]}</small>
+            </div>
+            <div>
+              <label htmlFor="question-difficulty">Difficulty</label>
+              <select id="question-difficulty" value={difficulty} aria-describedby="question-difficulty-hint"
+                onChange={(event) => { setDifficulty(event.target.value); playSelect?.(); }}>
+                {Object.entries(DIFFICULTY_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              </select>
+              <small id="question-difficulty-hint">{DIFFICULTY_HELP[difficulty]}</small>
+            </div>
+          </>
+        )}
       </div>
 
       <div className="public-questions-tip">
         <BookOpenCheck size={20} aria-hidden="true" />
-        <p>Each question has four answer options. You can review and edit the results before using them.</p>
+        <p>{questionFormat === 'subjective'
+          ? 'Each written question includes model answers and a marking scheme. Review and edit the paper before exporting or presenting it.'
+          : 'Each question has four answer options. You can review and edit the results before using them.'}</p>
       </div>
     </>
   );

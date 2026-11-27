@@ -2,6 +2,122 @@ import React from 'react';
 import {
   AlertCircle, ChevronRight, Download, Pencil, Presentation,
 } from 'lucide-react';
+import {
+  cloneSubjectiveParts, isValidSubjectiveQuestion, sumQuestionMarks, updateSubjectivePart,
+} from './subjectiveQuestionUtils';
+
+function SubjectiveQuestionEditor({ question, index, draft, setDraft }) {
+  const updatePart = (path, updater) => setDraft((current) => {
+    const subQuestions = updateSubjectivePart(current.sub_questions, path, updater);
+    return {
+      ...current,
+      sub_questions: subQuestions,
+      total_marks: subQuestions.reduce((sum, part) => sum + Number(part.marks || 0), 0),
+    };
+  });
+
+  const renderPart = (part, path, depth) => {
+    const id = `${index}-${path.join('-')}`;
+    const children = Array.isArray(part.sub_questions) ? part.sub_questions : [];
+    return (
+      <fieldset key={id} className={`public-questions-subjective-edit-part depth-${depth}`}>
+        <legend>({part.label}) · {part.marks} marks</legend>
+        <label htmlFor={`subjective-prompt-${id}`}>{children.length ? 'Part instructions' : 'Question prompt'}</label>
+        <textarea id={`subjective-prompt-${id}`} value={part.prompt_text}
+          onChange={(event) => updatePart(path, (item) => ({ ...item, prompt_text: event.target.value }))} />
+        {children.length ? (
+          <>
+            <p className="public-questions-subjective-calculated-marks">Part total: {part.marks} marks, calculated from its sub-parts.</p>
+            <div className="public-questions-subjective-edit-children">
+              {children.map((child, childIndex) => renderPart(child, [...path, childIndex], depth + 1))}
+            </div>
+          </>
+        ) : (
+          <>
+            <label htmlFor={`subjective-marks-${id}`}>Part marks</label>
+            <input id={`subjective-marks-${id}`} type="number" min="1" step="1" value={part.marks}
+              onChange={(event) => updatePart(path, (item) => ({ ...item, marks: Number(event.target.value) }))} />
+            <label htmlFor={`subjective-answer-${id}`}>Model answer</label>
+            <textarea id={`subjective-answer-${id}`} value={part.model_answer}
+              onChange={(event) => updatePart(path, (item) => ({ ...item, model_answer: event.target.value }))} />
+            <label>
+              <input type="checkbox" checked={Boolean(part.requires_diagram)}
+                onChange={(event) => updatePart(path, (item) => ({ ...item, requires_diagram: event.target.checked }))} />
+              Requires a diagram
+            </label>
+            {part.requires_diagram && (
+              <>
+                <label htmlFor={`subjective-diagram-${id}`}>Diagram description</label>
+                <textarea id={`subjective-diagram-${id}`} value={part.diagram_spec || ''}
+                  onChange={(event) => updatePart(path, (item) => ({ ...item, diagram_spec: event.target.value }))} />
+              </>
+            )}
+            <h4>Marking steps</h4>
+            {(part.marking_scheme?.steps || []).map((mark, markIndex) => (
+              <div key={markIndex} className="public-questions-marking-step-edit">
+                <label htmlFor={`subjective-step-${id}-${markIndex}`}>Step {markIndex + 1}</label>
+                <textarea id={`subjective-step-${id}-${markIndex}`} value={mark.description}
+                  onChange={(event) => updatePart(path, (item) => ({
+                    ...item,
+                    marking_scheme: { ...item.marking_scheme, steps: item.marking_scheme.steps.map((step, j) => j === markIndex ? { ...step, description: event.target.value } : step) },
+                  }))} />
+                <label htmlFor={`subjective-step-marks-${id}-${markIndex}`}>Marks</label>
+                <input id={`subjective-step-marks-${id}-${markIndex}`} type="number" min="1" step="1" value={mark.marks}
+                  onChange={(event) => updatePart(path, (item) => ({
+                    ...item,
+                    marking_scheme: { ...item.marking_scheme, steps: item.marking_scheme.steps.map((step, j) => j === markIndex ? { ...step, marks: Number(event.target.value) } : step) },
+                  }))} />
+                <label htmlFor={`subjective-step-type-${id}-${markIndex}`}>Mark type</label>
+                <select id={`subjective-step-type-${id}-${markIndex}`} value={mark.mark_type}
+                  onChange={(event) => updatePart(path, (item) => ({
+                    ...item,
+                    marking_scheme: { ...item.marking_scheme, steps: item.marking_scheme.steps.map((step, j) => j === markIndex ? { ...step, mark_type: event.target.value } : step) },
+                  }))}>
+                  <option value="method">Method</option><option value="accuracy">Accuracy</option><option value="independent">Independent</option>
+                </select>
+              </div>
+            ))}
+          </>
+        )}
+      </fieldset>
+    );
+  };
+
+  const valid = isValidSubjectiveQuestion(draft, draft.part_layout || 'lettered');
+  return (
+    <>
+      <p><strong>{draft.strand}</strong> · {draft.total_marks} marks</p>
+      <p className="public-questions-subjective-edit-summary">Changing a scored part recalculates its parent part and question marks automatically.</p>
+      {draft.sub_questions.map((part, partIndex) => renderPart(part, [partIndex], 0))}
+      {!valid && (
+        <p className="public-questions-field-error" role="status">Check that every scored part has an answer and marking scheme, and that its marking steps add up to the part marks.</p>
+      )}
+    </>
+  );
+}
+
+function SubjectivePartDisplay({ part, depth = 0 }) {
+  const children = Array.isArray(part.sub_questions) ? part.sub_questions : [];
+  return (
+    <li>
+      <p>{part.prompt_text} <strong>({part.marks} marks)</strong></p>
+      {part.requires_diagram && part.diagram_spec && <p><em>Diagram: {part.diagram_spec}</em></p>}
+      {children.length > 0 ? (
+        <ol type="i" className="public-questions-subjective-parts">
+          {children.map((child, index) => <SubjectivePartDisplay key={`${child.label}-${index}`} part={child} depth={depth + 1} />)}
+        </ol>
+      ) : (
+        <details>
+          <summary>Model answer and marking scheme</summary>
+          <p><strong>Model answer:</strong> {part.model_answer}</p>
+          <ul>{(part.marking_scheme?.steps || []).map((mark, markIndex) => (
+            <li key={markIndex}>{mark.description} — {mark.mark_type} ({mark.marks} mark{mark.marks === 1 ? '' : 's'})</li>
+          ))}</ul>
+        </details>
+      )}
+    </li>
+  );
+}
 
 export default function QuestionReviewStep({
   headingRef,
@@ -30,7 +146,9 @@ export default function QuestionReviewStep({
         <div className="public-questions-review-heading">
           <h2 id="public-questions-review-title" ref={headingRef} tabIndex={-1}>Review your questions</h2>
           <p>
-            {batch.questions.length === batch.quantity
+            {batch.question_format === 'subjective'
+              ? `${batch.total_marks} marks · ${batch.questions.length} main questions`
+              : batch.questions.length === batch.quantity
               ? `${batch.questions.length} questions`
               : `${batch.questions.length} of ${batch.quantity} requested`}
             {'  |  '}{batch.indicator.code}{'  |  '}{batch.indicator.subject}
@@ -59,7 +177,9 @@ export default function QuestionReviewStep({
         </div>
         <p className="public-questions-review-guidance" role="note">
           <AlertCircle size={16} aria-hidden="true" />
-          <span>Check each question's wording, options, and answer before exporting or presenting.</span>
+          <span>{batch.question_format === 'subjective'
+            ? 'Check prompts, model answers, and marking steps before exporting or presenting.'
+            : "Check each question's wording, options, and answer before exporting or presenting."}</span>
         </p>
       </section>
 
@@ -86,6 +206,10 @@ export default function QuestionReviewStep({
             {editingIndex === index ? (
               <div className="public-questions-edit">
                 <h3>Editing question {index + 1}</h3>
+                {batch.question_format === 'subjective' ? (
+                  <SubjectiveQuestionEditor question={question} index={index} draft={draft} setDraft={setDraft} />
+                ) : (
+                <>
                 <label htmlFor={`question-text-${index}`}>Question</label>
                 <textarea
                   ref={editTextRef}
@@ -124,6 +248,8 @@ export default function QuestionReviewStep({
                     A question and all four options are required.
                   </p>
                 )}
+                </>
+                )}
                 <div className="public-questions-actions">
                   <button
                     type="button"
@@ -139,10 +265,18 @@ export default function QuestionReviewStep({
                   <button
                     className="primary"
                     type="button"
-                    disabled={!draft.question_text.trim() || Object.values(draft.options).some((value) => !value.trim())}
+                    disabled={batch.question_format === 'subjective'
+                      ? !isValidSubjectiveQuestion(draft, batch.part_layout || 'lettered')
+                      : !draft.question_text.trim() || Object.values(draft.options).some((value) => !value.trim())}
                     onClick={() => {
                       const questions = batch.questions.map((item, i) => (i === index ? { ...draft, edited: true } : item));
-                      saveBatch({ ...batch, questions });
+                      const revisedTotal = sumQuestionMarks(questions);
+                      saveBatch({
+                        ...batch,
+                        questions,
+                        total_marks: revisedTotal,
+                        exam_metadata: batch.exam_metadata ? { ...batch.exam_metadata, total_marks: revisedTotal } : batch.exam_metadata,
+                      });
                       if (restoreEditFocus) restoreEditFocus.current = index;
                       setEditingIndex(null);
                       setDraft(null);
@@ -163,7 +297,9 @@ export default function QuestionReviewStep({
                     disabled={editingIndex !== null}
                     onClick={() => {
                       setEditingIndex(index);
-                      setDraft({ ...question, options: { ...question.options } });
+                      setDraft(batch.question_format === 'subjective'
+                        ? { ...question, part_layout: batch.part_layout || 'lettered', sub_questions: cloneSubjectiveParts(question.sub_questions) }
+                        : { ...question, options: { ...question.options } });
                       playClick?.();
                     }}
                   >
@@ -174,16 +310,28 @@ export default function QuestionReviewStep({
                 {batch.scope !== 'indicator' && question.indicator_code && (
                   <p className="public-questions-question-indicator">Indicator {question.indicator_code}</p>
                 )}
-                <strong className="public-questions-question-text">{question.question_text}</strong>
-                <ul className="public-questions-options">
-                  {Object.entries(question.options).map(([key, value]) => (
-                    <li key={key}><span>{key}</span>{value}</li>
-                  ))}
-                </ul>
-                <div className="public-questions-answer">
-                  <strong>Answer: {question.correct_answer}</strong>
-                  {question.explanation && <p>{question.explanation}</p>}
-                </div>
+                {batch.question_format === 'subjective' ? (
+                  <>
+                    <strong className="public-questions-question-text">Question {index + 1}: {question.strand} · {question.total_marks} marks</strong>
+                    {question.indicator_codes?.length > 1 && <p className="public-questions-question-indicator">Indicators {question.indicator_codes.join(', ')}</p>}
+                    <ol className="public-questions-subjective-parts" type="a">
+                      {question.sub_questions.map((part, partIndex) => <SubjectivePartDisplay key={`${part.label}-${partIndex}`} part={part} />)}
+                    </ol>
+                  </>
+                ) : (
+                  <>
+                    <strong className="public-questions-question-text">{question.question_text}</strong>
+                    <ul className="public-questions-options">
+                      {Object.entries(question.options).map(([key, value]) => (
+                        <li key={key}><span>{key}</span>{value}</li>
+                      ))}
+                    </ul>
+                    <div className="public-questions-answer">
+                      <strong>Answer: {question.correct_answer}</strong>
+                      {question.explanation && <p>{question.explanation}</p>}
+                    </div>
+                  </>
+                )}
                 {question.edited && <p>Edited in this browser. Review the answer and wording before use.</p>}
                 {(question.validation_issues?.length > 0 || question.validation_warnings?.length > 0) && (
                   <details>

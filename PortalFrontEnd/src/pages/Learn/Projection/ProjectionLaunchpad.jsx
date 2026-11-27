@@ -66,7 +66,8 @@ export default function ProjectionLaunchpad({
   onSelectMode,
   onClose,
   defaultDuration = 45,
-  onChangeDefaultDuration
+  onChangeDefaultDuration,
+  subjective = false,
 }) {
   const [selectedModeId, setSelectedModeId] = useState('interactive');
   const [timedDuration, setTimedDuration] = useState(defaultDuration);
@@ -77,7 +78,7 @@ export default function ProjectionLaunchpad({
     .join(' · ') || 'Genesis Learn';
 
   const handleLaunch = (modeId) => {
-    const targetMode = modeId || selectedModeId;
+    const targetMode = subjective ? 'interactive' : (modeId || selectedModeId);
     if (targetMode === 'timed' && onChangeDefaultDuration) {
       onChangeDefaultDuration(timedDuration);
     }
@@ -91,9 +92,9 @@ export default function ProjectionLaunchpad({
 
       if (e.key === '1') {
         setSelectedModeId('interactive');
-      } else if (e.key === '2') {
+      } else if (!subjective && e.key === '2') {
         setSelectedModeId('test');
-      } else if (e.key === '3') {
+      } else if (!subjective && e.key === '3') {
         setSelectedModeId('timed');
       } else if (e.key === 'Enter') {
         e.preventDefault();
@@ -103,13 +104,14 @@ export default function ProjectionLaunchpad({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedModeId, timedDuration]);
+  }, [selectedModeId, timedDuration, subjective]);
 
-  const selectedMode = MODES.find((m) => m.id === selectedModeId) || MODES[0];
+  const availableModes = subjective ? MODES.filter((mode) => mode.id === 'interactive') : MODES;
+  const selectedMode = availableModes.find((m) => m.id === selectedModeId) || availableModes[0];
 
   return (
     <div className="projection-launchpad-overlay" role="dialog" aria-modal="true" aria-labelledby="launchpad-title">
-      <div className="projection-launchpad-container">
+      <div className={`projection-launchpad-container${subjective ? ' is-subjective' : ''}`}>
         {/* Header */}
         <div className="projection-launchpad-header">
           <div className="projection-launchpad-brand">
@@ -141,15 +143,23 @@ export default function ProjectionLaunchpad({
 
         {/* Unified single-instance subtitle */}
         <p className="projection-launchpad-subtitle">
-          Choose how questions are delivered to the class. <strong>Projection mode is locked while answering</strong> to preserve assessment integrity.
+          {subjective
+            ? 'Present each written question, invite learners to solve it, then reveal the model answer and marking guide.'
+            : <>Choose how questions are delivered to the class. <strong>Projection mode is locked while answering</strong> to preserve assessment integrity.</>}
         </p>
 
         {/* 3-Card Mode Selection Grid */}
         <div className="projection-launchpad-grid" role="radiogroup" aria-label="Select Projection Mode">
-          {MODES.map((mode, idx) => {
+          {availableModes.map((mode, idx) => {
             const Icon = mode.icon;
             const isSelected = selectedModeId === mode.id;
             const SpecIcon = mode.specIcon;
+            const modeDescription = subjective
+              ? 'Teacher-guided presentation. Give learners time to solve each written question, then reveal its model answer and marking guide.'
+              : mode.description;
+            const modeFeatures = subjective
+              ? ['Show the question and available marks', 'Reveal worked answers when ready', 'Review the step-by-step marking guide']
+              : mode.features;
 
             return (
               <div
@@ -188,14 +198,14 @@ export default function ProjectionLaunchpad({
 
                 {/* Card Title & Description */}
                 <div className="projection-card-content">
-                  <span className="projection-card-kicker-tag">{mode.category}</span>
+                  <span className="projection-card-kicker-tag">{subjective ? 'Written-response discussion' : mode.category}</span>
                   <h3 className="projection-card-name">{mode.title}</h3>
-                  <p className="projection-card-desc">{mode.description}</p>
+                  <p className="projection-card-desc">{modeDescription}</p>
                 </div>
 
                 {/* Feature Checklist */}
                 <ul className="projection-card-feature-list" role="list">
-                  {mode.features.map((feat, i) => (
+                  {modeFeatures.map((feat, i) => (
                     <li key={i} className="projection-card-feature-item">
                       <Check size={14} className="projection-feature-check" />
                       <span>{feat}</span>
@@ -207,7 +217,7 @@ export default function ProjectionLaunchpad({
                 <div className="projection-launchpad-spec-dock">
                   <div className="projection-spec-header">
                     <SpecIcon size={13} className="projection-spec-icon" />
-                    <span>{mode.specLabel}:</span>
+                    <span>{subjective ? 'Pace & control' : mode.specLabel}:</span>
                   </div>
 
                   {mode.id === 'timed' ? (
@@ -229,7 +239,7 @@ export default function ProjectionLaunchpad({
                     </div>
                   ) : (
                     <div className="projection-spec-pill-badge">
-                      <span>{mode.specValue}</span>
+                      <span>{subjective ? 'Teacher-led reveal' : mode.specValue}</span>
                     </div>
                   )}
                 </div>
@@ -243,10 +253,12 @@ export default function ProjectionLaunchpad({
           <div className="projection-launchpad-tip" aria-label="Keyboard shortcuts">
             <span className="projection-tip-label">Shortcut:</span>
             <span className="projection-kbd-group">
+              {!subjective && <>
               <kbd className="projection-kbd-chip">1</kbd>
               <kbd className="projection-kbd-chip">2</kbd>
               <kbd className="projection-kbd-chip">3</kbd>
               <span className="projection-kbd-text">to select</span>
+              </>}
               <span className="projection-kbd-dot">•</span>
               <kbd className="projection-kbd-chip">↵ Enter</kbd>
               <span className="projection-kbd-text">to launch</span>

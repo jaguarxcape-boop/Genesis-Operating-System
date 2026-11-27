@@ -1,9 +1,11 @@
 # Question generation guidance
 
-These prompt fragments guide difficulty for the curriculum question generator.
-Python selects and assembles them using the subject and difficulty in the
-generation request. Backend validation remains responsible for enforcing the
-requested difficulty, question count, option structure, and indicator coverage.
+These prompt fragments guide the curriculum question generator. Python selects
+and assembles difficulty and subject guidance for multiple-choice generation.
+The subjective templates define a separate Primary Mathematics written-response
+contract. Backend validation enforces the requested number of main questions,
+the selected lettered or letter-and-Roman part layout, nested response structure,
+mark totals, and indicator coverage across questions for the applicable format.
 
 | Template | Why it exists |
 | --- | --- |
@@ -16,13 +18,15 @@ requested difficulty, question count, option structure, and indicator coverage.
 | [`subjects/general.txt`](subjects/general.txt) | Provides a curriculum-grounded fallback for subjects without a dedicated module. |
 | [`tutor_system.txt`](tutor_system.txt) | Restrains voice-tutor replies to short, curriculum-grounded help and prevents answer disclosure before reveal. |
 | [`tutor_request.txt`](tutor_request.txt) | Supplies the current question, learner turn, reveal state, and short conversation history for one voice-tutor reply. |
+| [`subjective_system.txt`](subjective_system.txt) | Sets the Primary Mathematics written-response generation role and structural requirements for selected part layouts, model answers, and marking schemes. |
+| [`subjective_request.txt`](subjective_request.txt) | Supplies the curriculum context, main-question count, part layout, selected mark total, indicator coverage rules, and required JSON shape for subjective papers. |
 
-The shared rubric applies across all subjects. Python maps curriculum subject
+The multiple-choice rubric applies across all supported subjects. Python maps curriculum subject
 names to a subject module; unmapped subjects use the general module. Keep
 Foundation-only constraints clearly labelled so they do not restrict Core or
 Extended questions. Keep returned JSON aligned
-with `AIService.generate_waec_questions` and the public question API; internal
-self-checks belong in the prompt but should not become extra response fields.
+with the matching generation path and public question API; internal self-checks
+belong in the prompt but should not become extra response fields.
 
 Templates are UTF-8 text, cached for the Django process lifetime. Restart Django
 after editing them.

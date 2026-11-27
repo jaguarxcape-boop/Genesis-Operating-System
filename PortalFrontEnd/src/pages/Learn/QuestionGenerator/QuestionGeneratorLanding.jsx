@@ -7,6 +7,7 @@ import QuickStartBanner from './QuickStartBanner';
 import { choiceFlashStyle } from './constants';
 
 export default function QuestionGeneratorLanding({
+  questionFormat = 'multiple_choice',
   headingRef,
   lastBatch,
   batch,
@@ -42,8 +43,10 @@ export default function QuestionGeneratorLanding({
     <>
       <div className="public-questions-section-heading public-questions-mode-heading">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', width: '100%' }}>
-          <h2 ref={headingRef} tabIndex={-1}>What would you like to check?</h2>
-          {!showQuickStart && (
+          <h2 ref={headingRef} tabIndex={-1}>
+            {questionFormat === 'subjective' ? 'Choose topics for your written-response paper' : 'What would you like to check?'}
+          </h2>
+          {!showQuickStart && questionFormat !== 'subjective' && (
             <button
               type="button"
               className="quick-start-toggle-chip"
@@ -57,7 +60,7 @@ export default function QuestionGeneratorLanding({
         </div>
       </div>
 
-      {showQuickStart && (
+      {showQuickStart && questionFormat !== 'subjective' && (
         <QuickStartBanner
           sampleInfo={sampleInfo}
           onApplySample={onApplySample}

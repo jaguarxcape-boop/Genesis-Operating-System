@@ -68,7 +68,8 @@ export default function QuestionProjection({
   const [isFullscreen, setIsFullscreen] = useState(Boolean(document.fullscreenElement));
 
   // Mode Selection: 'interactive' | 'test' | 'timed'
-  const [mode, setMode] = useState(settings.defaultMode || 'interactive');
+  const isSubjective = batch?.question_format === 'subjective';
+  const [mode, setMode] = useState(isSubjective ? 'interactive' : (settings.defaultMode || 'interactive'));
   const [sessionStarted, setSessionStarted] = useState(false);
   const [voiceTutorEnabled, setVoiceTutorEnabled] = useState(false);
 
@@ -294,25 +295,26 @@ export default function QuestionProjection({
   // Mode Change Handler
   // --------------------------------------------------
   const handleChangeMode = useCallback((newMode) => {
-    setMode(newMode);
-    if (newMode !== 'interactive') setVoiceTutorEnabled(false);
+    const nextMode = isSubjective ? 'interactive' : newMode;
+    setMode(nextMode);
+    if (nextMode !== 'interactive') setVoiceTutorEnabled(false);
     playSound('toggle');
 
-    if (newMode === 'timed') {
+    if (nextMode === 'timed') {
       setTimedSecondsLeft(settings.timedDuration || 45);
       setTimedIsRunning(true);
     }
-  }, [settings.timedDuration]);
+  }, [settings.timedDuration, isSubjective]);
 
   const handleCycleMode = useCallback((specificMode) => {
     if (specificMode) {
       handleChangeMode(specificMode);
       return;
     }
-    const order = ['interactive', 'test', 'timed'];
+    const order = isSubjective ? ['interactive'] : ['interactive', 'test', 'timed'];
     const nextMode = order[(order.indexOf(mode) + 1) % order.length];
     handleChangeMode(nextMode);
-  }, [mode, handleChangeMode]);
+  }, [mode, handleChangeMode, isSubjective]);
 
   // --------------------------------------------------
   // Answer Selection Handler
@@ -580,7 +582,7 @@ export default function QuestionProjection({
           defaultDuration={settings.timedDuration || 45}
           onChangeDefaultDuration={(dur) => handleUpdateSetting('timedDuration', dur)}
           onSelectMode={(chosenMode, chosenDuration) => {
-            setMode(chosenMode);
+            setMode(isSubjective ? 'interactive' : chosenMode);
             if (chosenDuration) {
               setTimedSecondsLeft(chosenDuration);
             }
@@ -589,6 +591,7 @@ export default function QuestionProjection({
             enterFullscreen();
           }}
           onClose={handleRequestClose}
+          subjective={isSubjective}
         />
 
         {/* Leave / Stay Confirmation Dialog on Launchpad */}
@@ -750,7 +753,7 @@ export default function QuestionProjection({
           timedDuration={settings.timedDuration || 45}
         />
 
-        {mode === 'interactive' && !isReviewMode && (
+        {mode === 'interactive' && !isReviewMode && !isSubjective && (
           <InteractiveVoiceTutor
             active={voiceTutorEnabled}
             onStart={() => setVoiceTutorEnabled(true)}
