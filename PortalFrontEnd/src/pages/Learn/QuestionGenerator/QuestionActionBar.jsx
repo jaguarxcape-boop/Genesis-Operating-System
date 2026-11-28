@@ -31,7 +31,7 @@ export default function QuestionActionBar({
 }) {
   if (!mode || step >= 4) return null;
   const displayedQuantity = questionFormat === 'subjective' && step === 1
-    ? 4
+    ? 5
     : step === 1 ? suggestedQuantity : Number(quantity);
   const quantityLabel = questionFormat === 'subjective' ? 'main question' : 'question';
 

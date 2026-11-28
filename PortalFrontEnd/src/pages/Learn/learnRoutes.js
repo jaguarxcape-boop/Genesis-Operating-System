@@ -97,11 +97,11 @@ export const LEARN_ROUTES = Object.freeze([
   {
     id: 'ai-coach',
     path: LEARN_PATHS.AI_COACH,
-    label: 'Objective questions',
+    label: 'Question generator',
     mobileLabel: 'Questions',
     title: 'WAEC Question Generator | GenesisOs AI Coach',
-    heading: 'Objective Questions',
-    description: 'Create curriculum-based multiple-choice questions for your class.',
+    heading: 'Question Generator',
+    description: 'Create curriculum-aligned questions and written-response assessments for your class.',
     robots: 'noindex,follow',
   },
 ]);

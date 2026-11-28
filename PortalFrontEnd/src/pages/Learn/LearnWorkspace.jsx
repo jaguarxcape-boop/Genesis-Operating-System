@@ -176,8 +176,8 @@ function AssessmentDashboard() {
       <DashboardToolCard
         to={LEARN_PATHS.AI_COACH}
         icon={ClipboardCheck}
-        title="Objective Questions"
-        description="Build curriculum-aligned objective question practice or a multi-topic assessment."
+        title="Question Generator"
+        description="Build curriculum-aligned practice and written-response assessments."
         action="Open question generator"
       />
     </CategoryDashboard>

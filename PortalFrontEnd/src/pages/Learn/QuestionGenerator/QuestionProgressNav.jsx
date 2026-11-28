@@ -5,15 +5,20 @@ import { STEPS } from './constants';
 export default function QuestionProgressNav({
   mode,
   step,
+  questionFormat = 'multiple_choice',
   visiblePath,
   goToSingleStage,
 }) {
+  const steps = questionFormat === 'subjective'
+    ? ['Choose topics', 'Assessment shape', 'Review plan', 'Review paper']
+    : STEPS;
+  const showProgress = questionFormat === 'subjective' ? step <= steps.length : step < 4;
   return (
     <>
-      {mode && step < 4 && (
-        <nav aria-label="Question creation progress" className="public-questions-progress">
+      {mode && showProgress && (
+        <nav aria-label="Question creation progress" className={`public-questions-progress${questionFormat === 'subjective' ? ' is-subjective' : ''}`}>
           <ol className="public-questions-progress-list">
-            {STEPS.map((label, index) => (
+            {steps.map((label, index) => (
               <li
                 key={label}
                 className={`public-questions-progress-item${step === index + 1 ? ' active' : ''}${step > index + 1 ? ' complete' : ''}`}
@@ -25,7 +30,9 @@ export default function QuestionProgressNav({
                 </span>
                 <span className="public-questions-progress-label">{label}</span>
                 <span className="public-questions-progress-label-compact">
-                  {['Choose', 'Options', 'Review'][index]}
+                  {(questionFormat === 'subjective'
+                    ? ['Topics', 'Shape', 'Plan', 'Paper']
+                    : ['Choose', 'Options', 'Review'])[index]}
                 </span>
               </li>
             ))}

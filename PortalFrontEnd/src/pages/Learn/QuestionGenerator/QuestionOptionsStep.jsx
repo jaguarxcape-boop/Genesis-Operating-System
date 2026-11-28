@@ -2,6 +2,72 @@ import React, { useEffect, useRef } from 'react';
 import { BookOpenCheck, ClipboardList } from 'lucide-react';
 import { BLOOM_LABELS, BLOOM_HELP, DIFFICULTY_LABELS, DIFFICULTY_HELP } from './constants';
 
+function SubjectiveAdvancedFormatting({ partLayout, setPartLayout, subquestionPattern, setSubquestionPattern, customSubquestionCount, setCustomSubquestionCount, resolvedSubquestionCount, subquestionPatternValid, quantity, showQuantityError, customSubquestionCountRef, playSelect, formattingOptionsOpen, setFormattingOptionsOpen }) {
+  return (
+    <details className="public-questions-advanced-options public-questions-format-options" open={formattingOptionsOpen}
+      onToggle={(event) => setFormattingOptionsOpen?.(event.currentTarget.open)}>
+      <summary>Advanced formatting <span>Question numbering and answerable parts</span></summary>
+      <p>Most teachers can keep these recommended defaults.</p>
+      <fieldset id="subjective-part-layout" className="public-questions-part-layout" tabIndex={-1}>
+        <legend>Question numbering style</legend>
+        <p>Choose how parts are numbered inside each main question.</p>
+        <div className="public-questions-layout-options" role="radiogroup" aria-label="Question numbering style">
+          <label className={partLayout === 'lettered' ? 'is-selected' : ''}>
+            <input type="radio" name="subjective-part-layout" value="lettered" checked={partLayout === 'lettered'}
+              onChange={() => { setPartLayout('lettered'); playSelect?.(); }} />
+            <span><strong>Letters</strong><small>1(a), 1(b), 1(c)</small></span>
+          </label>
+          <label className={partLayout === 'nested' ? 'is-selected' : ''}>
+            <input type="radio" name="subjective-part-layout" value="nested" checked={partLayout === 'nested'}
+              onChange={() => { setPartLayout('nested'); playSelect?.(); }} />
+            <span><strong>Letters + Roman numerals</strong><small>1(a)(i), 1(a)(ii), 1(b)(i)</small></span>
+          </label>
+        </div>
+        <div className="public-questions-layout-preview" aria-live="polite">
+          <span>Preview</span>
+          <p>1. {partLayout === 'nested' ? '(a)  (i)  (ii)  (b)  (i)  (ii)' : '(a)  (b)  (c)'}</p>
+          <p>2. {partLayout === 'nested' ? '(a)  (i)  (ii)  (b)  (i)  (ii)' : '(a)  (b)  (c)'}</p>
+        </div>
+      </fieldset>
+      <fieldset id="subjective-subquestion-pattern" className="public-questions-subquestion-pattern" tabIndex={-1}>
+        <legend>Answerable parts in each main question</legend>
+        <p>Choose how many answerable parts sit inside each numbered question.</p>
+        <div className="public-questions-subquestion-options" role="radiogroup" aria-label="Answerable parts in each main question">
+          {[
+            { value: 'auto', title: 'Let the generator decide', detail: 'Varies the parts to suit the topic' },
+            { value: '2', title: '2 per question', detail: 'A shorter structure' },
+            { value: '3', title: '3 per question', detail: 'A balanced structure' },
+            { value: '4', title: '4 per question', detail: 'More practice within each question' },
+            { value: 'custom', title: 'Custom', detail: 'Choose 2 to 12 per question' },
+          ].map((option) => (
+            <label key={option.value} className={subquestionPattern === option.value ? 'is-selected' : ''}>
+              <input type="radio" name="subjective-subquestion-pattern" value={option.value}
+                checked={subquestionPattern === option.value}
+                onChange={() => { setSubquestionPattern(option.value); playSelect?.(); }} />
+              <span><strong>{option.title}</strong><small>{option.detail}</small></span>
+            </label>
+          ))}
+        </div>
+        {subquestionPattern === 'custom' && (
+          <div className={`public-questions-required-field${showQuantityError && !subquestionPatternValid ? ' is-invalid' : ''}`}>
+            <label htmlFor="custom-subquestion-count">Answerable parts in each main question</label>
+            <input ref={customSubquestionCountRef} id="custom-subquestion-count" type="number" min="2" max="12" step="1"
+              value={customSubquestionCount} aria-invalid={showQuantityError && !subquestionPatternValid}
+              aria-describedby="custom-subquestion-count-hint"
+              onChange={(event) => setCustomSubquestionCount(event.target.value)} />
+            <small id="custom-subquestion-count-hint" className={showQuantityError && !subquestionPatternValid ? 'public-questions-field-error' : ''}>
+              {subquestionPatternValid ? 'Choose a whole number from 2 to 12.' : 'Enter a whole number from 2 to 12.'}
+            </small>
+          </div>
+        )}
+        {resolvedSubquestionCount && (
+          <small>Each of the {quantity} main questions will contain {resolvedSubquestionCount} answerable parts.</small>
+        )}
+      </fieldset>
+    </details>
+  );
+}
+
 export default function QuestionOptionsStep({
   headingRef,
   target,
@@ -22,6 +88,8 @@ export default function QuestionOptionsStep({
   subquestionPatternValid = true,
   advancedOptionsOpen = false,
   setAdvancedOptionsOpen,
+  formattingOptionsOpen = false,
+  setFormattingOptionsOpen,
   selectedIndicators,
   quantity,
   setQuantity,
@@ -52,9 +120,11 @@ export default function QuestionOptionsStep({
     <>
       <div className="public-questions-section-heading">
         <div>
-          <p className="public-questions-kicker">STEP 2 OF 3</p>
-          <h2 ref={headingRef} tabIndex={-1}>Set your question options</h2>
-          <p>Thinking skill sets the kind of reasoning; difficulty sets how challenging the task is. They work together.</p>
+          <p className="public-questions-kicker">{questionFormat === 'subjective' ? 'STEP 2 OF 4' : 'STEP 2 OF 3'}</p>
+          <h2 ref={headingRef} tabIndex={-1}>{questionFormat === 'subjective' ? 'Choose your assessment shape' : 'Set your question options'}</h2>
+          <p>{questionFormat === 'subjective'
+            ? 'Choose a familiar starting point. You can adjust question formatting later.'
+            : 'Thinking skill sets the kind of reasoning; difficulty sets how challenging the task is. They work together.'}</p>
         </div>
       </div>
 
@@ -103,11 +173,17 @@ export default function QuestionOptionsStep({
         </div>
 
         {questionFormat === 'subjective' ? (
-          <fieldset id="subjective-question-range" className={`public-questions-subjective-range${showQuantityError && !quantityValid ? ' is-invalid' : ''}`} tabIndex={-1}>
-            <legend>Choose the numbered questions</legend>
-            <p>Choose the range printed on the paper. Each number is one main question.</p>
+          <fieldset id="subjective-assessment-shape" className={`public-questions-subjective-range${showQuantityError && !quantityValid ? ' is-invalid' : ''}`} tabIndex={-1}>
+            <legend>Choose a starting point</legend>
+            <p>Each main question will be numbered from 1 to your chosen total.</p>
             <div className="public-questions-subjective-range-options" role="radiogroup" aria-label="Main question range">
-              {subjectiveQuestionSuggestions.map((value) => (
+              {subjectiveQuestionSuggestions.map((value) => {
+                const preset = value === 5
+                  ? { title: 'Quick check', duration: 'About 20 minutes' }
+                  : value === 10
+                    ? { title: 'Standard class test', duration: 'About 40 minutes' }
+                    : { title: 'End-of-topic assessment', duration: 'About 60 minutes' };
+                return (
                 <label key={value} className={!customQuestionRange && Number(quantity) === value ? 'is-selected' : ''}>
                   <input type="radio" name="subjective-question-range" value={value}
                     checked={!customQuestionRange && Number(quantity) === value}
@@ -117,21 +193,21 @@ export default function QuestionOptionsStep({
                       setCustomQuestionRange(false);
                       playSelect?.();
                     }} />
-                  <span><strong>Questions 1–{value}</strong><small>{value} numbered main questions</small></span>
+                  <span><strong>{preset.title}</strong><small>{value} questions · {preset.duration}</small></span>
                 </label>
-              ))}
+                );
+              })}
               <label className={customQuestionRange || !subjectiveQuestionSuggestions.includes(Number(quantity)) ? 'is-selected' : ''}>
                 <input type="radio" name="subjective-question-range" value="custom"
                   checked={customQuestionRange || !subjectiveQuestionSuggestions.includes(Number(quantity))}
                   onChange={() => { setCustomQuestionRange(true); setQuantityEdited(true); playSelect?.(); }} />
-                <span><strong>Custom range</strong><small>Choose the last question number</small></span>
+                <span><strong>Custom</strong><small>Choose your question count</small></span>
               </label>
             </div>
             {(customQuestionRange || !subjectiveQuestionSuggestions.includes(Number(quantity))) && (
               <div className={`public-questions-required-field${showQuantityError && !quantityValid ? ' is-invalid' : ''}`}>
-                <label htmlFor="question-count">Last question number</label>
+                <label htmlFor="question-count">Number of main questions</label>
                 <div className="public-questions-custom-range-input">
-                  <span>Questions 1 to</span>
                   <input ref={questionCountRef} id="question-count" type="number" min="1" max="40" step="1" value={quantity}
                     aria-invalid={showQuantityError && !quantityValid} aria-describedby="question-count-hint"
                     onChange={(event) => {
@@ -145,7 +221,7 @@ export default function QuestionOptionsStep({
               </div>
             )}
             <small id="question-count-hint" className={showQuantityError && !quantityValid ? 'public-questions-field-error' : ''}>
-              {!quantityInRange ? 'Choose a range ending between questions 1 and 40.' : `The paper will contain Questions 1–${quantity}.`}
+              {!quantityInRange ? 'Choose between 1 and 40 main questions.' : `The paper will contain Questions 1–${quantity}.`}
             </small>
           </fieldset>
         ) : (
@@ -178,71 +254,28 @@ export default function QuestionOptionsStep({
         )}
 
         {questionFormat === 'subjective' && (
-          <fieldset id="subjective-part-layout" className="public-questions-part-layout" tabIndex={-1}>
-            <legend>Question layout</legend>
-            <p>Choose how parts are numbered inside each main question.</p>
-            <div className="public-questions-layout-options" role="radiogroup" aria-label="Question part layout">
-              <label className={partLayout === 'lettered' ? 'is-selected' : ''}>
-                <input type="radio" name="subjective-part-layout" value="lettered" checked={partLayout === 'lettered'}
-                  onChange={() => { setPartLayout('lettered'); playSelect?.(); }} />
-                <span><strong>Lettered parts</strong><small>1(a), 1(b), 1(c)</small></span>
-              </label>
-              <label className={partLayout === 'nested' ? 'is-selected' : ''}>
-                <input type="radio" name="subjective-part-layout" value="nested" checked={partLayout === 'nested'}
-                  onChange={() => { setPartLayout('nested'); playSelect?.(); }} />
-                <span><strong>Letters + Roman sub-parts</strong><small>1(a)(i), 1(a)(ii), 1(b)(i)</small></span>
-              </label>
-            </div>
-            <div className="public-questions-layout-preview" aria-live="polite">
-              <span>Preview</span>
-              <p>1. {partLayout === 'nested' ? '(a)  (i)  (ii)  (b)  (i)  (ii)' : '(a)  (b)  (c)'}</p>
-              <p>2. {partLayout === 'nested' ? '(a)  (i)  (ii)  (b)  (i)  (ii)' : '(a)  (b)  (c)'}</p>
-            </div>
-          </fieldset>
-        )}
-
-        {questionFormat === 'subjective' && (
-          <fieldset id="subjective-subquestion-pattern" className="public-questions-subquestion-pattern" tabIndex={-1}>
-            <legend>Sub-questions per main question</legend>
-            <p>Choose how many answerable parts sit inside each numbered question.</p>
-            <div className="public-questions-subquestion-options" role="radiogroup" aria-label="Sub-questions per main question">
-              {[
-                { value: 'auto', title: 'Let the generator decide', detail: 'Varies the parts to suit the topic' },
-                { value: '2', title: '2 per question', detail: 'A shorter structure' },
-                { value: '3', title: '3 per question', detail: 'A balanced structure' },
-                { value: '4', title: '4 per question', detail: 'More practice within each question' },
-                { value: 'custom', title: 'Custom', detail: 'Choose 2 to 12 per question' },
-              ].map((option) => (
-                <label key={option.value} className={subquestionPattern === option.value ? 'is-selected' : ''}>
-                  <input type="radio" name="subjective-subquestion-pattern" value={option.value}
-                    checked={subquestionPattern === option.value}
-                    onChange={() => { setSubquestionPattern(option.value); playSelect?.(); }} />
-                  <span><strong>{option.title}</strong><small>{option.detail}</small></span>
-                </label>
-              ))}
-            </div>
-            {subquestionPattern === 'custom' && (
-              <div className={`public-questions-required-field${showQuantityError && !subquestionPatternValid ? ' is-invalid' : ''}`}>
-                <label htmlFor="custom-subquestion-count">Sub-questions in each main question</label>
-                <input ref={customSubquestionCountRef} id="custom-subquestion-count" type="number" min="2" max="12" step="1"
-                  value={customSubquestionCount} aria-invalid={showQuantityError && !subquestionPatternValid}
-                  aria-describedby="custom-subquestion-count-hint"
-                  onChange={(event) => setCustomSubquestionCount(event.target.value)} />
-                <small id="custom-subquestion-count-hint" className={showQuantityError && !subquestionPatternValid ? 'public-questions-field-error' : ''}>
-                  {subquestionPatternValid ? 'Choose a whole number from 2 to 12.' : 'Enter a whole number from 2 to 12.'}
-                </small>
-              </div>
-            )}
-            {resolvedSubquestionCount && (
-              <small>Each of the {quantity} main questions will contain {resolvedSubquestionCount} answerable parts.</small>
-            )}
-          </fieldset>
+          <SubjectiveAdvancedFormatting
+            partLayout={partLayout}
+            setPartLayout={setPartLayout}
+            subquestionPattern={subquestionPattern}
+            setSubquestionPattern={setSubquestionPattern}
+            customSubquestionCount={customSubquestionCount}
+            setCustomSubquestionCount={setCustomSubquestionCount}
+            resolvedSubquestionCount={resolvedSubquestionCount}
+            subquestionPatternValid={subquestionPatternValid}
+            quantity={quantity}
+            showQuantityError={showQuantityError}
+            customSubquestionCountRef={customSubquestionCountRef}
+            playSelect={playSelect}
+            formattingOptionsOpen={formattingOptionsOpen}
+            setFormattingOptionsOpen={setFormattingOptionsOpen}
+          />
         )}
 
         {questionFormat === 'subjective' ? (
           <details className="public-questions-advanced-options" open={advancedOptionsOpen}
             onToggle={(event) => setAdvancedOptionsOpen?.(event.currentTarget.open)}>
-            <summary>More options <span>Thinking skill and difficulty</span></summary>
+            <summary>More assessment options <span>Thinking skill and difficulty</span></summary>
             <p>Optional refinements for the overall thinking demand and challenge level.</p>
             <div className="public-questions-advanced-fields">
               <div>
@@ -288,7 +321,7 @@ export default function QuestionOptionsStep({
       <div className="public-questions-tip">
         <BookOpenCheck size={20} aria-hidden="true" />
         <p>{questionFormat === 'subjective'
-          ? 'Each written question includes model answers and a marking scheme. Review and edit the paper before exporting or presenting it.'
+          ? 'Written questions include model answers and descriptive marking guidance. You can add marks after downloading.'
           : 'Each question has four answer options. You can review and edit the results before using them.'}</p>
       </div>
     </>

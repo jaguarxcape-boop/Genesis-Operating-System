@@ -122,7 +122,8 @@ export default function QuestionReviewStep({
     <>
       <section className="public-questions-review-toolbar" aria-labelledby="public-questions-review-title">
         <div className="public-questions-review-heading">
-          <h2 id="public-questions-review-title" ref={headingRef} tabIndex={-1}>Review your questions</h2>
+          {batch.question_format === 'subjective' && <p className="public-questions-kicker">STEP 4 OF 4</p>}
+          <h2 id="public-questions-review-title" ref={headingRef} tabIndex={-1}>{batch.question_format === 'subjective' ? 'Review your assessment paper' : 'Review your questions'}</h2>
           <p>
             {batch.question_format === 'subjective'
               ? `Questions 1–${batch.questions.length}`
@@ -156,7 +157,7 @@ export default function QuestionReviewStep({
         <p className="public-questions-review-guidance" role="note">
           <AlertCircle size={16} aria-hidden="true" />
           <span>{batch.question_format === 'subjective'
-            ? 'Check prompts, model answers, and marking steps before exporting or presenting.'
+            ? 'Check prompts, model answers, and marking guidance before exporting or presenting.'
             : "Check each question's wording, options, and answer before exporting or presenting."}</span>
         </p>
       </section>

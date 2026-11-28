@@ -95,6 +95,7 @@ function describeHierarchySelection(summary) {
 
 export default function MockCurriculumPicker({
   headingRef,
+  questionFormat = 'multiple_choice',
   switchMode,
   catalog,
   catalogError,
@@ -380,7 +381,7 @@ export default function MockCurriculumPicker({
     <>
       <div className="public-questions-section-heading public-questions-heading-with-action">
         <div>
-          <p className="public-questions-kicker">{coverageSelectionStep ? 'COVERAGE · STEP 2 OF 2' : 'STEP 1 OF 3'}</p>
+          <p className="public-questions-kicker">{coverageSelectionStep ? 'COVERAGE · STEP 2 OF 2' : questionFormat === 'subjective' ? 'STEP 1 OF 4' : 'STEP 1 OF 3'}</p>
           <h2 ref={headingRef} tabIndex={-1}>
             {strandSelectionStep ? 'Choose strands' : topicSelectionStep ? 'Choose specific topics' : 'Choose what to assess'}
           </h2>

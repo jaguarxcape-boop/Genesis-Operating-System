@@ -14,6 +14,7 @@ export default function PreGenerationReviewStep({
   partLayout = 'nested',
   subquestionPattern = 'auto',
   resolvedSubquestionCount = null,
+  estimatedDurationMinutes = null,
   bloom,
   difficulty,
   batch,
@@ -24,8 +25,8 @@ export default function PreGenerationReviewStep({
     <>
       <div className="public-questions-section-heading">
         <div>
-          <p className="public-questions-kicker">STEP 3 OF 3</p>
-          <h2 ref={headingRef} tabIndex={-1}>Review before generating</h2>
+          <p className="public-questions-kicker">{questionFormat === 'subjective' ? 'STEP 3 OF 4' : 'STEP 3 OF 3'}</p>
+          <h2 ref={headingRef} tabIndex={-1}>{questionFormat === 'subjective' ? 'Review your assessment plan' : 'Review before generating'}</h2>
           <p>Check that these settings are right for your class. Nothing is generated until you confirm.</p>
         </div>
       </div>
@@ -75,14 +76,14 @@ export default function PreGenerationReviewStep({
 
       <dl className="public-questions-review">
         <div>
-          <dt>{questionFormat === 'subjective' ? 'Question numbering' : 'Questions'}</dt>
+          <dt>{questionFormat === 'subjective' ? 'Main questions' : 'Questions'}</dt>
           <dd>
             <span>{questionFormat === 'subjective' ? `1–${quantity}` : quantity}</span>
             <button
               type="button"
               className="public-questions-text-button"
-              aria-label={questionFormat === 'subjective' ? 'Change question-number range' : 'Change number of questions'}
-              onClick={() => editOption(questionFormat === 'subjective' ? 'subjective-question-range' : 'question-count')}
+              aria-label={questionFormat === 'subjective' ? 'Change assessment size' : 'Change number of questions'}
+              onClick={() => editOption(questionFormat === 'subjective' ? 'subjective-assessment-shape' : 'question-count')}
             >
               Change
             </button>
@@ -92,6 +93,20 @@ export default function PreGenerationReviewStep({
           <dt>Response type</dt>
           <dd><span>{questionFormat === 'subjective' ? 'Written response' : 'Multiple choice'}</span></dd>
         </div>
+        {questionFormat === 'subjective' && (
+          <>
+            <div>
+              <dt>Suggested duration</dt>
+              <dd><span>About {estimatedDurationMinutes} minutes</span></dd>
+            </div>
+            <div>
+              <dt>Answerable parts</dt>
+              <dd><span>{resolvedSubquestionCount
+                ? `${quantity} main questions × ${resolvedSubquestionCount} parts = ${quantity * resolvedSubquestionCount} parts`
+                : 'Generator varies the parts'}</span></dd>
+            </div>
+          </>
+        )}
         {questionFormat === 'subjective' && (
           <div>
             <dt>Question layout</dt>
@@ -146,10 +161,11 @@ export default function PreGenerationReviewStep({
         <AlertCircle size={16} aria-hidden="true" />
         <p>
           <strong>Before you generate:</strong> {questionFormat === 'subjective'
-            ? 'Review the model answers and marking steps before giving the paper to learners.'
+            ? 'Review the model answers and marking guidance before giving the paper to learners.'
             : 'Check that each question has only one correct answer before using it.'}
         </p>
       </div>
+      {questionFormat === 'subjective' && <p className="public-questions-review-guidance" role="note">Marks are left blank. Add them to the downloaded Word document when you are ready. Suggested time is a planning guide for your class.</p>}
       {batch?.questions?.length > 0 && (
         <div className="public-questions-replacement-warning" role="alert">
           Generating a new set replaces your saved batch of {batch.questions.length} question{batch.questions.length === 1 ? '' : 's'} on this device.

@@ -158,7 +158,7 @@ export default function ProjectionLaunchpad({
               ? 'Teacher-guided presentation. Give learners time to solve each written question, then reveal its model answer and marking guide.'
               : mode.description;
             const modeFeatures = subjective
-              ? ['Show the question and available marks', 'Reveal worked answers when ready', 'Review the step-by-step marking guide']
+              ? ['Show the question and its parts', 'Reveal worked answers when ready', 'Review the teacher guidance']
               : mode.features;
 
             return (

@@ -177,6 +177,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   const [exportError, setExportError] = useState('');
   const [showGenerationConfirm, setShowGenerationConfirm] = useState(false);
   const [advancedOptionsOpen, setAdvancedOptionsOpen] = useState(false);
+  const [formattingOptionsOpen, setFormattingOptionsOpen] = useState(false);
 
   const headingRef = useRef(null);
   const errorRef = useRef(null);
@@ -276,7 +277,9 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
       ? (Number.isInteger(Number(customSubquestionCount)) && Number(customSubquestionCount) >= 2 && Number(customSubquestionCount) <= 12 ? Number(customSubquestionCount) : null)
       : Number(subquestionPattern);
   const subquestionPatternValid = subquestionPattern !== 'custom' || resolvedSubquestionCount !== null;
-  const subjectiveQuestionSuggestions = [4, 5, 6];
+  const subjectiveQuestionSuggestions = [5, 10, 15];
+  const estimatedDurationMinutes = ({ 5: 20, 10: 40, 15: 60 })[Number(quantity)]
+    || Math.max(10, Math.round((Number(quantity) * 4) / 5) * 5);
   const subjectiveAllowed = ['mathematics', 'maths', 'math'].includes(String(subject || target?.subject || '').trim().toLowerCase())
     && /^Basic [1-6]$/i.test(String(level || target?.level || '').trim());
   const hasCompleteClassContext = Boolean((subject || target?.subject) && (level || target?.level));
@@ -295,6 +298,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     if (invalidStep === 2) {
       setShowQuantityError(true);
       setQuantityValidationAttempt((attempt) => attempt + 1);
+      if (questionFormat === 'subjective' && !subquestionPatternValid) setFormattingOptionsOpen(true);
     }
   };
 
@@ -417,7 +421,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   const changeQuestionFormat = useCallback((nextFormat) => {
     setQuestionFormat(nextFormat);
     if (nextFormat === 'subjective' && !quantityEdited) {
-      setQuantity(4);
+      setQuantity(5);
       setCustomQuestionRange(false);
     }
     setSearchParams((previous) => {
@@ -573,6 +577,9 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     if (fieldId === 'question-bloom' || fieldId === 'question-difficulty') {
       setAdvancedOptionsOpen(true);
     }
+    if (fieldId === 'subjective-part-layout' || fieldId === 'subjective-subquestion-pattern') {
+      setFormattingOptionsOpen(true);
+    }
     moveTo(2);
   }
 
@@ -603,11 +610,11 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     setQuantityEdited(false);
     setCustomQuestionRange(false);
     setQuestionFormat('multiple_choice');
-    setTotalMarks('60');
     setPartLayout('nested');
     setSubquestionPattern('auto');
     setCustomSubquestionCount('5');
     setAdvancedOptionsOpen(false);
+    setFormattingOptionsOpen(false);
     setBloom(4);
     setDifficulty('core');
     setError('');
@@ -1108,6 +1115,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
         <QuestionProgressNav
           mode={mode}
           step={step}
+          questionFormat={questionFormat}
           visiblePath={visiblePath}
           goToSingleStage={goToSingleStage}
         />
@@ -1201,6 +1209,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
         {step === 1 && mode === 'mock' && (
           <MockCurriculumPicker
             headingRef={headingRef}
+            questionFormat={questionFormat}
             switchMode={switchMode}
             catalog={catalog}
             catalogError={catalogError}
@@ -1275,6 +1284,8 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             subquestionPatternValid={subquestionPatternValid}
             advancedOptionsOpen={advancedOptionsOpen}
             setAdvancedOptionsOpen={setAdvancedOptionsOpen}
+            formattingOptionsOpen={formattingOptionsOpen}
+            setFormattingOptionsOpen={setFormattingOptionsOpen}
             selectedIndicators={selectedIndicators}
             quantity={quantity}
             setQuantity={setQuantity}
@@ -1306,6 +1317,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             partLayout={partLayout}
             subquestionPattern={subquestionPattern}
             resolvedSubquestionCount={resolvedSubquestionCount}
+            estimatedDurationMinutes={estimatedDurationMinutes}
             bloom={bloom}
             difficulty={difficulty}
             batch={batch}

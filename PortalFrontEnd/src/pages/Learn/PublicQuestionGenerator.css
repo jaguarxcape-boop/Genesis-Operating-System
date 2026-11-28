@@ -67,6 +67,7 @@
 
 .public-questions-progress { position: sticky; top: 68px; z-index: 10; padding: 6px 0 10px; background: var(--learn-surface); border-bottom: 1px solid var(--learn-border); }
 .public-questions-progress-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.public-questions-progress.is-subjective .public-questions-progress-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .public-questions-progress-item { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 6px 12px; color: var(--learn-muted); background: var(--learn-surface-raised); border: 1px solid var(--learn-border); border-radius: 999px; font-size: .8125rem; line-height: 1.3; }
 .public-questions-progress-item.active, .public-questions-progress-item.complete { color: var(--learn-text); }
 .public-questions-progress-item.active { background: var(--learn-accent-soft); border-color: var(--learn-accent); font-weight: 700; }
@@ -513,6 +514,8 @@
 @media (max-width: 480px) {
   .public-questions-subjective-range-options,
   .public-questions-subquestion-options { grid-template-columns: 1fr; }
+  .public-questions-progress.is-subjective .public-questions-progress-label { display: none; }
+  .public-questions-progress.is-subjective .public-questions-progress-label-compact { display: inline; }
 }
 .public-questions-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
 .public-questions-review-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px 20px; margin: 14px 0 12px; padding: 18px; background: var(--learn-surface-raised); border: 1px solid var(--learn-border); border-radius: 14px; }
