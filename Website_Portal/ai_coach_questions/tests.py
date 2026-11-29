@@ -149,6 +149,25 @@ class PublicQuestionGenerationTests(TestCase):
         self.assertEqual(GeneratedQuestion.objects.count(), 0)
 
     @patch('ai_coach_questions.views.AIService.generate_waec_questions')
+    def test_count_mismatch_returns_usable_questions_and_structured_feedback(self, generate):
+        generate.return_value = ([self.question, self.question], None, 'test')
+        response = self.client.post(self.url, self.payload, format='json')
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data['generation_status'], 'complete')
+        self.assertEqual(response.data['requested_count'], 1)
+        self.assertEqual(response.data['generated_count'], 2)
+        self.assertEqual(response.data['delivered_count'], 1)
+        self.assertEqual(response.data['omitted_count'], 1)
+        self.assertEqual(response.data['warnings'][0]['code'], 'EXTRA_QUESTIONS_OMITTED')
+
+        generate.return_value = ([self.question], None, 'test')
+        response = self.client.post(self.url, {**self.payload, 'quantity': 2}, format='json')
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data['generation_status'], 'partial')
+        self.assertEqual(response.data['delivered_count'], 1)
+        self.assertEqual(response.data['warnings'][0]['code'], 'COUNT_SHORTFALL')
+
+    @patch('ai_coach_questions.views.AIService.generate_waec_questions')
     def test_broader_selection_with_one_indicator_uses_single_indicator_generation(self, generate):
         generate.return_value = ([self.question], None, 'test')
         payload = {key: value for key, value in self.payload.items() if key != 'indicator'}
@@ -225,11 +244,23 @@ class PublicQuestionGenerationTests(TestCase):
 
         generate.return_value = ({'questions': [questions[0], questions[0]]}, None, 'test')
         response = self.client.post(self.url, payload, format='json')
-        self.assertEqual(response.status_code, 503)
-        self.assertIn('did not cover every selected indicator', response.data['error'])
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data['generation_status'], 'partial')
+        self.assertEqual(response.data['coverage']['uncovered_indicators'][0]['code'], second.code)
+        self.assertEqual(response.data['warnings'][0]['code'], 'INDICATOR_UNCOVERED')
 
         generate.return_value = ({'questions': [questions[0], {**questions[1], 'indicator_id': 999999}]}, None, 'test')
-        self.assertEqual(self.client.post(self.url, payload, format='json').status_code, 503)
+        response = self.client.post(self.url, payload, format='json')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data['delivered_count'], 1)
+        self.assertEqual(response.data['coverage']['uncovered_indicators'][0]['code'], second.code)
+
+        combined_indicator_question = {**questions[0], 'indicator_ids': [self.indicator.pk, second.pk]}
+        generate.return_value = ([combined_indicator_question, combined_indicator_question], None, 'test')
+        response = self.client.post(self.url, payload, format='json')
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data['generation_status'], 'complete')
+        self.assertEqual(response.data['questions'][0]['indicator_codes'], [self.indicator.code, second.code])
 
     @patch('ai_coach_questions.views.AIService.generate_waec_questions')
     def test_multi_indicator_selection_rejects_invalid_coverage(self, generate):

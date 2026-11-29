@@ -49,15 +49,24 @@ class QuestionGenerationDifficultyTests(unittest.TestCase):
         self.assertIn('No valid questions', error)
 
     @patch('portal.services.ai_service.AIService.generate_chat_json')
-    def test_incomplete_batch_is_rejected(self, generate):
+    def test_incomplete_batch_is_returned_for_api_feedback(self, generate):
         generate.return_value = ({'questions': [self.question]}, None, 'test')
 
         questions, error, _ = AIService.generate_waec_questions(
             self.context, quantity=2,
         )
 
-        self.assertEqual(questions, [])
-        self.assertIn('exactly 2 were requested', error)
+        self.assertEqual(questions, [self.question])
+        self.assertIsNone(error)
+
+    @patch('portal.services.ai_service.AIService.generate_chat_json')
+    def test_over_complete_batch_is_returned_for_api_trimming(self, generate):
+        generate.return_value = ({'questions': [self.question, self.question]}, None, 'test')
+
+        questions, error, _ = AIService.generate_waec_questions(self.context, quantity=1)
+
+        self.assertEqual(len(questions), 2)
+        self.assertIsNone(error)
 
     @patch('portal.services.ai_service.AIService.generate_chat_json')
     def test_non_math_subject_gets_shared_rubric_without_math_rules(self, generate):
@@ -79,6 +88,13 @@ class QuestionGenerationDifficultyTests(unittest.TestCase):
         ))
         self.assertTrue(AIService._validate_waec_question(
             {**self.question, 'indicator_id': 12},
+            expected_difficulty='foundation',
+            expected_indicator_ids={'12', '13'},
+        ))
+
+    def test_question_can_cover_multiple_selected_indicators(self):
+        self.assertTrue(AIService._validate_waec_question(
+            {**self.question, 'indicator_ids': [12, 13]},
             expected_difficulty='foundation',
             expected_indicator_ids={'12', '13'},
         ))

@@ -1,19 +1,14 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import {
-  ArrowRight, BookOpenCheck, ChevronDown, FileText, RefreshCw, RotateCcw, Sparkles, Target,
+  Archive, ArrowRight, FileText, PanelRightClose, PanelRightOpen, RotateCcw, Sparkles, Target,
 } from 'lucide-react';
-import { formatRelativeTime } from '../../../utils/publicQuestionMemory';
 import QuickStartBanner from './QuickStartBanner';
 import { choiceFlashStyle } from './constants';
 
 export default function QuestionGeneratorLanding({
   questionFormat = 'multiple_choice',
   headingRef,
-  lastBatch,
-  batch,
   recentClasses,
-  handleResumeRepeat,
-  handleResumeExplore,
   jumpToRecentClass,
   switchMode,
   advanceSingleStage,
@@ -21,15 +16,19 @@ export default function QuestionGeneratorLanding({
   setSearch,
   setPage,
   playNavigate,
-  moveTo,
   sampleInfo,
   showQuickStart = true,
   onApplySample,
   onBrowseTopics,
   onDismissQuickStart,
   onRestoreQuickStart,
+  historyCount = 0,
+  onOpenHistory,
 }) {
   const choiceGridRef = useRef(null);
+  const [recentClassesOpen, setRecentClassesOpen] = useState(() => (
+    typeof window !== 'undefined' && window.matchMedia('(min-width: 1025px)').matches
+  ));
 
   const handleScrollToChoiceGrid = () => {
     if (onBrowseTopics) {
@@ -40,12 +39,18 @@ export default function QuestionGeneratorLanding({
   };
 
   return (
-    <>
+    <div className={`public-questions-landing${recentClassesOpen ? ' recent-classes-open' : ''}`}>
+      <div className="public-questions-landing-main">
       <div className="public-questions-section-heading public-questions-mode-heading">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', width: '100%' }}>
           <h2 ref={headingRef} tabIndex={-1}>
             {questionFormat === 'subjective' ? 'Choose topics for your written-response paper' : 'What would you like to check?'}
           </h2>
+          <button type="button" className="public-questions-history-open" onClick={onOpenHistory}>
+            <Archive size={17} aria-hidden="true" />
+            <span>Question history</span>
+            <span className="public-questions-history-count">{historyCount}</span>
+          </button>
           {!showQuickStart && questionFormat !== 'subjective' && (
             <button
               type="button"
@@ -70,30 +75,6 @@ export default function QuestionGeneratorLanding({
       )}
 
     
-
-      {recentClasses.length > 0 && (
-        <div className="public-questions-recent-strip" aria-label="Recent Teaching Classes">
-          <span className="public-questions-recent-label">
-            <RotateCcw size={13} aria-hidden="true" />
-            <span>Recent classes:</span>
-          </span>
-          <div className="public-questions-recent-pills">
-            {recentClasses.map((rc, idx) => (
-              <button
-                key={`${rc.subject}-${rc.level}-${idx}`}
-                type="button"
-                className="public-questions-recent-pill"
-                onClick={() => jumpToRecentClass(rc)}
-                title={`Fast-track to ${rc.subject} for ${rc.level}`}
-              >
-                <strong>{rc.subject}</strong>
-                <span>·</span>
-                <span>{rc.level}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
 
       <div className="learn-create-page">
         <div className="learn-choice-grid learn-choice-grid--two" ref={choiceGridRef}>
@@ -153,6 +134,28 @@ export default function QuestionGeneratorLanding({
           </button>
         </div>
       </div>
-    </>
+      </div>
+      {recentClasses.length > 0 && (
+        <aside className="public-questions-recent-drawer" aria-label="Recent teaching classes">
+          <button type="button" className="public-questions-recent-toggle" aria-expanded={recentClassesOpen} aria-controls="public-questions-recent-list" onClick={() => setRecentClassesOpen((open) => !open)} title={recentClassesOpen ? 'Close recent classes' : 'Open recent classes'}>
+            {recentClassesOpen ? <PanelRightClose size={19} aria-hidden="true" /> : <PanelRightOpen size={19} aria-hidden="true" />}
+            <span className="public-questions-recent-toggle-label">Recent classes</span>
+            <span className="public-questions-recent-count">{recentClasses.length}</span>
+          </button>
+          {recentClassesOpen && (
+            <div className="public-questions-recent-drawer-content" id="public-questions-recent-list">
+              <div className="public-questions-recent-drawer-heading"><RotateCcw size={15} aria-hidden="true" /><span>Pick up where you left off</span></div>
+              <div className="public-questions-recent-pills">
+                {recentClasses.map((rc, idx) => (
+                  <button key={`${rc.subject}-${rc.level}-${idx}`} type="button" className="public-questions-recent-pill" onClick={() => jumpToRecentClass(rc)} title={`Fast-track to ${rc.subject} for ${rc.level}`}>
+                    <strong>{rc.subject}</strong><span aria-hidden="true">·</span><span>{rc.level}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </aside>
+      )}
+    </div>
   );
 }

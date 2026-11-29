@@ -120,6 +120,7 @@ class PublicQuestionGenerationAdmin(SuperuserOnlyMetricsAdmin):
         'id', 'visitor_id', 'user', 'status', 'subject', 'level',
         'indicator_codes', 'bloom_level', 'difficulty_level',
         'quantity_requested', 'quantity_generated', 'avg_quality_score',
+        'generation_feedback',
         'question_format', 'total_marks',
         'provider', 'duration_ms', 'http_status', 'is_regeneration',
         'error_message', 'launched_projection', 'exported_word_doc',

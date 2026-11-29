@@ -826,7 +826,7 @@ OUTPUT REQUIREMENTS:
 - Validate that correct_answer is one of A, B, C, D
 - Ensure all options exist before setting correct_answer
 - Do not output question numbers, skill checks, difficulty checks, distractor rationales, or subject-module QA fields
-- For multiple selected indicators, also include the exact numeric indicator_id for each question as required by the request"""
+- For multiple selected indicators, include indicator_ids as an array of one or more exact numeric selected IDs on every question. A question may cover more than one indicator; across delivered questions, cover as many selected indicators as possible."""
 
 		# Build curriculum context section
 		indicator = curriculum_context.get('indicator', {})
@@ -882,7 +882,7 @@ Difficulty: {difficulty}
 Selected indicators: {json.dumps(indicator_details, ensure_ascii=False)}
 
 Generate {quantity} questions across the selected indicators. Cover every indicator at least once.
-Each question must include an "indicator_id" field containing the exact numeric id of its selected indicator."""
+Each question must include indicator_ids as an array containing one or more exact numeric IDs from the selected indicators. A question may cover more than one indicator. Cover every selected indicator across the batch when possible."""
 
 		# Combine into final prompt
 		prompt = f"""{curriculum_context_text}
@@ -945,11 +945,8 @@ Every question's difficulty field must be exactly "{difficulty}"."""
 
 			if not valid_questions:
 				return [], "No valid questions generated (all failed validation)", provider
-			if len(valid_questions) != quantity:
-				return [], (
-					f"Generated {len(valid_questions)} valid questions; "
-					f"exactly {quantity} were requested. Please try again."
-				), provider
+			# Preserve valid partial or over-complete output so the API can return
+			# usable questions with count feedback instead of discarding the batch.
 
 			# Silently rebalance options to guarantee an even spread across A, B, C, D
 			valid_questions = QuestionBalancer.balance_batch(valid_questions)
@@ -1003,8 +1000,11 @@ Every question's difficulty field must be exactly "{difficulty}"."""
 		if expected_difficulty and question['difficulty'] != expected_difficulty:
 			return False
 		if expected_indicator_ids is not None:
-			indicator_id = question.get('indicator_id')
-			if indicator_id is None or str(indicator_id) not in expected_indicator_ids:
+			raw_ids = question.get('indicator_ids')
+			if not isinstance(raw_ids, list):
+				indicator_id = question.get('indicator_id')
+				raw_ids = [indicator_id] if indicator_id is not None else []
+			if not raw_ids or any(str(value) not in expected_indicator_ids for value in raw_ids):
 				return False
 
 		# Validate options

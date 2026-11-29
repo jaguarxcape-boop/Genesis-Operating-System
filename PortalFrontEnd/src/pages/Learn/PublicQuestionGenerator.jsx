@@ -12,7 +12,7 @@ import {
 } from '../../utils/publicQuestionMemory';
 
 import {
-  CORE_SUBJECTS, DEPARTMENTS, SINGLE_STAGES, STORAGE_KEY,
+  ACTIVE_BATCH_KEY, CORE_SUBJECTS, DEPARTMENTS, SINGLE_STAGES, STORAGE_KEY,
   SAMPLE_TOPIC_TARGET, QUICK_START_STORAGE_KEY,
 } from './QuestionGenerator/constants';
 import { useQuestionGeneratorNav } from './QuestionGenerator/useQuestionGeneratorNav';
@@ -26,6 +26,11 @@ import PreGenerationReviewStep from './QuestionGenerator/PreGenerationReviewStep
 import QuestionReviewStep from './QuestionGenerator/QuestionReviewStep';
 import QuestionActionBar from './QuestionGenerator/QuestionActionBar';
 import GenerationDialog from './QuestionGenerator/GenerationDialog';
+import QuestionHistory from './QuestionGenerator/QuestionHistory';
+import {
+  clearQuestionHistory, deleteQuestionHistoryBatch, findQuestionHistoryByGenerationId,
+  getQuestionHistoryBatch, getQuestionHistorySummaries, saveQuestionHistoryBatch,
+} from '../../utils/publicQuestionHistory';
 
 import './PublicQuestionGenerator.css';
 import '../../styles/shared-components.css';
@@ -33,8 +38,18 @@ import '../../styles/shared-components.css';
 const API = `${API_BASE_URL}/ai-coach/question-generator/public`;
 
 async function request(url, options = {}) {
-  const response = await fetch(url, options);
-  const data = await response.json();
+  let response;
+  try {
+    response = await fetch(url, options);
+  } catch {
+    throw new Error('Could not reach the question service. Check your connection and try again.');
+  }
+  let data = {};
+  try {
+    data = await response.json();
+  } catch {
+    data = {};
+  }
   if (!response.ok) {
     if (response.status === 429) {
       const waitTime = data.retry_after_seconds ? ` Please wait ${Math.ceil(data.retry_after_seconds)} seconds before retrying.` : '';
@@ -43,9 +58,18 @@ async function request(url, options = {}) {
       error.status = response.status;
       throw error;
     }
-    const message = data.error || data.detail || Object.values(data).flat().join(' ') || 'Request failed.';
+    const validationMessage = data.error || data.detail || Object.values(data).flat().join(' ');
+    const providerMessage = String(validationMessage || '').toLowerCase();
+    const message = response.status === 503
+      ? (providerMessage.includes('rate limit') || providerMessage.includes('quota')
+        ? 'The AI service is busy right now. Wait a little and try again.'
+        : 'The AI could not return usable questions this time. Your current saved questions are unchanged. Please try again.')
+      : response.status >= 500
+        ? 'The question service encountered a problem. Please try again shortly.'
+        : validationMessage || 'The request could not be completed.';
     const error = new Error(message);
     error.status = response.status;
+    error.generationId = data.generation_id;
     throw error;
   }
   return data;
@@ -60,7 +84,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
       const search = new URLSearchParams(window.location.search);
       const paramStep = Number(search.get('step'));
       if (paramStep >= 2 && paramStep <= 4) return paramStep;
-    } catch {}
+    } catch { /* URL parameters are optional. */ }
     return 1;
   });
   const [selectionValidationAttempt, setSelectionValidationAttempt] = useState(0);
@@ -74,14 +98,14 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     try {
       const search = new URLSearchParams(window.location.search);
       return search.get('level') || '';
-    } catch {}
+    } catch { /* URL parameters are optional. */ }
     return '';
   });
   const [subject, setSubject] = useState(() => {
     try {
       const search = new URLSearchParams(window.location.search);
       return search.get('subject') || '';
-    } catch {}
+    } catch { /* URL parameters are optional. */ }
     return '';
   });
   const [mode, setMode] = useState(() => {
@@ -89,7 +113,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
       const search = new URLSearchParams(window.location.search);
       const paramMode = search.get('mode');
       if (paramMode === 'single' || paramMode === 'mock') return paramMode;
-    } catch {}
+    } catch { /* URL parameters are optional. */ }
     return null;
   });
   const [singleStage, setSingleStage] = useState(() => {
@@ -97,7 +121,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
       const search = new URLSearchParams(window.location.search);
       const paramStage = search.get('stage');
       if (paramStage && SINGLE_STAGES.includes(paramStage)) return paramStage;
-    } catch {}
+    } catch { /* URL parameters are optional. */ }
     return 'subject';
   });
   const [department, setDepartment] = useState(() => {
@@ -109,7 +133,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
       if (lvl) {
         return DEPARTMENTS.find((item) => item.levels.includes(lvl))?.name || '';
       }
-    } catch {}
+    } catch { /* URL parameters are optional. */ }
     return '';
   });
   const [scope, setScope] = useState('all');
@@ -122,21 +146,21 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     try {
       const search = new URLSearchParams(window.location.search);
       return search.get('strand') || '';
-    } catch {}
+    } catch { /* URL parameters are optional. */ }
     return '';
   });
   const [subStrandId, setSubStrandId] = useState(() => {
     try {
       const search = new URLSearchParams(window.location.search);
       return search.get('sub_strand') || '';
-    } catch {}
+    } catch { /* URL parameters are optional. */ }
     return '';
   });
   const [standardId, setStandardId] = useState(() => {
     try {
       const search = new URLSearchParams(window.location.search);
       return search.get('standard') || '';
-    } catch {}
+    } catch { /* URL parameters are optional. */ }
     return '';
   });
   const [selectedIds, setSelectedIds] = useState([]);
@@ -186,22 +210,17 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   const generationInFlightRef = useRef(false);
   const editTextRef = useRef(null);
   const editButtonRefs = useRef([]);
-  const restoreEditFocus = useRef(null);
+  const restoreEditFocusRef = useRef(null);
   const optionFocusRef = useRef(null);
   const previousStep = useRef(step);
   const previousMode = useRef(mode);
 
   const [recentClasses, setRecentClasses] = useState(() => getRecentClasses());
   const [lastBatch, setLastBatch] = useState(() => getLastBatch());
-  const [batch, setBatch] = useState(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      return Array.isArray(saved?.questions) ? saved : null;
-    } catch (err) {
-      console.warn('Could not read saved questions from this browser.', err);
-      return null;
-    }
-  });
+  const [batch, setBatch] = useState(null);
+  const [historySummaries, setHistorySummaries] = useState([]);
+  const [historyLoading, setHistoryLoading] = useState(true);
+  const historyInitRef = useRef(false);
 
   const [showQuickStart, setShowQuickStart] = useState(() => {
     try {
@@ -213,6 +232,56 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   const [sampleLoading, setSampleLoading] = useState(false);
   const [sampleError, setSampleError] = useState(null);
   const [isSampleActive, setIsSampleActive] = useState(false);
+
+  useEffect(() => {
+    if (historyInitRef.current) return undefined;
+    historyInitRef.current = true;
+
+    async function loadQuestionHistory() {
+      let legacyBatch = null;
+      try {
+        const legacyRaw = window.localStorage.getItem(STORAGE_KEY);
+        if (legacyRaw) {
+          const parsed = JSON.parse(legacyRaw);
+          if (Array.isArray(parsed?.questions) && parsed.questions.length) legacyBatch = parsed;
+        }
+
+        let summaries = await getQuestionHistorySummaries();
+        const activeId = window.localStorage.getItem(ACTIVE_BATCH_KEY);
+        let activeBatch = activeId ? await getQuestionHistoryBatch(activeId) : null;
+
+        if (legacyBatch) {
+          const existing = await findQuestionHistoryByGenerationId(legacyBatch.generation_id);
+          const imported = existing || await saveQuestionHistoryBatch({
+            ...legacyBatch,
+            history_created_at: legacyBatch.timestamp || new Date().toISOString(),
+            history_migrated: true,
+          });
+          if (!activeBatch) activeBatch = imported;
+          window.localStorage.removeItem(STORAGE_KEY);
+          summaries = await getQuestionHistorySummaries();
+        }
+
+        if (!activeBatch && summaries.length) {
+          activeBatch = await getQuestionHistoryBatch(summaries[0].history_id);
+        }
+        if (activeBatch) window.localStorage.setItem(ACTIVE_BATCH_KEY, activeBatch.history_id);
+        setHistorySummaries(summaries);
+        setBatch(activeBatch || null);
+        setHistoryLoading(false);
+      } catch (err) {
+        console.warn('Could not load question history from this browser.', err);
+        setBatch(legacyBatch);
+        setStorageError(legacyBatch
+          ? 'Your previous questions are open, but this browser could not create the question history archive.'
+          : 'Question history is unavailable in this browser. You can still generate and use questions for this session.');
+        setHistoryLoading(false);
+      }
+    }
+
+    loadQuestionHistory();
+    return undefined;
+  }, []);
 
   // Background sync recent classes
   useEffect(() => {
@@ -418,6 +487,113 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     recordQuestionEvent,
   });
 
+  const showHistory = searchParams.get('view') === 'history';
+
+  function openQuestionHistory() {
+    setError('');
+    setSearchParams((previous) => {
+      const next = new URLSearchParams(previous);
+      next.set('view', 'history');
+      return next;
+    });
+    playNavigate?.();
+  }
+
+  function closeQuestionHistory() {
+    setSearchParams((previous) => {
+      const next = new URLSearchParams(previous);
+      next.delete('view');
+      return next;
+    });
+    playNavigate?.();
+  }
+
+  async function openHistoryBatch(historyId) {
+    try {
+      const saved = await getQuestionHistoryBatch(historyId);
+      if (!saved) throw new Error('This saved question set could not be found.');
+      setBatch(saved);
+      setStorageError('');
+      setEditingIndex(null);
+      setDraft(null);
+      try {
+        window.localStorage.setItem(ACTIVE_BATCH_KEY, saved.history_id);
+      } catch (err) {
+        console.warn('Could not remember the active question set.', err);
+      }
+      setSearchParams((previous) => {
+        const next = new URLSearchParams(previous);
+        next.delete('view');
+        next.set('step', '4');
+        next.delete('coverage_step');
+        next.delete('indicator');
+        if (saved.subject) next.set('subject', saved.subject);
+        if (saved.level) next.set('level', saved.level);
+        if (saved.scope === 'indicator' && saved.indicator?.code) {
+          next.set('mode', 'single');
+          next.set('stage', 'indicator');
+          next.set('indicator', saved.indicator.code);
+        } else {
+          next.set('mode', 'mock');
+          next.delete('stage');
+        }
+        if (saved.question_format === 'subjective') next.set('format', 'subjective');
+        else next.delete('format');
+        return next;
+      });
+      setStep(4);
+      playNavigate?.();
+    } catch (err) {
+      setStorageError(err.message || 'Could not open this saved question set.');
+    }
+  }
+
+  async function renameHistoryBatch(historyId, title) {
+    try {
+      const saved = await getQuestionHistoryBatch(historyId);
+      if (!saved) return;
+      const renamed = await saveQuestionHistoryBatch({ ...saved, history_title: title });
+      if (batch?.history_id === historyId) setBatch(renamed);
+      setStorageError('');
+      await refreshHistorySummaries();
+    } catch (err) {
+      setStorageError(err.message || 'Could not rename this question set.');
+    }
+  }
+
+  async function removeHistoryBatch(historyId) {
+    const item = historySummaries.find((summary) => summary.history_id === historyId);
+    const label = item?.title || [item?.subject, item?.level].filter(Boolean).join(' · ') || 'this question set';
+    if (!window.confirm(`Delete “${label}” from this browser's question history?`)) return;
+    try {
+      await deleteQuestionHistoryBatch(historyId);
+      if (batch?.history_id === historyId) {
+        setBatch(null);
+        try {
+          window.localStorage.removeItem(ACTIVE_BATCH_KEY);
+        } catch { /* History can still open without query-string restoration. */ }
+      }
+      await refreshHistorySummaries();
+    } catch (err) {
+      setStorageError(err.message || 'Could not delete this question set.');
+    }
+  }
+
+  async function removeAllHistory() {
+    if (!window.confirm(`Delete all ${historySummaries.length} saved question sets from this browser? This cannot be undone.`)) return;
+    try {
+      await clearQuestionHistory();
+      setHistorySummaries([]);
+      setBatch(null);
+      try {
+        window.localStorage.removeItem(ACTIVE_BATCH_KEY);
+        window.localStorage.removeItem(STORAGE_KEY);
+      } catch { /* History can still open without query-string restoration. */ }
+    } catch (err) {
+      setStorageError(err.message || 'Could not clear question history.');
+    }
+  }
+
   const changeQuestionFormat = useCallback((nextFormat) => {
     setQuestionFormat(nextFormat);
     if (nextFormat === 'subjective' && !quantityEdited) {
@@ -537,9 +713,9 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   useEffect(() => {
     if (editingIndex !== null) {
       editTextRef.current?.focus();
-    } else if (restoreEditFocus.current !== null) {
-      editButtonRefs.current[restoreEditFocus.current]?.focus();
-      restoreEditFocus.current = null;
+    } else if (restoreEditFocusRef.current !== null) {
+      editButtonRefs.current[restoreEditFocusRef.current]?.focus();
+      restoreEditFocusRef.current = null;
     }
   }, [editingIndex]);
 
@@ -984,89 +1160,169 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     setStep(2);
   }
 
-  function saveBatch(result) {
-    setBatch(result);
-    setStorageError('');
+  async function refreshHistorySummaries() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(result));
+      setHistorySummaries(await getQuestionHistorySummaries());
     } catch (err) {
-      console.error('Could not save questions in this browser.', err);
-      setStorageError('Your questions could not be saved in this browser. Keep this page open or copy them before leaving.');
+      console.warn('Could not refresh question history.', err);
     }
   }
 
-  async function generate() {
-    if (generationInFlightRef.current || !target || !selectionValid || !generationOptionsValid) return;
+  async function saveBatch(result) {
+    try {
+      const saved = await saveQuestionHistoryBatch(result);
+      setBatch(saved);
+      setStorageError('');
+      try {
+        window.localStorage.setItem(ACTIVE_BATCH_KEY, saved.history_id);
+      } catch (err) {
+        console.warn('Could not remember the active question set.', err);
+        setStorageError('This question set is saved in history, but the browser could not remember it as the last opened set.');
+      }
+      await refreshHistorySummaries();
+      return saved;
+    } catch (err) {
+      console.error('Could not save questions in the history archive.', err);
+      setBatch(result);
+      setStorageError('This question set is open for this session, but could not be saved to history. Keep this page open or export it before leaving.');
+      return result;
+    }
+  }
+
+  async function generate(recovery = null) {
+    if (generationInFlightRef.current || (!target && !recovery) || (!recovery && (!selectionValid || !generationOptionsValid))) return;
+    const recoveryIndicators = recovery?.indicatorIds
+      ? [...allIndicators, ...(batch?.selectedIndicators || [])]
+        .filter((item, index, items) => items.findIndex((candidate) => String(candidate.id) === String(item.id)) === index)
+        .filter((item) => recovery.indicatorIds.map(String).includes(String(item.id)))
+      : null;
+    const requestedQuantity = recovery?.quantity || Number(quantity);
+    const requestFormat = recovery ? (batch?.question_format || questionFormat) : questionFormat;
+    const requestBloom = recovery ? (batch?.bloom_level ?? bloom) : bloom;
+    const requestDifficulty = recovery ? (batch?.difficulty_level || difficulty) : difficulty;
+    const requestPartLayout = recovery ? (batch?.part_layout || partLayout) : partLayout;
+    const requestSubquestionCount = recovery ? (batch?.subquestion_count ?? resolvedSubquestionCount) : resolvedSubquestionCount;
+    if (recovery && (!recoveryIndicators?.length || !requestedQuantity)) return;
     generationInFlightRef.current = true;
     playGenerate();
     setLoading(true);
     setError('');
     try {
-      const safeQuantity = Math.min(Math.max(1, Number(quantity) || 1), 40);
+      const safeQuantity = Math.min(Math.max(1, requestedQuantity || 1), 40);
       const visitorId = getPublicQuestionVisitorId();
       const isRegeneration = Boolean(batch && batch.questions?.length);
       const data = await request(`${API}/generate/`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          ...(mode === 'single' ? { indicator: indicator.id } : { indicators: selectedIndicators.map((item) => item.id) }),
-          quantity: safeQuantity, bloom_level: bloom, difficulty_level: difficulty,
-          question_format: questionFormat,
-          ...(questionFormat === 'subjective' ? {
-            part_layout: partLayout,
-            ...(resolvedSubquestionCount ? { subquestion_count: resolvedSubquestionCount } : {}),
+          ...(recoveryIndicators
+            ? { indicators: recoveryIndicators.map((item) => item.id) }
+            : mode === 'single' ? { indicator: indicator.id } : { indicators: selectedIndicators.map((item) => item.id) }),
+          quantity: safeQuantity, bloom_level: requestBloom, difficulty_level: requestDifficulty,
+          question_format: requestFormat,
+          ...(requestFormat === 'subjective' ? {
+            part_layout: requestPartLayout,
+            ...(requestSubquestionCount ? { subquestion_count: requestSubquestionCount } : {}),
           } : {}),
           visitor_id: visitorId,
           is_regeneration: isRegeneration,
         }),
       });
-      saveBatch({
+      const recoveredQuestions = recovery?.append ? [...(batch?.questions || []), ...data.questions] : data.questions;
+      const priorUncovered = recovery?.append ? (batch?.coverage?.uncovered_indicators || []) : [];
+      const uncovered = recovery?.append
+        ? priorUncovered.filter((item) => !recoveryIndicators.some((targetIndicator) => String(targetIndicator.id) === String(item.id)))
+          .concat(data.coverage?.uncovered_indicators || [])
+        : (data.coverage?.uncovered_indicators || []);
+      const combinedFeedback = recovery?.append ? {
         ...data,
-        indicator: target,
-        scope: mode === 'single' ? 'indicator' : 'mock',
-        question_format: questionFormat,
-        ...(questionFormat === 'subjective' ? {
-          part_layout: partLayout,
-          subquestion_count: resolvedSubquestionCount,
+        requested_count: batch?.requested_count ?? batch?.quantity ?? safeQuantity,
+        generated_count: (batch?.generated_count || batch?.questions?.length || 0) + (data.generated_count || data.questions.length),
+        delivered_count: recoveredQuestions.length,
+        omitted_count: (batch?.omitted_count || 0) + (data.omitted_count || 0),
+        coverage: { uncovered_indicators: uncovered },
+        warnings: uncovered.length ? [{ code: 'INDICATOR_UNCOVERED', message: 'Some selected indicators are not represented in these questions.', indicators: uncovered }] : [],
+        generation_status: uncovered.length || recoveredQuestions.length < (batch?.requested_count ?? batch?.quantity ?? safeQuantity) ? 'partial' : 'complete',
+      } : data;
+      const generationRun = {
+        generation_id: data.generation_id || null,
+        created_at: new Date().toISOString(),
+        requested_count: data.requested_count ?? safeQuantity,
+        generated_count: data.generated_count ?? data.questions.length,
+        delivered_count: data.delivered_count ?? data.questions.length,
+        generation_status: data.generation_status || 'complete',
+        warnings: data.warnings || [],
+      };
+      await saveBatch({
+        ...combinedFeedback,
+        questions: recoveredQuestions,
+        history_id: recovery?.append ? batch?.history_id : undefined,
+        generation_id: recovery?.append ? (batch?.generation_id || data.generation_id) : data.generation_id,
+        generation_runs: recovery?.append
+          ? [...(batch?.generation_runs || []), generationRun]
+          : [generationRun],
+        indicator: recovery ? (batch?.indicator || target) : target,
+        scope: recovery ? (batch?.scope || 'mock') : mode === 'single' ? 'indicator' : 'mock',
+        question_format: requestFormat,
+        ...(requestFormat === 'subjective' ? {
+          part_layout: requestPartLayout,
+          subquestion_count: requestSubquestionCount,
           exam_metadata: data.exam_metadata,
         } : {}),
-        selectedIndicators,
-        subject,
-        level,
-        quantity: safeQuantity,
-        bloom_level: bloom,
-        difficulty_level: difficulty,
+        selectedIndicators: recovery ? (batch?.selectedIndicators || selectedIndicators) : selectedIndicators,
+        subject: recovery ? (batch?.subject || subject) : subject,
+        level: recovery ? (batch?.level || level) : level,
+        quantity: recovery?.append ? (batch?.quantity ?? safeQuantity) : safeQuantity,
+        bloom_level: requestBloom,
+        difficulty_level: requestDifficulty,
         timestamp: new Date().toISOString(),
       });
-      recordClassContext({ subject, level, department, quantity: safeQuantity, bloom, difficulty });
+      const eventSubject = recovery ? (batch?.subject || subject) : subject;
+      const eventLevel = recovery ? (batch?.level || level) : level;
+      recordClassContext({ subject: eventSubject, level: eventLevel, department, quantity: safeQuantity, bloom: requestBloom, difficulty: requestDifficulty });
       setRecentClasses(getRecentClasses());
       recordLastBatch({
-        subject, level, department, indicator: target, quantity: safeQuantity, bloom, difficulty, timestamp: new Date().toISOString(),
+        subject: eventSubject, level: eventLevel, department, indicator: recovery ? (batch?.indicator || target) : target, quantity: safeQuantity, bloom: requestBloom, difficulty: requestDifficulty, timestamp: new Date().toISOString(),
       });
       setLastBatch(getLastBatch());
       if (data.generation_id) {
         recordQuestionEvent(data.generation_id, isRegeneration ? 'regenerated_batch' : 'generated_batch', {
-          quantity: safeQuantity, question_format: questionFormat,
-          ...(questionFormat === 'subjective' ? {
-            part_layout: partLayout,
-            subquestion_count: resolvedSubquestionCount,
+          quantity: safeQuantity, question_format: requestFormat,
+          ...(requestFormat === 'subjective' ? {
+            part_layout: requestPartLayout,
+            subquestion_count: requestSubquestionCount,
           } : {}),
-          bloom_level: bloom, difficulty_level: difficulty, scope: mode === 'single' ? 'indicator' : 'mock',
+          bloom_level: requestBloom, difficulty_level: requestDifficulty,
+          scope: recovery ? (batch?.scope || 'mock') : mode === 'single' ? 'indicator' : 'mock',
         });
       }
       playSuccess();
       moveTo(4);
     } catch (err) {
       console.error('Could not create questions.', err);
-      const retryNote = err.status === 503
-        ? ' A retry may use additional AI provider capacity; review the question count and scope before trying again.'
-        : '';
-      setError((err.message || 'Could not generate questions. Check your connection and try again.') + retryNote);
+      const reference = err.generationId ? ` Reference: ${err.generationId}.` : '';
+      setError((err.message || 'Could not generate questions. Check your connection and try again.') + reference);
       playError();
     } finally {
       setLoading(false);
       generationInFlightRef.current = false;
     }
+  }
+
+  function generateMissingQuestions() {
+    const missingIds = (batch?.coverage?.uncovered_indicators || []).map((item) => item.id);
+    if (!missingIds.length) return;
+    generate({ indicatorIds: missingIds, quantity: missingIds.length, append: true });
+  }
+
+  function generateRemainingQuestions() {
+    const requested = batch?.requested_count ?? batch?.quantity ?? quantity;
+    const remaining = Math.max(0, Number(requested) - (batch?.questions?.length || 0));
+    if (!remaining) return;
+    const selectedForBatch = batch?.selectedIndicators?.length ? batch.selectedIndicators : selectedIndicators;
+    const selectedIds = selectedForBatch.slice(0, Math.min(remaining, selectedForBatch.length)).map((item) => item.id);
+    if (!selectedIds.length) return;
+    generate({ indicatorIds: selectedIds, quantity: remaining, append: true });
   }
 
   function requestGeneration() {
@@ -1112,15 +1368,27 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   return (
     <section className="public-questions" aria-labelledby="questions-title">
       <div className="public-questions-panel">
-        <QuestionProgressNav
+        {!showHistory && <QuestionProgressNav
           mode={mode}
           step={step}
           questionFormat={questionFormat}
           visiblePath={visiblePath}
           goToSingleStage={goToSingleStage}
-        />
+        />}
 
-        {step === 1 && !mode && (
+        {showHistory && (
+          <QuestionHistory
+            summaries={historySummaries}
+            loading={historyLoading}
+            onBack={closeQuestionHistory}
+            onOpen={openHistoryBatch}
+            onDelete={removeHistoryBatch}
+            onClear={removeAllHistory}
+            onRename={renameHistoryBatch}
+          />
+        )}
+
+        {!showHistory && step === 1 && !mode && (
           <QuestionGeneratorLanding
             questionFormat={questionFormat}
             headingRef={headingRef}
@@ -1150,10 +1418,12 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             onApplySample={handleApplySampleTopic}
             onDismissQuickStart={handleDismissQuickStart}
             onRestoreQuickStart={handleRestoreQuickStart}
+            historyCount={historySummaries.length}
+            onOpenHistory={openQuestionHistory}
           />
         )}
 
-        {step === 1 && mode === 'single' && (
+        {!showHistory && step === 1 && mode === 'single' && (
           <div className="public-questions-assessment-search">
           
             <CurriculumSearchEngine
@@ -1167,7 +1437,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
           </div>
         )}
 
-        {step === 1 && mode === 'mock' && !searchParams.get('coverage_step') && (
+        {!showHistory && step === 1 && mode === 'mock' && !searchParams.get('coverage_step') && (
           <div className="public-questions-assessment-search">
             <CurriculumSearchEngine
               mode="mock"
@@ -1181,7 +1451,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
           </div>
         )}
 
-        {step === 1 && mode === 'single' && (
+        {!showHistory && step === 1 && mode === 'single' && (
           <SingleIndicatorDrilldown
             headingRef={headingRef}
             singleStage={singleStage}
@@ -1206,7 +1476,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
           />
         )}
 
-        {step === 1 && mode === 'mock' && (
+        {!showHistory && step === 1 && mode === 'mock' && (
           <MockCurriculumPicker
             headingRef={headingRef}
             questionFormat={questionFormat}
@@ -1263,7 +1533,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
           />
         )}
 
-        {step === 2 && (
+        {!showHistory && step === 2 && (
           <QuestionOptionsStep
             headingRef={headingRef}
             target={target}
@@ -1305,7 +1575,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
           />
         )}
 
-        {step === 3 && (
+        {!showHistory && step === 3 && (
           <PreGenerationReviewStep
             headingRef={headingRef}
             target={target}
@@ -1340,7 +1610,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
           </div>
         )}
 
-        <QuestionActionBar
+        {!showHistory && <QuestionActionBar
           step={step}
           mode={mode}
           singleStage={singleStage}
@@ -1364,9 +1634,9 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
           resetSetup={resetSetup}
           generate={requestGeneration}
           playNavigate={playNavigate}
-        />
+        />}
 
-        {step === 4 && batch && (
+        {!showHistory && step === 4 && batch && (
           <QuestionReviewStep
             headingRef={headingRef}
             batch={batch}
@@ -1376,7 +1646,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             setDraft={setDraft}
             editTextRef={editTextRef}
             editButtonRefs={editButtonRefs}
-            restoreEditFocus={restoreEditFocus}
+            restoreEditFocusRef={restoreEditFocusRef}
             exportQuestions={exportQuestions}
             exporting={exporting}
             exportError={exportError}
@@ -1387,10 +1657,14 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             moveTo={moveTo}
             playClick={playClick}
             playSuccess={playSuccess}
+            onGenerateMissing={generateMissingQuestions}
+            onGenerateRemainder={generateRemainingQuestions}
+            generatingMissing={loading}
+            onOpenHistory={openQuestionHistory}
           />
         )}
 
-        {projecting && (
+        {!showHistory && projecting && (
           <QuestionProjection
             batch={batch}
             nextIndicator={nextIndicator}
@@ -1402,7 +1676,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
         )}
       </div>
 
-      {((step === 1 && !mode) || (step === 4 && Boolean(batch) && !storageError)) && (
+      {!showHistory && ((step === 1 && !mode) || (step === 4 && Boolean(batch) && !storageError)) && (
         <footer className="public-questions-footer">
           <span>Generated questions are saved only in this browser.</span>
           {step === 1 && !mode && batch && (

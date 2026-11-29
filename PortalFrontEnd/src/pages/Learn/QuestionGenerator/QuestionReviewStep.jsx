@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  AlertCircle, ChevronRight, Download, Pencil, Presentation,
+  AlertCircle, Archive, ChevronRight, Download, Pencil, Presentation,
 } from 'lucide-react';
 import {
   cloneSubjectiveParts, isValidSubjectiveQuestion, updateSubjectivePart,
@@ -106,7 +106,7 @@ export default function QuestionReviewStep({
   setDraft,
   editTextRef,
   editButtonRefs,
-  restoreEditFocus,
+  restoreEditFocusRef,
   exportQuestions,
   exporting,
   exportError,
@@ -117,7 +117,13 @@ export default function QuestionReviewStep({
   moveTo,
   playClick,
   playSuccess,
+  onGenerateMissing,
+  onGenerateRemainder,
+  generatingMissing,
+  onOpenHistory,
 }) {
+  const requestedCount = batch.requested_count ?? batch.quantity;
+  const remainingCount = Math.max(0, requestedCount - batch.questions.length);
   return (
     <>
       <section className="public-questions-review-toolbar" aria-labelledby="public-questions-review-title">
@@ -152,6 +158,9 @@ export default function QuestionReviewStep({
             >
               <Presentation size={18} aria-hidden="true" /> Project questions
             </button>
+            <button type="button" onClick={onOpenHistory}>
+              <Archive size={18} aria-hidden="true" /> History
+            </button>
           </div>
         </div>
         <p className="public-questions-review-guidance" role="note">
@@ -162,6 +171,38 @@ export default function QuestionReviewStep({
         </p>
       </section>
 
+      {(batch.warnings?.length > 0 || batch.generation_status === 'partial' || remainingCount > 0) && (
+        <section className="public-questions-generation-feedback" aria-label="Generation summary" role="status">
+          <div>
+            <strong>{batch.generation_status === 'partial' ? 'Some questions are ready' : 'Generation complete'}</strong>
+            <p>
+              {batch.delivered_count ?? batch.questions.length} of {batch.requested_count ?? batch.quantity} requested questions are included.
+              {batch.omitted_count > 0 && ` ${batch.omitted_count} extra question${batch.omitted_count === 1 ? ' was' : 's were'} left out.`}
+            </p>
+          </div>
+          {batch.coverage?.uncovered_indicators?.length > 0 && (
+            <div className="public-questions-generation-uncovered">
+              <strong>Indicators still needing coverage</strong>
+              <ul>
+                {batch.coverage.uncovered_indicators.map((item) => (
+                  <li key={item.id}>{item.code}{item.description ? ` — ${item.description}` : ''}</li>
+                ))}
+              </ul>
+              {onGenerateMissing && (
+                <button type="button" className="primary" disabled={generatingMissing} onClick={onGenerateMissing}>
+                  {generatingMissing ? 'Generating missing questions…' : 'Generate questions for uncovered indicators'}
+                </button>
+              )}
+            </div>
+          )}
+          {remainingCount > 0 && onGenerateRemainder && (
+            <button type="button" className="primary" disabled={generatingMissing} onClick={onGenerateRemainder}>
+              {generatingMissing ? 'Generating remaining questions…' : `Generate ${remainingCount} more question${remainingCount === 1 ? '' : 's'}`}
+            </button>
+          )}
+        </section>
+      )}
+
       {editingIndex !== null && (
         <p role="status">Save or cancel your edit before exporting or projecting.</p>
       )}
@@ -170,12 +211,6 @@ export default function QuestionReviewStep({
         <div className="public-questions-notice public-questions-notice--error" role="alert">
           <AlertCircle size={19} aria-hidden="true" />
           <span>{exportError}</span>
-        </div>
-      )}
-
-      {batch.questions.length < batch.quantity && (
-        <div className="public-questions-notice public-questions-notice--warning" role="status">
-          Fewer questions were returned than requested. Review these or generate another batch.
         </div>
       )}
 
@@ -233,7 +268,7 @@ export default function QuestionReviewStep({
                   <button
                     type="button"
                     onClick={() => {
-                      if (restoreEditFocus) restoreEditFocus.current = index;
+                      if (restoreEditFocusRef) restoreEditFocusRef.current = index;
                       setEditingIndex(null);
                       setDraft(null);
                       playClick?.();
@@ -247,13 +282,13 @@ export default function QuestionReviewStep({
                     disabled={batch.question_format === 'subjective'
                       ? !isValidSubjectiveQuestion(draft, batch.part_layout || 'lettered')
                       : !draft.question_text.trim() || Object.values(draft.options).some((value) => !value.trim())}
-                    onClick={() => {
+                    onClick={async () => {
                       const questions = batch.questions.map((item, i) => (i === index ? { ...draft, edited: true } : item));
-                      saveBatch({
+                      await saveBatch({
                         ...batch,
                         questions,
                       });
-                      if (restoreEditFocus) restoreEditFocus.current = index;
+                      if (restoreEditFocusRef) restoreEditFocusRef.current = index;
                       setEditingIndex(null);
                       setDraft(null);
                       playSuccess?.();
@@ -283,8 +318,11 @@ export default function QuestionReviewStep({
                     <span className="public-questions-sr-only"> question {index + 1}</span>
                   </button>
                 </div>
-                {batch.scope !== 'indicator' && question.indicator_code && (
-                  <p className="public-questions-question-indicator">Indicator {question.indicator_code}</p>
+                {batch.scope !== 'indicator' && (question.indicator_codes?.length || question.indicator_code) && (
+                  <p className="public-questions-question-indicator">
+                    {question.indicator_codes?.length > 1 ? 'Indicators' : 'Indicator'}{' '}
+                    {(question.indicator_codes?.length ? question.indicator_codes : [question.indicator_code]).join(', ')}
+                  </p>
                 )}
                 {batch.question_format === 'subjective' ? (
                   <>

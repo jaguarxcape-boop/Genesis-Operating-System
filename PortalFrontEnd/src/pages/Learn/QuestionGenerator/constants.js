@@ -41,6 +41,7 @@ export const SINGLE_STAGES = ['subject', 'department', 'class', 'strand', 'sub-s
 
 export const STEPS = ['Choose topic', 'Set options', 'Review']
 export const STORAGE_KEY = 'genesis_public_question_batch'
+export const ACTIVE_BATCH_KEY = 'genesis_public_question_active_batch'
 
 export const CORE_SUBJECTS = new Set([
   'english',

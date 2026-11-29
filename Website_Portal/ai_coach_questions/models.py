@@ -656,6 +656,7 @@ class PublicQuestionGeneration(models.Model):
     quantity_requested = models.PositiveSmallIntegerField(default=5)
     total_marks = models.PositiveSmallIntegerField(null=True, blank=True)
     quantity_generated = models.PositiveSmallIntegerField(default=0)
+    generation_feedback = models.JSONField(default=dict, blank=True, help_text="Structured count and curriculum coverage outcome")
     avg_quality_score = models.FloatField(null=True, blank=True, help_text="Average WAEC quality score (0-100)")
 
     # Performance & provider telemetry

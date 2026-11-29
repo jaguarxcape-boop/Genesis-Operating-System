@@ -620,8 +620,6 @@ class PublicQuestionGenerationView(APIView):
         if 'instructions' in paper and (not isinstance(paper['instructions'], str) or not paper['instructions'].strip()):
             return 'The generated paper instructions must be non-empty text.'
         questions = paper['questions']
-        if len(questions) != quantity:
-            return f'The generated paper contains {len(questions)} questions; {quantity} were requested.'
         used_indicators = set()
         letter_labels = [chr(code) for code in range(ord('a'), ord('z') + 1)]
         roman_labels = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x']
@@ -696,8 +694,6 @@ class PublicQuestionGenerationView(APIView):
                     return part_error
             if subquestion_count is not None and answerable_part_count[0] != subquestion_count:
                 return f'Question {q_index} contains {answerable_part_count[0]} answerable parts; {subquestion_count} were requested.'
-        if used_indicators != set(indicator_ids):
-            return 'The generated questions did not cover every selected curriculum indicator.'
         return None
 
     def post(self, request):
@@ -745,7 +741,7 @@ class PublicQuestionGenerationView(APIView):
                 gen_record.error_message = reason or 'Rate limited'
                 gen_record.save(update_fields=['status', 'http_status', 'duration_ms', 'completed_at', 'error_message'])
                 return Response(
-                    {'error': reason, 'retry_after_seconds': retry, 'generation_id': gen_record.id},
+                    {'generation_status': 'failed', 'error_code': 'RATE_LIMITED', 'error': reason, 'retry_after_seconds': retry, 'generation_id': gen_record.id},
                     status=status.HTTP_429_TOO_MANY_REQUESTS,
                 )
             if (tracker.questions_generated_hour + data['quantity'] > RateLimitService.HOURLY_LIMIT_SYSTEM
@@ -760,6 +756,8 @@ class PublicQuestionGenerationView(APIView):
                 return Response(
                     {
                         'error': error_msg,
+                        'generation_status': 'failed',
+                        'error_code': 'RATE_LIMITED',
                         'rate_limited': True,
                         'retry_after_seconds': retry or 3600,
                         'generation_id': gen_record.id,
@@ -809,6 +807,9 @@ class PublicQuestionGenerationView(APIView):
             )
             if not error and isinstance(paper, dict):
                 paper = self._remove_subjective_mark_allocations(paper)
+                if isinstance(paper.get('questions'), list):
+                    paper['generated_count'] = len(paper['questions'])
+                    paper['questions'] = paper['questions'][:config.quantity]
             validation_error = error or self._validate_subjective_paper(
                 paper,
                 config.quantity,
@@ -827,16 +828,18 @@ class PublicQuestionGenerationView(APIView):
                 rate_limit_resp = ai_rate_limit_response(validation_error)
                 if rate_limit_resp is not None:
                     return rate_limit_resp
-                return Response({'error': str(validation_error), 'generation_id': gen_record.id}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+                return Response({'generation_status': 'failed', 'error_code': 'INVALID_AI_OUTPUT', 'error': str(validation_error), 'generation_id': gen_record.id}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
 
             indicators_by_id = {str(item.pk): item for item in indicators}
             results = []
+            covered_indicator_ids = set()
             for index, question in enumerate(paper['questions'], 1):
                 raw_indicator_ids = question.get('indicator_ids')
                 if not isinstance(raw_indicator_ids, list):
                     legacy_id = question.get('indicator_id')
                     raw_indicator_ids = [legacy_id] if legacy_id is not None else [indicators[0].pk]
                 question_indicators = [indicators_by_id[str(value)] for value in raw_indicator_ids]
+                covered_indicator_ids.update(str(item.pk) for item in question_indicators)
                 indicator = question_indicators[0]
                 results.append({
                     **question,
@@ -850,17 +853,27 @@ class PublicQuestionGenerationView(APIView):
             gen_record.http_status = status.HTTP_200_OK
             gen_record.provider = provider or ''
             gen_record.quantity_generated = len(results)
+            uncovered_indicators = [
+                {'id': item.pk, 'code': item.code, 'description': item.description}
+                for item in indicators if str(item.pk) not in covered_indicator_ids
+            ]
+            generated_count = paper.get('generated_count', len(results))
+            feedback = self._generation_feedback(
+                data['quantity'], generated_count, len(results), uncovered_indicators,
+            )
+            gen_record.generation_feedback = feedback
             gen_record.avg_quality_score = None
             gen_record.duration_ms = int((time.monotonic() - start_time) * 1000)
             gen_record.completed_at = now()
             gen_record.save(update_fields=[
                 'status', 'http_status', 'provider', 'quantity_generated',
-                'avg_quality_score', 'duration_ms', 'completed_at'
+                'avg_quality_score', 'generation_feedback', 'duration_ms', 'completed_at'
             ])
             return Response({
                 'questions': results,
                 'provider': provider,
                 'generation_id': gen_record.id,
+                **feedback,
                 'question_format': 'subjective',
                 'part_layout': data['part_layout'],
                 'subquestion_count': data['subquestion_count'],
@@ -890,9 +903,9 @@ class PublicQuestionGenerationView(APIView):
             rate_limit_resp = ai_rate_limit_response(error)
             if rate_limit_resp is not None:
                 return rate_limit_resp
-            return Response({'error': error, 'generation_id': gen_record.id}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+            return Response({'generation_status': 'failed', 'error_code': 'AI_GENERATION_FAILED', 'error': error, 'generation_id': gen_record.id}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
 
-        if not questions:
+        if not isinstance(questions, list) or not questions:
             gen_record.status = PublicQuestionGeneration.STATUS_FAILED
             gen_record.http_status = status.HTTP_503_SERVICE_UNAVAILABLE
             gen_record.provider = provider or ''
@@ -901,36 +914,50 @@ class PublicQuestionGenerationView(APIView):
             gen_record.error_message = 'No questions generated by provider'
             gen_record.save(update_fields=['status', 'http_status', 'provider', 'duration_ms', 'completed_at', 'error_message'])
             return Response(
-                {'error': 'No questions were generated. Please try again.', 'generation_id': gen_record.id},
+                {'generation_status': 'failed', 'error_code': 'NO_QUESTIONS', 'error': 'No questions were generated. Please try again.', 'generation_id': gen_record.id},
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
             )
 
         indicators_by_id = {str(indicator.pk): indicator for indicator in indicators}
-        if len(indicators) > 1:
-            used_ids = {str(question.get('indicator_id', '')) for question in questions[:config.quantity]}
-            if not used_ids.issubset(indicators_by_id) or used_ids != set(indicators_by_id):
-                error_msg = 'The generated questions did not cover every selected indicator. Please try again.'
-                gen_record.status = PublicQuestionGeneration.STATUS_FAILED
-                gen_record.http_status = status.HTTP_503_SERVICE_UNAVAILABLE
-                gen_record.provider = provider or ''
-                gen_record.duration_ms = int((time.monotonic() - start_time) * 1000)
-                gen_record.completed_at = now()
-                gen_record.error_message = error_msg
-                gen_record.save(update_fields=['status', 'http_status', 'provider', 'duration_ms', 'completed_at', 'error_message'])
-                return Response(
-                    {'error': error_msg, 'generation_id': gen_record.id},
-                    status=status.HTTP_503_SERVICE_UNAVAILABLE,
-                )
+        generated_count = len(questions)
+        usable_questions = []
+        for question in questions:
+            if not isinstance(question, dict) or not isinstance(question.get('question_text'), str) or not isinstance(question.get('options'), dict):
+                continue
+            raw_ids = question.get('indicator_ids')
+            if not isinstance(raw_ids, list):
+                raw_id = question.get('indicator_id')
+                raw_ids = [raw_id] if raw_id is not None else ([indicators[0].pk] if len(indicators) == 1 else [])
+            if raw_ids and all(str(value) in indicators_by_id for value in raw_ids):
+                usable_questions.append((question, raw_ids))
+        delivered_questions = usable_questions[:config.quantity]
+        if not delivered_questions:
+            error_msg = 'The AI returned questions that could not be used. Please try again.'
+            gen_record.status = PublicQuestionGeneration.STATUS_FAILED
+            gen_record.http_status = status.HTTP_503_SERVICE_UNAVAILABLE
+            gen_record.provider = provider or ''
+            gen_record.duration_ms = int((time.monotonic() - start_time) * 1000)
+            gen_record.completed_at = now()
+            gen_record.error_message = error_msg
+            gen_record.save(update_fields=['status', 'http_status', 'provider', 'duration_ms', 'completed_at', 'error_message'])
+            return Response({'generation_status': 'failed', 'error_code': 'NO_USABLE_QUESTIONS', 'error': error_msg, 'generation_id': gen_record.id}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
 
         results = []
-        for question in questions[:config.quantity]:
-            indicator = indicators_by_id[str(question['indicator_id'])] if len(indicators) > 1 else indicators[0]
+        covered_indicator_ids = set()
+        for question, raw_ids in delivered_questions:
+            question_indicators = [indicators_by_id[str(value)] for value in raw_ids]
+            indicator = question_indicators[0]
+            covered_indicator_ids.update(str(item.pk) for item in question_indicators)
             validation = WAECValidationService.validate_question({
                 **question,
                 'bloom_level': config.bloom_level,
                 'subject': context['subject']['name'],
-                'indicator_exemplars': indicator.exemplars or [],
-                'indicator_competencies': indicator.core_competencies or [],
+                'indicator_exemplars': list(dict.fromkeys(
+                    exemplar for item in question_indicators for exemplar in (item.exemplars or [])
+                )),
+                'indicator_competencies': list(dict.fromkeys(
+                    competency for item in question_indicators for competency in (item.core_competencies or [])
+                )),
             })
             results.append({
                 'question_text': question['question_text'],
@@ -941,6 +968,9 @@ class PublicQuestionGenerationView(APIView):
                 'validation_issues': validation['issues'],
                 'validation_warnings': validation['warnings'],
                 'indicator_code': indicator.code,
+                'indicator_id': indicator.pk,
+                'indicator_codes': [item.code for item in question_indicators],
+                'indicator_ids': [item.pk for item in question_indicators],
             })
 
         # Calculate average WAEC quality score and save success record
@@ -949,12 +979,18 @@ class PublicQuestionGenerationView(APIView):
         gen_record.http_status = status.HTTP_200_OK
         gen_record.provider = provider or ''
         gen_record.quantity_generated = len(results)
+        uncovered_indicators = [
+            {'id': item.pk, 'code': item.code, 'description': item.description}
+            for item in indicators if str(item.pk) not in covered_indicator_ids
+        ]
+        feedback = self._generation_feedback(data['quantity'], generated_count, len(results), uncovered_indicators)
+        gen_record.generation_feedback = feedback
         gen_record.avg_quality_score = avg_quality
         gen_record.duration_ms = int((time.monotonic() - start_time) * 1000)
         gen_record.completed_at = now()
         gen_record.save(update_fields=[
             'status', 'http_status', 'provider', 'quantity_generated',
-            'avg_quality_score', 'duration_ms', 'completed_at'
+            'avg_quality_score', 'generation_feedback', 'duration_ms', 'completed_at'
         ])
 
         return Response(
@@ -962,9 +998,41 @@ class PublicQuestionGenerationView(APIView):
                 'questions': results,
                 'provider': provider,
                 'generation_id': gen_record.id,
+                **feedback,
             },
             status=status.HTTP_200_OK,
         )
+
+    @staticmethod
+    def _generation_feedback(requested_count, generated_count, delivered_count, uncovered_indicators):
+        warnings = []
+        if generated_count > requested_count:
+            warnings.append({
+                'code': 'EXTRA_QUESTIONS_OMITTED',
+                'message': f'The AI generated {generated_count} questions; the first {delivered_count} are included.',
+                'count': generated_count - delivered_count,
+            })
+        if delivered_count < requested_count:
+            warnings.append({
+                'code': 'COUNT_SHORTFALL',
+                'message': f'{delivered_count} of {requested_count} requested questions are ready.',
+                'count': requested_count - delivered_count,
+            })
+        if uncovered_indicators:
+            warnings.append({
+                'code': 'INDICATOR_UNCOVERED',
+                'message': 'Some selected indicators are not represented in these questions.',
+                'indicators': uncovered_indicators,
+            })
+        return {
+            'generation_status': 'partial' if delivered_count < requested_count or uncovered_indicators else 'complete',
+            'requested_count': requested_count,
+            'generated_count': generated_count,
+            'delivered_count': delivered_count,
+            'omitted_count': max(0, generated_count - delivered_count),
+            'coverage': {'uncovered_indicators': uncovered_indicators},
+            'warnings': warnings,
+        }
 
 
 class PublicQuestionTutorThrottle(AnonRateThrottle):
