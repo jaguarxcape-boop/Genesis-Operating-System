@@ -702,11 +702,11 @@ export default function CurriculumSelector({
       setDateRangeStart(value);
       return;
     }
-    // Snap to Monday → Sunday
+    // Snap to Monday → Friday
     const monday = snapToMonday(picked);
-    const sunday = sundayOfWeek(monday);
+    const friday = fridayOfWeek(monday);
     setDateRangeStart(formatDateInput(monday));
-    setDateRangeEnd(formatDateInput(sunday));
+    setDateRangeEnd(formatDateInput(friday));
     setWeekNumber(getCalendarWeekNumber(formatDateInput(monday)));
   };
 
