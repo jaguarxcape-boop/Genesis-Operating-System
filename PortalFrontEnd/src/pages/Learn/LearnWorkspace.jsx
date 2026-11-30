@@ -35,6 +35,7 @@ import {
 import { useThemeStore } from '../../store/themeStore';
 import { useSound } from '../../hooks/useSound';
 import { getPublicSavedPlans, PUBLIC_LESSON_STORAGE_UPDATED } from '../../utils/publicLessonStorage';
+import { getQuestionHistorySummaries } from '../../utils/publicQuestionHistory';
 import alluFamousPortrait from '../../assets/team/allu-famous.jpg';
 import gideonAduFreduahPortrait from '../../assets/team/gideon-adu-freduah.jpeg';
 import oforiRebeccaPortrait from '../../assets/team/ofori-rebecca.jpg';
@@ -960,7 +961,24 @@ export default function LearnWorkspace() {
   const { theme, toggleTheme } = useThemeStore();
   const { isMuted, toggleMute, playToggle } = useSound();
   const plans = useLocalPlans();
+  const [questionCount, setQuestionCount] = useState(0);
   const location = useLocation();
+
+  useEffect(() => {
+    let active = true;
+    getQuestionHistorySummaries()
+      .then((summaries) => {
+        if (active && Array.isArray(summaries)) {
+          setQuestionCount(summaries.length);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [location.pathname, location.search]);
+
+  const totalSavedCount = plans.length + questionCount;
   const [isMobileViewport, setIsMobileViewport] = useState(() => window.matchMedia('(max-width: 720px)').matches);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(true);
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
@@ -1158,7 +1176,7 @@ export default function LearnWorkspace() {
         <div className="learn-topbar-actions">
           <span className="learn-country-chip"><span>GH</span> Ghana · NaCCA</span>
           <span className="learn-local-save-chip" title="Materials are saved in this browser">
-            <CheckCircle2 size={15} aria-hidden="true" /> Guest · {plans.length} saved
+            <CheckCircle2 size={15} aria-hidden="true" /> Guest · {totalSavedCount} saved
           </span>
           <button
             type="button"
@@ -1227,7 +1245,7 @@ export default function LearnWorkspace() {
           <footer className="learn-footer">
             <span>GenesisOs AI Coach · Ghana NaCCA curriculum</span>
             <Link to="/privacy">Privacy</Link>
-            <span>{plans.length} item{plans.length === 1 ? '' : 's'} saved on this device</span>
+            <span>{totalSavedCount} item{totalSavedCount === 1 ? '' : 's'} saved on this device</span>
           </footer>
         </main>
       </div>
