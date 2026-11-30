@@ -1,30 +1,20 @@
 import React, { useMemo, useRef, useState, useEffect } from 'react';
 import {
   ArrowLeft,
-  BookOpen,
-  Calendar,
+  ArrowUpRight,
   Check,
   ChevronDown,
-  Clock,
-  ExternalLink,
-  Eye,
-  FileText,
-  FlaskConical,
-  HelpCircle,
-  Info,
-  LayoutGrid,
-  List,
-  Monitor,
+  Filter,
+  MoreVertical,
   Pencil,
   RotateCcw,
   Search,
-  Star,
   Trash2,
   X,
 } from 'lucide-react';
 import './QuestionHistory.css';
 
-/* ── Helpers ────────────────────────────────────────────────────────────── */
+/* ── Formatting Helpers ─────────────────────────────────────────────────── */
 
 function formatName(value) {
   return value === 'subjective' ? 'Written response' : 'Multiple choice';
@@ -46,57 +36,6 @@ function displayTime(value) {
     : date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 }
 
-/** Subject-specific card icon */
-function CardSubjectIcon({ subject = '' }) {
-  const s = subject.toLowerCase();
-
-  if (s.includes('math')) {
-    return (
-      <div className="qh-subject-icon qh-subject-math" aria-hidden="true">
-        <span className="qh-math-symbols">
-          <span>+</span><span>−</span>
-          <span>×</span><span>÷</span>
-        </span>
-      </div>
-    );
-  }
-
-  if (s.includes('sci')) {
-    return (
-      <div className="qh-subject-icon qh-subject-science" aria-hidden="true">
-        <FlaskConical size={24} />
-      </div>
-    );
-  }
-
-  return (
-    <div className="qh-subject-icon qh-subject-general" aria-hidden="true">
-      <BookOpen size={24} />
-    </div>
-  );
-}
-
-/* ── Decorative Hero Illustration ────────────────────────────────────────── */
-
-function HeroDecorativeArt() {
-  return (
-    <div className="qh-hero-illustration-wrap" aria-hidden="true">
-      <div className="qh-hero-ambient-glow" />
-      <div className="qh-hero-sparkle qh-sparkle-1">✦</div>
-      <div className="qh-hero-sparkle qh-sparkle-2">✦</div>
-      <div className="qh-hero-doc">
-        <div className="qh-doc-line qh-doc-line-1" />
-        <div className="qh-doc-line qh-doc-line-2" />
-        <div className="qh-doc-line qh-doc-line-3" />
-        <div className="qh-doc-line qh-doc-line-4" />
-      </div>
-      <div className="qh-hero-clock-badge">
-        <Clock size={20} className="qh-hero-clock-icon" />
-      </div>
-    </div>
-  );
-}
-
 /* ── Main Component ──────────────────────────────────────────────────────── */
 
 export default function QuestionHistory({
@@ -104,6 +43,7 @@ export default function QuestionHistory({
   loading = false,
   onBack,
   onOpen,
+  onReuse,
   onDelete,
   onClear,
   onRename,
@@ -113,10 +53,53 @@ export default function QuestionHistory({
   const [levelFilter, setLevelFilter] = useState('');
   const [formatFilter, setFormatFilter] = useState('');
   const [dateSort, setDateSort] = useState('newest');
-  const [viewMode, setViewMode] = useState('list'); // 'list' | 'grid'
 
+  // Menu states
+  const [topMenuOpen, setTopMenuOpen] = useState(false);
+  const [moreFiltersOpen, setMoreFiltersOpen] = useState(false);
+  const [cardMenuId, setCardMenuId] = useState(null);
+  const [showClearModal, setShowClearModal] = useState(false);
+
+  // Inline rename state
   const [renamingId, setRenamingId] = useState(null);
   const [renameValue, setRenameValue] = useState('');
+
+  const topMenuRef = useRef(null);
+  const moreFiltersRef = useRef(null);
+
+  // Close menus on outside click or Escape key
+  useEffect(() => {
+    function handleClickOutside(e) {
+      if (topMenuRef.current && !topMenuRef.current.contains(e.target)) {
+        setTopMenuOpen(false);
+      }
+      if (moreFiltersRef.current && !moreFiltersRef.current.contains(e.target)) {
+        setMoreFiltersOpen(false);
+      }
+      if (cardMenuId && !e.target.closest('.qh-card-menu-anchor')) {
+        setCardMenuId(null);
+      }
+    }
+
+    function handleKeyDown(e) {
+      if (e.key === 'Escape') {
+        setTopMenuOpen(false);
+        setMoreFiltersOpen(false);
+        setCardMenuId(null);
+        setShowClearModal(false);
+        setRenamingId(null);
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('touchstart', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('touchstart', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [cardMenuId]);
 
   /* Unique subjects & classes */
   const subjects = useMemo(
@@ -154,228 +137,276 @@ export default function QuestionHistory({
     return list;
   }, [summaries, search, subjectFilter, levelFilter, formatFilter, dateSort]);
 
-  const anyFilterActive = Boolean(subjectFilter || levelFilter || formatFilter || search);
+  const anyFilterActive = Boolean(
+    subjectFilter || levelFilter || formatFilter || search || dateSort !== 'newest'
+  );
+
+  const resetAllFilters = () => {
+    setSearch('');
+    setSubjectFilter('');
+    setLevelFilter('');
+    setFormatFilter('');
+    setDateSort('newest');
+    setMoreFiltersOpen(false);
+  };
 
   const beginRename = (item) => {
     setRenamingId(item.history_id);
     setRenameValue(
-      item.title || `${item.subject || 'Question set'}${item.level ? ` · ${item.level}` : ''}`
+      item.title || `${item.subject || 'Question set'}${item.level ? ` – ${item.level}` : ''}`
     );
   };
 
   const commitRename = async (item) => {
     const title = renameValue.trim();
     if (!title) return;
-    await onRename(item.history_id, title);
+    await onRename?.(item.history_id, title);
     setRenamingId(null);
   };
 
+  const hasExtraFilters = Boolean(formatFilter || dateSort !== 'newest');
+
   return (
     <section className="qh-page-container" aria-labelledby="qh-page-title">
-      {/* ── Top Navigation Bar with Back Button & Clear Action ── */}
-      {(onBack || (summaries.length > 0 && onClear)) && (
-        <div className="qh-top-nav">
-          {onBack ? (
+      {/* ── Top Navigation Bar: Back Arrow on Left, Three-dot Menu on Right ── */}
+      <div className="qh-top-nav">
+        {onBack ? (
+          <button
+            type="button"
+            className="qh-back-btn"
+            onClick={onBack}
+            aria-label="Back to generator"
+          >
+            <ArrowLeft size={16} aria-hidden="true" />
+            <span>Generator</span>
+          </button>
+        ) : (
+          <div />
+        )}
+
+        {summaries.length > 0 && onClear && (
+          <div className="qh-menu-anchor" ref={topMenuRef}>
             <button
               type="button"
-              className="qh-back-btn"
-              onClick={onBack}
-              aria-label="Back to generator"
+              className="qh-top-menu-btn"
+              onClick={() => setTopMenuOpen((v) => !v)}
+              aria-label="History options"
+              aria-expanded={topMenuOpen}
             >
-              <ArrowLeft size={16} aria-hidden="true" />
-              <span>Back to Generator</span>
+              <MoreVertical size={18} aria-hidden="true" />
             </button>
-          ) : <div />}
 
-          {summaries.length > 0 && onClear && (
-            <button
-              type="button"
-              className="qh-clear-history-pill qh-clear-top-nav"
-              onClick={onClear}
-              title="Clear all local history"
-            >
-              <Trash2 size={15} aria-hidden="true" />
-              <span>Clear History</span>
-            </button>
-          )}
-        </div>
-      )}
-
-      {/* ── Hero Banner ── */}
-      <header className="qh-banner-card">
-        <div className="qh-banner-left">
-          <div className="qh-banner-icon-container" title="Saved History">
-            <RotateCcw size={26} className="qh-banner-history-icon" />
+            {topMenuOpen && (
+              <div className="qh-menu-dropdown" role="menu">
+                <button
+                  type="button"
+                  className="qh-menu-item qh-item-danger"
+                  role="menuitem"
+                  onClick={() => {
+                    setTopMenuOpen(false);
+                    setShowClearModal(true);
+                  }}
+                >
+                  <Trash2 size={15} aria-hidden="true" />
+                  <span>Clear history</span>
+                </button>
+              </div>
+            )}
           </div>
-          <div className="qh-banner-divider" aria-hidden="true" />
-          <div className="qh-banner-text">
-            <h1 id="qh-page-title" className="qh-banner-title">
-              Question History
-            </h1>
-            <p className="qh-banner-subtitle">
-              View and reuse your previously saved question sets.
-            </p>
-          </div>
-        </div>
+        )}
+      </div>
 
-        <HeroDecorativeArt />
+      {/* ── Page Header: Clean & Compact (No Bordered Container or Illustration) ── */}
+      <header className="qh-page-header">
+        <h1 id="qh-page-title" className="qh-page-title">
+          Question History
+        </h1>
+        <p className="qh-page-subtitle">Access and reuse your previous question sets.</p>
       </header>
 
       {/* ── Search Bar ── */}
-      <div className="qh-action-bar">
-        <div className="qh-search-wrapper">
-          <Search size={18} className="qh-search-glass" aria-hidden="true" />
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by subject, class or indicator..."
-            className="qh-search-field"
-          />
-          {search && (
-            <button
-              type="button"
-              className="qh-search-clear-btn"
-              onClick={() => setSearch('')}
-              aria-label="Clear search query"
-            >
-              <X size={16} aria-hidden="true" />
-            </button>
+      <div className="qh-search-bar-wrap">
+        <Search size={18} className="qh-search-icon" aria-hidden="true" />
+        <input
+          type="search"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search by subject, class or topic..."
+          className="qh-search-input"
+          aria-label="Search question history"
+        />
+        {search && (
+          <button
+            type="button"
+            className="qh-search-clear"
+            onClick={() => setSearch('')}
+            aria-label="Clear search query"
+          >
+            <X size={16} aria-hidden="true" />
+          </button>
+        )}
+      </div>
+
+      {/* ── Filter Row: Horizontally Scrollable ── */}
+      <div className="qh-filter-row" role="group" aria-label="Filter history">
+        {/* All (count) button */}
+        <button
+          type="button"
+          className={`qh-filter-pill ${!anyFilterActive ? 'is-active' : ''}`}
+          onClick={resetAllFilters}
+        >
+          All ({summaries.length})
+        </button>
+
+        {/* By Subject Dropdown Pill */}
+        <div className="qh-dropdown-pill-wrap">
+          <select
+            value={subjectFilter}
+            onChange={(e) => {
+              setSubjectFilter(e.target.value);
+              setLevelFilter('');
+            }}
+            className="qh-native-select"
+            aria-label="Filter by subject"
+          >
+            <option value="">Subject</option>
+            {subjects.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </select>
+          <div className={`qh-filter-pill ${subjectFilter ? 'is-active' : ''}`}>
+            <span>{subjectFilter || 'Subject'}</span>
+            <ChevronDown size={14} className="qh-chevron" aria-hidden="true" />
+          </div>
+        </div>
+
+        {/* By Class Dropdown Pill */}
+        <div className="qh-dropdown-pill-wrap">
+          <select
+            value={levelFilter}
+            onChange={(e) => setLevelFilter(e.target.value)}
+            className="qh-native-select"
+            aria-label="Filter by class"
+          >
+            <option value="">Class</option>
+            {levels.map((l) => (
+              <option key={l} value={l}>
+                {l}
+              </option>
+            ))}
+          </select>
+          <div className={`qh-filter-pill ${levelFilter ? 'is-active' : ''}`}>
+            <span>{levelFilter || 'Class'}</span>
+            <ChevronDown size={14} className="qh-chevron" aria-hidden="true" />
+          </div>
+        </div>
+
+        {/* More Filters Popover Trigger */}
+        <div className="qh-dropdown-pill-wrap" ref={moreFiltersRef}>
+          <button
+            type="button"
+            className={`qh-filter-pill ${hasExtraFilters ? 'is-active' : ''}`}
+            onClick={() => setMoreFiltersOpen((v) => !v)}
+            aria-expanded={moreFiltersOpen}
+            aria-haspopup="true"
+          >
+            <span>More filters</span>
+            {hasExtraFilters && <span className="qh-active-dot" aria-hidden="true" />}
+            <ChevronDown size={14} className="qh-chevron" aria-hidden="true" />
+          </button>
+
+          {moreFiltersOpen && (
+            <div className="qh-more-filters-popover" role="dialog" aria-label="Extra filters">
+              <div className="qh-popover-section">
+                <label className="qh-popover-label">Question Format</label>
+                <div className="qh-popover-options">
+                  <button
+                    type="button"
+                    className={`qh-popover-option ${!formatFilter ? 'selected' : ''}`}
+                    onClick={() => setFormatFilter('')}
+                  >
+                    All formats
+                  </button>
+                  <button
+                    type="button"
+                    className={`qh-popover-option ${formatFilter === 'multiple_choice' ? 'selected' : ''}`}
+                    onClick={() => setFormatFilter('multiple_choice')}
+                  >
+                    Multiple choice
+                  </button>
+                  <button
+                    type="button"
+                    className={`qh-popover-option ${formatFilter === 'subjective' ? 'selected' : ''}`}
+                    onClick={() => setFormatFilter('subjective')}
+                  >
+                    Written response
+                  </button>
+                </div>
+              </div>
+
+              <div className="qh-popover-section">
+                <label className="qh-popover-label">Order</label>
+                <div className="qh-popover-options">
+                  <button
+                    type="button"
+                    className={`qh-popover-option ${dateSort === 'newest' ? 'selected' : ''}`}
+                    onClick={() => setDateSort('newest')}
+                  >
+                    Newest first
+                  </button>
+                  <button
+                    type="button"
+                    className={`qh-popover-option ${dateSort === 'oldest' ? 'selected' : ''}`}
+                    onClick={() => setDateSort('oldest')}
+                  >
+                    Oldest first
+                  </button>
+                </div>
+              </div>
+
+              {hasExtraFilters && (
+                <div className="qh-popover-footer">
+                  <button
+                    type="button"
+                    className="qh-popover-reset"
+                    onClick={() => {
+                      setFormatFilter('');
+                      setDateSort('newest');
+                    }}
+                  >
+                    Reset
+                  </button>
+                </div>
+              )}
+            </div>
           )}
         </div>
       </div>
 
-      {/* ── Filters & View Mode Switcher Row ── */}
-      <div className="qh-filter-toolbar">
-        <div className="qh-filter-pills" role="group" aria-label="Filter sets">
-          {/* All (count) button */}
-          <button
-            type="button"
-            className={`qh-filter-pill qh-pill-all ${!anyFilterActive ? 'is-active' : ''}`}
-            onClick={() => {
-              setSearch('');
-              setSubjectFilter('');
-              setLevelFilter('');
-              setFormatFilter('');
-            }}
-          >
-            All ({filtered.length})
+      {/* ── Results Counter Line ── */}
+      <div className="qh-count-line" aria-live="polite">
+        <span>
+          {filtered.length} {filtered.length === 1 ? 'question set' : 'question sets'}
+        </span>
+        {anyFilterActive && (
+          <button type="button" className="qh-clear-filters-link" onClick={resetAllFilters}>
+            Clear filters
           </button>
-
-          {/* By Subject Dropdown Pill */}
-          <div className="qh-dropdown-pill-wrap">
-            <select
-              value={subjectFilter}
-              onChange={(e) => {
-                setSubjectFilter(e.target.value);
-                setLevelFilter('');
-              }}
-              className="qh-native-select"
-              aria-label="Filter by subject"
-            >
-              <option value="">By Subject</option>
-              {subjects.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-            <div className={`qh-filter-pill ${subjectFilter ? 'has-value' : ''}`}>
-              <span>{subjectFilter || 'By Subject'}</span>
-              <ChevronDown size={14} className="qh-chevron" aria-hidden="true" />
-            </div>
-          </div>
-
-          {/* By Class Dropdown Pill */}
-          <div className="qh-dropdown-pill-wrap">
-            <select
-              value={levelFilter}
-              onChange={(e) => setLevelFilter(e.target.value)}
-              className="qh-native-select"
-              aria-label="Filter by class"
-            >
-              <option value="">By Class</option>
-              {levels.map((l) => (
-                <option key={l} value={l}>
-                  {l}
-                </option>
-              ))}
-            </select>
-            <div className={`qh-filter-pill ${levelFilter ? 'has-value' : ''}`}>
-              <span>{levelFilter || 'By Class'}</span>
-              <ChevronDown size={14} className="qh-chevron" aria-hidden="true" />
-            </div>
-          </div>
-
-          {/* By Format Dropdown Pill */}
-          <div className="qh-dropdown-pill-wrap">
-            <select
-              value={formatFilter}
-              onChange={(e) => setFormatFilter(e.target.value)}
-              className="qh-native-select"
-              aria-label="Filter by format"
-            >
-              <option value="">By Format</option>
-              <option value="multiple_choice">Multiple choice</option>
-              <option value="subjective">Written response</option>
-            </select>
-            <div className={`qh-filter-pill ${formatFilter ? 'has-value' : ''}`}>
-              <span>{formatFilter ? formatName(formatFilter) : 'By Format'}</span>
-              <ChevronDown size={14} className="qh-chevron" aria-hidden="true" />
-            </div>
-          </div>
-
-          {/* By Date Dropdown Pill */}
-          <div className="qh-dropdown-pill-wrap">
-            <select
-              value={dateSort}
-              onChange={(e) => setDateSort(e.target.value)}
-              className="qh-native-select"
-              aria-label="Sort by date"
-            >
-              <option value="newest">Newest first</option>
-              <option value="oldest">Oldest first</option>
-            </select>
-            <div className={`qh-filter-pill ${dateSort !== 'newest' ? 'has-value' : ''}`}>
-              <span>By Date</span>
-              <ChevronDown size={14} className="qh-chevron" aria-hidden="true" />
-            </div>
-          </div>
-        </div>
-
-        {/* View Switch: Grid vs List */}
-        <div className="qh-view-switcher" role="group" aria-label="View layout switch">
-          <button
-            type="button"
-            className={`qh-view-btn ${viewMode === 'grid' ? 'is-active' : ''}`}
-            onClick={() => setViewMode('grid')}
-            title="Grid view"
-            aria-label="Grid view"
-          >
-            <LayoutGrid size={17} />
-          </button>
-          <button
-            type="button"
-            className={`qh-view-btn ${viewMode === 'list' ? 'is-active' : ''}`}
-            onClick={() => setViewMode('list')}
-            title="List view"
-            aria-label="List view"
-          >
-            <List size={18} />
-          </button>
-        </div>
+        )}
       </div>
 
-      {/* ── Cards List / Grid ── */}
+      {/* ── Question History Cards List (Practical Mobile List Layout) ── */}
       {loading ? (
         <div className="qh-empty-box" role="status">
           <p>Loading saved question sets…</p>
         </div>
       ) : summaries.length === 0 ? (
         <div className="qh-empty-box">
-          <RotateCcw size={36} className="qh-empty-icon" aria-hidden="true" />
-          <h3>Your question history will appear here</h3>
-          <p>
+          <RotateCcw size={32} className="qh-empty-icon" aria-hidden="true" />
+          <h2 className="qh-empty-title">Your question history will appear here</h2>
+          <p className="qh-empty-desc">
             Each question set you generate is stored in this browser so you can revisit and reuse it
             at any time.
           </p>
@@ -387,202 +418,181 @@ export default function QuestionHistory({
         </div>
       ) : filtered.length === 0 ? (
         <div className="qh-empty-box" role="status">
-          <h3>No question sets match your filters</h3>
-          <p>Try clearing your search query or choosing another subject/class.</p>
-          <button
-            type="button"
-            className="qh-empty-action-btn"
-            onClick={() => {
-              setSearch('');
-              setSubjectFilter('');
-              setLevelFilter('');
-            }}
-          >
+          <h2 className="qh-empty-title">No question sets match your filters</h2>
+          <p className="qh-empty-desc">Try clearing your search query or choosing another subject/class.</p>
+          <button type="button" className="qh-empty-action-btn" onClick={resetAllFilters}>
             Reset Filters
           </button>
         </div>
       ) : (
-        <div className={`qh-cards-container qh-view-${viewMode}`}>
+        <div className="qh-cards-list">
           {filtered.map((item) => {
             const isEditing = renamingId === item.history_id;
             const isPartial = item.generation_status === 'partial';
+            const isMenuOpen = cardMenuId === item.history_id;
 
             return (
-              <article
-                key={item.history_id}
-                className="qh-item-card"
-                onClick={(e) => {
-                  if (!e.target.closest('button, input, form, select, a')) {
-                    onOpen?.(item.history_id);
-                  }
-                }}
-              >
-                {/* Left Cyan Accent Glow Bar */}
-                <div className="qh-card-glow-strip" aria-hidden="true" />
+              <article key={item.history_id} className="qh-history-card">
+                {/* ── Card Top Row: Subject category uppercase & Status badge & Options menu ── */}
+                <div className="qh-card-top-row">
+                  <span className="qh-card-subject">
+                    {item.subject ? item.subject.toUpperCase() : 'GENERAL'}
+                  </span>
 
-                <div className="qh-card-inner">
-                  {/* Left Subject Icon Box */}
-                  <CardSubjectIcon subject={item.subject || ''} />
-
-                  {/* Center Content Section */}
-                  <div className="qh-card-main-col">
-                    {/* Header Row: Title or Rename Form */}
-                    {isEditing ? (
-                      <form
-                        className="qh-card-rename-form"
-                        onSubmit={(e) => {
-                          e.preventDefault();
-                          commitRename(item);
-                        }}
-                      >
-                        <input
-                          autoFocus
-                          type="text"
-                          value={renameValue}
-                          onChange={(e) => setRenameValue(e.target.value)}
-                          maxLength={120}
-                          className="qh-card-rename-input"
-                        />
-                        <button
-                          type="submit"
-                          className="qh-rename-save-btn"
-                          aria-label="Confirm rename"
-                        >
-                          <Check size={15} />
-                        </button>
-                        <button
-                          type="button"
-                          className="qh-rename-cancel-btn"
-                          onClick={() => setRenamingId(null)}
-                          aria-label="Cancel rename"
-                        >
-                          <X size={15} />
-                        </button>
-                      </form>
-                    ) : (
-                      <div className="qh-card-title-group">
-                        <h2 className="qh-card-title">
-                          {item.title ||
-                            [item.subject || 'Question Set', item.level].filter(Boolean).join(' · ')}
-                        </h2>
-                        {item.title && (item.subject || item.level) && (
-                          <p className="qh-card-subtitle">
-                            {[item.subject, item.level].filter(Boolean).join(' · ')}
-                          </p>
-                        )}
-                      </div>
-                    )}
-
-                    {/* Metadata Line 1 */}
-                    <div className="qh-card-meta-line">
-                      {item.level && (
-                        <>
-                          <span className="qh-meta-item">
-                            <BookOpen size={14} className="qh-meta-icon" aria-hidden="true" />
-                            <span>{item.level}</span>
-                          </span>
-                          <span className="qh-meta-sep" aria-hidden="true">
-                            |
-                          </span>
-                        </>
-                      )}
-
-                      <span className="qh-meta-item">
-                        <Calendar size={14} className="qh-meta-icon" aria-hidden="true" />
-                        <span>
-                          {displayDate(item.created_at)}
-                          {displayTime(item.created_at) ? ` · ${displayTime(item.created_at)}` : ''}
-                        </span>
-                      </span>
-
-                      <span className="qh-meta-sep" aria-hidden="true">
-                        |
-                      </span>
-
-                      <span className="qh-meta-item">
-                        <HelpCircle size={14} className="qh-meta-icon" aria-hidden="true" />
-                        <span>
-                          {item.question_count} question{item.question_count === 1 ? '' : 's'}
-                        </span>
-                      </span>
-                    </div>
-
-                    {/* Badges Line 2 */}
-                    <div className="qh-card-badges-line">
-                      <span className="qh-tag qh-tag-format">
-                        <Monitor size={13} aria-hidden="true" />
-                        <span>{formatName(item.question_format)}</span>
-                      </span>
-
-                      {isPartial ? (
-                        <span className="qh-tag qh-tag-partial">
-                          <Star size={12} fill="#eab308" color="#eab308" aria-hidden="true" />
-                          <span>Partial</span>
-                        </span>
-                      ) : (
-                        <span className="qh-tag qh-tag-completed">
-                          <Check size={12} aria-hidden="true" />
-                          <span>Completed</span>
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Indicators Line 3 (NaCCA Curriculum codes) */}
-                    {item.indicator_codes?.length > 0 && (
-                      <div className="qh-card-indicators-wrap" aria-label="Curriculum indicators">
-                        {item.indicator_codes.slice(0, 3).map((code) => (
-                          <span key={code} className="qh-indicator-badge">
-                            {code}
-                          </span>
-                        ))}
-                        {item.indicator_codes.length > 3 && (
-                          <span className="qh-indicator-badge qh-indicator-more">
-                            +{item.indicator_codes.length - 3} more
-                          </span>
-                        )}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Right Actions & Saved Pill */}
-                  <div className="qh-card-actions-col">
-                    <span className="qh-saved-badge">
-                      <span className="qh-saved-dot">✓</span>
-                      <span>Saved</span>
+                  <div className="qh-card-top-right">
+                    <span
+                      className={`qh-status-badge ${isPartial ? 'is-partial' : 'is-completed'}`}
+                    >
+                      {isPartial ? 'Partial' : 'Completed'}
                     </span>
 
-                    <div className="qh-actions-group">
+                    <div className="qh-card-menu-anchor">
                       <button
                         type="button"
-                        className="qh-action-btn qh-btn-view"
-                        onClick={() => onOpen?.(item.history_id)}
-                        title="Open and project question set"
+                        className="qh-card-more-btn"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setCardMenuId(isMenuOpen ? null : item.history_id);
+                        }}
+                        aria-label="Question set options"
+                        aria-expanded={isMenuOpen}
                       >
-                        <Eye size={15} aria-hidden="true" />
-                        <span>Open set</span>
+                        <MoreVertical size={16} aria-hidden="true" />
                       </button>
 
-                      <button
-                        type="button"
-                        className="qh-action-btn qh-btn-edit"
-                        onClick={() => beginRename(item)}
-                        title="Rename question set"
-                      >
-                        <Pencil size={15} aria-hidden="true" />
-                        <span>Edit</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        className="qh-action-btn qh-btn-delete"
-                        onClick={() => onDelete?.(item.history_id)}
-                        title="Delete from local browser history"
-                      >
-                        <Trash2 size={15} aria-hidden="true" />
-                        <span>Delete</span>
-                      </button>
+                      {isMenuOpen && (
+                        <div className="qh-card-dropdown" role="menu">
+                          <button
+                            type="button"
+                            className="qh-card-menu-item"
+                            role="menuitem"
+                            onClick={() => {
+                              setCardMenuId(null);
+                              beginRename(item);
+                            }}
+                          >
+                            <Pencil size={14} aria-hidden="true" />
+                            <span>Rename</span>
+                          </button>
+                          <button
+                            type="button"
+                            className="qh-card-menu-item qh-item-danger"
+                            role="menuitem"
+                            onClick={() => {
+                              setCardMenuId(null);
+                              onDelete?.(item.history_id);
+                            }}
+                          >
+                            <Trash2 size={14} aria-hidden="true" />
+                            <span>Delete</span>
+                          </button>
+                        </div>
+                      )}
                     </div>
                   </div>
+                </div>
+
+                {/* ── Title & Subtitle or Inline Rename Form ── */}
+                {isEditing ? (
+                  <form
+                    className="qh-rename-form"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      commitRename(item);
+                    }}
+                  >
+                    <input
+                      autoFocus
+                      type="text"
+                      value={renameValue}
+                      onChange={(e) => setRenameValue(e.target.value)}
+                      maxLength={120}
+                      className="qh-rename-input"
+                      aria-label="Rename question set"
+                    />
+                    <button
+                      type="submit"
+                      className="qh-rename-btn qh-rename-save"
+                      aria-label="Save title"
+                    >
+                      <Check size={15} />
+                    </button>
+                    <button
+                      type="button"
+                      className="qh-rename-btn qh-rename-cancel"
+                      onClick={() => setRenamingId(null)}
+                      aria-label="Cancel rename"
+                    >
+                      <X size={15} />
+                    </button>
+                  </form>
+                ) : (
+                  <div className="qh-card-title-group">
+                    <h2 className="qh-card-heading">
+                      {item.title ||
+                        [item.subject || 'Question Set', item.level].filter(Boolean).join(' – ')}
+                    </h2>
+                    {item.title && (item.subject || item.level) && (
+                      <p className="qh-card-subheading">
+                        {[item.subject, item.level].filter(Boolean).join(' – ')}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {/* ── Date and Time ── */}
+                <div className="qh-card-meta-date">
+                  <span className="qh-date-icon" aria-hidden="true">📅</span>
+                  <span>
+                    {displayDate(item.created_at)}
+                    {displayTime(item.created_at) ? ` · ${displayTime(item.created_at)}` : ''}
+                  </span>
+                </div>
+
+                {/* ── Details: Question count · Format ── */}
+                <div className="qh-card-meta-details">
+                  <span>
+                    {item.question_count} {item.question_count === 1 ? 'question' : 'questions'} ·{' '}
+                    {formatName(item.question_format)}
+                  </span>
+                </div>
+
+                {/* ── Curriculum Indicator Codes ── */}
+                {item.indicator_codes?.length > 0 && (
+                  <div className="qh-card-curriculum">
+                    <span className="qh-curriculum-label">Curriculum:</span>{' '}
+                    <span className="qh-curriculum-code">
+                      {item.indicator_codes.slice(0, 3).join(', ')}
+                      {item.indicator_codes.length > 3
+                        ? ` +${item.indicator_codes.length - 3} more`
+                        : ''}
+                    </span>
+                  </div>
+                )}
+
+                {/* ── Card Subtle Divider ── */}
+                <div className="qh-card-divider" aria-hidden="true" />
+
+                {/* ── Card Bottom Actions: View Questions & Reuse ── */}
+                <div className="qh-card-actions-row">
+                  <button
+                    type="button"
+                    className="qh-action-btn qh-btn-view"
+                    onClick={() => onOpen?.(item.history_id)}
+                  >
+                    View Questions
+                  </button>
+
+                  <button
+                    type="button"
+                    className="qh-action-btn qh-btn-reuse"
+                    onClick={() =>
+                      onReuse ? onReuse(item.history_id) : onOpen?.(item.history_id)
+                    }
+                  >
+                    <span>Reuse</span>
+                    <ArrowUpRight size={15} aria-hidden="true" />
+                  </button>
                 </div>
               </article>
             );
@@ -590,20 +600,60 @@ export default function QuestionHistory({
         </div>
       )}
 
-      {/* ── Bottom Notice Box ── */}
-      <footer className="qh-bottom-notice" role="note">
-        <div className="qh-notice-icon-circle">
-          <Info size={18} className="qh-notice-icon" aria-hidden="true" />
-        </div>
-        <div className="qh-notice-text">
-          <p className="qh-notice-primary">
-            Your saved question sets are stored only in this browser.
-          </p>
-          <p className="qh-notice-secondary">
-            They will be lost if you clear your browser data.
-          </p>
-        </div>
+      {/* ── Subtle Bottom Notice ── */}
+      <footer className="qh-page-footer">
+        <p>
+          Your saved question sets are stored in this browser. Clearing browser data will remove them.
+        </p>
       </footer>
+
+      {/* ── Confirmation Modal Dialog for Clear History ── */}
+      {showClearModal && (
+        <div
+          className="qh-modal-backdrop"
+          onClick={() => setShowClearModal(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="qh-confirm-title"
+        >
+          <div className="qh-modal-box" onClick={(e) => e.stopPropagation()}>
+            <div className="qh-modal-body">
+              <div className="qh-modal-icon-badge" aria-hidden="true">
+                <Trash2 size={22} />
+              </div>
+              <div className="qh-modal-text">
+                <h3 id="qh-confirm-title" className="qh-modal-title">
+                  Clear question history?
+                </h3>
+                <p className="qh-modal-desc">
+                  This will permanently remove all {summaries.length} saved question sets from this
+                  browser. This action cannot be undone.
+                </p>
+              </div>
+            </div>
+
+            <div className="qh-modal-footer">
+              <button
+                type="button"
+                className="qh-modal-btn qh-modal-cancel"
+                onClick={() => setShowClearModal(false)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="qh-modal-btn qh-modal-danger"
+                onClick={() => {
+                  setShowClearModal(false);
+                  onClear?.();
+                }}
+              >
+                Clear History
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

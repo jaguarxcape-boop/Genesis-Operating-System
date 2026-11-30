@@ -43,7 +43,7 @@ export default function QuestionGeneratorLanding({
       <div className="public-questions-landing-main">
       <div className="public-questions-section-heading public-questions-mode-heading">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', width: '100%' }}>
-          <h2 ref={headingRef} tabIndex={-1}>
+          <h2 ref={headingRef} tabIndex={-1} style={{ flex: 1, minWidth: 0 }}>
             {questionFormat === 'subjective' ? 'Choose topics for your written-response paper' : 'What would you like to check?'}
           </h2>
           <button type="button" className="public-questions-history-open" onClick={onOpenHistory}>

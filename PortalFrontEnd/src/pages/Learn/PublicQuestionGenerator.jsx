@@ -548,6 +548,70 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     }
   }
 
+  async function reuseHistoryBatch(historyId) {
+    try {
+      const saved = await getQuestionHistoryBatch(historyId);
+      if (!saved) throw new Error('This saved question set could not be found.');
+      playSelect?.();
+      setStorageError('');
+
+      const isIndicator = saved.scope === 'indicator' && saved.indicator?.code;
+
+      if (saved.subject) setSubject(saved.subject);
+      if (saved.level) setLevel(saved.level);
+      if (saved.department) setDepartment(saved.department);
+      if (saved.indicator) setIndicator(saved.indicator);
+      if (saved.selectedIndicators && saved.selectedIndicators.length) {
+        setSelectedIds(saved.selectedIndicators.map((i) => i.id).filter(Boolean));
+      }
+      if (saved.quantity || saved.requested_count) {
+        setQuantity(String(saved.quantity || saved.requested_count));
+      }
+      if (saved.bloom_level || saved.bloom) {
+        setBloom(saved.bloom_level || saved.bloom);
+      }
+      if (saved.difficulty_level || saved.difficulty) {
+        setDifficulty(saved.difficulty_level || saved.difficulty);
+      }
+      if (saved.question_format) {
+        changeQuestionFormat(saved.question_format);
+      }
+
+      if (isIndicator) {
+        setMode('single');
+        setSingleStage('indicator');
+      } else {
+        setMode('mock');
+      }
+
+      setSearchParams((previous) => {
+        const next = new URLSearchParams(previous);
+        next.delete('view');
+        next.set('step', '2');
+        if (saved.subject) next.set('subject', saved.subject);
+        if (saved.level) next.set('level', saved.level);
+        if (saved.department) next.set('department', saved.department);
+        if (isIndicator) {
+          next.set('mode', 'single');
+          next.set('stage', 'indicator');
+          next.set('indicator', saved.indicator.code);
+        } else {
+          next.set('mode', 'mock');
+          next.delete('stage');
+          next.delete('indicator');
+        }
+        if (saved.question_format === 'subjective') next.set('format', 'subjective');
+        else next.delete('format');
+        return next;
+      });
+
+      setStep(2);
+      playNavigate?.();
+    } catch (err) {
+      setStorageError(err.message || 'Could not populate generator configuration.');
+    }
+  }
+
   async function renameHistoryBatch(historyId, title) {
     try {
       const saved = await getQuestionHistoryBatch(historyId);
@@ -579,8 +643,8 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     }
   }
 
-  async function removeAllHistory() {
-    if (!window.confirm(`Delete all ${historySummaries.length} saved question sets from this browser? This cannot be undone.`)) return;
+  async function removeAllHistory(skipPrompt = false) {
+    if (!skipPrompt && !window.confirm(`Delete all ${historySummaries.length} saved question sets from this browser? This cannot be undone.`)) return;
     try {
       await clearQuestionHistory();
       setHistorySummaries([]);
@@ -589,6 +653,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
         window.localStorage.removeItem(ACTIVE_BATCH_KEY);
         window.localStorage.removeItem(STORAGE_KEY);
       } catch { /* History can still open without query-string restoration. */ }
+      setStorageError('');
     } catch (err) {
       setStorageError(err.message || 'Could not clear question history.');
     }
@@ -1382,8 +1447,9 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             loading={historyLoading}
             onBack={closeQuestionHistory}
             onOpen={openHistoryBatch}
+            onReuse={reuseHistoryBatch}
             onDelete={removeHistoryBatch}
-            onClear={removeAllHistory}
+            onClear={() => removeAllHistory(true)}
             onRename={renameHistoryBatch}
           />
         )}
