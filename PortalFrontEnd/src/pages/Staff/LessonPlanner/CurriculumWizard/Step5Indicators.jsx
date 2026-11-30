@@ -7,7 +7,10 @@ import {
 import ActionVerbPicker from './ActionVerbPicker';
 
 export default function Step5Indicators(props) {
-  const [activeStandardCode, setActiveStandardCode] = useState('');
+  const [activeStandardCode, setActiveStandardCode] = [
+    props.activeStandardCode ?? '',
+    props.setActiveStandardCode ?? (() => {}),
+  ];
   const [customIndicatorText, setCustomIndicatorText] = useState({});
   const [lastAddedIndicator, setLastAddedIndicator] = useState(null);
   const performanceInputRefs = useRef(new Map());
@@ -310,7 +313,7 @@ export default function Step5Indicators(props) {
 
             {/* Step 5 Footer */}
             <div className="wizard-step-footer step-footer-split mt-4">
-              <button type="button" className="btn-wizard-back" onClick={() => props.goToStep(4)}>
+              <button type="button" className="btn-wizard-back" onClick={() => props.goToStep(5)}>
                 <ArrowLeft size={16} />
                 <span>Back</span>
               </button>
@@ -318,7 +321,7 @@ export default function Step5Indicators(props) {
                 type="button"
                 className="btn-wizard-next"
                 disabled={!props.isStep5Valid}
-                onClick={() => props.goToStep(props.isLearnerNotes ? 8 : 6)}
+                onClick={() => props.goToStep(props.isLearnerNotes ? 9 : 7)}
                 aria-describedby={props.requiresPerformanceIndicators && props.selectedIndicatorCodes.length > 0 && !props.hasEnteredPerformanceIndicators ? 'performance-required-notice' : undefined}
                 title={!props.isStep5Valid ? 'Complete the required indicator selections before continuing.' : ''}
               >

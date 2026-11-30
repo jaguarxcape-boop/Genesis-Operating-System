@@ -5,11 +5,12 @@ const PROGRESS_LABELS = {
   1: 'Material type',
   2: 'Class & subject',
   3: 'School week',
-  4: 'Topic',
-  5: 'Indicators',
-  6: 'Lesson time',
-  7: 'Class details',
-  8: 'Review & create',
+  4: 'Term & stream',
+  5: 'Topic',
+  6: 'Indicators',
+  7: 'Lesson time',
+  8: 'Class details',
+  9: 'Review & create',
 };
 
 export default function WizardNavigationDock({
@@ -30,6 +31,7 @@ export default function WizardNavigationDock({
   rateLimitBlocked,
   performanceIndicatorRateLimited,
   needsPerformanceIndicators,
+  onAddIndicatorsClick,
 }) {
   const previousVisibleStep = visibleSteps[progressStepIndex - 1];
   const currentStep = visibleSteps[progressStepIndex];
@@ -97,11 +99,21 @@ export default function WizardNavigationDock({
           {progressStepIndex < visibleSteps.length - 1 ? (
             <button
               type="button"
-              className={`btn-dock-action btn-dock-next${activeStep === 5 && needsPerformanceIndicators ? ' is-indicator-required' : ''}`}
-              disabled={!validByStep[activeStep] || isGenerating || (activeStep === 3 && loadingTree)}
-              aria-describedby={activeStep === 5 && needsPerformanceIndicators ? 'performance-required-notice' : undefined}
-              aria-label={activeStep === 5 && needsPerformanceIndicators ? 'Add performance indicators to continue' : `Continue to ${nextStepLabel.toLowerCase()}`}
+              className={`btn-dock-action btn-dock-next${activeStep === 6 && needsPerformanceIndicators ? ' is-indicator-required' : ''}`}
+              disabled={
+                isGenerating ||
+                (activeStep === 3 && loadingTree) ||
+                (!validByStep[activeStep] && !(activeStep === 6 && needsPerformanceIndicators))
+              }
+              aria-describedby={activeStep === 6 && needsPerformanceIndicators ? 'performance-required-notice' : undefined}
+              aria-label={activeStep === 6 && needsPerformanceIndicators ? 'Add performance indicators to continue' : `Continue to ${nextStepLabel.toLowerCase()}`}
               onClick={() => {
+                if (activeStep === 6 && needsPerformanceIndicators && onAddIndicatorsClick) {
+                  playSound('tap');
+                  navigator.vibrate?.(8);
+                  onAddIndicatorsClick();
+                  return;
+                }
                 if (nextStep) {
                   playSound('navigate');
                   navigator.vibrate?.(10);
@@ -110,7 +122,7 @@ export default function WizardNavigationDock({
               }}
             >
               <span>
-                {activeStep === 5 && needsPerformanceIndicators
+                {activeStep === 6 && needsPerformanceIndicators
                   ? 'Add indicators'
                   : `Continue to ${nextStepLabel.toLowerCase()}`}
               </span>

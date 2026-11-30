@@ -36,6 +36,7 @@ import Step2ClassSubject from './CurriculumWizard/Step2ClassSubject';
 import WizardNavigationDock from './CurriculumWizard/WizardNavigationDock';
 import Step1MaterialType from './CurriculumWizard/Step1MaterialType';
 import Step3AcademicWeek from './CurriculumWizard/Step3AcademicWeek';
+import StepTermStream from './CurriculumWizard/StepTermStream';
 import Step4TopicCascade from './CurriculumWizard/Step4TopicCascade';
 import Step5Indicators from './CurriculumWizard/Step5Indicators';
 import Step6TeachingTime from './CurriculumWizard/Step6TeachingTime';
@@ -48,7 +49,7 @@ import './CurriculumWizard/styles/wizard-visual-polish.css';
 
 const DRAFT_STORAGE_KEY = 'genesis_learner_plan_draft';
 const WEEK_PREFERENCES_STORAGE_KEY = 'genesis_lesson_week_preferences';
-const WIZARD_STEP_VERSION = 4;
+const WIZARD_STEP_VERSION = 5;
 
 function SelectionList({ id, options, value, onChange, ariaLabel, className = '' }) {
   return (
@@ -170,19 +171,20 @@ const LESSON_PLAN_STEPS = [
   { id: 1, label: 'Material Type' },
   { id: 2, label: 'Class & Subject' },
   { id: 3, label: 'Academic Week' },
-  { id: 4, label: 'Topic' },
-  { id: 5, label: 'Indicators' },
-  { id: 6, label: 'Teaching Time' },
-  { id: 7, label: 'Class Details' },
-  { id: 8, label: 'Review & Generate' },
+  { id: 4, label: 'Term & Stream' },
+  { id: 5, label: 'Topic' },
+  { id: 6, label: 'Indicators' },
+  { id: 7, label: 'Teaching Time' },
+  { id: 8, label: 'Class Details' },
+  { id: 9, label: 'Review & Generate' },
 ];
 
 const LEARNER_NOTES_STEPS = [
   { id: 1, label: 'Material Type' },
   { id: 2, label: 'Class & Subject' },
-  { id: 4, label: 'Topic' },
-  { id: 5, label: 'Indicators' },
-  { id: 8, label: 'Review & Generate' },
+  { id: 5, label: 'Topic' },
+  { id: 6, label: 'Indicators' },
+  { id: 9, label: 'Review & Generate' },
 ];
 
 export default function CurriculumSelector({
@@ -256,21 +258,23 @@ export default function CurriculumSelector({
     try {
       const search = new URLSearchParams(window.location.search);
       const param = Number(search.get('step'));
-      if (param >= 1 && param <= 8) rawStep = param;
+      if (param >= 1 && param <= 9) rawStep = param;
     } catch {}
 
     const s = rawStep !== null ? rawStep : initialDraft?.activeStep;
     const restoredStep = initialDraft?.wizardStepVersion === WIZARD_STEP_VERSION
       ? s
-      : initialDraft?.wizardStepVersion === 3
-        ? s
-        : initialDraft?.wizardStepVersion === 2
-        ? (s === 7 ? 8 : s)
-        : s >= 3 && s <= 6 ? s + 1 : s;
-    if (startsWithLearnerNotes && [3, 6, 7].includes(restoredStep)) {
-      return restoredStep === 3 ? 4 : 8;
+      : initialDraft?.wizardStepVersion === 4
+        ? (s >= 4 && s <= 8 ? s + 1 : s)
+        : initialDraft?.wizardStepVersion === 3
+          ? (s >= 4 && s <= 8 ? s + 1 : s)
+          : initialDraft?.wizardStepVersion === 2
+          ? (s === 7 ? 9 : s >= 4 && s <= 6 ? s + 1 : s)
+          : s >= 3 && s <= 6 ? s + 2 : s;
+    if (startsWithLearnerNotes && [3, 4, 7, 8].includes(restoredStep)) {
+      return [3, 4].includes(restoredStep) ? 5 : 9;
     }
-    return (restoredStep >= 1 && restoredStep <= 8) ? restoredStep : 1;
+    return (restoredStep >= 1 && restoredStep <= 9) ? restoredStep : 1;
   });
   const [stepDirection, setStepDirection] = useState('forward');
   const activeStepRef = useRef(activeStep);
@@ -297,6 +301,7 @@ export default function CurriculumSelector({
   ));
   const [mobileIndicatorsExpanded, setMobileIndicatorsExpanded] = useState(true);
   const [collapsedStandardCodes, setCollapsedStandardCodes] = useState({});
+  const [activeStandardCode, setActiveStandardCode] = useState('');
 
   // Lesson Configuration State
   const initialWeekStart = initialDraft?.dateRangeStart || defaultWeekDates.start;
@@ -408,7 +413,7 @@ export default function CurriculumSelector({
   // Navigate to a step. The active-step effect below handles scrolling after render.
   const goToStep = useCallback((step, { replace = false } = {}) => {
     const targetStep = isLearnerNotes
-      ? ({ 3: 4, 6: 8, 7: 8 }[step] || step)
+      ? ({ 3: 5, 4: 5, 7: 9, 8: 9 }[step] || step)
       : step;
     setStepDirection(targetStep < activeStepRef.current ? 'backward' : 'forward');
     activeStepRef.current = targetStep;
@@ -445,9 +450,9 @@ export default function CurriculumSelector({
   useEffect(() => {
     const raw = searchParams.get('step');
     const paramStep = raw ? Number(raw) : 1;
-    const clampedStep = paramStep >= 1 && paramStep <= 8 ? paramStep : 1;
-    const safeStep = isLearnerNotes && [3, 6, 7].includes(clampedStep)
-      ? (clampedStep === 3 ? 4 : 8)
+    const clampedStep = paramStep >= 1 && paramStep <= 9 ? paramStep : 1;
+    const safeStep = isLearnerNotes && [3, 4, 7, 8].includes(clampedStep)
+      ? ([3, 4].includes(clampedStep) ? 5 : 9)
       : clampedStep;
 
     if (safeStep !== activeStepRef.current) {
@@ -521,7 +526,7 @@ export default function CurriculumSelector({
   useEffect(() => {
     if (activeStep === 2 && levelSelectRef.current) {
       levelSelectRef.current.focus();
-    } else if (activeStep === 7 && classSizeInputRef.current) {
+    } else if (activeStep === 8 && classSizeInputRef.current) {
       classSizeInputRef.current.focus();
     }
   }, [activeStep]);
@@ -529,7 +534,7 @@ export default function CurriculumSelector({
   // If parent reports a generation error / timeout, go to review and retry.
   useEffect(() => {
     if (generateError) {
-      goToStep(8);
+      goToStep(9);
     }
   }, [generateError, goToStep]);
 
@@ -689,7 +694,7 @@ export default function CurriculumSelector({
     setObjectiveApplied(false);
     setPerformanceIndicatorError('');
     if (onClearError) onClearError();
-    if (activeStep === 2) goToStep(isLearnerNotes ? 4 : 3);
+    if (activeStep === 2) goToStep(isLearnerNotes ? 5 : 3);
   };
 
   const handleWeekStartChange = (value) => {
@@ -884,6 +889,59 @@ export default function CurriculumSelector({
     updated.splice(toIndex, 0, moved);
     setIndicatorPiList(code, updated);
   }, [getIndicatorPiList, setIndicatorPiList]);
+
+  // Called by the dock's "Add indicators" button when PIs are missing.
+  // On mobile: open the bottom-sheet for the first content standard that has
+  // a selected indicator without a PI.
+  // On desktop: expand that standard if collapsed, open the inline add input for
+  // its first incomplete indicator, and scroll/focus it.
+  const handleAddIndicatorsClick = useCallback(() => {
+    if (!currentSubStrand) return;
+    const standards = currentSubStrand.content_standards || [];
+    let incompleteStandard = null;
+    let incompleteIndicator = null;
+
+    for (const standard of standards) {
+      const missing = (standard.indicators || []).find(
+        (ind) => selectedIndicatorCodes.includes(ind.code) && getIndicatorPiList(ind.code).length === 0,
+      );
+      if (missing) {
+        incompleteStandard = standard;
+        incompleteIndicator = missing;
+        break;
+      }
+    }
+
+    if (!incompleteStandard || !incompleteIndicator) return;
+
+    const isMobile = window.matchMedia('(max-width: 768px)').matches;
+    if (isMobile) {
+      setActiveStandardCode(incompleteStandard.code);
+      return;
+    }
+
+    setCollapsedStandardCodes((prev) => (
+      prev[incompleteStandard.code]
+        ? { ...prev, [incompleteStandard.code]: false }
+        : prev
+    ));
+    setIsAddingForCode(incompleteIndicator.code);
+    setNewPiText('');
+
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        const targetInput = performanceIndicatorInputRefs.current.get(`${incompleteIndicator.code}:new`)
+          || document.querySelector('.pi-add-input')
+          || document.querySelector('.pi-item-input');
+        if (targetInput) {
+          targetInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          targetInput.focus({ preventScroll: true });
+        } else {
+          document.getElementById('performance-required-notice')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      });
+    });
+  }, [currentSubStrand, selectedIndicatorCodes, getIndicatorPiList]);
 
   const handleDragStart = useCallback((e, code, index) => {
     dragRef.current = { code, index };
@@ -1293,7 +1351,7 @@ export default function CurriculumSelector({
     setIsEditingObjective(false);
     setPerformanceIndicatorError('');
     if (onClearError) onClearError();
-    if (activeStep === 4) goToStep(5);
+    if (activeStep === 5) goToStep(6);
   };
 
   const handleIndicatorToggle = (code) => {
@@ -1399,7 +1457,7 @@ export default function CurriculumSelector({
     if (!isAllValid || isGenerating || rateLimitBlocked || performanceIndicatorRateLimited) return;
     if (requiresPerformanceIndicators && !hasEnteredPerformanceIndicators) {
       setPerformanceIndicatorError('Add at least one performance indicator before generating the lesson plan.');
-      goToStep(5);
+      goToStep(6);
       return;
     }
 
@@ -1505,7 +1563,7 @@ export default function CurriculumSelector({
 
   const canGoToStep = useCallback((step) => {
     const targetStep = isLearnerNotes
-      ? ({ 3: 4, 6: 8, 7: 8 }[step] || step)
+      ? ({ 3: 5, 4: 5, 7: 9, 8: 9 }[step] || step)
       : step;
     const hasTopic = Boolean(docType && selectedLevel && selectedSubject && selectedStrandCode && selectedSubStrandCode);
     const prerequisites = {
@@ -1513,10 +1571,11 @@ export default function CurriculumSelector({
       2: Boolean(docType),
       3: Boolean(docType && selectedLevel && selectedSubject),
       4: Boolean(docType && selectedLevel && selectedSubject),
-      5: hasTopic,
-      6: hasTopic && isStep5Valid,
+      5: Boolean(docType && selectedLevel && selectedSubject),
+      6: hasTopic,
       7: hasTopic && isStep5Valid,
       8: hasTopic && isStep5Valid,
+      9: hasTopic && isStep5Valid,
     };
     return Boolean(prerequisites[targetStep]);
   }, [isLearnerNotes, docType, selectedLevel, selectedSubject, selectedStrandCode, selectedSubStrandCode, isStep5Valid]);
@@ -1525,11 +1584,12 @@ export default function CurriculumSelector({
     1: isStep1Valid,
     2: isStep2Valid,
     3: isStep3Valid,
-    4: isStep4Valid,
-    5: isStep5Valid,
-    6: isStep6Valid,
-    7: isStep7Valid,
-    8: isAllValid,
+    4: true,
+    5: isStep4Valid,
+    6: isStep5Valid,
+    7: isStep6Valid,
+    8: isStep7Valid,
+    9: isAllValid,
   }), [isStep1Valid, isStep2Valid, isStep3Valid, isStep4Valid, isStep5Valid, isStep6Valid, isStep7Valid, isAllValid]);
 
   const previousVisibleStep = visibleSteps[Math.max(0, progressStepIndex - 1)];
@@ -1546,90 +1606,91 @@ export default function CurriculumSelector({
     );
   }
 
-  return (
-    <div className="learner-plan-wizard" ref={wizardTopRef} data-step-direction={stepDirection} data-active-step={activeStep}>
-      {isPublic && docType === 'lesson_plan' && (
-        <div className="lesson-generation-history" ref={generationHistoryContainerRef}>
-          <button
-            ref={generationHistoryToggleRef}
-            type="button"
-            className="lesson-generation-history-toggle"
-            aria-expanded={isGenerationHistoryOpen}
-            aria-controls="lesson-generation-history-panel"
-            onClick={() => setIsGenerationHistoryOpen((open) => !open)}
-          >
-            <History size={16} aria-hidden="true" />
-            <span>Recent lesson settings</span>
-            <small>{generationHistory.length}</small>
-            <ChevronDown size={15} aria-hidden="true" />
-          </button>
-          {isGenerationHistoryOpen && (
-            <aside
-              id="lesson-generation-history-panel"
-              className={`lesson-generation-history-panel${generationHistory.length === 0 ? ' is-empty' : ''}`}
-              aria-label="Recent lesson settings"
+  const historyControl = isPublic && docType === 'lesson_plan' ? (
+    <div className="lesson-generation-history" ref={generationHistoryContainerRef}>
+      <button
+        ref={generationHistoryToggleRef}
+        type="button"
+        className={`lesson-generation-history-toggle${generationHistory.length === 0 ? ' is-empty-count' : ''}`}
+        aria-expanded={isGenerationHistoryOpen}
+        aria-controls="lesson-generation-history-panel"
+        onClick={() => setIsGenerationHistoryOpen((open) => !open)}
+      >
+        <History size={15} aria-hidden="true" />
+        <span>Recent settings</span>
+        <small>{generationHistory.length}</small>
+        <ChevronDown size={14} aria-hidden="true" />
+      </button>
+      {isGenerationHistoryOpen && (
+        <aside
+          id="lesson-generation-history-panel"
+          className={`lesson-generation-history-panel${generationHistory.length === 0 ? ' is-empty' : ''}`}
+          aria-label="Recent lesson settings"
+        >
+          <header>
+            <div>
+              <strong>Recent lesson settings</strong>
+              <p>Review settings from your previous plans.</p>
+            </div>
+            <button
+              type="button"
+              aria-label="Close recent lesson settings"
+              onClick={() => {
+                setIsGenerationHistoryOpen(false);
+                generationHistoryToggleRef.current?.focus();
+              }}
             >
-              <header>
-                <div>
-                  <strong>Recent lesson settings</strong>
-                  <p>Review settings from your previous plans.</p>
-                </div>
+              <X size={16} aria-hidden="true" />
+            </button>
+          </header>
+          <div className="lesson-generation-history-list">
+            {generationHistory.length === 0 ? (
+              <div className="lesson-generation-history-empty">
+                <span className="lesson-generation-history-empty-icon"><History size={18} aria-hidden="true" /></span>
+                <strong>No recent settings yet</strong>
+                <span>Your saved lesson settings will appear here once you create one.</span>
                 <button
                   type="button"
-                  aria-label="Close recent lesson settings"
-                  onClick={() => {
-                    setIsGenerationHistoryOpen(false);
-                    generationHistoryToggleRef.current?.focus();
-                  }}
+                  className="lesson-generation-history-empty-action"
+                  onClick={() => setIsGenerationHistoryOpen(false)}
                 >
-                  <X size={16} aria-hidden="true" />
+                  Create your first lesson plan
                 </button>
-              </header>
-              <div className="lesson-generation-history-list">
-                {generationHistory.length === 0 ? (
-                  <div className="lesson-generation-history-empty">
-                    <span className="lesson-generation-history-empty-icon"><History size={18} aria-hidden="true" /></span>
-                    <strong>No recent settings yet</strong>
-                    <span>Your saved lesson settings will appear here once you create one.</span>
-                    <button
-                      type="button"
-                      className="lesson-generation-history-empty-action"
-                      onClick={() => setIsGenerationHistoryOpen(false)}
-                    >
-                      Create your first lesson plan
-                    </button>
-                  </div>
-                ) : generationHistory.map((entry) => (
-                  <details className="lesson-generation-history-entry" key={entry.id}>
-                    <summary>
-                      <span>
-                        <strong>{entry.subject || 'Lesson plan'}{entry.level ? ` · ${entry.level}` : ''}</strong>
-                        <small>{new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(entry.created_at))}</small>
-                      </span>
-                      <em className={`is-${entry.status || 'complete'}`}>
-                        {entry.status === 'needs_review' ? 'Needs review' : entry.status === 'failed' ? 'Failed' : entry.status === 'generating' ? 'Generating' : 'Complete'}
-                      </em>
-                    </summary>
-                    <dl>
-                      <div><dt>Plan</dt><dd>{entry.weekly_plan ? 'Weekly lesson plan' : 'Lesson plan'}</dd></div>
-                      {entry.term && <div><dt>Term</dt><dd>{entry.term}</dd></div>}
-                      {entry.week_number && <div><dt>Week</dt><dd>{entry.week_number}</dd></div>}
-                      {entry.class_stream && <div><dt>Class / stream</dt><dd>{entry.class_stream}</dd></div>}
-                      {entry.lesson_count && <div><dt>Number of lessons</dt><dd>{entry.lesson_count}</dd></div>}
-                      {entry.lesson_count_mode && <div><dt>Lesson count</dt><dd>{entry.lesson_count_mode === 'teacher_selected' ? 'Teacher selected' : 'AI decided'}</dd></div>}
-                      {entry.teaching_days?.length > 0 && <div><dt>Teaching days</dt><dd>{entry.teaching_days.join(', ')}</dd></div>}
-                      {entry.date_range?.start && <div><dt>Date range</dt><dd>{entry.date_range.start} – {entry.date_range.end}</dd></div>}
-                      {entry.duration_minutes && <div><dt>Duration</dt><dd>{entry.duration_minutes} minutes</dd></div>}
-                      {entry.class_size && <div><dt>Class size</dt><dd>{entry.class_size} learners</dd></div>}
-                      {entry.indicator_codes?.length > 0 && <div><dt>Indicators</dt><dd>{entry.indicator_codes.join(', ')}</dd></div>}
-                    </dl>
-                  </details>
-                ))}
               </div>
-            </aside>
-          )}
-        </div>
+            ) : generationHistory.map((entry) => (
+              <details className="lesson-generation-history-entry" key={entry.id}>
+                <summary>
+                  <span>
+                    <strong>{entry.subject || 'Lesson plan'}{entry.level ? ` · ${entry.level}` : ''}</strong>
+                    <small>{new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(entry.created_at))}</small>
+                  </span>
+                  <em className={`is-${entry.status || 'complete'}`}>
+                    {entry.status === 'needs_review' ? 'Needs review' : entry.status === 'failed' ? 'Failed' : entry.status === 'generating' ? 'Generating' : 'Complete'}
+                  </em>
+                </summary>
+                <dl>
+                  <div><dt>Plan</dt><dd>{entry.weekly_plan ? 'Weekly lesson plan' : 'Lesson plan'}</dd></div>
+                  {entry.term && <div><dt>Term</dt><dd>{entry.term}</dd></div>}
+                  {entry.week_number && <div><dt>Week</dt><dd>{entry.week_number}</dd></div>}
+                  {entry.class_stream && <div><dt>Class / stream</dt><dd>{entry.class_stream}</dd></div>}
+                  {entry.lesson_count && <div><dt>Number of lessons</dt><dd>{entry.lesson_count}</dd></div>}
+                  {entry.lesson_count_mode && <div><dt>Lesson count</dt><dd>{entry.lesson_count_mode === 'teacher_selected' ? 'Teacher selected' : 'AI decided'}</dd></div>}
+                  {entry.teaching_days?.length > 0 && <div><dt>Teaching days</dt><dd>{entry.teaching_days.join(', ')}</dd></div>}
+                  {entry.date_range?.start && <div><dt>Date range</dt><dd>{entry.date_range.start} – {entry.date_range.end}</dd></div>}
+                  {entry.duration_minutes && <div><dt>Duration</dt><dd>{entry.duration_minutes} minutes</dd></div>}
+                  {entry.class_size && <div><dt>Class size</dt><dd>{entry.class_size} learners</dd></div>}
+                  {entry.indicator_codes?.length > 0 && <div><dt>Indicators</dt><dd>{entry.indicator_codes.join(', ')}</dd></div>}
+                </dl>
+              </details>
+            ))}
+          </div>
+        </aside>
       )}
+    </div>
+  ) : null;
+
+  return (
+    <div className="learner-plan-wizard" ref={wizardTopRef} data-step-direction={stepDirection} data-active-step={activeStep}>
       <div className="wizard-main">
         <WizardBreadcrumbs
           activeStep={activeStep}
@@ -1643,19 +1704,20 @@ export default function CurriculumSelector({
           goToStep={goToStep}
           isLearnerNotes={isLearnerNotes}
           levelOptions={levelOptions}
+          rightSlot={historyControl}
           selectedIndicatorCodes={selectedIndicatorCodes}
           selectedLevel={selectedLevel}
           selectedSubject={selectedSubject}
           subjectOptions={subjectOptions}
           weekNumber={weekNumber}
         />
-        {activeStep > 5 && requiresPerformanceIndicators && !hasEnteredPerformanceIndicators && (
+        {activeStep > 6 && requiresPerformanceIndicators && !hasEnteredPerformanceIndicators && (
           <div className="wizard-retry-banner" role="alert">
             <div className="retry-banner-text">
               <strong>Performance indicators required</strong>
               <p>Add at least one performance indicator for each selected NaCCA indicator before continuing.</p>
             </div>
-            <button type="button" className="btn-retry-now" onClick={() => goToStep(5)}>
+            <button type="button" className="btn-retry-now" onClick={() => goToStep(6)}>
               Add performance indicators
             </button>
           </div>
@@ -1693,21 +1755,26 @@ export default function CurriculumSelector({
             weekNumber={weekNumber}
             dateRangeStart={dateRangeStart}
             dateRangeEnd={dateRangeEnd}
-            term={term}
-            classStream={classStream}
             handleUseCurrentWeek={handleUseCurrentWeek}
             setDateRangeStart={setDateRangeStart}
             setDateRangeEnd={setDateRangeEnd}
             handleWeekStartChange={handleWeekStartChange}
             setWeekNumber={setWeekNumber}
-            setTerm={setTerm}
-            setClassStream={setClassStream}
             isStep3Valid={isStep3Valid}
             loadingTree={loadingTree}
             goToStep={goToStep}
           />
         )}
-        {activeStep === 4 && (
+        {!isLearnerNotes && activeStep === 4 && (
+          <StepTermStream
+            term={term}
+            classStream={classStream}
+            setTerm={setTerm}
+            setClassStream={setClassStream}
+            goToStep={goToStep}
+          />
+        )}
+        {activeStep === 5 && (
           <Step4TopicCascade
             selectedSubject={selectedSubject}
             selectedLevel={selectedLevel}
@@ -1727,7 +1794,7 @@ export default function CurriculumSelector({
             goToStep={goToStep}
           />
         )}
-        {activeStep === 5 && (
+        {activeStep === 6 && (
           <Step5Indicators
             docType={docType}
             selectedIndicatorCodes={selectedIndicatorCodes}
@@ -1761,7 +1828,7 @@ export default function CurriculumSelector({
             goToStep={goToStep}
           />
         )}
-        {!isLearnerNotes && activeStep === 6 && (
+        {!isLearnerNotes && activeStep === 7 && (
           <Step6TeachingTime
             docType={docType}
             lessonCountMode={lessonCountMode}
@@ -1777,7 +1844,7 @@ export default function CurriculumSelector({
             SelectionList={SelectionList}
           />
         )}
-        {!isLearnerNotes && activeStep === 7 && (
+        {!isLearnerNotes && activeStep === 8 && (
           <Step7ClassDetails
             classSize={classSize}
             setClassSize={setClassSize}
@@ -1788,7 +1855,7 @@ export default function CurriculumSelector({
             goToStep={goToStep}
           />
         )}
-        {activeStep === 8 && (
+        {activeStep === 9 && (
           <Step8ReviewGenerate
             isLearnerNotes={isLearnerNotes}
             selectedLevel={selectedLevel}
@@ -1840,6 +1907,7 @@ export default function CurriculumSelector({
         rateLimitBlocked={rateLimitBlocked}
         performanceIndicatorRateLimited={performanceIndicatorRateLimited}
         needsPerformanceIndicators={requiresPerformanceIndicators && selectedIndicatorCodes.length > 0 && !hasEnteredPerformanceIndicators}
+        onAddIndicatorsClick={handleAddIndicatorsClick}
       />
       <NetlifyErrorBar
         error={generateError || treeError || performanceIndicatorError}

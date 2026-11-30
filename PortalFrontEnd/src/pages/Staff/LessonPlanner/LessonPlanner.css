@@ -5954,8 +5954,9 @@ td:nth-child(3) .activity-action-item::before {
 }
 
 .learner-plan-wizard { position: relative; }
-.lesson-generation-history { position: relative; z-index: 24; display: flex; justify-content: flex-end; margin: 0 0 8px; }
-.lesson-generation-history-toggle { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; padding: 0 12px; color: var(--color-text-secondary, #9aadc2); background: var(--color-surface, #122238); border: 1px solid var(--glass-border, rgba(148, 163, 184, .2)); border-radius: 12px; cursor: pointer; font: inherit; font-size: .78rem; font-weight: 700; transition: color .16s ease, background .16s ease, border-color .16s ease, transform .16s ease; }
+.lesson-generation-history { position: relative; z-index: 24; display: flex; justify-content: flex-end; margin: 0; }
+.lesson-generation-history-toggle { display: inline-flex; min-height: 36px; align-items: center; gap: 7px; padding: 0 11px; color: var(--color-text-secondary, #9aadc2); background: var(--color-surface, #122238); border: 1px solid var(--glass-border, rgba(148, 163, 184, .2)); border-radius: 999px; cursor: pointer; font: inherit; font-size: .74rem; font-weight: 700; transition: color .16s ease, background .16s ease, border-color .16s ease, transform .16s ease; }
+.lesson-generation-history-toggle.is-empty-count { background: transparent; border-color: rgba(148, 163, 184, .16); }
 .lesson-generation-history-toggle:hover,
 .lesson-generation-history-toggle[aria-expanded='true'] { color: var(--color-text-primary, #f1f5f9); background: var(--color-surface-hover, #182b41); border-color: var(--primary-accent, #38bdf8); }
 .lesson-generation-history-toggle:active { transform: scale(.97); }

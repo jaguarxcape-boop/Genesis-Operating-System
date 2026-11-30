@@ -14,23 +14,24 @@ export const PERFORMANCE_OBJECTIVE_VERBS = [
   'test', 'trace', 'translate', 'use', 'verify'
 ];
 
-export const WIZARD_STEP_VERSION = 4;
+export const WIZARD_STEP_VERSION = 5;
 
 export const LESSON_PLAN_STEPS = [
   { id: 1, label: 'Material Type' },
   { id: 2, label: 'Class & Subject' },
   { id: 3, label: 'Academic Week' },
-  { id: 4, label: 'Topic' },
-  { id: 5, label: 'Indicators' },
-  { id: 6, label: 'Teaching Time' },
-  { id: 7, label: 'Class Details' },
-  { id: 8, label: 'Review & Generate' },
+  { id: 4, label: 'Term & Stream' },
+  { id: 5, label: 'Topic' },
+  { id: 6, label: 'Indicators' },
+  { id: 7, label: 'Teaching Time' },
+  { id: 8, label: 'Class Details' },
+  { id: 9, label: 'Review & Generate' },
 ];
 
 export const LEARNER_NOTES_STEPS = [
   { id: 1, label: 'Material Type' },
   { id: 2, label: 'Class & Subject' },
-  { id: 4, label: 'Topic' },
-  { id: 5, label: 'Indicators' },
-  { id: 8, label: 'Review & Generate' },
+  { id: 5, label: 'Topic' },
+  { id: 6, label: 'Indicators' },
+  { id: 9, label: 'Review & Generate' },
 ];

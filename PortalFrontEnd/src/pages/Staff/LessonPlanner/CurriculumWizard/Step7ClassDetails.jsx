@@ -68,8 +68,8 @@ export default function Step7ClassDetails({
       </div>
 
       <div className="wizard-step-footer step-footer-split mt-4">
-        <button type="button" className="btn-wizard-back" onClick={() => goToStep(6)}><ArrowLeft size={16} /><span>Back to Teaching Time</span></button>
-        <button type="button" className="btn-wizard-next" disabled={!isStep7Valid} onClick={() => goToStep(8)}><span>Review plan</span><ArrowRight size={17} /></button>
+        <button type="button" className="btn-wizard-back" onClick={() => goToStep(7)}><ArrowLeft size={16} /><span>Back to Teaching Time</span></button>
+        <button type="button" className="btn-wizard-next" disabled={!isStep7Valid} onClick={() => goToStep(9)}><span>Review plan</span><ArrowRight size={17} /></button>
       </div>
     </div>
   );

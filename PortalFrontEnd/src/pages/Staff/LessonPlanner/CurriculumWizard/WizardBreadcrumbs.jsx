@@ -18,6 +18,7 @@ export default function WizardBreadcrumbs({
   goToStep,
   isLearnerNotes,
   levelOptions,
+  rightSlot = null,
   selectedIndicatorCodes,
   selectedLevel,
   selectedSubject,
@@ -42,8 +43,8 @@ export default function WizardBreadcrumbs({
     if (selectedLevel) breadcrumbItems.push({ id: 'level', label: levelLabel, step: 2, canClick: canGoToStep(2) });
     if (selectedSubject) breadcrumbItems.push({ id: 'subject', label: subjectLabel, step: 2, canClick: canGoToStep(2) });
 
-    if (currentStrand?.name) breadcrumbItems.push({ id: 'strand', label: currentStrand.name, step: 4, canClick: canGoToStep(4) });
-    if (currentSubStrand?.name) breadcrumbItems.push({ id: 'substrand', label: currentSubStrand.name, step: 4, canClick: canGoToStep(4) });
+    if (currentStrand?.name) breadcrumbItems.push({ id: 'strand', label: currentStrand.name, step: 5, canClick: canGoToStep(5) });
+    if (currentSubStrand?.name) breadcrumbItems.push({ id: 'substrand', label: currentSubStrand.name, step: 5, canClick: canGoToStep(5) });
 
     const contentStandard = currentSubStrand?.content_standards?.find((standard) =>
       standard.indicators?.some((indicator) => selectedIndicatorCodes.includes(indicator.code))
@@ -52,8 +53,8 @@ export default function WizardBreadcrumbs({
       breadcrumbItems.push({
         id: 'content-standard',
         label: contentStandard.description || contentStandard.name || contentStandard.code,
-        step: 5,
-        canClick: canGoToStep(5),
+        step: 6,
+        canClick: canGoToStep(6),
       });
     }
 
@@ -67,8 +68,8 @@ export default function WizardBreadcrumbs({
       breadcrumbItems.push({
         id: 'indicators',
         label: indicatorLabels.length === 1 ? indicatorLabels[0] : `${indicatorLabels.length} indicators`,
-        step: 5,
-        canClick: canGoToStep(5),
+        step: 6,
+        canClick: canGoToStep(6),
       });
     }
 
@@ -76,15 +77,15 @@ export default function WizardBreadcrumbs({
       if (activeStep >= 4 && weekNumber) {
         breadcrumbItems.push({ id: 'academic-week', label: `Week ${weekNumber}`, step: 3, canClick: canGoToStep(3) });
       }
-      if (activeStep >= 7 && durationMinutes) {
-        breadcrumbItems.push({ id: 'teaching-time', label: `${durationMinutes} min`, step: 6, canClick: canGoToStep(6) });
+      if (activeStep >= 8 && durationMinutes) {
+        breadcrumbItems.push({ id: 'teaching-time', label: `${durationMinutes} min`, step: 7, canClick: canGoToStep(7) });
       }
-      if (activeStep >= 8 && classSize) {
+      if (activeStep >= 9 && classSize) {
         breadcrumbItems.push({
           id: 'class-details',
           label: classStream ? `${classStream} · ${classSize} learners` : `${classSize} learners`,
-          step: 7,
-          canClick: canGoToStep(7),
+          step: 8,
+          canClick: canGoToStep(8),
         });
       }
     }
@@ -92,8 +93,8 @@ export default function WizardBreadcrumbs({
     breadcrumbItems.push({
       id: 'review',
       label: isLearnerNotes ? 'Review Learner Notes' : 'Review & Generate',
-      step: 8,
-      canClick: canGoToStep(8),
+      step: 9,
+      canClick: canGoToStep(9),
     });
 
     const activeIndex = breadcrumbItems.map((item) => item.step).lastIndexOf(activeStep);
@@ -178,39 +179,54 @@ export default function WizardBreadcrumbs({
     );
   };
 
+  const hasPathContent = visibleHierarchyItems.length > 0 || activeStep === 1 || visibleSummaryItems.length > 0;
+
   return (
     <nav className="wizard-breadcrumbs" ref={navRef} aria-label="Curriculum path">
-      {materialItem && (
-        <div className="breadcrumb-title-row">
-          {renderItem(materialItem)}
-        </div>
-      )}
-      {visibleHierarchyItems.length > 0 && (
-        <div className="breadcrumb-hierarchy-row">
-          {visibleHierarchyItems.map((item, index) => (
-            <React.Fragment key={item.id}>
-              {index > 0 && <span className="breadcrumb-separator" aria-hidden="true">/</span>}
-              {renderItem(item)}
-            </React.Fragment>
-          ))}
-          {activeStep === 1 && (
-            <>
-              {visibleHierarchyItems.length > 0 && <span className="breadcrumb-separator" aria-hidden="true">/</span>}
-              <span className="breadcrumb-current-location" aria-current="step">Create material</span>
-            </>
+      {(materialItem || rightSlot) && (
+        <div className="breadcrumb-header-row">
+          {materialItem ? (
+            <div className="breadcrumb-title-row">
+              {renderItem(materialItem)}
+            </div>
+          ) : <span />}
+          {rightSlot && (
+            <div className="breadcrumb-right-slot">
+              {rightSlot}
+            </div>
           )}
         </div>
       )}
-      {activeStep === 1 && visibleHierarchyItems.length === 0 && (
-        <div className="breadcrumb-hierarchy-row">
-          <span className="breadcrumb-current-location" aria-current="step">Create material</span>
-        </div>
-      )}
-      {visibleSummaryItems.length > 0 && (
-        <div className="breadcrumb-summary-row">
-          {visibleSummaryItems.map((item) => (
-            <React.Fragment key={item.id}>{renderItem(item, 'chip')}</React.Fragment>
-          ))}
+      {hasPathContent && (
+        <div className="breadcrumb-path-row">
+          {visibleHierarchyItems.length > 0 && (
+            <div className="breadcrumb-hierarchy-row">
+              {visibleHierarchyItems.map((item, index) => (
+                <React.Fragment key={item.id}>
+                  {index > 0 && <span className="breadcrumb-separator" aria-hidden="true">/</span>}
+                  {renderItem(item)}
+                </React.Fragment>
+              ))}
+              {activeStep === 1 && (
+                <>
+                  {visibleHierarchyItems.length > 0 && <span className="breadcrumb-separator" aria-hidden="true">/</span>}
+                  <span className="breadcrumb-current-location" aria-current="step">Create material</span>
+                </>
+              )}
+            </div>
+          )}
+          {activeStep === 1 && visibleHierarchyItems.length === 0 && (
+            <div className="breadcrumb-hierarchy-row">
+              <span className="breadcrumb-current-location" aria-current="step">Create material</span>
+            </div>
+          )}
+          {visibleSummaryItems.length > 0 && (
+            <div className="breadcrumb-summary-row">
+              {visibleSummaryItems.map((item) => (
+                <React.Fragment key={item.id}>{renderItem(item, 'chip')}</React.Fragment>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </nav>

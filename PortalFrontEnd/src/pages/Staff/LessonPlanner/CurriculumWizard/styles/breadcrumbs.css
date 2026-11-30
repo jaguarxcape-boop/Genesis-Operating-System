@@ -5,31 +5,52 @@
 
 .wizard-breadcrumbs {
   display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
   position: sticky;
   top: 0;
   z-index: 40;
   width: 100%;
   max-width: 100%;
-  padding: 8px 12px 12px;
+  padding: 8px 12px 10px;
   margin: 0;
   box-sizing: border-box;
   background: var(--apple-glass-bg);
   backdrop-filter: var(--apple-blur);
   -webkit-backdrop-filter: var(--apple-blur);
   border-bottom: 1px solid var(--apple-glass-border);
-  overflow-x: hidden;
-  overflow-y: hidden;
+  overflow: visible;
   white-space: nowrap;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
   transition: background-color 200ms var(--apple-spring-fast), border-color 200ms var(--apple-spring-fast);
 }
 
-.wizard-breadcrumbs::-webkit-scrollbar {
+.breadcrumb-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 36px;
+}
+
+.breadcrumb-right-slot {
+  flex: 0 0 auto;
+}
+
+.breadcrumb-path-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.breadcrumb-path-row::-webkit-scrollbar {
   display: none;
 }
 
@@ -38,14 +59,18 @@
 .breadcrumb-summary-row {
   display: flex;
   align-items: center;
-  width: 100%;
   max-width: 100%;
 }
 
 .breadcrumb-title-row {
   min-height: 24px;
   width: auto;
-  flex: 0 0 auto;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.breadcrumb-title-row .breadcrumb-text {
+  max-width: none;
 }
 
 .breadcrumb-title-row .breadcrumb-segment,
@@ -53,31 +78,23 @@
   padding: 0;
   color: var(--apple-accent);
   font-size: 0.78rem;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: var(--apple-tracking-eyebrow);
   text-transform: uppercase;
 }
 
 .breadcrumb-hierarchy-row {
   gap: 6px;
-  min-height: 32px;
+  min-height: 30px;
   width: auto;
-  flex: 1 1 auto;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.breadcrumb-hierarchy-row::-webkit-scrollbar,
-.breadcrumb-summary-row::-webkit-scrollbar {
-  display: none;
+  flex: 0 0 auto;
 }
 
 .breadcrumb-summary-row {
-  gap: 8px;
-  padding-top: 6px;
-  flex-basis: 100%;
-  overflow-x: auto;
-  scrollbar-width: none;
+  gap: 6px;
+  padding-top: 0;
+  width: auto;
+  flex: 0 0 auto;
 }
 
 /* Breadcrumb Chip (Apple Segmented Pill) */
@@ -215,10 +232,13 @@
   margin: 0 1px;
 }
 
-/* Keep the first-step path compact and make the current destination easy to scan. */
-.wizard-breadcrumbs {
-  gap: 6px;
-  padding-block: 6px 9px;
+/* Dot separator between path and chips */
+.breadcrumb-path-row .breadcrumb-hierarchy-row + .breadcrumb-summary-row::before {
+  content: '·';
+  color: var(--apple-text-tertiary);
+  font-size: 0.8rem;
+  flex-shrink: 0;
+  padding: 0 2px;
 }
 
 .breadcrumb-current-location {
@@ -234,16 +254,20 @@
 
 .breadcrumb-hierarchy-row { min-height: 28px; }
 
-/* Scroll margin anchor */
+/* Scroll margin anchor: account for the taller header (title row + path row) */
 .learner-plan-wizard .wizard-step-container {
-  scroll-margin-top: 72px;
+  scroll-margin-top: 90px;
 }
 
 /* Responsive Breakpoints */
 @media (max-width: 768px) {
   .wizard-breadcrumbs {
-    gap: 6px;
-    padding: 6px 10px 10px;
+    gap: 4px;
+    padding: 6px 10px 9px;
+  }
+
+  .breadcrumb-header-row {
+    min-height: 32px;
   }
 
   .breadcrumb-btn,
@@ -254,9 +278,9 @@
   }
 
   .breadcrumb-chip {
-    min-height: 30px;
+    min-height: 28px;
     padding: 2px 10px;
-    font-size: 0.78rem;
+    font-size: 0.76rem;
   }
 
   .breadcrumb-text {
@@ -275,10 +299,15 @@
   .breadcrumb-segment--active {
     font-size: 0.75rem;
     padding: 2px 4px;
-    min-height: 28px;
+    min-height: 26px;
   }
 
   .breadcrumb-text {
     max-width: 88px;
+  }
+
+  /* Never clip the material type label (WEEKLY LESSON PLAN) */
+  .breadcrumb-title-row .breadcrumb-text {
+    max-width: none;
   }
 }

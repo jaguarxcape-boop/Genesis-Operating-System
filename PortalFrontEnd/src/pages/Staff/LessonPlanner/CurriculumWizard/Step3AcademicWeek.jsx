@@ -5,15 +5,11 @@ export default function Step3AcademicWeek({
   weekNumber,
   dateRangeStart,
   dateRangeEnd,
-  term,
-  classStream,
   handleUseCurrentWeek,
   setDateRangeStart,
   setDateRangeEnd,
   handleWeekStartChange,
   setWeekNumber,
-  setTerm,
-  setClassStream,
   isStep3Valid,
   loadingTree,
   goToStep,
@@ -88,21 +84,10 @@ export default function Step3AcademicWeek({
             <span className="selector-hint">Suggested from the start date; change it if your school counts weeks differently.</span>
           </div>
         </div>
-        <details className="academic-week-details">
-          <summary>
-            <span>Term and class stream</span>
-            {(term || classStream) && <small>{[term, classStream].filter(Boolean).join(' · ')}</small>}
-            <span className="disclosure-chevron" aria-hidden="true">▾</span>
-          </summary>
-          <div className="academic-week-details-fields">
-            <div className="selector-field"><label className="selector-label" htmlFor="planner-term">Academic term (optional)</label><input id="planner-term" maxLength={80} value={term} onChange={(event) => setTerm(event.target.value)} className="logistics-input" placeholder="e.g. Term 1" /></div>
-            <div className="selector-field"><label className="selector-label" htmlFor="planner-stream">Class / stream (optional)</label><input id="planner-stream" maxLength={80} value={classStream} onChange={(event) => setClassStream(event.target.value)} className="logistics-input" placeholder="e.g. Basic 5 Blue" /></div>
-          </div>
-        </details>
       </div>
       <div className="wizard-step-footer step-footer-split mt-4">
         <button type="button" className="btn-wizard-back" onClick={() => goToStep(2)}><ArrowLeft size={16} /><span>Back to class &amp; subject</span></button>
-        <button type="button" className="btn-wizard-next" disabled={!isStep3Valid || loadingTree} onClick={() => goToStep(4)}><span>Continue to topic</span><ArrowRight size={17} /></button>
+        <button type="button" className="btn-wizard-next" disabled={!isStep3Valid || loadingTree} onClick={() => goToStep(4)}><span>Continue to term &amp; stream</span><ArrowRight size={17} /></button>
       </div>
     </div>
   );
