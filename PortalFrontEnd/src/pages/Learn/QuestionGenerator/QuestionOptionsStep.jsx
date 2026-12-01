@@ -1,54 +1,17 @@
 import React, { useEffect, useRef } from 'react';
-import { BookOpenCheck, ClipboardList } from 'lucide-react';
-import { BLOOM_LABELS, BLOOM_HELP, DIFFICULTY_LABELS, DIFFICULTY_HELP, normalizeBloomLevels } from './constants';
+import { AlertTriangle, BookOpenCheck, Check, ClipboardList, Lock, Minus, Plus } from 'lucide-react';
+import {
+  BLOOM_LABELS,
+  BLOOM_HELP,
+  DIFFICULTY_LABELS,
+  DIFFICULTY_HELP,
+  RESPONSE_TYPE_OPTIONS,
+  formatBloomSummary,
+  getOptionCompatibilityWarning,
+  normalizeBloomLevels,
+} from './constants';
 
 function SubjectiveAdvancedFormatting({ partLayout, setPartLayout, subquestionPattern, setSubquestionPattern, customSubquestionCount, setCustomSubquestionCount, resolvedSubquestionCount, subquestionPatternValid, quantity, showQuantityError, customSubquestionCountRef, playSelect, formattingOptionsOpen, setFormattingOptionsOpen }) {
-  const selectedBlooms = normalizeBloomLevels(bloom);
-  const toggleBloom = (level) => {
-    const isSelected = selectedBlooms.includes(level);
-    if (isSelected && selectedBlooms.length === 1) return;
-    const next = isSelected
-      ? selectedBlooms.filter((item) => item !== level)
-      : [...selectedBlooms, level].sort((a, b) => a - b);
-    setBloom(next);
-    playSelect?.();
-  };
-
-  const renderThinkingSkillField = () => (
-    <div className="public-questions-bloom-field">
-      <span className="public-questions-field-label" id="question-bloom-label">
-        Thinking skill <small className="public-questions-field-sub">(Select one or more)</small>
-      </span>
-      <div
-        id="question-bloom"
-        className="public-questions-bloom-grid"
-        role="group"
-        aria-labelledby="question-bloom-label"
-        aria-describedby="question-bloom-hint"
-        tabIndex={-1}
-      >
-        {Object.entries(BLOOM_LABELS).map(([value, label]) => {
-          const numericValue = Number(value);
-          const isSelected = selectedBlooms.includes(numericValue);
-          return (
-            <button
-              key={value}
-              type="button"
-              className={`public-questions-bloom-chip${isSelected ? ' is-selected' : ''}`}
-              aria-pressed={isSelected}
-              onClick={() => toggleBloom(numericValue)}
-            >
-              <span>{label}</span>
-            </button>
-          );
-        })}
-      </div>
-      <small id="question-bloom-hint">
-        {selectedBlooms.map((lvl) => `${BLOOM_LABELS[lvl]}: ${BLOOM_HELP[lvl]}`).join(' · ')}
-      </small>
-    </div>
-  );
-
   return (
     <details className="public-questions-advanced-options public-questions-format-options" open={formattingOptionsOpen}
       onToggle={(event) => setFormattingOptionsOpen?.(event.currentTarget.open)}>
@@ -197,16 +160,55 @@ export default function QuestionOptionsStep({
               aria-pressed={isSelected}
               onClick={() => toggleBloom(numericValue)}
             >
+              {isSelected && <Check size={14} strokeWidth={2.8} aria-hidden="true" />}
               <span>{label}</span>
             </button>
           );
         })}
       </div>
-      <small id="question-bloom-hint">
-        {selectedBlooms.map((lvl) => `${BLOOM_LABELS[lvl]}: ${BLOOM_HELP[lvl]}`).join(' · ')}
+      <small id="question-bloom-hint" className="public-questions-bloom-hint">
+        {selectedBlooms.map((lvl) => BLOOM_HELP[lvl]).join(' · ')}
       </small>
     </div>
   );
+
+  const renderDifficultyField = () => (
+    <div className="public-questions-option-col">
+      <span className="public-questions-field-label" id="question-difficulty-label">Difficulty</span>
+      <div
+        id="question-difficulty"
+        className="public-questions-segmented"
+        role="radiogroup"
+        aria-labelledby="question-difficulty-label"
+        aria-describedby="question-difficulty-hint"
+        tabIndex={-1}
+      >
+        {Object.entries(DIFFICULTY_LABELS).map(([value, label]) => {
+          const isSelected = difficulty === value;
+          return (
+            <button
+              key={value}
+              type="button"
+              role="radio"
+              aria-checked={isSelected}
+              className={`public-questions-segment-btn${isSelected ? ' is-selected' : ''}`}
+              onClick={() => { setDifficulty(value); playSelect?.(); }}
+            >
+              <span>{label}</span>
+            </button>
+          );
+        })}
+      </div>
+      <small id="question-difficulty-hint">{DIFFICULTY_HELP[difficulty]}</small>
+    </div>
+  );
+
+  const compatibilityWarning = getOptionCompatibilityWarning({
+    questionFormat,
+    bloomLevels: selectedBlooms,
+  });
+  const numericQuantity = Math.max(1, Number(quantity) || 1);
+  const selectedFormatOption = RESPONSE_TYPE_OPTIONS.find((opt) => opt.value === questionFormat) || RESPONSE_TYPE_OPTIONS[0];
 
   return (
     <>
@@ -246,22 +248,45 @@ export default function QuestionOptionsStep({
       )}
 
       <div className="public-questions-fields">
-        <div className="public-questions-required-field">
-          <label htmlFor="question-format">Response type</label>
-          <select
+        <div className="public-questions-option-col">
+          <span className="public-questions-field-label" id="question-format-label">Response type</span>
+          <div
             id="question-format"
-            value={questionFormat}
-            onChange={(event) => {
-              setQuestionFormat(event.target.value);
-              playSelect?.();
-            }}
+            className="public-questions-segmented"
+            role="radiogroup"
+            aria-labelledby="question-format-label"
+            aria-describedby="question-format-hint"
+            tabIndex={-1}
           >
-            <option value="multiple_choice">Multiple choice</option>
-            <option value="subjective" disabled={!subjectiveAllowed}>Written response — Primary Mathematics</option>
-          </select>
-          <small>{subjectiveAllowed
-            ? 'Written response questions include model answers and step-by-step marking guidance.'
-            : 'Written response generation is currently available for Basic 1 to Basic 6 Mathematics.'}</small>
+            {RESPONSE_TYPE_OPTIONS.map((option) => {
+              const available = option.isAvailable({ subjectiveAllowed });
+              const isSelected = questionFormat === option.value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={isSelected}
+                  disabled={!available}
+                  title={!available ? option.lockedReason : undefined}
+                  className={`public-questions-segment-btn${isSelected ? ' is-selected' : ''}${!available ? ' is-locked' : ''}`}
+                  onClick={() => {
+                    if (!available) return;
+                    setQuestionFormat(option.value);
+                    playSelect?.();
+                  }}
+                >
+                  {!available && <Lock size={13} aria-hidden="true" />}
+                  <span>{option.label}</span>
+                </button>
+              );
+            })}
+          </div>
+          <small id="question-format-hint">
+            {!subjectiveAllowed
+              ? `${selectedFormatOption.shortHint} Written response: Basic 1–6 Maths only.`
+              : selectedFormatOption.shortHint}
+          </small>
         </div>
 
         {questionFormat === 'subjective' ? (
@@ -275,53 +300,7 @@ export default function QuestionOptionsStep({
                   : value === 10
                     ? { title: 'Standard class test', duration: 'About 40 minutes' }
                     : { title: 'End-of-topic assessment', duration: 'About 60 minutes' };
-                const selectedBlooms = normalizeBloomLevels(bloom);
-  const toggleBloom = (level) => {
-    const isSelected = selectedBlooms.includes(level);
-    if (isSelected && selectedBlooms.length === 1) return;
-    const next = isSelected
-      ? selectedBlooms.filter((item) => item !== level)
-      : [...selectedBlooms, level].sort((a, b) => a - b);
-    setBloom(next);
-    playSelect?.();
-  };
-
-  const renderThinkingSkillField = () => (
-    <div className="public-questions-bloom-field">
-      <span className="public-questions-field-label" id="question-bloom-label">
-        Thinking skill <small className="public-questions-field-sub">(Select one or more)</small>
-      </span>
-      <div
-        id="question-bloom"
-        className="public-questions-bloom-grid"
-        role="group"
-        aria-labelledby="question-bloom-label"
-        aria-describedby="question-bloom-hint"
-        tabIndex={-1}
-      >
-        {Object.entries(BLOOM_LABELS).map(([value, label]) => {
-          const numericValue = Number(value);
-          const isSelected = selectedBlooms.includes(numericValue);
-          return (
-            <button
-              key={value}
-              type="button"
-              className={`public-questions-bloom-chip${isSelected ? ' is-selected' : ''}`}
-              aria-pressed={isSelected}
-              onClick={() => toggleBloom(numericValue)}
-            >
-              <span>{label}</span>
-            </button>
-          );
-        })}
-      </div>
-      <small id="question-bloom-hint">
-        {selectedBlooms.map((lvl) => `${BLOOM_LABELS[lvl]}: ${BLOOM_HELP[lvl]}`).join(' · ')}
-      </small>
-    </div>
-  );
-
-  return (
+                return (
                 <label key={value} className={!customQuestionRange && Number(quantity) === value ? 'is-selected' : ''}>
                   <input type="radio" name="subjective-question-range" value={value}
                     checked={!customQuestionRange && Number(quantity) === value}
@@ -363,31 +342,79 @@ export default function QuestionOptionsStep({
             </small>
           </fieldset>
         ) : (
-          <div className={`public-questions-required-field${showQuantityError && !quantityValid ? ' is-invalid' : ''}`}>
-            <label htmlFor="question-count">Number of questions <span className="public-questions-required-marker" aria-hidden="true">*</span>
-              <span className="public-questions-required-label">(Required)</span></label>
-            <div className="public-questions-count-field">
-              <input ref={questionCountRef} id="question-count" type="number" min="1" max="40" step="1" required value={quantity}
-                aria-invalid={showQuantityError && !quantityValid} aria-describedby="question-count-hint"
-                onChange={(event) => {
-                  let value = event.target.value;
-                  if (value !== '' && Number(value) > 40) value = '40';
-                  setQuantity(value);
-                  setQuantityEdited(true);
-                }} />
+          <div className={`public-questions-option-col public-questions-required-field${showQuantityError && !quantityValid ? ' is-invalid' : ''}`}>
+            <label htmlFor="question-count">Number of questions</label>
+            <div className="public-questions-count-row">
+              <div className="public-questions-stepper">
+                <button
+                  type="button"
+                  className="public-questions-stepper-btn"
+                  aria-label="Decrease question count"
+                  disabled={numericQuantity <= 1}
+                  onClick={() => {
+                    setQuantity(Math.max(1, numericQuantity - 1));
+                    setQuantityEdited(true);
+                    playSelect?.();
+                  }}
+                >
+                  <Minus size={14} aria-hidden="true" />
+                </button>
+                <input
+                  ref={questionCountRef}
+                  id="question-count"
+                  type="number"
+                  min="1"
+                  max="40"
+                  step="1"
+                  required
+                  value={quantity}
+                  aria-invalid={showQuantityError && !quantityValid}
+                  aria-describedby="question-count-hint"
+                  onChange={(event) => {
+                    let value = event.target.value;
+                    if (value !== '' && Number(value) > 40) value = '40';
+                    setQuantity(value);
+                    setQuantityEdited(true);
+                  }}
+                />
+                <button
+                  type="button"
+                  className="public-questions-stepper-btn"
+                  aria-label="Increase question count"
+                  disabled={numericQuantity >= 40}
+                  onClick={() => {
+                    setQuantity(Math.min(40, numericQuantity + 1));
+                    setQuantityEdited(true);
+                    playSelect?.();
+                  }}
+                >
+                  <Plus size={14} aria-hidden="true" />
+                </button>
+              </div>
               <div className="public-questions-presets" role="group" aria-label="Quick question counts">
                 {[5, 10, 20, 40].map((value) => (
-                  <button type="button" key={value} aria-label={`${value} questions`} aria-pressed={Number(quantity) === value}
+                  <button
+                    type="button"
+                    key={value}
+                    aria-label={`${value} questions`}
+                    aria-pressed={Number(quantity) === value}
                     className={Number(quantity) === value ? 'selected' : ''}
-                    onClick={() => { setQuantity(value); setQuantityEdited(true); playSelect?.(); }}>{value}</button>
+                    onClick={() => { setQuantity(value); setQuantityEdited(true); playSelect?.(); }}
+                  >
+                    {value}
+                  </button>
                 ))}
               </div>
             </div>
-            <small id="question-count-hint" className={showQuantityError && !quantityValid ? 'public-questions-field-error' : ''}>
-              {!quantityInRange ? 'Enter a whole number between 1 and 40.' : !quantityValid
-                ? `Choose at least ${selectedIndicators.length} questions, one for each selected indicator.`
-                : mode === 'mock' ? `Suggested: ${suggestedQuantity} questions for ${selectedIndicators.length} selected indicator${selectedIndicators.length === 1 ? '' : 's'}. You can change this.` : 'Choose between 1 and 40.'}
-            </small>
+            {(showQuantityError && !quantityValid) || mode === 'mock' ? (
+              <small id="question-count-hint" className={showQuantityError && !quantityValid ? 'public-questions-field-error' : ''}>
+                {!quantityInRange ? 'Enter a whole number between 1 and 40.' : !quantityValid
+                  ? `Choose at least ${selectedIndicators.length} questions, one for each selected indicator.`
+                  : `Suggested: ${suggestedQuantity} for ${selectedIndicators.length} selected indicator${selectedIndicators.length === 1 ? '' : 's'}.`}
+              </small>
+            ) : (
+              <small id="question-count-hint">1 to 40 questions.</small>
+            )}
           </div>
         )}
 
@@ -416,37 +443,32 @@ export default function QuestionOptionsStep({
             <summary>More assessment options <span>Thinking skill and difficulty</span></summary>
             <p>Optional refinements for the overall thinking demand and challenge level.</p>
             <div className="public-questions-advanced-fields">
+              {renderDifficultyField()}
               {renderThinkingSkillField()}
-              <div>
-                <label htmlFor="question-difficulty">Difficulty</label>
-                <select id="question-difficulty" value={difficulty} aria-describedby="question-difficulty-hint"
-                  onChange={(event) => { setDifficulty(event.target.value); playSelect?.(); }}>
-                  {Object.entries(DIFFICULTY_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-                </select>
-                <small id="question-difficulty-hint">{DIFFICULTY_HELP[difficulty]}</small>
-              </div>
             </div>
           </details>
         ) : (
           <>
-            <div>
-              <label htmlFor="question-difficulty">Difficulty</label>
-              <select id="question-difficulty" value={difficulty} aria-describedby="question-difficulty-hint"
-                onChange={(event) => { setDifficulty(event.target.value); playSelect?.(); }}>
-                {Object.entries(DIFFICULTY_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-              </select>
-              <small id="question-difficulty-hint">{DIFFICULTY_HELP[difficulty]}</small>
-            </div>
+            {renderDifficultyField()}
             {renderThinkingSkillField()}
           </>
         )}
       </div>
 
-      <div className="public-questions-tip">
-        <BookOpenCheck size={20} aria-hidden="true" />
-        <p>{questionFormat === 'subjective'
-          ? 'Written questions include model answers and descriptive marking guidance. You can add marks after downloading.'
-          : 'Each question has four answer options. You can review and edit the results before using them.'}</p>
+      {compatibilityWarning && (
+        <div className="public-questions-compat-warning" role="status">
+          <AlertTriangle size={16} aria-hidden="true" />
+          <span>{compatibilityWarning}</span>
+        </div>
+      )}
+
+      <div className="public-questions-live-summary" aria-live="polite">
+        <BookOpenCheck size={17} aria-hidden="true" />
+        <span>
+          <strong>{numericQuantity}</strong> {questionFormat === 'subjective' ? 'written-response' : 'multiple-choice'} question{numericQuantity === 1 ? '' : 's'}
+          {' · '}<strong>{DIFFICULTY_LABELS[difficulty]}</strong>
+          {' · '}<strong>{formatBloomSummary(selectedBlooms)}</strong>
+        </span>
       </div>
     </>
   );

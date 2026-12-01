@@ -6,11 +6,27 @@ export const BLOOM_LABELS = {
 }
 
 export const BLOOM_HELP = {
-  3: 'Use knowledge or a method in a situation.',
-  4: 'Compare information, find patterns, or identify an error.',
-  5: 'Judge a claim, answer, or method using evidence.',
-  6: 'Choose and organize ideas to form a solution or plan.',
+  3: 'Apply: use knowledge or a method in a situation.',
+  4: 'Analyze: compare information, find patterns, or identify an error.',
+  5: 'Evaluate: judge a claim, answer, or method using evidence.',
+  6: 'Create: choose and organize ideas to form a solution or plan.',
 }
+
+export const RESPONSE_TYPE_OPTIONS = [
+  {
+    value: 'multiple_choice',
+    label: 'Multiple choice',
+    shortHint: 'Four answer options (A–D) with explanation.',
+    isAvailable: () => true,
+  },
+  {
+    value: 'subjective',
+    label: 'Written response',
+    shortHint: 'Structured questions with model answers and marking guide.',
+    isAvailable: ({ subjectiveAllowed }) => Boolean(subjectiveAllowed),
+    lockedReason: 'Basic 1–6 Mathematics only',
+  },
+]
 
 const VALID_BLOOM_LEVELS = new Set([3, 4, 5, 6])
 
@@ -29,6 +45,18 @@ export function formatBloomSummary(value) {
     .join(', ')
 }
 
+export function getOptionCompatibilityWarning({ questionFormat, bloomLevels }) {
+  if (questionFormat !== 'multiple_choice') return ''
+  const levels = normalizeBloomLevels(bloomLevels)
+  if (levels.includes(6)) {
+    return 'Create works best with written response. Review generated multiple-choice items carefully.'
+  }
+  if (levels.includes(5)) {
+    return 'Evaluate items can be subtle in multiple choice. Check that distractors stay clearly wrong.'
+  }
+  return ''
+}
+
 export const DIFFICULTY_LABELS = {
   foundation: 'Foundation',
   core: 'Core',
@@ -36,9 +64,9 @@ export const DIFFICULTY_LABELS = {
 }
 
 export const DIFFICULTY_HELP = {
-  foundation: 'Introductory challenge, usually with familiar content and fewer reasoning steps.',
-  core: 'Standard challenge, with familiar content and some reasoning.',
-  extended: 'Greater challenge, often using less familiar contexts or more reasoning steps.',
+  foundation: 'Familiar content, fewer reasoning steps.',
+  core: 'Familiar content, some reasoning.',
+  extended: 'Less familiar contexts, deeper reasoning.',
 }
 
 export const SCOPES = [

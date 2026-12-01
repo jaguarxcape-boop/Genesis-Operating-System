@@ -1185,15 +1185,138 @@
 
 .public-questions-fields {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .public-questions-fields {
+    grid-template-columns: 1fr;
+  }
+}
+
+.public-questions-option-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.public-questions-option-col label {
+  margin-bottom: 0;
+}
+
+.public-questions-segmented {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--learn-surface);
+  border: 1px solid var(--learn-border);
+}
+
+.public-questions button.public-questions-segment-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1 1 0;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--learn-muted);
+  font-size: .84rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background var(--learn-motion-fast) ease, color var(--learn-motion-fast) ease, border-color var(--learn-motion-fast) ease;
+}
+
+.public-questions button.public-questions-segment-btn:hover:not(:disabled) {
+  color: var(--learn-text);
+  background: var(--learn-surface-raised);
+}
+
+.public-questions button.public-questions-segment-btn.is-selected {
+  color: #ffffff;
+  background: #0284c7;
+  border-color: #38bdf8;
+}
+
+.public-questions button.public-questions-segment-btn.is-locked,
+.public-questions button.public-questions-segment-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.public-questions-count-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.public-questions-stepper {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 10px;
+  background: var(--learn-surface);
+  border: 1px solid var(--learn-border);
+  overflow: hidden;
+}
+
+.public-questions button.public-questions-stepper-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--learn-text);
+}
+
+.public-questions button.public-questions-stepper-btn:hover:not(:disabled) {
+  background: var(--learn-surface-raised);
+}
+
+.public-questions .public-questions-stepper input {
+  width: 48px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0 4px;
+  border: 0;
+  border-inline: 1px solid var(--learn-border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--learn-text);
+  font-weight: 700;
+  text-align: center;
+  -moz-appearance: textfield;
+}
+
+.public-questions .public-questions-stepper input::-webkit-outer-spin-button,
+.public-questions .public-questions-stepper input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 
 .public-questions-fields small {
   display: block;
-  margin-top: 7px;
-  color: var(--learn-muted);
-  line-height: 1.5;
+  margin-top: 2px;
+  color: var(--learn-text-muted, #cbd5e1);
+  font-size: .8rem;
+  line-height: 1.45;
+}
+
+.learn-app-root.light .public-questions-fields small,
+[data-theme='light'] .public-questions-fields small {
+  color: #475569;
 }
 
 .public-questions-required-marker {
@@ -1388,18 +1511,21 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 7px;
   min-height: 42px;
   padding: 8px 12px;
   border-radius: 10px;
   font-size: .875rem;
-  font-weight: 650;
-  color: var(--learn-text);
-  background: var(--learn-surface);
-  border: 1px solid var(--learn-border);
+  font-weight: 600;
+  color: var(--learn-muted);
+  background: transparent;
+  border: 1px dashed var(--learn-border);
   transition: background var(--learn-motion-fast) ease, border-color var(--learn-motion-fast) ease, color var(--learn-motion-fast) ease, box-shadow var(--learn-motion-fast) ease;
 }
 
 .public-questions button.public-questions-bloom-chip:hover:not(:disabled) {
+  color: var(--learn-text);
+  border-style: solid;
   border-color: var(--learn-accent);
   background: var(--learn-surface-raised);
 }
@@ -1407,8 +1533,47 @@
 .public-questions button.public-questions-bloom-chip.is-selected {
   color: #ffffff;
   background: #0284c7;
+  border-style: solid;
   border-color: #38bdf8;
   box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+}
+
+.public-questions-compat-warning {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: #fcd34d;
+  font-size: .84rem;
+  font-weight: 500;
+}
+
+.learn-app-root.light .public-questions-compat-warning,
+[data-theme='light'] .public-questions-compat-warning {
+  background: rgba(245, 158, 11, 0.1);
+  color: #92400e;
+}
+
+.public-questions-live-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: rgba(2, 132, 199, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  color: var(--learn-text);
+  font-size: .88rem;
+}
+
+.public-questions-live-summary svg {
+  flex-shrink: 0;
+  color: #38bdf8;
 }
 
 .public-questions .public-questions-field-error {
@@ -1705,11 +1870,15 @@
 }
 
 .public-questions-workflow-actions {
+  position: sticky;
+  bottom: 12px;
+  z-index: 20;
   margin-inline: -10px;
-  padding: 10px;
+  padding: 12px 14px;
   background: var(--learn-surface);
   border: 1px solid var(--learn-border);
   border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(7, 19, 33, 0.3);
 }
 
 .public-questions .public-questions-action-hint {
