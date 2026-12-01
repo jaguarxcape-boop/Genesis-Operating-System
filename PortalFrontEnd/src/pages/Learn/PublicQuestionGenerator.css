@@ -1695,8 +1695,36 @@
 }
 
 .public-questions-required-marker {
+  display: inline-block;
   color: #f87171;
   font-weight: 850;
+  text-shadow: 0 0 8px rgba(248, 113, 113, 0.78);
+  animation: publicQuestionsRequiredGlow 1.9s ease-in-out infinite;
+  transition: color var(--learn-motion-fast) ease, opacity var(--learn-motion-fast) ease, text-shadow var(--learn-motion-fast) ease;
+}
+
+.public-questions-required-marker.is-filled {
+  color: #64748b;
+  opacity: 0.45;
+  text-shadow: none;
+  animation: none;
+}
+
+@keyframes publicQuestionsRequiredGlow {
+  0%, 100% {
+    opacity: 1;
+    text-shadow: 0 0 8px rgba(248, 113, 113, 0.85);
+  }
+  50% {
+    opacity: 0.68;
+    text-shadow: 0 0 3px rgba(248, 113, 113, 0.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-questions-required-marker {
+    animation: none;
+  }
 }
 
 .public-questions-required-label {

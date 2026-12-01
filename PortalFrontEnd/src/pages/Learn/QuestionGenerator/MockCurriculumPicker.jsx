@@ -332,7 +332,7 @@ export default function MockCurriculumPicker({
       <div className="public-questions-fields public-questions-fields--two">
         <div className={`public-questions-required-field public-questions-choice-flash${showRequiredErrors && !subject ? ' is-invalid' : ''}`} style={choiceFlashStyle(0)}>
           <label htmlFor="question-subject">
-            Subject <span className="public-questions-required-marker" aria-hidden="true">*</span>
+            Subject <span className={`public-questions-required-marker${subject ? ' is-filled' : ''}`} aria-hidden="true">*</span>
           </label>
           <select
             ref={subjectFieldRef}
@@ -378,7 +378,7 @@ export default function MockCurriculumPicker({
         </div>
         <div className={`public-questions-required-field public-questions-choice-flash${showRequiredErrors && !level ? ' is-invalid' : ''}`} style={choiceFlashStyle(1)}>
           <label htmlFor="question-level">
-            Class level <span className="public-questions-required-marker" aria-hidden="true">*</span>
+            Class level <span className={`public-questions-required-marker${level ? ' is-filled' : ''}`} aria-hidden="true">*</span>
           </label>
           <select
             ref={levelFieldRef}
@@ -471,7 +471,7 @@ export default function MockCurriculumPicker({
                 <div className="public-questions-strand-header">
                   <div>
                     <strong className="public-questions-strand-heading">
-                      Choose one or more strands <span className="public-questions-required-marker" aria-hidden="true">*</span>
+                      Choose one or more strands <span className={`public-questions-required-marker${safeWholeStrands.length > 0 ? ' is-filled' : ''}`} aria-hidden="true">*</span>
                     </strong>
                     <span className="public-questions-strand-sub">
                       Tick a strand to include all its indicators, or open a strand to pick specific indicators.

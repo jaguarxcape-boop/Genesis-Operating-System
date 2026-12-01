@@ -145,7 +145,7 @@ export default function QuestionOptionsStep({
   const renderThinkingSkillField = () => (
     <div className="public-questions-bloom-field">
       <span className="public-questions-field-label" id="question-bloom-label">
-        Thinking skills · choose at least one
+        Thinking skills · choose at least one <span className={`public-questions-required-marker${bloomValid ? ' is-filled' : ''}`} aria-hidden="true">*</span>
       </span>
       <div
         id="question-bloom"
@@ -353,7 +353,9 @@ export default function QuestionOptionsStep({
           </fieldset>
         ) : (
           <div className={`public-questions-option-col public-questions-required-field${showQuantityError && !quantityValid ? ' is-invalid' : ''}`}>
-            <label htmlFor="question-count">Number of questions</label>
+            <label htmlFor="question-count">
+              Number of questions <span className={`public-questions-required-marker${quantityValid ? ' is-filled' : ''}`} aria-hidden="true">*</span>
+            </label>
             <div className="public-questions-count-row">
               <div className="public-questions-stepper">
                 <button
