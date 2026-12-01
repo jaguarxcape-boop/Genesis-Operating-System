@@ -6,10 +6,10 @@ export const BLOOM_LABELS = {
 }
 
 export const BLOOM_HELP = {
-  3: 'Apply: use knowledge or a method in a situation.',
-  4: 'Analyze: compare information, find patterns, or identify an error.',
-  5: 'Evaluate: judge a claim, answer, or method using evidence.',
-  6: 'Create: choose and organize ideas to form a solution or plan.',
+  3: 'Use knowledge or a rule in a situation.',
+  4: 'Compare, classify, or find causes.',
+  5: 'Judge a claim or method with evidence.',
+  6: 'Design a solution or plan.',
 }
 
 export const RESPONSE_TYPE_OPTIONS = [
@@ -30,7 +30,7 @@ export const RESPONSE_TYPE_OPTIONS = [
 
 const VALID_BLOOM_LEVELS = new Set([3, 4, 5, 6])
 
-export function normalizeBloomLevels(value, fallback = [4]) {
+export function normalizeBloomLevels(value, fallback = []) {
   const raw = Array.isArray(value) ? value : value == null ? [] : [value]
   const normalized = Array.from(new Set(
     raw.map((item) => Number(item)).filter((item) => VALID_BLOOM_LEVELS.has(item)),
@@ -48,11 +48,16 @@ export function formatBloomSummary(value) {
 export function getOptionCompatibilityWarning({ questionFormat, bloomLevels }) {
   if (questionFormat !== 'multiple_choice') return ''
   const levels = normalizeBloomLevels(bloomLevels)
-  if (levels.includes(6)) {
-    return 'Create works best with written response. Review generated multiple-choice items carefully.'
+  const hasEvaluate = levels.includes(5)
+  const hasCreate = levels.includes(6)
+  if (hasEvaluate && hasCreate) {
+    return 'Evaluate and Create items work best with written responses — review distractors carefully, or use Apply & Analyze.'
   }
-  if (levels.includes(5)) {
-    return 'Evaluate items can be subtle in multiple choice. Check that distractors stay clearly wrong.'
+  if (hasCreate) {
+    return 'Create works best with written responses — review generated options carefully, or use Apply & Analyze.'
+  }
+  if (hasEvaluate) {
+    return 'Evaluate items can be subtle in multiple choice — keep them to 1–2 questions, or use Apply & Analyze.'
   }
   return ''
 }

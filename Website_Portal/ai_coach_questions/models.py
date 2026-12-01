@@ -108,6 +108,7 @@ class QuestionGeneratorConfig(models.Model):
 
         return {
             "indicator": {
+                "id": indicator.pk,
                 "code": indicator.code,
                 "description": indicator.description,
                 "exemplars": indicator.exemplars or [],

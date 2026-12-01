@@ -40,7 +40,7 @@ export default function QuestionProgressNav({
         </nav>
       )}
 
-      {mode === 'single' && step < 4 && visiblePath.length > 0 && (
+      {mode === 'single' && step === 1 && visiblePath.length > 0 && (
         <nav className="public-questions-path" aria-label="Curriculum selection">
           <span className="public-questions-path-label">
             Your selection:

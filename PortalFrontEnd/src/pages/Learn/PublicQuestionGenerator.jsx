@@ -189,7 +189,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
       return 'multiple_choice';
     }
   });
-  const [bloom, setBloom] = useState([4]);
+  const [bloom, setBloom] = useState([]);
   const [difficulty, setDifficulty] = useState('core');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -324,9 +324,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   const selectedCoverage = summarizeIndicatorCoverage(selectedIndicators);
 
   const selectionValid = selectedIndicators.length > 0
-    && (mode !== 'mock' || (subject && level && coverageMode
-      && (coverageMode !== 'strand' || wholeStrands.length > 0)
-      && selectedIndicators.length <= 40));
+    && (mode !== 'mock' || (subject && level && wholeStrands.length > 0 && selectedIndicators.length <= 40));
 
   const suggestedQuantity = suggestedQuestionCount(selectedIndicators.length);
   const navigationSuggestedQuantity = suggestedQuantity;
@@ -351,8 +349,9 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     || Math.max(10, Math.round((Number(quantity) * 4) / 5) * 5);
   const subjectiveAllowed = ['mathematics', 'maths', 'math'].includes(String(subject || target?.subject || '').trim().toLowerCase())
     && /^Basic [1-6]$/i.test(String(level || target?.level || '').trim());
+  const bloomValid = normalizeBloomLevels(bloom).length > 0;
   const hasCompleteClassContext = Boolean((subject || target?.subject) && (level || target?.level));
-  const generationOptionsValid = quantityValid && (questionFormat !== 'subjective' || (subjectiveAllowed && subquestionPatternValid));
+  const generationOptionsValid = quantityValid && bloomValid && (questionFormat !== 'subjective' || (subjectiveAllowed && subquestionPatternValid));
 
   useEffect(() => {
     setShowSelectionErrors(false);
@@ -856,7 +855,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     setCustomSubquestionCount('5');
     setAdvancedOptionsOpen(false);
     setFormattingOptionsOpen(false);
-    setBloom([4]);
+    setBloom([]);
     setDifficulty('core');
     setError('');
     playNavigate();
@@ -1265,6 +1264,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     const requestFormat = recovery ? (batch?.question_format || questionFormat) : questionFormat;
     const requestBloomLevels = normalizeBloomLevels(
       recovery ? (batch?.bloom_levels ?? batch?.bloom_level ?? bloom) : bloom,
+      [4],
     );
     const requestBloom = requestBloomLevels[0];
     const requestDifficulty = recovery ? (batch?.difficulty_level || difficulty) : difficulty;
@@ -1600,6 +1600,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             playSelect={playSelect}
             playClick={playClick}
             playNavigate={playNavigate}
+            onResetSetup={resetSetup}
           />
         )}
 
@@ -1637,11 +1638,23 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             suggestedQuantity={suggestedQuantity}
             bloom={bloom}
             setBloom={setBloom}
+            bloomValid={bloomValid}
             difficulty={difficulty}
             setDifficulty={setDifficulty}
             playSelect={playSelect}
             isSampleActive={isSampleActive}
             onResetTopic={handleResetSampleTopic}
+            onChangeTopic={() => moveTo(1)}
+            onResetOptions={() => {
+              setQuantity(5);
+              setQuantityEdited(false);
+              setCustomQuestionRange(false);
+              setQuestionFormat('multiple_choice');
+              setBloom([]);
+              setDifficulty('core');
+              setShowQuantityError(false);
+              playNavigate();
+            }}
           />
         )}
 
@@ -1691,6 +1704,8 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
           selectedCoverage={selectedCoverage}
           quantity={quantity}
           questionFormat={questionFormat}
+          bloom={bloom}
+          difficulty={difficulty}
           suggestedQuantity={suggestedQuantity}
           subject={subject}
           level={level}

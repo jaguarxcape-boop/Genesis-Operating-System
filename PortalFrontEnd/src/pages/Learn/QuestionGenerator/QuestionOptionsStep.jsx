@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, BookOpenCheck, Check, ClipboardList, Lock, Minus, Plus } from 'lucide-react';
 import {
   BLOOM_LABELS,
@@ -110,25 +110,31 @@ export default function QuestionOptionsStep({
   suggestedQuantity,
   bloom,
   setBloom,
+  bloomValid = true,
   difficulty,
   setDifficulty,
   playSelect,
   isSampleActive = false,
   onResetTopic = null,
+  onChangeTopic = null,
+  onResetOptions = null,
 }) {
   const questionCountRef = useRef(null);
   const customSubquestionCountRef = useRef(null);
+  const [bloomTouched, setBloomTouched] = useState(false);
 
   useEffect(() => {
     if (quantityValidationAttempt <= 0 || !showQuantityError) return;
     if (questionFormat === 'subjective' && !subquestionPatternValid) customSubquestionCountRef.current?.focus();
     else if (!quantityValid) questionCountRef.current?.focus();
-  }, [quantityValidationAttempt, showQuantityError, quantityValid, questionFormat, subquestionPatternValid]);
+    else if (!bloomValid) document.getElementById('question-bloom')?.focus();
+  }, [quantityValidationAttempt, showQuantityError, quantityValid, bloomValid, questionFormat, subquestionPatternValid]);
 
   const selectedBlooms = normalizeBloomLevels(bloom);
+  const showBloomError = (showQuantityError || bloomTouched) && !bloomValid;
   const toggleBloom = (level) => {
+    setBloomTouched(true);
     const isSelected = selectedBlooms.includes(level);
-    if (isSelected && selectedBlooms.length === 1) return;
     const next = isSelected
       ? selectedBlooms.filter((item) => item !== level)
       : [...selectedBlooms, level].sort((a, b) => a - b);
@@ -139,14 +145,14 @@ export default function QuestionOptionsStep({
   const renderThinkingSkillField = () => (
     <div className="public-questions-bloom-field">
       <span className="public-questions-field-label" id="question-bloom-label">
-        Thinking skill <small className="public-questions-field-sub">(Select one or more)</small>
+        Thinking skills · choose at least one
       </span>
       <div
         id="question-bloom"
         className="public-questions-bloom-grid"
         role="group"
         aria-labelledby="question-bloom-label"
-        aria-describedby="question-bloom-hint"
+        aria-describedby={showBloomError ? 'question-bloom-hint' : undefined}
         tabIndex={-1}
       >
         {Object.entries(BLOOM_LABELS).map(([value, label]) => {
@@ -158,17 +164,23 @@ export default function QuestionOptionsStep({
               type="button"
               className={`public-questions-bloom-chip${isSelected ? ' is-selected' : ''}`}
               aria-pressed={isSelected}
+              title={BLOOM_HELP[numericValue]}
               onClick={() => toggleBloom(numericValue)}
             >
-              {isSelected && <Check size={14} strokeWidth={2.8} aria-hidden="true" />}
-              <span>{label}</span>
+              <span className="public-questions-bloom-chip-title">
+                {isSelected && <Check size={14} strokeWidth={2.8} aria-hidden="true" />}
+                <span>{label}</span>
+              </span>
+              <span className="public-questions-bloom-chip-cue">{BLOOM_HELP[numericValue]}</span>
             </button>
           );
         })}
       </div>
-      <small id="question-bloom-hint" className="public-questions-bloom-hint">
-        {selectedBlooms.map((lvl) => BLOOM_HELP[lvl]).join(' · ')}
-      </small>
+      {showBloomError && (
+        <small id="question-bloom-hint" className="public-questions-field-error">
+          Select one or more thinking skills to continue.
+        </small>
+      )}
     </div>
   );
 
@@ -212,38 +224,40 @@ export default function QuestionOptionsStep({
 
   return (
     <>
-      <div className="public-questions-section-heading">
+      <div className="public-questions-section-heading public-questions-options-heading">
         <div>
-          <p className="public-questions-kicker">{questionFormat === 'subjective' ? 'STEP 2 OF 4' : 'STEP 2 OF 3'}</p>
           <h2 ref={headingRef} tabIndex={-1}>{questionFormat === 'subjective' ? 'Choose your assessment shape' : 'Set your question options'}</h2>
           <p>{questionFormat === 'subjective'
-            ? 'Choose a familiar starting point. You can adjust question formatting later.'
-            : 'Thinking skill sets the kind of reasoning; difficulty sets how challenging the task is. They work together.'}</p>
+            ? 'Choose a starting point; you can adjust formatting later.'
+            : 'Choose response type, count, difficulty, and thinking skills.'}</p>
         </div>
+        {onResetOptions && (
+          <button type="button" className="public-questions-text-button" onClick={() => { setBloomTouched(false); onResetOptions(); }}>
+            Reset options
+          </button>
+        )}
       </div>
 
       {target && (
-        <div className="public-questions-context">
-          <ClipboardList size={20} aria-hidden="true" />
-          <div style={{ width: '100%' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
-              <strong>{target.code} · {target.subject} · {target.level}</strong>
-              {isSampleActive && onResetTopic && (
-                <button
-                  type="button"
-                  className="quick-start-change-topic-btn"
-                  onClick={onResetTopic}
-                  title="Switch to your own class or subject"
-                >
-                  Change topic
-                </button>
-              )}
-            </div>
-            <span>{target.description}</span>
+        <div className="public-questions-context public-questions-context--compact">
+          <ClipboardList size={17} aria-hidden="true" />
+          <div className="public-questions-context-inline">
+            <strong>{target.code} · {target.subject} · {target.level}</strong>
+            <span className="public-questions-context-desc">{target.description}</span>
             {mode === 'mock' && (
-              <span>{selectedIndicators.length} indicator{selectedIndicators.length === 1 ? '' : 's'} selected</span>
+              <span className="public-questions-context-count">({selectedIndicators.length} indicators)</span>
             )}
           </div>
+          {(isSampleActive && onResetTopic ? onResetTopic : onChangeTopic) && (
+            <button
+              type="button"
+              className="public-questions-text-button"
+              onClick={isSampleActive && onResetTopic ? onResetTopic : onChangeTopic}
+              title="Change selected topic"
+            >
+              Change
+            </button>
+          )}
         </div>
       )}
 
@@ -282,11 +296,7 @@ export default function QuestionOptionsStep({
               );
             })}
           </div>
-          <small id="question-format-hint">
-            {!subjectiveAllowed
-              ? `${selectedFormatOption.shortHint} Written response: Basic 1–6 Maths only.`
-              : selectedFormatOption.shortHint}
-          </small>
+          <small id="question-format-hint">{selectedFormatOption.shortHint}</small>
         </div>
 
         {questionFormat === 'subjective' ? (
@@ -459,17 +469,15 @@ export default function QuestionOptionsStep({
         <div className="public-questions-compat-warning" role="status">
           <AlertTriangle size={16} aria-hidden="true" />
           <span>{compatibilityWarning}</span>
+          <button
+            type="button"
+            className="public-questions-compat-action"
+            onClick={() => { setBloomTouched(true); setBloom([3, 4]); playSelect?.(); }}
+          >
+            Use Apply &amp; Analyze
+          </button>
         </div>
       )}
-
-      <div className="public-questions-live-summary" aria-live="polite">
-        <BookOpenCheck size={17} aria-hidden="true" />
-        <span>
-          <strong>{numericQuantity}</strong> {questionFormat === 'subjective' ? 'written-response' : 'multiple-choice'} question{numericQuantity === 1 ? '' : 's'}
-          {' · '}<strong>{DIFFICULTY_LABELS[difficulty]}</strong>
-          {' · '}<strong>{formatBloomSummary(selectedBlooms)}</strong>
-        </span>
-      </div>
     </>
   );
 }

@@ -2,7 +2,7 @@ import React from 'react';
 import {
   ArrowLeft, ArrowRight, LoaderCircle, RefreshCw, Sparkles,
 } from 'lucide-react';
-import { SINGLE_STAGES } from './constants';
+import { DIFFICULTY_LABELS, SINGLE_STAGES, formatBloomSummary } from './constants';
 
 export default function QuestionActionBar({
   step,
@@ -15,6 +15,8 @@ export default function QuestionActionBar({
   selectedCoverage = [],
   quantity,
   questionFormat = 'multiple_choice',
+  bloom = [],
+  difficulty = 'core',
   suggestedQuantity,
   subject,
   level,
@@ -34,16 +36,23 @@ export default function QuestionActionBar({
     ? 5
     : step === 1 ? suggestedQuantity : Number(quantity);
   const quantityLabel = questionFormat === 'subjective' ? 'main question' : 'question';
+  const bloomSummary = formatBloomSummary(bloom);
+  const step1Summary = mode === 'mock' && selectedIndicators.length > 0
+    ? `${wholeStrands.length} ${wholeStrands.length === 1 ? 'strand' : 'strands'} · ${selectedIndicators.length} ${selectedIndicators.length === 1 ? 'indicator' : 'indicators'} selected`
+    : '';
+  const step2Summary = `${Number(quantity) || 1} ${questionFormat === 'subjective' ? 'written-response' : 'multiple-choice'} question${Number(quantity) === 1 ? '' : 's'} · ${DIFFICULTY_LABELS[difficulty] || 'Core'} · ${bloomSummary || 'Choose a thinking skill'}`;
 
   return (
     <div className="public-questions-actions public-questions-workflow-actions">
-      {selectedIndicators.length > 0 && (
+      {step !== 1 && step !== 2 && selectedIndicators.length > 0 && (
         <div className="public-questions-impact-summary" role="group" aria-label="Generation impact summary" aria-live="polite" tabIndex={-1}>
           <div>
             <strong>
               {questionFormat === 'subjective' ? `Questions 1–${displayedQuantity}` : `${displayedQuantity} ${quantityLabel}${displayedQuantity === 1 ? '' : 's'}`}
             </strong>
-            <span>{selectedIndicators.length} indicator{selectedIndicators.length === 1 ? '' : 's'} selected</span>
+            {mode === 'mock' && (
+              <span>{selectedIndicators.length} indicator{selectedIndicators.length === 1 ? '' : 's'} selected</span>
+            )}
             {mode === 'mock' && selectedCoverage.length > 0 && (
               <span className="public-questions-impact-topics">
                 {selectedCoverage.slice(0, 2).map((group) => group.strand).join(' · ')}
@@ -71,11 +80,9 @@ export default function QuestionActionBar({
               ? 'Choose a subject to continue.'
               : mode === 'mock' && !level
                 ? 'Choose a class level to continue.'
-                : mode === 'mock' && !coverageMode
-            ? 'Choose how to select your coverage to continue.'
-            : mode === 'mock' && coverageMode === 'strand' && !wholeStrands.length
-              ? 'Choose at least one strand to continue.'
-              : 'Select at least one indicator to continue.'}
+                : mode === 'mock' && !wholeStrands.length
+                  ? 'Choose at least one strand to continue.'
+                  : 'Select at least one indicator to continue.'}
         </p>
       )}
 
@@ -93,7 +100,7 @@ export default function QuestionActionBar({
               }
             }}
           >
-            <ArrowLeft size={18} aria-hidden="true" /> Back
+            <ArrowLeft size={18} aria-hidden="true" /> {mode === 'mock' || singleStageIndex === 0 ? 'Question type' : 'Back'}
           </button>
         )}
 
@@ -108,14 +115,28 @@ export default function QuestionActionBar({
           </button>
         )}
 
-        <button
-          type="button"
-          onClick={resetSetup}
-          disabled={loading}
-          aria-label="Reset current setup"
-        >
-          <RefreshCw size={16} aria-hidden="true" /> Reset
-        </button>
+        {step > 2 && (
+          <button
+            type="button"
+            onClick={resetSetup}
+            disabled={loading}
+            aria-label="Reset current setup"
+          >
+            <RefreshCw size={16} aria-hidden="true" /> Reset
+          </button>
+        )}
+
+        {step === 1 && step1Summary && (
+          <span className="public-questions-footer-summary" aria-live="polite">
+            {step1Summary}
+          </span>
+        )}
+
+        {step === 2 && (
+          <span className="public-questions-footer-summary" aria-live="polite">
+            {step2Summary}
+          </span>
+        )}
 
         {(step !== 1 || mode !== 'single' || singleStage === 'indicator') && (
           step < 3 ? (
@@ -124,7 +145,8 @@ export default function QuestionActionBar({
               type="button"
               aria-label={`Continue to ${step === 1 ? 'question options' : 'review'}`}
               aria-describedby={step === 1 && !selectionValid ? 'question-selection-hint' : step === 2 && !quantityValid ? 'question-count-hint' : undefined}
-              disabled={loading || (step === 1 && mode !== 'mock' && !selectionValid)}
+              title={step === 1 && !selectionValid ? 'Complete your topic selection to continue.' : step === 2 && !quantityValid ? 'Choose 1–40 questions and at least one thinking skill to continue.' : undefined}
+              disabled={loading || (step === 1 && !selectionValid) || (step === 2 && !quantityValid)}
               onClick={() => {
                 if (step === 1 && !selectionValid) {
                   requestStepValidation?.(1);

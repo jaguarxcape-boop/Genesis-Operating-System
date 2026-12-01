@@ -631,15 +631,18 @@ class PublicQuestionGenerationView(APIView):
             sub_questions = question.get('sub_questions')
             if not isinstance(sub_questions, list) or not sub_questions:
                 return f'Question {q_index} must contain at least one sub-question.'
-            raw_indicator_ids = question.get('indicator_ids')
-            if not isinstance(raw_indicator_ids, list):
-                legacy_id = question.get('indicator_id')
-                raw_indicator_ids = [legacy_id] if legacy_id is not None else (list(indicator_ids) if len(indicator_ids) == 1 else [])
-            if any(not isinstance(value, (str, int)) or isinstance(value, bool) for value in raw_indicator_ids):
-                return f'Question {q_index} must reference curriculum indicators by ID.'
-            question_indicator_ids = {str(value) for value in raw_indicator_ids}
-            if not question_indicator_ids or not question_indicator_ids.issubset(indicator_ids):
-                return f'Question {q_index} must reference one or more selected curriculum indicators.'
+            if len(indicator_ids) == 1:
+                question_indicator_ids = set(indicator_ids)
+            else:
+                raw_indicator_ids = question.get('indicator_ids')
+                if not isinstance(raw_indicator_ids, list):
+                    legacy_id = question.get('indicator_id')
+                    raw_indicator_ids = [legacy_id] if legacy_id is not None else []
+                if any(not isinstance(value, (str, int)) or isinstance(value, bool) for value in raw_indicator_ids):
+                    return f'Question {q_index} must reference curriculum indicators by ID.'
+                question_indicator_ids = {str(value) for value in raw_indicator_ids}
+                if not question_indicator_ids or not question_indicator_ids.issubset(indicator_ids):
+                    return f'Question {q_index} must reference one or more selected curriculum indicators.'
             used_indicators.update(question_indicator_ids)
             answerable_part_count = [0]
             def validate_part(part, depth, position, parent_label=''):
@@ -843,10 +846,13 @@ class PublicQuestionGenerationView(APIView):
             results = []
             covered_indicator_ids = set()
             for index, question in enumerate(paper['questions'], 1):
-                raw_indicator_ids = question.get('indicator_ids')
-                if not isinstance(raw_indicator_ids, list):
-                    legacy_id = question.get('indicator_id')
-                    raw_indicator_ids = [legacy_id] if legacy_id is not None else [indicators[0].pk]
+                if len(indicators) == 1:
+                    raw_indicator_ids = [indicators[0].pk]
+                else:
+                    raw_indicator_ids = question.get('indicator_ids')
+                    if not isinstance(raw_indicator_ids, list):
+                        legacy_id = question.get('indicator_id')
+                        raw_indicator_ids = [legacy_id] if legacy_id is not None else []
                 question_indicators = [indicators_by_id[str(value)] for value in raw_indicator_ids]
                 covered_indicator_ids.update(str(item.pk) for item in question_indicators)
                 indicator = question_indicators[0]
@@ -933,10 +939,13 @@ class PublicQuestionGenerationView(APIView):
         for question in questions:
             if not isinstance(question, dict) or not isinstance(question.get('question_text'), str) or not isinstance(question.get('options'), dict):
                 continue
-            raw_ids = question.get('indicator_ids')
-            if not isinstance(raw_ids, list):
-                raw_id = question.get('indicator_id')
-                raw_ids = [raw_id] if raw_id is not None else ([indicators[0].pk] if len(indicators) == 1 else [])
+            if len(indicators) == 1:
+                raw_ids = [indicators[0].pk]
+            else:
+                raw_ids = question.get('indicator_ids')
+                if not isinstance(raw_ids, list):
+                    raw_id = question.get('indicator_id')
+                    raw_ids = [raw_id] if raw_id is not None else []
             if raw_ids and all(str(value) in indicators_by_id for value in raw_ids):
                 usable_questions.append((question, raw_ids))
         delivered_questions = usable_questions[:config.quantity]

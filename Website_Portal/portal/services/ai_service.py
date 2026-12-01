@@ -805,7 +805,14 @@ class AIService:
 		"""
 		# Build shared assessment instructions. NaCCA indicator and class-level
 		# context below define the scope; this generator serves Basic School learners.
-		system_prompt = """You are an expert assessment designer for Ghanaian Basic School learners.
+		indicators = curriculum_context.get('indicators', [])
+		multi_indicator_system_rule = (
+			"\n- Include indicator_ids as an array of one or more exact numeric selected IDs on every question. "
+			"A question may cover more than one indicator; across delivered questions, cover as many selected indicators as possible."
+			if len(indicators) > 1 else ""
+		)
+
+		system_prompt = f"""You are an expert assessment designer for Ghanaian Basic School learners.
 Generate clear, curriculum-aligned multiple-choice questions grounded in the supplied NaCCA context.
 
 CRITICAL STANDARDS:
@@ -825,8 +832,7 @@ OUTPUT REQUIREMENTS:
 - options must be a JSON object with exactly the keys "A", "B", "C", and "D", each containing the option text
 - Validate that correct_answer is one of A, B, C, D
 - Ensure all options exist before setting correct_answer
-- Do not output question numbers, skill checks, difficulty checks, distractor rationales, or subject-module QA fields
-- For multiple selected indicators, include indicator_ids as an array of one or more exact numeric selected IDs on every question. A question may cover more than one indicator; across delivered questions, cover as many selected indicators as possible."""
+- Do not output question numbers, skill checks, difficulty checks, distractor rationales, or subject-module QA fields{multi_indicator_system_rule}"""
 
 		# Build curriculum context section
 		indicator = curriculum_context.get('indicator', {})

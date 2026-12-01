@@ -4,14 +4,12 @@
    ────────────────────────────────────────────────────────────────────────── */
 
 .wizard-navigation-dock {
-  position: fixed;
+  position: sticky;
   bottom: max(14px, env(safe-area-inset-bottom, 14px));
-  left: 16px;
-  right: 16px;
-  width: auto;
+  width: 100%;
   max-width: 1080px;
   z-index: 850;
-  margin: 0 auto;
+  margin: 20px auto 0;
   padding: 10px 16px;
   box-sizing: border-box;
   background: var(--apple-glass-bg);

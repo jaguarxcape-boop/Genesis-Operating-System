@@ -280,6 +280,17 @@ class PublicQuestionGenerationTests(TestCase):
         generate.assert_not_called()
 
 
+    @patch('ai_coach_questions.views.AIService.generate_waec_questions')
+    def test_single_indicator_ignores_hallucinated_indicator_ids(self, generate):
+        hallucinated = {**self.question, 'difficulty': 'core', 'indicator_ids': [811111]}
+        generate.return_value = ([hallucinated], None, 'test')
+        response = self.client.post(self.url, self.payload, format='json')
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(len(response.data['questions']), 1)
+        self.assertEqual(response.data['questions'][0]['indicator_id'], self.indicator.pk)
+        self.assertEqual(response.data['questions'][0]['indicator_ids'], [self.indicator.pk])
+
+
 class RateLimitServiceTests(TestCase):
     """Test rate limiting for users and system."""
 

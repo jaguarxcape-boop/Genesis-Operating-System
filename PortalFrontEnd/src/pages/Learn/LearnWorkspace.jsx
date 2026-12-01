@@ -1329,7 +1329,7 @@ export default function LearnWorkspace() {
         </div>
         <div className="learn-topbar-actions">
           <span className="learn-country-chip"><span>GH</span> Ghana · NaCCA</span>
-          <span className="learn-local-save-chip" title="Materials are saved in this browser">
+          <span className="learn-local-save-chip" title="Saved in this browser only — clearing browser data will remove guest items.">
             <CheckCircle2 size={15} aria-hidden="true" /> Guest · {totalSavedCount} saved
           </span>
           <button
