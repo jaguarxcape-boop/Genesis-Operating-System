@@ -1823,6 +1823,8 @@ export default function CurriculumSelector({
             subStrandIndicatorCount={subStrandIndicatorCount}
             mobileIndicatorsExpanded={mobileIndicatorsExpanded}
             setMobileIndicatorsExpanded={setMobileIndicatorsExpanded}
+            activeStandardCode={activeStandardCode}
+            setActiveStandardCode={setActiveStandardCode}
             isStep5Valid={isStep5Valid}
             isLearnerNotes={isLearnerNotes}
             goToStep={goToStep}

@@ -749,22 +749,92 @@ function MaterialsLibrary() {
 function WorkspaceNav({ isCollapsed, isMobileOpen, isMobileViewport, onNavigate, onOpenNavigation, onExpandNavigation, sidebarRef }) {
   const { playNavigate, playClick } = useSound();
   const location = useLocation();
+  const currentSearchParams = new URLSearchParams(location.search);
+  const isSavedLessonPlansActive = location.pathname === LEARN_PATHS.MATERIALS;
+  const isSavedAssessmentToolsActive = location.pathname === LEARN_PATHS.AI_COACH
+    && currentSearchParams.get('view') === 'history';
+  const isSavedActive = isSavedLessonPlansActive || isSavedAssessmentToolsActive;
+
   const [isCreateExpanded, setIsCreateExpanded] = useState(() => (
     [LEARN_PATHS.CREATE, LEARN_PATHS.ASSESSMENT, LEARN_PATHS.LEARNING, LEARN_PATHS.AI_COACH].includes(location.pathname)
+    && !isSavedAssessmentToolsActive
   ));
+  const [isSavedExpanded, setIsSavedExpanded] = useState(() => isSavedActive);
   const [isMoreExpanded, setIsMoreExpanded] = useState(false);
+  const [isSavedPopupOpen, setIsSavedPopupOpen] = useState(false);
+  const [savedPopupPosition, setSavedPopupPosition] = useState({ left: 12, caretX: 120 });
+  const savedPopupRef = useRef(null);
+  const savedMobileButtonRef = useRef(null);
+
   const createPaths = [LEARN_PATHS.CREATE, LEARN_PATHS.ASSESSMENT, LEARN_PATHS.LEARNING, LEARN_PATHS.AI_COACH];
   const morePaths = [LEARN_PATHS.GUIDE, LEARN_PATHS.BLOG, LEARN_PATHS.TEAM, LEARN_PATHS.PRIVACY];
-  const isCreateActive = createPaths.includes(location.pathname);
+  const isCreateActive = createPaths.includes(location.pathname) && !isSavedAssessmentToolsActive;
   const isMoreActive = morePaths.some((path) => location.pathname === path || location.pathname.startsWith(`${path}/`));
   const isCreateSubnavExpanded = !isCollapsed && isCreateExpanded;
+  const isSavedSubnavExpanded = !isCollapsed && isSavedExpanded;
   const isMoreSubnavExpanded = !isCollapsed && isMoreExpanded;
-  const playAndClose = () => { playNavigate(); if (isMobileOpen) onNavigate({ focusMain: true }); };
+  const playAndClose = () => { playNavigate(); setIsSavedPopupOpen(false); if (isMobileOpen) onNavigate({ focusMain: true }); };
 
   useEffect(() => {
     if (isCreateActive) setIsCreateExpanded(true);
+    if (isSavedActive) setIsSavedExpanded(true);
     if (isMoreActive) setIsMoreExpanded(true);
-  }, [isCreateActive, isMoreActive]);
+  }, [isCreateActive, isSavedActive, isMoreActive]);
+
+  useEffect(() => {
+    setIsSavedPopupOpen(false);
+  }, [location.pathname, location.search]);
+
+  useEffect(() => {
+    if (!isSavedPopupOpen) return undefined;
+
+    const updatePopupPosition = () => {
+      const triggerEl = savedMobileButtonRef.current;
+      if (!triggerEl) return;
+      const rect = triggerEl.getBoundingClientRect();
+      const viewportWidth = window.innerWidth;
+      const popupWidth = savedPopupRef.current?.offsetWidth || Math.min(256, viewportWidth - 24);
+      const triggerCenter = rect.left + rect.width / 2;
+      const maxLeft = Math.max(12, viewportWidth - popupWidth - 12);
+      const left = Math.min(Math.max(12, triggerCenter - popupWidth / 2), maxLeft);
+      const caretX = Math.min(Math.max(triggerCenter - left, 22), popupWidth - 22);
+      setSavedPopupPosition({ left: Math.round(left), caretX: Math.round(caretX) });
+    };
+
+    updatePopupPosition();
+    const navEl = triggerElParent();
+    function triggerElParent() {
+      return savedMobileButtonRef.current?.closest('.learn-mobile-nav') || null;
+    }
+
+    const handlePointerDown = (event) => {
+      if (
+        savedPopupRef.current?.contains(event.target)
+        || savedMobileButtonRef.current?.contains(event.target)
+      ) {
+        return;
+      }
+      setIsSavedPopupOpen(false);
+    };
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setIsSavedPopupOpen(false);
+        savedMobileButtonRef.current?.focus();
+      }
+    };
+
+    window.addEventListener('resize', updatePopupPosition);
+    navEl?.addEventListener('scroll', updatePopupPosition, { passive: true });
+    document.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('resize', updatePopupPosition);
+      navEl?.removeEventListener('scroll', updatePopupPosition);
+      document.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isSavedPopupOpen]);
 
   const renderNavLink = ({ id, label, path, end = true, className = '' }) => {
     const Icon = NAV_ICONS[id];
@@ -795,6 +865,10 @@ function WorkspaceNav({ isCollapsed, isMobileOpen, isMobileViewport, onNavigate,
     { id: 'notes', label: 'Learning Notes', path: `${LEARN_PATHS.CREATE}?type=learner_notes` },
     { id: 'assessment', label: 'Assessment Tools', path: LEARN_PATHS.ASSESSMENT },
     { id: 'subjective', label: 'Subjective Questions', path: `${LEARN_PATHS.AI_COACH}?format=subjective` },
+  ];
+  const savedLinks = [
+    { id: 'lesson', label: 'Saved lesson plans', path: LEARN_PATHS.MATERIALS },
+    { id: 'assessment', label: 'Saved assessment tools', path: `${LEARN_PATHS.AI_COACH}?view=history` },
   ];
   const moreLinks = [
     { id: 'guide', label: 'How it works', path: LEARN_PATHS.GUIDE },
@@ -855,7 +929,32 @@ function WorkspaceNav({ isCollapsed, isMobileOpen, isMobileViewport, onNavigate,
             </div>
           </div>
 
-          {renderNavLink({ id: 'materials', label: 'Saved materials', path: LEARN_PATHS.MATERIALS })}
+          <div className="learn-nav-group">
+            <button
+              type="button"
+              className={`learn-nav-link learn-nav-group-toggle${isSavedActive ? ' is-active' : ''}`}
+              aria-expanded={isSavedSubnavExpanded}
+              aria-controls="learn-saved-subnav"
+              aria-label={isSavedSubnavExpanded ? 'Collapse Saved navigation' : 'Expand Saved navigation'}
+              title={isCollapsed ? 'Saved' : undefined}
+              onClick={() => {
+                playClick();
+                if (isCollapsed) {
+                  setIsSavedExpanded(true);
+                  onExpandNavigation();
+                } else {
+                  setIsSavedExpanded((expanded) => !expanded);
+                }
+              }}
+            >
+              <History size={18} aria-hidden="true" />
+              <span className="learn-nav-label">Saved</span>
+              <ChevronDown className="learn-nav-group-chevron" size={16} aria-hidden="true" />
+            </button>
+            <div className="learn-nav-subnav" id="learn-saved-subnav" hidden={!isSavedExpanded || isCollapsed}>
+              {savedLinks.map((item) => renderNavLink({ ...item, className: 'learn-nav-sublink' }))}
+            </div>
+          </div>
           <div className="learn-nav-group">
             <button
               type="button"
@@ -905,18 +1004,73 @@ function WorkspaceNav({ isCollapsed, isMobileOpen, isMobileViewport, onNavigate,
         >
           <FileText size={18} aria-hidden="true" /><span>Create</span>
         </button>
-        {renderNavLink({ id: 'materials', label: 'Saved', path: LEARN_PATHS.MATERIALS, className: 'learn-mobile-nav-link' })}
+        <button
+          ref={savedMobileButtonRef}
+          type="button"
+          className={`learn-nav-link learn-mobile-nav-link${isSavedActive || isSavedPopupOpen ? ' is-active' : ''}`}
+          aria-label="Saved materials options"
+          aria-haspopup="menu"
+          aria-expanded={isSavedPopupOpen}
+          aria-controls="learn-saved-bottom-popup"
+          onClick={() => {
+            playClick();
+            setIsSavedPopupOpen((open) => !open);
+          }}
+        >
+          <History size={18} aria-hidden="true" /><span>Saved</span>
+        </button>
         <button
           type="button"
           className={`learn-nav-link learn-mobile-nav-link${isMoreActive ? ' is-active' : ''}`}
           aria-label="More navigation options"
           aria-haspopup="dialog"
           aria-controls="learn-sidebar"
-          onClick={(event) => { playClick(); setIsMoreExpanded(true); onOpenNavigation(event.currentTarget); }}
+          onClick={(event) => { playClick(); setIsSavedPopupOpen(false); setIsMoreExpanded(true); onOpenNavigation(event.currentTarget); }}
         >
           <Ellipsis size={18} aria-hidden="true" /><span>More</span>
         </button>
       </nav>
+      {isSavedPopupOpen && (
+        <>
+          <div
+            className="learn-saved-bottom-backdrop"
+            aria-hidden="true"
+            onClick={() => setIsSavedPopupOpen(false)}
+          />
+          <div
+            ref={savedPopupRef}
+            id="learn-saved-bottom-popup"
+            className="learn-saved-bottom-popup"
+            role="menu"
+            aria-label="Saved materials"
+            style={{
+              left: `${savedPopupPosition.left}px`,
+              '--saved-caret-x': `${savedPopupPosition.caretX}px`,
+            }}
+          >
+            <Link
+              to={LEARN_PATHS.MATERIALS}
+              role="menuitem"
+              className={`learn-saved-bottom-option${isSavedLessonPlansActive ? ' is-active' : ''}`}
+              onClick={playAndClose}
+            >
+              <CalendarDays size={17} aria-hidden="true" />
+              <span>Saved lesson plans</span>
+              <ChevronRight size={15} className="learn-saved-option-arrow" aria-hidden="true" />
+            </Link>
+            <Link
+              to={`${LEARN_PATHS.AI_COACH}?view=history`}
+              role="menuitem"
+              className={`learn-saved-bottom-option${isSavedAssessmentToolsActive ? ' is-active' : ''}`}
+              onClick={playAndClose}
+            >
+              <ClipboardCheck size={17} aria-hidden="true" />
+              <span>Saved assessment tools</span>
+              <ChevronRight size={15} className="learn-saved-option-arrow" aria-hidden="true" />
+            </Link>
+          </div>
+        </>
+      )}
     </>
   );
 }
