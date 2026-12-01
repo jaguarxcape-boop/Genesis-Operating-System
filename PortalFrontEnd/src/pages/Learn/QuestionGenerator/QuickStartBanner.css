@@ -139,16 +139,16 @@
   gap: 10px;
 }
 
-.quick-start-primary-btn {
+.quick-start-banner button.quick-start-primary-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   min-height: 42px;
   padding: 0 18px;
-  background: var(--learn-accent, #059669);
+  background: #0284c7;
   color: #ffffff;
-  border: none;
+  border: 1px solid transparent;
   border-radius: 8px;
   font-size: 0.875rem;
   font-weight: 600;
@@ -157,36 +157,52 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
-.quick-start-primary-btn:hover:not(:disabled) {
-  opacity: 0.92;
+.quick-start-banner button.quick-start-primary-btn:hover:not(:disabled) {
+  background: #0369a1;
   transform: translateY(-1px);
 }
 
-.quick-start-primary-btn:disabled {
+.quick-start-banner button.quick-start-primary-btn:disabled {
   opacity: 0.65;
   cursor: not-allowed;
 }
 
-.quick-start-secondary-btn {
+.quick-start-banner button.quick-start-secondary-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
   min-height: 42px;
   padding: 0 16px;
-  background: transparent;
-  color: var(--learn-text, #0f172a);
-  border: 1px solid var(--learn-border, #cbd5e1);
+  background: rgba(2, 132, 199, 0.16);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.45);
   border-radius: 8px;
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
-.quick-start-secondary-btn:hover {
-  background: var(--learn-surface, #ffffff);
-  border-color: var(--learn-text, #0f172a);
+.quick-start-banner button.quick-start-secondary-btn:hover:not(:disabled) {
+  background: rgba(2, 132, 199, 0.28);
+  border-color: #38bdf8;
+  transform: translateY(-1px);
+}
+
+.learn-app-root.light .quick-start-banner button.quick-start-secondary-btn,
+[data-theme='light'] .quick-start-banner button.quick-start-secondary-btn,
+.theme-light .quick-start-banner button.quick-start-secondary-btn {
+  background: #e0f2fe;
+  color: #0369a1;
+  border-color: #38bdf8;
+}
+
+.learn-app-root.light .quick-start-banner button.quick-start-secondary-btn:hover:not(:disabled),
+[data-theme='light'] .quick-start-banner button.quick-start-secondary-btn:hover:not(:disabled),
+.theme-light .quick-start-banner button.quick-start-secondary-btn:hover:not(:disabled) {
+  background: #bae6fd;
+  border-color: #0284c7;
 }
 
 .quick-start-error-box {

@@ -1,8 +1,54 @@
 import React, { useEffect, useRef } from 'react';
 import { BookOpenCheck, ClipboardList } from 'lucide-react';
-import { BLOOM_LABELS, BLOOM_HELP, DIFFICULTY_LABELS, DIFFICULTY_HELP } from './constants';
+import { BLOOM_LABELS, BLOOM_HELP, DIFFICULTY_LABELS, DIFFICULTY_HELP, normalizeBloomLevels } from './constants';
 
 function SubjectiveAdvancedFormatting({ partLayout, setPartLayout, subquestionPattern, setSubquestionPattern, customSubquestionCount, setCustomSubquestionCount, resolvedSubquestionCount, subquestionPatternValid, quantity, showQuantityError, customSubquestionCountRef, playSelect, formattingOptionsOpen, setFormattingOptionsOpen }) {
+  const selectedBlooms = normalizeBloomLevels(bloom);
+  const toggleBloom = (level) => {
+    const isSelected = selectedBlooms.includes(level);
+    if (isSelected && selectedBlooms.length === 1) return;
+    const next = isSelected
+      ? selectedBlooms.filter((item) => item !== level)
+      : [...selectedBlooms, level].sort((a, b) => a - b);
+    setBloom(next);
+    playSelect?.();
+  };
+
+  const renderThinkingSkillField = () => (
+    <div className="public-questions-bloom-field">
+      <span className="public-questions-field-label" id="question-bloom-label">
+        Thinking skill <small className="public-questions-field-sub">(Select one or more)</small>
+      </span>
+      <div
+        id="question-bloom"
+        className="public-questions-bloom-grid"
+        role="group"
+        aria-labelledby="question-bloom-label"
+        aria-describedby="question-bloom-hint"
+        tabIndex={-1}
+      >
+        {Object.entries(BLOOM_LABELS).map(([value, label]) => {
+          const numericValue = Number(value);
+          const isSelected = selectedBlooms.includes(numericValue);
+          return (
+            <button
+              key={value}
+              type="button"
+              className={`public-questions-bloom-chip${isSelected ? ' is-selected' : ''}`}
+              aria-pressed={isSelected}
+              onClick={() => toggleBloom(numericValue)}
+            >
+              <span>{label}</span>
+            </button>
+          );
+        })}
+      </div>
+      <small id="question-bloom-hint">
+        {selectedBlooms.map((lvl) => `${BLOOM_LABELS[lvl]}: ${BLOOM_HELP[lvl]}`).join(' · ')}
+      </small>
+    </div>
+  );
+
   return (
     <details className="public-questions-advanced-options public-questions-format-options" open={formattingOptionsOpen}
       onToggle={(event) => setFormattingOptionsOpen?.(event.currentTarget.open)}>
@@ -116,6 +162,52 @@ export default function QuestionOptionsStep({
     else if (!quantityValid) questionCountRef.current?.focus();
   }, [quantityValidationAttempt, showQuantityError, quantityValid, questionFormat, subquestionPatternValid]);
 
+  const selectedBlooms = normalizeBloomLevels(bloom);
+  const toggleBloom = (level) => {
+    const isSelected = selectedBlooms.includes(level);
+    if (isSelected && selectedBlooms.length === 1) return;
+    const next = isSelected
+      ? selectedBlooms.filter((item) => item !== level)
+      : [...selectedBlooms, level].sort((a, b) => a - b);
+    setBloom(next);
+    playSelect?.();
+  };
+
+  const renderThinkingSkillField = () => (
+    <div className="public-questions-bloom-field">
+      <span className="public-questions-field-label" id="question-bloom-label">
+        Thinking skill <small className="public-questions-field-sub">(Select one or more)</small>
+      </span>
+      <div
+        id="question-bloom"
+        className="public-questions-bloom-grid"
+        role="group"
+        aria-labelledby="question-bloom-label"
+        aria-describedby="question-bloom-hint"
+        tabIndex={-1}
+      >
+        {Object.entries(BLOOM_LABELS).map(([value, label]) => {
+          const numericValue = Number(value);
+          const isSelected = selectedBlooms.includes(numericValue);
+          return (
+            <button
+              key={value}
+              type="button"
+              className={`public-questions-bloom-chip${isSelected ? ' is-selected' : ''}`}
+              aria-pressed={isSelected}
+              onClick={() => toggleBloom(numericValue)}
+            >
+              <span>{label}</span>
+            </button>
+          );
+        })}
+      </div>
+      <small id="question-bloom-hint">
+        {selectedBlooms.map((lvl) => `${BLOOM_LABELS[lvl]}: ${BLOOM_HELP[lvl]}`).join(' · ')}
+      </small>
+    </div>
+  );
+
   return (
     <>
       <div className="public-questions-section-heading">
@@ -183,7 +275,53 @@ export default function QuestionOptionsStep({
                   : value === 10
                     ? { title: 'Standard class test', duration: 'About 40 minutes' }
                     : { title: 'End-of-topic assessment', duration: 'About 60 minutes' };
-                return (
+                const selectedBlooms = normalizeBloomLevels(bloom);
+  const toggleBloom = (level) => {
+    const isSelected = selectedBlooms.includes(level);
+    if (isSelected && selectedBlooms.length === 1) return;
+    const next = isSelected
+      ? selectedBlooms.filter((item) => item !== level)
+      : [...selectedBlooms, level].sort((a, b) => a - b);
+    setBloom(next);
+    playSelect?.();
+  };
+
+  const renderThinkingSkillField = () => (
+    <div className="public-questions-bloom-field">
+      <span className="public-questions-field-label" id="question-bloom-label">
+        Thinking skill <small className="public-questions-field-sub">(Select one or more)</small>
+      </span>
+      <div
+        id="question-bloom"
+        className="public-questions-bloom-grid"
+        role="group"
+        aria-labelledby="question-bloom-label"
+        aria-describedby="question-bloom-hint"
+        tabIndex={-1}
+      >
+        {Object.entries(BLOOM_LABELS).map(([value, label]) => {
+          const numericValue = Number(value);
+          const isSelected = selectedBlooms.includes(numericValue);
+          return (
+            <button
+              key={value}
+              type="button"
+              className={`public-questions-bloom-chip${isSelected ? ' is-selected' : ''}`}
+              aria-pressed={isSelected}
+              onClick={() => toggleBloom(numericValue)}
+            >
+              <span>{label}</span>
+            </button>
+          );
+        })}
+      </div>
+      <small id="question-bloom-hint">
+        {selectedBlooms.map((lvl) => `${BLOOM_LABELS[lvl]}: ${BLOOM_HELP[lvl]}`).join(' · ')}
+      </small>
+    </div>
+  );
+
+  return (
                 <label key={value} className={!customQuestionRange && Number(quantity) === value ? 'is-selected' : ''}>
                   <input type="radio" name="subjective-question-range" value={value}
                     checked={!customQuestionRange && Number(quantity) === value}
@@ -278,14 +416,7 @@ export default function QuestionOptionsStep({
             <summary>More assessment options <span>Thinking skill and difficulty</span></summary>
             <p>Optional refinements for the overall thinking demand and challenge level.</p>
             <div className="public-questions-advanced-fields">
-              <div>
-                <label htmlFor="question-bloom">Thinking skill</label>
-                <select id="question-bloom" value={bloom} aria-describedby="question-bloom-hint"
-                  onChange={(event) => { setBloom(Number(event.target.value)); playSelect?.(); }}>
-                  {Object.entries(BLOOM_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-                </select>
-                <small id="question-bloom-hint">{BLOOM_HELP[bloom]}</small>
-              </div>
+              {renderThinkingSkillField()}
               <div>
                 <label htmlFor="question-difficulty">Difficulty</label>
                 <select id="question-difficulty" value={difficulty} aria-describedby="question-difficulty-hint"
@@ -299,14 +430,6 @@ export default function QuestionOptionsStep({
         ) : (
           <>
             <div>
-              <label htmlFor="question-bloom">Thinking skill</label>
-              <select id="question-bloom" value={bloom} aria-describedby="question-bloom-hint"
-                onChange={(event) => { setBloom(Number(event.target.value)); playSelect?.(); }}>
-                {Object.entries(BLOOM_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-              </select>
-              <small id="question-bloom-hint">{BLOOM_HELP[bloom]}</small>
-            </div>
-            <div>
               <label htmlFor="question-difficulty">Difficulty</label>
               <select id="question-difficulty" value={difficulty} aria-describedby="question-difficulty-hint"
                 onChange={(event) => { setDifficulty(event.target.value); playSelect?.(); }}>
@@ -314,6 +437,7 @@ export default function QuestionOptionsStep({
               </select>
               <small id="question-difficulty-hint">{DIFFICULTY_HELP[difficulty]}</small>
             </div>
+            {renderThinkingSkillField()}
           </>
         )}
       </div>

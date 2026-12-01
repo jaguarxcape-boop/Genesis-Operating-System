@@ -423,10 +423,24 @@ class PublicQuestionGenerationSerializer(serializers.Serializer):
         max_length=40,
     )
     quantity = serializers.IntegerField(min_value=1, max_value=40)
-    bloom_level = serializers.ChoiceField(choices=[3, 4, 5, 6])
+    bloom_level = serializers.ChoiceField(choices=[3, 4, 5, 6], required=False)
+    bloom_levels = serializers.ListField(
+        child=serializers.ChoiceField(choices=[3, 4, 5, 6]),
+        required=False,
+        allow_empty=False,
+        max_length=4,
+    )
     difficulty_level = serializers.ChoiceField(choices=['foundation', 'core', 'extended'])
 
     def validate(self, attrs):
+        if 'bloom_levels' in attrs:
+            levels = sorted({int(level) for level in attrs['bloom_levels']})
+        elif 'bloom_level' in attrs:
+            levels = [int(attrs['bloom_level'])]
+        else:
+            raise serializers.ValidationError({'bloom_levels': 'Select at least one thinking skill.'})
+        attrs['bloom_levels'] = levels
+        attrs['bloom_level'] = levels[0]
         if ('indicator' in attrs) == ('indicators' in attrs):
             raise serializers.ValidationError('Select either one indicator or a list of indicators.')
         indicators = attrs.get('indicators', [attrs.get('indicator')])

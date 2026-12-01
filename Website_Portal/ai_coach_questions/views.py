@@ -766,14 +766,17 @@ class PublicQuestionGenerationView(APIView):
                 )
             tracker.increment_usage(data['quantity'])
 
+        bloom_levels = data.get('bloom_levels') or [int(data['bloom_level'])]
+        primary_bloom = bloom_levels[0]
         config = QuestionGeneratorConfig(
             indicator=indicators[0],
             quantity=min(max(1, data['quantity']), 40),
-            bloom_level=int(data['bloom_level']),
+            bloom_level=primary_bloom,
             difficulty_level=data['difficulty_level'],
             question_type='MC',
         )
         context = config.get_context_for_ai()
+        context['config']['bloom_levels'] = bloom_levels
         if len(indicators) > 1:
             context['indicators'] = []
             for indicator in indicators:
@@ -782,6 +785,12 @@ class PublicQuestionGenerationView(APIView):
                 context['indicators'].append({'id': indicator.pk, **indicator_context})
 
         if data['question_format'] == 'subjective':
+            bloom_names = {3: 'Apply', 4: 'Analyze', 5: 'Evaluate', 6: 'Create'}
+            bloom_prompt_value = (
+                str(primary_bloom)
+                if len(bloom_levels) == 1
+                else ', '.join(f'{lvl} ({bloom_names.get(lvl, lvl)})' for lvl in bloom_levels)
+            )
             context_json = json.dumps(context, ensure_ascii=False)
             prompt = render_prompt(
                 'question_generation/subjective_request.txt',
@@ -794,7 +803,7 @@ class PublicQuestionGenerationView(APIView):
                         if data['subquestion_count'] is not None
                         else 'Let the generator choose a suitable number of answerable parts for each main question.'
                     ),
-                    'BLOOM_LEVEL': str(config.bloom_level),
+                    'BLOOM_LEVEL': bloom_prompt_value,
                     'DIFFICULTY': config.difficulty_level,
                 },
             )
@@ -948,9 +957,11 @@ class PublicQuestionGenerationView(APIView):
             question_indicators = [indicators_by_id[str(value)] for value in raw_ids]
             indicator = question_indicators[0]
             covered_indicator_ids.update(str(item.pk) for item in question_indicators)
+            question_bloom = question.get('bloom_level')
+            effective_bloom = question_bloom if question_bloom in bloom_levels else config.bloom_level
             validation = WAECValidationService.validate_question({
                 **question,
-                'bloom_level': config.bloom_level,
+                'bloom_level': effective_bloom,
                 'subject': context['subject']['name'],
                 'indicator_exemplars': list(dict.fromkeys(
                     exemplar for item in question_indicators for exemplar in (item.exemplars or [])

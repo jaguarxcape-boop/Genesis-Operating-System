@@ -1,6 +1,6 @@
 import React from 'react';
 import { AlertCircle, ClipboardList } from 'lucide-react';
-import { BLOOM_LABELS, DIFFICULTY_LABELS } from './constants';
+import { DIFFICULTY_LABELS, formatBloomSummary } from './constants';
 import { SUBJECTIVE_PART_LAYOUT_LABELS } from './subjectiveQuestionUtils';
 
 export default function PreGenerationReviewStep({
@@ -130,7 +130,7 @@ export default function PreGenerationReviewStep({
         <div>
           <dt>Thinking skill</dt>
           <dd>
-            <span>{BLOOM_LABELS[bloom]}</span>
+            <span>{formatBloomSummary(bloom)}</span>
             <button
               type="button"
               className="public-questions-text-button"

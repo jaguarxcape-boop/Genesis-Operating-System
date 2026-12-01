@@ -13,7 +13,7 @@ import {
 
 import {
   ACTIVE_BATCH_KEY, CORE_SUBJECTS, DEPARTMENTS, SINGLE_STAGES, STORAGE_KEY,
-  SAMPLE_TOPIC_TARGET, QUICK_START_STORAGE_KEY,
+  SAMPLE_TOPIC_TARGET, QUICK_START_STORAGE_KEY, normalizeBloomLevels,
 } from './QuestionGenerator/constants';
 import { useQuestionGeneratorNav } from './QuestionGenerator/useQuestionGeneratorNav';
 import { useChoiceFlashObserver } from './QuestionGenerator/useChoiceFlashObserver';
@@ -189,7 +189,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
       return 'multiple_choice';
     }
   });
-  const [bloom, setBloom] = useState(4);
+  const [bloom, setBloom] = useState([4]);
   const [difficulty, setDifficulty] = useState('core');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -567,8 +567,8 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
       if (saved.quantity || saved.requested_count) {
         setQuantity(String(saved.quantity || saved.requested_count));
       }
-      if (saved.bloom_level || saved.bloom) {
-        setBloom(saved.bloom_level || saved.bloom);
+      if (saved.bloom_levels || saved.bloom_level || saved.bloom) {
+        setBloom(normalizeBloomLevels(saved.bloom_levels || saved.bloom_level || saved.bloom));
       }
       if (saved.difficulty_level || saved.difficulty) {
         setDifficulty(saved.difficulty_level || saved.difficulty);
@@ -856,7 +856,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     setCustomSubquestionCount('5');
     setAdvancedOptionsOpen(false);
     setFormattingOptionsOpen(false);
-    setBloom(4);
+    setBloom([4]);
     setDifficulty('core');
     setError('');
     playNavigate();
@@ -915,7 +915,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     setIndicator(null);
     setSelectedIds([]);
     if (rc.quantity) setQuantity(rc.quantity);
-    if (rc.bloom) setBloom(rc.bloom);
+    if (rc.bloom) setBloom(normalizeBloomLevels(rc.bloom));
     if (rc.difficulty) setDifficulty(rc.difficulty);
     setError('');
   }
@@ -940,7 +940,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     setLevel(lb.level);
     setIndicator(lb.indicator);
     if (lb.quantity) setQuantity(lb.quantity);
-    if (lb.bloom) setBloom(lb.bloom);
+    if (lb.bloom) setBloom(normalizeBloomLevels(lb.bloom));
     if (lb.difficulty) setDifficulty(lb.difficulty);
     setError('');
     setStep(2);
@@ -1147,7 +1147,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
       setStandardId(String(foundStandard.id));
       setIndicator(indObj);
       setQuantity(String(SAMPLE_TOPIC_TARGET.defaults.quantity));
-      setBloom(SAMPLE_TOPIC_TARGET.defaults.bloom);
+      setBloom(normalizeBloomLevels(SAMPLE_TOPIC_TARGET.defaults.bloom));
       setDifficulty(SAMPLE_TOPIC_TARGET.defaults.difficulty);
       setIsSampleActive(true);
       setTree(treeData);
@@ -1263,7 +1263,10 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
       : null;
     const requestedQuantity = recovery?.quantity || Number(quantity);
     const requestFormat = recovery ? (batch?.question_format || questionFormat) : questionFormat;
-    const requestBloom = recovery ? (batch?.bloom_level ?? bloom) : bloom;
+    const requestBloomLevels = normalizeBloomLevels(
+      recovery ? (batch?.bloom_levels ?? batch?.bloom_level ?? bloom) : bloom,
+    );
+    const requestBloom = requestBloomLevels[0];
     const requestDifficulty = recovery ? (batch?.difficulty_level || difficulty) : difficulty;
     const requestPartLayout = recovery ? (batch?.part_layout || partLayout) : partLayout;
     const requestSubquestionCount = recovery ? (batch?.subquestion_count ?? resolvedSubquestionCount) : resolvedSubquestionCount;
@@ -1283,7 +1286,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
           ...(recoveryIndicators
             ? { indicators: recoveryIndicators.map((item) => item.id) }
             : mode === 'single' ? { indicator: indicator.id } : { indicators: selectedIndicators.map((item) => item.id) }),
-          quantity: safeQuantity, bloom_level: requestBloom, difficulty_level: requestDifficulty,
+          quantity: safeQuantity, bloom_level: requestBloom, bloom_levels: requestBloomLevels, difficulty_level: requestDifficulty,
           question_format: requestFormat,
           ...(requestFormat === 'subjective' ? {
             part_layout: requestPartLayout,
@@ -1339,15 +1342,16 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
         level: recovery ? (batch?.level || level) : level,
         quantity: recovery?.append ? (batch?.quantity ?? safeQuantity) : safeQuantity,
         bloom_level: requestBloom,
+        bloom_levels: requestBloomLevels,
         difficulty_level: requestDifficulty,
         timestamp: new Date().toISOString(),
       });
       const eventSubject = recovery ? (batch?.subject || subject) : subject;
       const eventLevel = recovery ? (batch?.level || level) : level;
-      recordClassContext({ subject: eventSubject, level: eventLevel, department, quantity: safeQuantity, bloom: requestBloom, difficulty: requestDifficulty });
+      recordClassContext({ subject: eventSubject, level: eventLevel, department, quantity: safeQuantity, bloom: requestBloomLevels, difficulty: requestDifficulty });
       setRecentClasses(getRecentClasses());
       recordLastBatch({
-        subject: eventSubject, level: eventLevel, department, indicator: recovery ? (batch?.indicator || target) : target, quantity: safeQuantity, bloom: requestBloom, difficulty: requestDifficulty, timestamp: new Date().toISOString(),
+        subject: eventSubject, level: eventLevel, department, indicator: recovery ? (batch?.indicator || target) : target, quantity: safeQuantity, bloom: requestBloomLevels, difficulty: requestDifficulty, timestamp: new Date().toISOString(),
       });
       setLastBatch(getLastBatch());
       if (data.generation_id) {
@@ -1357,7 +1361,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             part_layout: requestPartLayout,
             subquestion_count: requestSubquestionCount,
           } : {}),
-          bloom_level: requestBloom, difficulty_level: requestDifficulty,
+          bloom_level: requestBloom, bloom_levels: requestBloomLevels, difficulty_level: requestDifficulty,
           scope: recovery ? (batch?.scope || 'mock') : mode === 'single' ? 'indicator' : 'mock',
         });
       }

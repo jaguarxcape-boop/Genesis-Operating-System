@@ -12,6 +12,23 @@ export const BLOOM_HELP = {
   6: 'Choose and organize ideas to form a solution or plan.',
 }
 
+const VALID_BLOOM_LEVELS = new Set([3, 4, 5, 6])
+
+export function normalizeBloomLevels(value, fallback = [4]) {
+  const raw = Array.isArray(value) ? value : value == null ? [] : [value]
+  const normalized = Array.from(new Set(
+    raw.map((item) => Number(item)).filter((item) => VALID_BLOOM_LEVELS.has(item)),
+  )).sort((a, b) => a - b)
+  return normalized.length ? normalized : [...fallback]
+}
+
+export function formatBloomSummary(value) {
+  return normalizeBloomLevels(value)
+    .map((level) => BLOOM_LABELS[level])
+    .filter(Boolean)
+    .join(', ')
+}
+
 export const DIFFICULTY_LABELS = {
   foundation: 'Foundation',
   core: 'Core',

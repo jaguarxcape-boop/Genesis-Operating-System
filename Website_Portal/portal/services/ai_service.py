@@ -835,6 +835,11 @@ OUTPUT REQUIREMENTS:
 		config = curriculum_context.get('config', {})
 
 		bloom_level = config.get('bloom_level', 3)
+		raw_bloom_levels = config.get('bloom_levels')
+		if isinstance(raw_bloom_levels, (list, tuple)) and raw_bloom_levels:
+			bloom_levels = [int(lvl) for lvl in raw_bloom_levels]
+		else:
+			bloom_levels = [int(bloom_level)]
 		difficulty = config.get('difficulty_level', 'core')
 		subject_name = subject.get('name', 'Science')
 		difficulty_guidance = read_prompt_text(
@@ -846,21 +851,33 @@ OUTPUT REQUIREMENTS:
 		difficulty_guidance += '\n\n' + read_prompt_text(
 			f'question_generation/subjects/{subject_module}.txt'
 		).strip()
-		bloom_label = {3: 'Apply', 4: 'Analyze', 5: 'Evaluate', 6: 'Create'}.get(
-			bloom_level, str(bloom_level)
-		)
+		bloom_names = {3: 'Apply', 4: 'Analyze', 5: 'Evaluate', 6: 'Create'}
+		if len(bloom_levels) == 1:
+			single_lvl = bloom_levels[0]
+			bloom_label = bloom_names.get(single_lvl, str(single_lvl))
+			bloom_summary = f"{bloom_label} (Bloom level {single_lvl})"
+			bloom_instruction = f"test the selected {bloom_label} skill"
+		else:
+			bloom_summary = ', '.join(
+				f"{bloom_names.get(lvl, str(lvl))} (Bloom level {lvl})"
+				for lvl in bloom_levels
+			)
+			bloom_instruction = (
+				"distribute questions across the selected thinking skills: "
+				+ ', '.join(bloom_names.get(lvl, str(lvl)) for lvl in bloom_levels)
+			)
 
 		curriculum_context_text = f"""CURRICULUM CONTEXT:
 Subject: {subject_name}
 Level: {level.get('name', 'Unknown')}
 Indicator Code: {indicator.get('code', 'Unknown')}
 Indicator: {indicator.get('description', 'No description')}
-Target thinking skill: {bloom_label} (Bloom level {bloom_level})
+Target thinking skill(s): {bloom_summary}
 Difficulty: {difficulty}
 Core Competencies: {', '.join(indicator.get('core_competencies', []) or [])}
 Exemplars: {', '.join(indicator.get('exemplars', []) or [])}
 
-Generate {quantity} questions that align with this indicator and test the selected {bloom_label} skill."""
+Generate {quantity} questions that align with this indicator and {bloom_instruction}."""
 
 		indicators = curriculum_context.get('indicators', [])
 		if len(indicators) > 1:
@@ -877,11 +894,11 @@ Generate {quantity} questions that align with this indicator and test the select
 			curriculum_context_text = f"""CURRICULUM CONTEXT:
 Subject: {subject_name}
 Level: {level.get('name', 'Unknown')}
-Target thinking skill: {bloom_label} (Bloom level {bloom_level})
+Target thinking skill(s): {bloom_summary}
 Difficulty: {difficulty}
 Selected indicators: {json.dumps(indicator_details, ensure_ascii=False)}
 
-Generate {quantity} questions across the selected indicators. Cover every indicator at least once.
+Generate {quantity} questions across the selected indicators and {bloom_instruction}. Cover every indicator at least once.
 Each question must include indicator_ids as an array containing one or more exact numeric IDs from the selected indicators. A question may cover more than one indicator. Cover every selected indicator across the batch when possible."""
 
 		# Combine into final prompt

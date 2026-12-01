@@ -1185,7 +1185,7 @@
 
 .public-questions-fields {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
   gap: 16px;
 }
 
@@ -1344,6 +1344,71 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
+}
+
+.public-questions-bloom-field {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--learn-border);
+}
+
+.public-questions-field-label {
+  display: block;
+  font-size: .875rem;
+  font-weight: 700;
+  color: var(--learn-text);
+}
+
+.public-questions-fields small.public-questions-field-sub,
+.public-questions-field-sub {
+  display: inline;
+  margin-top: 0;
+  margin-left: 6px;
+  font-size: .75rem;
+  font-weight: 500;
+  color: var(--learn-muted);
+}
+
+.public-questions-bloom-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .public-questions-bloom-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.public-questions button.public-questions-bloom-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: .875rem;
+  font-weight: 650;
+  color: var(--learn-text);
+  background: var(--learn-surface);
+  border: 1px solid var(--learn-border);
+  transition: background var(--learn-motion-fast) ease, border-color var(--learn-motion-fast) ease, color var(--learn-motion-fast) ease, box-shadow var(--learn-motion-fast) ease;
+}
+
+.public-questions button.public-questions-bloom-chip:hover:not(:disabled) {
+  border-color: var(--learn-accent);
+  background: var(--learn-surface-raised);
+}
+
+.public-questions button.public-questions-bloom-chip.is-selected {
+  color: #ffffff;
+  background: #0284c7;
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
 }
 
 .public-questions .public-questions-field-error {
