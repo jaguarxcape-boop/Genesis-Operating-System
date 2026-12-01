@@ -44,10 +44,10 @@
   --qh-status-partial-border: rgba(245, 158, 11, 0.28);
   --qh-status-partial-text: #fbbf24;
 
-  --qh-btn-view-bg: rgba(255, 255, 255, 0.06);
-  --qh-btn-view-border: rgba(255, 255, 255, 0.14);
-  --qh-btn-view-text: #f1f5f9;
-  --qh-btn-view-hover-bg: rgba(255, 255, 255, 0.12);
+  --qh-btn-view-bg: rgba(2, 132, 199, 0.16);
+  --qh-btn-view-border: rgba(56, 189, 248, 0.45);
+  --qh-btn-view-text: #38bdf8;
+  --qh-btn-view-hover-bg: rgba(2, 132, 199, 0.28);
 
   --qh-btn-reuse-bg: #0284c7;
   --qh-btn-reuse-text: #ffffff;
@@ -98,10 +98,10 @@
   --qh-status-partial-border: rgba(234, 179, 8, 0.3);
   --qh-status-partial-text: #b45309;
 
-  --qh-btn-view-bg: #f1f5f9;
-  --qh-btn-view-border: #cbd5e1;
-  --qh-btn-view-text: #1e293b;
-  --qh-btn-view-hover-bg: #e2e8f0;
+  --qh-btn-view-bg: #e0f2fe;
+  --qh-btn-view-border: #38bdf8;
+  --qh-btn-view-text: #0369a1;
+  --qh-btn-view-hover-bg: #bae6fd;
 
   --qh-btn-reuse-bg: #0284c7;
   --qh-btn-reuse-text: #ffffff;
@@ -810,33 +810,33 @@
   white-space: nowrap;
 }
 
-.qh-btn-view {
+.qh-page-container button.qh-btn-view {
   background: var(--qh-btn-view-bg);
   border: 1px solid var(--qh-btn-view-border);
   color: var(--qh-btn-view-text);
   flex: 1;
 }
 
-.qh-btn-view:hover {
+.qh-page-container button.qh-btn-view:hover:not(:disabled) {
   background: var(--qh-btn-view-hover-bg);
-  border-color: rgba(255, 255, 255, 0.25);
+  border-color: #38bdf8;
   transform: translateY(-1px);
 }
 
-.qh-btn-reuse {
+.qh-page-container button.qh-btn-reuse {
   background: var(--qh-btn-reuse-bg);
   border: 1px solid transparent;
   color: var(--qh-btn-reuse-text);
   flex: 1;
 }
 
-.qh-btn-reuse:hover {
+.qh-page-container button.qh-btn-reuse:hover:not(:disabled) {
   background: var(--qh-btn-reuse-hover);
   transform: translateY(-1px);
 }
 
-.qh-btn-view:active,
-.qh-btn-reuse:active {
+.qh-page-container button.qh-btn-view:active:not(:disabled),
+.qh-page-container button.qh-btn-reuse:active:not(:disabled) {
   transform: translateY(0);
 }
 
@@ -873,7 +873,7 @@
   line-height: 1.5;
 }
 
-.qh-empty-action-btn {
+.qh-page-container button.qh-empty-action-btn {
   margin-top: 6px;
   min-height: 42px;
   padding: 8px 20px;
@@ -887,7 +887,7 @@
   transition: background 0.18s ease;
 }
 
-.qh-empty-action-btn:hover {
+.qh-page-container button.qh-empty-action-btn:hover:not(:disabled) {
   background: var(--qh-primary-hover);
 }
 
