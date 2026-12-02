@@ -143,10 +143,48 @@ class PublicQuestionGenerationTests(TestCase):
         self.assertEqual(response.status_code, 200, response.data)
         self.assertEqual(response.data['questions'][0]['correct_answer'], 'A')
         self.assertIn('validation_issues', response.data['questions'][0])
+        generation = PublicQuestionGeneration.objects.get(pk=response.data['generation_id'])
+        self.assertIsNotNone(generation.ai_service_duration_ms)
         self.assertEqual(generate.call_args.kwargs['curriculum_context']['config']['bloom_level'], 4)
         self.assertEqual(generate.call_args.kwargs['curriculum_context']['indicator']['code'], self.indicator.code)
         self.assertEqual(QuestionGeneratorConfig.objects.count(), 0)
         self.assertEqual(GeneratedQuestion.objects.count(), 0)
+
+    def test_guest_can_record_bounded_browser_generation_timings_for_own_batch(self):
+        visitor_id = uuid.uuid4()
+        generation = PublicQuestionGeneration.objects.create(
+            visitor_id=visitor_id,
+            status=PublicQuestionGeneration.STATUS_SUCCEEDED,
+        )
+        url = '/api/ai-coach/question-generator/public/timings/'
+        payload = {
+            'generation_id': generation.pk,
+            'visitor_id': str(visitor_id),
+            'client_request_duration_ms': 3400,
+            'client_save_duration_ms': 125,
+        }
+
+        response = self.client.post(url, payload, format='json')
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        generation.refresh_from_db()
+        self.assertEqual(generation.client_request_duration_ms, 3400)
+        self.assertEqual(generation.client_save_duration_ms, 125)
+
+        response = self.client.post(
+            url,
+            {**payload, 'visitor_id': str(uuid.uuid4()), 'client_request_duration_ms': 8000},
+            format='json',
+        )
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+        generation.refresh_from_db()
+        self.assertEqual(generation.client_request_duration_ms, 3400)
+
+        response = self.client.post(
+            url,
+            {**payload, 'client_request_duration_ms': 600001},
+            format='json',
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     @patch('ai_coach_questions.views.AIService.generate_waec_questions')
     def test_count_mismatch_returns_usable_questions_and_structured_feedback(self, generate):

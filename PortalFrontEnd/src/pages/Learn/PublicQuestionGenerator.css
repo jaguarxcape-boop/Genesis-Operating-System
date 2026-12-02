@@ -2610,6 +2610,12 @@
   font-size: .875rem;
 }
 
+.public-questions-generation-dialog .public-questions-generation-elapsed {
+  margin-top: 8px;
+  font-size: .75rem;
+  font-variant-numeric: tabular-nums;
+}
+
 @keyframes publicQuestionsProgress {
   from {
     transform: translateX(0);
@@ -2673,17 +2679,6 @@
   font-size: .875rem;
   line-height: 1.45;
   overflow-wrap: anywhere;
-}
-
-.public-questions-replacement-warning {
-  margin: 10px 0 0;
-  padding: 12px 14px;
-  color: var(--learn-text);
-  background: color-mix(in srgb, var(--color-danger) 12%, var(--learn-surface));
-  border: 1px solid color-mix(in srgb, var(--color-danger) 42%, transparent);
-  border-radius: 10px;
-  font-weight: 700;
-  line-height: 1.45;
 }
 
 .public-questions-generation-confirm h2 {

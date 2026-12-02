@@ -663,6 +663,15 @@ class PublicQuestionGeneration(models.Model):
     # Performance & provider telemetry
     provider = models.CharField(max_length=50, blank=True, help_text="AI provider / model used")
     duration_ms = models.PositiveIntegerField(null=True, blank=True, help_text="End-to-end generation latency in ms")
+    ai_service_duration_ms = models.PositiveIntegerField(
+        null=True, blank=True, help_text="Time spent in the AI question generation service in ms",
+    )
+    client_request_duration_ms = models.PositiveIntegerField(
+        null=True, blank=True, help_text="Browser time waiting for the generation API response in ms",
+    )
+    client_save_duration_ms = models.PositiveIntegerField(
+        null=True, blank=True, help_text="Browser time saving the generated batch locally in ms",
+    )
     http_status = models.PositiveSmallIntegerField(null=True, blank=True)
     is_regeneration = models.BooleanField(default=False)
     error_message = models.TextField(blank=True)

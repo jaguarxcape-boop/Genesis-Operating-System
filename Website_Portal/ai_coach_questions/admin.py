@@ -107,8 +107,9 @@ class SystemRateLimitTrackerAdmin(admin.ModelAdmin):
 class PublicQuestionGenerationAdmin(SuperuserOnlyMetricsAdmin):
     list_display = (
         'id', 'created_at', 'visitor_id', 'subject', 'level',
-        'question_format', 'quantity_generated', 'total_marks', 'avg_quality_score', 'status',
-        'launched_projection', 'exported_word_doc', 'duration_ms', 'provider',
+        'question_format', 'quantity_requested', 'quantity_generated', 'total_marks', 'avg_quality_score', 'status',
+        'launched_projection', 'exported_word_doc', 'duration_ms', 'ai_service_duration_ms',
+        'client_request_duration_ms', 'client_save_duration_ms', 'provider',
     )
     list_filter = (
         'status', 'subject', 'level', 'question_format', 'launched_projection',
@@ -122,7 +123,8 @@ class PublicQuestionGenerationAdmin(SuperuserOnlyMetricsAdmin):
         'quantity_requested', 'quantity_generated', 'avg_quality_score',
         'generation_feedback',
         'question_format', 'total_marks',
-        'provider', 'duration_ms', 'http_status', 'is_regeneration',
+        'provider', 'duration_ms', 'ai_service_duration_ms',
+        'client_request_duration_ms', 'client_save_duration_ms', 'http_status', 'is_regeneration',
         'error_message', 'launched_projection', 'exported_word_doc',
         'copied_to_clipboard', 'created_at', 'completed_at',
     )
@@ -175,6 +177,18 @@ class PublicQuestionGenerationAdmin(SuperuserOnlyMetricsAdmin):
                     'duration_ms',
                     filter=Q(status=PublicQuestionGeneration.STATUS_SUCCEEDED),
                 ),
+                avg_ai_service_duration=Avg(
+                    'ai_service_duration_ms',
+                    filter=Q(status=PublicQuestionGeneration.STATUS_SUCCEEDED),
+                ),
+                avg_client_request_duration=Avg(
+                    'client_request_duration_ms',
+                    filter=Q(status=PublicQuestionGeneration.STATUS_SUCCEEDED),
+                ),
+                avg_client_save_duration=Avg(
+                    'client_save_duration_ms',
+                    filter=Q(status=PublicQuestionGeneration.STATUS_SUCCEEDED),
+                ),
                 feedback_responses=Count('feedback', distinct=True),
                 helpful_feedbacks=Count(
                     'feedback',
@@ -185,6 +199,9 @@ class PublicQuestionGenerationAdmin(SuperuserOnlyMetricsAdmin):
             agg['total_questions'] = agg['total_questions'] or 0
             agg['avg_quality'] = round(agg['avg_quality'], 1) if agg['avg_quality'] is not None else 0.0
             agg['avg_duration_sec'] = round((agg['avg_duration'] or 0) / 1000, 1)
+            agg['avg_ai_service_duration_sec'] = round((agg['avg_ai_service_duration'] or 0) / 1000, 1)
+            agg['avg_client_request_duration_sec'] = round((agg['avg_client_request_duration'] or 0) / 1000, 1)
+            agg['avg_client_save_duration_sec'] = round((agg['avg_client_save_duration'] or 0) / 1000, 1)
             agg['projection_rate'] = (
                 round(agg['projection_sessions'] * 100 / agg['successful_requests'], 1)
                 if agg['successful_requests'] else 0

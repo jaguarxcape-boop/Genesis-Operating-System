@@ -17,7 +17,6 @@ export default function PreGenerationReviewStep({
   estimatedDurationMinutes = null,
   bloom,
   difficulty,
-  batch,
   moveTo,
   editOption,
 }) {
@@ -166,11 +165,6 @@ export default function PreGenerationReviewStep({
         </p>
       </div>
       {questionFormat === 'subjective' && <p className="public-questions-review-guidance" role="note">Marks are left blank. Add them to the downloaded Word document when you are ready. Suggested time is a planning guide for your class.</p>}
-      {batch?.questions?.length > 0 && (
-        <div className="public-questions-replacement-warning" role="alert">
-          Generating a new set replaces your saved batch of {batch.questions.length} question{batch.questions.length === 1 ? '' : 's'} on this device.
-        </div>
-      )}
     </>
   );
 }

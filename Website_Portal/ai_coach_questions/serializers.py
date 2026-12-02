@@ -540,6 +540,13 @@ class PublicQuestionEventSerializer(serializers.Serializer):
     event = serializers.ChoiceField(choices=EVENT_CHOICES)
 
 
+class PublicQuestionTimingSerializer(serializers.Serializer):
+    generation_id = serializers.IntegerField(min_value=1)
+    visitor_id = serializers.UUIDField()
+    client_request_duration_ms = serializers.IntegerField(min_value=0, max_value=600000)
+    client_save_duration_ms = serializers.IntegerField(min_value=0, max_value=600000)
+
+
 class PublicQuestionFeedbackSerializer(serializers.Serializer):
     generation_id = serializers.IntegerField(min_value=1)
     helpful = serializers.BooleanField()

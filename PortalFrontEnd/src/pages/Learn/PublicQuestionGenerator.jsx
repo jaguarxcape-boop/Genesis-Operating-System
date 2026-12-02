@@ -6,7 +6,7 @@ import { useSound } from '../../hooks/useSound';
 import QuestionProjection from './QuestionProjection';
 import CurriculumSearchEngine from './CurriculumSearchEngine';
 import { summarizeIndicatorCoverage, suggestedQuestionCount } from './questionCoverage';
-import { getPublicQuestionVisitorId, recordQuestionEvent } from '../../utils/publicQuestionAnalytics';
+import { getPublicQuestionVisitorId, recordQuestionEvent, recordQuestionTiming } from '../../utils/publicQuestionAnalytics';
 import {
   getRecentClasses, recordClassContext, recordLastBatch, getLastBatch, syncRecentGenerationsFromServer,
 } from '../../utils/publicQuestionMemory';
@@ -192,6 +192,9 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   const [bloom, setBloom] = useState([]);
   const [difficulty, setDifficulty] = useState('core');
   const [loading, setLoading] = useState(false);
+  const [generationPhase, setGenerationPhase] = useState('generating');
+  const [generationQuantity, setGenerationQuantity] = useState(0);
+  const [generationStartedAt, setGenerationStartedAt] = useState(0);
   const [error, setError] = useState('');
   const [storageError, setStorageError] = useState('');
   const [editingIndex, setEditingIndex] = useState(null);
@@ -1271,14 +1274,18 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     const requestPartLayout = recovery ? (batch?.part_layout || partLayout) : partLayout;
     const requestSubquestionCount = recovery ? (batch?.subquestion_count ?? resolvedSubquestionCount) : resolvedSubquestionCount;
     if (recovery && (!recoveryIndicators?.length || !requestedQuantity)) return;
+    const safeQuantity = Math.min(Math.max(1, requestedQuantity || 1), 40);
     generationInFlightRef.current = true;
     playGenerate();
+    setGenerationPhase('generating');
+    setGenerationQuantity(safeQuantity);
+    setGenerationStartedAt(Date.now());
     setLoading(true);
     setError('');
     try {
-      const safeQuantity = Math.min(Math.max(1, requestedQuantity || 1), 40);
       const visitorId = getPublicQuestionVisitorId();
       const isRegeneration = Boolean(batch && batch.questions?.length);
+      const requestStartedAt = window.performance.now();
       const data = await request(`${API}/generate/`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1296,6 +1303,8 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
           is_regeneration: isRegeneration,
         }),
       });
+      const clientRequestDurationMs = Math.round(window.performance.now() - requestStartedAt);
+      setGenerationPhase('saving');
       const recoveredQuestions = recovery?.append ? [...(batch?.questions || []), ...data.questions] : data.questions;
       const priorUncovered = recovery?.append ? (batch?.coverage?.uncovered_indicators || []) : [];
       const uncovered = recovery?.append
@@ -1321,6 +1330,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
         generation_status: data.generation_status || 'complete',
         warnings: data.warnings || [],
       };
+      const clientSaveStartedAt = window.performance.now();
       await saveBatch({
         ...combinedFeedback,
         questions: recoveredQuestions,
@@ -1346,6 +1356,13 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
         difficulty_level: requestDifficulty,
         timestamp: new Date().toISOString(),
       });
+      const clientSaveDurationMs = Math.round(window.performance.now() - clientSaveStartedAt);
+      if (data.generation_id) {
+        recordQuestionTiming(data.generation_id, visitorId, {
+          client_request_duration_ms: clientRequestDurationMs,
+          client_save_duration_ms: clientSaveDurationMs,
+        });
+      }
       const eventSubject = recovery ? (batch?.subject || subject) : subject;
       const eventLevel = recovery ? (batch?.level || level) : level;
       recordClassContext({ subject: eventSubject, level: eventLevel, department, quantity: safeQuantity, bloom: requestBloomLevels, difficulty: requestDifficulty });
@@ -1673,7 +1690,6 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             estimatedDurationMinutes={estimatedDurationMinutes}
             bloom={bloom}
             difficulty={difficulty}
-            batch={batch}
             moveTo={moveTo}
             editOption={editOption}
           />
@@ -1774,7 +1790,10 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
 
       <GenerationDialog
         dialogRef={generationDialogRef}
-        quantity={quantity}
+        quantity={generationQuantity}
+        loading={loading}
+        phase={generationPhase}
+        startedAt={generationStartedAt}
       />
       <dialog
         ref={generationConfirmDialogRef}
@@ -1791,11 +1810,6 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
         <div id="generation-confirm-description" className="public-questions-bulk-summary">
           <strong>{questionFormat === 'subjective' ? `Questions 1–${quantity}` : `${quantity} questions`} across {selectedIndicators.length} indicators</strong>
           <p>Larger batches use more AI generation capacity. An exact cost is not available in this flow.</p>
-          {batch?.questions?.length > 0 && (
-            <p className="public-questions-replacement-warning">
-              This will replace your saved batch of {batch.questions.length} question{batch.questions.length === 1 ? '' : 's'} on this device.
-            </p>
-          )}
           <ul className="public-questions-confirm-coverage">
             {selectedCoverage.map((group) => (
               <li key={group.strand}>

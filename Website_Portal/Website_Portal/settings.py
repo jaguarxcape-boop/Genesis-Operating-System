@@ -445,6 +445,7 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "anon": "5/hour",
         "public_question_generation": "5/hour",
+        "public_question_timing": "10/hour",
         "public_question_tutor": "60/hour",
         "public_question_speech": "30/hour",
         "public_quick_help": "30/hour",

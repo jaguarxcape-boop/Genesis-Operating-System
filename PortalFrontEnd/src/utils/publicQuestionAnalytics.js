@@ -54,6 +54,27 @@ export async function recordQuestionEvent(generationId, event) {
   }
 }
 
+export async function recordQuestionTiming(generationId, visitorId, timings) {
+  if (!generationId || !visitorId || !timings) return;
+
+  try {
+    const response = await fetch(`${BASE_URL}/timings/`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        generation_id: generationId,
+        visitor_id: visitorId,
+        ...timings,
+      }),
+    });
+    if (!response.ok) {
+      console.warn('Could not record question generation timings.');
+    }
+  } catch (err) {
+    console.warn('Failed to record question generation timings:', err);
+  }
+}
+
 export async function sendQuestionFeedback(generationId, feedback) {
   if (!generationId) return false;
 

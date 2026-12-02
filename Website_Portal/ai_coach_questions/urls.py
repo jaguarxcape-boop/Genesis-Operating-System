@@ -21,6 +21,7 @@ from .views import (
     PublicQuestionTutorView,
     PublicQuestionSpeechView,
     PublicQuestionEventView,
+    PublicQuestionTimingView,
     PublicQuestionFeedbackView,
     PublicQuestionRecentView,
 )
@@ -60,6 +61,7 @@ urlpatterns = [
     path('public/tutor/', PublicQuestionTutorView.as_view(), name='public-tutor'),
     path('public/tutor/speech/', PublicQuestionSpeechView.as_view(), name='public-tutor-speech'),
     path('public/events/', PublicQuestionEventView.as_view(), name='public-events'),
+    path('public/timings/', PublicQuestionTimingView.as_view(), name='public-timings'),
     path('public/feedback/', PublicQuestionFeedbackView.as_view(), name='public-feedback'),
     path('public/recent/', PublicQuestionRecentView.as_view(), name='public-recent'),
     path('', include(router.urls)),
