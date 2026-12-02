@@ -1,102 +1,99 @@
-import { useState, useEffect } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Presentation,
   ClipboardCheck,
   Zap,
   ArrowRight,
   X,
-  Check,
-  CheckCircle2,
-  Circle,
-  Clock,
-  SlidersHorizontal,
-  Lock
+  Check
 } from 'lucide-react';
+
+const TIMED_DURATIONS = [30, 45, 60, 90];
 
 const MODES = [
   {
     id: 'interactive',
     title: 'Interactive Stage',
-    category: 'Classroom Discussion',
     icon: Presentation,
-    description: 'Teacher-guided presentation. Discuss questions with the class, eliminate distractors, and reveal answers on demand.',
-    features: [
-      'Immediate answer reveal on demand',
-      'Distractor elimination for debate',
-      'Duolingo-style audio feedback'
-    ],
-    specLabel: 'Pace & Control',
-    specIcon: SlidersHorizontal,
-    specValue: 'Teacher Remote / Keyboard'
+    description: 'Teacher-led. Reveal answers and discuss with the class.',
+    detail: 'You control the pace'
   },
   {
     id: 'test',
-    title: 'Test & Assessment',
-    category: 'Formal Exam Mode',
+    title: 'Test',
     icon: ClipboardCheck,
-    description: 'Simulate a formal test. Students answer blindly with answers strictly locked until the full test is submitted.',
-    features: [
-      'Answers locked until final submission',
-      'Mandatory completion with "I don\'t know" skip',
-      'Full class scorecard & review walkthrough'
-    ],
-    specLabel: 'Answer Visibility',
-    specIcon: Lock,
-    specValue: 'Strict Blind Submission'
+    description: 'Pupils answer on their own. Answers show at the end.',
+    detail: 'Scores shown after submission'
   },
   {
     id: 'timed',
     title: 'Timed Challenge',
-    category: 'Speed & Pacing',
     icon: Zap,
-    description: 'High-tempo retrieval drill. Built for BECE & WASSCE pacing with countdown timer pressure per question.',
-    features: [
-      'Countdown timer per question',
-      'Urgency visual cues & auto-evaluation',
-      'Exam speed & fluency training'
-    ],
-    specLabel: 'Time per question',
-    specIcon: Clock,
-    specValue: null // Renders duration pills
+    description: 'A countdown for each question.',
+    detail: 'Time per question:'
   }
 ];
+
+function getEstimatedDuration(questionCount, secondsPerQuestion) {
+  const totalSeconds = questionCount * secondsPerQuestion;
+  if (totalSeconds < 60) {
+    return `about ${totalSeconds} sec`;
+  }
+  return `about ${Math.round(totalSeconds / 60)} min`;
+}
 
 export default function ProjectionLaunchpad({
   batch,
   onSelectMode,
   onClose,
-  defaultDuration = 45,
   onChangeDefaultDuration,
   subjective = false,
 }) {
   const [selectedModeId, setSelectedModeId] = useState('interactive');
-  const [timedDuration, setTimedDuration] = useState(defaultDuration);
+  const [timedDuration, setTimedDuration] = useState(60);
+  const [hasInteractedWithCard, setHasInteractedWithCard] = useState(false);
+  const cardRefs = useRef({});
 
   const totalQuestions = batch?.questions?.length || 0;
-  const contextLabel = [batch?.indicator?.subject, batch?.indicator?.level]
-    .filter(Boolean)
-    .join(' · ') || 'Genesis Learn';
+  const subject = batch?.indicator?.subject || 'Subject';
+  const classLevel = batch?.indicator?.level || 'Class level';
+  const contextLabel = `${subject} · ${classLevel} · ${totalQuestions} questions`;
 
-  const handleLaunch = (modeId) => {
+  const handleSelectMode = useCallback((modeId) => {
+    setSelectedModeId(modeId);
+    setHasInteractedWithCard(true);
+  }, []);
+
+  const handleLaunch = useCallback((modeId) => {
     const targetMode = subjective ? 'interactive' : (modeId || selectedModeId);
+    const duration = TIMED_DURATIONS.includes(timedDuration) ? timedDuration : 60;
     if (targetMode === 'timed' && onChangeDefaultDuration) {
-      onChangeDefaultDuration(timedDuration);
+      onChangeDefaultDuration(duration);
     }
-    onSelectMode(targetMode, timedDuration);
-  };
+    onSelectMode(targetMode, duration);
+  }, [onChangeDefaultDuration, onSelectMode, selectedModeId, subjective, timedDuration]);
 
-  // Keyboard shortcut listener for remote clicker & number keys (1, 2, 3, Enter)
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.target?.tagName === 'INPUT' || e.target?.tagName === 'TEXTAREA') return;
+      const target = e.target;
+      const isTextEntry = target instanceof HTMLElement && (
+        target.matches('input, textarea, select, [contenteditable="true"]') ||
+        target.isContentEditable
+      );
+      if (isTextEntry) return;
 
       if (e.key === '1') {
-        setSelectedModeId('interactive');
+        handleSelectMode('interactive');
       } else if (!subjective && e.key === '2') {
-        setSelectedModeId('test');
+        handleSelectMode('test');
       } else if (!subjective && e.key === '3') {
-        setSelectedModeId('timed');
-      } else if (e.key === 'Enter') {
+        handleSelectMode('timed');
+      } else if (
+        e.key === 'Enter' &&
+        hasInteractedWithCard &&
+        target instanceof HTMLElement &&
+        !target.closest('button, a, [role="radio"]')
+      ) {
         e.preventDefault();
         handleLaunch(selectedModeId);
       }
@@ -104,165 +101,126 @@ export default function ProjectionLaunchpad({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedModeId, timedDuration, subjective]);
+  }, [handleLaunch, handleSelectMode, selectedModeId, subjective, hasInteractedWithCard]);
 
   const availableModes = subjective ? MODES.filter((mode) => mode.id === 'interactive') : MODES;
-  const selectedMode = availableModes.find((m) => m.id === selectedModeId) || availableModes[0];
+  const selectedMode = availableModes.find((mode) => mode.id === selectedModeId) || availableModes[0];
 
   return (
     <div className="projection-launchpad-overlay" role="dialog" aria-modal="true" aria-labelledby="launchpad-title">
-      <div className={`projection-launchpad-container${subjective ? ' is-subjective' : ''}`}>
-        {/* Header */}
-        <div className="projection-launchpad-header">
-          <div className="projection-launchpad-brand">
-            <div className="projection-launchpad-icon-wrap" aria-hidden="true">
-              <Presentation size={22} />
-            </div>
+      <div
+        className={`projection-launchpad-container${subjective ? ' is-subjective' : ''}`}
+      >
+        <div className="projection-launchpad-scroll-content">
+          <div className="projection-launchpad-header">
             <div className="projection-launchpad-title-block">
-              <div className="projection-launchpad-kicker">
-                <span>{contextLabel}</span>
-                <span className="projection-launchpad-dot">•</span>
-                <span>{totalQuestions} Questions</span>
-              </div>
+              <p className="projection-launchpad-kicker">{contextLabel}</p>
               <h2 id="launchpad-title" className="projection-launchpad-title">
-                Select Classroom Projection Mode
+                Choose how to present
               </h2>
             </div>
+
+            <button
+              type="button"
+              className="projection-launchpad-close"
+              onClick={onClose}
+              aria-label="Close projection setup"
+              title="Close"
+            >
+              <X size={20} aria-hidden="true" />
+            </button>
           </div>
 
-          <button
-            type="button"
-            className="projection-launchpad-close"
-            onClick={onClose}
-            aria-label="Close projection setup"
-            title="Cancel and return (Esc)"
-          >
-            <X size={20} />
-          </button>
-        </div>
-
-        {/* Unified single-instance subtitle */}
-        <p className="projection-launchpad-subtitle">
-          {subjective
-            ? 'Present each written question, invite learners to solve it, then reveal the model answer and marking guide.'
-            : <>Choose how questions are delivered to the class. <strong>Projection mode is locked while answering</strong> to preserve assessment integrity.</>}
-        </p>
-
-        {/* 3-Card Mode Selection Grid */}
-        <div className="projection-launchpad-grid" role="radiogroup" aria-label="Select Projection Mode">
-          {availableModes.map((mode, idx) => {
+          <div className="projection-launchpad-grid" role="radiogroup" aria-label="Presentation mode">
+          {availableModes.map((mode, index) => {
             const Icon = mode.icon;
             const isSelected = selectedModeId === mode.id;
-            const SpecIcon = mode.specIcon;
-            const modeDescription = subjective
-              ? 'Teacher-guided presentation. Give learners time to solve each written question, then reveal its model answer and marking guide.'
-              : mode.description;
-            const modeFeatures = subjective
-              ? ['Show the question and its parts', 'Reveal worked answers when ready', 'Review the teacher guidance']
-              : mode.features;
 
             return (
               <div
                 key={mode.id}
+                ref={(element) => { cardRefs.current[mode.id] = element; }}
                 className={`projection-launchpad-card ${isSelected ? 'is-selected' : ''} ${mode.id}`}
-                onClick={() => setSelectedModeId(mode.id)}
+                onClick={() => handleSelectMode(mode.id)}
                 role="radio"
                 aria-checked={isSelected}
-                tabIndex={0}
+                aria-label={`${mode.title}. ${mode.description} ${mode.detail}`}
+                tabIndex={isSelected ? 0 : -1}
                 onKeyDown={(e) => {
+                  if (e.target !== e.currentTarget) return;
+
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
-                    setSelectedModeId(mode.id);
+                    handleSelectMode(mode.id);
+                  } else if (['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].includes(e.key)) {
+                    e.preventDefault();
+                    const direction = ['ArrowRight', 'ArrowDown'].includes(e.key) ? 1 : -1;
+                    const nextIndex = (index + direction + availableModes.length) % availableModes.length;
+                    const nextMode = availableModes[nextIndex];
+                    handleSelectMode(nextMode.id);
+                    cardRefs.current[nextMode.id]?.focus();
                   }
                 }}
               >
-                {/* Top Row: Mode Icon & Clean Selection Indicator */}
                 <div className="projection-card-top">
-                  <div className={`projection-card-mode-icon is-${mode.id}`}>
+                  <div className="projection-card-mode-icon" aria-hidden="true">
                     <Icon size={20} />
                   </div>
-
-                  <div className="projection-card-status-slot">
-                    <span className="projection-card-shortcut-num" title={`Press ${idx + 1} to select`}>
-                      {idx + 1}
-                    </span>
-                    <div className={`projection-card-select-badge ${isSelected ? 'is-selected' : ''}`}>
-                      {isSelected ? (
-                        <CheckCircle2 size={20} className="projection-select-icon-filled" />
-                      ) : (
-                        <Circle size={20} className="projection-select-icon-hollow" />
-                      )}
-                    </div>
-                  </div>
+                  {isSelected && <Check size={20} className="projection-card-check" aria-hidden="true" />}
                 </div>
 
-                {/* Card Title & Description */}
                 <div className="projection-card-content">
-                  <span className="projection-card-kicker-tag">{subjective ? 'Written-response discussion' : mode.category}</span>
                   <h3 className="projection-card-name">{mode.title}</h3>
-                  <p className="projection-card-desc">{modeDescription}</p>
+                  <p className="projection-card-desc">{mode.description}</p>
                 </div>
 
-                {/* Feature Checklist */}
-                <ul className="projection-card-feature-list" role="list">
-                  {modeFeatures.map((feat, i) => (
-                    <li key={i} className="projection-card-feature-item">
-                      <Check size={14} className="projection-feature-check" />
-                      <span>{feat}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                {/* Equalized Delivery Specs Slot (Uniform across all 3 cards) */}
-                <div className="projection-launchpad-spec-dock">
-                  <div className="projection-spec-header">
-                    <SpecIcon size={13} className="projection-spec-icon" />
-                    <span>{subjective ? 'Pace & control' : mode.specLabel}:</span>
-                  </div>
-
-                  {mode.id === 'timed' ? (
-                    <div
-                      className="projection-duration-pills"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      {[30, 45, 60, 90].map((sec) => (
+                {mode.id === 'timed' ? (
+                  <div className="projection-launchpad-detail projection-launchpad-timed-detail">
+                    <span className="projection-card-detail-label">{mode.detail}</span>
+                    <div className="projection-duration-pills" role="group" aria-label="Time per question">
+                      {TIMED_DURATIONS.map((seconds) => (
                         <button
-                          key={sec}
+                          key={seconds}
                           type="button"
-                          className={`projection-duration-pill ${timedDuration === sec ? 'is-active' : ''}`}
-                          onClick={() => setTimedDuration(sec)}
-                          aria-label={`${sec} seconds per question`}
+                          className={`projection-duration-pill ${timedDuration === seconds ? 'is-active' : ''}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setTimedDuration(seconds);
+                            handleSelectMode('timed');
+                          }}
+                          aria-label={`${seconds} seconds per question`}
+                          aria-pressed={timedDuration === seconds}
                         >
-                          {sec}s
+                          {seconds}s
                         </button>
                       ))}
                     </div>
-                  ) : (
-                    <div className="projection-spec-pill-badge">
-                      <span>{subjective ? 'Teacher-led reveal' : mode.specValue}</span>
-                    </div>
-                  )}
-                </div>
+                    {totalQuestions > 0 && (
+                      <span className="projection-launchpad-estimate">
+                        {getEstimatedDuration(totalQuestions, timedDuration)}
+                      </span>
+                    )}
+                  </div>
+                ) : (
+                  <p className="projection-launchpad-detail">{mode.detail}</p>
+                )}
               </div>
             );
           })}
+          </div>
         </div>
 
-        {/* Footer: Command Center with single Launch CTA & Presentation clicker shortcuts */}
         <div className="projection-launchpad-footer">
-          <div className="projection-launchpad-tip" aria-label="Keyboard shortcuts">
-            <span className="projection-tip-label">Shortcut:</span>
-            <span className="projection-kbd-group">
-              {!subjective && <>
-              <kbd className="projection-kbd-chip">1</kbd>
-              <kbd className="projection-kbd-chip">2</kbd>
-              <kbd className="projection-kbd-chip">3</kbd>
-              <span className="projection-kbd-text">to select</span>
-              </>}
-              <span className="projection-kbd-dot">•</span>
-              <kbd className="projection-kbd-chip">↵ Enter</kbd>
-              <span className="projection-kbd-text">to launch</span>
-            </span>
+          <div className="projection-launchpad-footer-info">
+            <span className="projection-launchpad-warning">You can&apos;t switch mode after you launch.</span>
+            {!subjective && (
+              <span className="projection-launchpad-keyboard-hint" aria-label="Keyboard shortcuts: 1, 2, 3 to select">
+                <kbd className="projection-kbd-chip">1</kbd>
+                <kbd className="projection-kbd-chip">2</kbd>
+                <kbd className="projection-kbd-chip">3</kbd>
+                <span>to select</span>
+              </span>
+            )}
           </div>
 
           <div className="projection-launchpad-footer-actions">
@@ -274,15 +232,23 @@ export default function ProjectionLaunchpad({
               Cancel
             </button>
 
-            <button
-              type="button"
-              className={`projection-launchpad-primary-start-btn is-${selectedModeId}`}
-              onClick={() => handleLaunch(selectedModeId)}
-              title={`Launch ${selectedMode.title}`}
-            >
-              <span>Launch {selectedMode.title}</span>
-              <ArrowRight size={17} />
-            </button>
+            <div className="projection-launchpad-start-group">
+              <span className="projection-launchpad-selected-mode">
+                Selected: {selectedMode.title}
+              </span>
+              <button
+                type="button"
+                className="projection-launchpad-primary-start-btn"
+                onClick={() => handleLaunch(selectedModeId)}
+                title={`Start ${selectedMode.title}`}
+              >
+                <span className="projection-launchpad-start-wide">
+                  Start {selectedMode.title}
+                </span>
+                <span className="projection-launchpad-start-narrow">Start</span>
+                <ArrowRight size={18} aria-hidden="true" />
+              </button>
+            </div>
           </div>
         </div>
       </div>

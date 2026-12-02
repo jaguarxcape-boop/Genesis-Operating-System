@@ -21,7 +21,7 @@ const DEFAULT_SETTINGS = {
   defaultExpandExplanation: true,
   maxWidth: 'standard',
   defaultMode: 'interactive', // 'interactive' | 'test' | 'timed'
-  timedDuration: 45, // seconds per question in Timed Challenge
+  timedDuration: 60, // seconds per question in Timed Challenge
 
   // Group 2: Display & Vision
   textSize: 1.5,
@@ -94,7 +94,7 @@ export default function QuestionProjection({
   const [showLeaveConfirm, setShowLeaveConfirm] = useState(false);
 
   // Timed Challenge Mode State
-  const [timedSecondsLeft, setTimedSecondsLeft] = useState(settings.timedDuration || 45);
+  const [timedSecondsLeft, setTimedSecondsLeft] = useState(settings.timedDuration || 60);
   const [timedIsRunning, setTimedIsRunning] = useState(true);
 
   const currentQuestion = questions[index];
@@ -286,7 +286,7 @@ export default function QuestionProjection({
 
     // Reset countdown if in Timed mode
     if (mode === 'timed') {
-      setTimedSecondsLeft(settings.timedDuration || 45);
+      setTimedSecondsLeft(settings.timedDuration || 60);
       setTimedIsRunning(true);
     }
   }, [totalQuestions, settings.defaultExpandExplanation, mode, testAnswers, settings.timedDuration]);
@@ -301,7 +301,7 @@ export default function QuestionProjection({
     playSound('toggle');
 
     if (nextMode === 'timed') {
-      setTimedSecondsLeft(settings.timedDuration || 45);
+      setTimedSecondsLeft(settings.timedDuration || 60);
       setTimedIsRunning(true);
     }
   }, [settings.timedDuration, isSubjective]);
@@ -579,7 +579,6 @@ export default function QuestionProjection({
       >
         <ProjectionLaunchpad
           batch={batch}
-          defaultDuration={settings.timedDuration || 45}
           onChangeDefaultDuration={(dur) => handleUpdateSetting('timedDuration', dur)}
           onSelectMode={(chosenMode, chosenDuration) => {
             setMode(isSubjective ? 'interactive' : chosenMode);
@@ -750,7 +749,7 @@ export default function QuestionProjection({
           onExitReview={handleExitReview}
           // Timed Props
           timedSecondsLeft={timedSecondsLeft}
-          timedDuration={settings.timedDuration || 45}
+          timedDuration={settings.timedDuration || 60}
         />
 
         {mode === 'interactive' && !isReviewMode && !isSubjective && (
