@@ -12,6 +12,8 @@ export const BLOOM_HELP = {
   6: 'Design a solution or plan.',
 }
 
+export const DEFAULT_BLOOM_LEVELS = [3, 4, 5]
+
 export const RESPONSE_TYPE_OPTIONS = [
   {
     value: 'multiple_choice',
@@ -63,9 +65,9 @@ export function getOptionCompatibilityWarning({ questionFormat, bloomLevels }) {
 }
 
 export const DIFFICULTY_LABELS = {
-  foundation: 'Foundation',
-  core: 'Core',
-  extended: 'Extended',
+  foundation: 'Easy',
+  core: 'Normal',
+  extended: 'Challenging',
 }
 
 export const DIFFICULTY_HELP = {

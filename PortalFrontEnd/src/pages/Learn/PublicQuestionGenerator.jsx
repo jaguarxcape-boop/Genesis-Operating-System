@@ -13,7 +13,7 @@ import {
 
 import {
   ACTIVE_BATCH_KEY, CORE_SUBJECTS, DEPARTMENTS, SINGLE_STAGES, STORAGE_KEY,
-  SAMPLE_TOPIC_TARGET, QUICK_START_STORAGE_KEY, normalizeBloomLevels,
+  SAMPLE_TOPIC_TARGET, QUICK_START_STORAGE_KEY, DEFAULT_BLOOM_LEVELS, normalizeBloomLevels,
 } from './QuestionGenerator/constants';
 import { useQuestionGeneratorNav } from './QuestionGenerator/useQuestionGeneratorNav';
 import { useChoiceFlashObserver } from './QuestionGenerator/useChoiceFlashObserver';
@@ -189,7 +189,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
       return 'multiple_choice';
     }
   });
-  const [bloom, setBloom] = useState([]);
+  const [bloom, setBloom] = useState(() => [...DEFAULT_BLOOM_LEVELS]);
   const [difficulty, setDifficulty] = useState('core');
   const [loading, setLoading] = useState(false);
   const [generationPhase, setGenerationPhase] = useState('generating');
@@ -858,7 +858,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     setCustomSubquestionCount('5');
     setAdvancedOptionsOpen(false);
     setFormattingOptionsOpen(false);
-    setBloom([]);
+    setBloom([...DEFAULT_BLOOM_LEVELS]);
     setDifficulty('core');
     setError('');
     playNavigate();
@@ -1667,7 +1667,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
               setQuantityEdited(false);
               setCustomQuestionRange(false);
               setQuestionFormat('multiple_choice');
-              setBloom([]);
+              setBloom([...DEFAULT_BLOOM_LEVELS]);
               setDifficulty('core');
               setShowQuantityError(false);
               playNavigate();
