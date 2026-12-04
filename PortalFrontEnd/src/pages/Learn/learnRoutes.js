@@ -1,5 +1,6 @@
 export const LEARN_PATHS = Object.freeze({
   HOME: '/',
+  HOMEPAGE: '/homepage',
   ASSESSMENT: '/assessment',
   LEARNING: '/learning',
   CREATE: '/create',
@@ -14,6 +15,14 @@ export const LEARN_PATHS = Object.freeze({
 });
 
 export const LEARN_ROUTES = Object.freeze([
+  {
+    id: 'homepage',
+    path: LEARN_PATHS.HOMEPAGE,
+    label: 'AI Coach overview',
+    title: 'GenesisOs AI Coach | Ghana NaCCA lesson plans and learner notes',
+    description: 'Create Ghana NaCCA-aligned lesson plans and learner notes for Basic Schools, then review and edit each draft before using it.',
+    robots: 'noindex,nofollow',
+  },
   {
     id: 'home',
     path: LEARN_PATHS.HOME,

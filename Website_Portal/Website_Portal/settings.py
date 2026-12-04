@@ -447,6 +447,7 @@ REST_FRAMEWORK = {
         "public_question_generation": "5/hour",
         "public_question_timing": "10/hour",
         "public_question_tutor": "60/hour",
+        "public_question_transcription": "20/hour",
         "public_question_speech": "30/hour",
         "public_quick_help": "30/hour",
         "public_weekly_plan_steps": "40/hour",

@@ -34,6 +34,7 @@ import {
 } from 'lucide-react';
 import { useThemeStore } from '../../store/themeStore';
 import { useSound } from '../../hooks/useSound';
+import FeaturedBadges from '../../components/Marketing/FeaturedBadges';
 import { getPublicSavedPlans, PUBLIC_LESSON_STORAGE_UPDATED } from '../../utils/publicLessonStorage';
 import { getQuestionHistorySummaries } from '../../utils/publicQuestionHistory';
 import alluFamousPortrait from '../../assets/team/allu-famous.jpg';
@@ -287,6 +288,7 @@ function CreateChoices({ isHome = false }) {
           </nav>
         </aside>
       )}
+      {isHome && <FeaturedBadges site="ai_coach" />}
     </section>
   );
 }

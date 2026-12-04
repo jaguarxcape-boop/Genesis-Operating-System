@@ -19,6 +19,7 @@ from .views import (
     PublicCurriculumIndicatorViewSet,
     PublicQuestionGenerationView,
     PublicQuestionTutorView,
+    PublicQuestionTranscriptionView,
     PublicQuestionSpeechView,
     PublicQuestionEventView,
     PublicQuestionTimingView,
@@ -59,6 +60,7 @@ router.register(
 urlpatterns = [
     path('public/generate/', PublicQuestionGenerationView.as_view(), name='public-generate'),
     path('public/tutor/', PublicQuestionTutorView.as_view(), name='public-tutor'),
+    path('public/tutor/transcribe/', PublicQuestionTranscriptionView.as_view(), name='public-tutor-transcribe'),
     path('public/tutor/speech/', PublicQuestionSpeechView.as_view(), name='public-tutor-speech'),
     path('public/events/', PublicQuestionEventView.as_view(), name='public-events'),
     path('public/timings/', PublicQuestionTimingView.as_view(), name='public-timings'),

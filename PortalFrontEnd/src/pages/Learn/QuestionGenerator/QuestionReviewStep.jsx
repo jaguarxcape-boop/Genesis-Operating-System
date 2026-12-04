@@ -129,18 +129,18 @@ export default function QuestionReviewStep({
       <section className="public-questions-review-toolbar" aria-labelledby="public-questions-review-title">
         <div className="public-questions-review-heading">
           {batch.question_format === 'subjective' && <p className="public-questions-kicker">STEP 4 OF 4</p>}
-          <h2 id="public-questions-review-title" ref={headingRef} tabIndex={-1}>{batch.question_format === 'subjective' ? 'Review your assessment paper' : 'Review your questions'}</h2>
+          <h2 id="public-questions-review-title" ref={headingRef} tabIndex={-1}>{batch.question_format === 'subjective' ? 'Check your test paper' : 'Check your questions'}</h2>
           <p>
             {batch.question_format === 'subjective'
               ? `Questions 1–${batch.questions.length}`
               : batch.questions.length === batch.quantity
               ? `${batch.questions.length} questions`
-              : `${batch.questions.length} of ${batch.quantity} requested`}
-            {'  |  '}{batch.indicator.code}{'  |  '}{batch.indicator.subject}
+              : `${batch.questions.length} of ${batch.quantity} questions`}
+            {' · '}{batch.indicator.subject}{' · Code '}{batch.indicator.code}
           </p>
         </div>
         <div className="public-questions-review-actions">
-          <span>When you're ready</span>
+          <span>Next steps</span>
           <div className="public-questions-share-actions" aria-label="Question actions">
             <button
               type="button"
@@ -148,7 +148,7 @@ export default function QuestionReviewStep({
               onClick={exportQuestions}
             >
               <Download size={18} aria-hidden="true" />
-              {exporting ? 'Exporting...' : 'Export to Word'}
+              {exporting ? 'Making your Word file...' : 'Download Word file'}
             </button>
             <button
               type="button"
@@ -156,18 +156,18 @@ export default function QuestionReviewStep({
               disabled={!batch.questions.length || editingIndex !== null}
               onClick={handleOpenProjection}
             >
-              <Presentation size={18} aria-hidden="true" /> Project questions
+              <Presentation size={18} aria-hidden="true" /> Show questions
             </button>
             <button type="button" onClick={onOpenHistory}>
-              <Archive size={18} aria-hidden="true" /> History
+              <Archive size={18} aria-hidden="true" /> Past questions
             </button>
           </div>
         </div>
         <p className="public-questions-review-guidance" role="note">
           <AlertCircle size={16} aria-hidden="true" />
           <span>{batch.question_format === 'subjective'
-            ? 'Check prompts, model answers, and marking guidance before exporting or presenting.'
-            : "Check each question's wording, options, and answer before exporting or presenting."}</span>
+            ? 'Read each question and sample answer. Check how marks are given. Then download or show the paper to your class.'
+            : 'Read each question. Check the choices and the correct answer. Then download or show them to your class.'}</span>
         </p>
       </section>
 
@@ -347,16 +347,6 @@ export default function QuestionReviewStep({
                   </>
                 )}
                 {question.edited && <p>Edited in this browser. Review the answer and wording before use.</p>}
-                {(question.validation_issues?.length > 0 || question.validation_warnings?.length > 0) && (
-                  <details>
-                    <summary>{question.edited ? 'Review notes from original question' : 'Review notes'}</summary>
-                    <ul>
-                      {[...(question.validation_issues || []), ...(question.validation_warnings || [])].map((note, i) => (
-                        <li key={i}>{note}</li>
-                      ))}
-                    </ul>
-                  </details>
-                )}
               </>
             )}
           </li>

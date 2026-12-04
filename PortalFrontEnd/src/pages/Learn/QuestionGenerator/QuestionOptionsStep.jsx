@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AlertTriangle, BookOpenCheck, Check, ClipboardList, Lock, Minus, Plus } from 'lucide-react';
+import { BookOpenCheck, Check, ClipboardList, Info, Lock, Minus, Plus } from 'lucide-react';
 import {
   BLOOM_LABELS,
   BLOOM_HELP,
@@ -469,7 +469,7 @@ export default function QuestionOptionsStep({
 
       {compatibilityWarning && (
         <div className="public-questions-compat-warning" role="status">
-          <AlertTriangle size={16} aria-hidden="true" />
+          <Info size={15} aria-hidden="true" />
           <span>{compatibilityWarning}</span>
           <button
             type="button"

@@ -522,6 +522,34 @@ class PublicQuestionTutorSerializer(serializers.Serializer):
         return attrs
 
 
+class PublicQuestionTranscriptionSerializer(serializers.Serializer):
+    MAX_AUDIO_BYTES = 8 * 1024 * 1024
+    AUDIO_FORMATS = {
+        'audio/aac': 'aac',
+        'audio/flac': 'flac',
+        'audio/mp3': 'mp3',
+        'audio/mp4': 'm4a',
+        'audio/mpeg': 'mp3',
+        'audio/ogg': 'ogg',
+        'audio/wav': 'wav',
+        'audio/webm': 'webm',
+        'audio/x-m4a': 'm4a',
+        'audio/x-wav': 'wav',
+    }
+
+    audio = serializers.FileField()
+
+    def validate_audio(self, audio):
+        if audio.size == 0:
+            raise serializers.ValidationError('The recording is empty. Record it again before submitting.')
+        if audio.size > self.MAX_AUDIO_BYTES:
+            raise serializers.ValidationError('The recording is too large. Record a shorter clip and try again.')
+        mime_type = (audio.content_type or '').split(';', 1)[0].strip().lower()
+        if mime_type not in self.AUDIO_FORMATS:
+            raise serializers.ValidationError('This recording format is not supported. Try a different browser.')
+        return audio
+
+
 class PublicQuestionSpeechSerializer(serializers.Serializer):
     """Bounded speech request for the optional AI read-aloud voice."""
     input = serializers.CharField(max_length=6000, trim_whitespace=True)

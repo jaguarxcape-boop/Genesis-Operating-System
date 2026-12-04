@@ -119,6 +119,7 @@ class BlogApiAndSitemapTests(BlogTestCase):
         make_post('draft', status=BlogPost.STATUS_DRAFT, is_published=False, published_at=None)
         body = self.client.get('/sitemap.xml', **LEARN).content.decode()
         self.assertIn('https://learn.genesisengine.org/blog/live/</loc><lastmod>', body)
+        self.assertNotIn('https://learn.genesisengine.org/homepage', body)
         self.assertNotIn('draft', body)
         self.assertNotIn('\\n', body)
         self.assertIn('/blog/</loc></url>\n', body)

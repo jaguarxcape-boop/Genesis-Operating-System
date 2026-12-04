@@ -15,6 +15,7 @@ from rest_framework.test import APIClient
 from decimal import Decimal
 from django.test import TestCase
 from django.utils import timezone
+from django.core.files.uploadedfile import SimpleUploadedFile
 from datetime import timedelta
 
 from accounts.models import User
@@ -41,7 +42,7 @@ from lessons.models import (
     CurriculumContentStandard,
     CurriculumIndicator,
 )
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from django.core.cache import cache
 from django.test import override_settings
 from rest_framework.test import APIClient
@@ -99,6 +100,87 @@ class PublicQuestionTutorAnswerProtectionTests(TestCase):
         self.assertNotIn('Options: {"A": "3"', prompt)
         self.assertNotIn('Correct option, if already revealed: B', prompt)
         self.assertNotIn('Four is divisible', prompt)
+
+
+class PublicQuestionTranscriptionTests(TestCase):
+    url = '/api/ai-coach/question-generator/public/tutor/transcribe/'
+
+    def setUp(self):
+        cache.clear()
+        self.client = APIClient()
+
+    @patch.dict('os.environ', {'OPENROUTER_API_KEY': 'test-key'})
+    @patch('ai_coach_questions.views.requests.post')
+    def test_submitted_audio_is_transcribed_by_openrouter(self, upstream_post):
+        upstream_post.return_value = Mock(
+            ok=True,
+            status_code=200,
+            headers={'X-Generation-Id': 'test-generation'},
+            json=Mock(return_value={'text': 'Option B'}),
+        )
+        audio = SimpleUploadedFile(
+            'voice-response.webm', b'fake-audio-data',
+            content_type='audio/webm;codecs=opus',
+        )
+
+        response = self.client.post(self.url, {'audio': audio}, format='multipart')
+
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data, {'text': 'Option B'})
+        self.assertEqual(response['Cache-Control'], 'no-store')
+        request = upstream_post.call_args
+        self.assertEqual(request.args[0], 'https://openrouter.ai/api/v1/audio/transcriptions')
+        self.assertEqual(request.kwargs['headers']['Authorization'], 'Bearer test-key')
+        self.assertEqual(request.kwargs['json']['model'], 'openai/whisper-1')
+        self.assertEqual(request.kwargs['json']['input_audio']['format'], 'webm')
+        self.assertEqual(request.kwargs['json']['input_audio']['data'], 'ZmFrZS1hdWRpby1kYXRh')
+
+    @patch('ai_coach_questions.views.requests.post')
+    def test_unsupported_audio_format_is_rejected_before_provider_request(self, upstream_post):
+        audio = SimpleUploadedFile('voice.png', b'not-audio', content_type='image/png')
+
+        response = self.client.post(self.url, {'audio': audio}, format='multipart')
+
+        self.assertEqual(response.status_code, 400)
+        upstream_post.assert_not_called()
+
+    @patch('ai_coach_questions.views.requests.post')
+    def test_audio_larger_than_limit_is_rejected_before_provider_request(self, upstream_post):
+        audio = SimpleUploadedFile(
+            'voice.webm', b'a' * (8 * 1024 * 1024 + 1), content_type='audio/webm',
+        )
+
+        response = self.client.post(self.url, {'audio': audio}, format='multipart')
+
+        self.assertEqual(response.status_code, 400)
+        upstream_post.assert_not_called()
+
+    @patch.dict('os.environ', {'OPENROUTER_API_KEY': ''})
+    @patch('ai_coach_questions.views.requests.post')
+    def test_missing_provider_key_returns_clear_error_without_upstream_request(self, upstream_post):
+        audio = SimpleUploadedFile('voice.webm', b'audio', content_type='audio/webm')
+
+        response = self.client.post(self.url, {'audio': audio}, format='multipart')
+
+        self.assertEqual(response.status_code, 503)
+        self.assertIn('not configured', response.data['error'])
+        upstream_post.assert_not_called()
+
+    @patch.dict('os.environ', {'OPENROUTER_API_KEY': 'test-key'})
+    @patch('ai_coach_questions.views.requests.post')
+    def test_empty_transcription_returns_retryable_message(self, upstream_post):
+        upstream_post.return_value = Mock(
+            ok=True,
+            status_code=200,
+            headers={},
+            json=Mock(return_value={'text': '  '}),
+        )
+        audio = SimpleUploadedFile('voice.webm', b'audio', content_type='audio/webm')
+
+        response = self.client.post(self.url, {'audio': audio}, format='multipart')
+
+        self.assertEqual(response.status_code, 422)
+        self.assertIn('could not hear clear words', response.data['error'])
 
 
 @override_settings(

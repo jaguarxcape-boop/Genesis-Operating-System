@@ -120,6 +120,14 @@ def _inject_public_lesson_metadata(content, request, metadata):
 def _learn_page_metadata(path):
     normalized_path = str(path or '/').rstrip('/') or '/'
     pages = {
+        '/homepage': {
+            'title': 'AI Coach overview temporarily unavailable | GenesisOs',
+            'description': 'The AI Coach overview is temporarily unavailable. Open the workspace to create lesson plans and learner notes.',
+            'robots': 'noindex,nofollow',
+            'canonical_path': '/',
+            'fallback': 'The AI Coach overview is temporarily unavailable.',
+            'fallback_links': [('/', 'Open the AI Coach workspace')],
+        },
         '/': {
             'title': 'Ghana NaCCA Lesson Plans & Learner Notes | GenesisOs AI Coach',
             'description': 'Create Ghana NaCCA-aligned lesson plans and learner notes for Basic Schools. Choose a material, select your curriculum, then review and edit your draft.',

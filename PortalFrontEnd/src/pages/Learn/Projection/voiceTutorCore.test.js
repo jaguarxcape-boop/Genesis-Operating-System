@@ -241,6 +241,41 @@ test('empty recognition results tell the learner how to recover', async () => {
   f.controller.endSession(id);
 });
 
+test('interim speech is visible and a final transcript is submitted', async () => {
+  MockRecognition.instances = [];
+  const f = fixture();
+  const id = f.controller.beginSession();
+  await f.controller.listen(id);
+  const recognition = MockRecognition.instances.at(-1);
+  const result = (transcript, isFinal) => Object.assign([{ transcript }], { isFinal });
+
+  recognition.onresult({ results: [result('Option B', false)] });
+  assert.equal(f.states.at(-1).status, VOICE_STATUS.LISTENING);
+  assert.equal(f.states.at(-1).transcript, 'Option B');
+
+  recognition.onresult({ results: [result('Option B', true)] });
+  await new Promise((resolve) => queueMicrotask(resolve));
+  assert.deepEqual(f.transcripts, [['Option B', id]]);
+  f.controller.endSession(id);
+});
+
+test('partial speech is shown when recognition ends without a final transcript', async () => {
+  MockRecognition.instances = [];
+  const f = fixture();
+  const id = f.controller.beginSession();
+  await f.controller.listen(id);
+  const recognition = MockRecognition.instances.at(-1);
+  const partial = Object.assign([{ transcript: 'Option' }], { isFinal: false });
+
+  recognition.onresult({ results: [partial] });
+  recognition.onend();
+  assert.equal(f.states.at(-1).status, VOICE_STATUS.ERROR);
+  assert.equal(f.states.at(-1).transcript, 'Option');
+  assert.match(f.states.at(-1).message, /not enough to use/i);
+  assert.deepEqual(f.transcripts, []);
+  f.controller.endSession(id);
+});
+
 test('voice choices require confirmation and ambiguous or invalid choices are rejected', () => {
   assert.deepEqual(interpretLearnerUtterance('Option B', options), { type: 'answer_candidate', option: 'B' });
   assert.equal(interpretLearnerUtterance('Option D', options).type, 'invalid');

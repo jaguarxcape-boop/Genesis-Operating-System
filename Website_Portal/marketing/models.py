@@ -1,5 +1,6 @@
 from django.db import models
 from django.conf import settings
+from django.core.validators import URLValidator
 import uuid
 
 class InstitutionalLead(models.Model):
@@ -270,3 +271,60 @@ class CampaignRecipientLog(models.Model):
 
     def __str__(self):
         return f"{self.lead.school_name} → {self.phone_number} [{self.status}]"
+
+
+class FeaturedBadge(models.Model):
+    class SiteChoices(models.TextChoices):
+        PLATFORM = "platform", "GenesisOS Platform"
+        AI_COACH = "ai_coach", "GenesisOs AI Coach"
+
+    class PlacementChoices(models.TextChoices):
+        HOMEPAGE = "homepage", "Homepage"
+
+    provider_name = models.CharField(max_length=100)
+    image_url = models.URLField(
+        max_length=500,
+        validators=[URLValidator(schemes=["https"])],
+        help_text="HTTPS URL for the provider-hosted badge image.",
+    )
+    destination_url = models.URLField(
+        max_length=500,
+        validators=[URLValidator(schemes=["https"])],
+        help_text="HTTPS link opened when a visitor selects the badge.",
+    )
+    alt_text = models.CharField(max_length=255)
+    site = models.CharField(
+        max_length=32,
+        choices=SiteChoices.choices,
+        default=SiteChoices.AI_COACH,
+    )
+    placement = models.CharField(
+        max_length=32,
+        choices=PlacementChoices.choices,
+        default=PlacementChoices.HOMEPAGE,
+    )
+    is_published = models.BooleanField(
+        default=False,
+        help_text="Only published badges are returned to the public site.",
+    )
+    sort_order = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["sort_order", "provider_name", "pk"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["site", "placement", "provider_name"],
+                name="uniq_featured_badge_site_slot",
+            ),
+        ]
+        indexes = [
+            models.Index(
+                fields=["site", "placement", "is_published", "sort_order"],
+                name="featured_badge_pub_order_idx",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.provider_name} ({self.get_site_display()})"

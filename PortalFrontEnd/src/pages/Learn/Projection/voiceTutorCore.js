@@ -30,7 +30,7 @@ export function voiceTutorReducer(state, event) {
     return {
       sessionId: event.sessionId,
       status: VOICE_STATUS.READY,
-      message: 'Question ready. Tap the microphone when you want to speak.',
+      message: 'Question ready. Tap Record when you want to speak.',
       transcript: '',
       candidate: null,
     };
@@ -67,7 +67,7 @@ export function voiceTutorReducer(state, event) {
     return {
       ...state,
       status: VOICE_STATUS.READY,
-      message: 'Tap the microphone to speak your answer or ask for help.',
+      message: 'Tap Record to speak your answer or ask for help.',
       transcript: '',
       candidate: null,
     };
@@ -93,7 +93,7 @@ function choiceFromToken(token) {
 
 export function interpretLearnerUtterance(transcript, options = {}) {
   const text = normalizedTranscript(transcript);
-  if (!text) return { type: 'invalid', message: 'I did not catch that. Tap the microphone and try again.' };
+  if (!text) return { type: 'invalid', message: 'I did not catch that. Tap Record and try again.' };
 
   if (/\b(repeat|say it again|read it again)\b/.test(text)) return { type: 'repeat' };
   if (/\b(stop voice|end voice|stop tutoring|stop)\b/.test(text)) return { type: 'stop' };
@@ -227,12 +227,12 @@ export function waitForSpeechVoice(speechSynthesis, language = 'en-GB', timeoutM
 
 function recognitionErrorMessage(error) {
   if (error === 'not-allowed' || error === 'service-not-allowed') {
-    return 'Microphone or speech-service access was denied. Allow it in browser settings, then tap Speak to retry.';
+    return 'Microphone or speech-service access was denied. Allow it in browser settings, then tap Record to retry.';
   }
-  if (error === 'no-speech') return 'No speech was detected. Check your microphone, then tap Speak to retry.';
+  if (error === 'no-speech') return 'No speech was detected. Check your microphone, then tap Record to retry.';
   if (error === 'network') return 'The browser speech service lost its network connection. Check your connection, then retry.';
   if (error === 'audio-capture') return 'The microphone is unavailable. Check that it is connected and not being used by another app.';
-  return 'Speech recognition stopped unexpectedly. Tap Speak to retry or use the on-screen choices.';
+  return 'Speech recognition stopped unexpectedly. Tap Record to retry or use the on-screen choices.';
 }
 
 export class VoiceSessionController {
@@ -353,7 +353,7 @@ export class VoiceSessionController {
     this.speechPaused = false;
   }
 
-  async speak(text, sessionId, statusMessage = 'Tutor speaking. Listening is off until you tap Speak.') {
+  async speak(text, sessionId, statusMessage = 'Tutor speaking. Listening is off until you tap Record.') {
     if (!this.isCurrent(sessionId)) return false;
     const operation = ++this.operation;
     this.recognitionStarting = false;
@@ -389,7 +389,7 @@ export class VoiceSessionController {
         this.speechPaused = false;
         this.speechParts = [];
         this.speechPartIndex = 0;
-        this._emitForOperation(sessionId, operation, 'ready', 'Mic off. Tap Speak when you are ready.');
+        this._emitForOperation(sessionId, operation, 'ready', 'Mic off. Tap Record when you are ready.');
         return;
       }
 
@@ -435,7 +435,7 @@ export class VoiceSessionController {
   async listen(sessionId) {
     if (!this.isCurrent(sessionId) || this.recognitionStarting || this.recognition) return false;
     const operation = ++this.operation;
-    // A learner can tap Speak to interrupt or replace current narration. The
+    // A learner can tap Record to interrupt or replace current narration. The
     // utterance is cancelled before recognition starts, so the APIs never overlap.
     this._cancelCurrentSpeech();
     this.activeKind = null;
@@ -480,22 +480,24 @@ export class VoiceSessionController {
       recognition = new Recognition();
       recognition.lang = this.language;
       recognition.continuous = false;
-      recognition.interimResults = false;
+      recognition.interimResults = true;
       recognition.maxAlternatives = 1;
       if ('processLocally' in recognition) {
         try { recognition.processLocally = processLocally; } catch { /* Use the browser default if unsupported. */ }
       }
     } catch {
       this.recognitionStarting = false;
-      this._emitForOperation(sessionId, operation, 'error', 'Speech recognition could not start. Tap Speak to retry or use the on-screen choices.');
+      this._emitForOperation(sessionId, operation, 'error', 'Speech recognition could not start. Tap Record to retry or use the on-screen choices.');
       return false;
     }
 
     this.recognitionStarting = false;
     this.recognition = recognition;
     this.activeKind = 'recognition';
-    let transcript = '';
+    let finalTranscript = '';
+    let interimTranscript = '';
     let pendingError = '';
+    let pendingErrorCode = '';
     let finalized = false;
 
     const finalize = () => {
@@ -509,12 +511,16 @@ export class VoiceSessionController {
       this.recognition = null;
       this.activeKind = null;
       this.operation += 1;
-      const cleaned = transcript.trim();
+      const cleaned = finalTranscript.trim();
       if (cleaned) {
         this.setStatus(sessionId, 'processing', 'Processing what you said.', { transcript: cleaned });
         this.onTranscript(cleaned, sessionId);
       } else {
-        this.setStatus(sessionId, 'error', pendingError || 'No speech was detected. Check your microphone, then tap Speak to retry.');
+        const partial = interimTranscript.trim();
+        const message = partial && (!pendingErrorCode || pendingErrorCode === 'no-speech')
+          ? 'I heard part of that, but not enough to use. Tap Record to try again.'
+          : pendingError || 'No speech was detected. Check your microphone, then tap Record to retry.';
+        this.setStatus(sessionId, 'error', message, { transcript: partial });
       }
     };
 
@@ -528,7 +534,8 @@ export class VoiceSessionController {
       clearTimeout(this.recognitionStopTimer);
       this.recognitionStopTimer = setTimeout(() => {
         if (this.recognition !== recognition || !this._isOperationCurrent(sessionId, operation)) return;
-        pendingError ||= 'The speech service did not finish. Tap Speak to retry or choose an answer on screen.';
+        pendingError ||= 'The speech service did not finish. Tap Record to retry or choose an answer on screen.';
+        pendingErrorCode ||= 'service-timeout';
         finalize();
       }, this.recognitionStopTimeoutMs);
     };
@@ -537,14 +544,30 @@ export class VoiceSessionController {
     recognition.onresult = (event) => {
       if (!this._isOperationCurrent(sessionId, operation) || this.recognition !== recognition) return;
       const results = Array.from(event.results || []);
-      transcript = results.map((result) => result?.[0]?.transcript || '').join(' ').trim();
-      if (transcript) {
-        this.setStatus(sessionId, 'processing', 'Finishing speech recognition…', { transcript });
+      finalTranscript = results
+        .filter((result) => result?.isFinal)
+        .map((result) => result?.[0]?.transcript || '')
+        .join(' ')
+        .trim();
+      interimTranscript = results
+        .filter((result) => !result?.isFinal)
+        .map((result) => result?.[0]?.transcript || '')
+        .join(' ')
+        .trim();
+      const preview = [finalTranscript, interimTranscript].filter(Boolean).join(' ').trim();
+      if (preview) {
+        this.setStatus(sessionId, 'listening', processLocally
+          ? 'Listening on this device. Say one option letter or ask a question.'
+          : 'Listening. Say one option letter or ask a question.', { transcript: preview });
+      }
+      if (finalTranscript) {
+        this.setStatus(sessionId, 'processing', 'Finishing speech recognition…', { transcript: finalTranscript });
         stopRecognition();
       }
     };
     recognition.onerror = (event) => {
       if (!this._isOperationCurrent(sessionId, operation) || this.recognition !== recognition) return;
+      pendingErrorCode = event?.error || '';
       pendingError = recognitionErrorMessage(event?.error);
       stopRecognition();
     };
@@ -555,7 +578,8 @@ export class VoiceSessionController {
       : 'Listening. Say one option letter or ask a question.');
     this.recognitionTimer = setTimeout(() => {
       if (!this._isOperationCurrent(sessionId, operation) || this.recognition !== recognition) return;
-      pendingError = 'Listening timed out. Tap Speak to try again.';
+      pendingError = 'Listening timed out. Tap Record to try again.';
+      pendingErrorCode = 'timeout';
       stopRecognition();
     }, this.recognitionTimeoutMs);
 
@@ -563,9 +587,10 @@ export class VoiceSessionController {
       recognition.start();
       return true;
     } catch (error) {
+      pendingErrorCode = error?.name || 'start-failed';
       pendingError = error?.name === 'NotAllowedError' || error?.name === 'SecurityError'
-        ? 'Microphone access is blocked. Allow it in browser settings, then tap Speak to retry.'
-        : 'Speech recognition could not start. Tap Speak to retry or use the on-screen choices.';
+        ? 'Microphone access is blocked. Allow it in browser settings, then tap Record to retry.'
+        : 'Speech recognition could not start. Tap Record to retry or use the on-screen choices.';
       try { recognition.abort(); } catch { /* It may not have started. */ }
       finalize();
       return false;
@@ -582,7 +607,7 @@ export class VoiceSessionController {
     this.operation += 1;
     this._cancelCurrentSpeech();
     this.activeKind = null;
-    this.setStatus(sessionId, VOICE_STATUS.READY, 'Read-aloud stopped. Tap Speak when you want to answer.');
+    this.setStatus(sessionId, VOICE_STATUS.READY, 'Read-aloud stopped. Tap Record when you want to answer.');
     return true;
   }
 
@@ -591,10 +616,10 @@ export class VoiceSessionController {
     try {
       this.speechSynthesis.pause();
       this.speechPaused = true;
-      this.setStatus(sessionId, VOICE_STATUS.PAUSED, 'Read-aloud paused. Resume, or tap Speak to answer.');
+      this.setStatus(sessionId, VOICE_STATUS.PAUSED, 'Read-aloud paused. Resume, or tap Record to answer.');
       return true;
     } catch {
-      this.setStatus(sessionId, VOICE_STATUS.ERROR, 'Read-aloud could not pause. Tap Speak to answer or Replay to start again.');
+      this.setStatus(sessionId, VOICE_STATUS.ERROR, 'Read-aloud could not pause. Tap Record to answer or Replay to start again.');
       return false;
     }
   }
@@ -604,10 +629,10 @@ export class VoiceSessionController {
     try {
       this.speechSynthesis.resume();
       this.speechPaused = false;
-      this.setStatus(sessionId, VOICE_STATUS.SPEAKING, 'Tutor speaking. Listening is off until you tap Speak.');
+      this.setStatus(sessionId, VOICE_STATUS.SPEAKING, 'Tutor speaking. Listening is off until you tap Record.');
       return true;
     } catch {
-      this.setStatus(sessionId, VOICE_STATUS.ERROR, 'Read-aloud could not resume. Tap Speak to answer or Replay to start again.');
+      this.setStatus(sessionId, VOICE_STATUS.ERROR, 'Read-aloud could not resume. Tap Record to answer or Replay to start again.');
       return false;
     }
   }
@@ -621,7 +646,7 @@ export class VoiceSessionController {
       this.availabilityTimer = null;
       this.availabilityResolve?.('cancelled');
       this.availabilityResolve = null;
-      this.setStatus(sessionId, VOICE_STATUS.READY, 'Microphone off. Tap Speak when you are ready.');
+      this.setStatus(sessionId, VOICE_STATUS.READY, 'Microphone off. Tap Record when you are ready.');
       return true;
     }
     if (!this.recognition) return false;
@@ -630,7 +655,7 @@ export class VoiceSessionController {
       this.stopRecognition?.();
       return true;
     } catch {
-      this.setStatus(sessionId, 'error', 'Listening stopped unexpectedly. Tap Speak to retry.');
+      this.setStatus(sessionId, 'error', 'Listening stopped unexpectedly. Tap Record to retry.');
       return false;
     }
   }

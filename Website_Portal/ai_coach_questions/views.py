@@ -10,6 +10,7 @@ Provides REST endpoints for:
 """
 
 import logging
+import base64
 import io
 import os
 import wave
@@ -17,6 +18,7 @@ import requests
 
 from rest_framework import viewsets, status
 from rest_framework.decorators import action
+from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.response import Response
 from django.http import HttpResponse
 from rest_framework.permissions import IsAuthenticated
@@ -61,6 +63,7 @@ from .serializers import (
     PublicQuestionFeedbackSerializer,
     PublicQuestionRecentItemSerializer,
     PublicQuestionTutorSerializer,
+    PublicQuestionTranscriptionSerializer,
     PublicQuestionSpeechSerializer,
 )
 from .services import (
@@ -1160,6 +1163,102 @@ class PublicQuestionTutorView(APIView):
             provider or 'unknown', int((time.monotonic() - request_started) * 1000),
         )
         return Response({'reply': reply.strip()}, status=status.HTTP_200_OK)
+
+
+class PublicQuestionTranscriptionThrottle(AnonRateThrottle):
+    scope = 'public_question_transcription'
+
+
+class PublicQuestionTranscriptionView(APIView):
+    """Transcribe a short, explicitly submitted voice recording without storing it."""
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    parser_classes = [MultiPartParser, FormParser]
+    throttle_classes = [PublicQuestionTranscriptionThrottle]
+
+    OPENROUTER_TRANSCRIPTION_URL = 'https://openrouter.ai/api/v1/audio/transcriptions'
+    TRANSCRIPTION_MODEL = 'openai/whisper-1'
+
+    def post(self, request):
+        serializer = PublicQuestionTranscriptionSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        api_key = os.environ.get('OPENROUTER_API_KEY', '').strip()
+        if not api_key:
+            return Response(
+                {'error': 'Voice transcription is not configured. You can use typed tutor help instead.'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        audio = serializer.validated_data['audio']
+        mime_type = (audio.content_type or '').split(';', 1)[0].strip().lower()
+        audio_format = serializer.AUDIO_FORMATS[mime_type]
+        audio_bytes = audio.read()
+        started_at = time.monotonic()
+        try:
+            upstream = requests.post(
+                self.OPENROUTER_TRANSCRIPTION_URL,
+                headers={
+                    'Authorization': f'Bearer {api_key}',
+                    'Content-Type': 'application/json',
+                    'HTTP-Referer': 'https://learn.genesisengine.org',
+                    'X-Title': 'Genesis Learn Voice Tutor',
+                },
+                json={
+                    'model': self.TRANSCRIPTION_MODEL,
+                    'input_audio': {
+                        'data': base64.b64encode(audio_bytes).decode('ascii'),
+                        'format': audio_format,
+                    },
+                    'language': 'en',
+                    'temperature': 0,
+                    'response_format': 'json',
+                },
+                timeout=(5, 25),
+            )
+        except requests.RequestException:
+            logger.warning('Voice transcription request failed before receiving a response.')
+            return Response(
+                {'error': 'Voice transcription could not be reached. Retry, or use typed tutor help.'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        if not upstream.ok:
+            logger.warning(
+                'Voice transcription provider failed (status=%s, duration_ms=%s, generation_id=%s).',
+                upstream.status_code, int((time.monotonic() - started_at) * 1000),
+                upstream.headers.get('X-Generation-Id', 'unknown'),
+            )
+            response_status = status.HTTP_429_TOO_MANY_REQUESTS if upstream.status_code == 429 else status.HTTP_503_SERVICE_UNAVAILABLE
+            return Response(
+                {'error': 'Voice transcription could not finish. Retry, or use typed tutor help.'},
+                status=response_status,
+            )
+
+        try:
+            transcription = upstream.json().get('text')
+        except (AttributeError, ValueError):
+            transcription = None
+        if not isinstance(transcription, str) or not transcription.strip():
+            return Response(
+                {'error': 'I could not hear clear words in that recording. Try again or use typed tutor help.'},
+                status=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            )
+
+        transcription = transcription.strip()
+        if len(transcription) > 600:
+            return Response(
+                {'error': 'That recording was too long to use. Record a shorter message and try again.'},
+                status=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            )
+
+        logger.info(
+            'Voice transcription completed (duration_ms=%s, bytes=%s, generation_id=%s).',
+            int((time.monotonic() - started_at) * 1000), len(audio_bytes),
+            upstream.headers.get('X-Generation-Id', 'unknown'),
+        )
+        response = Response({'text': transcription}, status=status.HTTP_200_OK)
+        response['Cache-Control'] = 'no-store'
+        return response
 
 
 class PublicQuestionSpeechThrottle(AnonRateThrottle):

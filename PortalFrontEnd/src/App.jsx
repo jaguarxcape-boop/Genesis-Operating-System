@@ -1,9 +1,10 @@
 import React, { useEffect, lazy, Suspense } from 'react'
-import { RouterProvider, BrowserRouter, Routes, Route, createBrowserRouter } from 'react-router-dom'
+import { RouterProvider, BrowserRouter, Routes, Route, Navigate, createBrowserRouter } from 'react-router-dom'
 import { useAuthStore } from './store/authStore'
 import { useThemeStore } from './store/themeStore'
 import useTenantStore from './store/tenantStore'
 import UnknownSchool from './pages/Common/UnknownSchool'
+import { LEARN_PATHS } from './pages/Learn/learnRoutes'
 
 const LandingPage = lazy(() => import('./pages/Marketing/LandingPage'))
 const PrivacyPolicy = lazy(() => import('./pages/Marketing/PrivacyPolicy'))
@@ -27,6 +28,10 @@ const learnRouters = new Map()
 function getLearnRouter(basename) {
   if (!learnRouters.has(basename)) {
     learnRouters.set(basename, createBrowserRouter([
+      {
+        path: LEARN_PATHS.HOMEPAGE,
+        element: <Navigate to={LEARN_PATHS.HOME} replace />,
+      },
       {
         path: '*',
         element: (
