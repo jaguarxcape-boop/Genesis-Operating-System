@@ -79,6 +79,10 @@ ENVIRONMENT = os.environ.get("DJANGO_ENV", "development").strip().lower()
 TESTING = "test" in sys.argv
 DEBUG = env_bool("DJANGO_DEBUG", default=ENVIRONMENT != "production")
 IMPORT_CHUNK_SIZE = max(1, env_int("IMPORT_CHUNK_SIZE", 3))
+VOICE_TUTOR_STREAMING_DIAGNOSTIC_ENABLED = env_bool(
+    "VOICE_TUTOR_STREAMING_DIAGNOSTIC_ENABLED",
+    default=False,
+)
 
 SENTRY_DSN = os.environ.get("SENTRY_DSN", "").strip()
 if SENTRY_DSN and not TESTING:
@@ -449,6 +453,7 @@ REST_FRAMEWORK = {
         "public_question_tutor": "60/hour",
         "public_question_transcription": "20/hour",
         "public_question_speech": "30/hour",
+        "voice_tutor_streaming_diagnostic": "5/hour",
         "public_quick_help": "30/hour",
         "public_weekly_plan_steps": "40/hour",
         "public_plan_feedback": "30/hour",
@@ -511,10 +516,12 @@ CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOW_HEADERS = list(default_headers) + [
     "x-school-id",
     "x-action-token",
+    "x-voice-tutor-client-request-id",
 ]
 
 CORS_EXPOSE_HEADERS = [
     "Content-Disposition",
+    "X-Voice-Tutor-Request-ID",
 ]
 
 # ---------------------------------------------------------------------------

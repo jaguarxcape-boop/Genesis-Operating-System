@@ -22,6 +22,8 @@ const ADMIN_CAPABILITIES = [
     'attendance.manage_attendance', 'communications.manage_communications',
     'accounts.manage_roles_users', 'accounts.manage_school_settings',
 ];
+const TTS_STREAMING_DIAGNOSTIC_ENABLED = import.meta.env.VITE_ENABLE_TTS_STREAMING_DIAGNOSTIC === 'true';
+const LOCAL_TTS_STREAMING_DIAGNOSTIC_ENABLED = import.meta.env.DEV && TTS_STREAMING_DIAGNOSTIC_ENABLED;
 
 // -------------------------------------------------------------
 // LAZY-LOADED ROUTE NODES (Split Bundles!)
@@ -115,6 +117,7 @@ const AdjustmentList = lazy(() => import('../pages/Admin/Finance/Adjustments/Adj
 const CreateAdjustment = lazy(() => import('../pages/Admin/Finance/Adjustments/CreateAdjustment'));
 const ApprovalQueue = lazy(() => import('../pages/Admin/Finance/Adjustments/ApprovalQueue'));
 const FinanceReports = lazy(() => import('../pages/Admin/Finance/Reports/FinanceReports'));
+const TtsStreamingDiagnostic = lazy(() => import('../pages/Learn/Projection/TtsStreamingDiagnostic'));
 
 // Finance Pages
 
@@ -196,6 +199,10 @@ export const router = createBrowserRouter([
     { path: '/lesson-plans/:level/:subject/:indicatorCode', element: <SuspenseWrapper><IndicatorLessonPlan /></SuspenseWrapper> },
     { path: '/lesson-plans/editorial-policy', element: <SuspenseWrapper><EditorialPolicy /></SuspenseWrapper> },
     { path: '/lesson-planner', element: <Navigate to={PATHS.PUBLIC.PLAN} replace /> },
+    ...(LOCAL_TTS_STREAMING_DIAGNOSTIC_ENABLED ? [{
+        path: PATHS.ADMIN.TTS_STREAM_DIAGNOSTIC,
+        element: <SuspenseWrapper><TtsStreamingDiagnostic /></SuspenseWrapper>,
+    }] : []),
     
     // Marketing Routing Domain
     { path: PATHS.MARKETING.PRIVACY, element: <SuspenseWrapper><PrivacyPolicy /></SuspenseWrapper> },
@@ -302,6 +309,14 @@ export const router = createBrowserRouter([
                     </ProtectedRoute>
                 ), // Intercepts Admin pages natively inside Layout
                 children: [
+                    ...(TTS_STREAMING_DIAGNOSTIC_ENABLED && !LOCAL_TTS_STREAMING_DIAGNOSTIC_ENABLED ? [{
+                        path: PATHS.ADMIN.TTS_STREAM_DIAGNOSTIC,
+                        element: (
+                            <ProtectedRoute requiredRole="ADMIN">
+                                <SuspenseWrapper><TtsStreamingDiagnostic /></SuspenseWrapper>
+                            </ProtectedRoute>
+                        ),
+                    }] : []),
                     { path: PATHS.ADMIN.DASHBOARD, element: <SuspenseWrapper><AdminDashboard /></SuspenseWrapper> },
                     { path: PATHS.ADMIN.SECURITY_LOGS, element: <ProtectedRoute requiredPermission="accounts.manage_school_settings"><SuspenseWrapper><AdminSecurityLogs /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.GRADING_SETTINGS, element: <ProtectedRoute requiredPermission="academics.manage_academics"><SuspenseWrapper><AdminGradingSettings /></SuspenseWrapper></ProtectedRoute> },

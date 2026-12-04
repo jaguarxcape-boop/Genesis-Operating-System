@@ -1,1 +1,0 @@
-import{o as e}from"./rolldown-runtime-C0FnF6B9.js";import{H as t}from"./main-Ib69_yqc.js";import{t as n}from"./react-B3wg_K76.js";var r=e(n(),1);function i(e){let{schoolName:n}=t();(0,r.useEffect)(()=>{e?document.title=`${e} - ${n||`Genesis Portal`}`:document.title=n||`Genesis Portal`},[e,n])}export{i as t};

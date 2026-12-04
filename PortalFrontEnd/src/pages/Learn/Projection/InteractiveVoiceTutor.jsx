@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { ChevronUp, LoaderCircle, MessageCircle, Mic, Pause, Play, Send, SlidersHorizontal, Square, Trash2, Volume2 } from 'lucide-react';
+import { BookOpenText, ChevronRight, ChevronUp, LoaderCircle, MessageCircle, Mic, Pause, Play, Send, SlidersHorizontal, Square, Trash2, Volume2, X } from 'lucide-react';
 import {
   VOICE_STATUS, VoiceSessionController, buildTutorPayload, canUseVoiceTutor,
   canSendTutorRequest, initialVoiceState, interpretLearnerUtterance,
@@ -9,9 +9,21 @@ import {
 const TUTOR_URL = '/api/ai-coach/question-generator/public/tutor/';
 const AI_VOICE_URL = '/api/ai-coach/question-generator/public/tutor/speech/';
 const TRANSCRIPTION_URL = '/api/ai-coach/question-generator/public/tutor/transcribe/';
+const TTS_REQUEST_ID_HEADER = 'X-Voice-Tutor-Request-ID';
+const TTS_CLIENT_REQUEST_ID_HEADER = 'X-Voice-Tutor-Client-Request-ID';
 const VOICE_SETTINGS_STORAGE_KEY = 'genesis-voice-tutor-audio-settings-v1';
 const SPEECH_RATES = [0.9, 1, 1.1];
 const MAX_RECORDING_DURATION_MS = 20_000;
+const SELECTION_HELP_PROMPTS = [
+  { intent: 'simplify_selection', label: 'Explain it more simply' },
+  { intent: 'context_selection', label: 'What does it mean here?' },
+  { intent: 'example_selection', label: 'Give me an example' },
+];
+const QUESTION_HELP_PROMPTS = [
+  { message: 'Please explain the question more simply without solving it.', label: 'Explain it more simply' },
+  { message: 'Tell me exactly what this question is asking me to do, without giving the answer.', label: 'What am I being asked to do?' },
+  { message: 'Give me one small hint about how to think through the question, without giving the answer.', label: 'Give me a hint' },
+];
 const RECORDING_MIME_TYPES = [
   'audio/webm;codecs=opus',
   'audio/ogg;codecs=opus',
@@ -46,6 +58,23 @@ function formatRecordingTime(milliseconds = 0) {
   const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
   const seconds = String(totalSeconds % 60).padStart(2, '0');
   return `${minutes}:${seconds}`;
+}
+
+function logTtsTiming({
+  requestId, clientRequestId, stage, durationMs, elapsedMs, inputCharacters,
+  audioOutputBytes = 0, httpStatus = null, providerErrorCategory = 'none',
+}) {
+  console.info('Voice tutor TTS timing', {
+    request_id: requestId,
+    client_request_id: clientRequestId,
+    stage,
+    duration_ms: Number(durationMs.toFixed(3)),
+    elapsed_ms: elapsedMs === undefined ? undefined : Number(elapsedMs.toFixed(3)),
+    input_characters: inputCharacters,
+    audio_output_bytes: audioOutputBytes,
+    http_status: httpStatus,
+    provider_error_category: providerErrorCategory,
+  });
 }
 
 function readVoiceSettings() {
@@ -177,12 +206,18 @@ function MicrophoneInputMeter({ stream }) {
 
 export default function InteractiveVoiceTutor({
   active, mode = 'interactive', isReviewMode = false, onStart, onStop, batch, question,
-  questionIndex, selectedOption, revealed, onSelectOption,
+  questionIndex, selectedOption, revealed, onSelectOption, questionHelpRequestId = 0,
 }) {
   const [voiceState, dispatch] = useReducer(voiceTutorReducer, initialVoiceState);
   const [input, setInput] = useState('');
   const [liveText, setLiveText] = useState(null);
   const [messages, setMessages] = useState([]);
+  const [selectionAction, setSelectionAction] = useState(null);
+  const [selectionDialogOpen, setSelectionDialogOpen] = useState(false);
+  const [selectionTextExpanded, setSelectionTextExpanded] = useState(false);
+  const [selectionHelp, setSelectionHelp] = useState({
+    selectedText: '', targetType: 'selection', reply: '', loading: false, error: '',
+  });
   const [conversationExpanded, setConversationExpanded] = useState(false);
   const [settingsExpanded, setSettingsExpanded] = useState(false);
   const [consentRequested, setConsentRequested] = useState(false);
@@ -226,6 +261,9 @@ export default function InteractiveVoiceTutor({
   const answerConfirmationRef = useRef(null);
   const chatInputRef = useRef(null);
   const voiceSelectRef = useRef(null);
+  const selectionDialogRef = useRef(null);
+  const selectionDialogCloseRef = useRef(null);
+  const handledQuestionHelpRequestRef = useRef(questionHelpRequestId);
   const questionKey = `${questionIndex}:${question?.indicator_code || ''}:${question?.question_text || ''}`;
   const indicator = useMemo(() => {
     const matched = batch?.selectedIndicators?.find((item) => item.code === question?.indicator_code);
@@ -310,31 +348,110 @@ export default function InteractiveVoiceTutor({
     cancelAiSpeech();
     controllerRef.current.stopSpeech(sessionId);
     const run = speechRunRef.current;
+    const requestStartedAt = performance.now();
+    const clientRequestId = window.crypto?.randomUUID?.()
+      || `tts-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    const inputCharacters = Array.from(speechText).length;
+    let requestId = null;
+    let responseHeadersAt = null;
+    let audioOutputBytes = 0;
+    let playbackRequestedAt = null;
+    let playbackStartedAt = null;
+    let httpStatus = null;
     const abort = new AbortController();
     speechRequestRef.current = abort;
     controllerRef.current.setStatus(sessionId, VOICE_STATUS.RESPONDING, 'Preparing natural AI speech…');
+    logTtsTiming({
+      requestId,
+      clientRequestId,
+      stage: 'tts_request_initiated',
+      durationMs: 0,
+      elapsedMs: 0,
+      inputCharacters,
+    });
     try {
       const response = await fetch(AI_VOICE_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          [TTS_CLIENT_REQUEST_ID_HEADER]: clientRequestId,
+        },
         body: JSON.stringify({ input: speechText, voice: voiceSettingsRef.current.aiVoice }),
         signal: abort.signal,
       });
+      responseHeadersAt = performance.now();
+      requestId = response.headers.get(TTS_REQUEST_ID_HEADER);
+      httpStatus = response.status;
+      logTtsTiming({
+        requestId,
+        clientRequestId,
+        stage: 'tts_response_headers_received',
+        durationMs: responseHeadersAt - requestStartedAt,
+        elapsedMs: responseHeadersAt - requestStartedAt,
+        inputCharacters,
+        httpStatus,
+      });
       if (!response.ok) {
+        logTtsTiming({
+          requestId,
+          clientRequestId,
+          stage: 'tts_http_error',
+          durationMs: responseHeadersAt - requestStartedAt,
+          elapsedMs: responseHeadersAt - requestStartedAt,
+          inputCharacters,
+          httpStatus,
+          providerErrorCategory: 'http_error',
+        });
         let message = 'AI voice could not be generated.';
         try { message = (await response.json()).error || message; } catch { /* Keep the safe fallback message. */ }
         throw new Error(message);
       }
       const audioBlob = await response.blob();
+      const audioBlobReceivedAt = performance.now();
+      audioOutputBytes = audioBlob.size;
+      logTtsTiming({
+        requestId,
+        clientRequestId,
+        stage: 'tts_audio_blob_received',
+        durationMs: audioBlobReceivedAt - responseHeadersAt,
+        elapsedMs: audioBlobReceivedAt - requestStartedAt,
+        inputCharacters,
+        audioOutputBytes,
+        httpStatus,
+      });
       if (run !== speechRunRef.current || !controllerRef.current?.isCurrent(sessionId)) return false;
       speechRequestRef.current = null;
       const audioUrl = URL.createObjectURL(audioBlob);
       speechAudioUrlRef.current = audioUrl;
       const audio = new Audio(audioUrl);
       speechAudioRef.current = audio;
-      audio.onplay = () => controllerRef.current?.setStatus(sessionId, VOICE_STATUS.SPEAKING, 'Tutor speaking with AI voice. Listening is off until you tap Record.');
+      audio.onplay = () => {
+        playbackStartedAt = performance.now();
+        logTtsTiming({
+          requestId,
+          clientRequestId,
+          stage: 'tts_audio_playback_started',
+          durationMs: playbackStartedAt - playbackRequestedAt,
+          elapsedMs: playbackStartedAt - requestStartedAt,
+          inputCharacters,
+          audioOutputBytes,
+          httpStatus,
+        });
+        controllerRef.current?.setStatus(sessionId, VOICE_STATUS.SPEAKING, 'Tutor speaking with AI voice. Listening is off until you tap Record.');
+      };
       audio.onended = () => {
         if (run !== speechRunRef.current) return;
+        const playbackCompletedAt = performance.now();
+        logTtsTiming({
+          requestId,
+          clientRequestId,
+          stage: 'tts_audio_playback_completed',
+          durationMs: playbackStartedAt === null ? 0 : playbackCompletedAt - playbackStartedAt,
+          elapsedMs: playbackCompletedAt - requestStartedAt,
+          inputCharacters,
+          audioOutputBytes,
+          httpStatus,
+        });
         speechAudioRef.current = null;
         speechAudioUrlRef.current = null;
         URL.revokeObjectURL(audioUrl);
@@ -342,12 +459,53 @@ export default function InteractiveVoiceTutor({
       };
       audio.onerror = () => {
         if (run !== speechRunRef.current) return;
+        const playbackErrorAt = performance.now();
+        logTtsTiming({
+          requestId,
+          clientRequestId,
+          stage: 'tts_audio_playback_error',
+          durationMs: playbackRequestedAt === null ? 0 : playbackErrorAt - playbackRequestedAt,
+          elapsedMs: playbackErrorAt - requestStartedAt,
+          inputCharacters,
+          audioOutputBytes,
+          httpStatus,
+          providerErrorCategory: 'audio_playback_error',
+        });
         cancelAiSpeech();
         controllerRef.current?.speak(text, sessionId, 'AI audio could not play; using your device voice for this turn.');
       };
+      playbackRequestedAt = performance.now();
+      logTtsTiming({
+        requestId,
+        clientRequestId,
+        stage: 'tts_audio_playback_requested',
+        durationMs: 0,
+        elapsedMs: playbackRequestedAt - requestStartedAt,
+        inputCharacters,
+        audioOutputBytes,
+        httpStatus,
+      });
       await audio.play();
       return true;
     } catch (error) {
+      const failedAt = performance.now();
+      logTtsTiming({
+        requestId,
+        clientRequestId,
+        stage: error.name === 'AbortError' ? 'tts_request_aborted' : 'tts_request_failed',
+        durationMs: failedAt - requestStartedAt,
+        elapsedMs: failedAt - requestStartedAt,
+        inputCharacters,
+        audioOutputBytes,
+        httpStatus,
+        providerErrorCategory: error.name === 'AbortError'
+          ? 'aborted'
+          : responseHeadersAt === null
+            ? 'network_or_fetch_error'
+            : playbackRequestedAt === null
+              ? 'response_or_blob_error'
+              : 'audio_playback_error',
+      });
       if (error.name === 'AbortError' || run !== speechRunRef.current || !controllerRef.current?.isCurrent(sessionId)) return false;
       cancelAiSpeech();
       return controllerRef.current?.speak(text, sessionId, 'AI voice is unavailable; using your device voice for this turn.');
@@ -537,9 +695,11 @@ export default function InteractiveVoiceTutor({
     onStop?.();
   }, [cancelAiSpeech, discardRecording, onStop]);
 
-  const processLearnerText = useCallback(async (text, sessionId, source = 'voice') => {
-    if (!controllerRef.current?.isCurrent(sessionId)) return;
-    const result = interpretLearnerUtterance(text, question?.options || {});
+  const processLearnerText = useCallback(async (text, sessionId, source = 'voice', requestOptions = {}) => {
+    if (source !== 'selection' && !controllerRef.current?.isCurrent(sessionId)) return;
+    const result = source === 'selection'
+      ? { type: 'question', text }
+      : interpretLearnerUtterance(text, question?.options || {});
     if (result.type === 'answer_candidate') {
       if (revealed) {
         speak('This answer has already been revealed. Ask me about the explanation or use the visible controls.');
@@ -568,15 +728,20 @@ export default function InteractiveVoiceTutor({
     const previous = messagesRef.current.slice(-4);
     const lastPair = messagesRef.current.slice(-2);
     const lastLearnerMessage = lastPair[0]?.role === 'user' && lastPair[1]?.role === 'assistant' ? lastPair[0].content : null;
-    if (lastLearnerMessage?.toLocaleLowerCase().replace(/\s+/g, ' ').trim() === normalizedMessage) {
+    if (source !== 'selection' && lastLearnerMessage?.toLocaleLowerCase().replace(/\s+/g, ' ').trim() === normalizedMessage) {
       controllerRef.current.setStatus(sessionId, VOICE_STATUS.READY, 'I just answered that. Try rephrasing if you need a different explanation.');
       return;
     }
     if (!canSendTutorRequest(requestCountRef.current)) {
-      controllerRef.current.setStatus(sessionId, VOICE_STATUS.ERROR, 'You have used the tutor help limit for this question. Continue with the on-screen choices, or move to another question for more help.');
+      const message = 'You have used the tutor help limit for this question. Continue with the on-screen choices, or move to another question for more help.';
+      if (source === 'selection') {
+        setSelectionHelp((current) => ({ ...current, loading: false, error: message }));
+      } else {
+        controllerRef.current.setStatus(sessionId, VOICE_STATUS.ERROR, message);
+      }
       return;
     }
-    setLiveText({ speaker: 'You', text: learnerMessage });
+    if (source !== 'selection') setLiveText({ speaker: 'You', text: learnerMessage });
     const payload = buildTutorPayload({
       stage: revealed ? 'after_reveal' : 'before_reveal',
       subject: batch?.subject || indicator.subject,
@@ -589,6 +754,8 @@ export default function InteractiveVoiceTutor({
       correctAnswer: question?.correct_answer,
       explanation: question?.explanation,
       learnerMessage,
+      helpIntent: requestOptions.helpIntent,
+      selectedText: requestOptions.selectedText,
       history: previous,
     });
     const pendingMessages = [...previous, { role: 'user', content: learnerMessage }].slice(-6);
@@ -600,20 +767,34 @@ export default function InteractiveVoiceTutor({
     requestCountRef.current += 1;
     requestCountsByQuestionRef.current.set(questionKey, requestCountRef.current);
     setRequestsRemaining(Math.max(0, MAX_TUTOR_REQUESTS_PER_QUESTION - requestCountRef.current));
-    controllerRef.current.setStatus(sessionId, VOICE_STATUS.RESPONDING, 'Tutor is thinking about this question.');
+    if (source !== 'selection' || controllerRef.current?.isCurrent(sessionId)) {
+      controllerRef.current?.setStatus(sessionId, VOICE_STATUS.RESPONDING, 'Tutor is thinking about this question.');
+    }
     try {
       const reply = await postTutorMessage(fetch, TUTOR_URL, payload, request.signal);
-      if (!controllerRef.current?.isCurrent(sessionId) || requestRef.current !== request) return;
+      if ((source !== 'selection' && !controllerRef.current?.isCurrent(sessionId)) || requestRef.current !== request) return;
       const next = [...messagesRef.current, { role: 'assistant', content: reply }].slice(-6);
       messagesRef.current = next;
       setMessages(next);
-      setLiveText({ speaker: 'Tutor', text: reply });
+      if (source === 'selection') {
+        setSelectionHelp((current) => ({ ...current, reply, loading: false, error: '' }));
+        if (controllerRef.current?.isCurrent(sessionId)) {
+          controllerRef.current.setStatus(sessionId, VOICE_STATUS.READY, 'Your selected text explanation is ready.');
+        }
+      } else {
+        setLiveText({ speaker: 'Tutor', text: reply });
+        speak(reply, sessionId);
+      }
       if (source === 'typed') setInput('');
-      speak(reply, sessionId);
     } catch (error) {
-      if (error.name === 'AbortError' || !controllerRef.current?.isCurrent(sessionId)) return;
-      controllerRef.current.setStatus(sessionId, VOICE_STATUS.ERROR,
-        `${error.message || 'The tutor could not respond.'} Try again, or use the visible choices.`);
+      if (error.name === 'AbortError' || (source !== 'selection' && !controllerRef.current?.isCurrent(sessionId))) return;
+      if (source === 'selection') {
+        setSelectionHelp((current) => ({ ...current, loading: false, error: error.message || 'The explanation could not be loaded. Please try again.' }));
+      }
+      if (controllerRef.current?.isCurrent(sessionId)) {
+        controllerRef.current.setStatus(sessionId, VOICE_STATUS.ERROR,
+          `${error.message || 'The tutor could not respond.'} Try again, or use the visible choices.`);
+      }
     }
   }, [batch?.level, batch?.subject, indicator, questionKey, question?.correct_answer, question?.explanation, question?.indicator_code, question?.options, question?.question_text, revealed, selectedOption, speak, speakQuestion, stopTutor]);
 
@@ -708,7 +889,56 @@ export default function InteractiveVoiceTutor({
   useEffect(() => {
     requestCountRef.current = requestCountsByQuestionRef.current.get(questionKey) || 0;
     setRequestsRemaining(Math.max(0, MAX_TUTOR_REQUESTS_PER_QUESTION - requestCountRef.current));
+    setSelectionAction(null);
+    setSelectionDialogOpen(false);
+    setSelectionHelp({ selectedText: '', targetType: 'selection', reply: '', loading: false, error: '' });
   }, [questionKey]);
+
+  useEffect(() => {
+    const updateSelectedQuestionText = () => {
+      const selection = window.getSelection();
+      const selectedText = selection?.toString().trim() || '';
+      const stem = document.querySelector('[data-question-text-selection="true"]');
+      const range = selection?.rangeCount ? selection.getRangeAt(0) : null;
+      if (
+        !stem
+        || !range
+        || !selectedText
+        || selectedText.length > 200
+        || !stem.contains(range.startContainer)
+        || !stem.contains(range.endContainer)
+      ) {
+        setSelectionAction(null);
+        return;
+      }
+
+      const bounds = range.getBoundingClientRect();
+      const toolbarWidth = Math.min(300, window.innerWidth - 16);
+      setSelectionAction({
+        text: selectedText,
+        left: Math.max(8, Math.min(window.innerWidth - toolbarWidth - 8, bounds.left + bounds.width / 2 - toolbarWidth / 2)),
+        top: bounds.top > 56 ? bounds.top - 52 : bounds.bottom + 8,
+      });
+    };
+
+    document.addEventListener('selectionchange', updateSelectedQuestionText);
+    window.addEventListener('resize', updateSelectedQuestionText);
+    return () => {
+      document.removeEventListener('selectionchange', updateSelectedQuestionText);
+      window.removeEventListener('resize', updateSelectedQuestionText);
+    };
+  }, [questionKey]);
+
+  useEffect(() => {
+    const dialog = selectionDialogRef.current;
+    if (!dialog) return;
+    if (selectionDialogOpen && !dialog.open) {
+      dialog.showModal();
+      selectionDialogCloseRef.current?.focus();
+    } else if (!selectionDialogOpen && dialog.open) {
+      dialog.close();
+    }
+  }, [selectionDialogOpen]);
 
   useEffect(() => {
     discardRecording();
@@ -817,7 +1047,173 @@ export default function InteractiveVoiceTutor({
     processLearnerText(text, sessionIdRef.current, 'typed');
   };
 
-  if (consentRequested) return (
+  const requestSelectionHelp = (selectedText, intent = 'explain_selection') => {
+    const prompts = {
+      explain_selection: 'Explain the selected word or phrase in the context of this question.',
+      simplify_selection: 'Explain the selected word or phrase using simpler words.',
+      context_selection: 'What does the selected word or phrase mean in this question?',
+      example_selection: 'Give one short example that helps explain the selected word or phrase.',
+    };
+    const learnerMessage = prompts[intent];
+    if (!learnerMessage) return;
+    setSelectionHelp((current) => ({
+      ...current,
+      selectedText,
+      reply: '',
+      loading: true,
+      error: '',
+    }));
+    processLearnerText(learnerMessage, sessionIdRef.current, 'selection', {
+      helpIntent: intent,
+      selectedText,
+    });
+  };
+
+  const openSelectionHelp = (selectedText) => {
+    setSelectionAction(null);
+    setConversationExpanded(false);
+    setSettingsExpanded(false);
+    setSelectionTextExpanded(false);
+    setSelectionHelp({ selectedText, targetType: 'selection', reply: '', loading: true, error: '' });
+    setSelectionDialogOpen(true);
+    requestSelectionHelp(selectedText);
+  };
+
+  const openQuestionHelp = useCallback(() => {
+    setSelectionAction(null);
+    setConversationExpanded(false);
+    setSettingsExpanded(false);
+    setSelectionTextExpanded(false);
+    setSelectionHelp({
+      selectedText: question?.question_text || '',
+      targetType: 'question',
+      reply: '',
+      loading: true,
+      error: '',
+    });
+    setSelectionDialogOpen(true);
+    processLearnerText(
+      'Explain what this question is asking me to do, using simple words. Do not give me a hint or the answer.',
+      sessionIdRef.current,
+      'selection',
+      { helpIntent: 'explain_question' },
+    );
+  }, [processLearnerText, question?.question_text]);
+
+  useEffect(() => {
+    if (questionHelpRequestId === handledQuestionHelpRequestRef.current) return;
+    handledQuestionHelpRequestRef.current = questionHelpRequestId;
+    openQuestionHelp();
+  }, [questionHelpRequestId, openQuestionHelp]);
+
+  const requestQuestionFollowUp = (learnerMessage) => {
+    setSelectionHelp((current) => ({ ...current, reply: '', loading: true, error: '' }));
+    processLearnerText(learnerMessage, sessionIdRef.current, 'selection', {
+      helpIntent: 'conversation',
+    });
+  };
+
+  const closeSelectionHelp = () => setSelectionDialogOpen(false);
+
+  const selectionHelpUi = <>
+    {selectionAction && !selectionDialogOpen && <div
+      className="projection-selection-explain-action"
+      role="toolbar"
+      aria-label="Explain selected question text"
+      style={{ left: `${selectionAction.left}px`, top: `${selectionAction.top}px` }}
+    >
+      <button
+        type="button"
+        aria-label={`Explain ${selectionAction.text}`}
+        title={`Explain “${selectionAction.text}”`}
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={() => openSelectionHelp(selectionAction.text)}
+      >
+        <BookOpenText size={17} aria-hidden="true" />
+        <span>Explain “{selectionAction.text}”</span>
+      </button>
+    </div>}
+    <dialog
+      ref={selectionDialogRef}
+      className="projection-selection-help-dialog"
+      aria-labelledby="projection-selection-help-title"
+      onCancel={(event) => { event.preventDefault(); closeSelectionHelp(); }}
+      onClick={(event) => { if (event.target === event.currentTarget) closeSelectionHelp(); }}
+    >
+      <div className="projection-selection-help-panel">
+        <header className="projection-selection-help-header">
+          <div>
+            <span className="projection-selection-help-eyebrow">WORD & QUESTION HELP</span>
+            <h2 id="projection-selection-help-title">
+              {selectionHelp.targetType === 'question' ? 'Understand this question' : 'Understand this text'}
+            </h2>
+          </div>
+          <button
+            ref={selectionDialogCloseRef}
+            className="projection-selection-help-close"
+            type="button"
+            onClick={closeSelectionHelp}
+            aria-label="Close explanation"
+          >
+            <X size={20} aria-hidden="true" />
+          </button>
+        </header>
+        <div className="projection-selection-help-content">
+          <section className="projection-selection-help-selection" aria-labelledby="projection-selection-help-selection-label">
+            <span className="projection-selection-help-section-label" id="projection-selection-help-selection-label">
+              {selectionHelp.targetType === 'question' ? 'QUESTION' : 'SELECTED TEXT'}
+            </span>
+            <p className={`projection-selection-help-selection-text${selectionTextExpanded ? ' is-expanded' : ''}`}>
+              “{selectionHelp.selectedText}”
+            </p>
+            {selectionHelp.selectedText.length > 120 && <button
+              className="projection-selection-help-expand"
+              type="button"
+              aria-expanded={selectionTextExpanded}
+              onClick={() => setSelectionTextExpanded((expanded) => !expanded)}
+            >{selectionTextExpanded ? 'Show less' : 'Show full selection'}</button>}
+          </section>
+          <section className="projection-selection-help-answer" aria-labelledby="projection-selection-help-answer-label">
+            <div className="projection-selection-help-answer-heading">
+              <BookOpenText size={17} aria-hidden="true" />
+              <span id="projection-selection-help-answer-label">IN PLAIN LANGUAGE</span>
+            </div>
+            {selectionHelp.loading && <p className="projection-selection-help-loading" role="status">
+              <LoaderCircle size={18} className="projection-voice-spinner" aria-hidden="true" />
+              Finding a clear explanation…
+            </p>}
+            {selectionHelp.error && <p className="projection-selection-help-error" role="alert">{selectionHelp.error}</p>}
+            {selectionHelp.reply && <p className="projection-selection-help-reply" aria-live="polite">{selectionHelp.reply}</p>}
+          </section>
+          <section className="projection-selection-help-followups" aria-labelledby="projection-selection-help-followups-label">
+            <h3 id="projection-selection-help-followups-label">Explore further</h3>
+            <div className="projection-selection-help-prompts">
+            {(selectionHelp.targetType === 'question' ? QUESTION_HELP_PROMPTS : SELECTION_HELP_PROMPTS).map((prompt) => <button
+              key={prompt.intent || prompt.message}
+              type="button"
+              onClick={() => selectionHelp.targetType === 'question'
+                ? requestQuestionFollowUp(prompt.message)
+                : requestSelectionHelp(selectionHelp.selectedText, prompt.intent)}
+              disabled={selectionHelp.loading || requestsRemaining === 0}
+            ><span>{prompt.label}</span><ChevronRight size={17} aria-hidden="true" /></button>)}
+            </div>
+          </section>
+          {selectionHelp.error && requestsRemaining > 0 && <button
+            className="projection-selection-help-retry"
+            type="button"
+            onClick={() => requestSelectionHelp(selectionHelp.selectedText)}
+            disabled={selectionHelp.loading}
+          >Try again</button>}
+        </div>
+        <footer className="projection-selection-help-footer">
+          {requestsRemaining} tutor {requestsRemaining === 1 ? 'request' : 'requests'} left for this question
+        </footer>
+      </div>
+    </dialog>
+  </>;
+
+  if (consentRequested) return <>
+      {selectionHelpUi}
       <section className="projection-voice-consent" aria-labelledby="projection-voice-consent-title">
         <div className="projection-voice-consent-copy"><span className="projection-voice-consent-icon" aria-hidden="true"><Mic size={19} /></span><div>
           <strong id="projection-voice-consent-title">Allow microphone access?</strong>
@@ -830,19 +1226,23 @@ export default function InteractiveVoiceTutor({
           {permissionError && <button type="button" className="projection-voice-consent-typed" onClick={continueWithoutMicrophone}>Continue with typed help</button>}
         </div>
       </section>
-    );
+    </>;
 
   if (!active) {
-    return <section className="projection-voice-tutor projection-voice-tutor--inactive" aria-label="Interactive voice tutor">
+    return <>
+      {selectionHelpUi}
+      <section className="projection-voice-tutor projection-voice-tutor--inactive" aria-label="Interactive voice tutor">
       <div className="projection-voice-tutor-copy"><span className="projection-voice-tutor-icon" aria-hidden="true"><Volume2 size={19} /></span><div><strong>AI voice tutor</strong><p>Natural AI speech. Your device voice is a backup if AI audio fails. AI usage may be billed, including for automatic reading.</p></div></div>
       <p className="projection-voice-prestart-note">Microphone permission is requested only when you tap Record.</p>
       <button className="projection-voice-tutor-start" type="button" onClick={requestVoiceStart} aria-label="Start voice tutor"><Mic size={17} aria-hidden="true" /><span>Start voice tutor</span></button>
-    </section>;
+      </section>
+    </>;
   }
 
   const busy = [VOICE_STATUS.SPEAKING, VOICE_STATUS.PROCESSING, VOICE_STATUS.RESPONDING].includes(status)
     || recordingPhase !== 'idle';
-  return <section className={`projection-voice-tutor projection-voice-tutor--active${conversationExpanded || settingsExpanded ? ' is-expanded' : ''}`} aria-label="Interactive voice tutor">
+  return <>
+  <section className={`projection-voice-tutor projection-voice-tutor--active${conversationExpanded || settingsExpanded ? ' is-expanded' : ''}`} aria-label="Interactive voice tutor">
     <div className="projection-voice-tutor-header">
       <div className="projection-voice-tutor-copy"><span className={`projection-voice-tutor-icon is-${status}`} aria-hidden="true">{status === VOICE_STATUS.RESPONDING ? <LoaderCircle size={19} className="projection-voice-spinner" /> : status === VOICE_STATUS.LISTENING ? <Mic size={19} /> : <MessageCircle size={19} />}</span>
         <div className="projection-voice-tutor-status"><strong>{recordingPhase === 'recording' ? 'Recording' : recordingPhase === 'starting' ? 'Starting recording' : recordingPhase === 'stopping' ? 'Finishing recording' : recordingPhase === 'review' ? 'Review your recording' : recordingPhase === 'submitting' ? 'Sending voice message' : status === VOICE_STATUS.SPEAKING ? 'Tutor speaking' : status === VOICE_STATUS.PAUSED ? 'Read-aloud paused' : status === VOICE_STATUS.PROCESSING ? 'Processing' : status === VOICE_STATUS.RESPONDING ? 'Tutor responding' : status === VOICE_STATUS.ERROR ? 'Needs attention' : status === VOICE_STATUS.READY ? 'Ready to record' : 'Voice tutor'}</strong><p aria-live="polite">{statusMessage}</p>
@@ -943,5 +1343,7 @@ export default function InteractiveVoiceTutor({
       </form>
       <p className="projection-voice-budget" aria-live="polite">{requestsRemaining} AI tutor {requestsRemaining === 1 ? 'request' : 'requests'} left for this question</p>
     </div>}
-  </section>;
+  </section>
+  {selectionHelpUi}
+  </>;
 }

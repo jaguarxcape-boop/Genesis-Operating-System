@@ -156,6 +156,7 @@ export const PATHS = {
     ACADEMICS: '/admin/academics/*',
     ACADEMICS_BASE: '/admin/academics',
     PROFILE: '/admin/profile',
+    TTS_STREAM_DIAGNOSTIC: '/admin/diagnostics/voice-tts-stream',
     SCHOOL_PROFILE: '/admin/institutional-profile',
     DISPUTES: '/admin/finance/disputes',
     RESULTS_CLEARANCE: '/admin/clearance',

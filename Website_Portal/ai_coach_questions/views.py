@@ -9,25 +9,30 @@ Provides REST endpoints for:
 - Tracking generation status
 """
 
-import logging
 import base64
+import ipaddress
 import io
+import logging
 import os
+from urllib.parse import urlsplit
 import wave
 import requests
 
+from django.conf import settings
 from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.response import Response
-from django.http import HttpResponse
+from django.http import HttpResponse, StreamingHttpResponse
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import BasePermission
 from rest_framework.pagination import PageNumberPagination
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import SearchFilter, OrderingFilter
 from rest_framework.views import APIView
+from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import AllowAny
-from rest_framework.throttling import AnonRateThrottle
+from rest_framework.throttling import AnonRateThrottle, ScopedRateThrottle
 from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
@@ -1106,6 +1111,8 @@ class PublicQuestionTutorView(APIView):
             {
                 'SUBJECT': data['subject'],
                 'CLASS_LEVEL': data['class_level'],
+                'HELP_INTENT': data['help_intent'],
+                'SELECTED_TEXT': data.get('selected_text') or 'None selected',
                 'INDICATOR_CODE': data.get('indicator_code') or 'Not supplied',
                 'INDICATOR_DESCRIPTION': data.get('indicator_description') or 'Not supplied',
                 'QUESTION_TEXT': data['question_text'],
@@ -1279,18 +1286,126 @@ class PublicQuestionSpeechView(APIView):
         'moderate pace. Sound encouraging and human, never theatrical.'
     )
     MAX_AUDIO_BYTES = 8 * 1024 * 1024
+    REQUEST_ID_HEADER = 'X-Voice-Tutor-Request-ID'
+    CLIENT_REQUEST_ID_HEADER = 'HTTP_X_VOICE_TUTOR_CLIENT_REQUEST_ID'
+    METRICS_META_KEY = 'voice_tutor_speech_metrics'
+
+    def dispatch(self, request, *args, **kwargs):
+        request_started_at = time.perf_counter()
+        client_request_id = request.META.get(self.CLIENT_REQUEST_ID_HEADER, '')
+        if len(client_request_id) > 36:
+            client_request_id = ''
+        try:
+            client_request_id = str(uuid.UUID(client_request_id)) if client_request_id else None
+        except (AttributeError, TypeError, ValueError):
+            client_request_id = None
+        metrics = {
+            'request_id': uuid.uuid4().hex,
+            'client_request_id': client_request_id,
+            'request_started_at': request_started_at,
+            'input_characters': 0,
+            'audio_output_bytes': 0,
+            'pcm_bytes': 0,
+            'http_status': None,
+            'provider_http_status': None,
+            'provider_error_category': 'none',
+        }
+        request.META[self.METRICS_META_KEY] = metrics
+        self._log_tts_stage(metrics, 'request_received', 0)
+
+        response = super().dispatch(request, *args, **kwargs)
+        metrics['http_status'] = response.status_code
+        response[self.REQUEST_ID_HEADER] = metrics['request_id']
+        self._log_tts_stage(
+            metrics,
+            'django_endpoint_total',
+            (time.perf_counter() - request_started_at) * 1000,
+        )
+        return response
+
+    @staticmethod
+    def _log_tts_stage(
+        metrics,
+        stage,
+        duration_ms,
+        *,
+        level=logging.INFO,
+        provider_http_status=None,
+    ):
+        logger.log(
+            level,
+            (
+                'AI tutor speech timing request_id=%s client_request_id=%s '
+                'stage=%s duration_ms=%.3f '
+                'input_characters=%s audio_output_bytes=%s pcm_bytes=%s '
+                'http_status=%s provider_http_status=%s provider_error_category=%s'
+            ),
+            metrics['request_id'],
+            metrics['client_request_id'],
+            stage,
+            duration_ms,
+            metrics['input_characters'],
+            metrics['audio_output_bytes'],
+            metrics['pcm_bytes'],
+            metrics['http_status'],
+            provider_http_status if provider_http_status is not None else metrics['provider_http_status'],
+            metrics['provider_error_category'],
+        )
 
     def post(self, request):
+        metrics = request.META[self.METRICS_META_KEY]
+        validation_started_at = time.perf_counter()
         serializer = PublicQuestionSpeechSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        try:
+            serializer.is_valid(raise_exception=True)
+        except ValidationError:
+            metrics['provider_error_category'] = 'validation_error'
+            metrics['http_status'] = status.HTTP_400_BAD_REQUEST
+            self._log_tts_stage(
+                metrics,
+                'validation_failed',
+                (time.perf_counter() - validation_started_at) * 1000,
+                level=logging.WARNING,
+            )
+            raise
+        metrics['input_characters'] = len(serializer.validated_data['input'])
+        self._log_tts_stage(
+            metrics,
+            'validation_completed',
+            (time.perf_counter() - validation_started_at) * 1000,
+        )
+
         api_key = os.environ.get('OPENROUTER_API_KEY', '').strip()
         if not api_key:
+            metrics['provider_error_category'] = 'provider_not_configured'
+            metrics['http_status'] = status.HTTP_503_SERVICE_UNAVAILABLE
+            self._log_tts_stage(
+                metrics,
+                'provider_not_configured',
+                0,
+                level=logging.WARNING,
+            )
             return Response(
                 {'error': 'AI voice is not configured. Switch to Device voice in Voice settings.'},
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
             )
 
-        started_at = time.monotonic()
+        provider_started_at = time.perf_counter()
+        response_headers_at = None
+
+        def record_response_headers(upstream_response, *args, **kwargs):
+            nonlocal response_headers_at
+            response_headers_at = time.perf_counter()
+            metrics['provider_http_status'] = upstream_response.status_code
+            self._log_tts_stage(
+                metrics,
+                'openrouter_response_headers_received',
+                (response_headers_at - provider_started_at) * 1000,
+                provider_http_status=upstream_response.status_code,
+            )
+            return upstream_response
+
+        self._log_tts_stage(metrics, 'openrouter_request_started', 0)
         try:
             upstream = requests.post(
                 self.OPENROUTER_SPEECH_URL,
@@ -1308,41 +1423,111 @@ class PublicQuestionSpeechView(APIView):
                     'response_format': 'pcm',
                 },
                 timeout=(5, 25),
+                # Requests runs response hooks after headers arrive and before
+                # consuming the body when stream=False (the existing behavior).
+                hooks={'response': record_response_headers},
             )
-        except requests.RequestException:
-            logger.warning('AI tutor speech request failed before receiving a response.')
+        except requests.RequestException as exc:
+            metrics['provider_error_category'] = (
+                'provider_timeout' if isinstance(exc, requests.Timeout)
+                else 'provider_connection_error' if isinstance(exc, requests.ConnectionError)
+                else 'provider_request_error'
+            )
+            metrics['http_status'] = status.HTTP_503_SERVICE_UNAVAILABLE
+            self._log_tts_stage(
+                metrics,
+                'openrouter_request_failed',
+                (time.perf_counter() - provider_started_at) * 1000,
+                level=logging.WARNING,
+            )
             return Response(
                 {'error': 'AI voice could not be reached. Switch to Device voice or retry.'},
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
             )
 
+        response_received_at = time.perf_counter()
+        pcm_bytes = len(upstream.content or b'')
+        metrics['pcm_bytes'] = pcm_bytes
+        metrics['provider_http_status'] = upstream.status_code
+        if upstream.ok and pcm_bytes:
+            self._log_tts_stage(
+                metrics,
+                'pcm_response_received',
+                (response_received_at - provider_started_at) * 1000,
+                provider_http_status=upstream.status_code,
+            )
+            if response_headers_at is not None:
+                self._log_tts_stage(
+                    metrics,
+                    'pcm_body_download_completed',
+                    (response_received_at - response_headers_at) * 1000,
+                    provider_http_status=upstream.status_code,
+                )
+        else:
+            self._log_tts_stage(
+                metrics,
+                'openrouter_response_body_received',
+                (response_received_at - provider_started_at) * 1000,
+                provider_http_status=upstream.status_code,
+            )
+
+        pcm_validation_started_at = time.perf_counter()
         if not upstream.ok or not upstream.content:
-            logger.warning(
-                'AI tutor speech provider failed (status=%s, duration_ms=%s, generation_id=%s).',
-                upstream.status_code, int((time.monotonic() - started_at) * 1000),
-                upstream.headers.get('X-Generation-Id', 'unknown'),
+            metrics['provider_error_category'] = (
+                'provider_http_error' if not upstream.ok else 'empty_audio_response'
+            )
+            metrics['http_status'] = status.HTTP_503_SERVICE_UNAVAILABLE
+            self._log_tts_stage(
+                metrics,
+                'pcm_validation_failed',
+                (time.perf_counter() - pcm_validation_started_at) * 1000,
+                level=logging.WARNING,
             )
             return Response(
                 {'error': 'AI voice could not generate speech. Switch to Device voice or retry.'},
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
             )
 
-        if not upstream.headers.get('Content-Type', '').lower().startswith('audio/') or len(upstream.content) % 2:
-            logger.warning('AI tutor speech provider returned an unexpected audio format.')
+        content_type = upstream.headers.get('Content-Type', '').lower()
+        if not content_type.startswith('audio/') or pcm_bytes % 2:
+            metrics['provider_error_category'] = (
+                'invalid_audio_content_type' if not content_type.startswith('audio/')
+                else 'invalid_pcm_length'
+            )
+            metrics['http_status'] = status.HTTP_502_BAD_GATEWAY
+            self._log_tts_stage(
+                metrics,
+                'pcm_validation_failed',
+                (time.perf_counter() - pcm_validation_started_at) * 1000,
+                level=logging.WARNING,
+            )
             return Response(
                 {'error': 'AI voice returned an unsupported audio format. Switch to Device voice or retry.'},
                 status=status.HTTP_502_BAD_GATEWAY,
             )
 
-        if len(upstream.content) > self.MAX_AUDIO_BYTES:
-            logger.warning('AI tutor speech response exceeded the audio size limit.')
+        if pcm_bytes > self.MAX_AUDIO_BYTES:
+            metrics['provider_error_category'] = 'audio_size_limit_exceeded'
+            metrics['http_status'] = status.HTTP_502_BAD_GATEWAY
+            self._log_tts_stage(
+                metrics,
+                'pcm_validation_failed',
+                (time.perf_counter() - pcm_validation_started_at) * 1000,
+                level=logging.WARNING,
+            )
             return Response(
                 {'error': 'The generated audio was too large. Switch to Device voice or retry.'},
                 status=status.HTTP_502_BAD_GATEWAY,
             )
+        self._log_tts_stage(
+            metrics,
+            'pcm_validation_completed',
+            (time.perf_counter() - pcm_validation_started_at) * 1000,
+        )
 
         # Gemini Flash Lite TTS returns signed 16-bit mono PCM at 24 kHz.
         # Wrap it as WAV so browsers can play it consistently through HTMLAudio.
+        wav_conversion_started_at = time.perf_counter()
         wav_buffer = io.BytesIO()
         try:
             with wave.open(wav_buffer, 'wb') as wav_file:
@@ -1350,21 +1535,410 @@ class PublicQuestionSpeechView(APIView):
                 wav_file.setsampwidth(2)
                 wav_file.setframerate(24000)
                 wav_file.writeframes(upstream.content)
+            wav_bytes = wav_buffer.getvalue()
         except (wave.Error, ValueError):
-            logger.warning('AI tutor speech provider returned invalid audio data.')
+            metrics['provider_error_category'] = 'wav_conversion_error'
+            metrics['http_status'] = status.HTTP_502_BAD_GATEWAY
+            self._log_tts_stage(
+                metrics,
+                'pcm_to_wav_failed',
+                (time.perf_counter() - wav_conversion_started_at) * 1000,
+                level=logging.WARNING,
+            )
             return Response(
                 {'error': 'AI voice returned an invalid audio clip. Switch to Device voice or retry.'},
                 status=status.HTTP_502_BAD_GATEWAY,
             )
 
+        wav_conversion_duration_ms = (time.perf_counter() - wav_conversion_started_at) * 1000
+        metrics['audio_output_bytes'] = len(wav_bytes)
+        self._log_tts_stage(
+            metrics,
+            'pcm_to_wav_completed',
+            wav_conversion_duration_ms,
+        )
         logger.info(
-            'AI tutor speech completed (duration_ms=%s, bytes=%s, generation_id=%s).',
-            int((time.monotonic() - started_at) * 1000), len(upstream.content),
+            (
+                'AI tutor speech completed request_id=%s stage=speech_audio_ready '
+                'duration_ms=%.3f input_characters=%s audio_output_bytes=%s '
+                'http_status=%s provider_error_category=%s generation_id=%s'
+            ),
+            metrics['request_id'],
+            (time.perf_counter() - provider_started_at) * 1000,
+            metrics['input_characters'],
+            metrics['audio_output_bytes'],
+            status.HTTP_200_OK,
+            'none',
             upstream.headers.get('X-Generation-Id', 'unknown'),
         )
-        response = HttpResponse(wav_buffer.getvalue(), content_type='audio/wav')
+        response = HttpResponse(wav_bytes, content_type='audio/wav')
         response['Cache-Control'] = 'no-store'
         response['X-Content-Type-Options'] = 'nosniff'
+        return response
+
+
+class IsVoiceTutorDiagnosticAccess(BasePermission):
+    """Allow admins, plus explicitly enabled loopback-only local development access."""
+
+    @staticmethod
+    def is_loopback_request(request):
+        remote_addr = request.META.get('REMOTE_ADDR', '')
+        try:
+            address = ipaddress.ip_address(remote_addr)
+        except ValueError:
+            return False
+
+        remote_is_loopback = address.is_loopback
+        mapped_address = getattr(address, 'ipv4_mapped', None)
+        remote_is_loopback = remote_is_loopback or bool(
+            mapped_address and mapped_address.is_loopback
+        )
+        host = urlsplit(f'//{request.get_host()}').hostname
+        host = (host or '').lower()
+        host_is_local = (
+            host in {'localhost', '127.0.0.1', '::1'}
+            or host.endswith('.localhost')
+        )
+        return remote_is_loopback and host_is_local
+
+    def has_permission(self, request, view):
+        user = request.user
+        if (
+            user
+            and user.is_authenticated
+            and (user.is_superuser or getattr(user, 'role', None) == 'ADMIN')
+        ):
+            return True
+
+        if (
+            not getattr(settings, 'DEBUG', False)
+            or getattr(settings, 'ENVIRONMENT', 'production') != 'development'
+            or not getattr(settings, 'VOICE_TUTOR_STREAMING_DIAGNOSTIC_ENABLED', False)
+        ):
+            return False
+
+        return self.is_loopback_request(request)
+
+
+class VoiceTutorStreamingDiagnosticView(APIView):
+    """Measure progressive PCM delivery; anonymous use is restricted to opted-in localhost development."""
+
+    permission_classes = [IsVoiceTutorDiagnosticAccess]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'voice_tutor_streaming_diagnostic'
+
+    OPENROUTER_SPEECH_URL = PublicQuestionSpeechView.OPENROUTER_SPEECH_URL
+    SPEECH_MODEL = PublicQuestionSpeechView.SPEECH_MODEL
+    SPEECH_VOICE_INSTRUCTIONS = PublicQuestionSpeechView.SPEECH_VOICE_INSTRUCTIONS
+    MAX_AUDIO_BYTES = PublicQuestionSpeechView.MAX_AUDIO_BYTES
+    REQUEST_ID_HEADER = PublicQuestionSpeechView.REQUEST_ID_HEADER
+    CLIENT_REQUEST_ID_HEADER = PublicQuestionSpeechView.CLIENT_REQUEST_ID_HEADER
+
+    def get_throttles(self):
+        is_local_development = (
+            getattr(settings, 'DEBUG', False)
+            and getattr(settings, 'ENVIRONMENT', 'production') == 'development'
+            and getattr(settings, 'VOICE_TUTOR_STREAMING_DIAGNOSTIC_ENABLED', False)
+            and IsVoiceTutorDiagnosticAccess.is_loopback_request(self.request)
+        )
+        return [] if is_local_development else super().get_throttles()
+
+    @staticmethod
+    def _log_stage(metrics, stage, timestamp, *, level=logging.INFO, extra=None):
+        extra = extra or {}
+        logger.log(
+            level,
+            (
+                'AI tutor streaming diagnostic request_id=%s client_request_id=%s '
+                'stage=%s duration_ms=%.3f input_characters=%s '
+                'audio_output_bytes=%s http_status=%s provider_http_status=%s '
+                'provider_error_category=%s'
+            ),
+            metrics['request_id'],
+            metrics['client_request_id'],
+            stage,
+            (timestamp - metrics['request_started_at']) * 1000,
+            metrics['input_characters'],
+            metrics['audio_output_bytes'],
+            metrics['http_status'],
+            metrics['provider_http_status'],
+            metrics['provider_error_category'],
+            extra=extra,
+        )
+
+    def dispatch(self, request, *args, **kwargs):
+        request_started_at = time.perf_counter()
+        client_request_id = request.META.get(self.CLIENT_REQUEST_ID_HEADER, '')
+        if len(client_request_id) > 36:
+            client_request_id = ''
+        try:
+            client_request_id = str(uuid.UUID(client_request_id)) if client_request_id else None
+        except (AttributeError, TypeError, ValueError):
+            client_request_id = None
+        metrics = {
+            'request_id': uuid.uuid4().hex,
+            'client_request_id': client_request_id,
+            'request_started_at': request_started_at,
+            'input_characters': 0,
+            'audio_output_bytes': 0,
+            'http_status': None,
+            'provider_http_status': None,
+            'provider_error_category': 'none',
+        }
+        request.META['voice_tutor_stream_diagnostic_metrics'] = metrics
+        self._log_stage(metrics, 'request_received', request_started_at)
+
+        response = super().dispatch(request, *args, **kwargs)
+        metrics['http_status'] = response.status_code
+        response[self.REQUEST_ID_HEADER] = metrics['request_id']
+        response['Cache-Control'] = 'no-store'
+        self._log_stage(metrics, 'response_headers_ready', time.perf_counter())
+        return response
+
+    def post(self, request):
+        metrics = request.META['voice_tutor_stream_diagnostic_metrics']
+        if (
+            not getattr(settings, 'VOICE_TUTOR_STREAMING_DIAGNOSTIC_ENABLED', False)
+            or getattr(settings, 'ENVIRONMENT', 'production') == 'production'
+        ):
+            metrics['http_status'] = status.HTTP_404_NOT_FOUND
+            metrics['provider_error_category'] = 'diagnostic_disabled'
+            return Response({'error': 'TTS streaming diagnostic is disabled.'}, status=404)
+
+        validation_started_at = time.perf_counter()
+        serializer = PublicQuestionSpeechSerializer(data=request.data)
+        try:
+            serializer.is_valid(raise_exception=True)
+        except ValidationError:
+            metrics['http_status'] = status.HTTP_400_BAD_REQUEST
+            metrics['provider_error_category'] = 'validation_error'
+            self._log_stage(
+                metrics,
+                'validation_failed',
+                time.perf_counter(),
+                level=logging.WARNING,
+            )
+            raise
+
+        speech_text = serializer.validated_data['input']
+        metrics['input_characters'] = len(speech_text)
+        self._log_stage(metrics, 'validation_completed', time.perf_counter())
+
+        api_key = os.environ.get('OPENROUTER_API_KEY', '').strip()
+        if not api_key:
+            metrics['http_status'] = status.HTTP_503_SERVICE_UNAVAILABLE
+            metrics['provider_error_category'] = 'provider_not_configured'
+            self._log_stage(
+                metrics,
+                'provider_not_configured',
+                time.perf_counter(),
+                level=logging.WARNING,
+            )
+            return Response(
+                {'error': 'AI voice is not configured for the streaming diagnostic.'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        provider_started_at = time.perf_counter()
+        self._log_stage(metrics, 'openrouter_request_started', provider_started_at)
+        try:
+            upstream = requests.post(
+                self.OPENROUTER_SPEECH_URL,
+                headers={
+                    'Authorization': f'Bearer {api_key}',
+                    'Content-Type': 'application/json',
+                    'HTTP-Referer': 'https://learn.genesisengine.org',
+                    'X-Title': 'Genesis Learn TTS Streaming Diagnostic',
+                },
+                json={
+                    'model': self.SPEECH_MODEL,
+                    'input': speech_text,
+                    'voice': serializer.validated_data['voice'],
+                    'instructions': self.SPEECH_VOICE_INSTRUCTIONS,
+                    'response_format': 'pcm',
+                    'output_delivery': 'stream',
+                },
+                timeout=(5, 25),
+                stream=True,
+            )
+        except requests.RequestException as exc:
+            metrics['http_status'] = status.HTTP_503_SERVICE_UNAVAILABLE
+            metrics['provider_error_category'] = (
+                'provider_timeout' if isinstance(exc, requests.Timeout)
+                else 'provider_connection_error' if isinstance(exc, requests.ConnectionError)
+                else 'provider_request_error'
+            )
+            self._log_stage(
+                metrics,
+                'openrouter_request_failed',
+                time.perf_counter(),
+                level=logging.WARNING,
+            )
+            return Response(
+                {'error': 'OpenRouter could not be reached for the streaming diagnostic.'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        headers_received_at = time.perf_counter()
+        metrics['provider_http_status'] = upstream.status_code
+        self._log_stage(metrics, 'openrouter_response_headers_received', headers_received_at)
+        content_type = upstream.headers.get('Content-Type', '')
+        content_parts = [part.strip().lower() for part in content_type.split(';')]
+        content_parameters = dict(
+            part.split('=', 1) for part in content_parts[1:] if '=' in part
+        )
+        if not upstream.ok:
+            metrics['http_status'] = status.HTTP_503_SERVICE_UNAVAILABLE
+            metrics['provider_error_category'] = 'provider_http_error'
+            upstream.close()
+            self._log_stage(
+                metrics,
+                'openrouter_rejected_request',
+                time.perf_counter(),
+                level=logging.WARNING,
+            )
+            return Response(
+                {'error': 'OpenRouter rejected the streaming diagnostic request.'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+        if (
+            content_parts[0] != 'audio/pcm'
+            or content_parameters.get('rate') != '24000'
+            or content_parameters.get('channels') != '1'
+        ):
+            metrics['http_status'] = status.HTTP_502_BAD_GATEWAY
+            metrics['provider_error_category'] = 'unsupported_pcm_format'
+            upstream.close()
+            self._log_stage(
+                metrics,
+                'unsupported_provider_audio_format',
+                time.perf_counter(),
+                level=logging.WARNING,
+            )
+            return Response(
+                {'error': 'The provider did not return 24 kHz mono PCM.'},
+                status=status.HTTP_502_BAD_GATEWAY,
+            )
+
+        metrics['http_status'] = status.HTTP_200_OK
+        request_id = metrics['request_id']
+        upstream_closed = False
+
+        def close_upstream():
+            nonlocal upstream_closed
+            if not upstream_closed:
+                upstream_closed = True
+                upstream.close()
+
+        def stream_audio():
+            pending_byte = b''
+            stream_started_at = time.perf_counter()
+            completed = False
+            try:
+                for provider_chunk in upstream.iter_content(chunk_size=4096):
+                    if not provider_chunk:
+                        continue
+
+                    if metrics['audio_output_bytes'] == 0:
+                        self._log_stage(
+                            metrics,
+                            'first_upstream_audio_byte',
+                            time.perf_counter(),
+                            extra={'chunk_bytes': len(provider_chunk)},
+                        )
+
+                    aligned_bytes = pending_byte + provider_chunk
+                    even_length = len(aligned_bytes) & ~1
+                    pending_byte = aligned_bytes[even_length:]
+                    if not even_length:
+                        continue
+
+                    pcm_chunk = aligned_bytes[:even_length]
+                    if metrics['audio_output_bytes'] + len(pcm_chunk) > self.MAX_AUDIO_BYTES:
+                        metrics['provider_error_category'] = 'audio_size_limit_exceeded'
+                        logger.warning(
+                            'AI tutor streaming diagnostic request_id=%s stage=audio_size_limit_exceeded '
+                            'audio_output_bytes=%s',
+                            request_id,
+                            metrics['audio_output_bytes'],
+                        )
+                        raise RuntimeError('TTS diagnostic audio exceeded its size limit.')
+
+                    if metrics['audio_output_bytes'] == 0:
+                        self._log_stage(
+                            metrics,
+                            'first_django_forwarded_byte',
+                            time.perf_counter(),
+                            extra={'chunk_bytes': len(pcm_chunk)},
+                        )
+                    metrics['audio_output_bytes'] += len(pcm_chunk)
+                    yield pcm_chunk
+
+                if pending_byte:
+                    metrics['provider_error_category'] = 'incomplete_pcm_sample'
+                    raise RuntimeError('OpenRouter ended the stream on a partial PCM sample.')
+                if metrics['audio_output_bytes'] == 0:
+                    metrics['provider_error_category'] = 'empty_audio_response'
+                    raise RuntimeError('OpenRouter returned an empty audio stream.')
+
+                completed = True
+                self._log_stage(metrics, 'upstream_stream_complete', time.perf_counter())
+                self._log_stage(metrics, 'django_stream_complete', time.perf_counter())
+            except requests.RequestException:
+                metrics['provider_error_category'] = 'provider_stream_error'
+                logger.warning(
+                    'AI tutor streaming diagnostic request_id=%s stage=provider_stream_error '
+                    'audio_output_bytes=%s',
+                    request_id,
+                    metrics['audio_output_bytes'],
+                )
+                raise
+            except GeneratorExit:
+                metrics['provider_error_category'] = 'client_disconnected'
+                logger.info(
+                    'AI tutor streaming diagnostic request_id=%s stage=client_disconnected '
+                    'audio_output_bytes=%s',
+                    request_id,
+                    metrics['audio_output_bytes'],
+                )
+                raise
+            finally:
+                close_upstream()
+                if not completed:
+                    self._log_stage(
+                        metrics,
+                        'django_stream_interrupted',
+                        time.perf_counter(),
+                        level=logging.WARNING,
+                        extra={'stream_duration_ms': (time.perf_counter() - stream_started_at) * 1000},
+                    )
+
+        class UpstreamAudioIterator:
+            def __init__(self):
+                self._generator = stream_audio()
+
+            def __iter__(self):
+                return self
+
+            def __next__(self):
+                return next(self._generator)
+
+            def close(self):
+                try:
+                    self._generator.close()
+                finally:
+                    close_upstream()
+
+        response = StreamingHttpResponse(
+            UpstreamAudioIterator(),
+            content_type='audio/pcm;rate=24000;channels=1',
+            status=status.HTTP_200_OK,
+        )
+        response['X-Content-Type-Options'] = 'nosniff'
+        response['X-Accel-Buffering'] = 'no'
+        response['X-Audio-Sample-Rate'] = '24000'
+        response['X-Audio-Channels'] = '1'
+        response['X-Audio-Bit-Depth'] = '16'
         return response
 
 

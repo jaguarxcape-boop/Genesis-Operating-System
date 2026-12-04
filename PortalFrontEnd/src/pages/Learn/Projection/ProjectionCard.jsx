@@ -1,5 +1,5 @@
-import { useRef, useEffect } from 'react';
-import { Check, X, ChevronDown, ChevronUp, Sparkles, Ban, Eye, EyeOff, HelpCircle, ArrowLeft, Zap, AlertTriangle } from 'lucide-react';
+import { useRef, useEffect, useState } from 'react';
+import { Check, X, ChevronDown, ChevronUp, Sparkles, Ban, Eye, EyeOff, HelpCircle, ArrowLeft, Zap, AlertTriangle, BookOpenText, Info } from 'lucide-react';
 
 function SubjectivePromptPart({ part, depth = 0 }) {
   const children = Array.isArray(part.sub_questions) ? part.sub_questions : [];
@@ -44,6 +44,62 @@ function SubjectiveAnswerPart({ part, depth = 0 }) {
   );
 }
 
+function QuestionTextHelpAction({ onExplainQuestion }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const containerRef = useRef(null);
+  const triggerRef = useRef(null);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const handlePointerDown = (event) => {
+      if (!containerRef.current?.contains(event.target)) setIsOpen(false);
+    };
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setIsOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen]);
+
+  return <span className="projection-question-help-action" ref={containerRef}>
+    <button
+      ref={triggerRef}
+      className="projection-question-help-trigger"
+      type="button"
+      aria-label="Question help"
+      aria-expanded={isOpen}
+      aria-controls="projection-question-help-menu"
+      title="Question help"
+      onClick={() => setIsOpen((open) => !open)}
+    >
+      <Info size={17} aria-hidden="true" />
+    </button>
+    <span
+      className="projection-question-help-menu"
+      id="projection-question-help-menu"
+      role="group"
+      aria-label="Question help options"
+      hidden={!isOpen}
+    >
+      <button type="button" onClick={() => {
+        setIsOpen(false);
+        window.getSelection()?.removeAllRanges();
+        onExplainQuestion?.();
+      }}>
+        <BookOpenText size={17} aria-hidden="true" />
+        <span>Explain question</span>
+      </button>
+    </span>
+  </span>;
+}
+
 export default function ProjectionCard({
   question,
   currentIndex,
@@ -57,6 +113,7 @@ export default function ProjectionCard({
   explanationExpanded = true,
   onToggleExplanation,
   onToggleReveal,
+  onExplainQuestion,
   instantFeedback = false,
   // Test & Review Props
   isReviewMode = false,
@@ -169,8 +226,17 @@ export default function ProjectionCard({
       </div>
 
       {/* Main Question Text */}
-      <h2 className="projection-card-question-text" id="projection-question-title">
-        {isSubjective ? `${question.strand || 'Mathematics'}` : question.question_text}
+      <h2
+        className="projection-card-question-text"
+        id="projection-question-title"
+        tabIndex={-1}
+      >
+        <span data-question-text-selection="true">
+          {isSubjective ? `${question.strand || 'Mathematics'}` : question.question_text}
+        </span>
+        {mode === 'interactive' && !isReviewMode && !isSubjective && (
+          <QuestionTextHelpAction onExplainQuestion={onExplainQuestion} />
+        )}
       </h2>
 
       {isSubjective && (

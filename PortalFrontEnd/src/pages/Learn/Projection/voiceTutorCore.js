@@ -142,11 +142,14 @@ export function buildTutorPayload({
   correctAnswer,
   explanation,
   learnerMessage,
+  helpIntent = 'conversation',
+  selectedText = '',
   history = [],
 }) {
   const payload = {
     projection_mode: 'interactive',
     stage,
+    help_intent: helpIntent,
     subject: subject || 'General',
     class_level: classLevel || 'Basic School',
     indicator_code: indicatorCode || '',
@@ -157,6 +160,8 @@ export function buildTutorPayload({
     // carry it back into a pre-reveal request if a teacher hides the answer.
     history: stage === 'before_reveal' ? [] : history.slice(-6),
   };
+
+  if (selectedText) payload.selected_text = String(selectedText).slice(0, 200);
 
   if (stage === 'after_reveal') {
     payload.options = options;

@@ -299,6 +299,34 @@ test('post-reveal payload includes context required for explanation', () => {
   assert.equal(payload.explanation, 'Reason');
 });
 
+test('selected-text tutor payload includes the requested help intent and bounded selection', () => {
+  const payload = buildTutorPayload({
+    stage: 'before_reveal',
+    questionText: 'Explain photosynthesis in plants.',
+    learnerMessage: 'Explain the selected word or phrase.',
+    helpIntent: 'explain_selection',
+    selectedText: 'photosynthesis',
+  });
+  assert.equal(payload.help_intent, 'explain_selection');
+  assert.equal(payload.selected_text, 'photosynthesis');
+  for (const key of ['options', 'selected_option', 'correct_answer', 'explanation']) assert.equal(key in payload, false);
+
+  const oversized = buildTutorPayload({ selectedText: 'x'.repeat(250) });
+  assert.equal(oversized.selected_text.length, 200);
+});
+
+test('whole-question explanation payload does not need a text selection', () => {
+  const payload = buildTutorPayload({
+    stage: 'before_reveal',
+    questionText: 'Which number is even?',
+    learnerMessage: 'Explain what this question is asking me to do.',
+    helpIntent: 'explain_question',
+  });
+  assert.equal(payload.help_intent, 'explain_question');
+  assert.equal('selected_text' in payload, false);
+  assert.equal('options' in payload, false);
+});
+
 test('AI endpoint failures become recoverable errors', async () => {
   await assert.rejects(postTutorMessage(async () => ({ ok: false, json: async () => ({ error: 'Unavailable' }) }), '/', {}), /Unavailable/);
   await assert.rejects(postTutorMessage(async () => { throw new Error('offline'); }, '/', {}), /offline/);

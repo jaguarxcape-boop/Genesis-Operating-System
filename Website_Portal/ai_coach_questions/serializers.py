@@ -472,6 +472,19 @@ class PublicQuestionTutorTurnSerializer(serializers.Serializer):
 class PublicQuestionTutorSerializer(serializers.Serializer):
     projection_mode = serializers.ChoiceField(choices=['interactive'])
     stage = serializers.ChoiceField(choices=['before_reveal', 'after_reveal'])
+    help_intent = serializers.ChoiceField(
+        choices=[
+            'conversation',
+            'explain_question',
+            'explain_selection',
+            'simplify_selection',
+            'context_selection',
+            'example_selection',
+        ],
+        required=False,
+        default='conversation',
+    )
+    selected_text = serializers.CharField(max_length=200, required=False, allow_blank=False, trim_whitespace=True)
     subject = serializers.CharField(max_length=100, trim_whitespace=True)
     class_level = serializers.CharField(max_length=60, trim_whitespace=True)
     indicator_code = serializers.CharField(max_length=80, required=False, allow_blank=True)
@@ -500,6 +513,24 @@ class PublicQuestionTutorSerializer(serializers.Serializer):
         return value
 
     def validate(self, attrs):
+        selection_intents = {
+            'explain_selection',
+            'simplify_selection',
+            'context_selection',
+            'example_selection',
+        }
+        selected_text = attrs.get('selected_text')
+        if attrs['help_intent'] in selection_intents:
+            if not selected_text:
+                raise serializers.ValidationError({
+                    'selected_text': 'Select a word or phrase from the question to explain.'
+                })
+            normalized_question = ' '.join(attrs['question_text'].casefold().split())
+            normalized_selection = ' '.join(selected_text.casefold().split())
+            if normalized_selection not in normalized_question:
+                raise serializers.ValidationError({
+                    'selected_text': 'The selected text must appear in the question.'
+                })
         if attrs.get('options') is not None and set(attrs['options']) not in ({'A', 'B', 'C'}, {'A', 'B', 'C', 'D'}):
             raise serializers.ValidationError({'options': 'Provide exactly options A, B, and C, with optional D.'})
         if attrs['stage'] == 'after_reveal' and not attrs.get('options'):

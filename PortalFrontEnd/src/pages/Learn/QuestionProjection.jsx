@@ -72,6 +72,7 @@ export default function QuestionProjection({
   const [mode, setMode] = useState(isSubjective ? 'interactive' : (settings.defaultMode || 'interactive'));
   const [sessionStarted, setSessionStarted] = useState(false);
   const [voiceTutorEnabled, setVoiceTutorEnabled] = useState(false);
+  const [questionHelpRequestId, setQuestionHelpRequestId] = useState(0);
 
   // Presentation State (Interactive Mode)
   const [index, setIndex] = useState(0);
@@ -742,6 +743,7 @@ export default function QuestionProjection({
           explanationExpanded={explanationExpanded}
           onToggleExplanation={() => setExplanationExpanded((e) => !e)}
           onToggleReveal={handleToggleReveal}
+          onExplainQuestion={() => setQuestionHelpRequestId((requestId) => requestId + 1)}
           // Test & Review Props
           isReviewMode={isReviewMode}
           isSkipped={activeIsSkipped}
@@ -765,6 +767,7 @@ export default function QuestionProjection({
             onSelectOption={handleSelectOption}
             mode={mode}
             isReviewMode={isReviewMode}
+            questionHelpRequestId={questionHelpRequestId}
           />
         )}
 

@@ -1,6 +1,8 @@
 CURRENT QUESTION CONTEXT
 Subject: [[SUBJECT]]
 Class level: [[CLASS_LEVEL]]
+Help request type: [[HELP_INTENT]]
+Selected word or phrase: [[SELECTED_TEXT]]
 Curriculum indicator: [[INDICATOR_CODE]] - [[INDICATOR_DESCRIPTION]]
 Question: [[QUESTION_TEXT]]
 Options: [[OPTIONS_JSON]]

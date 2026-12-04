@@ -1363,6 +1363,113 @@ input[type="range"].projection-volume-slider,
   line-height: 1.25;
   letter-spacing: -0.02em;
   font-weight: 700;
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+
+.projection-question-help-action {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+
+.projection-question-help-trigger {
+  position: relative;
+  display: inline-flex;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--qproj-text-muted);
+  background: transparent;
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.projection-question-help-trigger::before {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--qproj-border-subtle);
+  border-radius: 50%;
+  content: "";
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.projection-question-help-trigger svg {
+  position: relative;
+  z-index: 1;
+}
+
+.projection-question-help-trigger:hover {
+  color: var(--qproj-accent);
+}
+
+.projection-question-help-trigger:hover::before,
+.projection-question-help-trigger[aria-expanded="true"]::before {
+  border-color: color-mix(in srgb, var(--qproj-accent) 60%, var(--qproj-border));
+  background: color-mix(in srgb, var(--qproj-accent) 10%, var(--qproj-bg-raised));
+}
+
+.projection-question-help-trigger:focus-visible {
+  outline: 3px solid var(--qproj-accent);
+  outline-offset: 2px;
+}
+
+.projection-question-help-menu {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 4px);
+  right: 0;
+  width: min(220px, calc(100vw - 24px));
+  min-width: min(196px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+  padding: 5px;
+  border: 1px solid var(--qproj-border);
+  border-radius: 12px;
+  background: var(--qproj-bg-surface);
+  box-shadow: var(--qproj-shadow-hud);
+}
+
+.projection-interactive-card .projection-question-help-menu button {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--qproj-text-main);
+  background: transparent;
+  font-family: inherit;
+  font-size: clamp(0.875rem, calc(0.75rem + 0.3vw), 1rem);
+  font-weight: 650;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+}
+
+.projection-question-help-menu button svg {
+  flex: 0 0 auto;
+  color: var(--qproj-accent);
+}
+
+.projection-question-help-menu button:hover {
+  background: color-mix(in srgb, var(--qproj-accent) 9%, var(--qproj-bg-raised));
+}
+
+.projection-question-help-menu button:focus-visible {
+  outline: 2px solid var(--qproj-accent);
+  outline-offset: -2px;
 }
 
 /* Options Grid */
@@ -6231,4 +6338,388 @@ input[type="range"].projection-volume-slider,
 
 @keyframes projection-voice-recording-pulse {
   50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--qproj-danger) 12%, transparent); }
+}
+
+.projection-selection-explain-action {
+  position: fixed;
+  z-index: 1100;
+  max-width: calc(100vw - 16px);
+  animation: projection-selection-action-in 160ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.projection-selection-explain-action button {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  max-width: min(300px, calc(100vw - 16px));
+  align-items: center;
+  gap: 8px;
+  padding: 8px 13px;
+  border: 1px solid color-mix(in srgb, var(--qproj-accent) 48%, var(--qproj-border));
+  border-radius: 999px;
+  color: var(--qproj-text-main);
+  background: var(--qproj-bg-raised);
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--qproj-bg-deep) 36%, transparent);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.projection-selection-explain-action button svg {
+  flex: 0 0 auto;
+  color: var(--qproj-accent);
+}
+
+.projection-selection-explain-action button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.projection-selection-explain-action button:hover {
+  border-color: var(--qproj-accent);
+  background: var(--qproj-bg-surface);
+}
+
+.projection-selection-explain-action button:focus-visible,
+.projection-selection-help-close:focus-visible,
+.projection-selection-help-prompts button:focus-visible,
+.projection-selection-help-retry:focus-visible {
+  outline: 3px solid var(--qproj-accent);
+  outline-offset: 3px;
+}
+
+.projection-selection-help-dialog {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(440px, 100vw);
+  height: 100dvh;
+  max-width: 100vw;
+  max-height: 100dvh;
+  margin: 0 0 0 auto;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  color: var(--qproj-text-main);
+  background: transparent;
+}
+
+.projection-selection-help-dialog::backdrop {
+  background: hsl(220 40% 3% / 0.52);
+  backdrop-filter: blur(3px);
+}
+
+.projection-selection-help-panel {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-left: 1px solid var(--qproj-border);
+  background:
+    linear-gradient(155deg, color-mix(in srgb, var(--qproj-accent) 7%, transparent), transparent 40%),
+    var(--qproj-bg-surface);
+  box-shadow: -16px 0 48px hsl(220 40% 3% / 0.22);
+}
+
+.projection-selection-help-header {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: max(24px, env(safe-area-inset-top)) 22px 18px;
+  border-bottom: 1px solid var(--qproj-border-subtle);
+}
+
+.projection-selection-help-header > div {
+  min-width: 0;
+}
+
+.projection-selection-help-eyebrow {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--qproj-accent);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+}
+
+.projection-selection-help-header h2 {
+  margin: 0;
+  color: var(--qproj-text-main);
+  font-size: clamp(1.18rem, 2.4vw, 1.42rem);
+  line-height: 1.25;
+}
+
+.projection-selection-help-close {
+  display: inline-flex;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--qproj-border);
+  border-radius: 12px;
+  color: var(--qproj-text-main);
+  background: var(--qproj-bg-raised);
+  cursor: pointer;
+}
+
+.projection-selection-help-content {
+  display: grid;
+  min-width: 0;
+  gap: 18px;
+  padding: 22px;
+}
+
+.projection-selection-help-selection {
+  min-width: 0;
+  padding: 13px 15px 11px;
+  border: 1px solid var(--qproj-border-subtle);
+  border-left: 3px solid var(--qproj-accent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--qproj-accent) 6%, var(--qproj-bg-raised));
+}
+
+.projection-selection-help-section-label,
+.projection-selection-help-answer-heading,
+.projection-selection-help-followups h3 {
+  color: var(--qproj-text-muted);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.projection-selection-help-selection-text {
+  display: -webkit-box;
+  margin: 7px 0 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  overflow-wrap: anywhere;
+  color: var(--qproj-text-main);
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+
+.projection-selection-help-selection-text.is-expanded {
+  display: block;
+  overflow: visible;
+}
+
+.projection-selection-help-expand {
+  min-height: 44px;
+  margin: 3px 0 -7px -8px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--qproj-accent);
+  background: transparent;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.projection-selection-help-expand:focus-visible {
+  outline: 3px solid var(--qproj-accent);
+  outline-offset: 2px;
+}
+
+.projection-selection-help-answer {
+  display: grid;
+  min-width: 0;
+  gap: 11px;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--qproj-accent) 24%, var(--qproj-border));
+  border-radius: 14px;
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--qproj-accent) 8%, var(--qproj-bg-raised)),
+    var(--qproj-bg-raised) 72%
+  );
+}
+
+.projection-selection-help-answer-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--qproj-accent);
+}
+
+.projection-selection-help-answer-heading svg {
+  flex: 0 0 auto;
+}
+
+.projection-selection-help-loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 0;
+  color: var(--qproj-text-muted);
+  font-size: 0.95rem;
+}
+
+.projection-selection-help-error {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--qproj-text-main);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.projection-selection-help-reply {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--qproj-text-main);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.projection-selection-help-error {
+  padding: 12px 14px;
+  border-left: 3px solid var(--qproj-danger);
+  border-radius: 8px;
+  color: var(--qproj-text-main);
+  background: color-mix(in srgb, var(--qproj-danger) 9%, var(--qproj-bg-raised));
+}
+
+.projection-selection-help-followups {
+  display: grid;
+  gap: 10px;
+}
+
+.projection-selection-help-followups h3 {
+  margin: 0;
+}
+
+.projection-selection-help-prompts {
+  display: grid;
+  gap: 8px;
+}
+
+.projection-selection-help-prompts button,
+.projection-selection-help-retry {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 9px 13px;
+  border: 1px solid var(--qproj-border);
+  border-radius: 12px;
+  color: var(--qproj-text-main);
+  background: color-mix(in srgb, var(--qproj-bg-raised) 78%, transparent);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease;
+}
+
+.projection-selection-help-prompts button span {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.projection-selection-help-prompts button svg {
+  flex: 0 0 auto;
+  color: var(--qproj-text-muted);
+}
+
+.projection-selection-help-prompts button:hover:not(:disabled),
+.projection-selection-help-retry:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--qproj-accent) 55%, var(--qproj-border));
+  background: color-mix(in srgb, var(--qproj-accent) 8%, var(--qproj-bg-raised));
+}
+
+.projection-selection-help-prompts button:hover:not(:disabled) {
+  color: var(--qproj-accent);
+}
+
+.projection-selection-help-prompts button:hover:not(:disabled) svg {
+  color: var(--qproj-accent);
+}
+
+.projection-selection-help-prompts button:disabled,
+.projection-selection-help-retry:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.projection-selection-help-retry {
+  justify-content: center;
+  border-color: var(--qproj-accent);
+  color: var(--qproj-bg-deep);
+  background: var(--qproj-accent);
+  text-align: center;
+}
+
+.projection-selection-help-footer {
+  margin-top: auto;
+  padding: 14px 22px max(16px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--qproj-border-subtle);
+  color: var(--qproj-text-muted);
+  font-size: 0.82rem;
+}
+
+@keyframes projection-selection-action-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 640px) {
+  .projection-selection-help-dialog {
+    inset: auto 0 0;
+    width: 100vw;
+    height: auto;
+    max-height: 92dvh;
+    margin: auto 0 0;
+  }
+
+  .projection-selection-help-panel {
+    max-height: 92dvh;
+    border: 1px solid var(--qproj-border);
+    border-bottom: 0;
+    border-radius: 22px 22px 0 0;
+    box-shadow: 0 -16px 48px hsl(220 40% 3% / 0.24);
+  }
+
+  .projection-selection-help-header {
+    padding: max(18px, env(safe-area-inset-top)) 18px 16px;
+  }
+
+  .projection-selection-help-content {
+    gap: 15px;
+    padding: 18px;
+  }
+
+  .projection-selection-help-answer {
+    padding: 14px;
+  }
+
+  .projection-selection-help-footer {
+    padding-inline: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .projection-selection-explain-action {
+    animation: none;
+  }
+
+  .projection-selection-help-prompts button,
+  .projection-selection-help-retry {
+    transition: none;
+  }
 }

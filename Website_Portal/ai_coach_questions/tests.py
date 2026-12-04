@@ -10,6 +10,8 @@ Tests:
 """
 
 import uuid
+import requests
+from types import SimpleNamespace
 from rest_framework import status
 from rest_framework.test import APIClient
 from decimal import Decimal
@@ -76,6 +78,33 @@ class PublicQuestionTutorAnswerProtectionTests(TestCase):
         self.assertTrue(serializer.is_valid(), serializer.errors)
         self.assertNotIn('options', serializer.validated_data)
 
+    def test_selected_text_intent_requires_a_phrase_from_the_question(self):
+        data = self.payload(
+            question_text='Explain photosynthesis in plants.',
+            help_intent='explain_selection',
+            selected_text='photosynthesis',
+        )
+        serializer = PublicQuestionTutorSerializer(data=data)
+        self.assertTrue(serializer.is_valid(), serializer.errors)
+        self.assertEqual(serializer.validated_data['selected_text'], 'photosynthesis')
+
+        missing = dict(data)
+        missing.pop('selected_text')
+        serializer = PublicQuestionTutorSerializer(data=missing)
+        self.assertFalse(serializer.is_valid())
+
+        unrelated = dict(data, selected_text='evaporation')
+        serializer = PublicQuestionTutorSerializer(data=unrelated)
+        self.assertFalse(serializer.is_valid())
+
+    def test_explain_question_intent_does_not_require_selected_text(self):
+        serializer = PublicQuestionTutorSerializer(data=self.payload(
+            help_intent='explain_question',
+            learner_message='Explain what this question is asking me to do.',
+        ))
+        self.assertTrue(serializer.is_valid(), serializer.errors)
+        self.assertNotIn('selected_text', serializer.validated_data)
+
     def test_after_reveal_requires_options_and_matching_answer(self):
         data = self.payload(stage='after_reveal')
         serializer = PublicQuestionTutorSerializer(data=data)
@@ -95,11 +124,54 @@ class PublicQuestionTutorAnswerProtectionTests(TestCase):
         cache.clear()
         generate.return_value = ({'reply': 'Look for a number that divides into two equal groups.'}, None, 'mock')
         response = APIClient().post('/api/ai-coach/question-generator/public/tutor/', self.payload(), format='json')
-        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.status_code, 200)
         prompt = generate.call_args.kwargs['prompt']
         self.assertNotIn('Options: {"A": "3"', prompt)
         self.assertNotIn('Correct option, if already revealed: B', prompt)
         self.assertNotIn('Four is divisible', prompt)
+
+    @patch('ai_coach_questions.views.AIService.generate_chat_json')
+    def test_selected_text_request_reaches_prompt_without_answer_material(self, generate):
+        from rest_framework.test import APIClient
+        from django.core.cache import cache
+        cache.clear()
+        generate.return_value = ({'reply': 'Photosynthesis is how plants make their food.'}, None, 'mock')
+        response = APIClient().post(
+            '/api/ai-coach/question-generator/public/tutor/',
+            self.payload(
+                question_text='Explain photosynthesis in plants.',
+                help_intent='explain_selection',
+                selected_text='photosynthesis',
+            ),
+            format='json',
+        )
+        self.assertEqual(response.status_code, 200)
+        prompt = generate.call_args.kwargs['prompt']
+        self.assertIn('Help request type: explain_selection', prompt)
+        self.assertIn('Selected word or phrase: photosynthesis', prompt)
+        self.assertNotIn('Options: {"A": "3"', prompt)
+        self.assertNotIn('Four is divisible', prompt)
+
+    @patch('ai_coach_questions.views.AIService.generate_chat_json')
+    def test_question_explanation_request_uses_intent_and_keeps_answer_hidden(self, generate):
+        from rest_framework.test import APIClient
+        from django.core.cache import cache
+        cache.clear()
+        generate.return_value = ({'reply': 'The question asks which number is even.'}, None, 'mock')
+        response = APIClient().post(
+            '/api/ai-coach/question-generator/public/tutor/',
+            self.payload(
+                help_intent='explain_question',
+                learner_message='Explain what this question is asking me to do.',
+            ),
+            format='json',
+        )
+        self.assertEqual(response.status_code, 200)
+        prompt = generate.call_args.kwargs['prompt']
+        self.assertIn('Help request type: explain_question', prompt)
+        self.assertIn('Selected word or phrase: None selected', prompt)
+        self.assertNotIn('Options: {"A": "3"', prompt)
+        self.assertNotIn('Correct option, if already revealed: B', prompt)
 
 
 class PublicQuestionTranscriptionTests(TestCase):
@@ -181,6 +253,365 @@ class PublicQuestionTranscriptionTests(TestCase):
 
         self.assertEqual(response.status_code, 422)
         self.assertIn('could not hear clear words', response.data['error'])
+
+
+class PublicQuestionSpeechTests(TestCase):
+    url = '/api/ai-coach/question-generator/public/tutor/speech/'
+
+    def setUp(self):
+        cache.clear()
+        self.client = APIClient()
+
+    @patch.dict('os.environ', {'OPENROUTER_API_KEY': 'test-key'})
+    @patch('ai_coach_questions.views.requests.post')
+    @patch('ai_coach_questions.views.logger')
+    def test_speech_response_correlates_request_and_logs_timing_stages(
+        self, speech_logger, upstream_post,
+    ):
+        pcm = b'\x01\x00' * 24
+        upstream = Mock(
+            ok=True,
+            status_code=200,
+            headers={
+                'Content-Type': 'audio/pcm',
+                'X-Generation-Id': 'test-generation',
+            },
+            content=pcm,
+        )
+
+        def complete_request(*args, **kwargs):
+            kwargs['hooks']['response'](upstream)
+            return upstream
+
+        upstream_post.side_effect = complete_request
+        speech_text = 'Give one small hint.'
+        client_request_id = str(uuid.uuid4())
+        response = self.client.post(
+            self.url,
+            {'input': speech_text, 'voice': 'Kore'},
+            format='json',
+            HTTP_X_VOICE_TUTOR_CLIENT_REQUEST_ID=client_request_id,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response['Content-Type'], 'audio/wav')
+        self.assertTrue(response.content.startswith(b'RIFF'))
+        request_id = response['X-Voice-Tutor-Request-ID']
+        self.assertEqual(len(request_id), 32)
+        self.assertNotEqual(request_id, client_request_id)
+
+        request_kwargs = upstream_post.call_args.kwargs
+        self.assertEqual(request_kwargs['timeout'], (5, 25))
+        self.assertEqual(request_kwargs['json']['model'], 'google/gemini-3.8-flash-lite-tts')
+        self.assertEqual(request_kwargs['json']['response_format'], 'pcm')
+        stage_calls = [
+            call for call in speech_logger.log.call_args_list
+            if 'AI tutor speech timing' in call.args[1]
+        ]
+        stages = {call.args[4] for call in stage_calls}
+        self.assertTrue({
+            'request_received',
+            'validation_completed',
+            'openrouter_request_started',
+            'openrouter_response_headers_received',
+            'pcm_response_received',
+            'pcm_body_download_completed',
+            'pcm_validation_completed',
+            'pcm_to_wav_completed',
+            'django_endpoint_total',
+        }.issubset(stages))
+        validation_call = next(call for call in stage_calls if call.args[4] == 'validation_completed')
+        self.assertEqual(validation_call.args[6], len(speech_text))
+        self.assertTrue(all(call.args[2] == request_id for call in stage_calls))
+        self.assertTrue(all(call.args[3] == client_request_id for call in stage_calls))
+        self.assertNotIn(speech_text, repr(speech_logger.mock_calls))
+        self.assertNotIn('test-key', repr(speech_logger.mock_calls))
+
+    @patch.dict('os.environ', {'OPENROUTER_API_KEY': 'test-key'})
+    @patch(
+        'ai_coach_questions.views.requests.post',
+        side_effect=requests.Timeout('provider timed out'),
+    )
+    @patch('ai_coach_questions.views.logger')
+    def test_provider_timeout_is_correlated_and_keeps_existing_error_response(
+        self, speech_logger, upstream_post,
+    ):
+        response = self.client.post(
+            self.url,
+            {'input': 'A hint.', 'voice': 'Kore'},
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, 503)
+        self.assertIn('could not be reached', response.data['error'])
+        self.assertEqual(len(response['X-Voice-Tutor-Request-ID']), 32)
+        failure_call = next(
+            call for call in speech_logger.log.call_args_list
+            if 'AI tutor speech timing' in call.args[1]
+            and call.args[4] == 'openrouter_request_failed'
+        )
+        self.assertEqual(failure_call.args[-1], 'provider_timeout')
+        self.assertEqual(upstream_post.call_args.kwargs['timeout'], (5, 25))
+
+    def test_invalid_speech_request_still_returns_a_request_id(self):
+        response = self.client.post(self.url, {'voice': 'Kore'}, format='json')
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(len(response['X-Voice-Tutor-Request-ID']), 32)
+
+
+class VoiceTutorStreamingDiagnosticTests(TestCase):
+    url = '/api/ai-coach/question-generator/public/tutor/speech-stream-test/'
+    audio_headers = {
+        'Content-Type': 'audio/pcm;rate=24000;channels=1',
+    }
+
+    def setUp(self):
+        cache.clear()
+        self.client = APIClient()
+
+    def authenticate_admin(self):
+        self.client.force_authenticate(user=SimpleNamespace(
+            pk=9182,
+            is_staff=False,
+            is_superuser=False,
+            role='ADMIN',
+            is_authenticated=True,
+        ))
+
+    @override_settings(VOICE_TUTOR_STREAMING_DIAGNOSTIC_ENABLED=False)
+    @patch('ai_coach_questions.views.requests.post')
+    def test_streaming_diagnostic_is_disabled_by_default(self, upstream_post):
+        self.authenticate_admin()
+
+        response = self.client.post(
+            self.url,
+            {'input': 'Synthetic test sentence.', 'voice': 'Kore'},
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(len(response['X-Voice-Tutor-Request-ID']), 32)
+        upstream_post.assert_not_called()
+
+    @override_settings(VOICE_TUTOR_STREAMING_DIAGNOSTIC_ENABLED=True)
+    @patch('ai_coach_questions.views.requests.post')
+    def test_streaming_diagnostic_rejects_non_admin_users(self, upstream_post):
+        self.client.force_authenticate(user=SimpleNamespace(
+            pk=9183,
+            is_staff=False,
+            is_superuser=False,
+            role='STUDENT',
+            is_authenticated=True,
+        ))
+
+        response = self.client.post(
+            self.url,
+            {'input': 'Synthetic test sentence.', 'voice': 'Kore'},
+            format='json',
+        )
+
+        self.assertIn(response.status_code, (401, 403))
+        upstream_post.assert_not_called()
+
+    @override_settings(
+        VOICE_TUTOR_STREAMING_DIAGNOSTIC_ENABLED=True,
+        ENVIRONMENT='development',
+        DEBUG=True,
+    )
+    @patch.dict('os.environ', {'OPENROUTER_API_KEY': 'test-key'})
+    @patch('ai_coach_questions.views.requests.post')
+    def test_unauthenticated_loopback_request_is_allowed_in_local_development(
+        self, upstream_post,
+    ):
+        upstream_post.return_value = Mock(
+            ok=True,
+            status_code=200,
+            headers=self.audio_headers,
+            iter_content=Mock(side_effect=lambda chunk_size: iter([b'\x01\x00'])),
+        )
+
+        response = self.client.post(
+            self.url,
+            {'input': 'Synthetic test sentence.', 'voice': 'Kore'},
+            format='json',
+            REMOTE_ADDR='127.0.0.1',
+            HTTP_HOST='localhost',
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(b''.join(response.streaming_content), b'\x01\x00')
+        upstream_post.assert_called_once()
+
+    @override_settings(
+        VOICE_TUTOR_STREAMING_DIAGNOSTIC_ENABLED=True,
+        ENVIRONMENT='development',
+        DEBUG=True,
+    )
+    @patch.dict('os.environ', {'OPENROUTER_API_KEY': 'test-key'})
+    @patch('ai_coach_questions.views.requests.post')
+    def test_local_development_diagnostic_is_not_throttled(self, upstream_post):
+        upstream_post.return_value = Mock(
+            ok=True,
+            status_code=200,
+            headers=self.audio_headers,
+            iter_content=Mock(side_effect=lambda chunk_size: iter([b'\x01\x00'])),
+        )
+
+        for _ in range(6):
+            response = self.client.post(
+                self.url,
+                {'input': 'Synthetic test sentence.', 'voice': 'Kore'},
+                format='json',
+                REMOTE_ADDR='127.0.0.1',
+                HTTP_HOST='localhost',
+            )
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(b''.join(response.streaming_content), b'\x01\x00')
+
+        self.assertEqual(upstream_post.call_count, 6)
+
+    @override_settings(
+        VOICE_TUTOR_STREAMING_DIAGNOSTIC_ENABLED=True,
+        ENVIRONMENT='development',
+        DEBUG=True,
+    )
+    @patch('ai_coach_questions.views.requests.post')
+    def test_unauthenticated_non_loopback_request_is_rejected(self, upstream_post):
+        response = self.client.post(
+            self.url,
+            {'input': 'Synthetic test sentence.', 'voice': 'Kore'},
+            format='json',
+            REMOTE_ADDR='192.0.2.10',
+        )
+
+        self.assertIn(response.status_code, (401, 403))
+        upstream_post.assert_not_called()
+
+    @override_settings(
+        VOICE_TUTOR_STREAMING_DIAGNOSTIC_ENABLED=True,
+        ENVIRONMENT='staging',
+        DEBUG=True,
+    )
+    @patch('ai_coach_questions.views.requests.post')
+    def test_unauthenticated_loopback_request_is_rejected_outside_development(
+        self, upstream_post,
+    ):
+        response = self.client.post(
+            self.url,
+            {'input': 'Synthetic test sentence.', 'voice': 'Kore'},
+            format='json',
+            REMOTE_ADDR='127.0.0.1',
+        )
+
+        self.assertIn(response.status_code, (401, 403))
+        upstream_post.assert_not_called()
+
+    @override_settings(VOICE_TUTOR_STREAMING_DIAGNOSTIC_ENABLED=True)
+    @patch.dict('os.environ', {'OPENROUTER_API_KEY': 'test-key'})
+    @patch('ai_coach_questions.views.requests.post')
+    @patch('ai_coach_questions.views.logger')
+    def test_stream_forwards_aligned_pcm_chunks_and_logs_stages(
+        self, speech_logger, upstream_post,
+    ):
+        self.authenticate_admin()
+        upstream = Mock(
+            ok=True,
+            status_code=200,
+            headers=self.audio_headers,
+            iter_content=Mock(return_value=iter([b'\x01', b'\x00\x02', b'\x00\x03\x00'])),
+        )
+        upstream_post.return_value = upstream
+        client_request_id = str(uuid.uuid4())
+
+        response = self.client.post(
+            self.url,
+            {'input': 'Synthetic test sentence.', 'voice': 'Kore'},
+            format='json',
+            HTTP_X_VOICE_TUTOR_CLIENT_REQUEST_ID=client_request_id,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response['Content-Type'], 'audio/pcm;rate=24000;channels=1')
+        self.assertEqual(response['X-Audio-Sample-Rate'], '24000')
+        self.assertEqual(response['X-Audio-Channels'], '1')
+        self.assertEqual(response['X-Audio-Bit-Depth'], '16')
+        self.assertEqual(response['X-Accel-Buffering'], 'no')
+        self.assertEqual(b''.join(response.streaming_content), b'\x01\x00\x02\x00\x03\x00')
+
+        upstream_kwargs = upstream_post.call_args.kwargs
+        self.assertTrue(upstream_kwargs['stream'])
+        self.assertEqual(upstream_kwargs['timeout'], (5, 25))
+        self.assertEqual(upstream_kwargs['json']['model'], 'google/gemini-3.8-flash-lite-tts')
+        self.assertEqual(upstream_kwargs['json']['response_format'], 'pcm')
+        self.assertEqual(upstream_kwargs['json']['output_delivery'], 'stream')
+        upstream.close.assert_called_once()
+
+        stage_calls = [
+            call for call in speech_logger.log.call_args_list
+            if 'AI tutor streaming diagnostic' in call.args[1]
+        ]
+        stages = {call.args[4] for call in stage_calls}
+        self.assertTrue({
+            'request_received',
+            'validation_completed',
+            'openrouter_request_started',
+            'openrouter_response_headers_received',
+            'first_upstream_audio_byte',
+            'first_django_forwarded_byte',
+            'upstream_stream_complete',
+            'django_stream_complete',
+        }.issubset(stages))
+        self.assertTrue(all(call.args[2] == response['X-Voice-Tutor-Request-ID'] for call in stage_calls))
+        self.assertTrue(all(call.args[3] == client_request_id for call in stage_calls))
+        self.assertNotIn('Synthetic test sentence.', repr(speech_logger.mock_calls))
+        self.assertNotIn('test-key', repr(speech_logger.mock_calls))
+
+    @override_settings(VOICE_TUTOR_STREAMING_DIAGNOSTIC_ENABLED=True)
+    @patch.dict('os.environ', {'OPENROUTER_API_KEY': 'test-key'})
+    @patch('ai_coach_questions.views.requests.post')
+    def test_incomplete_pcm_sample_interrupts_stream(self, upstream_post):
+        self.authenticate_admin()
+        upstream_post.return_value = Mock(
+            ok=True,
+            status_code=200,
+            headers=self.audio_headers,
+            iter_content=Mock(return_value=iter([b'\x01', b'\x00\x03'])),
+        )
+
+        response = self.client.post(
+            self.url,
+            {'input': 'Synthetic test sentence.', 'voice': 'Kore'},
+            format='json',
+        )
+        stream = iter(response.streaming_content)
+
+        self.assertEqual(next(stream), b'\x01\x00')
+        with self.assertRaises(RuntimeError):
+            next(stream)
+
+    @override_settings(VOICE_TUTOR_STREAMING_DIAGNOSTIC_ENABLED=True)
+    @patch.dict('os.environ', {'OPENROUTER_API_KEY': 'test-key'})
+    @patch('ai_coach_questions.views.requests.post')
+    def test_closing_unread_response_releases_upstream(self, upstream_post):
+        self.authenticate_admin()
+        upstream = Mock(
+            ok=True,
+            status_code=200,
+            headers=self.audio_headers,
+            iter_content=Mock(return_value=iter([b'\x01\x00'])),
+        )
+        upstream_post.return_value = upstream
+
+        response = self.client.post(
+            self.url,
+            {'input': 'Synthetic test sentence.', 'voice': 'Kore'},
+            format='json',
+        )
+
+        response.close()
+
+        upstream.close.assert_called_once()
 
 
 @override_settings(
