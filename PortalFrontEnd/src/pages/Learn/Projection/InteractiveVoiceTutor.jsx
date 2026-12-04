@@ -16,13 +16,13 @@ const SPEECH_RATES = [0.9, 1, 1.1];
 const MAX_RECORDING_DURATION_MS = 20_000;
 const SELECTION_HELP_PROMPTS = [
   { intent: 'simplify_selection', label: 'Explain it more simply' },
-  { intent: 'context_selection', label: 'What does it mean here?' },
-  { intent: 'example_selection', label: 'Give me an example' },
+//   { intent: 'context_selection', label: 'What does it mean here?' },
+//   { intent: 'example_selection', label: 'Give me an example' },
 ];
 const QUESTION_HELP_PROMPTS = [
   { message: 'Please explain the question more simply without solving it.', label: 'Explain it more simply' },
-  { message: 'Tell me exactly what this question is asking me to do, without giving the answer.', label: 'What am I being asked to do?' },
-  { message: 'Give me one small hint about how to think through the question, without giving the answer.', label: 'Give me a hint' },
+  // { message: 'Tell me exactly what this question is asking me to do, without giving the answer.', label: 'What am I being asked to do?' },
+  // { message: 'Give me one small hint about how to think through the question, without giving the answer.', label: 'Give me a hint' },
 ];
 const RECORDING_MIME_TYPES = [
   'audio/webm;codecs=opus',
@@ -215,6 +215,7 @@ export default function InteractiveVoiceTutor({
   const [selectionAction, setSelectionAction] = useState(null);
   const [selectionDialogOpen, setSelectionDialogOpen] = useState(false);
   const [selectionTextExpanded, setSelectionTextExpanded] = useState(false);
+  const [selectionHelpAcknowledged, setSelectionHelpAcknowledged] = useState(false);
   const [selectionHelp, setSelectionHelp] = useState({
     selectedText: '', targetType: 'selection', reply: '', loading: false, error: '',
   });
@@ -1056,6 +1057,7 @@ export default function InteractiveVoiceTutor({
     };
     const learnerMessage = prompts[intent];
     if (!learnerMessage) return;
+    setSelectionHelpAcknowledged(false);
     setSelectionHelp((current) => ({
       ...current,
       selectedText,
@@ -1074,6 +1076,7 @@ export default function InteractiveVoiceTutor({
     setConversationExpanded(false);
     setSettingsExpanded(false);
     setSelectionTextExpanded(false);
+    setSelectionHelpAcknowledged(false);
     setSelectionHelp({ selectedText, targetType: 'selection', reply: '', loading: true, error: '' });
     setSelectionDialogOpen(true);
     requestSelectionHelp(selectedText);
@@ -1084,6 +1087,7 @@ export default function InteractiveVoiceTutor({
     setConversationExpanded(false);
     setSettingsExpanded(false);
     setSelectionTextExpanded(false);
+    setSelectionHelpAcknowledged(false);
     setSelectionHelp({
       selectedText: question?.question_text || '',
       targetType: 'question',
@@ -1107,6 +1111,7 @@ export default function InteractiveVoiceTutor({
   }, [questionHelpRequestId, openQuestionHelp]);
 
   const requestQuestionFollowUp = (learnerMessage) => {
+    setSelectionHelpAcknowledged(false);
     setSelectionHelp((current) => ({ ...current, reply: '', loading: true, error: '' }));
     processLearnerText(learnerMessage, sessionIdRef.current, 'selection', {
       helpIntent: 'conversation',
@@ -1114,6 +1119,12 @@ export default function InteractiveVoiceTutor({
   };
 
   const closeSelectionHelp = () => setSelectionDialogOpen(false);
+  const handleSelectionHelpKeyDown = (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      setSelectionHelpAcknowledged(true);
+    }
+  };
 
   const selectionHelpUi = <>
     {selectionAction && !selectionDialogOpen && <div
@@ -1173,17 +1184,55 @@ export default function InteractiveVoiceTutor({
               onClick={() => setSelectionTextExpanded((expanded) => !expanded)}
             >{selectionTextExpanded ? 'Show less' : 'Show full selection'}</button>}
           </section>
-          <section className="projection-selection-help-answer" aria-labelledby="projection-selection-help-answer-label">
-            <div className="projection-selection-help-answer-heading">
-              <BookOpenText size={17} aria-hidden="true" />
-              <span id="projection-selection-help-answer-label">IN PLAIN LANGUAGE</span>
+          <section
+            className="projection-selection-help-answer"
+            aria-labelledby="projection-selection-help-answer-label projection-selection-help-answer-tag"
+            aria-describedby={[
+              selectionHelp.reply && 'projection-selection-help-answer-reply',
+              selectionHelp.error && 'projection-selection-help-answer-error',
+              selectionHelp.loading && 'projection-selection-help-answer-loading',
+              'projection-selection-help-answer-acknowledge',
+            ].filter(Boolean).join(' ')}
+            role="button"
+            tabIndex={0}
+            onClick={() => setSelectionHelpAcknowledged(true)}
+            onKeyDown={handleSelectionHelpKeyDown}
+          >
+            {selectionHelp.reply && !selectionHelpAcknowledged && <svg
+              className="projection-selection-help-glow"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <rect
+                x="1"
+                y="1"
+                width="calc(100% - 2px)"
+                height="calc(100% - 2px)"
+                rx="13"
+                ry="13"
+                pathLength="1000"
+              />
+            </svg>}
+            <div className="projection-selection-help-answer-meta">
+              <div className="projection-selection-help-answer-heading">
+                <BookOpenText size={17} aria-hidden="true" />
+                <span id="projection-selection-help-answer-label">
+                  {selectionHelp.targetType === 'question' ? 'WHAT THIS QUESTION IS ASKING' : 'IN PLAIN LANGUAGE'}
+                </span>
+              </div>
+              <span className="projection-selection-help-answer-tag" id="projection-selection-help-answer-tag">
+                BELOW IS THE QUESTION EXPLAINED
+              </span>
             </div>
-            {selectionHelp.loading && <p className="projection-selection-help-loading" role="status">
+            {selectionHelp.loading && <p className="projection-selection-help-loading" id="projection-selection-help-answer-loading" role="status">
               <LoaderCircle size={18} className="projection-voice-spinner" aria-hidden="true" />
               Finding a clear explanation…
             </p>}
-            {selectionHelp.error && <p className="projection-selection-help-error" role="alert">{selectionHelp.error}</p>}
-            {selectionHelp.reply && <p className="projection-selection-help-reply" aria-live="polite">{selectionHelp.reply}</p>}
+            {selectionHelp.error && <p className="projection-selection-help-error" id="projection-selection-help-answer-error" role="alert">{selectionHelp.error}</p>}
+            {selectionHelp.reply && <p className="projection-selection-help-reply" id="projection-selection-help-answer-reply" aria-live="polite">{selectionHelp.reply}</p>}
+            <span className="projection-voice-sr-only" id="projection-selection-help-answer-acknowledge">
+              Tap or press Enter or Space to stop the moving border highlight.
+            </span>
           </section>
           <section className="projection-selection-help-followups" aria-labelledby="projection-selection-help-followups-label">
             <h3 id="projection-selection-help-followups-label">Explore further</h3>

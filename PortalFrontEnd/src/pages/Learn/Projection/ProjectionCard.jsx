@@ -46,25 +46,56 @@ function SubjectiveAnswerPart({ part, depth = 0 }) {
 
 function QuestionTextHelpAction({ onExplainQuestion }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [menuPosition, setMenuPosition] = useState(null);
   const containerRef = useRef(null);
   const triggerRef = useRef(null);
+  const menuRef = useRef(null);
 
   useEffect(() => {
     if (!isOpen) return undefined;
+
+    const positionMenu = () => {
+      const trigger = triggerRef.current;
+      const menu = menuRef.current;
+      if (!trigger || !menu) return;
+      const triggerBounds = trigger.getBoundingClientRect();
+      const menuBounds = menu.getBoundingClientRect();
+      const edge = 8;
+      const left = Math.max(
+        edge,
+        Math.min(triggerBounds.left, window.innerWidth - menuBounds.width - edge),
+      );
+      let top = triggerBounds.bottom + 6;
+      if (top + menuBounds.height > window.innerHeight - edge) {
+        top = triggerBounds.top - menuBounds.height - 6;
+      }
+      top = Math.max(edge, Math.min(top, window.innerHeight - menuBounds.height - edge));
+      setMenuPosition({ left, top });
+    };
+
     const handlePointerDown = (event) => {
-      if (!containerRef.current?.contains(event.target)) setIsOpen(false);
+      if (!containerRef.current?.contains(event.target)) {
+        setIsOpen(false);
+        setMenuPosition(null);
+      }
     };
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') {
         setIsOpen(false);
+        setMenuPosition(null);
         triggerRef.current?.focus();
       }
     };
+    positionMenu();
     document.addEventListener('pointerdown', handlePointerDown);
     document.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('resize', positionMenu);
+    window.addEventListener('scroll', positionMenu, true);
     return () => {
       document.removeEventListener('pointerdown', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('resize', positionMenu);
+      window.removeEventListener('scroll', positionMenu, true);
     };
   }, [isOpen]);
 
@@ -77,19 +108,33 @@ function QuestionTextHelpAction({ onExplainQuestion }) {
       aria-expanded={isOpen}
       aria-controls="projection-question-help-menu"
       title="Question help"
-      onClick={() => setIsOpen((open) => !open)}
+      onClick={() => {
+        if (isOpen) {
+          setIsOpen(false);
+          setMenuPosition(null);
+        } else {
+          setIsOpen(true);
+        }
+      }}
     >
       <Info size={17} aria-hidden="true" />
     </button>
     <span
+      ref={menuRef}
       className="projection-question-help-menu"
       id="projection-question-help-menu"
       role="group"
       aria-label="Question help options"
       hidden={!isOpen}
+      style={{
+        left: `${menuPosition?.left ?? 0}px`,
+        top: `${menuPosition?.top ?? 0}px`,
+        visibility: menuPosition ? 'visible' : 'hidden',
+      }}
     >
       <button type="button" onClick={() => {
         setIsOpen(false);
+        setMenuPosition(null);
         window.getSelection()?.removeAllRanges();
         onExplainQuestion?.();
       }}>
