@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { ChevronRight, AlertCircle, AlertTriangle, X } from 'lucide-react';
+import { ChevronRight, AlertCircle, AlertTriangle, CheckCircle2, LogOut, RotateCcw, X } from 'lucide-react';
 import ProjectionNavbar from './Projection/ProjectionNavbar';
 import ProjectionSettingsTray from './Projection/ProjectionSettingsTray';
 import ProjectionCard from './Projection/ProjectionCard';
@@ -13,6 +13,7 @@ import { playSound, setSoundVolume } from '../../utils/soundEngine';
 import './QuestionProjection.css';
 
 const SETTINGS_KEY = 'questionProjectionSettings';
+const MOBILE_VOICE_ACTION_EXIT_MS = 260;
 
 const DEFAULT_SETTINGS = {
   // Group 1: Question Flow & Evaluation
@@ -50,6 +51,12 @@ function loadSavedSettings() {
   }
 }
 
+function clearTimeoutRef(timeoutRef) {
+  if (timeoutRef.current === null) return;
+  window.clearTimeout(timeoutRef.current);
+  timeoutRef.current = null;
+}
+
 export default function QuestionProjection({
   batch,
   nextIndicator,
@@ -57,6 +64,15 @@ export default function QuestionProjection({
   onNextIndicator
 }) {
   const dialogRef = useRef(null);
+  const questionStageRef = useRef(null);
+  const previousQuestionIndexRef = useRef(0);
+  const questionScrollCancelRef = useRef(null);
+  const completionHeadingRef = useRef(null);
+  const mobileVoiceTutorTriggerRef = useRef(null);
+  const mobileVoiceTutorDialogRef = useRef(null);
+  const mobileVoiceTutorTitleRef = useRef(null);
+  const mobileVoiceTutorWasOpenRef = useRef(false);
+  const mobileVoiceTutorActionTimeoutRef = useRef(null);
 
   const questions = batch?.questions || [];
   const totalQuestions = questions.length;
@@ -72,11 +88,18 @@ export default function QuestionProjection({
   const [mode, setMode] = useState(isSubjective ? 'interactive' : (settings.defaultMode || 'interactive'));
   const [sessionStarted, setSessionStarted] = useState(false);
   const [voiceTutorEnabled, setVoiceTutorEnabled] = useState(false);
+  const [mobileVoiceTutorOpen, setMobileVoiceTutorOpen] = useState(false);
+  const mobileVoiceTutorOpenRef = useRef(false);
+  const [mobileVoiceTutorActionsOpen, setMobileVoiceTutorActionsOpen] = useState(false);
+  const mobileVoiceTutorActionsOpenRef = useRef(false);
+  const [mobileVoiceTutorSelectedAction, setMobileVoiceTutorSelectedAction] = useState(null);
+  const [mobileVoiceTutorAction, setMobileVoiceTutorAction] = useState(null);
   const [questionHelpRequestId, setQuestionHelpRequestId] = useState(0);
 
   // Presentation State (Interactive Mode)
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
+  const [showInteractiveCompletion, setShowInteractiveCompletion] = useState(false);
   const [explanationExpanded, setExplanationExpanded] = useState(true);
   const [selectedOption, setSelectedOption] = useState(null);
   const [eliminatedOptions, setEliminatedOptions] = useState(new Set());
@@ -100,24 +123,144 @@ export default function QuestionProjection({
 
   const currentQuestion = questions[index];
 
+  useEffect(() => () => clearTimeoutRef(mobileVoiceTutorActionTimeoutRef), []);
+
+  useEffect(() => {
+    if (previousQuestionIndexRef.current === index) return;
+    previousQuestionIndexRef.current = index;
+    questionScrollCancelRef.current?.();
+
+    const stage = questionStageRef.current;
+    const questionCard = stage?.querySelector('.projection-interactive-card');
+    if (!stage || !questionCard) return;
+
+    const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const stageRect = stage.getBoundingClientRect();
+    const cardRect = questionCard.getBoundingClientRect();
+    const topPadding = Number.parseFloat(window.getComputedStyle(stage).paddingTop) || 0;
+    const targetTop = Math.max(0, Math.min(
+      stage.scrollHeight - stage.clientHeight,
+      stage.scrollTop + cardRect.top - stageRect.top - stage.clientTop - topPadding,
+    ));
+
+    if (prefersReducedMotion) {
+      stage.scrollTop = targetTop;
+      return;
+    }
+
+    const startTop = stage.scrollTop;
+    const distance = targetTop - startTop;
+    if (Math.abs(distance) < 1) return;
+
+    const durationMs = 850;
+    const startedAt = performance.now();
+    let animationFrameId;
+    let interrupted = false;
+
+    const cleanup = () => {
+      stage.removeEventListener('wheel', interruptScroll);
+      stage.removeEventListener('touchstart', interruptScroll);
+      stage.removeEventListener('pointerdown', interruptScroll);
+    };
+    const interruptScroll = () => {
+      interrupted = true;
+      window.cancelAnimationFrame(animationFrameId);
+      cleanup();
+      if (questionScrollCancelRef.current === interruptScroll) {
+        questionScrollCancelRef.current = null;
+      }
+    };
+    const animateScroll = (now) => {
+      if (interrupted) return;
+      const progress = Math.min((now - startedAt) / durationMs, 1);
+      const easedProgress = progress < 0.5
+        ? 4 * progress ** 3
+        : 1 - ((-2 * progress + 2) ** 3) / 2;
+      stage.scrollTop = startTop + distance * easedProgress;
+
+      if (progress < 1) {
+        animationFrameId = window.requestAnimationFrame(animateScroll);
+      } else {
+        cleanup();
+        if (questionScrollCancelRef.current === interruptScroll) {
+          questionScrollCancelRef.current = null;
+        }
+      }
+    };
+
+    questionScrollCancelRef.current = interruptScroll;
+    stage.addEventListener('wheel', interruptScroll, { passive: true });
+    stage.addEventListener('touchstart', interruptScroll, { passive: true });
+    stage.addEventListener('pointerdown', interruptScroll);
+    animationFrameId = window.requestAnimationFrame(animateScroll);
+
+    return () => {
+      interrupted = true;
+      window.cancelAnimationFrame(animationFrameId);
+      cleanup();
+      if (questionScrollCancelRef.current === interruptScroll) {
+        questionScrollCancelRef.current = null;
+      }
+    };
+  }, [index]);
+
+  useEffect(() => {
+    if (!showInteractiveCompletion) return;
+    questionScrollCancelRef.current?.();
+    if (questionStageRef.current) questionStageRef.current.scrollTop = 0;
+    completionHeadingRef.current?.focus({ preventScroll: true });
+  }, [showInteractiveCompletion]);
+
   // Leave Confirmation Interceptors
   const handleRequestClose = useCallback(() => {
+    if (mobileVoiceTutorOpenRef.current) {
+      setMobileVoiceTutorOpen(false);
+      setMobileVoiceTutorAction(null);
+      return;
+    }
+    if (mobileVoiceTutorActionTimeoutRef.current !== null) {
+      clearTimeoutRef(mobileVoiceTutorActionTimeoutRef);
+      setMobileVoiceTutorSelectedAction(null);
+      setMobileVoiceTutorAction(null);
+      mobileVoiceTutorTriggerRef.current?.focus();
+      return;
+    }
+    if (mobileVoiceTutorActionsOpenRef.current) {
+      setMobileVoiceTutorActionsOpen(false);
+      setMobileVoiceTutorSelectedAction(null);
+      mobileVoiceTutorTriggerRef.current?.focus();
+      return;
+    }
     setShowLeaveConfirm(true);
-  }, []);
+  }, [setMobileVoiceTutorOpen, setMobileVoiceTutorActionsOpen, setMobileVoiceTutorSelectedAction, setMobileVoiceTutorAction, setShowLeaveConfirm]);
 
   const handleConfirmLeave = useCallback(() => {
     setShowLeaveConfirm(false);
     onClose?.();
-  }, [onClose]);
+  }, [onClose, setShowLeaveConfirm]);
 
   // Trap Browser Back Button to prevent accidental exit
   useEffect(() => {
     window.history.pushState({ projectionModal: true }, '');
 
     const handlePopState = () => {
-      // Re-push state so user doesn't navigate away and show the leave confirm modal
       window.history.pushState({ projectionModal: true }, '');
-      setShowLeaveConfirm(true);
+      if (mobileVoiceTutorOpenRef.current) {
+        setMobileVoiceTutorOpen(false);
+        setMobileVoiceTutorSelectedAction(null);
+        setMobileVoiceTutorAction(null);
+      } else if (mobileVoiceTutorActionTimeoutRef.current !== null) {
+        clearTimeoutRef(mobileVoiceTutorActionTimeoutRef);
+        setMobileVoiceTutorSelectedAction(null);
+        setMobileVoiceTutorAction(null);
+        mobileVoiceTutorTriggerRef.current?.focus();
+      } else if (mobileVoiceTutorActionsOpenRef.current) {
+        setMobileVoiceTutorActionsOpen(false);
+        setMobileVoiceTutorSelectedAction(null);
+        mobileVoiceTutorTriggerRef.current?.focus();
+      } else {
+        setShowLeaveConfirm(true);
+      }
     };
 
     window.addEventListener('popstate', handlePopState);
@@ -125,6 +268,38 @@ export default function QuestionProjection({
       window.removeEventListener('popstate', handlePopState);
     };
   }, []);
+
+  useEffect(() => {
+    const tutorDialog = mobileVoiceTutorDialogRef.current;
+    if (!tutorDialog) return;
+    if (mobileVoiceTutorOpen && !tutorDialog.open) {
+      tutorDialog.showModal();
+    } else if (!mobileVoiceTutorOpen && tutorDialog.open) {
+      tutorDialog.close();
+    }
+  }, [mobileVoiceTutorOpen]);
+
+  useEffect(() => {
+    mobileVoiceTutorOpenRef.current = mobileVoiceTutorOpen;
+    mobileVoiceTutorActionsOpenRef.current = mobileVoiceTutorActionsOpen;
+    if (mobileVoiceTutorOpen) {
+      mobileVoiceTutorTitleRef.current?.focus();
+    } else if (mobileVoiceTutorWasOpenRef.current) {
+      const trigger = mobileVoiceTutorTriggerRef.current;
+      if (trigger?.isConnected && trigger.getClientRects().length > 0) trigger.focus();
+    }
+    mobileVoiceTutorWasOpenRef.current = mobileVoiceTutorOpen;
+  }, [mobileVoiceTutorOpen, mobileVoiceTutorActionsOpen]);
+
+  useEffect(() => {
+    if (!mobileVoiceTutorActionsOpen) return undefined;
+    const handleOutsidePointerDown = (event) => {
+      if (event.target instanceof Element && event.target.closest('.projection-footer-voice-actions, .projection-footer-voice-btn')) return;
+      setMobileVoiceTutorActionsOpen(false);
+    };
+    document.addEventListener('pointerdown', handleOutsidePointerDown);
+    return () => document.removeEventListener('pointerdown', handleOutsidePointerDown);
+  }, [mobileVoiceTutorActionsOpen]);
 
   // Trap browser reload or accidental tab closure during test or active session
   useEffect(() => {
@@ -279,6 +454,12 @@ export default function QuestionProjection({
   const handleNavigate = useCallback((nextIndex) => {
     if (nextIndex < 0 || nextIndex >= totalQuestions) return;
 
+    clearTimeoutRef(mobileVoiceTutorActionTimeoutRef);
+    setMobileVoiceTutorOpen(false);
+    setMobileVoiceTutorActionsOpen(false);
+    setMobileVoiceTutorSelectedAction(null);
+    setMobileVoiceTutorAction(null);
+    setShowInteractiveCompletion(false);
     setIndex(nextIndex);
     setRevealed(false);
     setSelectedOption(mode === 'test' ? testAnswers[nextIndex] || null : null);
@@ -290,13 +471,37 @@ export default function QuestionProjection({
       setTimedSecondsLeft(settings.timedDuration || 60);
       setTimedIsRunning(true);
     }
-  }, [totalQuestions, settings.defaultExpandExplanation, mode, testAnswers, settings.timedDuration]);
+  }, [
+    totalQuestions,
+    settings.defaultExpandExplanation,
+    mode,
+    testAnswers,
+    settings.timedDuration,
+    setMobileVoiceTutorOpen,
+    setMobileVoiceTutorActionsOpen,
+    setMobileVoiceTutorSelectedAction,
+    setMobileVoiceTutorAction,
+    setShowInteractiveCompletion,
+    setIndex,
+    setRevealed,
+    setSelectedOption,
+    setEliminatedOptions,
+    setExplanationExpanded,
+    setTimedSecondsLeft,
+    setTimedIsRunning,
+  ]);
 
   // --------------------------------------------------
   // Mode Change Handler
   // --------------------------------------------------
   const handleChangeMode = useCallback((newMode) => {
     const nextMode = isSubjective ? 'interactive' : newMode;
+    clearTimeoutRef(mobileVoiceTutorActionTimeoutRef);
+    setMobileVoiceTutorOpen(false);
+    setMobileVoiceTutorActionsOpen(false);
+    setMobileVoiceTutorSelectedAction(null);
+    setMobileVoiceTutorAction(null);
+    setShowInteractiveCompletion(false);
     setMode(nextMode);
     if (nextMode !== 'interactive') setVoiceTutorEnabled(false);
     playSound('toggle');
@@ -305,7 +510,19 @@ export default function QuestionProjection({
       setTimedSecondsLeft(settings.timedDuration || 60);
       setTimedIsRunning(true);
     }
-  }, [settings.timedDuration, isSubjective]);
+  }, [
+    settings.timedDuration,
+    isSubjective,
+    setMobileVoiceTutorOpen,
+    setMobileVoiceTutorActionsOpen,
+    setMobileVoiceTutorSelectedAction,
+    setMobileVoiceTutorAction,
+    setShowInteractiveCompletion,
+    setMode,
+    setVoiceTutorEnabled,
+    setTimedSecondsLeft,
+    setTimedIsRunning,
+  ]);
 
   const handleCycleMode = useCallback((specificMode) => {
     if (specificMode) {
@@ -455,6 +672,27 @@ export default function QuestionProjection({
     playSound('generate');
   }, [handleNavigate]);
 
+  const handleRestartInteractive = () => {
+    setShowInteractiveCompletion(false);
+    setIndex(0);
+    setRevealed(false);
+    setSelectedOption(null);
+    setEliminatedOptions(new Set());
+    setRevealedMap({});
+    setExplanationExpanded(settings.defaultExpandExplanation);
+    playSound('generate');
+  };
+
+  const handleFinishInteractive = () => {
+    clearTimeoutRef(mobileVoiceTutorActionTimeoutRef);
+    setMobileVoiceTutorOpen(false);
+    setMobileVoiceTutorActionsOpen(false);
+    setMobileVoiceTutorSelectedAction(null);
+    setMobileVoiceTutorAction(null);
+    setShowInteractiveCompletion(true);
+    playSound('success');
+  };
+
   // --------------------------------------------------
   // Interactive Reveal Handler
   // --------------------------------------------------
@@ -532,9 +770,18 @@ export default function QuestionProjection({
   // --------------------------------------------------
   useProjectionKeyboard({
     dialogRef,
-    onNext: () => handleNavigate(index + 1),
-    onPrev: () => handleNavigate(index - 1),
-    onToggleReveal: handleToggleReveal,
+    onNext: () => {
+      if (showInteractiveCompletion) return;
+      if (mode === 'interactive' && !isReviewMode && index === totalQuestions - 1 && revealed) {
+        handleFinishInteractive();
+        return;
+      }
+      handleNavigate(index + 1);
+    },
+    onPrev: () => {
+      if (!showInteractiveCompletion) handleNavigate(index - 1);
+    },
+    onToggleReveal: showInteractiveCompletion ? () => {} : handleToggleReveal,
     onToggleBlackout: handleToggleBlackout,
     onToggleSettings: (forcedState) => setShowSettings(forcedState !== undefined ? forcedState : (s) => !s),
     onToggleFullscreen: handleToggleFullscreen,
@@ -652,7 +899,7 @@ export default function QuestionProjection({
     <dialog
       ref={dialogRef}
       className={`question-projection ${contrastClass} mode-${mode} ${isReviewMode ? 'is-in-review' : ''}`}
-      aria-labelledby="projection-question-title"
+      aria-labelledby={showInteractiveCompletion ? 'projection-interactive-completion-title' : 'projection-question-title'}
       onCancel={(e) => {
         e.preventDefault();
         handleRequestClose();
@@ -681,6 +928,7 @@ export default function QuestionProjection({
         isReviewMode={isReviewMode}
         unansweredHighlightIndices={unansweredHighlightIndices}
         isTestSubmitted={isTestSubmitted}
+        isSessionComplete={showInteractiveCompletion}
       />
 
       {/* Incomplete Test Warning Toast Banner */}
@@ -729,81 +977,212 @@ export default function QuestionProjection({
       )}
 
       {/* 5. Main Interactive Question Stage */}
-      <main className="question-projection-content">
-        <ProjectionCard
-          question={currentQuestion}
-          currentIndex={index}
-          totalQuestions={totalQuestions}
-          mode={mode}
-          revealed={revealed}
-          selectedOption={activeSelectedOption}
-          onSelectOption={handleSelectOption}
-          eliminatedOptions={eliminatedOptions}
-          onToggleEliminateOption={handleToggleEliminateOption}
-          explanationExpanded={explanationExpanded}
-          onToggleExplanation={() => setExplanationExpanded((e) => !e)}
-          onToggleReveal={handleToggleReveal}
-          onExplainQuestion={() => setQuestionHelpRequestId((requestId) => requestId + 1)}
-          // Test & Review Props
-          isReviewMode={isReviewMode}
-          isSkipped={activeIsSkipped}
-          onToggleSkip={handleToggleSkip}
-          onExitReview={handleExitReview}
-          // Timed Props
-          timedSecondsLeft={timedSecondsLeft}
-          timedDuration={settings.timedDuration || 60}
-        />
-
-        {mode === 'interactive' && !isReviewMode && !isSubjective && (
-          <InteractiveVoiceTutor
-            active={voiceTutorEnabled}
-            onStart={() => setVoiceTutorEnabled(true)}
-            onStop={() => setVoiceTutorEnabled(false)}
-            batch={batch}
-            question={currentQuestion}
-            questionIndex={index}
-            selectedOption={selectedOption}
-            revealed={revealed}
-            onSelectOption={handleSelectOption}
-            mode={mode}
-            isReviewMode={isReviewMode}
-            questionHelpRequestId={questionHelpRequestId}
-          />
-        )}
-
-        {/* Next in Syllabus prompt — visible on last question after reveal in interactive mode */}
-        {mode === 'interactive' && nextIndicator && index === totalQuestions - 1 && revealed && (
-          <div className="projection-next-indicator-banner" role="complementary" aria-label="Next syllabus indicator">
-            <span className="projection-next-kicker">NEXT IN SYLLABUS</span>
-            <p className="projection-next-label">{nextIndicator.code}: {nextIndicator.description}</p>
-            <button
-              type="button"
-              className="projection-next-btn"
-              onClick={() => {
-                onClose?.();
-                onNextIndicator?.(nextIndicator);
-              }}
+      <main
+        ref={questionStageRef}
+        className={`question-projection-content${showInteractiveCompletion ? ' is-complete' : ''}`}
+      >
+        {showInteractiveCompletion ? (
+          <section className="projection-interactive-completion-screen" aria-labelledby="projection-interactive-completion-title">
+            <div className="projection-interactive-completion-icon" aria-hidden="true">
+              <CheckCircle2 size={32} />
+            </div>
+            <span className="projection-interactive-completion-kicker">SESSION COMPLETE</span>
+            <h1
+              ref={completionHeadingRef}
+              id="projection-interactive-completion-title"
+              tabIndex={-1}
             >
-              Prepare next indicator <ChevronRight size={16} aria-hidden="true" />
-            </button>
-          </div>
+              You have finished the set
+            </h1>
+            <p className="projection-interactive-completion-copy">
+              You completed {totalQuestions} question{totalQuestions === 1 ? '' : 's'}. Restart the set to try again, or end this session.
+            </p>
+            <div className="projection-interactive-completion-actions">
+              <button type="button" className="projection-completion-restart" onClick={handleRestartInteractive}>
+                <RotateCcw size={17} aria-hidden="true" />
+                <span>Restart questions</span>
+              </button>
+              <button type="button" className="projection-completion-end" onClick={handleRequestClose}>
+                <LogOut size={17} aria-hidden="true" />
+                <span>End session</span>
+              </button>
+            </div>
+            {nextIndicator && (
+              <button
+                type="button"
+                className="projection-completion-next"
+                onClick={() => {
+                  onClose?.();
+                  onNextIndicator?.(nextIndicator);
+                }}
+              >
+                Prepare next indicator: {nextIndicator.code}
+                <ChevronRight size={16} aria-hidden="true" />
+              </button>
+            )}
+          </section>
+        ) : (
+          <>
+            <ProjectionCard
+              question={currentQuestion}
+              currentIndex={index}
+              totalQuestions={totalQuestions}
+              mode={mode}
+              revealed={revealed}
+              selectedOption={activeSelectedOption}
+              onSelectOption={handleSelectOption}
+              eliminatedOptions={eliminatedOptions}
+              onToggleEliminateOption={handleToggleEliminateOption}
+              explanationExpanded={explanationExpanded}
+              onToggleExplanation={() => setExplanationExpanded((e) => !e)}
+              onToggleReveal={handleToggleReveal}
+              onExplainQuestion={() => setQuestionHelpRequestId((requestId) => requestId + 1)}
+              // Test & Review Props
+              isReviewMode={isReviewMode}
+              isSkipped={activeIsSkipped}
+              onToggleSkip={handleToggleSkip}
+              onExitReview={handleExitReview}
+              // Timed Props
+              timedSecondsLeft={timedSecondsLeft}
+              timedDuration={settings.timedDuration || 60}
+            />
+
+            {mode === 'interactive' && !isReviewMode && !isSubjective && (
+              <dialog
+                ref={mobileVoiceTutorDialogRef}
+                className="projection-voice-mobile-sheet"
+                aria-labelledby="projection-voice-mobile-sheet-title"
+                onCancel={(event) => {
+                  event.preventDefault();
+                  setMobileVoiceTutorOpen(false);
+                  setMobileVoiceTutorSelectedAction(null);
+                  setMobileVoiceTutorAction(null);
+                }}
+                onClick={(event) => {
+                  if (event.target === event.currentTarget) {
+                    setMobileVoiceTutorOpen(false);
+                    setMobileVoiceTutorSelectedAction(null);
+                    setMobileVoiceTutorAction(null);
+                  }
+                }}
+              >
+                <header className="projection-voice-mobile-sheet-header">
+                  <span className="projection-voice-mobile-sheet-handle" aria-hidden="true" />
+                  <h2
+                    id="projection-voice-mobile-sheet-title"
+                    ref={mobileVoiceTutorTitleRef}
+                    tabIndex={-1}
+                  >
+                    AI Voice Tutor
+                  </h2>
+                  <button
+                    type="button"
+                    className="projection-voice-mobile-sheet-close"
+                    onClick={() => {
+                      setMobileVoiceTutorOpen(false);
+                      setMobileVoiceTutorSelectedAction(null);
+                      setMobileVoiceTutorAction(null);
+                    }}
+                    aria-label="Close AI voice tutor"
+                  >
+                    <X size={20} aria-hidden="true" />
+                  </button>
+                </header>
+                <div className="projection-voice-mobile-sheet-content">
+                  <InteractiveVoiceTutor
+                    active={voiceTutorEnabled}
+                    onStart={() => setVoiceTutorEnabled(true)}
+                    onStop={() => setVoiceTutorEnabled(false)}
+                    batch={batch}
+                    question={currentQuestion}
+                    questionIndex={index}
+                    selectedOption={selectedOption}
+                    revealed={revealed}
+                    onSelectOption={handleSelectOption}
+                    mode={mode}
+                    isReviewMode={isReviewMode}
+                    questionHelpRequestId={questionHelpRequestId}
+                    mobileAction={mobileVoiceTutorAction}
+                    mobileSheetOpen={mobileVoiceTutorOpen}
+                  />
+                </div>
+              </dialog>
+            )}
+
+            {/* Next in Syllabus prompt — visible on last question after reveal in interactive mode */}
+            {mode === 'interactive' && nextIndicator && index === totalQuestions - 1 && revealed && (
+              <div className="projection-next-indicator-banner" role="complementary" aria-label="Next syllabus indicator">
+                <span className="projection-next-kicker">NEXT IN SYLLABUS</span>
+                <p className="projection-next-label">{nextIndicator.code}: {nextIndicator.description}</p>
+                <button
+                  type="button"
+                  className="projection-next-btn"
+                  onClick={() => {
+                    onClose?.();
+                    onNextIndicator?.(nextIndicator);
+                  }}
+                >
+                  Prepare next indicator <ChevronRight size={16} aria-hidden="true" />
+                </button>
+              </div>
+            )}
+          </>
         )}
       </main>
 
       {/* 6. Clean Stage Navigation Footer with Submit Button in Test Mode */}
-      <ProjectionFooter
-        currentIndex={index}
-        totalQuestions={totalQuestions}
-        onPrev={() => handleNavigate(index - 1)}
-        onNext={() => handleNavigate(index + 1)}
-        // Three Modes Props
-        mode={mode}
-        isReviewMode={isReviewMode}
-        onBackToSummary={handleExitReview}
-        canSubmitTest={canSubmitTest}
-        unresolvedCount={unresolvedQuestions.length}
-        onSubmitTest={handleSubmitTest}
-      />
+      {!showInteractiveCompletion && (
+        <ProjectionFooter
+          currentIndex={index}
+          totalQuestions={totalQuestions}
+          onPrev={() => handleNavigate(index - 1)}
+          onNext={() => handleNavigate(index + 1)}
+          // Three Modes Props
+          mode={mode}
+          isReviewMode={isReviewMode}
+          onBackToSummary={handleExitReview}
+          canSubmitTest={canSubmitTest}
+          unresolvedCount={unresolvedQuestions.length}
+          onSubmitTest={handleSubmitTest}
+          showInteractiveFinish={mode === 'interactive' && !isReviewMode && index === totalQuestions - 1 && revealed}
+          onFinishInteractive={handleFinishInteractive}
+          showMobileVoiceTutor={mode === 'interactive' && !isReviewMode && !isSubjective}
+          voiceTutorActive={voiceTutorEnabled}
+          voiceTutorActionsOpen={mobileVoiceTutorActionsOpen}
+          voiceTutorSelectedAction={mobileVoiceTutorSelectedAction}
+          voiceTutorSheetOpen={mobileVoiceTutorOpen}
+          voiceTutorTriggerRef={mobileVoiceTutorTriggerRef}
+          onOpenVoiceTutor={() => {
+            setMobileVoiceTutorAction(null);
+            setMobileVoiceTutorOpen(true);
+          }}
+          onToggleVoiceTutorActions={() => {
+            if (mobileVoiceTutorActionTimeoutRef.current !== null) {
+              clearTimeoutRef(mobileVoiceTutorActionTimeoutRef);
+              setMobileVoiceTutorSelectedAction(null);
+              setMobileVoiceTutorAction(null);
+            }
+            setMobileVoiceTutorActionsOpen((open) => !open);
+          }}
+          onSelectVoiceTutorAction={(action) => {
+            clearTimeoutRef(mobileVoiceTutorActionTimeoutRef);
+            setMobileVoiceTutorActionsOpen(false);
+            setMobileVoiceTutorSelectedAction(action);
+            setMobileVoiceTutorAction(action);
+            const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (prefersReducedMotion) {
+              setMobileVoiceTutorSelectedAction(null);
+              setMobileVoiceTutorOpen(true);
+              return;
+            }
+            mobileVoiceTutorActionTimeoutRef.current = window.setTimeout(() => {
+              mobileVoiceTutorActionTimeoutRef.current = null;
+              setMobileVoiceTutorSelectedAction(null);
+              setMobileVoiceTutorOpen(true);
+            }, MOBILE_VOICE_ACTION_EXIT_MS);
+          }}
+        />
+      )}
 
       {/* 7. Leave / Stay Confirmation Dialog (Session Protection) */}
       {showLeaveConfirm && (

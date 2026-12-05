@@ -35,7 +35,8 @@ export default function ProjectionNavbar({
   testSkipped = {},
   isReviewMode = false,
   unansweredHighlightIndices = new Set(),
-  isTestSubmitted = false
+  isTestSubmitted = false,
+  isSessionComplete = false
 }) {
   const hasActiveModifiers = contrastMode !== 'medium' || colorBlindnessMode !== 'none';
 
@@ -51,7 +52,7 @@ export default function ProjectionNavbar({
   }
 
   return (
-    <header className="projection-smart-navbar">
+    <header className={`projection-smart-navbar${isSessionComplete ? ' is-session-complete' : ''}`}>
       {/* Left: Brand, Context & Mode Selector */}
       <div className="projection-navbar-left">
         <div className="projection-navbar-brand">
@@ -99,7 +100,8 @@ export default function ProjectionNavbar({
       </div>
 
       {/* Center: Smart Question Matrix / Breadcrumb Bar */}
-      <div className="projection-navbar-center" role="navigation" aria-label="Question Navigator">
+      {!isSessionComplete && (
+        <div className="projection-navbar-center" role="navigation" aria-label="Question Navigator">
         <div className="projection-matrix-track">
           {batch?.questions?.map((q, idx) => {
             const isActive = idx === currentIndex;
@@ -196,7 +198,8 @@ export default function ProjectionNavbar({
             <span>{resolvedCount} / {totalQuestions} Done</span>
           </div>
         )}
-      </div>
+        </div>
+      )}
 
       {/* Right: Controls & Settings Toggle */}
       <div className="projection-navbar-right">

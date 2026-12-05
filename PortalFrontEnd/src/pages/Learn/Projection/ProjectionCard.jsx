@@ -177,6 +177,9 @@ export default function ProjectionCard({
 
   const isTestTaking = mode === 'test' && !isReviewMode;
   const isTimed = mode === 'timed';
+  const isFinalInteractiveQuestion = mode === 'interactive'
+    && !isReviewMode
+    && currentIndex === totalQuestions - 1;
 
   const answerBoxRef = useRef(null);
 
@@ -423,10 +426,24 @@ export default function ProjectionCard({
         <div className="projection-card-reveal-area">
           <button
             type="button"
-            className={`projection-card-reveal-btn ${revealed ? 'is-revealed' : ''}`}
+            className={`projection-card-reveal-btn ${revealed ? 'is-revealed' : ''} ${isFinalInteractiveQuestion && !revealed ? 'is-final-step' : ''}`}
             onClick={handleRevealClick}
-            title={isSubjective ? 'Reveal model answers and marking guide (Enter)' : 'Reveal Correct Answer & Explanation (Enter)'}
-            aria-label={revealed ? 'Hide answer' : isSubjective ? 'Reveal model answers and marking guide' : 'Reveal answer'}
+            title={isFinalInteractiveQuestion && !revealed
+              ? 'Reveal the final answer, then choose Finish'
+              : isSubjective
+                ? 'Reveal model answers and marking guide (Enter)'
+                : 'Reveal Correct Answer & Explanation (Enter)'}
+            aria-label={revealed
+              ? 'Hide answer'
+              : isFinalInteractiveQuestion
+                ? isSubjective
+                  ? 'Reveal model answers, then choose Finish'
+                  : selectedOption
+                    ? `Check and reveal Option ${selectedOption}, then choose Finish`
+                    : 'Reveal answer, then choose Finish'
+                : isSubjective
+                  ? 'Reveal model answers and marking guide'
+                  : 'Reveal answer'}
           >
             {revealed ? (
               <>
@@ -436,7 +453,12 @@ export default function ProjectionCard({
             ) : (
               <>
                 {selectedOption ? <Sparkles size={18} /> : <Eye size={18} />}
-                <span>{isSubjective ? 'Reveal model answers (Enter)' : selectedOption ? `Check & Reveal (Option ${selectedOption})` : 'Reveal Answer (Enter)'}</span>
+                <span>
+                  {isSubjective ? 'Reveal model answers (Enter)' : selectedOption ? `Check & Reveal (Option ${selectedOption})` : 'Reveal Answer (Enter)'}
+                  {isFinalInteractiveQuestion && (
+                    <span className="projection-card-final-step-hint">Then choose Finish</span>
+                  )}
+                </span>
               </>
             )}
           </button>

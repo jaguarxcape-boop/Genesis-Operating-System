@@ -207,6 +207,7 @@ function MicrophoneInputMeter({ stream }) {
 export default function InteractiveVoiceTutor({
   active, mode = 'interactive', isReviewMode = false, onStart, onStop, batch, question,
   questionIndex, selectedOption, revealed, onSelectOption, questionHelpRequestId = 0,
+  mobileAction = null, mobileSheetOpen = false,
 }) {
   const [voiceState, dispatch] = useReducer(voiceTutorReducer, initialVoiceState);
   const [input, setInput] = useState('');
@@ -265,6 +266,7 @@ export default function InteractiveVoiceTutor({
   const selectionDialogRef = useRef(null);
   const selectionDialogCloseRef = useRef(null);
   const handledQuestionHelpRequestRef = useRef(questionHelpRequestId);
+  const handledMobileActionRef = useRef(null);
   const questionKey = `${questionIndex}:${question?.indicator_code || ''}:${question?.question_text || ''}`;
   const indicator = useMemo(() => {
     const matched = batch?.selectedIndicators?.find((item) => item.code === question?.indicator_code);
@@ -968,6 +970,34 @@ export default function InteractiveVoiceTutor({
       controllerRef.current?.endSession(sessionId);
     };
   }, [active, questionKey, mode, isReviewMode, questionNarration, speak, cancelAiSpeech]);
+
+  useEffect(() => {
+    if (!mobileSheetOpen || !mobileAction) {
+      handledMobileActionRef.current = null;
+      return;
+    }
+
+    if (mobileAction === 'read' && !active) {
+      onStart?.();
+      return;
+    }
+    if (handledMobileActionRef.current === mobileAction) return;
+    handledMobileActionRef.current = mobileAction;
+
+    if (mobileAction === 'chat') {
+      setConversationExpanded(true);
+      setSettingsExpanded(false);
+    } else if (mobileAction === 'settings') {
+      setSettingsExpanded(true);
+      setConversationExpanded(false);
+    } else {
+      setConversationExpanded(false);
+      setSettingsExpanded(false);
+      if (mobileAction === 'read' && !autoReadQuestionsRef.current) speakQuestion();
+    }
+
+    if (!active) onStart?.();
+  }, [active, mobileAction, mobileSheetOpen, onStart, speakQuestion]);
 
   useEffect(() => {
     requestRef.current?.abort();

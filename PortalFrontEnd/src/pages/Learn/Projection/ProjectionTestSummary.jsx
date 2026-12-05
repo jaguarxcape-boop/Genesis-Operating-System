@@ -8,7 +8,8 @@ import {
   Presentation,
   ArrowRight,
   Sparkles,
-  X
+  X,
+  LogOut
 } from 'lucide-react';
 
 function getGradeTier(percentage) {
@@ -237,6 +238,15 @@ export default function ProjectionTestSummary({
             >
               <Presentation size={16} />
               <span>Change Mode</span>
+            </button>
+            <button
+              type="button"
+              className="projection-summary-btn-secondary"
+              onClick={onClose}
+              title="End this test session"
+            >
+              <LogOut size={16} />
+              <span>End Test</span>
             </button>
           </div>
         </div>
