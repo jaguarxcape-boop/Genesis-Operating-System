@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, CheckCircle, ArrowLeft, MessageCircle, Mic, Volume2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, CheckCircle, ArrowLeft, CircleHelp, MessageCircle, Mic, Volume2 } from 'lucide-react';
 
 export default function ProjectionFooter({
   currentIndex,
@@ -68,12 +68,14 @@ export default function ProjectionFooter({
             type="button"
             className={`projection-footer-voice-btn${voiceTutorActive ? ' is-active' : ''}${voiceTutorActionsOpen ? ' is-menu-open' : ''}`}
             onClick={voiceTutorActive ? onOpenVoiceTutor : onToggleVoiceTutorActions}
-            aria-label={voiceTutorActive ? 'Open active AI voice tutor' : 'Choose an AI voice tutor action'}
+            aria-label={voiceTutorActive ? 'Open active AI voice tutor' : 'Choose a tutor help option'}
             aria-expanded={voiceTutorActive ? voiceTutorSheetOpen : voiceTutorActionsOpen}
             aria-controls={voiceTutorActive ? 'projection-voice-mobile-sheet-title' : 'projection-mobile-voice-actions'}
-            title={voiceTutorActive ? 'Open AI voice tutor' : 'AI voice tutor actions'}
+            title={voiceTutorActive ? 'Open AI voice tutor' : 'Choose tutor help'}
           >
-            <Mic size={20} aria-hidden="true" />
+            {voiceTutorActive
+              ? <Mic size={20} aria-hidden="true" />
+              : <CircleHelp size={20} aria-hidden="true" />}
             <span className="projection-footer-voice-status" aria-hidden="true" />
           </button>
         )}
@@ -86,9 +88,9 @@ export default function ProjectionFooter({
             aria-hidden={!voiceTutorActionsOpen}
             inert={!voiceTutorActionsOpen}
           >
-            <button type="button" className={voiceTutorSelectedAction === 'voice' ? 'is-selected' : ''} onClick={() => onSelectVoiceTutorAction('voice')} aria-label="Open voice tutor" title="Voice tutor">
+            <button type="button" className={voiceTutorSelectedAction === 'voice' ? 'is-selected' : ''} onClick={() => onSelectVoiceTutorAction('voice')} aria-label="Talk to the AI voice tutor" title="Talk to tutor">
               <span className="projection-footer-voice-action-icon"><Mic size={19} aria-hidden="true" /></span>
-              <span className="projection-footer-voice-action-label">Voice tutor</span>
+              <span className="projection-footer-voice-action-label">Talk to tutor</span>
             </button>
             <button type="button" className={voiceTutorSelectedAction === 'read' ? 'is-selected' : ''} onClick={() => onSelectVoiceTutorAction('read')} aria-label="Read the question aloud" title="Read aloud">
               <span className="projection-footer-voice-action-icon"><Volume2 size={19} aria-hidden="true" /></span>

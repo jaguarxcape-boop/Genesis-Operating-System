@@ -3,29 +3,27 @@ import {
   CheckCircle2,
   XCircle,
   HelpCircle,
-  Clock,
   RotateCcw,
   Presentation,
   ArrowRight,
   Sparkles,
-  X,
   LogOut
 } from 'lucide-react';
 
 function getGradeTier(percentage) {
   if (percentage >= 80) {
-    return { label: 'Grade 1 — Distinction', class: 'is-distinction', glow: 'emerald' };
+    return { label: 'Distinction', class: 'is-distinction' };
   }
   if (percentage >= 70) {
-    return { label: 'Grade 2 — Higher Credit', class: 'is-credit-high', glow: 'cyan' };
+    return { label: 'Higher Credit', class: 'is-credit-high' };
   }
   if (percentage >= 60) {
-    return { label: 'Grade 3 — Credit', class: 'is-credit', glow: 'cyan' };
+    return { label: 'Credit', class: 'is-credit' };
   }
   if (percentage >= 50) {
-    return { label: 'Grade 4 — Pass', class: 'is-pass', glow: 'amber' };
+    return { label: 'Pass', class: 'is-pass' };
   }
-  return { label: 'Grade 5 — Needs Revision', class: 'is-needs-review', glow: 'rose' };
+  return { label: 'Needs revision', class: 'is-needs-review' };
 }
 
 export default function ProjectionTestSummary({
@@ -41,33 +39,21 @@ export default function ProjectionTestSummary({
 }) {
   const total = questions.length;
 
-  let correctCount = 0;
-  let incorrectCount = 0;
-  let skippedCount = 0;
-
   const results = questions.map((q, idx) => {
     const selected = testAnswers[idx];
     const skipped = Boolean(testSkipped[idx]);
     const isCorrect = !skipped && selected === q.correct_answer;
 
-    if (skipped) {
-      skippedCount += 1;
-    } else if (isCorrect) {
-      correctCount += 1;
-    } else {
-      incorrectCount += 1;
-    }
-
     return {
       index: idx,
-      question: q,
-      selected,
       skipped,
-      isCorrect,
-      correctAnswer: q.correct_answer
+      isCorrect
     };
   });
 
+  const correctCount = results.filter((result) => result.isCorrect).length;
+  const skippedCount = results.filter((result) => result.skipped).length;
+  const incorrectCount = total - correctCount - skippedCount;
   const percentage = total > 0 ? Math.round((correctCount / total) * 100) : 0;
   const grade = getGradeTier(percentage);
 
@@ -76,28 +62,38 @@ export default function ProjectionTestSummary({
   const formattedTime = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 
   return (
-    <div className="projection-test-summary-overlay" role="dialog" aria-modal="true" aria-labelledby="summary-stage-title">
+    <div
+      className="projection-test-summary-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="summary-stage-title"
+      aria-describedby="summary-result-description"
+    >
       <div className="projection-test-summary-container">
         {/* Top Header */}
         <div className="projection-summary-header">
           <div className="projection-summary-kicker">
-            <Trophy size={18} className="projection-summary-kicker-icon" />
-            <span>TEST COMPLETED &amp; EVALUATED</span>
+            <Trophy size={18} className="projection-summary-kicker-icon" aria-hidden="true" />
+            <span>TEST RESULTS</span>
           </div>
           <button
             type="button"
-            className="projection-summary-close-btn"
+            className="projection-summary-end-btn"
             onClick={onClose}
-            aria-label="Close test summary"
-            title="Close summary"
+            title="End the test and leave this summary"
           >
-            <X size={20} />
+            <LogOut size={16} aria-hidden="true" />
+            <span>End test</span>
           </button>
         </div>
 
         {/* Hero Score & Performance Tier */}
         <div className="projection-summary-hero">
-          <div className="projection-summary-score-dial">
+          <div
+            className="projection-summary-score-dial"
+            role="img"
+            aria-label={`${percentage} percent, ${correctCount} of ${total} correct`}
+          >
             <span className="projection-summary-percentage">{percentage}%</span>
             <span className="projection-summary-score-fraction">
               {correctCount} / {total} Correct
@@ -106,57 +102,39 @@ export default function ProjectionTestSummary({
 
           <div className="projection-summary-meta">
             <h2 id="summary-stage-title" className="projection-summary-title">
-              Class Performance Summary
+              You got {correctCount} of {total} correct
             </h2>
             <div className={`projection-summary-grade-badge ${grade.class}`}>
-              <Sparkles size={14} />
+              <Sparkles size={14} aria-hidden="true" />
               <span>{grade.label}</span>
             </div>
-            <p className="projection-summary-subtext">
-              Assessment finished in <strong>{formattedTime}</strong>. All questions have been verified against the official answer keys.
+            <p id="summary-result-description" className="projection-summary-subtext">
+              Skipped answers are separate from incorrect answers.
+              <span className="projection-summary-time"> Finished in {formattedTime}.</span>
             </p>
           </div>
         </div>
 
-        {/* KPI Metrics Breakdown */}
+        {/* Answer status counts */}
         <div className="projection-summary-kpi-grid">
           <div className="projection-summary-kpi-card is-correct">
-            <div className="projection-kpi-icon-wrap">
-              <CheckCircle2 size={20} />
-            </div>
             <div className="projection-kpi-data">
               <strong className="projection-kpi-val">{correctCount}</strong>
-              <span className="projection-kpi-label">Correct Answers</span>
+              <span className="projection-kpi-label">Correct</span>
             </div>
           </div>
 
           <div className="projection-summary-kpi-card is-incorrect">
-            <div className="projection-kpi-icon-wrap">
-              <XCircle size={20} />
-            </div>
             <div className="projection-kpi-data">
               <strong className="projection-kpi-val">{incorrectCount}</strong>
-              <span className="projection-kpi-label">Incorrect Answers</span>
+              <span className="projection-kpi-label">Incorrect</span>
             </div>
           </div>
 
           <div className="projection-summary-kpi-card is-skipped">
-            <div className="projection-kpi-icon-wrap">
-              <HelpCircle size={20} />
-            </div>
             <div className="projection-kpi-data">
               <strong className="projection-kpi-val">{skippedCount}</strong>
-              <span className="projection-kpi-label">Skipped (Don't Know)</span>
-            </div>
-          </div>
-
-          <div className="projection-summary-kpi-card is-time">
-            <div className="projection-kpi-icon-wrap">
-              <Clock size={20} />
-            </div>
-            <div className="projection-kpi-data">
-              <strong className="projection-kpi-val">{formattedTime}</strong>
-              <span className="projection-kpi-label">Total Time Elapsed</span>
+              <span className="projection-kpi-label">Skipped</span>
             </div>
           </div>
         </div>
@@ -164,8 +142,8 @@ export default function ProjectionTestSummary({
         {/* Question Matrix Breakdown */}
         <div className="projection-summary-matrix-section">
           <div className="projection-matrix-section-header">
-            <h4>Question Breakdown &amp; Direct Jump</h4>
-            <span className="projection-matrix-hint">Click any question to inspect explanation</span>
+            <h3>Review each question</h3>
+            <span className="projection-matrix-hint">Select a question to see its answer and explanation</span>
           </div>
 
           <div className="projection-summary-matrix-grid">
@@ -182,17 +160,12 @@ export default function ProjectionTestSummary({
                   type="button"
                   className={`projection-summary-matrix-item ${statusClass}`}
                   onClick={() => onStartReview(r.index)}
-                  title={`Question ${r.index + 1}: ${
-                    r.skipped
-                      ? 'Skipped'
-                      : r.isCorrect
-                        ? `Correct (Option ${r.selected})`
-                        : `Incorrect (Chose ${r.selected}, Answer ${r.correctAnswer})`
+                  aria-label={`Review question ${r.index + 1}: ${
+                    r.skipped ? 'skipped' : r.isCorrect ? 'correct' : 'incorrect'
                   }`}
-                  aria-label={`Jump to review question ${r.index + 1}`}
                 >
                   <span className="matrix-item-num">Q{r.index + 1}</span>
-                  <span className="matrix-item-state">
+                  <span className="matrix-item-state" aria-hidden="true">
                     {r.skipped ? (
                       <HelpCircle size={14} />
                     ) : r.isCorrect ? (
@@ -200,6 +173,9 @@ export default function ProjectionTestSummary({
                     ) : (
                       <XCircle size={14} />
                     )}
+                  </span>
+                  <span className="matrix-item-status">
+                    {r.skipped ? 'Skipped' : r.isCorrect ? 'Correct' : 'Incorrect'}
                   </span>
                 </button>
               );
@@ -213,9 +189,9 @@ export default function ProjectionTestSummary({
             type="button"
             className="projection-summary-primary-btn"
             onClick={() => onStartReview(0)}
-            title="Walk class through answers step-by-step with explanations unlocked"
+            title="Step through the answers and explanations"
           >
-            <span>Walk Class Through Answers</span>
+            <span>Review answers</span>
             <ArrowRight size={18} />
           </button>
 
@@ -232,21 +208,12 @@ export default function ProjectionTestSummary({
 
             <button
               type="button"
-              className="projection-summary-btn-secondary"
+              className="projection-summary-btn-tertiary"
               onClick={onChangeMode || onSwitchToInteractive}
               title="Return to mode selection"
             >
               <Presentation size={16} />
-              <span>Change Mode</span>
-            </button>
-            <button
-              type="button"
-              className="projection-summary-btn-secondary"
-              onClick={onClose}
-              title="End this test session"
-            >
-              <LogOut size={16} />
-              <span>End Test</span>
+              <span>Choose another mode</span>
             </button>
           </div>
         </div>

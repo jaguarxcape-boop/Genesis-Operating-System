@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { ChevronRight, AlertCircle, AlertTriangle, CheckCircle2, LogOut, RotateCcw, X } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import ProjectionNavbar from './Projection/ProjectionNavbar';
 import ProjectionSettingsTray from './Projection/ProjectionSettingsTray';
 import ProjectionCard from './Projection/ProjectionCard';
@@ -7,49 +7,17 @@ import ProjectionFooter from './Projection/ProjectionFooter';
 import ProjectionBlackout from './Projection/ProjectionBlackout';
 import ProjectionTestSummary from './Projection/ProjectionTestSummary';
 import ProjectionLaunchpad from './Projection/ProjectionLaunchpad';
-import InteractiveVoiceTutor from './Projection/InteractiveVoiceTutor';
 import { useProjectionKeyboard } from './Projection/useProjectionKeyboard';
-import { playSound, setSoundVolume } from '../../utils/soundEngine';
+import { playSound } from '../../utils/soundEngine';
+import ProjectionLeaveConfirm from './Projection/ProjectionLeaveConfirm';
+import ProjectionInteractiveCompletion from './Projection/ProjectionInteractiveCompletion';
+import ProjectionToast from './Projection/ProjectionToast';
+import ProjectionMobileVoiceSheet from './Projection/ProjectionMobileVoiceSheet';
+import { useProjectionSettings } from './Projection/useProjectionSettings';
+import { useProjectionTimedChallenge } from './Projection/useProjectionTimedChallenge';
+import { useProjectionTestSession } from './Projection/useProjectionTestSession';
 import './QuestionProjection.css';
-
-const SETTINGS_KEY = 'questionProjectionSettings';
 const MOBILE_VOICE_ACTION_EXIT_MS = 260;
-
-const DEFAULT_SETTINGS = {
-  // Group 1: Question Flow & Evaluation
-  soundOnSelect: true,
-  soundVolume: 0.85,
-  defaultExpandExplanation: true,
-  maxWidth: 'standard',
-  defaultMode: 'interactive', // 'interactive' | 'test' | 'timed'
-  timedDuration: 60, // seconds per question in Timed Challenge
-
-  // Group 2: Display & Vision
-  textSize: 1.5,
-  contrastMode: 'medium',
-  colorBlindnessMode: 'none'
-};
-
-function loadSavedSettings() {
-  try {
-    const raw = localStorage.getItem(SETTINGS_KEY);
-    if (!raw) return DEFAULT_SETTINGS;
-    const parsed = JSON.parse(raw);
-    return {
-      ...DEFAULT_SETTINGS,
-      ...parsed,
-      textSize: typeof parsed.textSize === 'number' ? Math.min(2.0, Math.max(1.0, parsed.textSize)) : DEFAULT_SETTINGS.textSize,
-      soundOnSelect: typeof parsed.soundOnSelect === 'boolean' ? parsed.soundOnSelect : DEFAULT_SETTINGS.soundOnSelect,
-      soundVolume: typeof parsed.soundVolume === 'number' ? Math.min(1.0, Math.max(0.0, parsed.soundVolume)) : DEFAULT_SETTINGS.soundVolume,
-      defaultExpandExplanation: typeof parsed.defaultExpandExplanation === 'boolean' ? parsed.defaultExpandExplanation : DEFAULT_SETTINGS.defaultExpandExplanation,
-      defaultMode: ['interactive', 'test', 'timed'].includes(parsed.defaultMode) ? parsed.defaultMode : DEFAULT_SETTINGS.defaultMode,
-      timedDuration: typeof parsed.timedDuration === 'number' ? parsed.timedDuration : DEFAULT_SETTINGS.timedDuration
-    };
-  } catch (e) {
-    console.error('Error loading projection settings:', e);
-    return DEFAULT_SETTINGS;
-  }
-}
 
 function clearTimeoutRef(timeoutRef) {
   if (timeoutRef.current === null) return;
@@ -78,8 +46,16 @@ export default function QuestionProjection({
   const totalQuestions = questions.length;
 
   // Settings & HUD State
-  const [settings, setSettings] = useState(loadSavedSettings);
-  const [showSettings, setShowSettings] = useState(false);
+  const {
+    settings,
+    showSettings,
+    setShowSettings,
+    updateSetting: handleUpdateSetting,
+    resetSettings: handleResetSettings,
+    changeTextSize: handleChangeTextSize,
+    cycleContrast: handleCycleContrast,
+    cycleColorBlindness: handleCycleColorBlindness,
+  } = useProjectionSettings(dialogRef);
   const [isBlackout, setIsBlackout] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(Boolean(document.fullscreenElement));
 
@@ -106,22 +82,53 @@ export default function QuestionProjection({
   const [revealedMap, setRevealedMap] = useState({});
 
   // Test & Assessment Mode State
-  const [testAnswers, setTestAnswers] = useState({}); // { [idx]: 'A' | 'B' | 'C' | 'D' }
-  const [testSkipped, setTestSkipped] = useState({}); // { [idx]: boolean }
-  const [isTestSubmitted, setIsTestSubmitted] = useState(false);
-  const [isReviewMode, setIsReviewMode] = useState(false);
-  const [testElapsedSeconds, setTestElapsedSeconds] = useState(0);
-  const [unansweredHighlightIndices, setUnansweredHighlightIndices] = useState(new Set());
-  const [incompleteToast, setIncompleteToast] = useState(null);
+  const testNavigationRef = useRef(null);
+  const {
+    testAnswers,
+    setTestAnswers,
+    testSkipped,
+    setTestSkipped,
+    isTestSubmitted,
+    setIsTestSubmitted,
+    isReviewMode,
+    testElapsedSeconds,
+    unansweredHighlightIndices,
+    setUnansweredHighlightIndices,
+    incompleteToast,
+    setIncompleteToast,
+    unresolvedQuestions,
+    canSubmitTest,
+    submitTest: handleSubmitTest,
+    startReview: handleStartReview,
+    exitReview: handleExitReview,
+    retakeTest: handleRetakeTest,
+  } = useProjectionTestSession({
+    mode,
+    questions,
+    handleNavigate: (targetIndex) => testNavigationRef.current?.(targetIndex),
+  });
 
   // Leave / Stay Confirmation Dialog State (Accidental Back/Exit Protection)
   const [showLeaveConfirm, setShowLeaveConfirm] = useState(false);
 
-  // Timed Challenge Mode State
-  const [timedSecondsLeft, setTimedSecondsLeft] = useState(settings.timedDuration || 60);
-  const [timedIsRunning, setTimedIsRunning] = useState(true);
-
   const currentQuestion = questions[index];
+
+  // Timed Challenge Mode State
+  const {
+    timedSecondsLeft,
+    setTimedSecondsLeft,
+    setTimedIsRunning,
+  } = useProjectionTimedChallenge({
+    mode,
+    isBlackout,
+    settings,
+    revealed,
+    selectedOption,
+    currentQuestion,
+    index,
+    setRevealed,
+    setRevealedMap,
+  });
 
   useEffect(() => () => clearTimeoutRef(mobileVoiceTutorActionTimeoutRef), []);
 
@@ -368,87 +375,6 @@ export default function QuestionProjection({
   }, [enterFullscreen, exitFullscreen]);
 
   // --------------------------------------------------
-  // CSS Custom Properties Sync
-  // --------------------------------------------------
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    const contrastFilters = {
-      high: 'contrast(1.5) brightness(1.1)',
-      soft: 'contrast(0.8) saturate(0.9)',
-      medium: 'none'
-    };
-
-    const colorFilters = {
-      none: 'none',
-      deuteranopia: 'saturate(0.5) hue-rotate(-60deg)',
-      protanopia: 'saturate(0.5) hue-rotate(-30deg)',
-      tritanopia: 'saturate(0.5) hue-rotate(15deg)'
-    };
-
-    dialog.style.setProperty('--qproj-font-size-base', `${settings.textSize}rem`);
-    dialog.style.setProperty('--qproj-contrast-filter', contrastFilters[settings.contrastMode] || 'none');
-    dialog.style.setProperty('--qproj-color-filter', colorFilters[settings.colorBlindnessMode] || 'none');
-    dialog.style.setProperty('--qproj-max-width', settings.maxWidth === 'wide' ? '1100px' : '860px');
-  }, [settings]);
-
-  // --------------------------------------------------
-  // LocalStorage Persistence & Sound Volume Sync
-  // --------------------------------------------------
-  useEffect(() => {
-    try {
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-    } catch (e) {
-      console.error('Could not save projection settings:', e);
-    }
-
-    if (typeof settings.soundVolume === 'number') {
-      setSoundVolume(settings.soundVolume);
-    }
-  }, [settings]);
-
-  // --------------------------------------------------
-  // Test Mode Timer Elapsed Counter
-  // --------------------------------------------------
-  useEffect(() => {
-    if (mode !== 'test' || isTestSubmitted || isReviewMode) return;
-
-    const interval = setInterval(() => {
-      setTestElapsedSeconds((s) => s + 1);
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [mode, isTestSubmitted, isReviewMode]);
-
-  // --------------------------------------------------
-  // Timed Challenge Countdown Timer
-  // --------------------------------------------------
-  useEffect(() => {
-    if (mode !== 'timed' || isBlackout || !timedIsRunning) return;
-
-    const interval = setInterval(() => {
-      setTimedSecondsLeft((prev) => {
-        if (prev <= 1) {
-          // Timer Expired: Check answer if selected, or reveal
-          if (!revealed) {
-            setRevealed(true);
-            setRevealedMap((m) => ({ ...m, [index]: true }));
-            if (settings.soundOnSelect) {
-              const isCorrect = selectedOption === currentQuestion?.correct_answer;
-              playSound(isCorrect ? 'duo_correct' : 'duo_incorrect');
-            }
-          }
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [mode, isBlackout, timedIsRunning, revealed, selectedOption, currentQuestion, settings.soundOnSelect, index]);
-
-  // --------------------------------------------------
   // Navigation & Question State
   // --------------------------------------------------
   const handleNavigate = useCallback((nextIndex) => {
@@ -490,6 +416,9 @@ export default function QuestionProjection({
     setTimedSecondsLeft,
     setTimedIsRunning,
   ]);
+  useEffect(() => {
+    testNavigationRef.current = handleNavigate;
+  }, [handleNavigate]);
 
   // --------------------------------------------------
   // Mode Change Handler
@@ -573,7 +502,17 @@ export default function QuestionProjection({
       }
       return next;
     });
-  }, [mode, isReviewMode, revealed, currentQuestion, index, settings.soundOnSelect]);
+  }, [
+    mode,
+    isReviewMode,
+    revealed,
+    currentQuestion,
+    index,
+    settings.soundOnSelect,
+    setTestAnswers,
+    setTestSkipped,
+    setUnansweredHighlightIndices,
+  ]);
 
   // --------------------------------------------------
   // Test Mode: Toggle "I Don't Know the Answer" Checkbox
@@ -606,71 +545,14 @@ export default function QuestionProjection({
       next.delete(index);
       return next;
     });
-  }, [mode, isReviewMode, index]);
-
-  // --------------------------------------------------
-  // Test Mode: Submit Test & Validation
-  // --------------------------------------------------
-  const unresolvedQuestions = questions
-    .map((_, idx) => idx)
-    .filter((idx) => !testAnswers[idx] && !testSkipped[idx]);
-
-  const canSubmitTest = unresolvedQuestions.length === 0 && totalQuestions > 0;
-
-  const handleSubmitTest = useCallback(() => {
-    if (mode !== 'test' || isReviewMode) return;
-
-    const missing = questions
-      .map((_, idx) => idx)
-      .filter((idx) => !testAnswers[idx] && !testSkipped[idx]);
-
-    if (missing.length > 0) {
-      setUnansweredHighlightIndices(new Set(missing));
-      setIncompleteToast(
-        `Please answer or skip all questions before submitting. (${missing.length} remaining: ${missing.map(m => `Q${m + 1}`).join(', ')})`
-      );
-      playSound('error');
-
-      // Auto-jump to the first missing question
-      handleNavigate(missing[0]);
-
-      // Hide toast after 4.5s
-      setTimeout(() => {
-        setIncompleteToast(null);
-      }, 4500);
-      return;
-    }
-
-    // Successfully submit test
-    setIsTestSubmitted(true);
-    playSound('success');
-  }, [mode, isReviewMode, questions, testAnswers, testSkipped, handleNavigate]);
-
-  // --------------------------------------------------
-  // Review Mode Controls (Walk Class Through Answers)
-  // --------------------------------------------------
-  const handleStartReview = useCallback((targetIndex = 0) => {
-    setIsTestSubmitted(false);
-    setIsReviewMode(true);
-    handleNavigate(targetIndex);
-    playSound('navigate');
-  }, [handleNavigate]);
-
-  const handleExitReview = useCallback(() => {
-    setIsReviewMode(false);
-    setIsTestSubmitted(true);
-  }, []);
-
-  const handleRetakeTest = useCallback(() => {
-    setTestAnswers({});
-    setTestSkipped({});
-    setIsTestSubmitted(false);
-    setIsReviewMode(false);
-    setTestElapsedSeconds(0);
-    setIndex(0);
-    handleNavigate(0);
-    playSound('generate');
-  }, [handleNavigate]);
+  }, [
+    mode,
+    isReviewMode,
+    index,
+    setTestSkipped,
+    setTestAnswers,
+    setUnansweredHighlightIndices,
+  ]);
 
   const handleRestartInteractive = () => {
     setShowInteractiveCompletion(false);
@@ -717,40 +599,6 @@ export default function QuestionProjection({
 
   const handleToggleBlackout = useCallback(() => {
     setIsBlackout((prev) => !prev);
-  }, []);
-
-  const handleUpdateSetting = useCallback((key, value) => {
-    setSettings((prev) => ({ ...prev, [key]: value }));
-  }, []);
-
-  const handleResetSettings = useCallback(() => {
-    setSettings(DEFAULT_SETTINGS);
-  }, []);
-
-  const handleChangeTextSize = useCallback((delta) => {
-    setSettings((prev) => ({
-      ...prev,
-      textSize: Math.min(2.0, Math.max(1.0, Math.round((prev.textSize + delta) * 100) / 100))
-    }));
-  }, []);
-
-  const handleCycleContrast = useCallback(() => {
-    setSettings((prev) => {
-      const cycle = { medium: 'high', high: 'soft', soft: 'medium' };
-      return { ...prev, contrastMode: cycle[prev.contrastMode] || 'medium' };
-    });
-  }, []);
-
-  const handleCycleColorBlindness = useCallback(() => {
-    setSettings((prev) => {
-      const cycle = {
-        none: 'deuteranopia',
-        deuteranopia: 'protanopia',
-        protanopia: 'tritanopia',
-        tritanopia: 'none'
-      };
-      return { ...prev, colorBlindnessMode: cycle[prev.colorBlindnessMode] || 'none' };
-    });
   }, []);
 
   const handleToggleEliminateOption = useCallback((optionKey) => {
@@ -843,45 +691,12 @@ export default function QuestionProjection({
 
         {/* Leave / Stay Confirmation Dialog on Launchpad */}
         {showLeaveConfirm && (
-          <div
-            className="projection-leave-overlay"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="projection-leave-title-pre"
-          >
-            <div className="projection-leave-modal">
-              <div className="projection-leave-icon-wrap" aria-hidden="true">
-                <AlertTriangle size={26} className="projection-leave-icon" />
-              </div>
-
-              <div className="projection-leave-body">
-                <h3 id="projection-leave-title-pre" className="projection-leave-title">
-                  Exit Projection Mode?
-                </h3>
-                <p className="projection-leave-desc">
-                  Are you sure you want to exit projection setup and return to the lesson view?
-                </p>
-              </div>
-
-              <div className="projection-leave-actions">
-                <button
-                  type="button"
-                  className="projection-leave-stay-btn"
-                  onClick={() => setShowLeaveConfirm(false)}
-                  autoFocus
-                >
-                  Stay in Projection
-                </button>
-                <button
-                  type="button"
-                  className="projection-leave-exit-btn"
-                  onClick={handleConfirmLeave}
-                >
-                  Leave Projection
-                </button>
-              </div>
-            </div>
-          </div>
+          <ProjectionLeaveConfirm
+            launchpad
+            id="projection-leave-title-pre"
+            onStay={() => setShowLeaveConfirm(false)}
+            onLeave={handleConfirmLeave}
+          />
         )}
       </dialog>
     );
@@ -932,20 +747,10 @@ export default function QuestionProjection({
       />
 
       {/* Incomplete Test Warning Toast Banner */}
-      {incompleteToast && (
-        <div className="projection-toast-banner" role="alert">
-          <AlertCircle size={18} className="projection-toast-icon" />
-          <span className="projection-toast-text">{incompleteToast}</span>
-          <button
-            type="button"
-            className="projection-toast-close"
-            onClick={() => setIncompleteToast(null)}
-            aria-label="Dismiss warning"
-          >
-            <X size={15} />
-          </button>
-        </div>
-      )}
+      <ProjectionToast
+        message={incompleteToast}
+        onDismiss={() => setIncompleteToast(null)}
+      />
 
       {/* 2. Dedicated Settings Drawer / HUD Tray */}
       <ProjectionSettingsTray
@@ -982,45 +787,17 @@ export default function QuestionProjection({
         className={`question-projection-content${showInteractiveCompletion ? ' is-complete' : ''}`}
       >
         {showInteractiveCompletion ? (
-          <section className="projection-interactive-completion-screen" aria-labelledby="projection-interactive-completion-title">
-            <div className="projection-interactive-completion-icon" aria-hidden="true">
-              <CheckCircle2 size={32} />
-            </div>
-            <span className="projection-interactive-completion-kicker">SESSION COMPLETE</span>
-            <h1
-              ref={completionHeadingRef}
-              id="projection-interactive-completion-title"
-              tabIndex={-1}
-            >
-              You have finished the set
-            </h1>
-            <p className="projection-interactive-completion-copy">
-              You completed {totalQuestions} question{totalQuestions === 1 ? '' : 's'}. Restart the set to try again, or end this session.
-            </p>
-            <div className="projection-interactive-completion-actions">
-              <button type="button" className="projection-completion-restart" onClick={handleRestartInteractive}>
-                <RotateCcw size={17} aria-hidden="true" />
-                <span>Restart questions</span>
-              </button>
-              <button type="button" className="projection-completion-end" onClick={handleRequestClose}>
-                <LogOut size={17} aria-hidden="true" />
-                <span>End session</span>
-              </button>
-            </div>
-            {nextIndicator && (
-              <button
-                type="button"
-                className="projection-completion-next"
-                onClick={() => {
-                  onClose?.();
-                  onNextIndicator?.(nextIndicator);
-                }}
-              >
-                Prepare next indicator: {nextIndicator.code}
-                <ChevronRight size={16} aria-hidden="true" />
-              </button>
-            )}
-          </section>
+          <ProjectionInteractiveCompletion
+            totalQuestions={totalQuestions}
+            completionHeadingRef={completionHeadingRef}
+            nextIndicator={nextIndicator}
+            onRestart={handleRestartInteractive}
+            onEnd={handleRequestClose}
+            onNextIndicator={() => {
+              onClose?.();
+              onNextIndicator?.(nextIndicator);
+            }}
+          />
         ) : (
           <>
             <ProjectionCard
@@ -1048,65 +825,29 @@ export default function QuestionProjection({
             />
 
             {mode === 'interactive' && !isReviewMode && !isSubjective && (
-              <dialog
-                ref={mobileVoiceTutorDialogRef}
-                className="projection-voice-mobile-sheet"
-                aria-labelledby="projection-voice-mobile-sheet-title"
-                onCancel={(event) => {
-                  event.preventDefault();
+              <ProjectionMobileVoiceSheet
+                dialogRef={mobileVoiceTutorDialogRef}
+                titleRef={mobileVoiceTutorTitleRef}
+                open={mobileVoiceTutorOpen}
+                batch={batch}
+                question={currentQuestion}
+                questionIndex={index}
+                selectedOption={selectedOption}
+                revealed={revealed}
+                onSelectOption={handleSelectOption}
+                mode={mode}
+                isReviewMode={isReviewMode}
+                questionHelpRequestId={questionHelpRequestId}
+                mobileAction={mobileVoiceTutorAction}
+                voiceTutorEnabled={voiceTutorEnabled}
+                onStart={() => setVoiceTutorEnabled(true)}
+                onStop={() => setVoiceTutorEnabled(false)}
+                onClose={() => {
                   setMobileVoiceTutorOpen(false);
                   setMobileVoiceTutorSelectedAction(null);
                   setMobileVoiceTutorAction(null);
                 }}
-                onClick={(event) => {
-                  if (event.target === event.currentTarget) {
-                    setMobileVoiceTutorOpen(false);
-                    setMobileVoiceTutorSelectedAction(null);
-                    setMobileVoiceTutorAction(null);
-                  }
-                }}
-              >
-                <header className="projection-voice-mobile-sheet-header">
-                  <span className="projection-voice-mobile-sheet-handle" aria-hidden="true" />
-                  <h2
-                    id="projection-voice-mobile-sheet-title"
-                    ref={mobileVoiceTutorTitleRef}
-                    tabIndex={-1}
-                  >
-                    AI Voice Tutor
-                  </h2>
-                  <button
-                    type="button"
-                    className="projection-voice-mobile-sheet-close"
-                    onClick={() => {
-                      setMobileVoiceTutorOpen(false);
-                      setMobileVoiceTutorSelectedAction(null);
-                      setMobileVoiceTutorAction(null);
-                    }}
-                    aria-label="Close AI voice tutor"
-                  >
-                    <X size={20} aria-hidden="true" />
-                  </button>
-                </header>
-                <div className="projection-voice-mobile-sheet-content">
-                  <InteractiveVoiceTutor
-                    active={voiceTutorEnabled}
-                    onStart={() => setVoiceTutorEnabled(true)}
-                    onStop={() => setVoiceTutorEnabled(false)}
-                    batch={batch}
-                    question={currentQuestion}
-                    questionIndex={index}
-                    selectedOption={selectedOption}
-                    revealed={revealed}
-                    onSelectOption={handleSelectOption}
-                    mode={mode}
-                    isReviewMode={isReviewMode}
-                    questionHelpRequestId={questionHelpRequestId}
-                    mobileAction={mobileVoiceTutorAction}
-                    mobileSheetOpen={mobileVoiceTutorOpen}
-                  />
-                </div>
-              </dialog>
+              />
             )}
 
             {/* Next in Syllabus prompt — visible on last question after reveal in interactive mode */}
@@ -1186,49 +927,16 @@ export default function QuestionProjection({
 
       {/* 7. Leave / Stay Confirmation Dialog (Session Protection) */}
       {showLeaveConfirm && (
-        <div
-          className="projection-leave-overlay"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="projection-leave-title-main"
-        >
-          <div className="projection-leave-modal">
-            <div className="projection-leave-icon-wrap" aria-hidden="true">
-              <AlertTriangle size={26} className="projection-leave-icon" />
-            </div>
-
-            <div className="projection-leave-body">
-              <h3 id="projection-leave-title-main" className="projection-leave-title">
-                Exit Projection Mode?
-              </h3>
-              <p className="projection-leave-desc">
-                {mode === 'test' && !isTestSubmitted && (Object.keys(testAnswers).length > 0 || Object.keys(testSkipped).length > 0)
-                  ? 'Are you sure you want to exit? Your recorded test answers and progress will be lost.'
-                  : isReviewMode
-                    ? 'Are you sure you want to finish reviewing and exit projection?'
-                    : 'Are you sure you want to leave classroom projection? Any active question session will close.'}
-              </p>
-            </div>
-
-            <div className="projection-leave-actions">
-              <button
-                type="button"
-                className="projection-leave-stay-btn"
-                onClick={() => setShowLeaveConfirm(false)}
-                autoFocus
-              >
-                Stay in Projection
-              </button>
-              <button
-                type="button"
-                className="projection-leave-exit-btn"
-                onClick={handleConfirmLeave}
-              >
-                Leave Projection
-              </button>
-            </div>
-          </div>
-        </div>
+        <ProjectionLeaveConfirm
+          mode={mode}
+          isTestSubmitted={isTestSubmitted}
+          isReviewMode={isReviewMode}
+          testAnswers={testAnswers}
+          testSkipped={testSkipped}
+          id="projection-leave-title-main"
+          onStay={() => setShowLeaveConfirm(false)}
+          onLeave={handleConfirmLeave}
+        />
       )}
     </dialog>
   );
