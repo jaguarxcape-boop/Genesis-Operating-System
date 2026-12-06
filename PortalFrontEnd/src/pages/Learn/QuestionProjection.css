@@ -7144,6 +7144,9 @@ input[type="range"].projection-volume-slider,
     box-shadow: 0 4px 12px -8px color-mix(in srgb, var(--qproj-accent) 58%, transparent);
     cursor: pointer;
     transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
   }
 
   .projection-footer-voice-btn:hover {
@@ -7159,6 +7162,12 @@ input[type="range"].projection-volume-slider,
     transform: scale(1.06);
     border-color: var(--qproj-accent);
     box-shadow: 0 0 0 4px color-mix(in srgb, var(--qproj-accent) 13%, transparent), 0 0 16px -6px var(--qproj-accent);
+  }
+
+  .projection-footer-voice-btn.is-gesture-active {
+    transform: scale(1.1);
+    border-color: var(--qproj-accent);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--qproj-accent) 20%, transparent), 0 0 20px -4px var(--qproj-accent);
   }
 
   .projection-footer-voice-btn:focus-visible,
@@ -7237,6 +7246,30 @@ input[type="range"].projection-volume-slider,
   .projection-footer-voice-actions.is-open button {
     opacity: 1;
     transform: translateY(0);
+  }
+
+  .projection-footer-voice-actions.is-gesture-active button:not(.is-gesture-target) {
+    opacity: 0.52;
+    transform: translateY(0) scale(0.96);
+  }
+
+  .projection-footer-voice-actions button.is-gesture-target {
+    z-index: 1;
+    border-color: color-mix(in srgb, var(--qproj-accent) 62%, transparent);
+    color: var(--qproj-accent);
+    background: color-mix(in srgb, var(--qproj-accent) 14%, var(--qproj-bg-raised));
+    box-shadow: 0 8px 20px -12px var(--qproj-accent);
+    transform: translateY(-3px) scale(1.06);
+  }
+
+  .projection-footer-voice-actions button.is-gesture-target .projection-footer-voice-action-icon {
+    color: var(--qproj-accent);
+    transform: scale(1.12);
+  }
+
+  .projection-footer-voice-actions button.is-gesture-target .projection-footer-voice-action-label {
+    color: var(--qproj-accent);
+    font-weight: 700;
   }
 
   .projection-footer-voice-action-icon {

@@ -346,9 +346,7 @@ export default function QuestionProjection({
     }
   }, [enterFullscreen, exitFullscreen]);
 
-  // --------------------------------------------------
-  // Dialog Open/Close Lifecycle & Auto-Fullscreen
-  // --------------------------------------------------
+  // The launchpad and active stage use separate dialog elements.
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
@@ -357,6 +355,17 @@ export default function QuestionProjection({
       dialog.showModal();
     }
 
+    return () => {
+      if (dialog.open) {
+        dialog.close();
+      }
+    };
+  }, [sessionStarted]);
+
+  // --------------------------------------------------
+  // Auto-Fullscreen Lifecycle
+  // --------------------------------------------------
+  useEffect(() => {
     enterFullscreen();
 
     const onFullscreenChange = () => {
@@ -368,9 +377,6 @@ export default function QuestionProjection({
     return () => {
       document.removeEventListener('fullscreenchange', onFullscreenChange);
       exitFullscreen();
-      if (dialog.open) {
-        dialog.close();
-      }
     };
   }, [enterFullscreen, exitFullscreen]);
 
@@ -813,7 +819,14 @@ export default function QuestionProjection({
               explanationExpanded={explanationExpanded}
               onToggleExplanation={() => setExplanationExpanded((e) => !e)}
               onToggleReveal={handleToggleReveal}
-              onExplainQuestion={() => setQuestionHelpRequestId((requestId) => requestId + 1)}
+              onExplainQuestion={() => {
+                const tutorDialog = mobileVoiceTutorDialogRef.current;
+                if (window.matchMedia('(max-width: 640px)').matches && tutorDialog && !tutorDialog.open) {
+                  tutorDialog.showModal();
+                  setMobileVoiceTutorOpen(true);
+                }
+                setQuestionHelpRequestId((requestId) => requestId + 1);
+              }}
               // Test & Review Props
               isReviewMode={isReviewMode}
               isSkipped={activeIsSkipped}
@@ -904,6 +917,12 @@ export default function QuestionProjection({
               setMobileVoiceTutorAction(null);
             }
             setMobileVoiceTutorActionsOpen((open) => !open);
+          }}
+          onStartVoiceTutorGesture={() => {
+            clearTimeoutRef(mobileVoiceTutorActionTimeoutRef);
+            setMobileVoiceTutorSelectedAction(null);
+            setMobileVoiceTutorAction(null);
+            setMobileVoiceTutorActionsOpen(true);
           }}
           onSelectVoiceTutorAction={(action) => {
             clearTimeoutRef(mobileVoiceTutorActionTimeoutRef);

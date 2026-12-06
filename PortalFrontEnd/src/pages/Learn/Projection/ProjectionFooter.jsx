@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, CheckCircle, ArrowLeft, CircleHelp, MessageCircle, Mic, Volume2 } from 'lucide-react';
 
 export default function ProjectionFooter({
@@ -22,11 +23,87 @@ export default function ProjectionFooter({
   voiceTutorTriggerRef,
   onOpenVoiceTutor,
   onToggleVoiceTutorActions,
+  onStartVoiceTutorGesture,
   onSelectVoiceTutorAction,
 }) {
   const isFirst = currentIndex === 0;
   const isLast = currentIndex === totalQuestions - 1;
   const isTest = mode === 'test';
+  const voiceTutorActionsRef = useRef(null);
+  const voiceTutorPointerRef = useRef(null);
+  const suppressVoiceTutorClickRef = useRef(false);
+  const [isVoiceTutorGestureActive, setIsVoiceTutorGestureActive] = useState(false);
+  const [voiceTutorGestureAction, setVoiceTutorGestureAction] = useState(null);
+
+  const getVoiceTutorActionAtPoint = (x, y) => {
+    const buttons = voiceTutorActionsRef.current?.querySelectorAll('[data-voice-tutor-action]');
+    if (!buttons) return null;
+    for (const button of buttons) {
+      const bounds = button.getBoundingClientRect();
+      if (x >= bounds.left && x <= bounds.right && y >= bounds.top && y <= bounds.bottom) {
+        return button.dataset.voiceTutorAction || null;
+      }
+    }
+    return null;
+  };
+
+  const handleVoiceTutorPointerDown = (event) => {
+    if (voiceTutorActive || !event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    voiceTutorPointerRef.current = {
+      id: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      active: false,
+    };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const handleVoiceTutorPointerMove = (event) => {
+    const pointer = voiceTutorPointerRef.current;
+    if (!pointer || pointer.id !== event.pointerId) return;
+
+    if (!pointer.active && Math.hypot(event.clientX - pointer.startX, event.clientY - pointer.startY) >= 10) {
+      pointer.active = true;
+      suppressVoiceTutorClickRef.current = true;
+      setIsVoiceTutorGestureActive(true);
+      onStartVoiceTutorGesture?.();
+    }
+
+    if (pointer.active) {
+      event.preventDefault();
+      setVoiceTutorGestureAction(getVoiceTutorActionAtPoint(event.clientX, event.clientY));
+    }
+  };
+
+  const handleVoiceTutorPointerUp = (event) => {
+    const pointer = voiceTutorPointerRef.current;
+    if (!pointer || pointer.id !== event.pointerId) return;
+    voiceTutorPointerRef.current = null;
+    const dragged = pointer.active || Math.hypot(event.clientX - pointer.startX, event.clientY - pointer.startY) >= 10;
+    if (!dragged) return;
+
+    if (!pointer.active) {
+      suppressVoiceTutorClickRef.current = true;
+      onStartVoiceTutorGesture?.();
+    }
+    const action = getVoiceTutorActionAtPoint(event.clientX, event.clientY);
+    setIsVoiceTutorGestureActive(false);
+    setVoiceTutorGestureAction(null);
+    if (action) onSelectVoiceTutorAction(action);
+    window.setTimeout(() => {
+      suppressVoiceTutorClickRef.current = false;
+    }, 0);
+  };
+
+  const handleVoiceTutorPointerCancel = (event) => {
+    const pointer = voiceTutorPointerRef.current;
+    if (!pointer || pointer.id !== event.pointerId) return;
+    voiceTutorPointerRef.current = null;
+    if (pointer.active) {
+      setIsVoiceTutorGestureActive(false);
+      setVoiceTutorGestureAction(null);
+    }
+  };
 
   return (
     <footer className={`projection-smart-footer${voiceTutorActionsOpen || voiceTutorSelectedAction ? ' is-voice-actions-open' : ''}`}>
@@ -66,12 +143,23 @@ export default function ProjectionFooter({
           <button
             ref={voiceTutorTriggerRef}
             type="button"
-            className={`projection-footer-voice-btn${voiceTutorActive ? ' is-active' : ''}${voiceTutorActionsOpen ? ' is-menu-open' : ''}`}
-            onClick={voiceTutorActive ? onOpenVoiceTutor : onToggleVoiceTutorActions}
-            aria-label={voiceTutorActive ? 'Open active AI voice tutor' : 'Choose a tutor help option'}
+            className={`projection-footer-voice-btn${voiceTutorActive ? ' is-active' : ''}${voiceTutorActionsOpen ? ' is-menu-open' : ''}${isVoiceTutorGestureActive ? ' is-gesture-active' : ''}`}
+            onClick={() => {
+              if (suppressVoiceTutorClickRef.current) {
+                suppressVoiceTutorClickRef.current = false;
+                return;
+              }
+              if (voiceTutorActive) onOpenVoiceTutor();
+              else onToggleVoiceTutorActions();
+            }}
+            onPointerDown={handleVoiceTutorPointerDown}
+            onPointerMove={handleVoiceTutorPointerMove}
+            onPointerUp={handleVoiceTutorPointerUp}
+            onPointerCancel={handleVoiceTutorPointerCancel}
+            aria-label={voiceTutorActive ? 'Open active AI voice tutor' : 'Choose tutor help. Tap to open options or drag to select.'}
             aria-expanded={voiceTutorActive ? voiceTutorSheetOpen : voiceTutorActionsOpen}
             aria-controls={voiceTutorActive ? 'projection-voice-mobile-sheet-title' : 'projection-mobile-voice-actions'}
-            title={voiceTutorActive ? 'Open AI voice tutor' : 'Choose tutor help'}
+            title={voiceTutorActive ? 'Open AI voice tutor' : 'Tap or drag to choose tutor help'}
           >
             {voiceTutorActive
               ? <Mic size={20} aria-hidden="true" />
@@ -81,22 +169,23 @@ export default function ProjectionFooter({
         )}
         {showMobileVoiceTutor && (
           <div
+            ref={voiceTutorActionsRef}
             id="projection-mobile-voice-actions"
-            className={`projection-footer-voice-actions${voiceTutorActionsOpen ? ' is-open' : ''}`}
+            className={`projection-footer-voice-actions${voiceTutorActionsOpen ? ' is-open' : ''}${isVoiceTutorGestureActive ? ' is-gesture-active' : ''}`}
             role="group"
             aria-label="AI voice tutor actions"
             aria-hidden={!voiceTutorActionsOpen}
             inert={!voiceTutorActionsOpen}
           >
-            <button type="button" className={voiceTutorSelectedAction === 'voice' ? 'is-selected' : ''} onClick={() => onSelectVoiceTutorAction('voice')} aria-label="Talk to the AI voice tutor" title="Talk to tutor">
+            <button type="button" data-voice-tutor-action="voice" className={`${voiceTutorSelectedAction === 'voice' ? 'is-selected' : ''}${voiceTutorGestureAction === 'voice' ? ' is-gesture-target' : ''}`} onClick={() => onSelectVoiceTutorAction('voice')} aria-label="Talk to the AI voice tutor" title="Talk to tutor">
               <span className="projection-footer-voice-action-icon"><Mic size={19} aria-hidden="true" /></span>
               <span className="projection-footer-voice-action-label">Talk to tutor</span>
             </button>
-            <button type="button" className={voiceTutorSelectedAction === 'read' ? 'is-selected' : ''} onClick={() => onSelectVoiceTutorAction('read')} aria-label="Read the question aloud" title="Read aloud">
+            <button type="button" data-voice-tutor-action="read" className={`${voiceTutorSelectedAction === 'read' ? 'is-selected' : ''}${voiceTutorGestureAction === 'read' ? ' is-gesture-target' : ''}`} onClick={() => onSelectVoiceTutorAction('read')} aria-label="Read the question aloud" title="Read aloud">
               <span className="projection-footer-voice-action-icon"><Volume2 size={19} aria-hidden="true" /></span>
               <span className="projection-footer-voice-action-label">Read aloud</span>
             </button>
-            <button type="button" className={voiceTutorSelectedAction === 'chat' ? 'is-selected' : ''} onClick={() => onSelectVoiceTutorAction('chat')} aria-label="Ask the tutor by text" title="Ask by text">
+            <button type="button" data-voice-tutor-action="chat" className={`${voiceTutorSelectedAction === 'chat' ? 'is-selected' : ''}${voiceTutorGestureAction === 'chat' ? ' is-gesture-target' : ''}`} onClick={() => onSelectVoiceTutorAction('chat')} aria-label="Ask the tutor by text" title="Ask by text">
               <span className="projection-footer-voice-action-icon"><MessageCircle size={19} aria-hidden="true" /></span>
               <span className="projection-footer-voice-action-label">Ask by text</span>
             </button>
