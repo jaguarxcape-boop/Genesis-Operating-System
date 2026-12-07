@@ -14,6 +14,7 @@ from unittest.mock import patch
 from django.test import TestCase
 
 from lessons.management.commands.seed_curriculum import (
+    canonical_programme,
     canonical_level_name,
     canonical_subject_name,
     catalog_level_departments,
@@ -29,6 +30,19 @@ def _write(path, payload):
 
 
 class CatalogHelperTests(TestCase):
+    def test_missing_programme_does_not_match_catalog_entry(self):
+        catalog = {
+            'programmes': {
+                'general-arts': {'name': 'General Arts'},
+                'science': {'name': 'Science'},
+            },
+        }
+        self.assertEqual(canonical_programme(None, catalog), (None, None))
+        self.assertEqual(
+            canonical_programme('Science', catalog),
+            ('science', catalog['programmes']['science']),
+        )
+
     def test_subject_aliases_and_slugs_resolve(self):
         catalog = {
             'subjects': {

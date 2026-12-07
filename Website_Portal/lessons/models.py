@@ -2,6 +2,7 @@ import uuid
 
 from django.conf import settings
 from django.db import models
+from django.db.models import Q
 
 from portal.mixins import TenantAwareModel
 
@@ -53,6 +54,88 @@ class CurriculumLevel(models.Model):
         return self.name
 
 
+class CurriculumProgramme(models.Model):
+    """Canonical SHS programme taxonomy (e.g. General Arts, Science, Business)."""
+
+    code = models.SlugField(max_length=80, unique=True)
+    name = models.CharField(max_length=120, unique=True)
+    display_order = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ['display_order', 'name']
+
+    def __str__(self):
+        return self.name
+
+
+class CurriculumSubjectOffering(models.Model):
+    """A subject's availability and source context for a grade/programme."""
+
+    CORE = 'core'
+    ELECTIVE = 'elective'
+    SUBJECT_TYPE_CHOICES = [
+        (CORE, 'Core'),
+        (ELECTIVE, 'Elective'),
+    ]
+
+    subject = models.ForeignKey(
+        CurriculumSubject,
+        on_delete=models.CASCADE,
+        related_name='offerings',
+    )
+    level = models.ForeignKey(
+        CurriculumLevel,
+        on_delete=models.CASCADE,
+        related_name='subject_offerings',
+    )
+    programme = models.ForeignKey(
+        CurriculumProgramme,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name='subject_offerings',
+    )
+    subject_type = models.CharField(
+        max_length=12,
+        choices=SUBJECT_TYPE_CHOICES,
+        default=CORE,
+    )
+    framework = models.CharField(max_length=100, blank=True)
+    source_title = models.CharField(max_length=255, blank=True)
+    source_publisher = models.CharField(max_length=255, blank=True)
+    source_year = models.PositiveSmallIntegerField(null=True, blank=True)
+    source_reference = models.CharField(max_length=500, blank=True)
+    curriculum_context = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['level__name', 'subject__name', 'programme__name']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['subject', 'level'],
+                condition=Q(programme__isnull=True),
+                name='unique_shared_curriculum_offering',
+            ),
+            models.UniqueConstraint(
+                fields=['subject', 'level', 'programme'],
+                condition=Q(programme__isnull=False),
+                name='unique_programme_curriculum_offering',
+            ),
+            models.CheckConstraint(
+                condition=(
+                    Q(subject_type='core', programme__isnull=True)
+                    | Q(subject_type='elective', programme__isnull=False)
+                ),
+                name='curriculum_offering_type_matches_programme',
+            ),
+        ]
+
+    def __str__(self):
+        programme = self.programme.name if self.programme_id else 'All programmes'
+        return f'{self.level} {self.subject} ({self.get_subject_type_display()}: {programme})'
+
+
 class CurriculumStrand(models.Model):
     """
     High-level topic area or theme under a subject and level (e.g., 'Diversity of Matter', B5.1).
@@ -67,6 +150,13 @@ class CurriculumStrand(models.Model):
         on_delete=models.CASCADE,
         related_name='strands'
     )
+    offering = models.ForeignKey(
+        CurriculumSubjectOffering,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name='strands',
+    )
     code = models.CharField(max_length=50, db_index=True)
     name = models.CharField(max_length=255)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -75,7 +165,18 @@ class CurriculumStrand(models.Model):
     class Meta:
         verbose_name = 'Curriculum Strand'
         verbose_name_plural = 'Curriculum Strands'
-        unique_together = ('subject', 'level', 'code')
+        constraints = [
+            models.UniqueConstraint(
+                fields=['subject', 'level', 'code'],
+                condition=Q(offering__isnull=True),
+                name='unique_legacy_curriculum_strand_code',
+            ),
+            models.UniqueConstraint(
+                fields=['offering', 'code'],
+                condition=Q(offering__isnull=False),
+                name='unique_offering_curriculum_strand_code',
+            ),
+        ]
         ordering = ['code']
 
     def __str__(self):
@@ -93,6 +194,9 @@ class CurriculumSubStrand(models.Model):
     )
     code = models.CharField(max_length=50, db_index=True)
     name = models.CharField(max_length=255)
+    learning_outcomes = models.JSONField(default=list, blank=True)
+    instructional_context = models.JSONField(default=dict, blank=True)
+    teaching_resources = models.JSONField(default=list, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -152,6 +256,7 @@ class CurriculumIndicator(models.Model):
     exemplars = models.JSONField(default=list, blank=True)
     nb_alerts = models.JSONField(default=list, blank=True)
     projects = models.JSONField(default=list, blank=True)
+    assessment = models.JSONField(default=dict, blank=True)
 
     # ---- Learner-facing content (subject- and level-agnostic) ----------------
     learner_content = models.JSONField(

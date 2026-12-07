@@ -5004,6 +5004,16 @@ input[type="range"].projection-volume-slider,
   clip-path: inset(50%);
 }
 
+.projection-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
 @keyframes projection-voice-pulse {
   50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--qproj-success) 12%, transparent); }
 }
@@ -7170,6 +7180,34 @@ input[type="range"].projection-volume-slider,
     box-shadow: 0 0 0 5px color-mix(in srgb, var(--qproj-accent) 20%, transparent), 0 0 20px -4px var(--qproj-accent);
   }
 
+  .projection-footer-voice-direction {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    color: var(--qproj-accent);
+    pointer-events: none;
+    transform: rotate(var(--voice-direction-angle, 0deg));
+    transform-origin: center;
+    filter: drop-shadow(0 0 3px color-mix(in srgb, var(--qproj-accent) 72%, transparent));
+    transition: transform 80ms linear;
+  }
+
+  .projection-footer-voice-direction line,
+  .projection-footer-voice-direction path {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2.5;
+  }
+
+  .projection-footer-voice-direction circle {
+    fill: currentColor;
+  }
+
   .projection-footer-voice-btn:focus-visible,
   .projection-voice-mobile-sheet-close:focus-visible {
     outline: 3px solid var(--qproj-accent);
@@ -7201,13 +7239,10 @@ input[type="range"].projection-volume-slider,
     position: absolute;
     z-index: 3;
     left: 50%;
-    bottom: calc(100% + 8px);
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    align-items: center;
-    gap: 4px;
+    bottom: calc(50% + 8px);
+    display: block;
     width: min(280px, calc(100vw - 24px));
-    height: 72px;
+    height: 118px;
     transform: translateX(-50%);
     visibility: hidden;
     opacity: 0;
@@ -7224,14 +7259,15 @@ input[type="range"].projection-volume-slider,
 
   .projection-footer-voice-actions button {
     display: flex;
-    width: 100%;
-    min-width: 0;
+    position: absolute;
+    width: 84px;
+    min-width: 44px;
     height: 68px;
-    min-height: 48px;
+    min-height: 44px;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    gap: 6px;
     padding: 4px 2px;
     border: 1px solid transparent;
     border-radius: 10px;
@@ -7241,6 +7277,22 @@ input[type="range"].projection-volume-slider,
     opacity: 0;
     transform: translateY(6px);
     transition: opacity 160ms ease, transform 200ms cubic-bezier(0.2, 0.75, 0.25, 1), color 160ms ease;
+  }
+
+  .projection-footer-voice-actions [data-voice-tutor-action="voice"] {
+    left: 4px;
+    top: 40px;
+  }
+
+  .projection-footer-voice-actions [data-voice-tutor-action="read"] {
+    top: 0;
+    left: 50%;
+    translate: -50% 0;
+  }
+
+  .projection-footer-voice-actions [data-voice-tutor-action="chat"] {
+    top: 40px;
+    right: 4px;
   }
 
   .projection-footer-voice-actions.is-open button {
@@ -7259,7 +7311,7 @@ input[type="range"].projection-volume-slider,
     color: var(--qproj-accent);
     background: color-mix(in srgb, var(--qproj-accent) 14%, var(--qproj-bg-raised));
     box-shadow: 0 8px 20px -12px var(--qproj-accent);
-    transform: translateY(-3px) scale(1.06);
+    transform: translateY(-2px) scale(1.06);
   }
 
   .projection-footer-voice-actions button.is-gesture-target .projection-footer-voice-action-icon {
@@ -7285,7 +7337,7 @@ input[type="range"].projection-volume-slider,
 
   .projection-footer-voice-action-label {
     color: var(--qproj-text-main);
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 600;
     line-height: 1.2;
     text-align: center;
@@ -7454,6 +7506,7 @@ input[type="range"].projection-volume-slider,
 @media (prefers-reduced-motion: reduce) {
   .projection-smart-footer,
   .projection-footer-voice-btn,
+  .projection-footer-voice-direction,
   .projection-footer-voice-actions,
   .projection-footer-voice-actions button,
   .projection-voice-mobile-sheet {

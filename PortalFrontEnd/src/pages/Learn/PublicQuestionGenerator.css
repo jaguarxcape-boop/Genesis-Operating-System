@@ -3174,6 +3174,13 @@
   font-size: 1.05rem;
 }
 
+.public-questions-math-help {
+  margin: 4px 0 8px;
+  color: var(--learn-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
 .public-questions-options {
   display: grid;
   gap: 8px;
@@ -3188,7 +3195,7 @@
   gap: 10px;
 }
 
-.public-questions-options li>span {
+.public-questions-options .public-questions-option-key {
   display: grid;
   flex: 0 0 26px;
   height: 26px;
@@ -3198,6 +3205,13 @@
   border-radius: 7px;
   font-size: .8125rem;
   font-weight: 800;
+}
+
+.public-questions-options .public-questions-option-value {
+  display: block;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .public-questions-answer {

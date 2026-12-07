@@ -5,6 +5,7 @@ import {
 import {
   cloneSubjectiveParts, isValidSubjectiveQuestion, updateSubjectivePart,
 } from './subjectiveQuestionUtils';
+import MathContent from '../MathContent';
 
 function SubjectiveQuestionEditor({ question, index, draft, setDraft }) {
   const updatePart = (path, updater) => setDraft((current) => {
@@ -225,6 +226,9 @@ export default function QuestionReviewStep({
                 ) : (
                 <>
                 <label htmlFor={`question-text-${index}`}>Question</label>
+                <p className="public-questions-math-help">
+                  Use $...$ for equations in the question, options, or explanation, for example: {'$3x^{2} + 4x - c = 0$'}.
+                </p>
                 <textarea
                   ref={editTextRef}
                   id={`question-text-${index}`}
@@ -334,15 +338,20 @@ export default function QuestionReviewStep({
                   </>
                 ) : (
                   <>
-                    <strong className="public-questions-question-text">{question.question_text}</strong>
+                    <strong className="public-questions-question-text">
+                      <MathContent>{question.question_text}</MathContent>
+                    </strong>
                     <ul className="public-questions-options">
                       {Object.entries(question.options).map(([key, value]) => (
-                        <li key={key}><span>{key}</span>{value}</li>
+                        <li key={key}>
+                          <span className="public-questions-option-key">{key}</span>
+                          <MathContent className="public-questions-option-value">{value}</MathContent>
+                        </li>
                       ))}
                     </ul>
                     <div className="public-questions-answer">
                       <strong>Answer: {question.correct_answer}</strong>
-                      {question.explanation && <p>{question.explanation}</p>}
+                      {question.explanation && <p><MathContent>{question.explanation}</MathContent></p>}
                     </div>
                   </>
                 )}

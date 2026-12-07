@@ -41,8 +41,10 @@ from lessons.models import (
     CurriculumContentStandard,
     CurriculumIndicator,
     CurriculumLevel,
+    CurriculumProgramme,
     CurriculumStrand,
     CurriculumSubject,
+    CurriculumSubjectOffering,
     CurriculumSubStrand,
 )
 
@@ -163,6 +165,33 @@ def canonical_subject_name(subject_name, catalog):
     )
 
 
+def canonical_programme(value, catalog):
+    """Returns the catalogue slug and entry for a programme name/code/alias."""
+    normalized = _normalize_name(value).replace('-', ' ').strip()
+    slug = _slug(value)
+    if not normalized and not slug:
+        return None, None
+
+    for programme_slug, entry in (catalog.get('programmes') or {}).items():
+        if not isinstance(entry, dict):
+            continue
+        candidates = {
+            _normalize_name(programme_slug).replace('-', ' '),
+            _normalize_name(entry.get('name')).replace('-', ' '),
+            _normalize_name(entry.get('code')).replace('_', ' '),
+            _slug(programme_slug),
+            _slug(entry.get('code')),
+        }
+        candidates.update(
+            _normalize_name(alias).replace('-', ' ')
+            for alias in (entry.get('aliases') or [])
+        )
+        candidates.update(_slug(alias) for alias in (entry.get('aliases') or []))
+        if (normalized and normalized in candidates) or (slug and slug in candidates):
+            return programme_slug, entry
+    return None, None
+
+
 def validate_set_placement(taxonomy_path, level, subject, corpus_root, catalog):
     """Cross-checks folder placement against file contents and the catalog."""
     warnings = []
@@ -273,9 +302,8 @@ class Command(BaseCommand):
         prune = options['prune']
         sets = self._resolve_sets(options)
 
-        # (subject, level) -> every code this run intends to keep. Keyed on the
-        # names _seed_taxonomy actually writes, and accumulated ACROSS files, so
-        # two files feeding the same (subject, level) can never prune each other.
+        # (subject, level, offering) -> every code this run intends to keep.
+        # Accumulated across files so variants never prune one another.
         expected_by_set = {}
 
         for set_spec in sets:
@@ -287,9 +315,14 @@ class Command(BaseCommand):
             taxonomy_data = self._load_json(taxonomy_path)
 
             if prune:
+                catalog = _load_catalog(DEFAULT_CATALOG)
+                programme_slug, _ = canonical_programme(
+                    taxonomy_data.get('programme'), catalog,
+                )
                 key = (
                     str(taxonomy_data.get('subject') or '').strip(),
                     str(taxonomy_data.get('level') or '').strip(),
+                    (str(taxonomy_data.get('subject_type') or '').strip().lower(), programme_slug),
                 )
                 bucket = expected_by_set.setdefault(key, self._empty_expected())
                 for name, codes in self._expected_codes(taxonomy_data).items():
@@ -327,15 +360,17 @@ class Command(BaseCommand):
             return
 
         removed = 0
-        for (subject_name, level_name), expected in expected_by_set.items():
-            removed += self._prune_set(subject_name, level_name, expected, dry_run)
+        for (subject_name, level_name, offering_key), expected in expected_by_set.items():
+            removed += self._prune_set(
+                subject_name, level_name, expected, dry_run, offering_key,
+            )
         if not removed:
             self.stdout.write('  no stale rows')
 
         # An entire file disappearing leaves rows no set in this run covers.
         # Warn rather than delete: deciding that belongs to the operator.
         if not filtered:
-            seeded = set(expected_by_set)
+            seeded = {(subject, level) for subject, level, _ in expected_by_set}
             existing = set(
                 CurriculumStrand.objects.values_list('subject__name', 'level__name').distinct()
             )
@@ -579,8 +614,12 @@ class Command(BaseCommand):
 
         subject_defaults = {
             'country': str(data.get('country', 'Ghana') or 'Ghana').strip()[:100],
-            'framework': str(data.get('curriculum_framework', 'NaCCA 2019') or 'NaCCA 2019').strip()[:100],
         }
+        subject_type = str(data.get('subject_type') or '').strip().lower()
+        if not subject_type:
+            subject_defaults['framework'] = str(
+                data.get('curriculum_framework', 'NaCCA 2019') or 'NaCCA 2019'
+            ).strip()[:100]
         if str(data.get('subject_code') or '').strip():
             subject_defaults['code'] = str(data['subject_code']).strip()[:50]
         subject, _ = CurriculumSubject.objects.update_or_create(
@@ -594,6 +633,76 @@ class Command(BaseCommand):
             name=level_name[:100], defaults=level_defaults
         )
 
+        offering = None
+        if subject_type:
+            if subject_type not in {
+                CurriculumSubjectOffering.CORE,
+                CurriculumSubjectOffering.ELECTIVE,
+            }:
+                raise CommandError(
+                    f'Unknown subject_type {subject_type!r}; expected "core" or "elective".'
+                )
+            programme_slug, programme_entry = canonical_programme(
+                data.get('programme'), _load_catalog(DEFAULT_CATALOG),
+            )
+            if data.get('programme') and not programme_entry:
+                raise CommandError(
+                    f'Unknown programme {data.get("programme")!r}; add it to catalog.json first.'
+                )
+            if subject_type == CurriculumSubjectOffering.CORE and programme_slug:
+                raise CommandError('A core subject offering must apply to all programmes.')
+            if subject_type == CurriculumSubjectOffering.ELECTIVE and not programme_slug:
+                raise CommandError('An elective subject offering must declare a programme.')
+
+            catalog = _load_catalog(DEFAULT_CATALOG)
+            for order, (slug, entry) in enumerate((catalog.get('programmes') or {}).items()):
+                if not isinstance(entry, dict):
+                    continue
+                programme_name = str(entry.get('name') or '').strip()
+                if programme_name:
+                    CurriculumProgramme.objects.update_or_create(
+                        code=slug,
+                        defaults={
+                            'name': programme_name[:120],
+                            'display_order': int(entry.get('display_order', order)),
+                        },
+                    )
+
+            programme = None
+            if programme_slug and programme_entry:
+                programme, _ = CurriculumProgramme.objects.update_or_create(
+                    code=programme_slug,
+                    defaults={
+                        'name': str(programme_entry.get('name') or programme_slug)[:120],
+                        'display_order': int(programme_entry.get('display_order', 0)),
+                    },
+                )
+
+            source = data.get('source') if isinstance(data.get('source'), dict) else {}
+            source_year = source.get('year')
+            try:
+                source_year = int(source_year) if source_year not in (None, '') else None
+            except (TypeError, ValueError):
+                raise CommandError('The source year must be a whole number.')
+
+            offering, _ = CurriculumSubjectOffering.objects.update_or_create(
+                subject=subject,
+                level=level,
+                programme=programme,
+                defaults={
+                    'subject_type': subject_type,
+                    'framework': str(data.get('curriculum_framework') or '').strip()[:100],
+                    'source_title': str(source.get('title') or '').strip()[:255],
+                    'source_publisher': str(source.get('publisher') or '').strip()[:255],
+                    'source_year': source_year,
+                    'source_reference': str(source.get('reference') or '').strip()[:500],
+                    'curriculum_context': (
+                        data.get('curriculum_context')
+                        if isinstance(data.get('curriculum_context'), dict) else {}
+                    ),
+                },
+            )
+
         for strand_dict in data.get('strands', []):
             strand_code = str(strand_dict.get('code') or '').strip()[:50]
             strand_name = str(strand_dict.get('name') or '').strip()[:255]
@@ -601,7 +710,7 @@ class Command(BaseCommand):
                 raise CommandError(f'A strand in {subject_name}/{level_name} has no code.')
 
             strand, _ = CurriculumStrand.objects.update_or_create(
-                subject=subject, level=level, code=strand_code,
+                subject=subject, level=level, offering=offering, code=strand_code,
                 defaults={'name': strand_name},
             )
             counts['strands'] += 1
@@ -612,9 +721,24 @@ class Command(BaseCommand):
                 if not sub_strand_code:
                     raise CommandError(f'Sub-strand {strand_code} has no code.')
 
+                sub_strand_defaults = {'name': sub_strand_name}
+                if 'learning_outcomes' in sub_strand_dict:
+                    sub_strand_defaults['learning_outcomes'] = (
+                        sub_strand_dict.get('learning_outcomes')
+                        if isinstance(sub_strand_dict.get('learning_outcomes'), list) else []
+                    )
+                if 'instructional_context' in sub_strand_dict:
+                    sub_strand_defaults['instructional_context'] = (
+                        sub_strand_dict.get('instructional_context')
+                        if isinstance(sub_strand_dict.get('instructional_context'), dict) else {}
+                    )
+                if 'teaching_resources' in sub_strand_dict:
+                    sub_strand_defaults['teaching_resources'] = self._clean_strings(
+                        sub_strand_dict.get('teaching_resources')
+                    )
                 sub_strand, _ = CurriculumSubStrand.objects.update_or_create(
                     strand=strand, code=sub_strand_code,
-                    defaults={'name': sub_strand_name},
+                    defaults=sub_strand_defaults,
                 )
                 counts['sub_strands'] += 1
 
@@ -634,19 +758,25 @@ class Command(BaseCommand):
                         if not ind_code:
                             raise CommandError(f'An indicator in {cs_code} has no code.')
 
+                        indicator_defaults = {
+                            'description': str(ind_dict.get('description') or '').strip(),
+                            'core_competencies': self._clean_strings(ind_dict.get('core_competencies')),
+                            'subject_specific_practices': self._clean_strings(
+                                ind_dict.get('subject_specific_practices')
+                            ),
+                            'exemplars': self._clean_strings(ind_dict.get('exemplars')),
+                            'nb_alerts': self._clean_strings(ind_dict.get('nb_alerts')),
+                            'projects': self._clean_strings(ind_dict.get('projects')),
+                        }
+                        if 'assessment' in ind_dict:
+                            indicator_defaults['assessment'] = (
+                                ind_dict.get('assessment')
+                                if isinstance(ind_dict.get('assessment'), dict) else {}
+                            )
                         CurriculumIndicator.objects.update_or_create(
                             content_standard=content_standard,
                             code=ind_code,
-                            defaults={
-                                'description': str(ind_dict.get('description') or '').strip(),
-                                'core_competencies': self._clean_strings(ind_dict.get('core_competencies')),
-                                'subject_specific_practices': self._clean_strings(
-                                    ind_dict.get('subject_specific_practices')
-                                ),
-                                'exemplars': self._clean_strings(ind_dict.get('exemplars')),
-                                'nb_alerts': self._clean_strings(ind_dict.get('nb_alerts')),
-                                'projects': self._clean_strings(ind_dict.get('projects')),
-                            },
+                            defaults=indicator_defaults,
                         )
                         counts['indicators'] += 1
 
@@ -691,7 +821,7 @@ class Command(BaseCommand):
     def _empty_expected(cls):
         return {name: set() for name in cls._expected_codes({})}
 
-    def _prune_set(self, subject_name, level_name, expected, dry_run):
+    def _prune_set(self, subject_name, level_name, expected, dry_run, offering_key=None):
         """Removes rows under one (subject, level) that the file no longer has.
 
         Only ever runs against a set this invocation seeded, so pruning can
@@ -703,30 +833,53 @@ class Command(BaseCommand):
         level = CurriculumLevel.objects.filter(name=level_name).first()
         if subject is None or level is None:
             return 0  # never seeded -> nothing to prune
+        subject_type, programme_slug = offering_key or ('', None)
+        if subject_type:
+            offering_query = CurriculumSubjectOffering.objects.filter(
+                subject=subject,
+                level=level,
+                subject_type=subject_type,
+                programme__code=programme_slug,
+            )
+            if programme_slug is None:
+                offering_query = CurriculumSubjectOffering.objects.filter(
+                    subject=subject,
+                    level=level,
+                    subject_type=subject_type,
+                    programme__isnull=True,
+                )
+            offering = offering_query.first()
+            if offering is None:
+                return 0
+            strand_filter = {'offering': offering}
+        else:
+            strand_filter = {'offering__isnull': True}
 
         kill_indicators = [
             row.pk for row in CurriculumIndicator.objects.filter(
-                content_standard__sub_strand__strand__subject=subject,
-                content_standard__sub_strand__strand__level=level,
+                content_standard__sub_strand__strand__in=CurriculumStrand.objects.filter(
+                    subject=subject, level=level, **strand_filter,
+                ),
             )
             if (row.content_standard.code, row.code) not in expected['indicators']
         ]
         kill_content_standards = [
             row.pk for row in CurriculumContentStandard.objects.filter(
-                sub_strand__strand__subject=subject,
-                sub_strand__strand__level=level,
+                sub_strand__strand__in=CurriculumStrand.objects.filter(
+                    subject=subject, level=level, **strand_filter,
+                ),
             )
             if (row.sub_strand.code, row.code) not in expected['content_standards']
         ]
         kill_sub_strands = [
             row.pk for row in CurriculumSubStrand.objects.filter(
-                strand__subject=subject, strand__level=level,
+                strand__subject=subject, strand__level=level, **strand_filter,
             )
             if (row.strand.code, row.code) not in expected['sub_strands']
         ]
         kill_strands = [
             row.pk for row in CurriculumStrand.objects.filter(
-                subject=subject, level=level,
+                subject=subject, level=level, **strand_filter,
             )
             if row.code not in expected['strands']
         ]

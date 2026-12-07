@@ -1,0 +1,15 @@
+.math-content .katex {
+  font-size: 1.08em;
+}
+
+.math-content .katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 0.1em;
+}
+
+.math-content .katex-error {
+  text-decoration: underline wavy currentColor;
+  text-underline-offset: 0.2em;
+}

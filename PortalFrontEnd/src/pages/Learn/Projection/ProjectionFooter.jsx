@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, CheckCircle, ArrowLeft, CircleHelp, MessageCircle, Mic, Volume2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, CheckCircle, ArrowLeft, MessageCircle, Mic, Volume2 } from 'lucide-react';
 
 export default function ProjectionFooter({
   currentIndex,
@@ -24,6 +24,7 @@ export default function ProjectionFooter({
   onOpenVoiceTutor,
   onToggleVoiceTutorActions,
   onStartVoiceTutorGesture,
+  onCancelVoiceTutorGesture,
   onSelectVoiceTutorAction,
 }) {
   const isFirst = currentIndex === 0;
@@ -35,13 +36,22 @@ export default function ProjectionFooter({
   const [isVoiceTutorGestureActive, setIsVoiceTutorGestureActive] = useState(false);
   const [voiceTutorGestureAction, setVoiceTutorGestureAction] = useState(null);
 
-  const getVoiceTutorActionAtPoint = (x, y) => {
+  const getVoiceTutorActionAtPoint = (x, y, currentAction = null) => {
     const buttons = voiceTutorActionsRef.current?.querySelectorAll('[data-voice-tutor-action]');
     if (!buttons) return null;
     for (const button of buttons) {
       const bounds = button.getBoundingClientRect();
       if (x >= bounds.left && x <= bounds.right && y >= bounds.top && y <= bounds.bottom) {
         return button.dataset.voiceTutorAction || null;
+      }
+    }
+    if (currentAction) {
+      const currentButton = Array.from(buttons).find((button) => button.dataset.voiceTutorAction === currentAction);
+      const bounds = currentButton?.getBoundingClientRect();
+      if (bounds
+        && x >= bounds.left - 14 && x <= bounds.right + 14
+        && y >= bounds.top - 14 && y <= bounds.bottom + 14) {
+        return currentAction;
       }
     }
     return null;
@@ -53,56 +63,63 @@ export default function ProjectionFooter({
       id: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
-      active: false,
+      startedAt: performance.now(),
+      moved: false,
+      wasMenuOpen: voiceTutorActionsOpen,
     };
+    suppressVoiceTutorClickRef.current = true;
     event.currentTarget.setPointerCapture(event.pointerId);
+    setIsVoiceTutorGestureActive(true);
+    setVoiceTutorGestureAction(null);
+    onStartVoiceTutorGesture?.();
   };
 
   const handleVoiceTutorPointerMove = (event) => {
     const pointer = voiceTutorPointerRef.current;
     if (!pointer || pointer.id !== event.pointerId) return;
 
-    if (!pointer.active && Math.hypot(event.clientX - pointer.startX, event.clientY - pointer.startY) >= 10) {
-      pointer.active = true;
-      suppressVoiceTutorClickRef.current = true;
-      setIsVoiceTutorGestureActive(true);
-      onStartVoiceTutorGesture?.();
-    }
+    const distance = Math.hypot(event.clientX - pointer.startX, event.clientY - pointer.startY);
+    if (distance >= 10) pointer.moved = true;
+    if (!pointer.moved) return;
 
-    if (pointer.active) {
-      event.preventDefault();
-      setVoiceTutorGestureAction(getVoiceTutorActionAtPoint(event.clientX, event.clientY));
-    }
+    event.preventDefault();
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const angle = Math.atan2(
+      event.clientY - (bounds.top + bounds.height / 2),
+      event.clientX - (bounds.left + bounds.width / 2),
+    ) * (180 / Math.PI) + 90;
+    event.currentTarget.style.setProperty('--voice-direction-angle', `${angle}deg`);
+    setVoiceTutorGestureAction((currentAction) => (
+      getVoiceTutorActionAtPoint(event.clientX, event.clientY, currentAction)
+    ));
   };
 
   const handleVoiceTutorPointerUp = (event) => {
     const pointer = voiceTutorPointerRef.current;
     if (!pointer || pointer.id !== event.pointerId) return;
     voiceTutorPointerRef.current = null;
-    const dragged = pointer.active || Math.hypot(event.clientX - pointer.startX, event.clientY - pointer.startY) >= 10;
-    if (!dragged) return;
-
-    if (!pointer.active) {
-      suppressVoiceTutorClickRef.current = true;
-      onStartVoiceTutorGesture?.();
-    }
-    const action = getVoiceTutorActionAtPoint(event.clientX, event.clientY);
+    const held = performance.now() - pointer.startedAt >= 220;
+    const dragged = pointer.moved || Math.hypot(event.clientX - pointer.startX, event.clientY - pointer.startY) >= 10;
+    const action = dragged
+      ? getVoiceTutorActionAtPoint(event.clientX, event.clientY, voiceTutorGestureAction)
+      : null;
     setIsVoiceTutorGestureActive(false);
     setVoiceTutorGestureAction(null);
+    event.currentTarget.style.removeProperty('--voice-direction-angle');
     if (action) onSelectVoiceTutorAction(action);
-    window.setTimeout(() => {
-      suppressVoiceTutorClickRef.current = false;
-    }, 0);
+    else if (held || dragged) onCancelVoiceTutorGesture?.();
+    else if (pointer.wasMenuOpen) onToggleVoiceTutorActions?.();
   };
 
   const handleVoiceTutorPointerCancel = (event) => {
     const pointer = voiceTutorPointerRef.current;
     if (!pointer || pointer.id !== event.pointerId) return;
     voiceTutorPointerRef.current = null;
-    if (pointer.active) {
-      setIsVoiceTutorGestureActive(false);
-      setVoiceTutorGestureAction(null);
-    }
+    suppressVoiceTutorClickRef.current = false;
+    setIsVoiceTutorGestureActive(false);
+    setVoiceTutorGestureAction(null);
+    event.currentTarget.style.removeProperty('--voice-direction-angle');
+    onCancelVoiceTutorGesture?.();
   };
 
   return (
@@ -156,6 +173,7 @@ export default function ProjectionFooter({
             onPointerMove={handleVoiceTutorPointerMove}
             onPointerUp={handleVoiceTutorPointerUp}
             onPointerCancel={handleVoiceTutorPointerCancel}
+            onLostPointerCapture={handleVoiceTutorPointerCancel}
             aria-label={voiceTutorActive ? 'Open active AI voice tutor' : 'Choose tutor help. Tap to open options or drag to select.'}
             aria-expanded={voiceTutorActive ? voiceTutorSheetOpen : voiceTutorActionsOpen}
             aria-controls={voiceTutorActive ? 'projection-voice-mobile-sheet-title' : 'projection-mobile-voice-actions'}
@@ -163,8 +181,13 @@ export default function ProjectionFooter({
           >
             {voiceTutorActive
               ? <Mic size={20} aria-hidden="true" />
-              : <CircleHelp size={20} aria-hidden="true" />}
+              : <Mic size={20} aria-hidden="true" />}
             <span className="projection-footer-voice-status" aria-hidden="true" />
+            {isVoiceTutorGestureActive && <svg className="projection-footer-voice-direction" viewBox="0 0 44 44" aria-hidden="true">
+              <line x1="22" y1="22" x2="22" y2="4" />
+              <path d="M17.5 8.5 22 3l4.5 5.5" />
+              <circle cx="22" cy="22" r="2.2" />
+            </svg>}
           </button>
         )}
         {showMobileVoiceTutor && (

@@ -1,5 +1,6 @@
 import { useRef, useEffect, useState } from 'react';
 import { Check, X, ChevronDown, ChevronUp, Sparkles, Ban, Eye, EyeOff, HelpCircle, ArrowLeft, Zap, AlertTriangle, BookOpenText, Info } from 'lucide-react';
+import MathContent from '../MathContent';
 
 function SubjectivePromptPart({ part, depth = 0 }) {
   const children = Array.isArray(part.sub_questions) ? part.sub_questions : [];
@@ -280,7 +281,7 @@ export default function ProjectionCard({
         tabIndex={-1}
       >
         <span data-question-text-selection="true">
-          {isSubjective ? `${question.strand || 'Mathematics'}` : question.question_text}
+          {isSubjective ? `${question.strand || 'Mathematics'}` : <MathContent>{question.question_text}</MathContent>}
         </span>
         {mode === 'interactive' && !isReviewMode && !isSubjective && (
           <QuestionTextHelpAction onExplainQuestion={onExplainQuestion} />
@@ -343,7 +344,6 @@ export default function ProjectionCard({
               role="button"
               tabIndex={0}
               aria-pressed={isSelected}
-              aria-label={`Option ${key}: ${value}${isCorrect ? ' (Correct)' : ''}${isEliminated ? ' (Eliminated)' : ''}`}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   if (!revealed && !isReviewMode) {
@@ -353,13 +353,17 @@ export default function ProjectionCard({
               }}
             >
               {/* Option Key Badge */}
-              <div className="projection-option-badge">
+              <div className="projection-option-badge" aria-hidden="true">
                 <span>{key}</span>
               </div>
 
               {/* Option Label / Value */}
               <div className="projection-option-text">
-                {value}
+                <span className="projection-sr-only">Option {key}: </span>
+                <MathContent>{value}</MathContent>
+                {isCorrect && <span className="projection-sr-only">Correct answer. </span>}
+                {isIncorrectGuess && <span className="projection-sr-only">Your selected answer is incorrect. </span>}
+                {isEliminated && <span className="projection-sr-only">Eliminated. </span>}
               </div>
 
               {/* Interactive Distractor Elimination Button (Hidden in Test Mode) */}
@@ -513,7 +517,7 @@ export default function ProjectionCard({
 
           {!isSubjective && explanationExpanded && question.explanation && (
             <div className="projection-explanation-content">
-              <p>{question.explanation}</p>
+              <p><MathContent>{question.explanation}</MathContent></p>
             </div>
           )}
         </section>

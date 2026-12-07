@@ -924,6 +924,12 @@ export default function QuestionProjection({
             setMobileVoiceTutorAction(null);
             setMobileVoiceTutorActionsOpen(true);
           }}
+          onCancelVoiceTutorGesture={() => {
+            clearTimeoutRef(mobileVoiceTutorActionTimeoutRef);
+            setMobileVoiceTutorSelectedAction(null);
+            setMobileVoiceTutorAction(null);
+            setMobileVoiceTutorActionsOpen(false);
+          }}
           onSelectVoiceTutorAction={(action) => {
             clearTimeoutRef(mobileVoiceTutorActionTimeoutRef);
             setMobileVoiceTutorActionsOpen(false);

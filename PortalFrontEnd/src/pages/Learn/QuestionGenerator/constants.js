@@ -87,6 +87,7 @@ export const DEPARTMENTS = [
   { name: 'Lower Primary', levels: ['Basic 1', 'Basic 2', 'Basic 3'] },
   { name: 'Upper Primary', levels: ['Basic 4', 'Basic 5', 'Basic 6'] },
   { name: 'JHS', levels: ['JHS 1', 'JHS 2', 'JHS 3'] },
+  { name: 'SHS', levels: ['SHS 1', 'SHS 2', 'SHS 3'] },
 ]
 
 export const SINGLE_STAGES = ['subject', 'department', 'class', 'strand', 'sub-strand', 'content standard', 'indicator']

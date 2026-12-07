@@ -1,4 +1,4 @@
-from django.db.models import Prefetch
+from django.db.models import Prefetch, Q
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status, permissions
@@ -6,6 +6,8 @@ from rest_framework import status, permissions
 from ..models import (
     CurriculumSubject,
     CurriculumLevel,
+    CurriculumProgramme,
+    CurriculumSubjectOffering,
     CurriculumStrand,
     CurriculumSubStrand,
     CurriculumContentStandard,
@@ -18,6 +20,27 @@ EXCLUDED_PLANNER_LEVEL_NAMES = {'creche', 'nursery'}
 def _excluded_from_planner(level_name):
     normalized = str(level_name or '').strip().casefold()
     return normalized == 'creche' or normalized.startswith('nursery')
+
+
+def _department_for_level(level_name):
+    normalized = str(level_name or '').strip().casefold()
+    if normalized.startswith('shs'):
+        return 'SHS'
+    if normalized.startswith('jhs'):
+        return 'JHS'
+    if normalized.startswith('basic '):
+        try:
+            grade = int(normalized.split()[1])
+        except (IndexError, ValueError):
+            return ''
+        if grade <= 3:
+            return 'LOWER_PRIMARY'
+        if grade <= 6:
+            return 'UPPER_PRIMARY'
+        return 'JHS'
+    if normalized == 'creche' or normalized.startswith(('nursery', 'kindergarten')):
+        return 'EARLY_GRADE'
+    return ''
 
 
 class CurriculumCatalogView(APIView):
@@ -40,7 +63,10 @@ class CurriculumCatalogView(APIView):
         rows = (
             CurriculumStrand.objects
             .values('subject__name', 'level__name',
-                    'subject__country', 'subject__framework')
+                    'subject__country', 'subject__framework',
+                    'offering__subject_type', 'offering__programme__name',
+                    'offering__framework', 'offering__source_title',
+                    'offering__source_publisher', 'offering__source_year')
             .annotate(
                 strands_count=Count('id', distinct=True),
                 sub_strands_count=Count('sub_strands', distinct=True),
@@ -54,7 +80,15 @@ class CurriculumCatalogView(APIView):
                 'subject': row['subject__name'],
                 'level': row['level__name'],
                 'country': row['subject__country'],
-                'framework': row['subject__framework'],
+                'framework': row['offering__framework'] or row['subject__framework'],
+                'department': _department_for_level(row['level__name']),
+                'subject_type': row['offering__subject_type'],
+                'programme': row['offering__programme__name'],
+                'source': {
+                    'title': row['offering__source_title'],
+                    'publisher': row['offering__source_publisher'],
+                    'year': row['offering__source_year'],
+                } if row['offering__source_title'] else None,
                 'meta': {
                     'strands_count': row['strands_count'],
                     'sub_strands_count': row['sub_strands_count'],
@@ -67,11 +101,16 @@ class CurriculumCatalogView(APIView):
 
         subjects = sorted({pair['subject'] for pair in pairs})
         levels = sorted({pair['level'] for pair in pairs})
+        programmes = [
+            {'code': programme.code, 'name': programme.name}
+            for programme in CurriculumProgramme.objects.all()
+        ]
 
         return Response({
             'pairs': pairs,
             'subjects': subjects,
             'levels': levels,
+            'programmes': programmes,
         }, status=status.HTTP_200_OK)
 
 
@@ -96,6 +135,8 @@ class CurriculumTreeView(APIView):
     def get(self, request, *args, **kwargs):
         subject_name = (request.query_params.get('subject') or self.DEFAULT_SUBJECT).strip()
         level_name = (request.query_params.get('level') or self.DEFAULT_LEVEL).strip()
+        programme_name = (request.query_params.get('programme') or '').strip()
+        subject_type = (request.query_params.get('subject_type') or '').strip().lower()
 
         # Resolve the canonical names so the response echoes what is actually
         # in the DB (e.g. "Mathematics" even if the caller sent "mathematics").
@@ -105,12 +146,50 @@ class CurriculumTreeView(APIView):
         level_label = level.name if level else (level_name or self.DEFAULT_LEVEL)
         country = subject.country if subject else 'Ghana'
         framework = subject.framework if subject else 'NaCCA 2019'
+        if subject_type and subject_type not in {
+            CurriculumSubjectOffering.CORE,
+            CurriculumSubjectOffering.ELECTIVE,
+        }:
+            return Response(
+                {'error': 'subject_type must be "core" or "elective".'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        programme = None
+        if programme_name:
+            programme = CurriculumProgramme.objects.filter(
+                Q(name__iexact=programme_name) | Q(code__iexact=programme_name)
+            ).first()
+            if programme is None:
+                return Response(
+                    {'error': f'Unknown SHS programme: {programme_name}.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+        offering_scope = (
+            CurriculumSubjectOffering.objects.filter(subject=subject, level=level)
+            if subject and level else CurriculumSubjectOffering.objects.none()
+        )
+        has_offerings = offering_scope.exists()
+        if programme:
+            offering_scope = offering_scope.filter(
+                Q(programme__isnull=True) | Q(programme=programme)
+            )
+        if subject_type:
+            offering_scope = offering_scope.filter(subject_type=subject_type)
+        offerings = list(offering_scope.select_related('programme'))
+        if len(offerings) == 1:
+            framework = offerings[0].framework or framework
+
         if _excluded_from_planner(level_label):
             return Response({
                 'subject': subject_label,
                 'level': level_label,
                 'country': country,
                 'curriculum_framework': framework,
+                'department': _department_for_level(level_label),
+                'programme': programme.name if programme else programme_name or None,
+                'offerings': [],
+                'curriculum_context': {},
                 'meta': {
                     'strands_count': 0,
                     'sub_strands_count': 0,
@@ -121,10 +200,15 @@ class CurriculumTreeView(APIView):
             }, status=status.HTTP_200_OK)
 
         # 1. Query strands for the requested subject / level with deeply prefetched hierarchy
-        strands = CurriculumStrand.objects.filter(
+        strand_query = CurriculumStrand.objects.filter(
             subject__name__iexact=subject_label,
-            level__name__iexact=level_label
-        ).prefetch_related(
+            level__name__iexact=level_label,
+        )
+        if has_offerings:
+            strand_query = strand_query.filter(offering__in=offerings)
+        else:
+            strand_query = strand_query.filter(offering__isnull=True)
+        strands = strand_query.prefetch_related(
             Prefetch(
                 'sub_strands',
                 queryset=CurriculumSubStrand.objects.order_by('code').prefetch_related(
@@ -159,6 +243,9 @@ class CurriculumTreeView(APIView):
                     "id": sub.id,
                     "code": sub.code,
                     "name": sub.name,
+                    "learning_outcomes": sub.learning_outcomes,
+                    "instructional_context": sub.instructional_context,
+                    "teaching_resources": sub.teaching_resources,
                     "content_standards": []
                 }
                 for cs in sub.content_standards.all():
@@ -180,16 +267,38 @@ class CurriculumTreeView(APIView):
                             "exemplars": ind.exemplars,
                             "nb_alerts": ind.nb_alerts,
                             "projects": ind.projects,
+                            "assessment": ind.assessment,
                         })
                     sub_node["content_standards"].append(cs_node)
                 strand_node["sub_strands"].append(sub_node)
             tree.append(strand_node)
 
+        selected_offerings = [
+            {
+                'subject_type': offering.subject_type,
+                'programme': offering.programme.name if offering.programme_id else None,
+                'source': {
+                    'title': offering.source_title,
+                    'publisher': offering.source_publisher,
+                    'year': offering.source_year,
+                    'reference': offering.source_reference,
+                },
+                'curriculum_context': offering.curriculum_context,
+            }
+            for offering in offerings
+        ]
         return Response({
             "subject": subject_label,
             "level": level_label,
             "country": country,
             "curriculum_framework": framework,
+            "department": _department_for_level(level_label),
+            "programme": programme.name if programme else programme_name or None,
+            "offerings": selected_offerings,
+            "curriculum_context": (
+                selected_offerings[0]['curriculum_context']
+                if len(selected_offerings) == 1 else {}
+            ),
             "meta": {
                 "strands_count": len(tree),
                 "sub_strands_count": total_sub_strands,
@@ -229,7 +338,7 @@ class CurriculumSearchIndexView(APIView):
         from django.core.cache import cache
         from django.http import JsonResponse
 
-        cache_key = 'curriculum_search_index_v1'
+        cache_key = 'curriculum_search_index_v2'
         cached_data = cache.get(cache_key)
         if cached_data:
             response = JsonResponse(cached_data, safe=False)
@@ -242,6 +351,7 @@ class CurriculumSearchIndexView(APIView):
                 'content_standard__sub_strand__strand__subject',
                 'content_standard__sub_strand__strand__level',
                 'content_standard__sub_strand__strand',
+                'content_standard__sub_strand__strand__offering__programme',
             )
             .values(
                 'id',
@@ -252,6 +362,8 @@ class CurriculumSearchIndexView(APIView):
                 'content_standard__sub_strand__strand__name',
                 'content_standard__sub_strand__strand__subject__name',
                 'content_standard__sub_strand__strand__level__name',
+                'content_standard__sub_strand__strand__offering__subject_type',
+                'content_standard__sub_strand__strand__offering__programme__name',
             )
             .order_by('code')
         )
@@ -267,9 +379,16 @@ class CurriculumSearchIndexView(APIView):
                 'description': ind['description'],
                 'subject': ind['content_standard__sub_strand__strand__subject__name'],
                 'level': lvl,
+                'department': _department_for_level(lvl),
                 'strand': ind['content_standard__sub_strand__strand__name'],
                 'sub_strand': ind['content_standard__sub_strand__name'],
                 'standard': ind['content_standard__description'],
+                'subject_type': ind[
+                    'content_standard__sub_strand__strand__offering__subject_type'
+                ],
+                'programme': ind[
+                    'content_standard__sub_strand__strand__offering__programme__name'
+                ],
             })
 
         payload = {

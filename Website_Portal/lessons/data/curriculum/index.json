@@ -75,6 +75,102 @@
       "taxonomy": "lower-primary/english-language/basic-3.curriculum.json"
     },
     {
+      "department": "LOWER_PRIMARY",
+      "level": "Basic 1",
+      "subject": "History",
+      "notes_mode": "written",
+      "period_minutes": 60,
+      "taxonomy": "lower-primary/history/basic-1.curriculum.json"
+    },
+    {
+      "department": "LOWER_PRIMARY",
+      "level": "Basic 2",
+      "subject": "History",
+      "notes_mode": "written",
+      "period_minutes": 60,
+      "taxonomy": "lower-primary/history/basic-2.curriculum.json"
+    },
+    {
+      "department": "LOWER_PRIMARY",
+      "level": "Basic 3",
+      "subject": "History",
+      "notes_mode": "written",
+      "period_minutes": 60,
+      "taxonomy": "lower-primary/history/basic-3.curriculum.json"
+    },
+    {
+      "department": "LOWER_PRIMARY",
+      "level": "Basic 1",
+      "subject": "Mathematics",
+      "notes_mode": "written",
+      "period_minutes": 60,
+      "taxonomy": "lower-primary/mathematics/mathematics_basic_1.curriculum.json"
+    },
+    {
+      "department": "LOWER_PRIMARY",
+      "level": "Basic 2",
+      "subject": "Mathematics",
+      "notes_mode": "written",
+      "period_minutes": 60,
+      "taxonomy": "lower-primary/mathematics/mathematics_basic_2.curriculum.json"
+    },
+    {
+      "department": "LOWER_PRIMARY",
+      "level": "Basic 3",
+      "subject": "Mathematics",
+      "notes_mode": "written",
+      "period_minutes": 60,
+      "taxonomy": "lower-primary/mathematics/mathematics_basic_3.curriculum.json"
+    },
+    {
+      "department": "LOWER_PRIMARY",
+      "level": "Basic 1",
+      "subject": "Religious and Moral Education",
+      "notes_mode": "written",
+      "period_minutes": 60,
+      "taxonomy": "lower-primary/religious-and-moral-education/basic-1.curriculum.json"
+    },
+    {
+      "department": "LOWER_PRIMARY",
+      "level": "Basic 2",
+      "subject": "Religious and Moral Education",
+      "notes_mode": "written",
+      "period_minutes": 60,
+      "taxonomy": "lower-primary/religious-and-moral-education/basic-2.curriculum.json"
+    },
+    {
+      "department": "LOWER_PRIMARY",
+      "level": "Basic 3",
+      "subject": "Religious and Moral Education",
+      "notes_mode": "written",
+      "period_minutes": 60,
+      "taxonomy": "lower-primary/religious-and-moral-education/basic-3.curriculum.json"
+    },
+    {
+      "department": "LOWER_PRIMARY",
+      "level": "Basic 1",
+      "subject": "Science",
+      "notes_mode": "written",
+      "period_minutes": 60,
+      "taxonomy": "lower-primary/science/basic_one.curriculum.json"
+    },
+    {
+      "department": "LOWER_PRIMARY",
+      "level": "Basic 2",
+      "subject": "Science",
+      "notes_mode": "written",
+      "period_minutes": 60,
+      "taxonomy": "lower-primary/science/basic_two.curriculum.json"
+    },
+    {
+      "department": "LOWER_PRIMARY",
+      "level": "Basic 3",
+      "subject": "Science",
+      "notes_mode": "written",
+      "period_minutes": 60,
+      "taxonomy": "lower-primary/science/basic_three.curriculum.json"
+    },
+    {
       "department": "UPPER_PRIMARY",
       "level": "Basic 4",
       "subject": "Creative Arts",
@@ -148,6 +244,102 @@
       "taxonomy": "upper-primary/science/basic-6.curriculum.json"
     },
     {
+      "department": "UPPER_PRIMARY",
+      "level": "Basic 4",
+      "subject": "Computing",
+      "notes_mode": "written",
+      "period_minutes": 60,
+      "taxonomy": "upper-primary/computing/basic-4.curriculum.json"
+    },
+    {
+      "department": "UPPER_PRIMARY",
+      "level": "Basic 5",
+      "subject": "Computing",
+      "notes_mode": "written",
+      "period_minutes": 60,
+      "taxonomy": "upper-primary/computing/basic-5.curriculum.json"
+    },
+    {
+      "department": "UPPER_PRIMARY",
+      "level": "Basic 6",
+      "subject": "Computing",
+      "notes_mode": "written",
+      "period_minutes": 60,
+      "taxonomy": "upper-primary/computing/basic-6.curriculum.json"
+    },
+    {
+      "department": "UPPER_PRIMARY",
+      "level": "Basic 4",
+      "subject": "English Language",
+      "notes_mode": "written",
+      "period_minutes": 60,
+      "taxonomy": "upper-primary/english-language/basic-four.curriculum.json"
+    },
+    {
+      "department": "UPPER_PRIMARY",
+      "level": "Basic 6",
+      "subject": "English Language",
+      "notes_mode": "written",
+      "period_minutes": 60,
+      "taxonomy": "upper-primary/english-language/basic-6.curriculum.json"
+    },
+    {
+      "department": "UPPER_PRIMARY",
+      "level": "Basic 4",
+      "subject": "History",
+      "notes_mode": "written",
+      "period_minutes": 60,
+      "taxonomy": "upper-primary/history/basic-4.curriculum.json"
+    },
+    {
+      "department": "UPPER_PRIMARY",
+      "level": "Basic 5",
+      "subject": "History",
+      "notes_mode": "written",
+      "period_minutes": 60,
+      "taxonomy": "upper-primary/history/basic-5.curriculum.json"
+    },
+    {
+      "department": "UPPER_PRIMARY",
+      "level": "Basic 6",
+      "subject": "History",
+      "notes_mode": "written",
+      "period_minutes": 60,
+      "taxonomy": "upper-primary/history/basic-6.curriculum.json"
+    },
+    {
+      "department": "UPPER_PRIMARY",
+      "level": "Basic 6",
+      "subject": "Mathematics",
+      "notes_mode": "written",
+      "period_minutes": 60,
+      "taxonomy": "upper-primary/mathematics/basic-6.curriculum.json"
+    },
+    {
+      "department": "UPPER_PRIMARY",
+      "level": "Basic 4",
+      "subject": "Religious and Moral Education",
+      "notes_mode": "written",
+      "period_minutes": 60,
+      "taxonomy": "upper-primary/religious-and-moral-education/basic-4.curriculum.json"
+    },
+    {
+      "department": "UPPER_PRIMARY",
+      "level": "Basic 5",
+      "subject": "Religious and Moral Education",
+      "notes_mode": "written",
+      "period_minutes": 60,
+      "taxonomy": "upper-primary/religious-and-moral-education/basic-5.curriculum.json"
+    },
+    {
+      "department": "UPPER_PRIMARY",
+      "level": "Basic 6",
+      "subject": "Religious and Moral Education",
+      "notes_mode": "written",
+      "period_minutes": 60,
+      "taxonomy": "upper-primary/religious-and-moral-education/basic-6.curriculum.json"
+    },
+    {
       "department": "JHS",
       "level": "JHS 1",
       "subject": "English Language",
@@ -197,6 +389,14 @@
     },
     {
       "department": "JHS",
+      "level": "JHS 1",
+      "subject": "Creative Arts",
+      "notes_mode": "exam",
+      "period_minutes": 60,
+      "taxonomy": "jhs/creative-arts/basic-7.curriculum.json"
+    },
+    {
+      "department": "JHS",
       "level": "JHS 2",
       "subject": "Creative Arts",
       "notes_mode": "exam",
@@ -234,6 +434,30 @@
       "notes_mode": "exam",
       "period_minutes": 60,
       "taxonomy": "jhs/computing/basic-9.curriculum.json"
+    },
+    {
+      "department": "JHS",
+      "level": "JHS 1",
+      "subject": "Mathematics",
+      "notes_mode": "exam",
+      "period_minutes": 60,
+      "taxonomy": "jhs/mathematics/basic-7.curriculum.json"
+    },
+    {
+      "department": "JHS",
+      "level": "JHS 2",
+      "subject": "Mathematics",
+      "notes_mode": "exam",
+      "period_minutes": 60,
+      "taxonomy": "jhs/mathematics/basic-8.curriculum.json"
+    },
+    {
+      "department": "JHS",
+      "level": "JHS 3",
+      "subject": "Mathematics",
+      "notes_mode": "exam",
+      "period_minutes": 60,
+      "taxonomy": "jhs/mathematics/basic-9.curriculum.json"
     },
     {
       "department": "JHS",
@@ -286,7 +510,7 @@
     {
       "department": "JHS",
       "level": "JHS 1",
-      "subject": "Integrated Science",
+      "subject": "Science",
       "notes_mode": "exam",
       "period_minutes": 60,
       "taxonomy": "jhs/integrated-science/basic-seven.curriculum.json"
@@ -294,7 +518,7 @@
     {
       "department": "JHS",
       "level": "JHS 2",
-      "subject": "Integrated Science",
+      "subject": "Science",
       "notes_mode": "exam",
       "period_minutes": 60,
       "taxonomy": "jhs/integrated-science/basic-eight.curriculum.json"
@@ -302,10 +526,34 @@
     {
       "department": "JHS",
       "level": "JHS 3",
-      "subject": "Integrated Science",
+      "subject": "Science",
       "notes_mode": "exam",
       "period_minutes": 60,
       "taxonomy": "jhs/integrated-science/basic-nine.curriculum.json"
+    },
+    {
+      "department": "SHS",
+      "level": "SHS 1",
+      "subject": "Mathematics",
+      "notes_mode": "exam",
+      "period_minutes": 60,
+      "taxonomy": "senior-high/mathematics/shs-1.curriculum.json"
+    },
+    {
+      "department": "SHS",
+      "level": "SHS 2",
+      "subject": "Mathematics",
+      "notes_mode": "exam",
+      "period_minutes": 60,
+      "taxonomy": "senior-high/mathematics/shs-2.curriculum.json"
+    },
+    {
+      "department": "SHS",
+      "level": "SHS 3",
+      "subject": "Mathematics",
+      "notes_mode": "exam",
+      "period_minutes": 60,
+      "taxonomy": "senior-high/mathematics/shs-3.curriculum.json"
     }
   ]
 }

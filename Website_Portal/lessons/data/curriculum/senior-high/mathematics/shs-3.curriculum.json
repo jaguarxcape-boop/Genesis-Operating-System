@@ -1,0 +1,1020 @@
+{
+  "subject": "Mathematics",
+  "subject_code": "MATH",
+  "level": "SHS 3",
+  "level_code": "SHS3",
+  "country": "Ghana",
+  "subject_type": "core",
+  "curriculum_framework": "NaCCA 2023",
+  "source": {
+    "title": "Mathematics Curriculum for Secondary Education (SHS 1-3)",
+    "publisher": "National Council for Curriculum and Assessment (NaCCA), Ministry of Education, Ghana",
+    "year": 2023,
+    "reference": "September 2023 edition, Year 3 sections; source supplied by the user."
+  },
+  "curriculum_context": {
+    "scope": "Shared core Mathematics for Senior High School Years 1-3; the NaCCA document presents Mathematics as a common core curriculum rather than a programme-specific elective.",
+    "vision": "Prepare SHS graduates with relevant skills and competencies to progress and succeed in further studies, the world of work and adult life, and to become responsible citizens and lifelong learners.",
+    "approach": [
+      "Standards-based progression across SHS 1-3, building from JHS and supporting flexible learning pathways.",
+      "Interactive, learner-centred teaching that develops understanding, application, analysis and creation rather than recall alone.",
+      "Use inquiry-based, project-based, collaborative, problem-solving and differentiated learning, with mathematics applied to everyday life.",
+      "Integrate 21st-century competencies, ICT, literacy, numeracy, Social and Emotional Learning, Gender Equality and Social Inclusion, and shared Ghanaian values."
+    ],
+    "assessment": {
+      "approach": "Formative and summative assessment aligned with learning outcomes throughout the three-year programme.",
+      "depth_of_knowledge": [
+        "Level 1 Recall",
+        "Level 2 Skills of conceptual understanding",
+        "Level 3 Strategic reasoning",
+        "Level 4 Extended critical thinking and reasoning"
+      ]
+    },
+    "source_extraction_audit": {
+      "scope_and_sequence_reported": {
+        "content_standards": 40,
+        "learning_outcomes": 42,
+        "indicators": 108
+      },
+      "distinct_codes_and_table_rows_extracted": {
+        "content_standards": 40,
+        "learning_outcome_codes": 41,
+        "standard_indicator_pairs": 109
+      },
+      "note": "The source scope-and-sequence totals differ from the detailed curriculum tables. The extracted table rows and source codes are retained without inventing or silently dropping entries. The source also prints 1.4.3.LI.2 beneath content standard 1.4.1.CS.2; its printed code is preserved.",
+      "teaching_resources": "Not populated: extracted resource sections could not be reliably associated with sub-strands and require source-level review.",
+      "context_cleanup": "Known PDF font-encoding artifacts were removed from learning-outcome context; corrupted exemplar fragments were omitted."
+    }
+  },
+  "strands": [
+    {
+      "code": "3.1",
+      "name": "Numbers for Everyday Life",
+      "sub_strands": [
+        {
+          "code": "3.1.2",
+          "name": "Proportional Reasoning",
+          "learning_outcomes": [
+            {
+              "code": "3.1.2.LO.1",
+              "description": "Establish the validity of logical arguments and use it to make relevant decisions in solving problems.",
+              "context": "Communication and Collaboration: Learners communicate confidently and effectively to develop appropriate mathematics vocabulary for the concept of logical reasoning. Critical Thinking: Create sustainable discourse for learners to question norms, practices, and opinions; to reflect on one’s own values, perceptions and actions for decision-making as they engage in group and individual activities on logical reasoning. Integrated Problem-solving Competency: Engage learners in different problem-solving processes to develop viable, inclusive, and equitable solution options that promote sustainable learning outcomes as they engage in activities on logical reasoning. GESI: Learners having experienced a teaching approach that ensures gender equality and social inclusion, where they work with each other in an inclusive way; cross-sharing knowledge and understanding among groups and individuals lead them to: • Respect individuals of different backgrounds in their mathematics classroom and beyond. • Embrace diversity and practise inclusion in the mathematics classroom and beyond. • Examine and dispel misconceptions/myths about gender as they relate to the mathematics classroom, home management and human development. • Interrogate their stereotypes and biases about gender and the role members in a group play in the mathematics classroom and in home management. • Identify injustice, especially in recognition of the contributions of different groups and individuals to the effective management and maintenance of the mathematics classroom and home.  • Sensitive to the inter-relatedness of the various aspects of life even as they engage with others in the mathematics classroom and beyond. • Value and promote justice in the mathematics classroom, at home and in society. SEL: Creating opportunities for learners to build their Social Emotional Learning Competencies - Self- Awareness, Self-Management, Social Awareness, Relationship Skills and Responsible Decisions are integrated throughout all lessons to encourage inclusion. As part of achieving each learning outcome in the mathematics curriculum, the facilitator should apply the Social Emotional Learning strategies to ensure that learners are: • Self-reflecting and finding confidence • Exhibiting motivation and SMART goal-setting • Managing emotions and conflicts • Showing empathy and cooperation These may be done by the facilitator through modelling emotional self-regulation and decision- making, promoting positive self-talk with self-made portraits, creating a vision board, creating respectful icebreakers for healthy debates, encouraging diversity presentations, and learners writing on the sequence of their activities. National Core Values: Leadership and Respect for others’ views: Inculcate the habit of leadership through teamwork; respect for individuals’ views, beliefs, religions, and cultures through interactive and collaborative/group work in the course of learning of logical reasoning.",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking",
+                "GESI",
+                "SEL"
+              ]
+            },
+            {
+              "code": "3.1.2.LO.2",
+              "description": "Analyse the impact of variations and conduct simple investigations in solving date-to-day problems.",
+              "context": "Communication and Collaboration: Learners communicate confidently and effectively to develop appropriate mathematics vocabulary for the concept of variations. Strategic Competency: Make conscious efforts to enable learners to collectively develop and implement innovative actions that promote sustainability at their level, leading to the application of the concept of variations to lifelong learning and further studies. Critical Thinking: Create sustainable discourse for learners to question norms, practices, and opinions; to reflect on one’s values, perceptions and actions for decision-making as they engage in group and individual activities on variations. Innovation and Creativity: Make conscious efforts to enable learners develop and implement innovative and creative actions that reflect their level for application of the concept of variations to lifelong learning. GESI: Learners having experienced a teaching approach that ensures gender equality and social inclusion, where they work with each other in an inclusive way; cross-sharing knowledge and understanding among groups and individuals lead them to: Respect individuals of different backgrounds in their mathematics classroom and beyond. Embrace diversity and practise inclusion in the mathematics classroom and beyond. Examine and dispel misconceptions/myths about gender as they relate to the mathematics classroom, home management and human development. Interrogate their stereotypes and biases about gender and the role members in a group play in the mathematics classroom and in home management. Identify injustice, especially in recognition of the contributions of different groups and individuals to the effective management and maintenance of the mathematics classroom and home. Sensitive to the inter-relatedness of the various aspects of life even as they engage with others in the mathematics classroom and beyond. Value and promote justice in the mathematics classroom, at home and in society. SEL: Help learners to develop the ability to manage their emotions, thoughts, and behaviours as they interact in their mathematics classrooms and their groups in the learning of the concept of variations. Relationship Skills: Engage learners in the development of healthy and supportive relationships with their peers as they communicate with diverse individuals in the learning of the concept of variations in the everyday mathematics classroom and beyond. Responsible Decisions: Support learners to make responsible and caring choices to help improve their social interactions with others, make decisions and justify them in their mathematics classroom. National Core Values: Diversity: Promote respect for divergent views to ensure inclusivity in the mathematics learning environment, including the learning of the concept of variations.",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking",
+                "Strategic Competency",
+                "Creativity",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use interactive, differentiated and learner-centred mathematics activities, connect concepts to real-life problems, and build mathematical communication, reasoning and collaboration.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Creativity",
+              "Critical Thinking",
+              "GESI",
+              "SEL",
+              "Strategic Competency"
+            ],
+            "inclusion_and_wellbeing": "Use inclusive groupings and differentiated support; promote gender equality, social inclusion, respect, honesty and learners' social-emotional development as described in the official outcomes and pedagogical exemplars."
+          },
+          "teaching_resources": [],
+          "content_standards": [
+            {
+              "code": "3.1.2.CS.1",
+              "description": "Demonstrate conceptual understanding of logical reasoning to solve real-life problems.",
+              "indicators": [
+                {
+                  "code": "3.1.2.LI.1",
+                  "description": "Investigate to establish differences between variables in situational growth (symbolic logic) and apply it to real world situations.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity",
+                    "Critical Thinking",
+                    "GESI",
+                    "SEL",
+                    "Strategic Competency"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Investigate to establish differences between variables in situational growth (symbolic logic) and apply it to real world situations.",
+                    "Through think-pair-share: Establish the concept of logical reasoning, use it to compare statements and quantifiers, make intelligent guessing and judge the validity of logical arguments (including positive and negative statements), and ensure participation by all learners.",
+                    "Example: Make a declarative sentence and identify whether it is true or false. i.e. i. (False) ii. Accra is the capital city of Ghana. (True) iii. The earth is the third planet from the sun. (True)",
+                    "Positive Statement: Rain fell in northern Ghana today. Negative Statement: No rain fell in northern Ghana today."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ]
+                  }
+                },
+                {
+                  "code": "3.1.2.LI.2",
+                  "description": "Make intelligent guessing to establish valid arguments and draw logical conclusions.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity",
+                    "Critical Thinking",
+                    "GESI",
+                    "SEL",
+                    "Strategic Competency"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "code": "3.1.2.CS.2",
+              "description": "Demonstrate a conceptual understanding of proportionality in relation to variation and use it to solve real-life problems.",
+              "indicators": [
+                {
+                  "code": "3.1.2.LI.1",
+                  "description": "Use proportional reasoning to investigate the various types of variation (direct and inverse) and extend this to make generalisations.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity",
+                    "Critical Thinking",
+                    "GESI",
+                    "SEL",
+                    "Strategic Competency"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Use proportional reasoning to investigate the various types of variation (direct and inverse) and extend this to make generalisations.",
+                    "Using group/collaborative strategies, engage learners to establish the concepts of variation (direct, inverse variations), relate them to scientific concepts and use them to solve real life problems. Be aware of instilling leadership, respect for others’ opinions, commitment to excellence achievement, discipline and self-confidence and with supportive differentiated instruction to make appropriate generalisations through critical thinking and problem-solving strategies.",
+                    "Examples 1. Direct Variation: The growth of a variable results in the growth of another variable.",
+                    "Eg.2 The more kilometres you travel, the more petrol you will have to use (direct variation).",
+                    "2. Inverse Variation: The growth of a variable results in the degeneration of another variable.",
+                    "E.g. 3 The longer the term of your subscription, the less you will have to pay per year.",
+                    "E.g. 4 varies inversely as if there exists a real number such that."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ]
+                  }
+                },
+                {
+                  "code": "3.1.2.LI.2",
+                  "description": "Use proportional reasoning to investigate the various types of variation (joint and partial) and extend this to make generalisations.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity",
+                    "Critical Thinking",
+                    "GESI",
+                    "SEL",
+                    "Strategic Competency"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Example 1 1. Joint Variation",
+                    "2. Partial Variation",
+                    "Establish the equation of a straight line as an example of a variation of this form: y ax c= + where the value 𝑦𝑦 is partly constant and partly varies as the value 𝑥𝑥."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ]
+                  }
+                },
+                {
+                  "code": "3.1.2.LI.3",
+                  "description": "Carry out mini real-life investigations to solve problems involving logical reasoning within their local community.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity",
+                    "Critical Thinking",
+                    "GESI",
+                    "SEL",
+                    "Strategic Competency"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "3.2",
+      "name": "Algebraic Reasoning",
+      "sub_strands": [
+        {
+          "code": "3.2.2",
+          "name": "Patterns and Relationships",
+          "learning_outcomes": [
+            {
+              "code": "3.2.2.LO.1",
+              "description": "Solve problems on quadratic functions and equations, including real-life problems.",
+              "context": "Communication and Collaboration: Learners communicate confidently and effectively to develop appropriate mathematics vocabulary for the concept of quadratic functions and equations. Strategic Competency: Make conscious efforts to enable learners to collectively develop and implement innovative actions that promote sustainability at their level, leading to the application of the concept of quadratic functions and equations to lifelong learning and further studies. Critical Thinking: Create sustainable discourse for learners to question norms, practices, and opinions; to reflect on one’s own values, perceptions and actions for decision-making as they engage in group and individual activities on quadratic functions and equations. Integrated Problem-solving Competency: Engage learners in different problem-solving processes to develop viable, inclusive, and equitable solution options that promote sustainable learning outcomes as they engage in activities on circles. GESI: Learners have experienced a teaching approach that ensures gender equality and social inclusion, where they work with each other in an inclusive way; cross-sharing knowledge and understanding among groups and individuals lead them to: • Respect individuals of different backgrounds in their mathematics classroom and beyond. • Embrace diversity and practise inclusion in the mathematics classroom and beyond. • Examine and dispel misconceptions/myths about gender as they relate to the mathematics classroom, home management and human development. • Interrogate their stereotypes and biases about gender and the role members in a group play in the mathematics classroom and in home management. • Identify injustice, especially in recognition of the contributions of different groups and individuals to the effective management and maintenance of the mathematics classroom and home. • Sensitive to the inter-relatedness of the various aspects of life even as they engage with others in the mathematics classroom and beyond.",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking",
+                "Strategic Competency",
+                "GESI"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use interactive, differentiated and learner-centred mathematics activities, connect concepts to real-life problems, and build mathematical communication, reasoning and collaboration.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking",
+              "GESI",
+              "Strategic Competency"
+            ],
+            "inclusion_and_wellbeing": "Use inclusive groupings and differentiated support; promote gender equality, social inclusion, respect, honesty and learners' social-emotional development as described in the official outcomes and pedagogical exemplars."
+          },
+          "teaching_resources": [],
+          "content_standards": [
+            {
+              "code": "3.2.2.CS.1",
+              "description": "Demonstrate understanding of the concept of quadratic functions and equations and solve real-life problems with them.",
+              "indicators": [
+                {
+                  "code": "3.2.2.LI.1",
+                  "description": "Identify and solve quadratic equations.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "GESI",
+                    "Strategic Competency"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Using group Work/Collaborative Learning strategy: review learners’ knowledge of quadratic expressions, deal with their misconceptions about such concepts, and extend the ideas to quadratic equations and functions using GeoGebra.",
+                    "Example: A quadratic expression contains only a quadratic term, and it is in the form 𝑎𝑎𝑥𝑥2 + 𝑏𝑏𝑥𝑥 + 𝑐𝑐. Where 𝑎𝑎. , 𝑏𝑏. , 𝑐𝑐 are constants and 𝑎𝑎 ≠ 0 example 2𝑥𝑥2 + 2𝑥𝑥 − 6 while a quadratic equation contains a quadratic expression that is equal to any other expression. It is also in the form 𝑎𝑎𝑥𝑥2 + 𝑏𝑏𝑥𝑥 + 𝑐𝑐 = 0. Example 2𝑥𝑥2 + 2𝑥𝑥 − 6 = 6.",
+                    "Using group Work/Collaborative learning strategy: review learners’ knowledge on how to solve quadratic expressions using the factorization method.",
+                    "Example: Factorise 𝑥𝑥2 − 2𝑥𝑥 − 3 completely.",
+                    "Solution: Find two numbers that, if you multiply, will give you -3, but if you add, will give you −2. 𝑥𝑥2 − 3𝑥𝑥 + 𝑥𝑥 − 3 (𝑥𝑥2 − 3𝑥𝑥)(𝑥𝑥 − 3) Factor the common factors out. 𝑥𝑥(𝑥𝑥 − 3) + 1(𝑥𝑥 − 3) Add the terms outside and multiply by one of the common terms to give the final result. (𝑥𝑥 + 1)(𝑥𝑥 − 3)",
+                    "Collaborative Learning: In convenient groups, engage learners to explore why 𝑎𝑎 ≠ 0 in a quadratic equation.",
+                    "Example: Learners should be encouraged to put the value of 𝑎𝑎 = 0 into the standard form of a quadratic equation.",
+                    "Think-pair-share activities: In pairs, task learners to solve a contextual problem that involves quadratic equations using the factorisation method.",
+                    "Example: Solve the following equations. 1. 𝑥𝑥2 − 9𝑥𝑥 = 14 2. 2𝑥𝑥2 − 5𝑥𝑥 = 3 3. (𝑥𝑥 − 2)(𝑥𝑥 + 6) = 0 4. 𝑥𝑥2 − 16",
+                    "Example: Madam Alamisi has a rectangular board of area 14𝑚𝑚2 and perimeter of 18 metres. Find the dimensions of her rectangular board.",
+                    "Solution: Let w = width, and l = length",
+                    "Think: 2𝑙𝑙 + 2𝑤𝑤 = 18 … … … 1 ⇒ 𝑤𝑤 = 9 − 𝑙𝑙 … … … 2 𝑙𝑙 × 𝑤𝑤 = 14 … … … 3 𝑙𝑙(9 − 𝑙𝑙) = 14 9𝑙𝑙 − 𝑙𝑙2 = 14 𝑙𝑙2 − 9𝑙𝑙 + 14 = 0 (𝑙𝑙 − 2)(𝑙𝑙 − 7) = 0 ∴ 𝑙𝑙 = 2 𝑎𝑎𝑎𝑎𝑎𝑎7 𝑤𝑤 = 7, 𝑤𝑤ℎ𝑒𝑒𝑎𝑎 𝑙𝑙 𝑖𝑖𝑖𝑖 2 𝑤𝑤 = 2, 𝑤𝑤ℎ𝑒𝑒𝑎𝑎 𝑙𝑙 𝑖𝑖𝑖𝑖 7 ∴ 2 × 7 = 14 and 2(2) + 2(7) = 18"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ]
+                  }
+                },
+                {
+                  "code": "3.2.2.LI.2",
+                  "description": "Solve quadratic equations graphically and find the maximum and minimum points of quadratic graphs.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "GESI",
+                    "Strategic Competency"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Using Talk for Learning, Review, through a whole class discussion, learners’ knowledge on how to draw graphs of a linear equation, deal with their misconceptions about such concepts, and extend the ideas to draw the graph of quadratic functions.",
+                    "Experiential Learning: In convenient groups, engage learners to draw and identify the properties of a quadratic graph. Offer positive support when students are having difficulties with self-regulation.",
+                    "Example: The graph of a quadratic function is a U-shaped curve called a parabola.",
+                    "It has an extreme point, or a turning point, called the verte. If the parabola opens up, the vertex or the point represents the lowest point on the graph or the minimum value of the quadratic function.",
+                    "If the parabola opens down, the vertex or the turning point represents the highest point on the graph, or the maximum value.",
+                    "The graph is also symmetric with a vertical line drawn through the vertex, called the axis of symmetry",
+                    "Graph of a parabola showing the x and y intercepts, vertex, and axis of symmetry.",
+                    "Think-pair share: Using pair activities, solve quadratic problems using the graphical method.",
+                    "Examples: i. Draw the graph of 𝑦𝑦 = 𝑥𝑥2 + 2𝑥𝑥 + 1 in an interval −3 ≤ 𝑥𝑥 ≤ 1 investigate and justify the effect of the graph if a. The value of 𝑎𝑎 changes b. The value of 𝑏𝑏 changes c. The value of 𝑐𝑐 changes. d. The value of 𝑎𝑎 < 0 or negative",
+                    "Solution: To draw the graph of a quadratic function, make a table with the values of x given to help you find the values of y, which will help you draw the graph of the quadratic functions given. 𝑥𝑥 -3 -2 -1 0 1 𝑦𝑦 4 1 0 1 4",
+                    "ii. Make a table of values for the equation 𝑦𝑦 = −2𝑥𝑥2 + 4𝑥𝑥 + 2 and determine the maximum point, maximum value, and the roots of the parabola."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ]
+                  }
+                },
+                {
+                  "code": "3.2.2.LI.3",
+                  "description": "Identify and explain the axis of symmetry, write its equation and solve linear and quadratic equations simultaneously using graphs.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "GESI",
+                    "Strategic Competency"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "In collaborative and gender-responsive groups, use an integrated learning approach to establish, analyse and interpret quadratic graphs using diagrams to carry out investigation on quadratic equations concurrently through problem-solving approaches.",
+                    "Using Problem-based Learning in a whole class discussion, identify and brainstorm the meaning of axes of symmetry.",
+                    "Example 1: The axis or line of symmetry is a line that divides the graph into two equal parts."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ]
+                  }
+                },
+                {
+                  "code": "3.2.2.LI.4",
+                  "description": "Use quadratic graphs to solve related equations and solve real-life problems to find the range of values of (x) for which the other value (y) is increasing or decreasing and the range of values (x) for which the other value (y) is positive or negative.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "GESI",
+                    "Strategic Competency"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Using Talk for Learning in a GESI-aware class discussion, engage learners to investigate the range of values of x for which y increases or decreases.",
+                    "Example 1: Find the range of values of x for which y is increasing using the table of values of a quadratic equation.",
+                    "Example 2: Find the range of values of x for which y is increasing using the graph of a quadratic equation.",
+                    "x 2x"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "3.3",
+      "name": "Geometry Around Us",
+      "sub_strands": [
+        {
+          "code": "3.3.1",
+          "name": "Spatial Sense",
+          "learning_outcomes": [
+            {
+              "code": "3.3.1.LO.1",
+              "description": "Draw circles for given radii and use the circle theorems; identify the tangent as perpendicular to the radius at the point of contact and verify that tangents drawn from an external point to the same circle are equal when measured from their point of contact.",
+              "context": "Strategic Competency: Make conscious efforts to enable learners to collectively develop and implement innovative actions that promote sustainability at their level, leading to the application of the concept of circles to lifelong learning and further studies. Critical Thinking: Create sustainable discourse for learners to question norms, practices, and opinions; to reflect on one’s own values, perceptions and actions for decision-making as they engage in group and individual activities about circles. Integrated Problem-solving Competency: Engage learners in different problem-solving processes to develop viable, inclusive, and equitable solution options that promote sustainable learning outcomes as they engage in activities in circles. Innovation and Creativity: Make conscious efforts to enable learners to develop and implement innovative and creative actions that reflect their level for application of the concept of circles to lifelong learning. GESI: Learners having experienced a teaching approach that ensures gender equality and social inclusion, where they work with each other in an inclusive way; cross-sharing knowledge and understanding among groups and individuals lead them to: • Respect individuals of different backgrounds in their mathematics groups and beyond. • Embrace diversity and practise inclusion in the mathematics classroom and beyond. • Examine and dispel misconceptions/ myths about gender as they relate to the learning of mathematics, home management and human development. • Interrogate their stereotypes and biases about gender and the role members in a group play in the mathematics classroom and in home management. • Identify injustice, especially in recognition of the contributions of different groups and individuals to the effective management and maintenance of the mathematics classroom and home. • Sensitive to the inter-relatedness of the various aspects of life even as they engage with others in the mathematics classroom and beyond. • Value and promote justice in the mathematics classroom, at home and in society.",
+              "core_competencies": [
+                "Critical Thinking",
+                "Strategic Competency",
+                "Creativity",
+                "GESI"
+              ]
+            },
+            {
+              "code": "3.3.1.LO.2",
+              "description": "Perform geometric construction of quadrilaterals and given loci.",
+              "context": "Communication and Collaboration: Learners communicate confidently and effectively to develop appropriate mathematics vocabulary for the concept of geometric construction of quadrilaterals. Technology Literacy Skills: Initiate mathematical thinking process to solve challenging problems on geometric construction of quadrilaterals using appropriate IT tools to boost their interest and desire to solve more problems on their own. GESI: Learners having experienced a teaching approach that ensures gender equality and social inclusion, where they work with each other in an inclusive way; cross-sharing knowledge and understanding among groups and individuals lead them to: • Respect individuals of different backgrounds in their mathematics groups and beyond. • Embrace diversity and practise inclusion in the mathematics classroom and beyond.",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Technology Literacy Skills",
+                "GESI"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use interactive, differentiated and learner-centred mathematics activities, connect concepts to real-life problems, and build mathematical communication, reasoning and collaboration.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Creativity",
+              "Critical Thinking",
+              "GESI",
+              "Strategic Competency",
+              "Technology Literacy Skills"
+            ],
+            "inclusion_and_wellbeing": "Use inclusive groupings and differentiated support; promote gender equality, social inclusion, respect, honesty and learners' social-emotional development as described in the official outcomes and pedagogical exemplars."
+          },
+          "teaching_resources": [],
+          "content_standards": [
+            {
+              "code": "3.3.1.CS.1",
+              "description": "Demonstrate a conceptual understanding of spatial sense with respect to circles and their theorems and apply its properties to solve everyday life problems.",
+              "indicators": [
+                {
+                  "code": "3.3.1.LI.1",
+                  "description": "Identify parts of a circle and draw circles for given radii and through points.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity",
+                    "Critical Thinking",
+                    "GESI",
+                    "Strategic Competency",
+                    "Technology Literacy Skills"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ]
+                  }
+                },
+                {
+                  "code": "3.3.1.LI.2",
+                  "description": "Discuss the circle theorems by identifying the statements, proofs, examples and applications.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity",
+                    "Critical Thinking",
+                    "GESI",
+                    "Strategic Competency",
+                    "Technology Literacy Skills"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Using think-pair-share activities, learners discuss the various circle theorem statements. Encourage students to have a decision-making role related to classroom activities and rules.",
+                    "Example: Circle Theorems Statements • The angle subtended by a chord at the centre is twice the angle subtended by it at the circumference. • The angle subtended by the diameter at the circumference is a right angle. • The angles subtended at the circumference by the same arc are equal. • Two equal chords subtend equal angles at the centre of the circle. • If the angles subtended by two chords at the centre are equal, then the two chords are equal. • The opposite angles in a cyclic quadrilateral are supplementary. • The angle between the radius and the tangent at the point of contact is 90 degrees.",
+                    "Think-pair-share activities: In pairs, discuss the various circle theorem proofs.",
+                    "Example: Circle Theorems Proofs",
+                    "Theorem 1: The angle subtended by a chord at the centre is twice the angle subtended by it at the circumference.",
+                    "There are two triangles formed: ΔOAC and ΔOBC. So, we make the following observations. In ΔOAC, ∠OAC = ∠OCA because OA = OC (OA and OC being the radii. Angles opposite to equal sides are equal). In ΔOBC, ∠OBC = ∠OCB because OB = OC (OB and OC being the radii. Angles opposite to equal sides are equal). Hence, using the exterior angle theorem, we get, ∠AOD= 2×∠ACO ⋯ (1) ∠DOB= 2×∠OCB ⋯ (2) Add equations (1) and (2): ∠AOD+ ∠DOB= 2× (∠ACO+ ∠OCB) ⇒ ∠AOB= 2× ∠ACB",
+                    "Theorem 2: The angle subtended by the diameter at the circumference is a right angle.",
+                    "Proof: Consider the figure below, where AB is the diameter of the circle. We need to prove that ∠ACB= 90°"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ]
+                  }
+                },
+                {
+                  "code": "3.3.1.LI.3",
+                  "description": "Identify the tangent as perpendicular to the radius at the point of contact and verify the Alternate Segment Theorem.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity",
+                    "Critical Thinking",
+                    "GESI",
+                    "Strategic Competency",
+                    "Technology Literacy Skills"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Group discussions: In convenient groups, learners discuss the concept of tangent and prove that the tangent at the point of contact with the circumference of the circle is perpendicular to the radius."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ]
+                  }
+                },
+                {
+                  "code": "3.3.1.LI.4",
+                  "description": "Verify that tangents drawn from an external point to the same circle are equal when measured from their point of contact.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity",
+                    "Critical Thinking",
+                    "GESI",
+                    "Strategic Competency",
+                    "Technology Literacy Skills"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Group discussions: In convenient groups, learners discuss the concept and prove that tangents drawn from an external point to the same circle are equal when measured from their point of contact. Use technology Literacy Skills, combined problem-solving competency, and critical thinking skills to enable creative and innovative techniques about circle theorems to verify tangents drawn from an external point to the same circle and equal when measured from their point of contact."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "code": "3.3.1.CS.2",
+              "description": "Demonstrate knowledge and understanding of geometrical construction, use the knowledge to construct plane shapes and apply these in the world around them.",
+              "indicators": [
+                {
+                  "code": "3.3.1.LI.1",
+                  "description": "Recall the construction of various angles such as 75°, 105°, 135° and 150°.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity",
+                    "Critical Thinking",
+                    "GESI",
+                    "Strategic Competency",
+                    "Technology Literacy Skills"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Recall the construction of various angles such as 75°, 105°, 135° and 150°.",
+                    "Group discussions: In convenient groups, learners discuss and draw various angles using the appropriate mathematical tools and/or technology.",
+                    "Example: Construct the following angles and verify by measuring them with a protractor: (i) 75° (ii) 105° (iii) 135°",
+                    "Solution (i) Angle 75° We need to construct two adjacent angles of 60°. The second angle should be bisected twice to get a 15° angle. 75° = 60° + 15° 15° = 30°/2 = (60/2) ÷ 2"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ]
+                  }
+                },
+                {
+                  "code": "3.3.1.LI.2",
+                  "description": "Construct a triangle or quadrilateral under given conditions.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity",
+                    "Critical Thinking",
+                    "GESI",
+                    "Strategic Competency",
+                    "Technology Literacy Skills"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Construct a triangle or quadrilateral under given conditions.",
+                    "Construct a triangle or quadrilateral under given conditions. Group discussions: In small groups, learners draw various triangles and quadrilaterals using the appropriate technology tools to enable creative and innovative techniques to construct and verify a triangle or a quadrilateral under given conditions. Example 1: Construct a triangle ABC with given conditions. (i) AB = 7 cm, AC = 6.5 cm and ∠A = 120°.",
+                    "Group discussions: In small groups, learners draw various triangles and quadrilaterals using the appropriate technology tools to enable creative and innovative techniques to construct and verify a triangle or a quadrilateral under given conditions.",
+                    "Example 1: Construct a triangle ABC with given conditions. (i) AB = 7 cm, AC = 6.5 cm and ∠A = 120°."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ]
+                  }
+                },
+                {
+                  "code": "3.3.1.LI.3",
+                  "description": "Construct a particular locus for a given condition.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity",
+                    "Critical Thinking",
+                    "GESI",
+                    "Strategic Competency",
+                    "Technology Literacy Skills"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Group discussions: Learners discuss the concept of loci and draw various loci for triangles and quadrilaterals using the appropriate mathematical and IT tools to boost their interest and desire to solve more problems on their own."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "3.3.2",
+          "name": "Measurement",
+          "learning_outcomes": [
+            {
+              "code": "3.3.2.LO.1",
+              "description": "Draw graphs of given trigonometric functions and use them to determine equations and solve related problems.",
+              "context": "Communication and Collaboration: Learners communicate confidently and effectively to develop appropriate mathematics vocabulary for the concept of trigonometry. Technology Literacy Skills: Initiate mathematical thinking process to solve challenging problems on trigonometric functions using appropriate IT tools to boost their interest and desire to solve more problems on their own. Critical Thinking: Create sustainable discourse for learners to question norms, practices, and opinions; to reflect on one’s own values, perceptions and actions for decision-making as they engage in group and individual activities on trigonometry. Integrated Problem-solving Competency: Engage learners in different problem-solving processes to develop viable, inclusive, and equitable solution options that promote sustainable learning outcomes as they engage in activities on trigonometry. Innovation and Creativity: Make conscious efforts to enable learners develop and implement innovative and creative actions that reflect their level for application of the concept of trigonometry to lifelong learning. GESI: Learners having experienced a teaching approach that ensures gender equality and social inclusion, where they work with each other in an inclusive way; cross-sharing knowledge and understanding among groups and individuals lead them to: • Respect individuals of different backgrounds in their mathematics groups and beyond. • Embrace diversity and practise inclusion in the mathematics classroom and beyond. • Examine and dispel misconceptions/ myths about gender as they relate to the learning of mathematics, home management and human development. • Interrogate their stereotypes and biases about gender and the role members in a group play in mathematics and in home management. • Identify injustice, especially in recognition of the contributions of different groups and individuals to the effective management and maintenance of the mathematics classroom and home. • Value and promote justice in the mathematics classroom, at home and in society. SEL: Creating opportunities for learners to build their Social Emotional Learning Competencies - Self-",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking",
+                "Technology Literacy Skills",
+                "Creativity",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use interactive, differentiated and learner-centred mathematics activities, connect concepts to real-life problems, and build mathematical communication, reasoning and collaboration.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Creativity",
+              "Critical Thinking",
+              "GESI",
+              "SEL",
+              "Technology Literacy Skills"
+            ],
+            "inclusion_and_wellbeing": "Use inclusive groupings and differentiated support; promote gender equality, social inclusion, respect, honesty and learners' social-emotional development as described in the official outcomes and pedagogical exemplars."
+          },
+          "teaching_resources": [],
+          "content_standards": [
+            {
+              "code": "3.3.2.CS.1",
+              "description": "Demonstrate conceptual understanding of trigonometric graphs and use them to solve trigonometric equations.",
+              "indicators": [
+                {
+                  "code": "3.3.2.LI.1",
+                  "description": "Draw graphs of given trigonometric functions and use them to solve related problems.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity",
+                    "Critical Thinking",
+                    "GESI",
+                    "SEL",
+                    "Technology Literacy Skills"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Group discussion: Learners discuss Sine, Cosine and Tangent graphs with examples. Encourage learners to behave and work in a controlled way, which involves obeying mathematical rules, principles and standards, leading to self-directed learning.",
+                    "Example 1 What is the plot of sin' The Sine Function has this beautiful up-down curve (which repeats every 2π radians, or 360°). It starts at 0, heads up to 1 by π/2 radians (90°) and then heads down to −1.",
+                    "What is the plot of cosine' Cosine is just like Sine, but it starts at 1 and heads down until π radians (180°) and then heads up again.",
+                    "The combined graph of sine and cosine functions can be represented as follows.",
+                    "What is the plot of the tangent' The Tangent function has a completely different shape ... it goes between negative and positive Infinity, crossing through 0 and at every π radian (180°), as shown on this plot. At π/2 radians (90°), and at −π/2 (−90°), 3π/2 (270°), etc., the function is officially undefined because it could be positive Infinity or negative Infinity."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ]
+                  }
+                },
+                {
+                  "code": "3.3.2.LI.2",
+                  "description": "Use trigonometric graphs to determine equations.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity",
+                    "Critical Thinking",
+                    "GESI",
+                    "SEL",
+                    "Technology Literacy Skills"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "In convenient group discussions, demonstrate and task learners to determine equations using trigonometric graphs. Engage learners in the development of healthy and supportive relationships with their peers as they communicate with diverse individuals in their groups."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "3.4",
+      "name": "Making Sense of and Using Data",
+      "sub_strands": [
+        {
+          "code": "3.4.1",
+          "name": "Statistical Reasoning and its Application in Real Life",
+          "learning_outcomes": [
+            {
+              "code": "3.4.1.LO.1",
+              "description": "Establish simple mathematical relationships between two variables in a given observational or experimental context; illustrate using scatter graphs and use them to solve and/or pose problems.",
+              "context": "Critical Thinking: Create sustainable discourse for learners to question norms, practices, and opinions; to reflect on one’s own values, perceptions and actions for decision-making as they engage in group and individual activities on data handling involving simple mathematical relationships of bivariate data. Integrated Problem-solving Competency: Engage learners in different problem-solving processes to develop viable, inclusive, and equitable solution options that promote sustainable learning outcomes as they engage in activities on data handling involving simple mathematical relationships of bivariate data. Innovation and Creativity: Make conscious efforts to enable learners develop and implement innovative and creative actions that reflect their level for application of data handling involving simple mathematical relationships of bivariate data. GESI: Learners having experienced a teaching approach that ensures gender equality and social inclusion, where they work with each other in an inclusive way; cross-sharing knowledge and understanding among groups and individuals lead them to: • Respect individuals of different backgrounds in their groups. • Examine and dispel misconceptions/ myths about gender as they relate to the teaching and learning of mathematics. • Interrogate their stereotypes and biases about gender and the role members in a group play in mathematics and in home management. • Value and promote justice in the mathematics classroom, at home and in society. SEL: Creating opportunities for learners to build their Social Emotional Learning Competencies - Self-Awareness, Self- Management, Social Awareness, Relationship Skills and Responsible Decisions are integrated throughout all lessons to encourage inclusion. As part of achieving each learning outcome in",
+              "core_competencies": [
+                "Critical Thinking",
+                "Creativity",
+                "GESI",
+                "SEL"
+              ]
+            },
+            {
+              "code": "3.4.1.LO.2",
+              "description": "Compare different datasets and use mathematical vocabulary and language (concretely, pictorially, symbolically, spoken or written, etc.) to contribute to mathematical and everyday discussions using valid and reliable data to explain and justify the information produced from the data. the mathematics curriculum, the facilitator should apply the Social Emotional Learning strategies to ensure that learners are: ȉ Self-reflecting and finding confidence ȉ Exhibiting motivation and SMART goal- setting ȉ Managing emotions and conflicts ȉ Showing empathy and cooperation",
+              "context": "These may be done by the facilitator through modelling emotional self-regulation and decision-making, promoting positive self-talk with self-made portraits, creating a vision board, creating respectful icebreakers for healthy debates, encouraging diversity presentations, and learners writing on the sequence of their activities.. National Core Values: Leadership and Respect for others’ views: Inculcate the habit of leadership through teamwork, respect for individuals’ views, beliefs, religions, and cultures through interactive and collaborative/group work. Diversity: Promote respect for divergent views to ensure inclusivity in the mathematics learning environment. Equity: Develop fair and impartial opportunities or resources for learners devoid of unwanted segregation or discrimination among learners.",
+              "core_competencies": []
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use interactive, differentiated and learner-centred mathematics activities, connect concepts to real-life problems, and build mathematical communication, reasoning and collaboration.",
+            "core_competencies": [
+              "Creativity",
+              "Critical Thinking",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Use inclusive groupings and differentiated support; promote gender equality, social inclusion, respect, honesty and learners' social-emotional development as described in the official outcomes and pedagogical exemplars."
+          },
+          "teaching_resources": [],
+          "content_standards": [
+            {
+              "code": "3.4.1.CS.1",
+              "description": "Demonstrate understanding of data handling involving simple mathematical relationships of bivariate data in observational and experimental contexts. Establish simple mathematical relationships between two variables in a given observational or experimental context; illustrate using scatter graphs and use them to solve and/or pose problems.",
+              "indicators": [
+                {
+                  "code": "3.4.1.LI.1",
+                  "description": "Establish simple mathematical relationships between two variables in a given observational or experimental context; illustrate using scatter graphs and use them to solve and/or pose problems.",
+                  "core_competencies": [
+                    "Creativity",
+                    "Critical Thinking",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Establish simple mathematical relationships between two variables in a given observational or experimental context; illustrate using scatter graphs and use them to solve and/or pose problems.",
+                    "Encourage learners to use technology Literacy Skills, combined problem-solving competency and critical thinking skills to collect data from an observational study in which, for example, the interest is the relationship between weight and height to establish mathematical relationships of bivariate data in observational and experimental context and use them to solve related problems.",
+                    "Project-based Learning: In convenient groups, task learners to collect data of interest within or outside the school community (including using social media platforms or any technological means for collecting data). Provide opportunities for students to evaluate various real-world scenarios and make decisions based on the data at hand.",
+                    "Examples of data collected are presented in the tables below.",
+                    "i. ii. iii. iv. v.",
+                    "i. Identify which table does not show bivariate data. ii. Identify the independent and dependent variables in the tables that show bivariate data. iii. What effect has the number of litres of fuel used on the number of kilometres driven' (Learners should note the relationship between the two variables.) Meat (kg) Price 1 14 2 28 3 32 5 70",
+                    "Litres Km Driven 20 160 30 240 45 360 50 400",
+                    "Score Frequency 10 2 20 6 35 4 50 3"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ]
+                  }
+                },
+                {
+                  "code": "3.4.1.LI.2",
+                  "description": "Collect data from an experimental study in which the interest is based on treatment and non-treatment (control) groups. Illustrate the data using scatter graphs and find the relationship between the variables, if any.",
+                  "core_competencies": [
+                    "Creativity",
+                    "Critical Thinking",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Experiential and Project-based Learning: In convenient groups, task learners to interpret data presented in graphs (scatter plots), draw conclusions and give justification for the conclusions.",
+                    "Example 1: A reading test is given to 10 learners in Basic 6. They then participated in an extensive reading programme. After participating in the programme (group manipulated), they were retested. The data collected was organised and plotted as a scatterplot (the ordered pair of scores for each learner) as follows:",
+                    "In small groups, study the scatterplot (using the skills for plotting and interpreting points on a graph sheet), find the relationship between Pre-intervention Reading Test Scores and Post-intervention Reading Test Scores, do a comparison, draw a conclusion and justify the conclusion."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "code": "3.4.1.CS.2",
+              "description": "Demonstrate the ability to compare different data sets and use appropriate vocabulary to contribute to mathematical and everyday discussions and make inferences about the information gathered.",
+              "indicators": [
+                {
+                  "code": "3.4.1.LI.1",
+                  "description": "Compare the quality of different datasets using knowledge and skills acquired from data analysis techniques you learned in earlier statistics work.",
+                  "core_competencies": [
+                    "Creativity",
+                    "Critical Thinking",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ]
+                  }
+                },
+                {
+                  "code": "3.4.1.LI.2",
+                  "description": "Discuss data information published in local and/or international media platforms (local and international TV stations, newspapers, journals, etc.) by making useful inferences from the data to draw conclusions and/or to explain other phenomena.",
+                  "core_competencies": [
+                    "Creativity",
+                    "Critical Thinking",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Discuss data information published in local and/or international media platforms (local and international TV stations, newspapers, journals, etc.) by making useful inferences from the data to draw conclusions and/or to explain other phenomena.",
+                    "Discuss data information published in local and/or international media platforms (local and international TV stations, newspapers, journals, etc.) by making useful inferences from the data to draw conclusions and/or to explain other phenomena. Group discussions: In small groups, learners discuss data published on a local media platform and draw conclusions with justifications. Encourage tolerance among learners as they work in groups by creating opportunities for Collaborative Learning through mixed-ability grouping within a differentiated mathematics classroom instruction and assessment. Example: As part of a study to understand the impact and effect of illegal mining (galamsey) towards the socio-economic development of mining communities, a case study was carried out in Kenyasi in the Brong Ahafo Region. The chart below shows the educational background of the respondents interviewed for the study."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "3.4.2",
+          "name": "Probability/Chance",
+          "learning_outcomes": [
+            {
+              "code": "3.4.2.LO.1",
+              "description": "Explain how a given probability from print and electronic media influences individual decisions; select and analyse real-life data to solve problems involving the probability of two dependent and independent events.",
+              "context": "Communication and Collaboration: Learners communicate confidently and effectively to develop appropriate mathematics vocabulary for the probability of two dependent and independent events through teamwork. Technology Literacy Skills: Initiate mathematical thinking process to solve challenging problems on probability using appropriate IT tools to boost their interest and desire to solve more problems on their own. Critical Thinking: Create sustainable discourse for learners to question norms, practices, and opinions; to reflect on one’s own values, perceptions and actions for decision-making as they engage in group and individual activities on probability concepts. Innovation and Creativity: Make conscious efforts to enable learners to develop and implement innovative and creative actions that reflect their level for application of the concept of probability to lifelong learning. GESI: Learners having experienced a teaching approach that ensures gender equality and social inclusion, where they work with each other in an inclusive way; cross-sharing knowledge and understanding among groups and individuals lead them to: • Respect individuals of different backgrounds in their mathematics classroom and beyond. • Examine and dispel misconceptions/ myths about gender as they relate to their mathematics classroom, home management and human development. • Interrogate their stereotypes and biases about gender and the role men and women play in the mathematics classroom and home management. • Identify injustice, especially in recognition of the contributions of different groups and individuals to the effective management of their groups and the general mathematics classroom and maintenance of the home. • Sensitive to the interrelatedness of the various aspects of life through the application of the various mathematics concepts to real life. • Value and promote justice in the mathematics classroom, at home and in society. SEL: Creating opportunities for learners to build their Social Emotional Learning Competencies - Self- Awareness, Self-Management, Social Awareness, Relationship Skills and Responsible Decisions are integrated throughout all lessons to encourage inclusion. As part of achieving each learning outcome in the mathematics curriculum, the facilitator should apply Social Emotional Learning strategies to ensure that learners are: • Self-reflecting and finding confidence • Exhibiting motivation and SMART goal-setting • Managing emotions and conflicts • Showing empathy and cooperation These may be done by the facilitator through modelling emotional self-regulation and decision- making, promoting positive self-talk with self-made portraits, creating a vision board, creating respectful icebreakers for healthy debates, encouraging diversity presentations, and learners writing on the sequence of their activities. National Core Values: Leadership and Respect for others’ views: Inculcate the habit of leadership through teamwork respect for individuals’ views, beliefs, religions, and cultures through interactive and collaborative/group work. Diversity: Promote respect for divergent views to ensure inclusivity in the mathematics learning environment.",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking",
+                "Technology Literacy Skills",
+                "Creativity",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use interactive, differentiated and learner-centred mathematics activities, connect concepts to real-life problems, and build mathematical communication, reasoning and collaboration.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Creativity",
+              "Critical Thinking",
+              "GESI",
+              "SEL",
+              "Technology Literacy Skills"
+            ],
+            "inclusion_and_wellbeing": "Use inclusive groupings and differentiated support; promote gender equality, social inclusion, respect, honesty and learners' social-emotional development as described in the official outcomes and pedagogical exemplars."
+          },
+          "teaching_resources": [],
+          "content_standards": [
+            {
+              "code": "3.4.2.CS.1",
+              "description": "Demonstrate an understanding of the role of probability in society and apply probability reasoning to analyse and make useful predictions about everyday life events. Identify examples from print and electronic media, e.g., newspapers, television, and the Internet, where probability is used, and explain how the given probability influences individual decisions.",
+              "indicators": [
+                {
+                  "code": "3.4.2.LI.1",
+                  "description": "Identify examples from print and electronic media, such as newspapers, television, and the Internet, where probability is used, and explain how the given probability influences individual decisions.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity",
+                    "Critical Thinking",
+                    "GESI",
+                    "SEL",
+                    "Technology Literacy Skills"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Identify examples from print and electronic media, such as newspapers, television, and the Internet, where probability is used, and explain how the given probability influences individual decisions.",
+                    "Encourage learners to use their communication skills, combined problem-solving competencies and critical thinking skills to discuss the role of probability in society by applying probability reasoning to investigate and make useful guesses about everyday life events and use them to make judgements and suitable decisions in their everyday activities.",
+                    "Group discussions: In small groups, task learners to list and present with an explanation, at plenary, some decisions that point to uncertainties/certainties of everyday life.",
+                    "Examples: i. Going out with or without an umbrella, the safety of crossing a road, the chance of dying in an accident on a particular stretch of a road/highway, and so on. ii. Before planning for a picnic, you check the weather forecast, and it says there is a 60% chance (probability) that rain may occur. Discuss and provide answers to the following questions: a) What does this probability mean' b) How was the 60% determined' c) What are the things taken for granted in determining the probability (assumptions) and/or anything that could change the forecast (limitations), if any' d) How will it influence your decision on the planned picnic'"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ]
+                  }
+                },
+                {
+                  "code": "3.4.2.LI.2",
+                  "description": "Solve everyday life problems involving the probability of two dependent and independent events, including addition and multiplication laws.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity",
+                    "Critical Thinking",
+                    "GESI",
+                    "SEL",
+                    "Technology Literacy Skills"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Encourage learners to use their communication skills, combined problem-solving competencies and critical thinking skills to discuss and solve everyday life problems involving the probability of two dependent and independent events using addition and multiplication laws.",
+                    "Examples i. A card is chosen at random from a standard deck of 52 playing cards. Without replacing it, a second card is chosen. What is the probability that the first card chosen is a queen and the second card chosen is a jack'",
+                    "ii. Mr. Mills needs two students to help him with a science demonstration for his class of 15 girls and 13 boys. He randomly chooses one student who comes to the front of the room. He then chooses a second student from those still seated. (Note that the sample space of the dependent event will change.) What is the probability that both students chosen are girls'",
+                    "iii. In a shipment of 20 computers, 3 are defective. Three computers are randomly selected and tested. What is the probability that all three are defective if the first and second ones are not replaced after being tested'",
+                    "iv. A school has 200 seniors, of whom 140 will be going to college next year. Forty will be going directly to work. The remainder are taking a gap year. Fifty of the seniors going to college play sports. Thirty of the seniors going directly to work play sports. Five of the seniors taking a gap year play sports. What is the probability that a senior is taking a gap year'",
+                    "v. Studies show that about one woman in seven (approximately 14.3%) who live to be 90 will develop breast cancer. Suppose that of those women who develop breast cancer, a test is negative 2% of the time. Also, suppose that in the general population of women, the test for breast cancer is negative about 85% of the time. Let B = woman develops breast cancer and let N = tests negative. Suppose one woman is selected at random.",
+                    "a) What is the probability that the woman develops breast cancer' What is the probability that the woman tests negative' b) Given that the woman has breast cancer, what is the probability that she tests negative' c) What is the probability that the woman has breast cancer AND tests negative' d) What is the probability that the woman has breast cancer or tests negative' e) Are having breast cancer and testing negative independent events' f) Are having breast cancer and testing negative mutually exclusive'"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
