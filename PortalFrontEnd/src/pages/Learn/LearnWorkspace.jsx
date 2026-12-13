@@ -87,55 +87,37 @@ function useLocalPlans() {
 function Dashboard() {
   const { playSelect } = useSound();
   return (
-    <section className="learn-page learn-tool-categories" aria-labelledby="learn-category-title">
+    <section className="learn-page learn-audience-home" aria-labelledby="learn-category-title">
       <div className="learn-page-intro">
-        <h1 id="learn-category-title">What would you like to create today?</h1>
-        <p>Choose a starting point. We'll help you create the right materials for your class.</p>
+        <span className="learn-eyebrow">WELCOME TO GENESISOS</span>
+        <h1 id="learn-category-title">What are you here to do today?</h1>
+        <p>Choose a path to get started. You can come back and choose differently anytime.</p>
       </div>
-      <div className="learn-choice-grid learn-choice-grid--two">
-        <ToolCategoryCard
-          to={LEARN_PATHS.ASSESSMENT}
-          icon={ClipboardCheck}
-          title="Assessment Tools"
-          description="Create objective questions to check learner understanding."
-          examples={[
-            'Short quizzes for one indicator',
-            'Multi-topic assessments, mock exams, and term revision',
-          ]}
-          action="Explore assessment tools"
-          onSelect={playSelect}
-        />
-        <ToolCategoryCard
-          to={LEARN_PATHS.LEARNING}
-          icon={GraduationCap}
-          title="Learning Tools"
-          description="Create lesson plans for teachers and learning notes for learners."
-          examples={[
-            'Weekly lesson plans',
-            'Learner study notes and practice exercises',
-          ]}
-          action="Explore learning tools"
-          onSelect={playSelect}
-          variant="learning"
-        />
+      <div className="learn-audience-grid">
+        <Link
+          className="learn-audience-card learn-audience-card--student"
+          to={`${LEARN_PATHS.AI_COACH}?mode=single&stage=subject`}
+          onClick={() => playSelect()}
+        >
+          <span className="learn-audience-icon"><BookOpen size={28} strokeWidth={1.8} aria-hidden="true" /></span>
+          <span className="learn-audience-kicker">FOR YOUR OWN LEARNING</span>
+          <strong>I’m learning</strong>
+          <span className="learn-audience-description">Practice questions on one topic, then check the answers and explanations.</span>
+          <span className="learn-audience-action">Practice questions <ArrowRight size={18} aria-hidden="true" /></span>
+        </Link>
+        <Link
+          className="learn-audience-card learn-audience-card--teacher"
+          to={LEARN_PATHS.CREATE}
+          onClick={() => playSelect()}
+        >
+          <span className="learn-audience-icon"><GraduationCap size={28} strokeWidth={1.8} aria-hidden="true" /></span>
+          <span className="learn-audience-kicker">FOR YOUR CLASSROOM</span>
+          <strong>I’m teaching</strong>
+          <span className="learn-audience-description">Create questions for your class, lesson plans, and learner notes.</span>
+          <span className="learn-audience-action">Choose teaching tools <ArrowRight size={18} aria-hidden="true" /></span>
+        </Link>
       </div>
     </section>
-  );
-}
-
-function ToolCategoryCard({ to, icon: Icon, title, description, examples, action, onSelect, variant = 'assessment' }) {
-  return (
-    <Link className={`learn-category-card learn-category-card--${variant}`} to={to} onClick={onSelect}>
-      <span className="learn-category-icon"><Icon size={28} strokeWidth={1.8} aria-hidden="true" /></span>
-      <strong>{title}</strong>
-      <span className="learn-category-description">{description}</span>
-      {examples?.length > 0 && (
-        <ul className="learn-category-examples" aria-label={`${title} examples`}>
-          {examples.map((example) => <li key={example}>{example}</li>)}
-        </ul>
-      )}
-      <span className="learn-category-action">{action}<ArrowRight size={18} aria-hidden="true" /></span>
-    </Link>
   );
 }
 

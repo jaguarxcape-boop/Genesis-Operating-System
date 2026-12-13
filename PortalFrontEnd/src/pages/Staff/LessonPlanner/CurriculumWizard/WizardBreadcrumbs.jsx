@@ -10,7 +10,6 @@ export default function WizardBreadcrumbs({
   activeStep,
   canGoToStep,
   classSize,
-  classStream,
   currentStrand,
   currentSubStrand,
   docType,
@@ -83,7 +82,7 @@ export default function WizardBreadcrumbs({
       if (activeStep >= 9 && classSize) {
         breadcrumbItems.push({
           id: 'class-details',
-          label: classStream ? `${classStream} · ${classSize} learners` : `${classSize} learners`,
+          label: `${classSize} learners`,
           step: 8,
           canClick: canGoToStep(8),
         });
@@ -101,7 +100,7 @@ export default function WizardBreadcrumbs({
     if (activeIndex >= 0) breadcrumbItems[activeIndex].isActive = true;
     return breadcrumbItems;
   }, [
-    activeStep, canGoToStep, classSize, classStream, currentStrand, currentSubStrand,
+    activeStep, canGoToStep, classSize, currentStrand, currentSubStrand,
     docType, durationMinutes, isLearnerNotes, levelOptions, selectedIndicatorCodes,
     selectedLevel, selectedSubject, subjectOptions, weekNumber,
   ]);

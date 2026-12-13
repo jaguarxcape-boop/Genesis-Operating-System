@@ -22,6 +22,33 @@ export const toList = (value) => {
   return Array.isArray(value) ? value : [value];
 };
 
+export const getConfiguredLessonDuration = (planData = {}, lessons = []) => {
+  const suppliedLessons = Array.isArray(lessons) ? lessons : [];
+  const sourceLessons = suppliedLessons.length
+    ? suppliedLessons
+    : [...toList(planData.teaching_days), ...toList(planData.exemplar_lessons)];
+  const candidates = [
+    planData.class_duration,
+    planData.duration_minutes,
+    ...sourceLessons.flatMap((lesson) => [
+      lesson?.available_duration_minutes,
+      lesson?.available_duration,
+    ]),
+    planData.scheme?.period_minutes,
+    planData.scheme_summary?.period_minutes,
+  ];
+
+  for (const candidate of candidates) {
+    if (typeof candidate === 'number' && Number.isFinite(candidate) && candidate > 0) {
+      return candidate;
+    }
+    const match = String(candidate ?? '').trim().match(/^(\d+)(?:\s*(?:mins?|minutes?))?$/i);
+    if (match) return Number(match[1]);
+  }
+
+  return 60;
+};
+
 /** Printable strings only: numbers/booleans coerce; objects do not print. */
 export const toTextList = (value) => {
   const items = Array.isArray(value) ? value : [value];

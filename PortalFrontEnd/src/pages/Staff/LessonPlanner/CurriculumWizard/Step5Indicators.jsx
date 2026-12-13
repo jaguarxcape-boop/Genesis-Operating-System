@@ -233,6 +233,24 @@ export default function Step5Indicators(props) {
                                     </div>
                                   ))}
                                     <div className="mobile-performance-actions">
+                                      <button
+                                        type="button"
+                                        className="mobile-performance-ai"
+                                        disabled={Boolean(props.aiSuggestingForCode) || props.isGenerating}
+                                        onClick={() => props.handleAiSuggestIndicators?.(indicator)}
+                                      >
+                                        {props.aiSuggestingForCode === indicator.code ? (
+                                          <>
+                                            <RefreshCw size={16} className="spin" aria-hidden="true" />
+                                            <span>Drafting indicators...</span>
+                                          </>
+                                        ) : (
+                                          <>
+                                            <Sparkles size={16} aria-hidden="true" />
+                                            <span>Draft with AI</span>
+                                          </>
+                                        )}
+                                      </button>
                                       <div className="mobile-performance-add">
                                       <input
                                         ref={setPerformanceInputRef(`${indicator.code}:new`)}

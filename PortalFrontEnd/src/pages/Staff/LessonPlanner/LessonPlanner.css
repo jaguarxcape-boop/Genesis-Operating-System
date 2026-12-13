@@ -2619,6 +2619,10 @@
   text-align: center;
 }
 
+.editor-action-dock .btn-toolbar {
+  min-height: 44px;
+}
+
 .doc-ministry-title {
   font-size: 1.4rem;
   font-weight: 900;
@@ -3375,11 +3379,32 @@ td:nth-child(3) .activity-action-item::before {
   }
 
   .toolbar-actions {
+    flex-wrap: wrap;
     width: 100%;
+    min-width: 0;
+    margin-left: 0;
+  }
+
+  .toolbar-actions .template-selector-group {
+    flex: 1 1 200px;
+    min-width: 0;
+  }
+
+  .toolbar-actions .template-selector-select {
+    max-width: 100%;
+    min-width: 0;
   }
 
   .toolbar-actions .btn-toolbar {
     flex: 1 1 auto;
+  }
+
+  .toolbar-actions .toolbar-download-trigger {
+    flex: 0 0 44px;
+  }
+
+  .toolbar-actions .toolbar-more-trigger {
+    flex: 0 0 44px;
   }
 
   /* 3-pane workspace: drop side rails into stacked rows on tablets. */
@@ -3444,11 +3469,98 @@ td:nth-child(3) .activity-action-item::before {
   .btn-generate { width: 100%; }
 
   .lesson-toolbar {
-    align-items: stretch;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 12px;
   }
 
-  .toolbar-info { justify-content: flex-start; }
+  .lesson-toolbar > .btn-toolbar:first-child {
+    grid-column: 1;
+    grid-row: 1;
+    width: max-content;
+    max-width: 100%;
+    min-height: 44px;
+  }
+
+  .lesson-toolbar .toolbar-info {
+    grid-column: 2;
+    grid-row: 1;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+
+  .lesson-toolbar .toolbar-actions {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    width: 100%;
+    min-width: 0;
+    margin-left: 0;
+  }
+
+  .lesson-toolbar .toolbar-actions .template-selector-group {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    flex: 1 1 100%;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .lesson-toolbar .toolbar-actions .template-selector-select {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .lesson-toolbar .toolbar-actions > .btn-toolbar {
+    flex: 1 1 132px;
+    min-width: 0;
+    min-height: 44px;
+  }
+
+  .lesson-toolbar .toolbar-actions > .toolbar-more-menu,
+  .lesson-toolbar .toolbar-actions > .toolbar-download-menu {
+    flex: 0 0 44px;
+  }
+
+  .lesson-toolbar .support-notes-actions {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    order: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    margin: 0;
+  }
+
+  .lesson-toolbar .support-note-button {
+    min-width: 0;
+    min-height: 44px;
+    padding: 6px 8px;
+    justify-content: center;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .public-plan-feedback-actions button,
+  .public-plan-feedback-link {
+    min-height: 44px;
+  }
+
+  .public-plan-feedback-heading > button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+  }
 
   /* The GES sheet keeps its paper colour but tightens its margins so the
      table columns stay legible instead of overflowing the viewport. */
@@ -3603,7 +3715,7 @@ td:nth-child(3) .activity-action-item::before {
 
   .editor-dock-status { display: none; }
 
-  .editor-action-dock .btn-toolbar { padding: 0 10px; }
+  .editor-action-dock .btn-toolbar { min-height: 44px; padding: 0 10px; }
 
   .editor-share-status { inset-inline: 0; width: auto; }
 
@@ -3640,6 +3752,7 @@ td:nth-child(3) .activity-action-item::before {
   /* Toolbar: icon-only mode for the smallest screens — hide button labels. */
   .btn-toolbar .btn-toolbar-label { display: none; }
   .btn-toolbar { min-height: 40px; padding: 0 10px; }
+  .lesson-toolbar > .btn-toolbar:first-child .btn-toolbar-label { display: inline; }
 
   /* Share menu: full-width single-column on phones. */
   .editor-share-menu-actions {
@@ -3670,7 +3783,8 @@ td:nth-child(3) .activity-action-item::before {
     grid-template-columns: minmax(70px, 35%) 1fr;
   }
 
-  .lesson-toolbar { padding: var(--spacing-xs, 4px) var(--spacing-sm, 8px); }
+  .lesson-toolbar { padding: 10px 12px; }
+  .lesson-toolbar > .btn-toolbar:first-child .btn-toolbar-label { display: inline; }
 
   .doc-section-heading { font-size: 0.82rem; letter-spacing: 0.02em; }
 }
@@ -4365,25 +4479,108 @@ td:nth-child(3) .activity-action-item::before {
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.document-workspace-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  width: 100%;
+.toolbar-more-menu {
+  position: relative;
+  flex: 0 0 auto;
 }
 
-.document-workspace-actions button {
+.toolbar-more-menu[open],
+.toolbar-download-menu[open] {
+  z-index: 200;
+}
+
+.toolbar-more-trigger {
+  justify-content: center;
+  width: 44px;
+  min-width: 44px;
   min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 14px;
-  border: 1px solid var(--planner-gold-border, rgba(245, 158, 11, 0.35));
-  border-radius: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.toolbar-more-trigger::-webkit-details-marker,
+.toolbar-download-trigger::-webkit-details-marker {
+  display: none;
+}
+
+.toolbar-more-trigger::marker,
+.toolbar-download-trigger::marker {
+  content: '';
+}
+
+.toolbar-more-trigger:focus-visible,
+.toolbar-more-options button:focus-visible,
+.toolbar-download-trigger:focus-visible,
+.toolbar-download-options button:focus-visible {
+  outline: 2px solid var(--primary-accent, #38bdf8);
+  outline-offset: 2px;
+}
+
+.toolbar-more-options,
+.toolbar-download-options {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 120;
+  display: grid;
+  width: min(280px, calc(100vw - 24px));
+  min-width: 0;
+  max-height: min(60vh, 360px);
+  overflow-y: auto;
+  gap: 4px;
+  padding: 6px;
   background: var(--color-surface, #0f172a);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.14));
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+}
+
+.toolbar-more-options button,
+.toolbar-download-options button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
   color: var(--color-text-primary, #f8fafc);
-  font-weight: 700;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: left;
+  white-space: normal;
   cursor: pointer;
+}
+
+.toolbar-more-options button:hover,
+.toolbar-download-options button:hover:not(:disabled) {
+  background: var(--apple-surface-subtle-hover, rgba(255, 255, 255, 0.1));
+}
+
+.toolbar-download-menu {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.toolbar-download-trigger {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  list-style: none;
+}
+
+.toolbar-download-options button:disabled {
+  color: var(--color-text-muted, #94a3b8);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.toolbar-download-options {
+  min-width: 220px;
 }
 
 .module-workspace-layout.left-collapsed {
@@ -4530,6 +4727,197 @@ td:nth-child(3) .activity-action-item::before {
   width: 100%;
   max-width: 1180px;
   justify-self: center;
+}
+
+.saved-plan-viewer-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(1440px, calc(100vw - 24px));
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  color: inherit;
+  background: transparent;
+  border: 0;
+}
+
+.saved-plan-viewer-dialog::backdrop {
+  background: rgba(3, 10, 22, 0.62);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.saved-plan-viewer-shell {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--learn-bg, #071321) 82%, transparent);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid var(--learn-border, rgba(148, 163, 184, 0.2));
+  border-radius: 18px;
+}
+
+[data-theme='light'] .saved-plan-viewer-shell {
+  background: color-mix(in srgb, var(--learn-bg, #f1f5f9) 82%, transparent);
+}
+
+.saved-plan-viewer-content,
+.saved-plan-viewer-content .module-workspace-layout,
+.saved-plan-viewer-content .center-canvas-stage,
+.saved-plan-viewer-content .lesson-note-wrapper {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.saved-plan-viewer-content .module-workspace-layout {
+  display: block;
+  overflow: hidden;
+  transition: none;
+}
+
+.saved-plan-viewer-content .center-canvas-stage {
+  max-width: none;
+  gap: 0;
+}
+
+.saved-plan-viewer-content .lesson-note-wrapper {
+  flex: 1 1 auto;
+  gap: 12px;
+  padding: 12px 12px 0 !important;
+  overflow: hidden;
+}
+
+.saved-plan-viewer-content .lesson-toolbar,
+.saved-plan-viewer-content .editor-notice,
+.saved-plan-viewer-content .weekly-plan-format-control,
+.saved-plan-viewer-content #support-notes-previews {
+  flex: 0 0 auto;
+}
+
+.saved-plan-viewer-content .ges-document-sheet {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scroll-padding-bottom: 96px;
+}
+
+.saved-plan-viewer-content .ges-document-sheet {
+  padding-bottom: 96px;
+}
+
+/* The saved viewer starts with a readable, proportional enlargement of the
+   paper sheet. Fit page restores the document's print-sized dimensions. */
+.saved-plan-viewer-content .lesson-note-wrapper[data-document-view='fit-width'] .ges-document-sheet {
+  zoom: 1.3;
+  margin-inline: auto;
+}
+
+.document-view-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.14));
+  border-radius: 999px;
+  background: var(--color-surface, rgba(15, 23, 42, 0.72));
+}
+
+.document-view-controls button {
+  min-height: 36px;
+  padding: 0 10px;
+  color: var(--color-text-secondary, #cbd5e1);
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.document-view-controls button.is-active {
+  color: var(--color-text-primary, #f8fafc);
+  background: var(--learn-surface-raised, rgba(148, 163, 184, 0.2));
+}
+
+.document-position {
+  min-width: 34px;
+  padding-inline: 6px;
+  color: var(--color-text-muted, #94a3b8);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.document-view-controls button:focus-visible {
+  outline: 2px solid var(--learn-accent, #38bdf8);
+  outline-offset: 2px;
+}
+
+.saved-plan-viewer-content .document-view-controls {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 680px) {
+  .document-view-controls button {
+    min-height: 40px;
+    padding-inline: 8px;
+  }
+
+  .saved-plan-viewer-content .lesson-note-wrapper[data-document-view='fit-width'] .ges-document-sheet {
+    zoom: 1.08;
+  }
+}
+
+.saved-plan-viewer-content .gdocs-editor-shell {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.saved-plan-viewer-content .gdocs-editor-shell > .ges-document-sheet {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.saved-plan-viewer-dialog .editor-action-group {
+  inset-inline-end: 20px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 20;
+}
+
+.saved-plan-viewer-portal-host {
+  position: static;
+}
+
+@media (max-width: 680px) {
+  .saved-plan-viewer-dialog {
+    width: 100vw;
+  }
+
+  .saved-plan-viewer-shell {
+    border: 0;
+    border-radius: 0;
+  }
+
+  .saved-plan-viewer-content .lesson-note-wrapper {
+    padding: 8px 8px 0 !important;
+  }
+
+  .saved-plan-viewer-dialog .editor-action-group {
+    inset-inline: 8px;
+    align-items: stretch;
+    max-width: none;
+  }
 }
 
 .portal-publish-banner {

@@ -224,6 +224,9 @@ EDITABLE_SCALAR_PATHS = (
 
 EDITABLE_LIST_PATHS = (
     'lesson_overview.performance_indicators',
+    'exemplar_lessons[*].performance_indicators',
+    'lesson_overview.teaching_learning_materials',
+    'lesson_overview.key_words',
     'teaching_days[*].performance_indicators',
     'lesson_overview.core_competencies',
     'phases.class_exercises',
@@ -730,6 +733,27 @@ def _comparable(kind, value):
     return ' '.join(str(item).strip() for item in value if str(item).strip())
 
 
+def _sanitize_custom_document_html(raw_html):
+    """Sanitize full-document HTML from the rich document editor while keeping table/layout markup."""
+    if not isinstance(raw_html, str):
+        return None
+    cleaned = raw_html.strip()
+    if not cleaned:
+        return None
+    if len(cleaned) > 500_000:
+        raise RichTextEditError('Custom document HTML exceeds the maximum allowed size.')
+    cleaned = re.sub(
+        r'<\s*(script|style|iframe|object|embed|form|input|textarea|select|button|link|meta)\b[^>]*>[\s\S]*?<\s*/\s*\1\s*>',
+        '',
+        cleaned,
+        flags=re.IGNORECASE,
+    )
+    cleaned = re.sub(r'<\s*(script|style|iframe|object|embed|link|meta)\b[^>]*/?\s*>', '', cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r'\s+on[a-z]+\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)', '', cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r'javascript\s*:', '', cleaned, flags=re.IGNORECASE)
+    return cleaned
+
+
 def sanitize_edits(raw_edits, *, plan_data=None, replace=True, existing=None):
     """
     Validate, sanitize and de-duplicate a submitted ``edits`` map.
@@ -762,6 +786,12 @@ def sanitize_edits(raw_edits, *, plan_data=None, replace=True, existing=None):
     sanitized = {}
     rejected = []
     for path, value in raw_edits.items():
+        if path == 'custom_document_html':
+            cleaned_doc = _sanitize_custom_document_html(value)
+            if cleaned_doc is None:
+                continue
+            sanitized[path] = cleaned_doc
+            continue
         kind = editable_field_kind(path)
         if kind is None or _path_segments(path) is None:
             rejected.append(path)

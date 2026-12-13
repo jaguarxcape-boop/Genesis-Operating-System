@@ -13,7 +13,6 @@ import {
   Printer,
   ChevronLeft,
   ChevronRight,
-  Layers,
   Award,
   Zap,
   Loader2,
@@ -45,6 +44,23 @@ import { ACTION_VERBS } from './CurriculumWizard/actionVerbs';
 import './LessonPlanner.css';
 
 const WEEKLY_PROGRESS_KEY = 'genesis_weekly_plan_progress';
+const withPlannerInputs = (planData, payload) => {
+  const selectedDays = Array.isArray(payload?.teaching_days) ? payload.teaching_days : [];
+  const teachingDays = Array.isArray(planData.teaching_days) && selectedDays.length
+    ? planData.teaching_days.map((lesson, index) => (
+        lesson && typeof lesson === 'object'
+          ? { ...lesson, weekday: selectedDays[index] || lesson.weekday || '' }
+          : lesson
+      ))
+    : planData.teaching_days;
+
+  return {
+    ...planData,
+    ...(Array.isArray(planData.teaching_days) ? { teaching_days: teachingDays } : {}),
+    class_duration: Number(payload?.duration_minutes) || Number(planData.class_duration) || 60,
+    class_size: Number(payload?.class_size) || planData.class_size,
+  };
+};
 const formatRateLimitWait = (seconds) => {
   const totalSeconds = Math.max(0, Math.ceil(Number(seconds) || 0));
   const minutes = Math.floor(totalSeconds / 60);
@@ -116,6 +132,44 @@ const getArtifactLabel = (artifactType) => {
   if (artifactType === 'coverage_plan') return 'Full Indicator Coverage Plan';
   return 'Lesson Plan';
 };
+
+function SavedPlanViewerDialog({ onClose, children }) {
+  const dialogRef = useRef(null);
+  const [portalTarget, setPortalTarget] = useState(null);
+  const setPortalHost = useCallback((element) => {
+    if (element) setPortalTarget(element);
+  }, []);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (dialog && !dialog.open) dialog.showModal();
+    return () => {
+      if (dialog?.open) dialog.close();
+    };
+  }, []);
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="saved-plan-viewer-dialog"
+      aria-label="Saved lesson plan"
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onClick={(event) => {
+        if (event.target === dialogRef.current) onClose();
+      }}
+    >
+      <div className="saved-plan-viewer-shell">
+        <div className="saved-plan-viewer-content">
+          {portalTarget && children(portalTarget)}
+        </div>
+      </div>
+      <div ref={setPortalHost} className="saved-plan-viewer-portal-host" />
+    </dialog>
+  );
+}
 
 export default function LessonPlanner({
   isPublic = false,
@@ -488,8 +542,7 @@ export default function LessonPlanner({
       // envelope, so carry the teacher's own inputs onto the document instead
       // of letting the printed sheet fall back to a hardcoded default.
       const planWithInputs = {
-        ...documentResponse,
-        class_size: Number(payload.class_size) || response.class_size,
+        ...withPlannerInputs(documentResponse, payload),
         created_on: response.created_on || new Date().toISOString(),
       };
 
@@ -764,8 +817,7 @@ export default function LessonPlanner({
       const { usage_id: usageId, ...documentResponse } = response;
 
       const planWithInputs = {
-        ...documentResponse,
-        class_size: Number(payload.class_size) || response.class_size,
+        ...withPlannerInputs(documentResponse, payload),
         created_on: currentPlanData?.created_on || new Date().toISOString(),
       };
 
@@ -870,6 +922,7 @@ export default function LessonPlanner({
       // the envelope first and only then fall back to the plan body.
       doc_type: envelope.doc_type || planBody.doc_type || 'lesson_plan',
       class_size: envelope.class_size,
+      class_duration: Number(envelope.class_duration) || Number(planBody.class_duration) || Number(planBody.duration_minutes) || 60,
       created_on: envelope.created_at,
       plan_id: envelope.id,
       version: envelope.version,
@@ -1032,6 +1085,37 @@ export default function LessonPlanner({
       const secondDate = new Date(second.edited_at || second.created_at || 0).getTime() || 0;
       return savedPlanSort === 'newest' ? secondDate - firstDate : firstDate - secondDate;
     });
+  const isSavedPlansLibrary = standalone && initialView === 'saved';
+  const renderPlanViewer = (actionPortalTarget, backLabel) => (
+    <LessonPlanView
+      key={currentPlanId || 'unsaved-plan'}
+      planData={currentPlanData}
+      planId={currentPlanId}
+      onBack={() => setActiveView(standalone && initialView === 'saved' ? 'saved' : 'selector')}
+      onSaved={handlePlanSaved}
+      onRegenerateRemaining={handleRegenerateRemaining}
+      rateLimitBlocked={rateLimitBlocked}
+      isRegenerating={isRegenerating}
+      regeneratingIndex={regeneratingIndex}
+      onOpenRoadmap={() => setIsRoadmapOpen(true)}
+      onOpenCopilot={() => setIsCopilotOpen(true)}
+      actionPortalTarget={actionPortalTarget}
+      backLabel={backLabel}
+      actionDockContent={isPublic && (
+        <PublicPlanFeedback
+          key={currentUsageId || 'no-public-usage'}
+          usageId={currentUsageId}
+          initialStatus={feedbackStatus}
+          initialHelpful={feedbackHelpful}
+          onStatusChange={(nextStatus, helpful) => {
+            setFeedbackStatus(nextStatus);
+            setFeedbackHelpful(helpful);
+            updatePublicPlanFeedbackStatus(currentPlanId, nextStatus, helpful);
+          }}
+        />
+      )}
+    />
+  );
 
   return (
     <div className={`lesson-planner-page${standalone ? ' is-learn-standalone' : ''}`}>
@@ -1632,46 +1716,17 @@ export default function LessonPlanner({
 
       {/* View 3: 3-Pane Modular Teaching Workspace View */}
       {activeView === 'viewer' && (
-        <div className="module-workspace-layout">
-          {/* Center Stage Canvas */}
-          <div className="center-canvas-stage">
-            <div className="document-workspace-actions no-print" role="toolbar" aria-label="Plan workspace tools">
-              <button type="button" onClick={() => setIsRoadmapOpen(true)}>
-                <Layers size={16} />
-                <span>Module roadmap</span>
-              </button>
-              <button type="button" onClick={() => setIsCopilotOpen(true)}>
-                <Sparkles size={16} />
-                <span>NaCCA standards &amp; AI copilot</span>
-              </button>
+        isSavedPlansLibrary ? (
+          <SavedPlanViewerDialog onClose={() => setActiveView('saved')}>
+            {(actionPortalTarget) => renderPlanViewer(actionPortalTarget, 'Back to saved plans')}
+          </SavedPlanViewerDialog>
+        ) : (
+          <div className="module-workspace-layout">
+            <div className="center-canvas-stage">
+              {renderPlanViewer(null)}
             </div>
-            <LessonPlanView
-              key={currentPlanId || 'unsaved-plan'}
-              planData={currentPlanData}
-              planId={currentPlanId}
-              onBack={() => setActiveView(standalone && initialView === 'saved' ? 'saved' : 'selector')}
-              onSaved={handlePlanSaved}
-              onRegenerateRemaining={handleRegenerateRemaining}
-              rateLimitBlocked={rateLimitBlocked}
-              isRegenerating={isRegenerating}
-              regeneratingIndex={regeneratingIndex}
-              actionDockContent={isPublic && (
-                <PublicPlanFeedback
-                  key={currentUsageId || 'no-public-usage'}
-                  usageId={currentUsageId}
-                  initialStatus={feedbackStatus}
-                  initialHelpful={feedbackHelpful}
-                  onStatusChange={(nextStatus, helpful) => {
-                    setFeedbackStatus(nextStatus);
-                    setFeedbackHelpful(helpful);
-                    updatePublicPlanFeedbackStatus(currentPlanId, nextStatus, helpful);
-                  }}
-                />
-              )}
-            />
           </div>
-
-        </div>
+        )
       )}
 
       {/* View 4: Saved Plans History */}

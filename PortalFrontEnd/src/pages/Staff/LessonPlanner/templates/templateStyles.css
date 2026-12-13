@@ -1,0 +1,222 @@
+/* ==========================================================================
+   Template 1 — Official Weekly Lesson Plan (from Template_1.docx)
+   8-column portrait layout with #FBE4D5 metadata grid & 3-Phase delivery
+   ========================================================================== */
+
+.ges-document-sheet.template-1-sheet {
+  max-width: 816px; /* US Letter portrait 8.5in @ 96dpi */
+  background: #ffffff;
+  color: #111827;
+  padding: 32px 36px;
+  font-family: Calibri, 'Segoe UI', Arial, sans-serif;
+}
+
+.template-1-header {
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+.template-1-term {
+  margin: 0 0 2px 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #111827;
+}
+
+.template-1-title {
+  margin: 0 0 2px 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: #111827;
+}
+
+.template-1-week {
+  margin: 2px 0 0 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #111827;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 5px;
+}
+
+.template-1-week .template-1-week-num {
+  margin: 0;
+  display: inline;
+}
+
+.template-1-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.template-1-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 0.85rem;
+  line-height: 1.42;
+  color: #111827;
+}
+
+.template-1-table th,
+.template-1-table td {
+  border: 1px solid #334155;
+  padding: 6px 8px;
+  vertical-align: top;
+  text-align: left;
+  word-break: normal;
+  overflow-wrap: break-word;
+  hyphens: none;
+}
+
+.template-1-table tr.template-1-meta-row > td,
+.template-1-table tr.template-1-meta-row > th {
+  background-color: #fbe4d5;
+  color: #111827;
+}
+
+.template-1-field-label {
+  font-weight: 700;
+  color: #111827;
+  margin-right: 4px;
+}
+
+.template-1-field-value {
+  color: #111827;
+}
+
+.template-1-spacer-row td {
+  height: 10px;
+  padding: 2px 6px;
+  background: #ffffff;
+}
+
+.template-1-phase-header th {
+  background-color: #f8fafc;
+  font-weight: 700;
+  color: #111827;
+  text-align: left;
+}
+
+.template-1-day-cell {
+  font-weight: 600;
+  background: #ffffff;
+}
+
+.template-1-day-title {
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.template-1-day-meta {
+  font-size: 0.78rem;
+  color: #374151;
+}
+
+.template-1-step-block {
+  margin-bottom: 8px;
+}
+
+.template-1-step-block:last-child {
+  margin-bottom: 0;
+}
+
+.template-1-step-heading {
+  font-weight: 700;
+  font-size: 0.82rem;
+  margin-bottom: 2px;
+  color: #111827;
+}
+
+.template-1-sublabel {
+  font-weight: 700;
+  font-size: 0.78rem;
+  color: #374151;
+  margin-top: 4px;
+}
+
+.template-1-assessment-row td {
+  background-color: #ffffff;
+}
+
+.template-1-assessment-label {
+  font-weight: 700;
+  color: #111827;
+}
+
+.template-1-table ul,
+.template-1-table ol {
+  margin: 2px 0 2px 16px;
+  padding: 0;
+}
+
+.template-1-table li {
+  margin-bottom: 2px;
+}
+
+.template-1-table .activity-text,
+.template-1-table p {
+  margin: 0 0 4px 0;
+  color: #111827;
+}
+
+.template-1-table .activity-text:last-child,
+.template-1-table p:last-child {
+  margin-bottom: 0;
+}
+
+/* Template selector in DocumentToolbar */
+.template-selector-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.template-selector-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--apple-text-secondary, #475569);
+  white-space: nowrap;
+}
+
+.template-selector-select {
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 9px;
+  border: 1px solid var(--apple-border-strong, rgba(0, 0, 0, 0.16));
+  background: var(--apple-surface-card, #ffffff);
+  color: var(--apple-text-primary, #0f172a);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+[data-theme='dark'] .template-selector-label {
+  color: #cbd5e1;
+}
+
+[data-theme='dark'] .template-selector-select {
+  background: rgba(30, 41, 59, 0.9);
+  color: #f8fafc;
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+@media print {
+  @page {
+    size: letter portrait;
+    margin: 12mm;
+  }
+
+  .ges-document-sheet.template-1-sheet {
+    max-width: 100%;
+    padding: 0;
+    box-shadow: none;
+  }
+}

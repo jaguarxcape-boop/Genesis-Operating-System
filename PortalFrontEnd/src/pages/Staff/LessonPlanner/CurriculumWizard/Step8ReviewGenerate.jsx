@@ -5,7 +5,6 @@ export default function Step8ReviewGenerate({
   docType,
   term,
   weekNumber,
-  classStream,
   dateRangeStart,
   dateRangeEnd,
   currentStrand,
@@ -38,8 +37,8 @@ export default function Step8ReviewGenerate({
     if (/duration|teaching time|lesson count/.test(error)) {
       return { step: 7, label: 'Fix teaching time', selector: 'input[name="durationMinutes"], [aria-label*="duration" i]' };
     }
-    if (/term|stream/.test(error)) {
-      return { step: 4, label: 'Fix term & stream', selector: '#planner-term, #planner-stream' };
+    if (/term/.test(error)) {
+      return { step: 4, label: 'Fix term', selector: '#planner-term' };
     }
     if (/week|date/.test(error)) {
       return { step: 3, label: 'Fix academic week', selector: 'input[type="number"], input[type="date"]' };
@@ -106,7 +105,7 @@ export default function Step8ReviewGenerate({
           <div><dt>Material</dt><dd>{docType === 'learner_notes' ? 'Learner notes' : docType === 'coverage_plan' ? 'Coverage plan' : 'Weekly lesson plan'}</dd></div>
           <div><dt>Class and subject</dt><dd>{selectedLevel}, {selectedSubject}<button type="button" className="weekly-final-review-edit" onClick={() => goToStep(2)}>Edit class &amp; subject</button></dd></div>
           {!isLearnerNotes && <div><dt>Week</dt><dd>Week {weekNumber}{dateRangeStart && dateRangeEnd ? ` (${dateRangeStart} to ${dateRangeEnd})` : ''}<button type="button" className="weekly-final-review-edit" onClick={() => goToStep(3)}>Edit academic week</button></dd></div>}
-          {!isLearnerNotes && <div><dt>Term &amp; stream</dt><dd>{[term, classStream].filter(Boolean).join(', ') || 'Not specified'}<button type="button" className="weekly-final-review-edit" onClick={() => goToStep(4)}>Edit term &amp; stream</button></dd></div>}
+          {!isLearnerNotes && <div><dt>Academic term</dt><dd>{term || 'Not specified'}<button type="button" className="weekly-final-review-edit" onClick={() => goToStep(4)}>Edit term</button></dd></div>}
           <div><dt>Curriculum area</dt><dd>{currentStrand?.name || 'No strand selected'}{currentSubStrand ? `, ${currentSubStrand.name}` : ''}<button type="button" className="weekly-final-review-edit" onClick={() => goToStep(5)}>Edit topic</button></dd></div>
           <div className="weekly-final-review-indicators">
             <dt>NaCCA indicators</dt>

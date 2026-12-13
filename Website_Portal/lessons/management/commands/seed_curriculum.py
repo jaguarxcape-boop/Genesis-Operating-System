@@ -1,4 +1,313 @@
-"""
+You are extracting a Ghana curriculum PDF that I am authorized to reproduce into my curriculum platform. Use only the PDF I provide. Return one valid JSON taxonomy for the subject and level I specify.
+
+VERBATIM EXTRACTION
+- Transcribe curriculum wording exactly as printed, including learning outcomes, instructional context, content-standard descriptions, indicators, exemplars, assessment guidance, competencies, alerts, projects, and resources.
+- Preserve the original wording, spelling, capitalization, punctuation, and codes. Do not paraphrase, simplify, correct, complete, or add content.
+- You may remove PDF line-wraps that split a sentence, but do not change the sentence itself.
+- Omit page headers or footers only when clearly unrelated to the curriculum.
+- If text or a code is unreadable, do not guess. Put null in that field and record its JSON path and PDF page in the audit’s review_items.
+- Keep source-reported totals separate from your own counts. Record discrepancies; do not silently reconcile them.
+- Associate resources or examples with a sub-strand or indicator only when the PDF makes that relationship clear.
+
+SUBJECT AND LEVEL
+- Set subject, level, codes, framework, and source details from the PDF.
+- Use the exact platform level I request, such as SHS 1, SHS 2, or SHS 3. If the PDF covers several levels, return one JSON object per requested level.
+- Set subject_type to core or elective only when supported by the source or my instructions.
+- For a shared SHS core subject, use "programme": null.
+- For an SHS elective, use the exact programme name I specify. If that is unclear, record it as a review item rather than assuming.
+
+OUTPUT
+Return JSON only: no Markdown fences, commentary, or trailing commas. Use this structure and field names:
+
+{
+  "subject": "",
+  "subject_code": "",
+  "level": "",
+  "level_code": "",
+  "country": "Ghana",
+  "subject_type": "",
+  "programme": null,
+  "curriculum_framework": "",
+  "source": {
+    "title": "",
+    "publisher": "",
+    "year": null,
+    "reference": ""
+  },
+  "curriculum_context": {
+    "scope": "",
+    "vision": "",
+    "approach": [],
+    "assessment": {
+      "approach": "",
+      "depth_of_knowledge": []
+    },
+    "source_extraction_audit": {
+      "reported_totals": {},
+      "extracted_totals": {},
+      "discrepancies": [],
+      "page_map": [],
+      "review_items": []
+    }
+  },
+  "strands": [
+    {
+      "code": "",
+      "name": "",
+      "sub_strands": [
+        {
+          "code": "",
+          "name": "",
+          "learning_outcomes": [
+            {
+              "code": "",
+              "description": "",
+              "context": "",
+              "core_competencies": []
+            }
+          ],
+          "instructional_context": {
+            "approach": "",
+            "core_competencies": [],
+            "inclusion_and_wellbeing": ""
+          },
+          "teaching_resources": [],
+          "content_standards": [
+            {
+              "code": "",
+              "description": "",
+              "indicators": [
+                {
+                  "code": "",
+                  "description": "",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {}
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+
+QUALITY CHECK BEFORE RESPONDING
+1. Follow the hierarchy and code-to-text relationships shown in the PDF; do not infer relationships from similar-looking codes.
+2. Count the extracted strands, sub-strands, outcomes, standards, and indicators. Compare with any totals stated by the source and document differences in the audit.
+3. Add page_map entries linking each JSON path or curriculum section to its PDF page(s).
+4. Check for missing pages, duplicate rows, unreadable text, and possible OCR errors. Flag uncertainties instead of repairing them.
+5. Confirm that the result parses as valid JSON and that arrays, objects, strings, numbers, and nulls use the correct JSON types.You are extracting a Ghana curriculum PDF that I am authorized to reproduce into my curriculum platform. Use only the PDF I provide. Return one valid JSON taxonomy for the subject and level I specify.
+
+VERBATIM EXTRACTION
+- Transcribe curriculum wording exactly as printed, including learning outcomes, instructional context, content-standard descriptions, indicators, exemplars, assessment guidance, competencies, alerts, projects, and resources.
+- Preserve the original wording, spelling, capitalization, punctuation, and codes. Do not paraphrase, simplify, correct, complete, or add content.
+- You may remove PDF line-wraps that split a sentence, but do not change the sentence itself.
+- Omit page headers or footers only when clearly unrelated to the curriculum.
+- If text or a code is unreadable, do not guess. Put null in that field and record its JSON path and PDF page in the audit’s review_items.
+- Keep source-reported totals separate from your own counts. Record discrepancies; do not silently reconcile them.
+- Associate resources or examples with a sub-strand or indicator only when the PDF makes that relationship clear.
+
+SUBJECT AND LEVEL
+- Set subject, level, codes, framework, and source details from the PDF.
+- Use the exact platform level I request, such as SHS 1, SHS 2, or SHS 3. If the PDF covers several levels, return one JSON object per requested level.
+- Set subject_type to core or elective only when supported by the source or my instructions.
+- For a shared SHS core subject, use "programme": null.
+- For an SHS elective, use the exact programme name I specify. If that is unclear, record it as a review item rather than assuming.
+
+OUTPUT
+Return JSON only: no Markdown fences, commentary, or trailing commas. Use this structure and field names:
+
+{
+  "subject": "",
+  "subject_code": "",
+  "level": "",
+  "level_code": "",
+  "country": "Ghana",
+  "subject_type": "",
+  "programme": null,
+  "curriculum_framework": "",
+  "source": {
+    "title": "",
+    "publisher": "",
+    "year": null,
+    "reference": ""
+  },
+  "curriculum_context": {
+    "scope": "",
+    "vision": "",
+    "approach": [],
+    "assessment": {
+      "approach": "",
+      "depth_of_knowledge": []
+    },
+    "source_extraction_audit": {
+      "reported_totals": {},
+      "extracted_totals": {},
+      "discrepancies": [],
+      "page_map": [],
+      "review_items": []
+    }
+  },
+  "strands": [
+    {
+      "code": "",
+      "name": "",
+      "sub_strands": [
+        {
+          "code": "",
+          "name": "",
+          "learning_outcomes": [
+            {
+              "code": "",
+              "description": "",
+              "context": "",
+              "core_competencies": []
+            }
+          ],
+          "instructional_context": {
+            "approach": "",
+            "core_competencies": [],
+            "inclusion_and_wellbeing": ""
+          },
+          "teaching_resources": [],
+          "content_standards": [
+            {
+              "code": "",
+              "description": "",
+              "indicators": [
+                {
+                  "code": "",
+                  "description": "",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {}
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+
+QUALITY CHECK BEFORE RESPONDING
+1. Follow the hierarchy and code-to-text relationships shown in the PDF; do not infer relationships from similar-looking codes.
+2. Count the extracted strands, sub-strands, outcomes, standards, and indicators. Compare with any totals stated by the source and document differences in the audit.
+3. Add page_map entries linking each JSON path or curriculum section to its PDF page(s).
+4. Check for missing pages, duplicate rows, unreadable text, and possible OCR errors. Flag uncertainties instead of repairing them.
+5. Confirm that the result parses as valid JSON and that arrays, objects, strings, numbers, and nulls use the correct JSON types.You are extracting a Ghana curriculum PDF that I am authorized to reproduce into my curriculum platform. Use only the PDF I provide. Return one valid JSON taxonomy for the subject and level I specify.
+
+VERBATIM EXTRACTION
+- Transcribe curriculum wording exactly as printed, including learning outcomes, instructional context, content-standard descriptions, indicators, exemplars, assessment guidance, competencies, alerts, projects, and resources.
+- Preserve the original wording, spelling, capitalization, punctuation, and codes. Do not paraphrase, simplify, correct, complete, or add content.
+- You may remove PDF line-wraps that split a sentence, but do not change the sentence itself.
+- Omit page headers or footers only when clearly unrelated to the curriculum.
+- If text or a code is unreadable, do not guess. Put null in that field and record its JSON path and PDF page in the audit’s review_items.
+- Keep source-reported totals separate from your own counts. Record discrepancies; do not silently reconcile them.
+- Associate resources or examples with a sub-strand or indicator only when the PDF makes that relationship clear.
+
+SUBJECT AND LEVEL
+- Set subject, level, codes, framework, and source details from the PDF.
+- Use the exact platform level I request, such as SHS 1, SHS 2, or SHS 3. If the PDF covers several levels, return one JSON object per requested level.
+- Set subject_type to core or elective only when supported by the source or my instructions.
+- For a shared SHS core subject, use "programme": null.
+- For an SHS elective, use the exact programme name I specify. If that is unclear, record it as a review item rather than assuming.
+
+OUTPUT
+Return JSON only: no Markdown fences, commentary, or trailing commas. Use this structure and field names:
+
+{
+  "subject": "",
+  "subject_code": "",
+  "level": "",
+  "level_code": "",
+  "country": "Ghana",
+  "subject_type": "",
+  "programme": null,
+  "curriculum_framework": "",
+  "source": {
+    "title": "",
+    "publisher": "",
+    "year": null,
+    "reference": ""
+  },
+  "curriculum_context": {
+    "scope": "",
+    "vision": "",
+    "approach": [],
+    "assessment": {
+      "approach": "",
+      "depth_of_knowledge": []
+    },
+    "source_extraction_audit": {
+      "reported_totals": {},
+      "extracted_totals": {},
+      "discrepancies": [],
+      "page_map": [],
+      "review_items": []
+    }
+  },
+  "strands": [
+    {
+      "code": "",
+      "name": "",
+      "sub_strands": [
+        {
+          "code": "",
+          "name": "",
+          "learning_outcomes": [
+            {
+              "code": "",
+              "description": "",
+              "context": "",
+              "core_competencies": []
+            }
+          ],
+          "instructional_context": {
+            "approach": "",
+            "core_competencies": [],
+            "inclusion_and_wellbeing": ""
+          },
+          "teaching_resources": [],
+          "content_standards": [
+            {
+              "code": "",
+              "description": "",
+              "indicators": [
+                {
+                  "code": "",
+                  "description": "",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {}
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+
+QUALITY CHECK BEFORE RESPONDING
+1. Follow the hierarchy and code-to-text relationships shown in the PDF; do not infer relationships from similar-looking codes.
+2. Count the extracted strands, sub-strands, outcomes, standards, and indicators. Compare with any totals stated by the source and document differences in the audit.
+3. Add page_map entries linking each JSON path or curriculum section to its PDF page(s).
+4. Check for missing pages, duplicate rows, unreadable text, and possible OCR errors. Flag uncertainties instead of repairing them.
+5. Confirm that the result parses as valid JSON and that arrays, objects, strings, numbers, and nulls use the correct JSON types."""
 Seeds a (level, subject) curriculum set: NaCCA taxonomy plus learner content.
 
 GenesisOS covers Kindergarten to JHS across every subject. Two ingestion paths:

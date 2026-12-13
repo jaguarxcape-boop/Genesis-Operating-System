@@ -1677,12 +1677,18 @@ class ExemplarCoverageModeTests(TestCase):
         return {
             'exemplar': exemplar_text,
             'title': title,
+            'performance_indicators': [
+                'Learners can describe the selected exemplar.',
+            ],
             'phases': {
                 'phase_1_starter': {'duration': '10 mins'},
                 'phase_2_main_activities': [
                     {'title': 'Collect and sort', 'duration': '40 mins'}
                 ],
-                'phase_3_reflection': {'duration': '10 mins'},
+                'phase_3_reflection': {
+                    'duration': '10 mins',
+                    'homework_or_project': ['Describe one habitat.'],
+                },
             },
         }
 
@@ -1738,12 +1744,18 @@ class ExemplarCoverageModeTests(TestCase):
                 'exemplar_index': index,
                 'exemplar': exemplar,
                 'title': f'AI lesson {index}',
+                'performance_indicators': [
+                    f'Learners can describe exemplar {index}.',
+                ],
                 'phases': {
                     'phase_1_starter': {'duration': '10 mins'},
                     'phase_2_main_activities': [
                         {'title': f'Step for exemplar {index}', 'duration': '40 mins'}
                     ],
-                    'phase_3_reflection': {'duration': '10 mins'},
+                    'phase_3_reflection': {
+                        'duration': '10 mins',
+                        'homework_or_project': ['Describe one habitat.'],
+                    },
                     'class_exercises': ['Q1', 'Q2'],
                 },
             }],
@@ -1780,6 +1792,35 @@ class ExemplarCoverageModeTests(TestCase):
         self.assertEqual(data.get('exemplars_pending'), [])
         self.assertEqual(data['scheme']['exemplar_count'], len(self.exemplars))
         self.assertIn('plan_id', data)
+
+    def test_invalid_performance_indicator_keeps_other_exemplars_and_marks_one_pending(self):
+        calls = 0
+
+        def fake_generate(prompt, system_message, temperature=0.2, **kwargs):
+            nonlocal calls
+            calls += 1
+            index = calls
+            lesson = self._complete_ai_lesson(index, self.exemplars[index - 1])
+            if index == 1:
+                lesson['exemplar_lessons'][0]['performance_indicators'] = []
+            return lesson, None, 'test-provider'
+
+        with patch(
+            'lessons.views.AIService.generate_chat_json', side_effect=fake_generate
+        ):
+            response = self._generate(exemplar_scope='all', duration_minutes=60)
+
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data['exemplars_pending'], [1])
+        self.assertIn('E1', data['exemplar_coverage_status'])
+        self.assertEqual(data['exemplar_lessons'][0]['title'], 'AI lesson 1')
+        self.assertEqual(data['exemplar_lessons'][0]['performance_indicators'], [])
+        self.assertTrue(data['exemplar_lessons'][1]['performance_indicators'])
+        self.assertEqual(
+            data['exemplar_lessons'][0]['phases']['phase_2_main_activities'][0]['title'],
+            'Step for exemplar 1',
+        )
 
     def test_regeneration_updates_the_same_plan_and_keeps_teacher_edits(self):
         """'Regenerate the rest' rewrites the stored plan in place, edits intact."""

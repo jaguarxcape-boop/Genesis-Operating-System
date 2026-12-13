@@ -3,6 +3,7 @@ import time
 
 from portal.services.ai_service import AIService
 from ..models import GeneratedLessonPlan
+from ..outcomes import normalize_lesson_performance_indicators
 from ..prompting import render_prompt
 from .constants import (
     COVERAGE_AI_BUDGET_SECONDS,
@@ -177,6 +178,7 @@ class ExemplarCoverageMixin:
     def _generate_coverage_plan(self, *, indicator, exemplars, subject, level,
                                 sub_strand, week_number, period_minutes, class_size,
                                 teacher_notes, system_prompt,
+                                approved_performance_indicators_by_exemplar=None,
                                 regenerate_indexes=None, existing_entries=None,
                                 existing_ai=False):
         """
@@ -208,6 +210,7 @@ class ExemplarCoverageMixin:
                 if value >= 1:
                     requested.add(value)
         indexes = [i for i in range(1, count + 1) if requested is None or i in requested]
+        approved_by_exemplar = approved_performance_indicators_by_exemplar or []
 
         # Carry over the exemplars we are NOT regenerating.
         by_index = {}
@@ -235,6 +238,10 @@ class ExemplarCoverageMixin:
                 indicator=indicator, exemplars=[exemplar], week_number=week_number,
                 period_minutes=period_minutes, class_size=class_size,
                 teacher_notes=teacher_notes,
+                approved_performance_indicator=(
+                    approved_by_exemplar[index - 1]
+                    if index <= len(approved_by_exemplar) else ''
+                ),
             )
             per_call = max(COVERAGE_MIN_CALL_SECONDS, remaining / max(1, left + 1))
             response = None
@@ -261,6 +268,8 @@ class ExemplarCoverageMixin:
 
             entry = self._coverage_entry_from_response(response, exemplar, index)
             if entry is not None:
+                if index <= len(approved_by_exemplar):
+                    entry['performance_indicators'] = [approved_by_exemplar[index - 1]]
                 by_index[index] = entry
 
         plan = {
@@ -275,7 +284,8 @@ class ExemplarCoverageMixin:
 
     def _build_coverage_user_prompt(self, subject, level, sub_strand, indicator,
                                     exemplars, week_number, period_minutes,
-                                    class_size, teacher_notes):
+                                    class_size, teacher_notes,
+                                    approved_performance_indicator=''):
         """
         The user prompt for a coverage document: one complete lesson per official
         exemplar. Kept separate from the single-lesson prompt so the model is
@@ -300,6 +310,11 @@ class ExemplarCoverageMixin:
                 'TEACHER_GUIDANCE': teacher_notes or 'Standard GES curriculum delivery',
                 'COUNT': count,
                 'LISTING': listing,
+                'APPROVED_PERFORMANCE_INDICATOR': (
+                    f"Teacher-approved lesson performance indicator for this exemplar (use verbatim): {approved_performance_indicator}"
+                    if approved_performance_indicator else
+                    'No teacher-approved lesson performance indicator was entered. Draft one for this exemplar using the official NaCCA indicator and exemplar.'
+                ),
             },
         )
 
@@ -326,21 +341,36 @@ class ExemplarCoverageMixin:
                     by_norm[key] = candidate
 
         lessons = []
-        repaired = []
+        pending = set()
         for index, exemplar in enumerate(exemplars, start=1):
             candidate = by_norm.get(_normalise_exemplar_text(exemplar))
             if candidate is not None and self._coverage_lesson_is_complete(candidate):
-                lesson = candidate
+                lesson = dict(candidate)
                 lesson['exemplar_index'] = index
                 lesson['exemplar'] = exemplar
                 phases = lesson.get('phases')
                 if isinstance(phases, dict):
                     phases.setdefault('pacing_status', 'ok')
+                try:
+                    lesson['performance_indicators'] = normalize_lesson_performance_indicators(
+                        lesson.get('performance_indicators'),
+                        maximum=1,
+                        repair_generated_verbs=True,
+                    )
+                except ValueError as exc:
+                    lesson['performance_indicators'] = []
+                    pending.add(index)
+                    logger.warning(
+                        'Coverage exemplar %s has an invalid performance indicator; '
+                        'keeping its lesson content pending a targeted retry: %s',
+                        index,
+                        exc,
+                    )
             else:
                 lesson = self._build_blank_coverage_lesson(
                     index=index, count=count, period_minutes=period_minutes,
                 )
-                repaired.append(index)
+                pending.add(index)
             lessons.append(lesson)
 
         plan['exemplar_lessons'] = lessons
@@ -354,18 +384,21 @@ class ExemplarCoverageMixin:
         )
         plan['week_overview_status'] = 'ok'
 
+        pending_indexes = sorted(pending)
         if not ai_generated:
             plan['exemplar_coverage_status'] = (
                 "The AI service could not complete the plan. Blank lesson templates "
                 "are ready for you to fill in, or you can retry generation."
             )
-            plan['exemplars_pending'] = list(repaired)
-        elif repaired:
+        elif pending_indexes:
+            pending_labels = ', '.join(f'E{index}' for index in pending_indexes)
             plan['exemplar_coverage_status'] = (
-                "Some lesson templates are blank because AI did not complete them. "
-                "Fill them in manually or retry those lessons."
+                f"Exemplar lessons {pending_labels} are incomplete or need a "
+                "performance indicator. Their generated content is preserved; "
+                "retry only those lessons or complete them manually."
             )
-            plan['exemplars_pending'] = list(repaired)
+        if not ai_generated or pending_indexes:
+            plan['exemplars_pending'] = pending_indexes
         else:
             plan['exemplar_coverage_status'] = 'ok'
             plan['exemplars_pending'] = []
@@ -375,9 +408,13 @@ class ExemplarCoverageMixin:
             overview = {}
         overview.setdefault('week', week_number)
         overview.setdefault('topic', sub_strand.name)
-        overview.setdefault(
-            'performance_indicators',
-            (plan.get('exemplar_lessons') or [{}])[0].get('performance_indicators', []),
+        overview['performance_indicators'] = next(
+            (
+                list(lesson.get('performance_indicators') or [])
+                for lesson in lessons
+                if lesson.get('performance_indicators')
+            ),
+            [],
         )
         overview['lesson_number'] = 1
         overview['total_lessons'] = count

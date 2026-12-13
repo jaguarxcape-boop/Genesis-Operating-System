@@ -15,10 +15,140 @@ import {
   BoardNote, DocumentToolbar, EditableBlock, EditableDate, EditableDuration, EditableList,
   EditorActionDock, EditorNotice,
 } from './components/PlanDocumentControls';
-import { formatSheetDate, normaliseKeyWords, toList, toTextList } from './planViewUtils';
+import { formatSheetDate, getConfiguredLessonDuration, normaliseKeyWords, toList, toTextList } from './planViewUtils';
 import { ConsolidatedWeeklyLearnerPlan, DetailedWeeklyLearnerPlan } from './WeeklyLearnerPlanViews';
 import { fetchLessonSupportNotes, generateLessonSupportNotes, suggestPerformanceIndicators } from '../../../api/staff/lessons';
 import { suggestPerformanceIndicatorsPublic } from '../../../api/public/lessons';
+import LessonPlanTemplateRenderer from './templates/TemplateRenderer';
+import {
+  LESSON_PLAN_TEMPLATES,
+  getStoredTemplateId,
+  getTemplateById,
+  setStoredTemplateId,
+} from './templates/templateRegistry';
+import GoogleDocsPlanEditor from './components/GoogleDocsPlanEditor';
+
+function capturePrintableSheetHtml() {
+  const sheet = document.getElementById('printable-lesson-note');
+  if (!sheet) return '<p></p>';
+  const clone = sheet.cloneNode(true);
+  const isTemplateOne = sheet.dataset.templateId === 'template_1';
+
+  const weekHeader = isTemplateOne ? clone.querySelector('.template-1-week') : null;
+  if (weekHeader) {
+    const weekValue = weekHeader.querySelector('.template-1-week-num')?.textContent?.trim() || '';
+    const combinedWeek = document.createElement('p');
+    combinedWeek.className = 'template-1-week';
+    const weekLabel = document.createElement('span');
+    weekLabel.textContent = 'WEEK';
+    const weekNumber = document.createElement('span');
+    weekNumber.textContent = weekValue;
+    combinedWeek.append(weekLabel, weekNumber);
+    weekHeader.replaceWith(combinedWeek);
+  }
+
+  clone.querySelectorAll('.template-1-field-label').forEach((label) => {
+    const strong = document.createElement('strong');
+    strong.innerHTML = label.innerHTML;
+    label.replaceWith(strong);
+  });
+
+  clone.querySelectorAll('.template-1-assessment-label').forEach((label) => {
+    const paragraph = document.createElement('p');
+    paragraph.className = label.className;
+    paragraph.innerHTML = label.innerHTML;
+    label.replaceWith(paragraph);
+  });
+
+  clone.querySelectorAll('.template-1-day-title, .template-1-day-meta, .template-1-sublabel, .template-1-step-heading').forEach((block) => {
+    if (block.tagName.toLowerCase() !== 'div') return;
+    const paragraph = document.createElement('p');
+    paragraph.className = block.className;
+    paragraph.innerHTML = block.innerHTML;
+    block.replaceWith(paragraph);
+  });
+
+  const signoffSection = isTemplateOne ? clone.querySelector('.doc-signoff-section') : null;
+  if (signoffSection) {
+    const boxes = Array.from(signoffSection.querySelectorAll('.signoff-box'));
+    const table = document.createElement('table');
+    table.className = 'template-1-signoff-table';
+    const body = document.createElement('tbody');
+    const row = document.createElement('tr');
+    boxes.forEach((box) => {
+      const cell = document.createElement('td');
+      cell.className = 'signoff-box';
+      const title = box.querySelector('.signoff-title');
+      if (title) {
+        const heading = document.createElement('h4');
+        heading.className = 'signoff-title';
+        heading.textContent = title.textContent.trim();
+        cell.appendChild(heading);
+      }
+      const lineCount = box.querySelectorAll('.blank-lines .line').length || 2;
+      for (let index = 0; index < lineCount; index += 1) {
+        const blankLine = document.createElement('p');
+        blankLine.className = 'signoff-blank-line';
+        blankLine.appendChild(document.createElement('br'));
+        cell.appendChild(blankLine);
+      }
+      const signatureItems = Array.from(box.querySelectorAll('.signature-row .sig-item'))
+        .map((item) => item.textContent.trim())
+        .filter(Boolean);
+      if (signatureItems.length) {
+        const signature = document.createElement('p');
+        signature.className = 'signature-row';
+        signature.textContent = signatureItems.join('   ');
+        cell.appendChild(signature);
+      }
+      row.appendChild(cell);
+    });
+    body.appendChild(row);
+    table.appendChild(body);
+    signoffSection.replaceWith(table);
+  }
+
+  if (isTemplateOne) clone.querySelectorAll('footer.doc-footer').forEach((footer) => {
+    const paragraph = document.createElement('p');
+    paragraph.className = 'doc-footer';
+    paragraph.textContent = footer.textContent.trim();
+    footer.replaceWith(paragraph);
+  });
+
+  const sourceTables = Array.from(sheet.querySelectorAll('table'));
+  const clonedTables = Array.from(clone.querySelectorAll('table'));
+
+  sourceTables.forEach((sourceTable, tableIndex) => {
+    const sourceColumns = Array.from(sourceTable.querySelector('colgroup')?.children || []);
+    const clonedTable = clonedTables[tableIndex];
+    if (!clonedTable || !sourceColumns.length) return;
+
+    const tableWidth = sourceTable.getBoundingClientRect().width;
+    const columnWidths = sourceColumns.map((column) => {
+      const computedWidth = Number.parseFloat(window.getComputedStyle(column).width);
+      const percentageWidth = Number.parseFloat(column.style.width);
+      const width = computedWidth || (percentageWidth ? tableWidth * percentageWidth / 100 : 0);
+      return Math.round(width);
+    });
+
+    Array.from(clonedTable.rows).forEach((row) => {
+      let columnIndex = 0;
+      Array.from(row.cells).forEach((cell) => {
+        const span = Math.max(1, cell.colSpan || 1);
+        const widths = columnWidths.slice(columnIndex, columnIndex + span);
+        if (widths.length === span && widths.every((width) => width > 0)) {
+          cell.setAttribute('data-colwidth', widths.join(','));
+        }
+        columnIndex += span;
+      });
+    });
+
+    clonedTable.querySelector('colgroup')?.remove();
+  });
+
+  clone.querySelectorAll('.no-print, [data-editor-chrome], script, style').forEach((node) => node.remove());
+  return clone.innerHTML || '<p></p>';
+}
 
 // Render audit: the sheet was walked for values that can arrive as objects or
 // numbers from the model, or from an older payload. Payload lists are coerced
@@ -421,12 +551,28 @@ const formatEditedAt = (value) => {
   });
 };
 
-export default function LessonPlanView({ planData, planId, onBack, onSaved, onRegenerateRemaining, isRegenerating, regeneratingIndex, actionDockContent, rateLimitBlocked = false }) {
+export default function LessonPlanView({ planData, planId, onBack, onSaved, onRegenerateRemaining, isRegenerating, regeneratingIndex, actionDockContent, actionPortalTarget, backLabel, onOpenRoadmap, onOpenCopilot, rateLimitBlocked = false }) {
   const [copied, setCopied] = useState(false);
   const [copiedForWord, setCopiedForWord] = useState(false);
   const [showSmartboard, setShowSmartboard] = useState(false);
   const [isPublishedToPortal, setIsPublishedToPortal] = useState(planData?.is_published || false);
+  const [templateId, setTemplateId] = useState(getStoredTemplateId);
+  const [docEditorSeedHtml, setDocEditorSeedHtml] = useState('');
   const editor = usePlanEditor({ planData, planId, onSaved });
+  const savedCustomHtml = typeof planData?.edits?.custom_document_html === 'string'
+    ? planData.edits.custom_document_html
+    : '';
+  const activeTemplate = getTemplateById(templateId);
+
+  const handleTemplateChange = (nextId) => {
+    setTemplateId(nextId);
+    setStoredTemplateId(nextId);
+  };
+
+  const handleBeginDocumentEdit = () => {
+    setDocEditorSeedHtml(savedCustomHtml || capturePrintableSheetHtml());
+    editor.begin();
+  };
 
   if (!planData) {
     return (
@@ -453,6 +599,10 @@ export default function LessonPlanView({ planData, planId, onBack, onSaved, onRe
         onSaved={onSaved}
         rateLimitBlocked={rateLimitBlocked}
         actionDockContent={actionDockContent}
+        actionPortalTarget={actionPortalTarget}
+        backLabel={backLabel}
+        onOpenRoadmap={onOpenRoadmap}
+        onOpenCopilot={onOpenCopilot}
       />
     );
   }
@@ -468,8 +618,14 @@ export default function LessonPlanView({ planData, planId, onBack, onSaved, onRe
         onBack={onBack}
         onSaved={onSaved}
         actionDockContent={actionDockContent}
+        actionPortalTarget={actionPortalTarget}
+        backLabel={backLabel}
+        onOpenRoadmap={onOpenRoadmap}
+        onOpenCopilot={onOpenCopilot}
         teachingDaysMode
         weeklyPlanMode={planData.weekly_plan === true}
+        templateId={templateId}
+        onTemplateChange={handleTemplateChange}
       />
     );
   }
@@ -493,6 +649,12 @@ export default function LessonPlanView({ planData, planId, onBack, onSaved, onRe
         isRegenerating={isRegenerating}
         regeneratingIndex={regeneratingIndex}
         actionDockContent={actionDockContent}
+        actionPortalTarget={actionPortalTarget}
+        backLabel={backLabel}
+        onOpenRoadmap={onOpenRoadmap}
+        onOpenCopilot={onOpenCopilot}
+        templateId={templateId}
+        onTemplateChange={handleTemplateChange}
       />
     );
   }
@@ -674,14 +836,54 @@ Extension: ${text('differentiation.extension_activities')}
         isPublished={isPublishedToPortal}
         onTogglePublish={() => setIsPublishedToPortal(prev => !prev)}
         editor={editor}
+        backLabel={backLabel}
+        onOpenRoadmap={onOpenRoadmap}
+        onOpenCopilot={onOpenCopilot}
+        templates={LESSON_PLAN_TEMPLATES}
+        templateId={templateId}
+        onTemplateChange={handleTemplateChange}
       >
         <SupportNotesActions planId={planId} planData={planData} />
       </DocumentToolbar>
       <div id="support-notes-previews" />
       <EditorNotice notice={editor.notice} onDismiss={editor.clearNotice} />
-      <EditorActionDock editor={editor} planId={planId} onShare={handleShareWord} content={actionDockContent} />
+      <EditorActionDock
+        editor={editor}
+        planId={planId}
+        onShare={handleShareWord}
+        content={actionDockContent}
+        onBeginEdit={handleBeginDocumentEdit}
+        portalTarget={actionPortalTarget}
+      />
 
-      {/* Official GES Lesson Note Document (Print-ready A4) */}
+      {editor.editing ? (
+        <GoogleDocsPlanEditor
+          initialHtml={savedCustomHtml || docEditorSeedHtml}
+          onChange={(html) => editor.setValue('custom_document_html', html)}
+          onResetToTemplate={() => {
+            editor.discard();
+            editor.reset();
+          }}
+          templateId={templateId}
+          pageOrientation={activeTemplate.pageOrientation}
+        />
+      ) : savedCustomHtml ? (
+        <div
+          className={`ges-document-sheet gdocs-custom-html-view${templateId === 'template_1' ? ' template-1-sheet' : ''}`}
+          id="printable-lesson-note"
+          data-template-id={templateId}
+          data-page-orientation={activeTemplate.pageOrientation}
+          dangerouslySetInnerHTML={{ __html: savedCustomHtml }}
+        />
+      ) : templateId !== 'classic' ? (
+        <LessonPlanTemplateRenderer
+          templateId={templateId}
+          planData={planData}
+          editor={editor}
+          isBlankTemplate={isBlankTemplate}
+        />
+      ) : (
+      /* Official GES Lesson Note Document (Print-ready A4) */
       <div className="ges-document-sheet" id="printable-lesson-note">
         {/* Document Institutional Header */}
         <div className="doc-header">
@@ -1242,6 +1444,7 @@ Extension: ${text('differentiation.extension_activities')}
           </span>
         </footer>
       </div>
+      )}
     </div>
   );
 }
@@ -1595,7 +1798,7 @@ function CoverageLessonSheet({ lesson, index, total, editor, text, isPending, ca
  * NaCCA fallback) returns `study_notes` content written for the learner, with no
  * teaching steps, so this sheet deliberately contains no Phase 1/2/3 table.
  */
-function LearnerNotesDocument({ planData, planId, onBack, onSaved, actionDockContent }) {
+function LearnerNotesDocument({ planData, planId, onBack, onSaved, actionDockContent, actionPortalTarget, backLabel, onOpenRoadmap, onOpenCopilot }) {
   const [copied, setCopied] = useState(false);
   const [copiedForWord, setCopiedForWord] = useState(false);
   const [showSmartboard, setShowSmartboard] = useState(false);
@@ -1722,14 +1925,22 @@ ${items('study_notes.review_questions', toList(notes.review_questions)).map((que
         onLaunchSmartboard={() => setShowSmartboard(true)}
         isPublished={isPublishedToPortal}
         onTogglePublish={() => setIsPublishedToPortal(prev => !prev)}
-        backLabel="New Plan"
+        backLabel={backLabel || 'New Plan'}
         editor={editor}
+        onOpenRoadmap={onOpenRoadmap}
+        onOpenCopilot={onOpenCopilot}
       >
         <SupportNotesActions planId={planId} planData={planData} />
       </DocumentToolbar>
       <div id="support-notes-previews" />
       <EditorNotice notice={editor.notice} onDismiss={editor.clearNotice} />
-      <EditorActionDock editor={editor} planId={planId} onShare={handleShareWord} content={actionDockContent} />
+      <EditorActionDock
+        editor={editor}
+        planId={planId}
+        onShare={handleShareWord}
+        content={actionDockContent}
+        portalTarget={actionPortalTarget}
+      />
 
       {/* Learner Study Notes Document (Print-ready A4) */}
       <div className="ges-document-sheet" id="printable-lesson-note">
@@ -1949,13 +2160,23 @@ ${items('study_notes.review_questions', toList(notes.review_questions)).map((que
  * glance" sheet, and every lesson below it is a complete lesson a teacher can take
  * into class on its own, which is the whole point of asking for full coverage.
  */
-function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegenerateRemaining, isRegenerating, regeneratingIndex, actionDockContent, teachingDaysMode = false, weeklyPlanMode = false, rateLimitBlocked = false }) {
+function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegenerateRemaining, isRegenerating, regeneratingIndex, actionDockContent, actionPortalTarget, backLabel = 'New Plan', onOpenRoadmap, onOpenCopilot, teachingDaysMode = false, weeklyPlanMode = false, rateLimitBlocked = false, templateId = 'template_1', onTemplateChange }) {
   const [copied, setCopied] = useState(false);
   const [copiedForWord, setCopiedForWord] = useState(false);
   const [showSmartboard, setShowSmartboard] = useState(false);
   const [weeklyPlanView, setWeeklyPlanView] = useState('detailed');
   const [isPublishedToPortal, setIsPublishedToPortal] = useState(planData?.is_published || false);
+  const [docEditorSeedHtml, setDocEditorSeedHtml] = useState('');
   const editor = usePlanEditor({ planData, planId, onSaved });
+  const savedCustomHtml = typeof planData?.edits?.custom_document_html === 'string'
+    ? planData.edits.custom_document_html
+    : '';
+  const activeTemplate = getTemplateById(templateId);
+
+  const handleBeginDocumentEdit = () => {
+    setDocEditorSeedHtml(savedCustomHtml || capturePrintableSheetHtml());
+    editor.begin();
+  };
   const documentTitle = weeklyPlanMode
     ? 'GES Weekly Lesson Plan'
     : teachingDaysMode ? 'GES Multi-Day Lesson Plan' : 'GES Week-Long Coverage Plan';
@@ -1963,7 +2184,6 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
   const meta = planData.curriculum_metadata || {};
   const overview = planData.lesson_overview || {};
   const isBlankTemplate = planData._ai_generated === false;
-  const scheme = planData.scheme || {};
   const lessonCollection = teachingDaysMode ? 'teaching_days' : 'exemplar_lessons';
   const availableLessons = Array.isArray(planData[lessonCollection]) ? planData[lessonCollection] : [];
   const requestedLessonCount = Number(richHtmlToPlainText(editor.value(
@@ -1976,6 +2196,7 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
   const lessons = weeklyPlanMode
     ? availableLessons
     : availableLessons.slice(0, visibleLessonCount);
+  const configuredLessonDuration = getConfiguredLessonDuration(planData, lessons);
 
   // Day-level regeneration. `exemplars_pending` holds the 1-based exemplar
   // numbers the AI could not plan inside the shared budget, so each such day is
@@ -2154,7 +2375,7 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
           ].join('\n');
         }
         return [
-          `${teachingDaysMode ? `${weeklyPlanMode ? 'LESSON' : 'DAY'} ${lesson.day_number || idx + 1}` : `LESSON ${idx + 1}`} OF ${lessons.length} — ${lesson.title || ''}`,
+          `${teachingDaysMode ? `${weeklyPlanMode ? 'LESSON' : 'SESSION'} ${lesson.day_number || idx + 1}` : `LESSON ${idx + 1}`} OF ${lessons.length} — ${lesson.title || ''}`,
           ...(teachingDaysMode
             ? [
                 `Focus: ${text(`${lessonPath}.focus`, lesson.focus || '')}`,
@@ -2232,16 +2453,28 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
         onLaunchSmartboard={() => setShowSmartboard(true)}
         isPublished={isPublishedToPortal}
         onTogglePublish={() => setIsPublishedToPortal((prev) => !prev)}
-        backLabel="New Plan"
+        backLabel={backLabel}
         editor={editor}
+        onOpenRoadmap={onOpenRoadmap}
+        onOpenCopilot={onOpenCopilot}
+        templates={LESSON_PLAN_TEMPLATES}
+        templateId={templateId}
+        onTemplateChange={onTemplateChange}
       >
         <SupportNotesActions planId={planId} planData={planData} />
       </DocumentToolbar>
       <div id="support-notes-previews" />
       <EditorNotice notice={editor.notice} onDismiss={editor.clearNotice} />
-      <EditorActionDock editor={editor} planId={planId} onShare={handleShareWord} content={actionDockContent} />
+      <EditorActionDock
+        editor={editor}
+        planId={planId}
+        onShare={handleShareWord}
+        content={actionDockContent}
+        onBeginEdit={handleBeginDocumentEdit}
+        portalTarget={actionPortalTarget}
+      />
 
-      {weeklyPlanMode && (
+      {!editor.editing && weeklyPlanMode && (
         <div className="weekly-plan-format-control no-print" role="group" aria-label="Weekly plan format">
           <div>
             <strong>Plan view</strong>
@@ -2257,6 +2490,35 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
         </div>
       )}
 
+      {editor.editing ? (
+        <GoogleDocsPlanEditor
+          initialHtml={savedCustomHtml || docEditorSeedHtml}
+          onChange={(html) => editor.setValue('custom_document_html', html)}
+          onResetToTemplate={() => {
+            editor.discard();
+            editor.reset();
+          }}
+          templateId={templateId}
+          pageOrientation={activeTemplate.pageOrientation}
+        />
+      ) : savedCustomHtml ? (
+        <div
+          className={`ges-document-sheet gdocs-custom-html-view${templateId === 'template_1' ? ' template-1-sheet' : ''}${weeklyPlanMode ? ` weekly-plan-view--${weeklyPlanView}` : ''}`}
+          id="printable-lesson-note"
+          data-template-id={templateId}
+          data-page-orientation={activeTemplate.pageOrientation}
+          dangerouslySetInnerHTML={{ __html: savedCustomHtml }}
+        />
+      ) : templateId !== 'classic' ? (
+        <LessonPlanTemplateRenderer
+          templateId={templateId}
+          planData={planData}
+          editor={editor}
+          isBlankTemplate={isBlankTemplate}
+          weeklyPlanMode={weeklyPlanMode}
+          weeklyPlanView={weeklyPlanView}
+        />
+      ) : (
       <div className={`ges-document-sheet${weeklyPlanMode ? ` weekly-plan-view--${weeklyPlanView}` : ''}`} id="printable-lesson-note">
         <div className="doc-header">
           <div className="doc-emblem-text">
@@ -2289,9 +2551,7 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
               </td>
               <th style={{ width: '15%' }}>{teachingDaysMode ? 'LESSONS:' : 'COVERAGE:'}</th>
               <td style={{ width: '35%' }}>
-                {teachingDaysMode
-                  ? `${lessons.length} lesson${lessons.length === 1 ? '' : 's'} • ${overview.duration || '—'}`
-                  : `${lessons.length} lesson${lessons.length === 1 ? '' : 's'} • ${scheme.period_minutes || overview.duration || '—'} each • ${scheme.total_minutes || '—'} mins total`}
+                {`${lessons.length} lesson${lessons.length === 1 ? '' : 's'} • ${configuredLessonDuration} mins per lesson`}
               </td>
             </tr>
             <tr>
@@ -2412,7 +2672,7 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
                 <td>{idx + 1}</td>
                 <td>
                   {teachingDaysMode
-                    ? `${weeklyPlanMode ? 'Lesson' : 'Day'} ${lesson.day_number || idx + 1}`
+                    ? `${weeklyPlanMode ? 'Lesson' : 'Session'} ${lesson.day_number || idx + 1}`
                     : lesson.lesson_label || `Lesson ${idx + 1} of ${lessons.length}`}
                 </td>
                 <td>
@@ -2420,16 +2680,7 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
                     ? text(`${lessonCollection}[${idx}].focus`, lesson.focus || lesson.title || '')
                     : lesson.title || lesson.exemplar || ''}
                 </td>
-                <td>
-                  {weeklyPlanMode
-                    ? (() => {
-                        const pacing = getWeeklyPacing(lesson, idx);
-                        return pacing.valid
-                          ? pacing.planned
-                          : '—';
-                      })()
-                    : text(`${lessonCollection}[${idx}].duration`, lesson.duration || '')}
-                </td>
+                <td>{configuredLessonDuration} mins</td>
                 {teachingDaysMode && (
                   <td>
                     {text(`${lessonCollection}[${idx}].weekday`, lesson.weekday || '') || 'Not assigned'}
@@ -2473,7 +2724,7 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
         <div className="teaching-day-assignments no-print" aria-label="Assign teaching days to weekdays">
           {lessons.map((lesson, idx) => (
             <label key={lesson.day_number || idx} className="teaching-day-assignment-control">
-              <span>{weeklyPlanMode ? 'Lesson' : 'Day'} {lesson.day_number || idx + 1}: {text(`${lessonCollection}[${idx}].focus`, lesson.focus || lesson.title || 'Teaching session')}</span>
+              <span>{weeklyPlanMode ? 'Lesson' : 'Session'} {lesson.day_number || idx + 1}: {text(`${lessonCollection}[${idx}].focus`, lesson.focus || lesson.title || 'Teaching session')}</span>
               <select
                 className="teaching-day-weekday-select"
                 value={text(`${lessonCollection}[${idx}].weekday`, lesson.weekday || '')}
@@ -2506,13 +2757,13 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
           </div>
         )}
 
-        {/* Days the AI could not plan arrive as NaCCA fallback lessons so the
-            document is never incomplete; the teacher can try just those again. */}
+        {/* Failed or incomplete exemplars stay in the document and can be retried
+            without regenerating lessons that are already complete. */}
         {Array.isArray(planData.exemplars_pending) && planData.exemplars_pending.length > 0 && (
           <div className="notes-unavailable-notice">
-            <strong>Days still planned by fallback:</strong>{' '}
+            <strong>Exemplars needing attention:</strong>{' '}
             {planData.exemplars_pending.map((n) => `E${n}`).join(', ')}.
-            You can retry just those AI day-plans — everything already written stays as it is.
+            Retry only these lessons; the generated content for the rest of the plan is preserved.
             <div style={{ marginTop: '8px' }}>
               <button
                 type="button"
@@ -2531,7 +2782,7 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
                   </>
                 ) : (
                   <>
-                    <Zap size={16} /> Regenerate pending days with AI
+                    <Zap size={16} /> Retry pending exemplars with AI
                   </>
                 )}
               </button>
@@ -2869,6 +3120,7 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
           </span>
         </footer>
       </div>
+      )}
     </div>
   );
 }

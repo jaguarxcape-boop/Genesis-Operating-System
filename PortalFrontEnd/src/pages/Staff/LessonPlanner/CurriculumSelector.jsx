@@ -142,10 +142,9 @@ const loadWeekPreferences = () => {
     const saved = JSON.parse(localStorage.getItem(WEEK_PREFERENCES_STORAGE_KEY) || '{}');
     return {
       term: typeof saved.term === 'string' ? saved.term : '',
-      classStream: typeof saved.classStream === 'string' ? saved.classStream : '',
     };
   } catch {
-    return { term: '', classStream: '' };
+    return { term: '' };
   }
 };
 
@@ -171,7 +170,7 @@ const LESSON_PLAN_STEPS = [
   { id: 1, label: 'Material Type' },
   { id: 2, label: 'Class & Subject' },
   { id: 3, label: 'Academic Week' },
-  { id: 4, label: 'Term & Stream' },
+  { id: 4, label: 'Term' },
   { id: 5, label: 'Topic' },
   { id: 6, label: 'Indicators' },
   { id: 7, label: 'Teaching Time' },
@@ -314,7 +313,6 @@ export default function CurriculumSelector({
       : getCalendarWeekNumber(initialWeekStart),
   );
   const [term, setTerm] = useState(initialDraft?.term || weekPreferences.term);
-  const [classStream, setClassStream] = useState(initialDraft?.classStream || weekPreferences.classStream);
   const [dateRangeStart, setDateRangeStart] = useState(initialWeekStart);
   const [dateRangeEnd, setDateRangeEnd] = useState(initialWeekEnd);
   const [lessonCountMode, setLessonCountMode] = useState(
@@ -490,7 +488,6 @@ export default function CurriculumSelector({
     setMobileIndicatorsExpanded(true);
     setWeekNumber(getCalendarWeekNumber(week.start));
     setTerm('');
-    setClassStream('');
     setDateRangeStart(week.start);
     setDateRangeEnd(week.end);
     setLessonCountMode('ai_decide');
@@ -565,7 +562,6 @@ export default function CurriculumSelector({
         teacherNotes,
         docType,
         term,
-        classStream,
         dateRangeStart,
         dateRangeEnd,
         lessonCountMode,
@@ -581,7 +577,7 @@ export default function CurriculumSelector({
     selectedIndicatorCodes,
     weekNumber, lessonNumber, totalLessons, exemplarScope,
     targetPerformanceIndicator, objectiveApplied, durationMinutes,
-    classSize, teacherNotes, docType, term, classStream, dateRangeStart,
+    classSize, teacherNotes, docType, term, dateRangeStart,
     dateRangeEnd, lessonCountMode, requestedLessonCount, teachingDays,
     isGenerating,
   ]);
@@ -590,7 +586,6 @@ export default function CurriculumSelector({
     try {
       const preferences = {};
       if (term.trim()) preferences.term = term.trim();
-      if (classStream.trim()) preferences.classStream = classStream.trim();
       if (Object.keys(preferences).length) {
         localStorage.setItem(WEEK_PREFERENCES_STORAGE_KEY, JSON.stringify(preferences));
       } else {
@@ -599,7 +594,7 @@ export default function CurriculumSelector({
     } catch {
       // Keep the planner usable when browser storage is unavailable.
     }
-  }, [term, classStream]);
+  }, [term]);
 
   // Fetch catalog on mount
   useEffect(() => {
@@ -748,6 +743,9 @@ export default function CurriculumSelector({
   }, [currentContentStandard, selectedIndicatorCode]);
   const isIndicatorBasedLesson = docType === 'coverage_plan' && Boolean(currentIndicator) &&
     !(currentIndicator.exemplars || []).some((exemplar) => String(exemplar).trim());
+  const currentExemplars = (currentIndicator?.exemplars || [])
+    .map((exemplar) => String(exemplar).trim())
+    .filter(Boolean);
 
   // Dynamic lesson options based on indicator exemplars
   const dynamicLessonOptions = useMemo(() => {
@@ -855,6 +853,12 @@ export default function CurriculumSelector({
     if (!raw || !raw.trim()) return [];
     return raw.split('\n').map((item) => item.trim()).filter(Boolean);
   }, [targetPerformanceIndicator]);
+  const currentLessonPerformanceIndicators = currentIndicator
+    ? getIndicatorPiList(currentIndicator.code).map((item) => String(item).trim()).filter(Boolean)
+    : [];
+  const coveragePerformanceIndicatorsValid = docType !== 'coverage_plan' || isIndicatorBasedLesson ||
+    currentLessonPerformanceIndicators.length === 0 ||
+    currentLessonPerformanceIndicators.length === currentExemplars.length;
 
   const setIndicatorPiList = useCallback((code, items) => {
     const cleanItems = (items || []).map((i) => i.trim()).filter(Boolean);
@@ -1131,8 +1135,17 @@ export default function CurriculumSelector({
   <div className="inline-pi-card">
     <div className="pi-card-header">
       <span className="pi-card-title">Performance Indicators {docType === 'coverage_plan' && !isIndicatorBasedLesson ? '(Optional)' : '(Required)'}</span>
-      <span className="pi-card-subtitle">Define what learners will be able to do.</span>
+      <span className="pi-card-subtitle">
+        {docType === 'coverage_plan' && !isIndicatorBasedLesson
+          ? 'Optional: enter one lesson outcome per exemplar, in the order shown. Leave blank and AI will draft one for each lesson.'
+          : 'Define what learners will be able to do.'}
+      </span>
     </div>
+    {docType === 'coverage_plan' && !isIndicatorBasedLesson && !coveragePerformanceIndicatorsValid && (
+      <p className="weekly-indicator-warning" role="alert">
+        Enter one performance indicator for each of the {currentExemplars.length} exemplars, or clear the list to have AI draft them.
+      </p>
+    )}
 
     {/* List of items */}
     {getIndicatorPiList(indicator.code).length > 0 && (
@@ -1161,6 +1174,9 @@ export default function CurriculumSelector({
               </button>
               <span className="pi-item-number">{index + 1}</span>
               <div className="pi-item-editor">
+                {docType === 'coverage_plan' && !isIndicatorBasedLesson && currentExemplars[index] && (
+                  <small className="pi-item-exemplar">For exemplar {index + 1}: {currentExemplars[index]}</small>
+                )}
                 <input
                   type="text"
                   className="pi-item-input"
@@ -1274,6 +1290,26 @@ export default function CurriculumSelector({
 
     {/* Actions bar */}
     <div className="pi-actions-bar">
+      <button
+        type="button"
+        className="btn-pi-ai-suggest"
+        disabled={Boolean(aiSuggestingForCode) || isGenerating}
+        onClick={() => handleAiSuggestIndicators(indicator)}
+        title="Suggest Bloom-aligned performance indicators with AI"
+      >
+        {aiSuggestingForCode === indicator.code ? (
+          <>
+            <RefreshCw size={14} className="spin" />
+            <span>Drafting...</span>
+          </>
+        ) : (
+          <>
+            <Sparkles size={14} />
+            <span>Draft with AI</span>
+          </>
+        )}
+      </button>
+
       {isAddingForCode !== indicator.code && (
         <button
           type="button"
@@ -1485,7 +1521,7 @@ export default function CurriculumSelector({
               : {}),
             teaching_days: teachingDays,
             term: term.trim(),
-            class_stream: classStream.trim(),
+            class_stream: '',
             date_range: dateRangeStart && dateRangeEnd
               ? { start: dateRangeStart, end: dateRangeEnd }
               : null,
@@ -1506,7 +1542,13 @@ export default function CurriculumSelector({
               approved_performance_indicators: selectedIndicatorCodes.flatMap((code) => getIndicatorPi(code).split('\n').map((item) => item.trim()).filter(Boolean)),
             }
         : docType === 'coverage_plan'
-          ? { artifact_type: 'coverage_plan', exemplar_scope: 'all' }
+          ? {
+              artifact_type: 'coverage_plan',
+              exemplar_scope: 'all',
+              ...(currentLessonPerformanceIndicators.length
+                ? { approved_performance_indicators_by_exemplar: currentLessonPerformanceIndicators }
+                : {}),
+            }
         : {
             lesson_number: Number(lessonNumber) || 1,
             total_lessons: Number(totalLessons) || 1,
@@ -1544,7 +1586,8 @@ export default function CurriculumSelector({
     ? selectedIndicatorCodes.length >= 1 && selectedIndicatorCodes.length <= 8 &&
       hasEnteredPerformanceIndicators
     : selectedIndicatorCodes.length === 1 &&
-      (!requiresPerformanceIndicators || hasEnteredPerformanceIndicators);
+      (!requiresPerformanceIndicators || hasEnteredPerformanceIndicators) &&
+      coveragePerformanceIndicatorsValid;
   const isStep6Valid = Number(durationMinutes) >= 30 && Number(durationMinutes) <= 120 &&
     (docType !== 'lesson_plan' || (
       lessonCountMode === 'ai_decide' ||
@@ -1696,7 +1739,6 @@ export default function CurriculumSelector({
           activeStep={activeStep}
           canGoToStep={canGoToStep}
           classSize={classSize}
-          classStream={classStream}
           currentStrand={currentStrand}
           currentSubStrand={currentSubStrand}
           docType={docType}
@@ -1768,9 +1810,7 @@ export default function CurriculumSelector({
         {!isLearnerNotes && activeStep === 4 && (
           <StepTermStream
             term={term}
-            classStream={classStream}
             setTerm={setTerm}
-            setClassStream={setClassStream}
             goToStep={goToStep}
           />
         )}
@@ -1865,7 +1905,6 @@ export default function CurriculumSelector({
             docType={docType}
             term={term}
             weekNumber={weekNumber}
-            classStream={classStream}
             dateRangeStart={dateRangeStart}
             dateRangeEnd={dateRangeEnd}
             currentStrand={currentStrand}

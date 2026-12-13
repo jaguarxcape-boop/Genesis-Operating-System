@@ -20,7 +20,7 @@ export const LESSON_PLAN_STEPS = [
   { id: 1, label: 'Material Type' },
   { id: 2, label: 'Class & Subject' },
   { id: 3, label: 'Academic Week' },
-  { id: 4, label: 'Term & Stream' },
+  { id: 4, label: 'Term' },
   { id: 5, label: 'Topic' },
   { id: 6, label: 'Indicators' },
   { id: 7, label: 'Teaching Time' },

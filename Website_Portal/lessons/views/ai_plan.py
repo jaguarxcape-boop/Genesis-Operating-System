@@ -1,8 +1,10 @@
 import json
 import logging
+import re
 import time
 import uuid
 
+from django.conf import settings
 from django.db import DatabaseError
 from django.db.models import F
 from rest_framework.views import APIView
@@ -37,6 +39,49 @@ from .coverage import ExemplarCoverageMixin
 from .weekly import WeeklyPlanMixin
 
 logger = logging.getLogger('portal')
+
+
+def _normalize_plan_performance_indicators(
+    parsed_plan, *, cover_all_exemplars, maximum_overview_indicators=5,
+):
+    overview = parsed_plan.get('lesson_overview')
+    if isinstance(overview, dict) and not cover_all_exemplars:
+        overview['performance_indicators'] = normalize_lesson_performance_indicators(
+            overview.get('performance_indicators'),
+            maximum=maximum_overview_indicators,
+            repair_generated_verbs=True,
+        )
+
+    for day_index, day in enumerate(parsed_plan.get('teaching_days', []), start=1):
+        if isinstance(day, dict):
+            try:
+                day['performance_indicators'] = normalize_lesson_performance_indicators(
+                    day.get('performance_indicators'),
+                    maximum=4,
+                    repair_generated_verbs=True,
+                )
+            except ValueError as exc:
+                raise ValueError(f'Teaching session {day_index}: {exc}') from exc
+
+    pending = parsed_plan.get('exemplars_pending') or []
+    pending_indexes = {
+        index for index in pending
+        if isinstance(index, int) and not isinstance(index, bool)
+    }
+    for exemplar_index, exemplar_lesson in enumerate(
+        parsed_plan.get('exemplar_lessons', []), start=1,
+    ):
+        if cover_all_exemplars and exemplar_index in pending_indexes:
+            continue
+        if isinstance(exemplar_lesson, dict):
+            try:
+                exemplar_lesson['performance_indicators'] = normalize_lesson_performance_indicators(
+                    exemplar_lesson.get('performance_indicators'),
+                    maximum=1,
+                    repair_generated_verbs=True,
+                )
+            except ValueError as exc:
+                raise ValueError(f'Exemplar lesson {exemplar_index}: {exc}') from exc
 
 
 class AILessonPlanView(WeeklyPlanMixin, PlanGuardsMixin, DeterministicPlanMixin, ExemplarCoverageMixin, APIView):
@@ -309,6 +354,35 @@ class AILessonPlanView(WeeklyPlanMixin, PlanGuardsMixin, DeterministicPlanMixin,
                 )
             except ValueError as exc:
                 return Response({'error': f'Approve 1 to 5 performance indicators before generating this lesson. {exc}'}, status=status.HTTP_400_BAD_REQUEST)
+        approved_performance_indicators_by_exemplar = []
+        raw_exemplar_indicators = request.data.get('approved_performance_indicators_by_exemplar')
+        if artifact_type == 'coverage_plan' and raw_exemplar_indicators is not None:
+            if not isinstance(raw_exemplar_indicators, list) or len(raw_exemplar_indicators) != len(exemplars):
+                return Response(
+                    {'error': 'Provide exactly one performance indicator per official exemplar, in curriculum order, or clear them to have AI draft the outcomes.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            try:
+                approved_performance_indicators_by_exemplar = [
+                    normalize_lesson_performance_indicators(
+                        [re.sub(
+                            r'^(Learners\s+can)\s+be able to\b',
+                            r'\1',
+                            value.strip(),
+                            flags=re.IGNORECASE,
+                        ) if isinstance(value, str) else value],
+                        minimum=1,
+                        maximum=1,
+                    )[0]
+                    for value in raw_exemplar_indicators
+                ]
+            except ValueError as exc:
+                return Response(
+                    {'error': f'Check the performance indicator for its matching exemplar: {exc}'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            if len(exemplars) == 1:
+                approved_performance_indicators = list(approved_performance_indicators_by_exemplar)
         # Optional regeneration: rebuild only the requested exemplars of a stored
         # coverage plan and merge them back, leaving the rest of the document
         # untouched (see ``regenerate_indexes`` / ``plan_id`` in step 4).
@@ -442,6 +516,16 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                     f"{approved_lines}\n"
                     "   - Keep these approved indicators verbatim in lesson_overview.performance_indicators. Build the lesson activities, board notes, and assessment directly around them.\n"
                 )
+            elif artifact_type == 'coverage_plan' and approved_performance_indicators:
+                approved_lines = "\n".join(f"   - {item}" for item in approved_performance_indicators)
+                lesson_scope_directive += (
+                    "   - The teacher supplied these lesson performance indicators. Use them as this lesson's approved outcomes and do not replace or add another outcome:\n"
+                    f"{approved_lines}\n"
+                )
+            elif artifact_type == 'coverage_plan':
+                lesson_scope_directive += (
+                    "   - No teacher performance indicator was supplied. Draft exactly ONE lesson performance indicator from the official NaCCA indicator and its official exemplar. Keep the lesson activities and assessment aligned to that outcome.\n"
+                )
             elif total_lessons_int > 1:
                 lesson_scope_directive += (
                     f"   - As Lesson {lesson_number_int} of {total_lessons_int}, focus specifically on Part {lesson_number_int} of the indicator's concepts and activities. "
@@ -555,6 +639,7 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                 level=level, sub_strand=sub_strand, week_number=week_number,
                 period_minutes=duration_minutes_int, class_size=class_size,
                 teacher_notes=teacher_notes, system_prompt=system_prompt,
+                approved_performance_indicators_by_exemplar=approved_performance_indicators_by_exemplar,
                 regenerate_indexes=regenerate_indexes,
                 existing_entries=existing_entries, existing_ai=existing_ai,
             )
@@ -647,6 +732,8 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
             if total_lessons_int > 1 or lesson_number_int > 1:
                 overview.setdefault('lesson_label', f"Lesson {lesson_number_int} of {total_lessons_int}")
             if artifact_type == 'indicator_based_lesson':
+                overview['performance_indicators'] = list(approved_performance_indicators)
+            elif artifact_type == 'coverage_plan' and approved_performance_indicators:
                 overview['performance_indicators'] = list(approved_performance_indicators)
             elif target_performance_indicator:
                 existing_pis = overview.get('performance_indicators') or []
@@ -793,6 +880,17 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                     parsed_plan, indicator, exemplars, subject, level,
                     sub_strand, duration_minutes_int, class_size, week_number,
                 )
+                if approved_performance_indicators_by_exemplar:
+                    for index, lesson in enumerate(parsed_plan.get('exemplar_lessons', [])):
+                        if index < len(approved_performance_indicators_by_exemplar):
+                            lesson['performance_indicators'] = [
+                                approved_performance_indicators_by_exemplar[index]
+                            ]
+                    overview = parsed_plan.setdefault('lesson_overview', {})
+                    if isinstance(overview, dict):
+                        overview['performance_indicators'] = list(
+                            approved_performance_indicators_by_exemplar
+                        )
             elif doc_type == GeneratedLessonPlan.DOC_TYPE_LEARNER_NOTES:
                 study_notes = parsed_plan.get('study_notes')
                 if isinstance(study_notes, dict):
@@ -806,34 +904,11 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
 
         if doc_type == GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN:
             try:
-                overview = parsed_plan.get('lesson_overview')
-                if isinstance(overview, dict):
-                    overview['performance_indicators'] = normalize_lesson_performance_indicators(
-                        overview.get('performance_indicators'),
-                        repair_generated_verbs=True,
-                    )
-                for day_index, day in enumerate(parsed_plan.get('teaching_days', []), start=1):
-                    if isinstance(day, dict):
-                        try:
-                            day['performance_indicators'] = normalize_lesson_performance_indicators(
-                                day.get('performance_indicators'),
-                                maximum=4,
-                                repair_generated_verbs=True,
-                            )
-                        except ValueError as exc:
-                            raise ValueError(f'Teaching session {day_index}: {exc}') from exc
-                for exemplar_index, exemplar_lesson in enumerate(
-                    parsed_plan.get('exemplar_lessons', []), start=1,
-                ):
-                    if isinstance(exemplar_lesson, dict):
-                        try:
-                            exemplar_lesson['performance_indicators'] = normalize_lesson_performance_indicators(
-                                exemplar_lesson.get('performance_indicators'),
-                                maximum=1,
-                                repair_generated_verbs=True,
-                            )
-                        except ValueError as exc:
-                            raise ValueError(f'Exemplar lesson {exemplar_index}: {exc}') from exc
+                _normalize_plan_performance_indicators(
+                    parsed_plan,
+                    cover_all_exemplars=cover_all_exemplars,
+                    maximum_overview_indicators=1 if artifact_type == 'coverage_plan' else 5,
+                )
             except ValueError as exc:
                 logger.warning(
                     'Generated lesson performance indicator failed validation for %s: %s',
@@ -851,6 +926,15 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                 )
 
         parsed_plan = enforce_nacca_core_competencies(parsed_plan)
+
+        if artifact_type == 'coverage_plan':
+            has_teacher_indicators = bool(
+                approved_performance_indicators_by_exemplar
+                or approved_performance_indicators
+            )
+            parsed_plan['performance_indicators_source'] = (
+                'teacher' if has_teacher_indicators else 'ai'
+            )
 
         # The artifact type must travel with the payload so the viewer and the
         # saved-notes history can render the right document.
@@ -986,15 +1070,18 @@ class PublicAILessonPlanView(AILessonPlanView):
 
     Allows anonymous users to generate Ghana Education Service (GES)
     lesson plans and study notes grounded in the official NaCCA taxonomy.
-    Generation starts are throttled at 5 requests per hour per IP. Weekly
-    continuation steps use a separate limit so one plan is not counted once per
-    API call. Plans are returned directly to the client for local browser storage.
+    Generation starts are throttled at 5 requests per hour per IP when
+    throttling is enabled. Weekly continuation steps use a separate limit so
+    one plan is not counted once per API call. Plans are returned directly to
+    the client for local browser storage.
     """
     permission_classes = [permissions.AllowAny]
     throttle_classes = [AnonRateThrottle]
     persist = False
 
     def get_throttles(self):
+        if not settings.PUBLIC_AI_LESSON_PLAN_THROTTLING_ENABLED:
+            return []
         if self.request.data.get('weekly_plan') is True:
             step_throttles = [PublicWeeklyPlanStepThrottle()]
             if self.request.data.get('weekly_plan_step') == 'outline':

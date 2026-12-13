@@ -310,9 +310,70 @@
 
 .academic-week-details-fields {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   padding: 18px;
+}
+
+.academic-term-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+
+.academic-term-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 48px;
+  padding: 10px 16px;
+  border: 1px solid var(--apple-border-strong);
+  border-radius: var(--apple-radius-md);
+  background: var(--apple-surface-card);
+  color: var(--apple-text-secondary);
+  font: inherit;
+  font-size: 0.94rem;
+  font-weight: 650;
+  letter-spacing: var(--apple-tracking-body);
+  cursor: pointer;
+  transition: background-color 160ms var(--apple-spring-fast), border-color 160ms var(--apple-spring-fast), color 160ms var(--apple-spring-fast), box-shadow 160ms var(--apple-spring-fast), transform var(--apple-press-duration) var(--apple-spring-fast);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.academic-term-option:hover {
+  border-color: var(--apple-accent-border);
+  background: var(--apple-surface-raised);
+  color: var(--apple-text-primary);
+}
+
+.academic-term-option:active {
+  transform: scale(0.98);
+}
+
+.academic-term-option:focus-visible {
+  outline: 3px solid var(--apple-accent);
+  outline-offset: 3px;
+}
+
+.academic-term-option.is-selected {
+  border-color: var(--apple-accent);
+  background: var(--apple-accent-soft);
+  color: var(--apple-text-primary);
+  box-shadow: inset 0 0 0 1px var(--apple-accent-border);
+}
+
+@media (max-width: 420px) {
+  .academic-term-options {
+    gap: 8px;
+  }
+
+  .academic-term-option {
+    min-height: 48px;
+    padding: 8px 6px;
+    font-size: 0.84rem;
+  }
 }
 
 /* ──────────────────────────────────────────────────────────────────────────

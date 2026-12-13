@@ -45,10 +45,8 @@ def load_dotenv(path, override=False):
             os.environ[key] = value
 
 
-# Load shared defaults first, then machine-local overrides. The local file is
-# authoritative for development values such as AI_PROVIDER and credentials.
+# Load environment configuration from the project-level .env file.
 load_dotenv(BASE_DIR / ".env")
-load_dotenv(BASE_DIR / ".env.local", override=True)
 
 
 def env_bool(name, default=False):
@@ -79,6 +77,10 @@ ENVIRONMENT = os.environ.get("DJANGO_ENV", "development").strip().lower()
 TESTING = "test" in sys.argv
 DEBUG = env_bool("DJANGO_DEBUG", default=ENVIRONMENT != "production")
 IMPORT_CHUNK_SIZE = max(1, env_int("IMPORT_CHUNK_SIZE", 3))
+PUBLIC_AI_LESSON_PLAN_THROTTLING_ENABLED = env_bool(
+    "PUBLIC_AI_LESSON_PLAN_THROTTLING_ENABLED",
+    default=True,
+)
 VOICE_TUTOR_STREAMING_DIAGNOSTIC_ENABLED = env_bool(
     "VOICE_TUTOR_STREAMING_DIAGNOSTIC_ENABLED",
     default=False,

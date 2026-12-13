@@ -388,6 +388,9 @@ export const EDITABLE_SCALAR_PATHS = [
 
 export const EDITABLE_LIST_PATHS = [
   'lesson_overview.performance_indicators',
+  'exemplar_lessons[*].performance_indicators',
+  'lesson_overview.teaching_learning_materials',
+  'lesson_overview.key_words',
   'teaching_days[*].performance_indicators',
   'lesson_overview.core_competencies',
   'phases.class_exercises',

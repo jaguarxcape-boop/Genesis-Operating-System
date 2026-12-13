@@ -28,9 +28,9 @@ export const LEARN_ROUTES = Object.freeze([
     path: LEARN_PATHS.HOME,
     label: 'Home',
     mobileLabel: 'Home',
-    heading: 'What would you like to create today?',
-    title: 'Create Classroom Materials | GenesisOs AI Coach',
-    description: "Choose a starting point. We'll help you create the right materials for your class.",
+    heading: 'Choose your learning or teaching path',
+    title: 'Learn or Teach | GenesisOs AI Coach',
+    description: 'Practice curriculum-aligned questions as a learner or create classroom materials as a teacher.',
     robots: 'index,follow,max-image-preview:large',
   },
   {
