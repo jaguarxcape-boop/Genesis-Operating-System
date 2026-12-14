@@ -99,6 +99,26 @@ the field.
 | [`quick_assist/actions/simplify.instructions.txt`](quick_assist/actions/simplify.instructions.txt) | Makes wording clearer and shorter without removing conditions or changing meaning. |
 | [`quick_assist/actions/fix_grammar.instructions.txt`](quick_assist/actions/fix_grammar.instructions.txt) | Limits the edit to spelling, grammar, and punctuation so content does not drift. |
 
+## Question generation
+
+Used by [`portal/services/ai_service.py`](../../portal/services/ai_service.py)
+when generating curriculum-aligned multiple-choice questions. The shared rubric
+defines difficulty across subjects, and Python selects a domain-specific module
+from the curriculum subject name, with a general fallback.
+
+| Template | Why it exists |
+| --- | --- |
+| [`question_generation/difficulty_rules.txt`](question_generation/difficulty_rules.txt) | Defines Foundation, Core, and Extended in subject-neutral, observable terms and preserves the selected Bloom skill. |
+| [`question_generation/subjects/mathematics.txt`](question_generation/subjects/mathematics.txt) | Adds Mathematics-specific number, calculation, units, representations, and distractor guidance. |
+| [`question_generation/subjects/language_reading.txt`](question_generation/subjects/language_reading.txt) | Guides language and reading questions while keeping text complexity subordinate to the target skill. |
+| [`question_generation/subjects/scientific_reasoning.txt`](question_generation/subjects/scientific_reasoning.txt) | Guides Science and Integrated Science questions about phenomena, evidence, and investigations. |
+| [`question_generation/subjects/social_values.txt`](question_generation/subjects/social_values.txt) | Guides source-based social science and values questions with respectful, balanced content. |
+| [`question_generation/subjects/practical_applied.txt`](question_generation/subjects/practical_applied.txt) | Guides applied questions for Computing, Creative Arts, Career Technology, and related subjects. |
+| [`question_generation/subjects/general.txt`](question_generation/subjects/general.txt) | Provides a curriculum-grounded fallback for subjects without a dedicated module. |
+| [`question_generation/calibration_examples.md`](question_generation/calibration_examples.md) | Provides draft examples across four subjects and class levels for teacher review of whether the rubric generalizes and preserves the selected thinking skill. |
+| [`question_generation/tutor_system.txt`](question_generation/tutor_system.txt) | Keeps Interactive Stage voice tutoring concise and curriculum-grounded while protecting answers before reveal. |
+| [`question_generation/tutor_request.txt`](question_generation/tutor_request.txt) | Passes the current question, learner turn, answer visibility, and short conversation history to the tutor. |
+
 ## Subject pedagogy guidance
 
 Loaded and combined by [`pedagogy.py`](../pedagogy.py) for applicable lesson,

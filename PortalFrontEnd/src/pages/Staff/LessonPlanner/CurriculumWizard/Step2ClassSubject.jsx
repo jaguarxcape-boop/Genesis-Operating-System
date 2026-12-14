@@ -1,4 +1,4 @@
-import { AlertCircle, ArrowLeft, BookOpen, Check } from 'lucide-react';
+import { BookOpen, Check } from 'lucide-react';
 
 export default function Step2ClassSubject({
   selectedLevel,
@@ -10,18 +10,20 @@ export default function Step2ClassSubject({
   handleLevelChange,
   handleSubjectChange,
   setIsChangingLevel,
-  goToStep,
 }) {
   return (
-    <div className="wizard-step-container">
+    <div className="wizard-step-container class-subject-step">
+      <header className="class-subject-intro">
+        <p className="class-subject-eyebrow">Step 2 · Curriculum calibration</p>
+        <h1>Choose your class and subject</h1>
+        <p>Pick the learners and subject you’re planning for. You can change these choices later.</p>
+      </header>
 
-      <div className="compact-form-stack">
-        <div className="compact-field-card">
-
-          <div className="curriculum-choice-section" aria-labelledby="curriculum-level-label">
+      <div className="compact-form-stack class-subject-sections">
+        <section className="curriculum-choice-section class-subject-section-card" aria-labelledby="curriculum-level-label">
             <div className="curriculum-choice-heading">
               <span id="curriculum-level-label" className="selector-label">1. Choose a class</span>
-              <span>{selectedLevel || 'Select your learners’ level'}</span>
+              <span>Choose the grade level. You can change this anytime.</span>
             </div>
             <div className={`curriculum-level-grid${selectedLevel && !isChangingLevel ? ' is-collapsed' : ''}`} role="group" aria-labelledby="curriculum-level-label">
               {levelOptions.map((name, index) => (
@@ -45,9 +47,9 @@ export default function Step2ClassSubject({
                 <button type="button" onClick={() => setIsChangingLevel(true)}>Change class</button>
               </div>
             )}
-          </div>
+        </section>
 
-          <div className={`curriculum-choice-section${!selectedLevel ? ' is-locked' : ''}`} aria-labelledby="curriculum-subject-label">
+        <section className={`curriculum-choice-section class-subject-section-card${!selectedLevel ? ' is-locked' : ''}`} aria-labelledby="curriculum-subject-label">
             <div className="curriculum-choice-heading">
               <span id="curriculum-subject-label" className="selector-label">2. Choose a subject</span>
               <span>{selectedLevel ? `Choose from ${subjectOptions.length} subjects for ${selectedLevel}` : 'Choose a class to see its subjects'}</span>
@@ -65,13 +67,13 @@ export default function Step2ClassSubject({
             ) : (
               <div className="curriculum-subject-placeholder"><BookOpen size={18} /><span>Your class subjects will appear here.</span></div>
             )}
-          </div>
-        </div>
+        </section>
       </div>
 
-      <div className="wizard-step-footer">
-        <button type="button" className="btn-wizard-back" onClick={() => goToStep(1)}><ArrowLeft size={16} /><span>Back</span></button>
-      </div>
+      <aside className="class-subject-tip">
+        <BookOpen size={18} aria-hidden="true" />
+        <p><strong>Helpful tip</strong> Choose the subject you’re teaching this week. You can create plans for other subjects later.</p>
+      </aside>
     </div>
   );
 }

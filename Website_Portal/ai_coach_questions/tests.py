@@ -1,0 +1,1292 @@
+# ai_coach_questions/tests.py
+"""
+Comprehensive test suite for WAEC Question Generator
+
+Tests:
+- Services (rate limiting, approval, generation)
+- Validators (structure, content, wording, Bloom, subject)
+- Models (creation, relationships, methods)
+- Tasks (async generation)
+"""
+
+import uuid
+import requests
+from types import SimpleNamespace
+from rest_framework import status
+from rest_framework.test import APIClient
+from decimal import Decimal
+from django.test import TestCase
+from django.utils import timezone
+from django.core.files.uploadedfile import SimpleUploadedFile
+from datetime import timedelta
+
+from accounts.models import User
+from .models import (
+    QuestionGeneratorConfig,
+    GeneratedQuestion,
+    QuestionEditHistory,
+    RateLimitTracker,
+    SystemRateLimitTracker,
+    PublicQuestionGeneration,
+)
+from .services import (
+    RateLimitService,
+    QuestionApprovalService,
+    QuestionGeneratorService,
+)
+from .serializers import PublicQuestionTutorSerializer
+from .validators import WAECValidationService
+from lessons.models import (
+    CurriculumSubject,
+    CurriculumLevel,
+    CurriculumStrand,
+    CurriculumSubStrand,
+    CurriculumContentStandard,
+    CurriculumIndicator,
+)
+from unittest.mock import Mock, patch
+from django.core.cache import cache
+from django.test import override_settings
+from rest_framework.test import APIClient
+
+
+class PublicQuestionTutorAnswerProtectionTests(TestCase):
+    def payload(self, **overrides):
+        data = {
+            'projection_mode': 'interactive', 'stage': 'before_reveal', 'subject': 'Mathematics',
+            'class_level': 'Basic 5', 'question_text': 'Which number is even?',
+            'options': {'A': '3', 'B': '4', 'C': '5'}, 'selected_option': 'B',
+            'correct_answer': 'B', 'explanation': 'Four is divisible by two.',
+            'learner_message': 'Can I have a hint?',
+        }
+        data.update(overrides)
+        return data
+
+    def test_pre_reveal_serializer_strips_options_and_answer_material(self):
+        serializer = PublicQuestionTutorSerializer(data=self.payload())
+        self.assertTrue(serializer.is_valid(), serializer.errors)
+        for key in ('options', 'selected_option', 'correct_answer', 'explanation'):
+            self.assertNotIn(key, serializer.validated_data)
+
+    def test_pre_reveal_accepts_request_without_options(self):
+        data = self.payload()
+        data.pop('options')
+        data.pop('selected_option')
+        data.pop('correct_answer')
+        data.pop('explanation')
+        serializer = PublicQuestionTutorSerializer(data=data)
+        self.assertTrue(serializer.is_valid(), serializer.errors)
+        self.assertNotIn('options', serializer.validated_data)
+
+    def test_selected_text_intent_requires_a_phrase_from_the_question(self):
+        data = self.payload(
+            question_text='Explain photosynthesis in plants.',
+            help_intent='explain_selection',
+            selected_text='photosynthesis',
+        )
+        serializer = PublicQuestionTutorSerializer(data=data)
+        self.assertTrue(serializer.is_valid(), serializer.errors)
+        self.assertEqual(serializer.validated_data['selected_text'], 'photosynthesis')
+
+        missing = dict(data)
+        missing.pop('selected_text')
+        serializer = PublicQuestionTutorSerializer(data=missing)
+        self.assertFalse(serializer.is_valid())
+
+        unrelated = dict(data, selected_text='evaporation')
+        serializer = PublicQuestionTutorSerializer(data=unrelated)
+        self.assertFalse(serializer.is_valid())
+
+    def test_explain_question_intent_does_not_require_selected_text(self):
+        serializer = PublicQuestionTutorSerializer(data=self.payload(
+            help_intent='explain_question',
+            learner_message='Explain what this question is asking me to do.',
+        ))
+        self.assertTrue(serializer.is_valid(), serializer.errors)
+        self.assertNotIn('selected_text', serializer.validated_data)
+
+    def test_after_reveal_requires_options_and_matching_answer(self):
+        data = self.payload(stage='after_reveal')
+        serializer = PublicQuestionTutorSerializer(data=data)
+        self.assertTrue(serializer.is_valid(), serializer.errors)
+        missing = self.payload(stage='after_reveal')
+        missing.pop('options')
+        serializer = PublicQuestionTutorSerializer(data=missing)
+        self.assertFalse(serializer.is_valid())
+        invalid = self.payload(stage='after_reveal', correct_answer='D')
+        serializer = PublicQuestionTutorSerializer(data=invalid)
+        self.assertFalse(serializer.is_valid())
+
+    @patch('ai_coach_questions.views.AIService.generate_chat_json')
+    def test_pre_reveal_view_prompt_does_not_include_choices_or_answer_key(self, generate):
+        from rest_framework.test import APIClient
+        from django.core.cache import cache
+        cache.clear()
+        generate.return_value = ({'reply': 'Look for a number that divides into two equal groups.'}, None, 'mock')
+        response = APIClient().post('/api/ai-coach/question-generator/public/tutor/', self.payload(), format='json')
+        self.assertEqual(response.status_code, 200)
+        prompt = generate.call_args.kwargs['prompt']
+        self.assertNotIn('Options: {"A": "3"', prompt)
+        self.assertNotIn('Correct option, if already revealed: B', prompt)
+        self.assertNotIn('Four is divisible', prompt)
+
+    @patch('ai_coach_questions.views.AIService.generate_chat_json')
+    def test_selected_text_request_reaches_prompt_without_answer_material(self, generate):
+        from rest_framework.test import APIClient
+        from django.core.cache import cache
+        cache.clear()
+        generate.return_value = ({'reply': 'Photosynthesis is how plants make their food.'}, None, 'mock')
+        response = APIClient().post(
+            '/api/ai-coach/question-generator/public/tutor/',
+            self.payload(
+                question_text='Explain photosynthesis in plants.',
+                help_intent='explain_selection',
+                selected_text='photosynthesis',
+            ),
+            format='json',
+        )
+        self.assertEqual(response.status_code, 200)
+        prompt = generate.call_args.kwargs['prompt']
+        self.assertIn('Help request type: explain_selection', prompt)
+        self.assertIn('Selected word or phrase: photosynthesis', prompt)
+        self.assertNotIn('Options: {"A": "3"', prompt)
+        self.assertNotIn('Four is divisible', prompt)
+
+    @patch('ai_coach_questions.views.AIService.generate_chat_json')
+    def test_question_explanation_request_uses_intent_and_keeps_answer_hidden(self, generate):
+        from rest_framework.test import APIClient
+        from django.core.cache import cache
+        cache.clear()
+        generate.return_value = ({'reply': 'The question asks which number is even.'}, None, 'mock')
+        response = APIClient().post(
+            '/api/ai-coach/question-generator/public/tutor/',
+            self.payload(
+                help_intent='explain_question',
+                learner_message='Explain what this question is asking me to do.',
+            ),
+            format='json',
+        )
+        self.assertEqual(response.status_code, 200)
+        prompt = generate.call_args.kwargs['prompt']
+        self.assertIn('Help request type: explain_question', prompt)
+        self.assertIn('Selected word or phrase: None selected', prompt)
+        self.assertNotIn('Options: {"A": "3"', prompt)
+        self.assertNotIn('Correct option, if already revealed: B', prompt)
+
+
+class PublicQuestionTranscriptionTests(TestCase):
+    url = '/api/ai-coach/question-generator/public/tutor/transcribe/'
+
+    def setUp(self):
+        cache.clear()
+        self.client = APIClient()
+
+    @patch.dict('os.environ', {'OPENROUTER_API_KEY': 'test-key'})
+    @patch('ai_coach_questions.views.requests.post')
+    def test_submitted_audio_is_transcribed_by_openrouter(self, upstream_post):
+        upstream_post.return_value = Mock(
+            ok=True,
+            status_code=200,
+            headers={'X-Generation-Id': 'test-generation'},
+            json=Mock(return_value={'text': 'Option B'}),
+        )
+        audio = SimpleUploadedFile(
+            'voice-response.webm', b'fake-audio-data',
+            content_type='audio/webm;codecs=opus',
+        )
+
+        response = self.client.post(self.url, {'audio': audio}, format='multipart')
+
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data, {'text': 'Option B'})
+        self.assertEqual(response['Cache-Control'], 'no-store')
+        request = upstream_post.call_args
+        self.assertEqual(request.args[0], 'https://openrouter.ai/api/v1/audio/transcriptions')
+        self.assertEqual(request.kwargs['headers']['Authorization'], 'Bearer test-key')
+        self.assertEqual(request.kwargs['json']['model'], 'openai/whisper-1')
+        self.assertEqual(request.kwargs['json']['input_audio']['format'], 'webm')
+        self.assertEqual(request.kwargs['json']['input_audio']['data'], 'ZmFrZS1hdWRpby1kYXRh')
+
+    @patch('ai_coach_questions.views.requests.post')
+    def test_unsupported_audio_format_is_rejected_before_provider_request(self, upstream_post):
+        audio = SimpleUploadedFile('voice.png', b'not-audio', content_type='image/png')
+
+        response = self.client.post(self.url, {'audio': audio}, format='multipart')
+
+        self.assertEqual(response.status_code, 400)
+        upstream_post.assert_not_called()
+
+    @patch('ai_coach_questions.views.requests.post')
+    def test_audio_larger_than_limit_is_rejected_before_provider_request(self, upstream_post):
+        audio = SimpleUploadedFile(
+            'voice.webm', b'a' * (8 * 1024 * 1024 + 1), content_type='audio/webm',
+        )
+
+        response = self.client.post(self.url, {'audio': audio}, format='multipart')
+
+        self.assertEqual(response.status_code, 400)
+        upstream_post.assert_not_called()
+
+    @patch.dict('os.environ', {'OPENROUTER_API_KEY': ''})
+    @patch('ai_coach_questions.views.requests.post')
+    def test_missing_provider_key_returns_clear_error_without_upstream_request(self, upstream_post):
+        audio = SimpleUploadedFile('voice.webm', b'audio', content_type='audio/webm')
+
+        response = self.client.post(self.url, {'audio': audio}, format='multipart')
+
+        self.assertEqual(response.status_code, 503)
+        self.assertIn('not configured', response.data['error'])
+        upstream_post.assert_not_called()
+
+    @patch.dict('os.environ', {'OPENROUTER_API_KEY': 'test-key'})
+    @patch('ai_coach_questions.views.requests.post')
+    def test_empty_transcription_returns_retryable_message(self, upstream_post):
+        upstream_post.return_value = Mock(
+            ok=True,
+            status_code=200,
+            headers={},
+            json=Mock(return_value={'text': '  '}),
+        )
+        audio = SimpleUploadedFile('voice.webm', b'audio', content_type='audio/webm')
+
+        response = self.client.post(self.url, {'audio': audio}, format='multipart')
+
+        self.assertEqual(response.status_code, 422)
+        self.assertIn('could not hear clear words', response.data['error'])
+
+
+class PublicQuestionSpeechTests(TestCase):
+    url = '/api/ai-coach/question-generator/public/tutor/speech/'
+
+    def setUp(self):
+        cache.clear()
+        self.client = APIClient()
+
+    @patch.dict('os.environ', {'OPENROUTER_API_KEY': 'test-key'})
+    @patch('ai_coach_questions.views.requests.post')
+    @patch('ai_coach_questions.views.logger')
+    def test_speech_response_correlates_request_and_logs_timing_stages(
+        self, speech_logger, upstream_post,
+    ):
+        pcm = b'\x01\x00' * 24
+        upstream = Mock(
+            ok=True,
+            status_code=200,
+            headers={
+                'Content-Type': 'audio/pcm',
+                'X-Generation-Id': 'test-generation',
+            },
+            content=pcm,
+        )
+
+        def complete_request(*args, **kwargs):
+            kwargs['hooks']['response'](upstream)
+            return upstream
+
+        upstream_post.side_effect = complete_request
+        speech_text = 'Give one small hint.'
+        client_request_id = str(uuid.uuid4())
+        response = self.client.post(
+            self.url,
+            {'input': speech_text, 'voice': 'Kore'},
+            format='json',
+            HTTP_X_VOICE_TUTOR_CLIENT_REQUEST_ID=client_request_id,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response['Content-Type'], 'audio/wav')
+        self.assertTrue(response.content.startswith(b'RIFF'))
+        request_id = response['X-Voice-Tutor-Request-ID']
+        self.assertEqual(len(request_id), 32)
+        self.assertNotEqual(request_id, client_request_id)
+
+        request_kwargs = upstream_post.call_args.kwargs
+        self.assertEqual(request_kwargs['timeout'], (5, 25))
+        self.assertEqual(request_kwargs['json']['model'], 'google/gemini-3.8-flash-lite-tts')
+        self.assertEqual(request_kwargs['json']['response_format'], 'pcm')
+        stage_calls = [
+            call for call in speech_logger.log.call_args_list
+            if 'AI tutor speech timing' in call.args[1]
+        ]
+        stages = {call.args[4] for call in stage_calls}
+        self.assertTrue({
+            'request_received',
+            'validation_completed',
+            'openrouter_request_started',
+            'openrouter_response_headers_received',
+            'pcm_response_received',
+            'pcm_body_download_completed',
+            'pcm_validation_completed',
+            'pcm_to_wav_completed',
+            'django_endpoint_total',
+        }.issubset(stages))
+        validation_call = next(call for call in stage_calls if call.args[4] == 'validation_completed')
+        self.assertEqual(validation_call.args[6], len(speech_text))
+        self.assertTrue(all(call.args[2] == request_id for call in stage_calls))
+        self.assertTrue(all(call.args[3] == client_request_id for call in stage_calls))
+        self.assertNotIn(speech_text, repr(speech_logger.mock_calls))
+        self.assertNotIn('test-key', repr(speech_logger.mock_calls))
+
+    @patch.dict('os.environ', {'OPENROUTER_API_KEY': 'test-key'})
+    @patch(
+        'ai_coach_questions.views.requests.post',
+        side_effect=requests.Timeout('provider timed out'),
+    )
+    @patch('ai_coach_questions.views.logger')
+    def test_provider_timeout_is_correlated_and_keeps_existing_error_response(
+        self, speech_logger, upstream_post,
+    ):
+        response = self.client.post(
+            self.url,
+            {'input': 'A hint.', 'voice': 'Kore'},
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, 503)
+        self.assertIn('could not be reached', response.data['error'])
+        self.assertEqual(len(response['X-Voice-Tutor-Request-ID']), 32)
+        failure_call = next(
+            call for call in speech_logger.log.call_args_list
+            if 'AI tutor speech timing' in call.args[1]
+            and call.args[4] == 'openrouter_request_failed'
+        )
+        self.assertEqual(failure_call.args[-1], 'provider_timeout')
+        self.assertEqual(upstream_post.call_args.kwargs['timeout'], (5, 25))
+
+    def test_invalid_speech_request_still_returns_a_request_id(self):
+        response = self.client.post(self.url, {'voice': 'Kore'}, format='json')
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(len(response['X-Voice-Tutor-Request-ID']), 32)
+
+
+class VoiceTutorStreamingDiagnosticTests(TestCase):
+    url = '/api/ai-coach/question-generator/public/tutor/speech-stream-test/'
+    audio_headers = {
+        'Content-Type': 'audio/pcm;rate=24000;channels=1',
+    }
+
+    def setUp(self):
+        cache.clear()
+        self.client = APIClient()
+
+    def authenticate_admin(self):
+        self.client.force_authenticate(user=SimpleNamespace(
+            pk=9182,
+            is_staff=False,
+            is_superuser=False,
+            role='ADMIN',
+            is_authenticated=True,
+        ))
+
+    @override_settings(VOICE_TUTOR_STREAMING_DIAGNOSTIC_ENABLED=False)
+    @patch('ai_coach_questions.views.requests.post')
+    def test_streaming_diagnostic_is_disabled_by_default(self, upstream_post):
+        self.authenticate_admin()
+
+        response = self.client.post(
+            self.url,
+            {'input': 'Synthetic test sentence.', 'voice': 'Kore'},
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(len(response['X-Voice-Tutor-Request-ID']), 32)
+        upstream_post.assert_not_called()
+
+    @override_settings(VOICE_TUTOR_STREAMING_DIAGNOSTIC_ENABLED=True)
+    @patch('ai_coach_questions.views.requests.post')
+    def test_streaming_diagnostic_rejects_non_admin_users(self, upstream_post):
+        self.client.force_authenticate(user=SimpleNamespace(
+            pk=9183,
+            is_staff=False,
+            is_superuser=False,
+            role='STUDENT',
+            is_authenticated=True,
+        ))
+
+        response = self.client.post(
+            self.url,
+            {'input': 'Synthetic test sentence.', 'voice': 'Kore'},
+            format='json',
+        )
+
+        self.assertIn(response.status_code, (401, 403))
+        upstream_post.assert_not_called()
+
+    @override_settings(
+        VOICE_TUTOR_STREAMING_DIAGNOSTIC_ENABLED=True,
+        ENVIRONMENT='development',
+        DEBUG=True,
+    )
+    @patch.dict('os.environ', {'OPENROUTER_API_KEY': 'test-key'})
+    @patch('ai_coach_questions.views.requests.post')
+    def test_unauthenticated_loopback_request_is_allowed_in_local_development(
+        self, upstream_post,
+    ):
+        upstream_post.return_value = Mock(
+            ok=True,
+            status_code=200,
+            headers=self.audio_headers,
+            iter_content=Mock(side_effect=lambda chunk_size: iter([b'\x01\x00'])),
+        )
+
+        response = self.client.post(
+            self.url,
+            {'input': 'Synthetic test sentence.', 'voice': 'Kore'},
+            format='json',
+            REMOTE_ADDR='127.0.0.1',
+            HTTP_HOST='localhost',
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(b''.join(response.streaming_content), b'\x01\x00')
+        upstream_post.assert_called_once()
+
+    @override_settings(
+        VOICE_TUTOR_STREAMING_DIAGNOSTIC_ENABLED=True,
+        ENVIRONMENT='development',
+        DEBUG=True,
+    )
+    @patch.dict('os.environ', {'OPENROUTER_API_KEY': 'test-key'})
+    @patch('ai_coach_questions.views.requests.post')
+    def test_local_development_diagnostic_is_not_throttled(self, upstream_post):
+        upstream_post.return_value = Mock(
+            ok=True,
+            status_code=200,
+            headers=self.audio_headers,
+            iter_content=Mock(side_effect=lambda chunk_size: iter([b'\x01\x00'])),
+        )
+
+        for _ in range(6):
+            response = self.client.post(
+                self.url,
+                {'input': 'Synthetic test sentence.', 'voice': 'Kore'},
+                format='json',
+                REMOTE_ADDR='127.0.0.1',
+                HTTP_HOST='localhost',
+            )
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(b''.join(response.streaming_content), b'\x01\x00')
+
+        self.assertEqual(upstream_post.call_count, 6)
+
+    @override_settings(
+        VOICE_TUTOR_STREAMING_DIAGNOSTIC_ENABLED=True,
+        ENVIRONMENT='development',
+        DEBUG=True,
+    )
+    @patch('ai_coach_questions.views.requests.post')
+    def test_unauthenticated_non_loopback_request_is_rejected(self, upstream_post):
+        response = self.client.post(
+            self.url,
+            {'input': 'Synthetic test sentence.', 'voice': 'Kore'},
+            format='json',
+            REMOTE_ADDR='192.0.2.10',
+        )
+
+        self.assertIn(response.status_code, (401, 403))
+        upstream_post.assert_not_called()
+
+    @override_settings(
+        VOICE_TUTOR_STREAMING_DIAGNOSTIC_ENABLED=True,
+        ENVIRONMENT='staging',
+        DEBUG=True,
+    )
+    @patch('ai_coach_questions.views.requests.post')
+    def test_unauthenticated_loopback_request_is_rejected_outside_development(
+        self, upstream_post,
+    ):
+        response = self.client.post(
+            self.url,
+            {'input': 'Synthetic test sentence.', 'voice': 'Kore'},
+            format='json',
+            REMOTE_ADDR='127.0.0.1',
+        )
+
+        self.assertIn(response.status_code, (401, 403))
+        upstream_post.assert_not_called()
+
+    @override_settings(VOICE_TUTOR_STREAMING_DIAGNOSTIC_ENABLED=True)
+    @patch.dict('os.environ', {'OPENROUTER_API_KEY': 'test-key'})
+    @patch('ai_coach_questions.views.requests.post')
+    @patch('ai_coach_questions.views.logger')
+    def test_stream_forwards_aligned_pcm_chunks_and_logs_stages(
+        self, speech_logger, upstream_post,
+    ):
+        self.authenticate_admin()
+        upstream = Mock(
+            ok=True,
+            status_code=200,
+            headers=self.audio_headers,
+            iter_content=Mock(return_value=iter([b'\x01', b'\x00\x02', b'\x00\x03\x00'])),
+        )
+        upstream_post.return_value = upstream
+        client_request_id = str(uuid.uuid4())
+
+        response = self.client.post(
+            self.url,
+            {'input': 'Synthetic test sentence.', 'voice': 'Kore'},
+            format='json',
+            HTTP_X_VOICE_TUTOR_CLIENT_REQUEST_ID=client_request_id,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response['Content-Type'], 'audio/pcm;rate=24000;channels=1')
+        self.assertEqual(response['X-Audio-Sample-Rate'], '24000')
+        self.assertEqual(response['X-Audio-Channels'], '1')
+        self.assertEqual(response['X-Audio-Bit-Depth'], '16')
+        self.assertEqual(response['X-Accel-Buffering'], 'no')
+        self.assertEqual(b''.join(response.streaming_content), b'\x01\x00\x02\x00\x03\x00')
+
+        upstream_kwargs = upstream_post.call_args.kwargs
+        self.assertTrue(upstream_kwargs['stream'])
+        self.assertEqual(upstream_kwargs['timeout'], (5, 25))
+        self.assertEqual(upstream_kwargs['json']['model'], 'google/gemini-3.8-flash-lite-tts')
+        self.assertEqual(upstream_kwargs['json']['response_format'], 'pcm')
+        self.assertEqual(upstream_kwargs['json']['output_delivery'], 'stream')
+        upstream.close.assert_called_once()
+
+        stage_calls = [
+            call for call in speech_logger.log.call_args_list
+            if 'AI tutor streaming diagnostic' in call.args[1]
+        ]
+        stages = {call.args[4] for call in stage_calls}
+        self.assertTrue({
+            'request_received',
+            'validation_completed',
+            'openrouter_request_started',
+            'openrouter_response_headers_received',
+            'first_upstream_audio_byte',
+            'first_django_forwarded_byte',
+            'upstream_stream_complete',
+            'django_stream_complete',
+        }.issubset(stages))
+        self.assertTrue(all(call.args[2] == response['X-Voice-Tutor-Request-ID'] for call in stage_calls))
+        self.assertTrue(all(call.args[3] == client_request_id for call in stage_calls))
+        self.assertNotIn('Synthetic test sentence.', repr(speech_logger.mock_calls))
+        self.assertNotIn('test-key', repr(speech_logger.mock_calls))
+
+    @override_settings(VOICE_TUTOR_STREAMING_DIAGNOSTIC_ENABLED=True)
+    @patch.dict('os.environ', {'OPENROUTER_API_KEY': 'test-key'})
+    @patch('ai_coach_questions.views.requests.post')
+    def test_incomplete_pcm_sample_interrupts_stream(self, upstream_post):
+        self.authenticate_admin()
+        upstream_post.return_value = Mock(
+            ok=True,
+            status_code=200,
+            headers=self.audio_headers,
+            iter_content=Mock(return_value=iter([b'\x01', b'\x00\x03'])),
+        )
+
+        response = self.client.post(
+            self.url,
+            {'input': 'Synthetic test sentence.', 'voice': 'Kore'},
+            format='json',
+        )
+        stream = iter(response.streaming_content)
+
+        self.assertEqual(next(stream), b'\x01\x00')
+        with self.assertRaises(RuntimeError):
+            next(stream)
+
+    @override_settings(VOICE_TUTOR_STREAMING_DIAGNOSTIC_ENABLED=True)
+    @patch.dict('os.environ', {'OPENROUTER_API_KEY': 'test-key'})
+    @patch('ai_coach_questions.views.requests.post')
+    def test_closing_unread_response_releases_upstream(self, upstream_post):
+        self.authenticate_admin()
+        upstream = Mock(
+            ok=True,
+            status_code=200,
+            headers=self.audio_headers,
+            iter_content=Mock(return_value=iter([b'\x01\x00'])),
+        )
+        upstream_post.return_value = upstream
+
+        response = self.client.post(
+            self.url,
+            {'input': 'Synthetic test sentence.', 'voice': 'Kore'},
+            format='json',
+        )
+
+        response.close()
+
+        upstream.close.assert_called_once()
+
+
+@override_settings(
+    ALLOWED_HOSTS=['testserver', 'localhost', '127.0.0.1'],
+    CACHES={'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache'}},
+)
+class PublicQuestionGenerationTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.client = APIClient()
+        subject = CurriculumSubject.objects.create(name='Science')
+        level = CurriculumLevel.objects.create(name='Basic 5')
+        strand = CurriculumStrand.objects.create(subject=subject, level=level, code='B5.1', name='Matter')
+        sub_strand = CurriculumSubStrand.objects.create(strand=strand, code='B5.1.1', name='Materials')
+        standard = CurriculumContentStandard.objects.create(sub_strand=sub_strand, code='B5.1.1.1', description='Properties')
+        self.indicator = CurriculumIndicator.objects.create(
+            content_standard=standard, code='B5.1.1.1.1', description='Compare materials'
+        )
+        self.url = '/api/ai-coach/question-generator/public/generate/'
+        self.payload = {'indicator': self.indicator.pk, 'quantity': 1, 'bloom_level': 4, 'difficulty_level': 'core'}
+        self.question = {
+            'question_text': 'A learner compares two materials. Which property best explains why one material floats in water?',
+            'options': {'A': 'Its density is lower', 'B': 'Its colour is lighter', 'C': 'Its shape is rounder', 'D': 'Its surface is smoother'},
+            'correct_answer': 'A',
+            'explanation': 'Materials less dense than water can float.',
+        }
+
+    def tearDown(self):
+        cache.clear()
+
+    def test_guest_can_search_curriculum_but_not_access_private_library(self):
+        response = self.client.get('/api/ai-coach/question-generator/public/indicators/', {'search': 'Science'})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data['results'][0]['id'], self.indicator.pk)
+        self.assertIn(self.client.get('/api/ai-coach/question-generator/questions/').status_code, [401, 403])
+        self.assertIn(self.client.get('/api/ai-coach/question-generator/configs/').status_code, [401, 403])
+
+    @patch('ai_coach_questions.views.AIService.generate_waec_questions')
+    def test_guest_generates_ephemeral_questions_with_selected_options(self, generate):
+        generate.return_value = ([self.question], None, 'test')
+        response = self.client.post(self.url, self.payload, format='json')
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data['questions'][0]['correct_answer'], 'A')
+        self.assertIn('validation_issues', response.data['questions'][0])
+        generation = PublicQuestionGeneration.objects.get(pk=response.data['generation_id'])
+        self.assertIsNotNone(generation.ai_service_duration_ms)
+        self.assertEqual(generate.call_args.kwargs['curriculum_context']['config']['bloom_level'], 4)
+        self.assertEqual(generate.call_args.kwargs['curriculum_context']['indicator']['code'], self.indicator.code)
+        self.assertEqual(QuestionGeneratorConfig.objects.count(), 0)
+        self.assertEqual(GeneratedQuestion.objects.count(), 0)
+
+    def test_guest_can_record_bounded_browser_generation_timings_for_own_batch(self):
+        visitor_id = uuid.uuid4()
+        generation = PublicQuestionGeneration.objects.create(
+            visitor_id=visitor_id,
+            status=PublicQuestionGeneration.STATUS_SUCCEEDED,
+        )
+        url = '/api/ai-coach/question-generator/public/timings/'
+        payload = {
+            'generation_id': generation.pk,
+            'visitor_id': str(visitor_id),
+            'client_request_duration_ms': 3400,
+            'client_save_duration_ms': 125,
+        }
+
+        response = self.client.post(url, payload, format='json')
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        generation.refresh_from_db()
+        self.assertEqual(generation.client_request_duration_ms, 3400)
+        self.assertEqual(generation.client_save_duration_ms, 125)
+
+        response = self.client.post(
+            url,
+            {**payload, 'visitor_id': str(uuid.uuid4()), 'client_request_duration_ms': 8000},
+            format='json',
+        )
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+        generation.refresh_from_db()
+        self.assertEqual(generation.client_request_duration_ms, 3400)
+
+        response = self.client.post(
+            url,
+            {**payload, 'client_request_duration_ms': 600001},
+            format='json',
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    @patch('ai_coach_questions.views.AIService.generate_waec_questions')
+    def test_count_mismatch_returns_usable_questions_and_structured_feedback(self, generate):
+        generate.return_value = ([self.question, self.question], None, 'test')
+        response = self.client.post(self.url, self.payload, format='json')
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data['generation_status'], 'complete')
+        self.assertEqual(response.data['requested_count'], 1)
+        self.assertEqual(response.data['generated_count'], 2)
+        self.assertEqual(response.data['delivered_count'], 1)
+        self.assertEqual(response.data['omitted_count'], 1)
+        self.assertEqual(response.data['warnings'][0]['code'], 'EXTRA_QUESTIONS_OMITTED')
+
+        generate.return_value = ([self.question], None, 'test')
+        response = self.client.post(self.url, {**self.payload, 'quantity': 2}, format='json')
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data['generation_status'], 'partial')
+        self.assertEqual(response.data['delivered_count'], 1)
+        self.assertEqual(response.data['warnings'][0]['code'], 'COUNT_SHORTFALL')
+
+    @patch('ai_coach_questions.views.AIService.generate_waec_questions')
+    def test_broader_selection_with_one_indicator_uses_single_indicator_generation(self, generate):
+        generate.return_value = ([self.question], None, 'test')
+        payload = {key: value for key, value in self.payload.items() if key != 'indicator'}
+        response = self.client.post(self.url, {**payload, 'indicators': [self.indicator.pk]}, format='json')
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data['questions'][0]['indicator_code'], self.indicator.code)
+        self.assertEqual(generate.call_args.kwargs['curriculum_context']['indicator']['code'], self.indicator.code)
+
+    @patch('ai_coach_questions.views.AIService.generate_waec_questions')
+    def test_invalid_options_and_provider_errors_are_visible(self, generate):
+        response = self.client.post(self.url, {**self.payload, 'quantity': 41}, format='json')
+        self.assertEqual(response.status_code, 400)
+        response = self.client.post(self.url, {**self.payload, 'bloom_level': 2}, format='json')
+        self.assertEqual(response.status_code, 400)
+        generate.assert_not_called()
+        generate.return_value = ([], 'Provider unavailable', None)
+        response = self.client.post(self.url, self.payload, format='json')
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.data['error'], 'Provider unavailable')
+
+    @patch('ai_coach_questions.views.AIService.generate_waec_questions')
+    def test_guest_generation_is_throttled(self, generate):
+        generate.return_value = ([self.question], None, 'test')
+        for _ in range(5):
+            self.assertEqual(self.client.post(self.url, self.payload, format='json').status_code, 200)
+        self.assertEqual(self.client.post(self.url, self.payload, format='json').status_code, 429)
+        self.assertEqual(generate.call_count, 5)
+
+    @patch('ai_coach_questions.views.AIService.generate_waec_questions')
+    def test_guest_batch_cannot_exceed_remaining_system_quota(self, generate):
+        tracker = RateLimitService.get_or_create_system_tracker()
+        tracker.questions_generated_hour = 999
+        tracker.save()
+        response = self.client.post(self.url, {**self.payload, 'quantity': 2}, format='json')
+        self.assertEqual(response.status_code, 429)
+        generate.assert_not_called()
+
+    @patch('portal.services.ai_service.AIService.generate_chat_json')
+    def test_guest_generation_accepts_provider_json_object(self, generate):
+        generate.return_value = ({'questions': [{**self.question, 'difficulty': 'core'}]}, None, 'test')
+        response = self.client.post(self.url, self.payload, format='json')
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(len(response.data['questions']), 1)
+        self.assertIn('"questions" array', generate.call_args.kwargs['prompt'])
+
+    @patch('portal.services.ai_service.AIService.generate_chat_json')
+    def test_guest_generation_accepts_explicitly_labelled_options(self, generate):
+        question = {**self.question, 'difficulty': 'core', 'options': [
+            f'{key}. {value}' for key, value in self.question['options'].items()
+        ]}
+        generate.return_value = ({'questions': [question]}, None, 'test')
+        response = self.client.post(self.url, self.payload, format='json')
+        self.assertEqual(response.status_code, 200, response.data)
+        result = response.data['questions'][0]
+        self.assertEqual(set(result['options'].values()), set(self.question['options'].values()))
+        self.assertEqual(result['options'][result['correct_answer']], self.question['options']['A'])
+
+    @patch('portal.services.ai_service.AIService.generate_chat_json')
+    def test_multiple_selected_indicators_are_covered_and_attributed(self, generate):
+        second = CurriculumIndicator.objects.create(
+            content_standard=self.indicator.content_standard, code='B5.1.1.1.2', description='Classify materials'
+        )
+        questions = [
+            {**self.question, 'difficulty': 'core', 'indicator_id': item.pk}
+            for item in (self.indicator, second)
+        ]
+        generate.return_value = ({'questions': questions}, None, 'test')
+        payload = {key: value for key, value in self.payload.items() if key != 'indicator'}
+        payload.update(indicators=[self.indicator.pk, second.pk], quantity=2)
+        response = self.client.post(self.url, payload, format='json')
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual([q['indicator_code'] for q in response.data['questions']], [self.indicator.code, second.code])
+        self.assertIn('Cover every indicator at least once', generate.call_args.kwargs['prompt'])
+
+        generate.return_value = ({'questions': [questions[0], questions[0]]}, None, 'test')
+        response = self.client.post(self.url, payload, format='json')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data['generation_status'], 'partial')
+        self.assertEqual(response.data['coverage']['uncovered_indicators'][0]['code'], second.code)
+        self.assertEqual(response.data['warnings'][0]['code'], 'INDICATOR_UNCOVERED')
+
+        generate.return_value = ({'questions': [questions[0], {**questions[1], 'indicator_id': 999999}]}, None, 'test')
+        response = self.client.post(self.url, payload, format='json')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data['delivered_count'], 1)
+        self.assertEqual(response.data['coverage']['uncovered_indicators'][0]['code'], second.code)
+
+        combined_indicator_question = {**questions[0], 'indicator_ids': [self.indicator.pk, second.pk]}
+        generate.return_value = ([combined_indicator_question, combined_indicator_question], None, 'test')
+        response = self.client.post(self.url, payload, format='json')
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data['generation_status'], 'complete')
+        self.assertEqual(response.data['questions'][0]['indicator_codes'], [self.indicator.code, second.code])
+
+    @patch('ai_coach_questions.views.AIService.generate_waec_questions')
+    def test_multi_indicator_selection_rejects_invalid_coverage(self, generate):
+        second = CurriculumIndicator.objects.create(
+            content_standard=self.indicator.content_standard, code='B5.1.1.1.2', description='Classify materials'
+        )
+        payload = {key: value for key, value in self.payload.items() if key != 'indicator'}
+        self.assertEqual(self.client.post(self.url, {**payload, 'indicators': [self.indicator.pk, second.pk]}, format='json').status_code, 400)
+        self.assertEqual(self.client.post(self.url, {**payload, 'indicators': [self.indicator.pk, self.indicator.pk], 'quantity': 2}, format='json').status_code, 400)
+        self.assertEqual(self.client.post(self.url, {**self.payload, 'indicators': [second.pk]}, format='json').status_code, 400)
+        other_level = CurriculumLevel.objects.create(name='Basic 6')
+        other_strand = CurriculumStrand.objects.create(subject=self.indicator.content_standard.sub_strand.strand.subject, level=other_level, code='B6.1', name='Matter')
+        other_sub = CurriculumSubStrand.objects.create(strand=other_strand, code='B6.1.1', name='Materials')
+        other_standard = CurriculumContentStandard.objects.create(sub_strand=other_sub, code='B6.1.1.1', description='Properties')
+        other = CurriculumIndicator.objects.create(content_standard=other_standard, code='B6.1.1.1.1', description='Compare materials')
+        self.assertEqual(self.client.post(self.url, {**payload, 'indicators': [self.indicator.pk, other.pk], 'quantity': 2}, format='json').status_code, 400)
+        generate.assert_not_called()
+
+
+    @patch('ai_coach_questions.views.AIService.generate_waec_questions')
+    def test_single_indicator_ignores_hallucinated_indicator_ids(self, generate):
+        hallucinated = {**self.question, 'difficulty': 'core', 'indicator_ids': [811111]}
+        generate.return_value = ([hallucinated], None, 'test')
+        response = self.client.post(self.url, self.payload, format='json')
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(len(response.data['questions']), 1)
+        self.assertEqual(response.data['questions'][0]['indicator_id'], self.indicator.pk)
+        self.assertEqual(response.data['questions'][0]['indicator_ids'], [self.indicator.pk])
+
+
+class RateLimitServiceTests(TestCase):
+    """Test rate limiting for users and system."""
+
+    def setUp(self):
+        self.user1 = User.objects.create(username='testuser1')
+        self.user2 = User.objects.create(username='testuser2')
+
+    def test_user_rate_limit_per_hour(self):
+        """User cannot generate > 100 questions per hour."""
+        can_gen, reason, retry = RateLimitService.check_can_generate(self.user1, 100)
+        self.assertTrue(can_gen)
+
+        # Record 100 questions
+        RateLimitService.record_generation(self.user1, 100)
+
+        # Next request should fail
+        can_gen, reason, retry = RateLimitService.check_can_generate(self.user1, 1)
+        self.assertFalse(can_gen)
+        self.assertIn('hourly', reason.lower())
+        self.assertGreater(retry, 0)
+
+    def test_user_rate_limit_per_day(self):
+        """User cannot generate > 500 questions per day."""
+        tracker = RateLimitService.get_or_create_user_tracker(self.user1)
+        tracker.questions_generated_day = 500
+        tracker.save()
+
+        can_gen, reason, retry = RateLimitService.check_can_generate(self.user1, 1)
+        self.assertFalse(can_gen)
+        self.assertIn('daily', reason.lower())
+
+    def test_rate_limit_resets_hourly(self):
+        """Rate limit should reset after 1 hour."""
+        tracker = RateLimitService.get_or_create_user_tracker(self.user1)
+        
+        # Set hour reset to past
+        tracker.hour_reset_at = timezone.now() - timedelta(minutes=1)
+        tracker.questions_generated_hour = 100
+        tracker.save()
+
+        # Check limit - should be fine after reset
+        can_gen, reason, retry = RateLimitService.check_can_generate(self.user1, 1)
+        self.assertTrue(can_gen)
+
+    def test_system_rate_limit(self):
+        """System-wide rate limiting works."""
+        tracker = SystemRateLimitTracker.objects.get_or_create(id=1)[0]
+        tracker.questions_generated_day = 5000
+        tracker.day_reset_at = timezone.now() + timedelta(hours=1)  # Future reset time
+        tracker.save()
+
+        can_gen, reason, retry = RateLimitService.check_can_generate(self.user1, 1)
+        self.assertFalse(can_gen)
+        self.assertIn('system', reason.lower())
+
+
+class QuestionApprovalServiceTests(TestCase):
+    """Test automatic question approval workflow."""
+
+    def setUp(self):
+        self.user = User.objects.create(username='teacher')
+        self.subject = CurriculumSubject.objects.create(name='Science')
+        self.level = CurriculumLevel.objects.create(name='Basic 5')
+        self.strand = CurriculumStrand.objects.create(
+            subject=self.subject, level=self.level, code='S5.1', name='Strand'
+        )
+        self.sub_strand = CurriculumSubStrand.objects.create(
+            strand=self.strand, code='S5.1.1', name='Sub-Strand'
+        )
+        self.content_std = CurriculumContentStandard.objects.create(
+            sub_strand=self.sub_strand, code='S5.1.1.1', description='Standard'
+        )
+        self.indicator = CurriculumIndicator.objects.create(
+            content_standard=self.content_std, code='S5.1.1.1.1', description='Indicator'
+        )
+        self.config = QuestionGeneratorConfig.objects.create(
+            name='Test Config',
+            indicator=self.indicator,
+            created_by=self.user,
+            quantity=5,
+            bloom_level=4,
+        )
+
+    def test_approve_high_quality_question(self):
+        """Question with quality_score >= 80 should be approved."""
+        question = GeneratedQuestion.objects.create(
+            config=self.config,
+            indicator=self.indicator,
+            question_text="Which of the following best demonstrates X?",
+            options={'A': 'Option A', 'B': 'Option B', 'C': 'Option C', 'D': 'Option D'},
+            correct_answer='C',
+            bloom_level=4,
+            critical_thinking_score=Decimal('85.0'),
+            quality_score=Decimal('85.0'),
+        )
+
+        QuestionApprovalService.auto_approve_question(question)
+        question.refresh_from_db()
+
+        self.assertEqual(question.approval_status, 'approved')
+
+    def test_approve_medium_quality_question(self):
+        """Question with quality_score 65-79 should be approved_with_warnings."""
+        question = GeneratedQuestion.objects.create(
+            config=self.config,
+            indicator=self.indicator,
+            question_text="Which of the following best demonstrates X?",
+            options={'A': 'Option A', 'B': 'Option B', 'C': 'Option C', 'D': 'Option D'},
+            correct_answer='C',
+            bloom_level=4,
+            critical_thinking_score=Decimal('70.0'),
+            quality_score=Decimal('70.0'),
+        )
+
+        QuestionApprovalService.auto_approve_question(question)
+        question.refresh_from_db()
+
+        self.assertEqual(question.approval_status, 'approved_with_warnings')
+
+    def test_reject_low_quality_question(self):
+        """Question with quality_score < 50 should be rejected."""
+        question = GeneratedQuestion.objects.create(
+            config=self.config,
+            indicator=self.indicator,
+            question_text="X?",
+            options={'A': 'A', 'B': 'B', 'C': 'C', 'D': 'D'},
+            correct_answer='E',  # Invalid
+            bloom_level=4,
+            critical_thinking_score=Decimal('20.0'),
+            quality_score=Decimal('20.0'),
+        )
+
+        QuestionApprovalService.auto_approve_question(question)
+        question.refresh_from_db()
+
+        self.assertEqual(question.approval_status, 'rejected')
+
+    def test_bulk_approve_questions(self):
+        """Bulk approval of multiple questions."""
+        questions = []
+        for i in range(3):
+            q = GeneratedQuestion.objects.create(
+                config=self.config,
+                indicator=self.indicator,
+                question_text=f"Question {i}?",
+                options={'A': 'A', 'B': 'B', 'C': 'C', 'D': 'D'},
+                correct_answer='C',
+                bloom_level=4,
+                critical_thinking_score=Decimal('80.0'),
+                quality_score=Decimal(f'{75 + i * 5}.0'),
+            )
+            questions.append(q)
+
+        stats = QuestionApprovalService.bulk_auto_approve(questions)
+
+        self.assertIn('approved', stats)
+        self.assertGreater(stats['approved'] + stats['approved_with_warnings'], 0)
+
+
+class WAECValidationServiceTests(TestCase):
+    """Test question validation against WAEC framework."""
+
+    def test_validate_good_question(self):
+        """Well-formed question should pass validation."""
+        result = WAECValidationService.validate_question({
+            'question_text': 'Which of the following is a renewable energy source?',
+            'options': {
+                'A': 'Coal',
+                'B': 'Solar energy',
+                'C': 'Natural gas',
+                'D': 'Petroleum',
+            },
+            'correct_answer': 'B',
+            'explanation': 'Solar energy is renewable because the sun continuously produces energy.',
+            'bloom_level': 4,
+            'subject': 'Science',
+            'indicator_exemplars': ['solar', 'wind', 'hydro'],
+            'indicator_competencies': ['critical thinking'],
+        })
+
+        self.assertGreaterEqual(result['quality_score'], 65)
+        self.assertIn(result['approval_status'], ['approved', 'approved_with_warnings', 'needs_refinement'])
+
+    def test_reject_short_stem(self):
+        """Question with very short stem should score poorly."""
+        result = WAECValidationService.validate_question({
+            'question_text': 'X?',
+            'options': {'A': 'A', 'B': 'B', 'C': 'C', 'D': 'D'},
+            'correct_answer': 'A',
+            'explanation': 'Because',
+            'bloom_level': 3,
+            'subject': 'Science',
+            'indicator_exemplars': [],
+            'indicator_competencies': [],
+        })
+
+        # Structure issues: -15 for stem too short
+        # Structure is 15% weight: score = (85 * 0.15) + (100*0.85) = 97.75
+        # Actually should be less, let's verify it has issues
+        self.assertIn('Stem too short', str(result['issues']))
+        self.assertLess(result['breakdown']['structure'], 100)
+
+    def test_reject_invalid_correct_answer(self):
+        """Question with invalid correct_answer should fail structure."""
+        result = WAECValidationService.validate_question({
+            'question_text': 'Which option is correct?',
+            'options': {'A': 'A', 'B': 'B', 'C': 'C', 'D': 'D'},
+            'correct_answer': 'E',  # Invalid
+            'explanation': 'E is correct',
+            'bloom_level': 3,
+            'subject': 'Science',
+            'indicator_exemplars': [],
+            'indicator_competencies': [],
+        })
+
+        # Structure should penalize invalid correct answer
+        self.assertIn('Correct answer', str(result['issues']))
+        self.assertLess(result['breakdown']['structure'], 100)
+
+    def test_bloom_level_enforcement(self):
+        """Questions must have Bloom level 3+ (no recall)."""
+        result = WAECValidationService.validate_question({
+            'question_text': 'What is photosynthesis?',
+            'options': {'A': 'A', 'B': 'B', 'C': 'C', 'D': 'D'},
+            'correct_answer': 'A',
+            'explanation': 'Explanation',
+            'bloom_level': 2,  # Recall - should be rejected
+            'subject': 'Science',
+            'indicator_exemplars': [],
+            'indicator_competencies': [],
+        })
+
+        self.assertEqual(result['quality_score'], 0)
+        self.assertEqual(result['approval_status'], 'rejected')
+
+    def test_subject_specific_validation_math(self):
+        """Math questions must have numbers and units."""
+        result = WAECValidationService.validate_question({
+            'question_text': 'What is the sum of 5 and 3?',
+            'options': {'A': '7', 'B': '8', 'C': '9', 'D': '10'},
+            'correct_answer': 'B',
+            'explanation': '5 + 3 = 8',
+            'bloom_level': 3,
+            'subject': 'Mathematics',
+            'indicator_exemplars': [],
+            'indicator_competencies': [],
+        })
+
+        self.assertGreater(result['breakdown']['subject'], 50)
+
+    def test_critical_thinking_score(self):
+        """Critical thinking score should increase with Bloom level."""
+        for bloom_level in [3, 4, 5, 6]:
+            result = WAECValidationService.validate_question({
+                'question_text': 'Analyze the following scenario: which approach best solves this problem?',
+                'options': {'A': 'Option A', 'B': 'Option B', 'C': 'Option C', 'D': 'Option D'},
+                'correct_answer': 'C',
+                'explanation': 'Because of critical thinking',
+                'bloom_level': bloom_level,
+                'subject': 'Science',
+                'indicator_exemplars': [],
+                'indicator_competencies': ['critical thinking'],
+            })
+
+            self.assertGreater(result['critical_thinking_score'], 0)
+
+
+class GeneratedQuestionModelTests(TestCase):
+    """Test GeneratedQuestion model methods and relationships."""
+
+    def setUp(self):
+        self.user = User.objects.create(username='teacher')
+        self.subject = CurriculumSubject.objects.create(name='Science')
+        self.level = CurriculumLevel.objects.create(name='Basic 5')
+        self.strand = CurriculumStrand.objects.create(
+            subject=self.subject, level=self.level, code='S5.1', name='Strand'
+        )
+        self.sub_strand = CurriculumSubStrand.objects.create(
+            strand=self.strand, code='S5.1.1', name='Sub-Strand'
+        )
+        self.content_std = CurriculumContentStandard.objects.create(
+            sub_strand=self.sub_strand, code='S5.1.1.1', description='Standard'
+        )
+        self.indicator = CurriculumIndicator.objects.create(
+            content_standard=self.content_std, code='S5.1.1.1.1', description='Indicator'
+        )
+        self.config = QuestionGeneratorConfig.objects.create(
+            name='Test Config',
+            indicator=self.indicator,
+            created_by=self.user,
+        )
+
+    def test_create_edited_version(self):
+        """Creating edited version preserves original."""
+        original = GeneratedQuestion.objects.create(
+            config=self.config,
+            indicator=self.indicator,
+            question_text="Original question?",
+            options={'A': 'A', 'B': 'B', 'C': 'C', 'D': 'D'},
+            correct_answer='C',
+            bloom_level=4,
+            critical_thinking_score=Decimal('80.0'),
+            quality_score=Decimal('85.0'),
+            approval_status='approved',
+        )
+
+        editor = User.objects.create(username='editor')
+        edited = original.create_edited_version(
+            edited_by=editor,
+            question_text="Edited question?",
+            reason="Improved clarity"
+        )
+
+        self.assertNotEqual(edited.id, original.id)
+        self.assertEqual(edited.original_version.id, original.id)
+        self.assertEqual(edited.question_text, "Edited question?")
+        self.assertEqual(edited.approval_status, 'pending')
+
+        # Check edit history
+        edit_log = QuestionEditHistory.objects.filter(question=original).first()
+        self.assertIsNotNone(edit_log)
+        self.assertEqual(edit_log.edited_by, editor)
+
+    def test_approve_method(self):
+        """Question.approve() method works correctly."""
+        question = GeneratedQuestion.objects.create(
+            config=self.config,
+            indicator=self.indicator,
+            question_text="Test?",
+            options={'A': 'A', 'B': 'B', 'C': 'C', 'D': 'D'},
+            correct_answer='C',
+            bloom_level=4,
+            critical_thinking_score=Decimal('85.0'),
+            quality_score=Decimal('85.0'),
+        )
+
+        question.approve()
+        question.refresh_from_db()
+
+        self.assertEqual(question.approval_status, 'approved')
+
+
+class QuestionGeneratorConfigTests(TestCase):
+    """Test QuestionGeneratorConfig and get_context_for_ai method."""
+
+    def setUp(self):
+        self.user = User.objects.create(username='teacher')
+        self.subject = CurriculumSubject.objects.create(name='Science', framework='NaCCA 2019')
+        self.level = CurriculumLevel.objects.create(name='Basic 5')
+        self.strand = CurriculumStrand.objects.create(
+            subject=self.subject, level=self.level, code='S5.1', name='Diversity of Matter'
+        )
+        self.sub_strand = CurriculumSubStrand.objects.create(
+            strand=self.strand, code='S5.1.1', name='Living Things'
+        )
+        self.content_std = CurriculumContentStandard.objects.create(
+            sub_strand=self.sub_strand, code='S5.1.1.1', description='Understanding living things'
+        )
+        self.indicator = CurriculumIndicator.objects.create(
+            content_standard=self.content_std,
+            code='S5.1.1.1.1',
+            description='Students should understand characteristics of living things',
+            exemplars=['cat', 'dog', 'tree'],
+            core_competencies=['observation', 'critical thinking'],
+        )
+
+    def test_get_context_for_ai(self):
+        """get_context_for_ai returns complete curriculum context."""
+        config = QuestionGeneratorConfig.objects.create(
+            name='Test Config',
+            indicator=self.indicator,
+            difficulty_level='core',
+            question_type='MC',
+            quantity=5,
+            bloom_level=4,
+            created_by=self.user,
+        )
+
+        context = config.get_context_for_ai()
+
+        # Verify structure
+        self.assertIn('indicator', context)
+        self.assertIn('subject', context)
+        self.assertIn('level', context)
+        self.assertIn('strand', context)
+        self.assertIn('config', context)
+
+        # Verify content
+        self.assertEqual(context['indicator']['code'], 'S5.1.1.1.1')
+        self.assertEqual(context['subject']['name'], 'Science')
+        self.assertEqual(context['config']['bloom_level'], 4)
+        self.assertEqual(context['config']['quantity'], 5)
+
+
+class PublicQuestionRecentApiTests(TestCase):
+    """Test suite for recent public question generations endpoint."""
+
+    def setUp(self):
+        self.client = APIClient()
+        self.visitor_id = uuid.uuid4()
+        self.url = '/api/ai-coach/question-generator/public/recent/'
+
+        # Seed 3 generations
+        self.gen1 = PublicQuestionGeneration.objects.create(
+            visitor_id=self.visitor_id,
+            status=PublicQuestionGeneration.STATUS_SUCCEEDED,
+            subject='Science',
+            level='Basic 5',
+            indicator_codes=['B5.1.1.1.1'],
+            quantity_requested=5,
+            quantity_generated=5,
+        )
+        self.gen2 = PublicQuestionGeneration.objects.create(
+            visitor_id=self.visitor_id,
+            status=PublicQuestionGeneration.STATUS_SUCCEEDED,
+            subject='Mathematics',
+            level='Basic 6',
+            indicator_codes=['B6.2.1.1.1'],
+            quantity_requested=10,
+            quantity_generated=10,
+        )
+        # Failed generation should not appear in successful recents
+        self.gen3_failed = PublicQuestionGeneration.objects.create(
+            visitor_id=self.visitor_id,
+            status=PublicQuestionGeneration.STATUS_FAILED,
+            subject='English',
+            level='Basic 4',
+        )
+
+    def test_missing_visitor_id_returns_400(self):
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_invalid_uuid_returns_400(self):
+        response = self.client.get(f"{self.url}?visitor_id=invalid-uuid")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_returns_recent_successful_generations_ordered(self):
+        response = self.client.get(f"{self.url}?visitor_id={self.visitor_id}")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        results = response.data.get('results', [])
+        self.assertEqual(len(results), 2)
+        # Most recent first
+        self.assertEqual(results[0]['id'], self.gen2.id)
+        self.assertEqual(results[0]['subject'], 'Mathematics')
+        self.assertEqual(results[1]['id'], self.gen1.id)
+        self.assertEqual(results[1]['subject'], 'Science')
+

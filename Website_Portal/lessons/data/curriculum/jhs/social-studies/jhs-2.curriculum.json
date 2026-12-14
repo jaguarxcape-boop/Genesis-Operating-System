@@ -1,0 +1,468 @@
+{
+  "subject": "Social Studies",
+  "level": "JHS 2",
+  "country": "Ghana",
+  "curriculum_framework": "Common Core Programme (CCP)",
+  "strands": [
+    {
+      "code": "B8.1",
+      "name": "ENVIRONMENT",
+      "sub_strands": [
+        {
+          "code": "B8.1.1",
+          "name": "ENVIRONMENTAL ISSUES",
+          "content_standards": [
+            {
+              "code": "B8.1.1.1",
+              "description": "Demonstrate skills in dealing with environmental challenges",
+              "indicators": [
+                {
+                  "code": "B8.1.1.1.1",
+                  "description": "Examine water pollution as an environmental challenge",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explain pollution",
+                    "Watch a documentary of polluted water bodies for discussion",
+                    "Discuss the causes of water pollution, including human, animal and industrial waste",
+                    "Examine the effects of water pollution, including death of fish and the contamination of water leading to diseases such as cholera, typhoid and dysentery",
+                    "Presentation on the need and how to prevent water pollution"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B8.1.1.2",
+              "description": "Analyse the sources and ways of conserving energy in Ghana",
+              "indicators": [
+                {
+                  "code": "B8.1.1.2.1",
+                  "description": "Examine the means of conserving energy",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explain energy conservation",
+                    "Discuss responsible use of energy to minimise economic and environmental costs",
+                    "Role play how different members of the community might conserve energy (e.g. a parent of four, a headteacher, a shopkeeper)",
+                    "Debate the need for energy conservation",
+                    "Apply the knowledge and skills acquired to help conserve energy in learners' homes and school, including turning off the light when not in use, ironing things in bulk, among others",
+                    "Project work: Use sun or wind to generate energy"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B8.1.2",
+          "name": "MAPPING SKILLS",
+          "content_standards": [
+            {
+              "code": "B8.1.2.1",
+              "description": "Demonstrate skills in sketching maps and interpreting landscapes from maps",
+              "indicators": [
+                {
+                  "code": "B8.1.2.1.1",
+                  "description": "Sketch maps and interpret landscapes from maps",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Sketch a map of your school compound",
+                    "Draw a diagram showing an eight-point compass (showing North, South, East and West; North East, North West, South East, South)",
+                    "Using a map with grid squares, locate some important landmarks",
+                    "Draw/ sketch the map of the community indicating important landmarks",
+                    "Sketch a map of the school compound to scale",
+                    "Show directions to important places in the community",
+                    "Sketch maps showing the positions or directions to your home using a compass directions"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B8.1.3",
+          "name": "UNDERSTANDING OUR NATURAL WORLD",
+          "content_standards": [
+            {
+              "code": "B8.1.3.1",
+              "description": "Demonstrate understanding of the significance of weather and climate to the environment",
+              "indicators": [
+                {
+                  "code": "B8.1.3.1.1",
+                  "description": "Assess the significance of weather and climate to the environment",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explain the concepts: (i) Climate, (ii) Weather",
+                    "Discuss the elements of climate, including temperature, humidity, atmospheric pressure and precipitation",
+                    "Discuss various ways of measuring the elements of weather and climate, including the use of hygrometer, rain gauge and barometer",
+                    "Sketch the map of Ghana and indicate the different climatic zones",
+                    "Discuss the world climatic zones",
+                    "Examine the factors that affect climate, including altitude, latitude, and distance from the sea"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B8.1.3.2",
+              "description": "Demonstrate understanding of natural disasters and their management",
+              "indicators": [
+                {
+                  "code": "B8.1.3.2.1",
+                  "description": "Discuss natural disasters",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Watch some documentaries on natural disasters",
+                    "Examine natural disasters and share the understanding of the term, including the idea that it involves great damage and also loss of lives. Examples of natural disasters are flooding, rainstorms, earthquake, volcanoes, wildfires and drought",
+                    "Examine the causes of flooding, including human action. For example urban development which can make flooding more likely or more extreme",
+                    "Investigate the effects of flooding on the environment",
+                    "Carry out a project to raise awareness in the community about the need for certain flood control measures and careful planning of any new development"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B8.2",
+      "name": "FAMILY LIFE",
+      "sub_strands": [
+        {
+          "code": "B8.2.2",
+          "name": "THE FAMILY",
+          "content_standards": [
+            {
+              "code": "B8.2.2.1",
+              "description": "Show understanding of the family and family life issues",
+              "indicators": [
+                {
+                  "code": "B8.2.2.1.1",
+                  "description": "Examine the composition and functions of the nuclear and the extended families",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explain the concept of family",
+                    "Differentiate nuclear from extended family systems",
+                    "Identify the roles of various members of the nuclear family",
+                    "Explain the roles of the extended family",
+                    "Discuss the advantages and disadvantages of the nuclear family systems",
+                    "Compare the Ghanaian family system and that of any country in the Western world",
+                    "In groups, discuss the importance of the family as an institution",
+                    "Discuss the role of the family in supporting gender equality"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B8.2.2.1.2",
+                  "description": "Discuss the issues of inheritance in Ghana",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "In pairs, discuss the concept of inheritance and share thoughts with the class",
+                    "Identify and discuss the systems of inheritance in Ghana, including matrilineal, patrilineal and Intestate Succession",
+                    "Invite a resource person in the community to talk about any of the systems of inheritance",
+                    "Discuss the positive and negative effects of the inheritance systems in Ghana",
+                    "Suggest ways of improving the indigenous inheritance system",
+                    "Role play one system of inheritance in Ghana",
+                    "Debate the Intestate Succession law versus the indigenous inheritance system in Ghana"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B8.2.4",
+          "name": "POPULATION",
+          "content_standards": [
+            {
+              "code": "B8.2.4.1",
+              "description": "Analyse the population structure in Ghana and its related issues",
+              "indicators": [
+                {
+                  "code": "B8.2.4.1.1",
+                  "description": "Compare the population structure of high-income and middle/low income countries",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explain what population structure means",
+                    "Draw/sketch the population structure of your school",
+                    "Examine the population structure of Ghana as set out in a population pyramid",
+                    "Examine the population structure of any developed country in the world, for example, China, Norway, Sweden, Singapore, Japan, and Canada",
+                    "Discuss the population structures of low, middle and high-income countries",
+                    "Suggest reasons for the population pyramids of low, middle and high-income countries with different shapes, including smaller families, higher standards of living, and high-quality healthcare"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B8.3",
+      "name": "SENSE OF PURPOSE",
+      "sub_strands": [
+        {
+          "code": "B8.3.2",
+          "name": "THE INDIVIDUAL AND THE COMMUNITY",
+          "content_standards": [
+            {
+              "code": "B8.3.2.1",
+              "description": "Demonstrate knowledge of the role of the individual in the community",
+              "indicators": [
+                {
+                  "code": "B8.3.2.1.1",
+                  "description": "Examine the role of the individuals in the community",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explain the concept of community",
+                    "Watch a documentary about different communities and discuss",
+                    "Explain what community development involves (the values vision, initiative and drive in the process of community development)",
+                    "Explain the factors to be considered in community decision-making process, including investigating, developing and evaluating alternatives",
+                    "Invite a resource person to talk about the importance of community development",
+                    "Identify a specific need or problem of the community and show how learners can help solve it"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B8.3.1.1.2",
+                  "description": "Discuss the relevance of volunteerism to community development",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explain the concept of volunteerism",
+                    "Examine the ways by which one can volunteer in the community responsibly, including performing household chores, shopping or cleaning for an elderly person and helping clean the community",
+                    "Identify some volunteering roles in the community and their contribution to community development, including reporting crime in the community to the police and avoiding taking the law into one's own hands",
+                    "Discuss the importance of volunteerism to socio-economic development of the community",
+                    "Project work: form voluntary clubs and discuss their functions within the community",
+                    "Do a voluntary work in the community and write a report on it"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B8.4",
+      "name": "LAW AND ORDER",
+      "sub_strands": [
+        {
+          "code": "B8.4.1",
+          "name": "CITIZENSHIP AND HUMAN RIGHTS",
+          "content_standards": [
+            {
+              "code": "B8.4.1.1",
+              "description": "Investigate the rights and responsibilities of a citizen",
+              "indicators": [
+                {
+                  "code": "B8.4.1.1.1",
+                  "description": "Examine the importance of human rights in the Ghanaian society",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explain the concept \"human rights\"",
+                    "Examine the United Nations declaration on human rights",
+                    "Identify some examples of human rights enshrined in the 1992 constitution",
+                    "Assess the importance of the protection of human rights",
+                    "Examine the rights and responsibilities of a citizen (e.g., Right to life, Right to education, Right to work paired with Obeying rules and regulations, Protecting public property, Reporting criminals)",
+                    "Role play rights and responsibilities of citizens",
+                    "Undertake a project in the community on citizens' rights and how to safeguard them (collect data on human right issues in the community)"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B8.4.2",
+          "name": "CONFLICT PREVENTION AND MANAGEMENT",
+          "content_standards": [
+            {
+              "code": "B8.4.2.1",
+              "description": "Analyse ways of preventing and managing conflict",
+              "indicators": [
+                {
+                  "code": "B8.4.2.1.1",
+                  "description": "Examine ways of preventing and managing conflict in the community",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explain the following terms: (i) Conflict, (ii) Conflict prevention, (iii) Conflict management",
+                    "Watch and discuss video or pictures on conflict and its effects on the larger society",
+                    "Identify and discuss some causes of conflict in your community",
+                    "Discuss the effects of conflict in your community",
+                    "Examine attitudes and values needed to prevent conflict in your community",
+                    "Assess the role of women in conflict prevention and management",
+                    "Suggest ways to manage conflict situations in your community"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B8.5",
+      "name": "SOCIO-ECONOMIC DEVELOPMENT",
+      "sub_strands": [
+        {
+          "code": "B8.5.2",
+          "name": "FINANCIAL AND INVESTMENT ISSUES",
+          "content_standards": [
+            {
+              "code": "B8.5.2.1",
+              "description": "Demonstrate understanding of employer and employee relations in social security and pension schemes",
+              "indicators": [
+                {
+                  "code": "B8.5.2.1.1",
+                  "description": "Exhibit knowledge on employer and employee relation in social security and pension schemes",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explain the following concepts: (i) Employment, (ii) Employer, (iii) Employee",
+                    "Discuss the obligations of an employer in social security and pension schemes, including registering employees and paying their contributions regularly",
+                    "In groups, discuss the obligations of an employee towards social security and pension schemes, including checking statement of contribution regularly and updating their records"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B8.5.3",
+          "name": "TOURISM",
+          "content_standards": [
+            {
+              "code": "B8.5.3.1",
+              "description": "Evaluate tourism as an important economic sector for national development",
+              "indicators": [
+                {
+                  "code": "B8.5.3.1.1",
+                  "description": "Assess the importance of tourism to socio-economic development of Ghana",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Use videos/pictures to identify some tourist sites",
+                    "Visit tourist sites and suggest ways of improving them",
+                    "Discuss how new tourist sites can be developed",
+                    "Examine the importance of tourism to socio-economic development",
+                    "Compare the development of tourism between: (i) Ghana and Kenya, (ii) Ghana and United Kingdom"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B8.6",
+      "name": "NATIONHOOD",
+      "sub_strands": [
+        {
+          "code": "B8.6.2",
+          "name": "THE REPUBLICS",
+          "content_standards": [
+            {
+              "code": "B8.6.2.1",
+              "description": "Analyse the main developments in the Republics between 1960 and 1972",
+              "indicators": [
+                {
+                  "code": "B8.6.2.1.1",
+                  "description": "Explain how the First Republic came into being",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Use the Internet, print media and oral sources to find out how the First Republic was established",
+                    "Discuss the outcome of 27 April 1960 referendum",
+                    "Discuss the outcome of 27 April 1960 presidential elections",
+                    "Dramatise the inauguration of Kwame Nkrumah as president of the First Republic on 1 July 1960",
+                    "Produce a chart showing major political events from 1951 to 1960"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B8.6.2.1.2",
+                  "description": "Explain political developments under the first republic",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Identify the main features of the 1960 Constitution of the First Republic",
+                    "Examine the changes that happened in the country as a result of the 1960 Constitution of the First Republic (e.g., the introduction of a presidential system of government)",
+                    "Debate the effects of the changes in the 1960 Republican Constitution on the status of the country",
+                    "Describe the membership of the cabinet under the 1960 Constitution"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B8.6.2.1.3",
+                  "description": "Explain how the Second Republic came into being",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Use the internet, print media and oral sources to find out how the Second Republic was established",
+                    "Discuss the outcome of the 1969 general elections",
+                    "Dramatise the handing over of power from the National Liberation Council (NLC) to Dr K.A Busia’s Progress Party",
+                    "Compare the First Republican Constitution and the second Republican Constitution"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B8.6.2.1.4",
+                  "description": "Explain political developments under the Second Republic",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Describe the main features of the 1969 Constitution of the Second Republic including the creation of the office of the Prime Minister",
+                    "Explain the changes that happened in the country as a result of the 1969 Constitution of the Second Republic",
+                    "Discuss the membership of the cabinet under the 1969 Constitution"
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

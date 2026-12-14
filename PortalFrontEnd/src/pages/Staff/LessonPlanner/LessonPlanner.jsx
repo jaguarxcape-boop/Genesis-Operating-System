@@ -5,13 +5,14 @@ import {
   BookOpen, 
   History, 
   FileText, 
+  Search,
   CheckCircle2, 
   AlertCircle,
+  Info,
   Clock,
   Printer,
   ChevronLeft,
   ChevronRight,
-  Layers,
   Award,
   Zap,
   Loader2,
@@ -30,6 +31,8 @@ import {
   savePublicPlan,
   deletePublicPlan,
   updatePublicPlanFeedbackStatus,
+  recordPublicGenerationSettings,
+  updatePublicGenerationStatus,
 } from '../../../utils/publicLessonStorage';
 import NetlifyErrorBar from './components/NetlifyErrorBar';
 import MobileToast from './components/MobileToast';
@@ -37,9 +40,27 @@ import CopilotBottomSheet from './components/CopilotBottomSheet';
 import UnitRoadmapDrawer from './components/UnitRoadmapDrawer';
 import MobileBottomNav from './components/MobileBottomNav';
 import { playSound } from '../../../utils/soundEngine';
+import { ACTION_VERBS } from './CurriculumWizard/actionVerbs';
 import './LessonPlanner.css';
 
 const WEEKLY_PROGRESS_KEY = 'genesis_weekly_plan_progress';
+const withPlannerInputs = (planData, payload) => {
+  const selectedDays = Array.isArray(payload?.teaching_days) ? payload.teaching_days : [];
+  const teachingDays = Array.isArray(planData.teaching_days) && selectedDays.length
+    ? planData.teaching_days.map((lesson, index) => (
+        lesson && typeof lesson === 'object'
+          ? { ...lesson, weekday: selectedDays[index] || lesson.weekday || '' }
+          : lesson
+      ))
+    : planData.teaching_days;
+
+  return {
+    ...planData,
+    ...(Array.isArray(planData.teaching_days) ? { teaching_days: teachingDays } : {}),
+    class_duration: Number(payload?.duration_minutes) || Number(planData.class_duration) || 60,
+    class_size: Number(payload?.class_size) || planData.class_size,
+  };
+};
 const formatRateLimitWait = (seconds) => {
   const totalSeconds = Math.max(0, Math.ceil(Number(seconds) || 0));
   const minutes = Math.floor(totalSeconds / 60);
@@ -54,10 +75,7 @@ const formatRateLimitWait = (seconds) => {
   if (minutes) return `${minutes}:00`;
   return `0:${String(remainder).padStart(2, '0')}`;
 };
-const OBSERVABLE_ACTION_VERBS = new Set(
-  'act add analyse analyze apply arrange assemble build calculate categorise categorize check choose cite classify collect compare complete compose compute conduct construct contrast convert create demonstrate derive describe design determine differentiate discuss divide draw estimate evaluate examine execute exemplify explain extract factor generate graph group identify illustrate infer interpret investigate judge justify label list map measure mix model multiply name observe operate order organise organize outline paint paraphrase perform plan plant plot predict prepare present produce pronounce prove read recall recite recognise recognize record represent select sequence show sing sketch solve sort speak state subtract summarise summarize support test trace transcribe translate use verify weave write'
-    .split(' '),
-);
+const OBSERVABLE_ACTION_VERBS = new Set(ACTION_VERBS);
 const ABSTRACT_ACTION_VERBS = new Set(['appreciate', 'comprehend', 'know', 'learn', 'understand']);
 const getLessonPerformanceIndicatorError = (item) => {
   if (typeof item !== 'string' || !item.trim()) {
@@ -115,11 +133,50 @@ const getArtifactLabel = (artifactType) => {
   return 'Lesson Plan';
 };
 
+function SavedPlanViewerDialog({ onClose, children }) {
+  const dialogRef = useRef(null);
+  const [portalTarget, setPortalTarget] = useState(null);
+  const setPortalHost = useCallback((element) => {
+    if (element) setPortalTarget(element);
+  }, []);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (dialog && !dialog.open) dialog.showModal();
+    return () => {
+      if (dialog?.open) dialog.close();
+    };
+  }, []);
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="saved-plan-viewer-dialog"
+      aria-label="Saved lesson plan"
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onClick={(event) => {
+        if (event.target === dialogRef.current) onClose();
+      }}
+    >
+      <div className="saved-plan-viewer-shell">
+        <div className="saved-plan-viewer-content">
+          {portalTarget && children(portalTarget)}
+        </div>
+      </div>
+      <div ref={setPortalHost} className="saved-plan-viewer-portal-host" />
+    </dialog>
+  );
+}
+
 export default function LessonPlanner({
   isPublic = false,
   standalone = false,
   initialView = 'selector',
   initialDocType = null,
+  onWorkflowStateChange,
 }) {
   const [activeView, setActiveView] = useState(initialView); // 'selector' | 'generating' | 'viewer' | 'saved'
   const [currentPlanData, setCurrentPlanData] = useState(null);
@@ -128,12 +185,14 @@ export default function LessonPlanner({
   const [feedbackStatus, setFeedbackStatus] = useState('pending');
   const [feedbackHelpful, setFeedbackHelpful] = useState(null);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [hasSelectorDraft, setHasSelectorDraft] = useState(false);
   const [isRegenerating, setIsRegenerating] = useState(false);
   const [isSavingRecoveredPlan, setIsSavingRecoveredPlan] = useState(false);
   // Which single day a per-day regeneration is working on, so only that day's
   // button shows progress while every other day's button is merely disabled.
   const [regeneratingIndex, setRegeneratingIndex] = useState(null);
   const [generateError, setGenerateError] = useState(null);
+  const [generateNotice, setGenerateNotice] = useState(null);
   const [rateLimitNotice, setRateLimitNotice] = useState(null);
   const [rateLimitUntil, setRateLimitUntil] = useState(null);
   const [rateLimitRemaining, setRateLimitRemaining] = useState(0);
@@ -197,6 +256,12 @@ export default function LessonPlanner({
   const [isRoadmapOpen, setIsRoadmapOpen] = useState(false);
   const [toast, setToast] = useState(null);
 
+  useEffect(() => {
+    onWorkflowStateChange?.(hasSelectorDraft || isGenerating);
+  }, [hasSelectorDraft, isGenerating, onWorkflowStateChange]);
+
+  useEffect(() => () => onWorkflowStateChange?.(false), [onWorkflowStateChange]);
+
   const showToast = (message, type = 'info', actionLabel = null, onAction = null) => {
     setToast({ message, type, actionLabel, onAction });
     if (type === 'success') {
@@ -249,6 +314,7 @@ export default function LessonPlanner({
     setRateLimitUntil(retryAt);
     setRateLimitRemaining(hasExactWait ? Math.ceil(retryAfterSeconds) : 0);
     setGenerateError(null);
+    setGenerateNotice(null);
     return hasExactWait
       ? 'Generation is temporarily paused because too many requests were sent at once. Your setup is saved.'
       : 'Generation is temporarily paused because too many requests were sent at once. Your setup is saved. Please wait a few minutes, then retry.';
@@ -265,6 +331,9 @@ export default function LessonPlanner({
 
   // Saved Notes History
   const [savedPlans, setSavedPlans] = useState([]);
+  const [savedPlanSearch, setSavedPlanSearch] = useState('');
+  const [savedSubjectFilter, setSavedSubjectFilter] = useState('');
+  const [savedPlanSort, setSavedPlanSort] = useState('newest');
   const [loadingSaved, setLoadingSaved] = useState(false);
   const [savedHistoryError, setSavedHistoryError] = useState(null);
   const [downloadingAllPlans, setDownloadingAllPlans] = useState(false);
@@ -337,8 +406,12 @@ export default function LessonPlanner({
     generationInFlightRef.current = true;
     setIsGenerating(true);
     setLastPayload(payload);
+    const generationHistoryId = isPublic && payload.mode !== 'learner_notes'
+      ? recordPublicGenerationSettings(payload)
+      : null;
     setActiveView('generating');
     setGenerateError(null);
+    setGenerateNotice(null);
     playSound('generate');
     let canResumeWeeklyPlan = false;
     let failedWeeklyStep = null;
@@ -430,8 +503,10 @@ export default function LessonPlanner({
             failedStep: 'phases',
             label: 'Some lessons need individual phase retries',
           });
-          setGenerateError('Review the completed phase content below and retry only the missing phases. The plan will not be finalized until all phases pass validation.');
+          setGenerateError(null);
+          setGenerateNotice('Review the completed phase content below and retry only the missing phases. The plan will not be finalized until all phases pass validation.');
           setActiveView('generating');
+          updatePublicGenerationStatus(generationHistoryId, 'needs_review');
           return;
         }
 
@@ -467,8 +542,7 @@ export default function LessonPlanner({
       // envelope, so carry the teacher's own inputs onto the document instead
       // of letting the printed sheet fall back to a hardcoded default.
       const planWithInputs = {
-        ...documentResponse,
-        class_size: Number(payload.class_size) || response.class_size,
+        ...withPlannerInputs(documentResponse, payload),
         created_on: response.created_on || new Date().toISOString(),
       };
 
@@ -486,6 +560,7 @@ export default function LessonPlanner({
       }
 
       setActiveView('viewer');
+      updatePublicGenerationStatus(generationHistoryId, 'complete');
       loadSavedHistory(); // refresh history list in background
       const artifactLabel = getArtifactLabel(
         payload.artifact_type ||
@@ -500,12 +575,14 @@ export default function LessonPlanner({
         !isPublic && documentResponse._persistence_pending ? 'error' : 'success',
       );
     } catch (err) {
+      updatePublicGenerationStatus(generationHistoryId, 'failed');
       console.error('Lesson plan generation failed:', err);
       const rateLimitErrorMessage = registerAiRateLimit(err);
       const technicalGenerationError = err?.status === 502 || err?.data?.error_code === 'ai_output_invalid';
       const errMsg = technicalGenerationError
         ? 'We could not complete this step. Your saved progress is intact. Please try again.'
         : err.message || 'This step could not be completed. Your completed weekly-plan steps are saved; retry to continue.';
+      setGenerateNotice(null);
       if (!rateLimitErrorMessage) setGenerateError(errMsg);
       if (canResumeWeeklyPlan) {
         setGenerationProgress((current) => ({
@@ -532,6 +609,7 @@ export default function LessonPlanner({
     if (!activeWeeklyJob?.outline || activeWeeklyJob.outlineApproved) return;
     setOutlineValidationErrors([]);
     setGenerateError(null);
+    setGenerateNotice(null);
     const lessons = [...activeWeeklyJob.lessons];
     const outlineLessons = activeWeeklyJob.outline.lessons.map((lesson, index) => {
       const updatedLesson = updateLesson(lesson, index);
@@ -600,11 +678,13 @@ export default function LessonPlanner({
     }, []);
     if (invalidLessons.length) {
       setOutlineValidationErrors(invalidLessons);
-      setGenerateError('Review the lesson performance indicators below, then approve the outline again.');
+      setGenerateError(null);
+      setGenerateNotice('Review the lesson performance indicators below, then approve the outline again.');
       return;
     }
     setOutlineValidationErrors([]);
     setGenerateError(null);
+    setGenerateNotice(null);
     const approvedJob = {
       ...reviewJob,
       outlineApproved: true,
@@ -632,6 +712,7 @@ export default function LessonPlanner({
 
     setPhaseRetryState({ lessonIndex, phaseName });
     setGenerateError(null);
+    setGenerateNotice(null);
     setGenerationProgress({
       completed: job.lessons.filter((item) => item && !item.missing_phases?.length).length,
       total: job.outline.lessons.length,
@@ -660,7 +741,8 @@ export default function LessonPlanner({
       }
       const incomplete = lessons.some((item) => item?.missing_phases?.length);
       if (incomplete) {
-        setGenerateError('Phase updated. Retry any other missing phases below; the completed content is preserved.');
+        setGenerateError(null);
+        setGenerateNotice('Phase updated. Retry any other missing phases below; the completed content is preserved.');
         setGenerationProgress({
           completed: lessons.filter((item) => item && !item.missing_phases?.length).length,
           total: lessons.length,
@@ -668,7 +750,8 @@ export default function LessonPlanner({
           label: 'Some lessons still need phase retries',
         });
       } else {
-        setGenerateError('All lesson phases are ready. Finalize the weekly plan to validate and save it.');
+        setGenerateError(null);
+        setGenerateNotice('All lesson phases are ready. Finalize the weekly plan to validate and save it.');
         setGenerationProgress({
           completed: lessons.length,
           total: lessons.length,
@@ -679,6 +762,7 @@ export default function LessonPlanner({
     } catch (err) {
       console.error('Weekly lesson phase retry failed:', err);
       const rateLimitErrorMessage = registerAiRateLimit(err);
+      setGenerateNotice(null);
       if (!rateLimitErrorMessage) setGenerateError(err.message || 'This phase could not be completed. Retry this phase.');
       setGenerationProgress((current) => ({
         ...(current || {}),
@@ -733,8 +817,7 @@ export default function LessonPlanner({
       const { usage_id: usageId, ...documentResponse } = response;
 
       const planWithInputs = {
-        ...documentResponse,
-        class_size: Number(payload.class_size) || response.class_size,
+        ...withPlannerInputs(documentResponse, payload),
         created_on: currentPlanData?.created_on || new Date().toISOString(),
       };
 
@@ -839,6 +922,7 @@ export default function LessonPlanner({
       // the envelope first and only then fall back to the plan body.
       doc_type: envelope.doc_type || planBody.doc_type || 'lesson_plan',
       class_size: envelope.class_size,
+      class_duration: Number(envelope.class_duration) || Number(planBody.class_duration) || Number(planBody.duration_minutes) || 60,
       created_on: envelope.created_at,
       plan_id: envelope.id,
       version: envelope.version,
@@ -952,6 +1036,86 @@ export default function LessonPlanner({
     isPublic,
     payload: lastPayload,
   }) ? weeklyJob : null;
+  const canFinalizeWeeklyPlan = Boolean(
+    lastPayload?.weekly_plan &&
+    generationProgress?.failedStep === 'finalize' &&
+    activeWeeklyJob?.outlineApproved &&
+    activeWeeklyJob.outline?.lessons?.length &&
+    activeWeeklyJob.outline.lessons.every((_, index) => {
+      const lesson = activeWeeklyJob.lessons[index];
+      return lesson && !lesson.missing_phases?.length;
+    })
+  );
+  const finalizeWeeklyPlan = () => handleGeneratePlan(lastPayload);
+  const finalizationBlocked = isGenerating || Boolean(phaseRetryState) || rateLimitBlocked;
+  const normalizedSavedPlanSearch = savedPlanSearch.trim().toLocaleLowerCase();
+  const savedPlanSubjects = [...new Set(savedPlans.map((plan) => {
+    const planData = plan.plan_data || plan;
+    const metadata = plan.curriculum_metadata || planData.curriculum_metadata || {};
+    return metadata.subject || plan.subject;
+  }).filter(Boolean))].sort((first, second) => first.localeCompare(second));
+  const visibleSavedPlans = savedPlans
+    .filter((plan) => {
+      const planData = plan.plan_data || plan;
+      const metadata = plan.curriculum_metadata || planData.curriculum_metadata || {};
+      const overview = planData.lesson_overview || {};
+      const subject = metadata.subject || plan.subject || '';
+      if (savedSubjectFilter && subject !== savedSubjectFilter) return false;
+      if (!normalizedSavedPlanSearch) return true;
+      const searchableText = [
+        plan.topic,
+        overview.topic,
+        planData.study_notes?.topic,
+        plan.indicator?.description,
+        plan.indicator_code,
+        plan.indicator?.code,
+        metadata.indicator_code,
+        metadata.subject,
+        plan.subject,
+        metadata.level,
+        plan.level,
+        overview.week,
+        plan.week,
+        getArtifactLabel(getArtifactType(plan)),
+      ].filter(Boolean).join(' ').toLocaleLowerCase();
+      return searchableText.includes(normalizedSavedPlanSearch);
+    })
+    .sort((first, second) => {
+      const firstDate = new Date(first.edited_at || first.created_at || 0).getTime() || 0;
+      const secondDate = new Date(second.edited_at || second.created_at || 0).getTime() || 0;
+      return savedPlanSort === 'newest' ? secondDate - firstDate : firstDate - secondDate;
+    });
+  const isSavedPlansLibrary = standalone && initialView === 'saved';
+  const renderPlanViewer = (actionPortalTarget, backLabel) => (
+    <LessonPlanView
+      key={currentPlanId || 'unsaved-plan'}
+      planData={currentPlanData}
+      planId={currentPlanId}
+      onBack={() => setActiveView(standalone && initialView === 'saved' ? 'saved' : 'selector')}
+      onSaved={handlePlanSaved}
+      onRegenerateRemaining={handleRegenerateRemaining}
+      rateLimitBlocked={rateLimitBlocked}
+      isRegenerating={isRegenerating}
+      regeneratingIndex={regeneratingIndex}
+      onOpenRoadmap={() => setIsRoadmapOpen(true)}
+      onOpenCopilot={() => setIsCopilotOpen(true)}
+      actionPortalTarget={actionPortalTarget}
+      backLabel={backLabel}
+      actionDockContent={isPublic && (
+        <PublicPlanFeedback
+          key={currentUsageId || 'no-public-usage'}
+          usageId={currentUsageId}
+          initialStatus={feedbackStatus}
+          initialHelpful={feedbackHelpful}
+          onStatusChange={(nextStatus, helpful) => {
+            setFeedbackStatus(nextStatus);
+            setFeedbackHelpful(helpful);
+            updatePublicPlanFeedbackStatus(currentPlanId, nextStatus, helpful);
+          }}
+        />
+      )}
+    />
+  );
 
   return (
     <div className={`lesson-planner-page${standalone ? ' is-learn-standalone' : ''}`}>
@@ -1093,16 +1257,23 @@ export default function LessonPlanner({
 
         <div className="planner-main-content">
 
-      {/* Netlify-style bottom error bar */}
+      {/* Netlify-style bottom bar (errors render as ERROR, notices render as NOTICE) */}
       <NetlifyErrorBar
         error={generateError}
+        notice={generateNotice}
         rateLimitNotice={rateLimitNotice}
         rateLimitRemaining={rateLimitRemaining}
         onDismiss={() => {
           setGenerateError(null);
+          setGenerateNotice(null);
           setRateLimitNotice(null);
         }}
         onRetry={lastPayload ? () => handleGeneratePlan(lastPayload) : null}
+        noticeAction={activeView === 'generating' && canFinalizeWeeklyPlan && generateNotice ? {
+          label: 'Finalize & view lesson plan',
+          onClick: finalizeWeeklyPlan,
+          disabled: finalizationBlocked,
+        } : null}
       />
 
       {/* View 1: Generating State Animation */}
@@ -1113,7 +1284,11 @@ export default function LessonPlanner({
           </div>
           <div className="skeleton-copy">
             <h3>{lastPayload?.weekly_plan
-              ? generateError ? 'Weekly Plan Needs Attention' : 'Building Your Weekly Teacher Lesson Plan...'
+              ? canFinalizeWeeklyPlan
+                ? 'Weekly Plan Ready for Finalization'
+                : generateError || generateNotice
+                  ? 'Weekly Plan Needs Attention'
+                  : 'Building Your Weekly Teacher Lesson Plan...'
               : lastPayload?.artifact_type === 'coverage_plan'
                 ? 'Building Your Full Indicator Coverage Plan...'
                 : lastPayload?.mode === 'learner_notes'
@@ -1128,11 +1303,25 @@ export default function LessonPlanner({
                     ? 'Preparing learner-facing revision notes for the selected indicator.'
                     : 'Preparing a teacher-facing GES lesson plan grounded in the selected curriculum indicator.'}
             </p>
-            {generateError && (
-              <div className="generating-inline-alert" role="alert">
-                <AlertCircle size={18} />
-                <span>{generateError}</span>
+            {generateNotice || generateError ? (
+              <div
+                className={`generating-inline-alert${generateNotice ? ' generating-inline-alert--notice' : ''}`}
+                role="alert"
+                aria-label={generateNotice ? 'Notice' : 'Error'}
+              >
+                {generateNotice ? <Info size={18} /> : <AlertCircle size={18} />}
+                <span>{generateNotice || generateError}</span>
               </div>
+            ) : null}
+            {canFinalizeWeeklyPlan && (
+              <button
+                type="button"
+                className="btn-generate weekly-finalize-action"
+                onClick={finalizeWeeklyPlan}
+                disabled={finalizationBlocked}
+              >
+                Finalize &amp; view lesson plan
+              </button>
             )}
           </div>
 
@@ -1446,12 +1635,13 @@ export default function LessonPlanner({
                         )}
                       </>
                     )}
-                    {!isGenerating && activeWeeklyJob.outlineApproved && generateError && !activeWeeklyJob.lessons.some(
+                    {!isGenerating && !canFinalizeWeeklyPlan && activeWeeklyJob.outlineApproved && generateError && !activeWeeklyJob.lessons.some(
                       (lesson) => lesson?.missing_phases?.length,
                     ) && (
                       <button
                         type="button"
                         className="btn-generate"
+                        disabled={rateLimitBlocked || Boolean(phaseRetryState)}
                         onClick={() => lastPayload && handleGeneratePlan(lastPayload)}
                       >
                         {generationProgress?.failedStep === 'finalize'
@@ -1520,51 +1710,23 @@ export default function LessonPlanner({
           generationProgress={generationProgress}
           onClearError={() => setGenerateError(null)}
           onRetry={() => lastPayload && handleGeneratePlan(lastPayload)}
+          onDraftStateChange={setHasSelectorDraft}
         />
       </div>
 
       {/* View 3: 3-Pane Modular Teaching Workspace View */}
       {activeView === 'viewer' && (
-        <div className="module-workspace-layout">
-          {/* Center Stage Canvas */}
-          <div className="center-canvas-stage">
-            <div className="document-workspace-actions no-print" role="toolbar" aria-label="Plan workspace tools">
-              <button type="button" onClick={() => setIsRoadmapOpen(true)}>
-                <Layers size={16} />
-                <span>Module roadmap</span>
-              </button>
-              <button type="button" onClick={() => setIsCopilotOpen(true)}>
-                <Sparkles size={16} />
-                <span>NaCCA standards &amp; AI copilot</span>
-              </button>
+        isSavedPlansLibrary ? (
+          <SavedPlanViewerDialog onClose={() => setActiveView('saved')}>
+            {(actionPortalTarget) => renderPlanViewer(actionPortalTarget, 'Back to saved plans')}
+          </SavedPlanViewerDialog>
+        ) : (
+          <div className="module-workspace-layout">
+            <div className="center-canvas-stage">
+              {renderPlanViewer(null)}
             </div>
-            <LessonPlanView
-              key={currentPlanId || 'unsaved-plan'}
-              planData={currentPlanData}
-              planId={currentPlanId}
-              onBack={() => setActiveView(standalone && initialView === 'saved' ? 'saved' : 'selector')}
-              onSaved={handlePlanSaved}
-              onRegenerateRemaining={handleRegenerateRemaining}
-              rateLimitBlocked={rateLimitBlocked}
-              isRegenerating={isRegenerating}
-              regeneratingIndex={regeneratingIndex}
-              actionDockContent={isPublic && (
-                <PublicPlanFeedback
-                  key={currentUsageId || 'no-public-usage'}
-                  usageId={currentUsageId}
-                  initialStatus={feedbackStatus}
-                  initialHelpful={feedbackHelpful}
-                  onStatusChange={(nextStatus, helpful) => {
-                    setFeedbackStatus(nextStatus);
-                    setFeedbackHelpful(helpful);
-                    updatePublicPlanFeedbackStatus(currentPlanId, nextStatus, helpful);
-                  }}
-                />
-              )}
-            />
           </div>
-
-        </div>
+        )
       )}
 
       {/* View 4: Saved Plans History */}
@@ -1625,74 +1787,132 @@ export default function LessonPlanner({
               </button>
             </div>
           ) : (
-            <div className="saved-notes-grid">
-              {savedPlans.map(plan => {
-                const indicatorCode = plan.indicator_code || plan.indicator?.code || plan.curriculum_metadata?.indicator_code;
-                const planData = plan.plan_data || plan;
-                const metadata = plan.curriculum_metadata || planData.curriculum_metadata || {};
-                const overview = planData.lesson_overview || {};
-                const topic = plan.topic || overview.topic || planData.study_notes?.topic || plan.indicator?.description || 'Lesson Plan';
-                const artifactType = getArtifactType(plan);
-                const lessonCount = plan.lesson_count ||
-                  planData.teaching_days?.length ||
-                  planData.exemplar_lessons?.length ||
-                  overview.total_lessons ||
-                  overview.session_count ||
-                  1;
-                const savedDate = plan.edited_at || plan.created_at;
-                const isLocal = String(plan.id).startsWith('local_');
-
-                return (
+            <>
+              <div className="saved-plans-toolbar">
+                <label className="saved-plans-search">
+                  <Search size={18} aria-hidden="true" />
+                  <input
+                    type="search"
+                    value={savedPlanSearch}
+                    onChange={(event) => setSavedPlanSearch(event.target.value)}
+                    aria-label="Search saved plans"
+                    placeholder="Search title, subject, class, or code"
+                  />
+                </label>
+                <select
+                  className="saved-plans-filter"
+                  value={savedSubjectFilter}
+                  onChange={(event) => setSavedSubjectFilter(event.target.value)}
+                  aria-label="Filter saved plans by subject"
+                >
+                  <option value="">All subjects</option>
+                  {savedPlanSubjects.map((subject) => (
+                    <option key={subject} value={subject}>{subject}</option>
+                  ))}
+                </select>
+                <select
+                  className="saved-plans-filter"
+                  value={savedPlanSort}
+                  onChange={(event) => setSavedPlanSort(event.target.value)}
+                  aria-label="Sort saved plans"
+                >
+                  <option value="newest">Newest first</option>
+                  <option value="oldest">Oldest first</option>
+                </select>
+                <span className="saved-plans-result-count" aria-live="polite">
+                  {visibleSavedPlans.length} of {savedPlans.length} plans
+                </span>
+              </div>
+              {visibleSavedPlans.length === 0 ? (
+                <div className="saved-plans-no-results">
+                  <Search size={20} aria-hidden="true" />
+                  <p>No saved plans match your search and filters.</p>
                   <button
                     type="button"
-                    key={plan.id}
-                    onClick={() => handleOpenSavedPlan(plan.id)}
-                    className="saved-note-card"
+                    onClick={() => {
+                      setSavedPlanSearch('');
+                      setSavedSubjectFilter('');
+                    }}
                   >
-                    <span className="saved-note-body">
-                      <span className="saved-note-topline">
-                        <span className="saved-note-indicator">{indicatorCode}</span>
-                        <span className="saved-note-id">{isLocal ? 'Saved in Browser' : `Plan #${plan.id}`}</span>
-                      </span>
-                      <span className="saved-note-topic">{topic}</span>
-                      <span className={`saved-note-doctype${artifactType === 'single_indicator_learner_notes' ? ' is-notes' : ''}`}>
-                        {getArtifactLabel(artifactType)}
-                      </span>
-                      <span className="saved-note-facts">
-                        <span>{metadata.subject || plan.subject || 'Subject'} · {metadata.level || plan.level || 'Class'}</span>
-                        {(overview.week || plan.week) ? <span>Week {overview.week || plan.week}</span> : null}
-                        <span>{lessonCount} {lessonCount === 1 ? 'lesson' : 'lessons'}</span>
-                        <span><Clock size={12} /> {plan.class_duration || planData.class_duration || 60} mins per lesson</span>
-                        <span>{savedDate ? new Date(savedDate).toLocaleDateString() : 'Date unavailable'}{plan.edited_at ? ' · edited' : ''}</span>
-                      </span>
-                    </span>
-
-                    <span className="saved-note-cta" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                      <span>View & Print</span>
-                      <Printer size={14} />
-                      {isPublic && (
-                        <span
-                          role="button"
-                          tabIndex={0}
-                          onClick={(e) => handleDeleteSavedPlan(e, plan.id)}
-                          title="Delete from browser"
-                          style={{
-                            marginLeft: 'auto',
-                            padding: '4px',
-                            color: '#ef4444',
-                            cursor: 'pointer',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                          }}
-                        >
-                          <Trash2 size={14} />
-                        </span>
-                      )}
-                    </span>
+                    Clear search and filters
                   </button>
-                );
-              })}
-            </div>
+                </div>
+              ) : (
+                <div className="saved-notes-grid">
+                  {visibleSavedPlans.map(plan => {
+                    const indicatorCode = plan.indicator_code || plan.indicator?.code || plan.curriculum_metadata?.indicator_code;
+                    const planData = plan.plan_data || plan;
+                    const metadata = plan.curriculum_metadata || planData.curriculum_metadata || {};
+                    const overview = planData.lesson_overview || {};
+                    const topic = plan.topic || overview.topic || planData.study_notes?.topic || plan.indicator?.description || 'Lesson Plan';
+                    const artifactType = getArtifactType(plan);
+                    const lessonCount = plan.lesson_count ||
+                      planData.teaching_days?.length ||
+                      planData.exemplar_lessons?.length ||
+                      overview.total_lessons ||
+                      overview.session_count ||
+                      1;
+                    const savedDate = plan.edited_at || plan.created_at;
+                    const parsedSavedDate = savedDate ? new Date(savedDate) : null;
+                    const savedAtLabel = parsedSavedDate && !Number.isNaN(parsedSavedDate.getTime())
+                      ? parsedSavedDate.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'medium' })
+                      : 'Date unavailable';
+                    const isLocal = String(plan.id).startsWith('local_');
+
+                    return (
+                      <button
+                        type="button"
+                        key={plan.id}
+                        onClick={() => handleOpenSavedPlan(plan.id)}
+                        className="saved-note-card"
+                      >
+                        <span className="saved-note-body">
+                          <span className="saved-note-topline">
+                            <span className="saved-note-indicator">{indicatorCode}</span>
+                            <span className="saved-note-id">
+                              {isLocal ? 'Saved' : `Plan #${plan.id}`} · {savedAtLabel}{plan.edited_at ? ' · edited' : ''}
+                            </span>
+                          </span>
+                          <span className="saved-note-topic">{topic}</span>
+                          <span className={`saved-note-doctype${artifactType === 'single_indicator_learner_notes' ? ' is-notes' : ''}`}>
+                            {getArtifactLabel(artifactType)}
+                          </span>
+                          <span className="saved-note-facts">
+                            <span>{metadata.subject || plan.subject || 'Subject'} · {metadata.level || plan.level || 'Class'}</span>
+                            {(overview.week || plan.week) ? <span>Week {overview.week || plan.week}</span> : null}
+                            <span>{lessonCount} {lessonCount === 1 ? 'lesson' : 'lessons'}</span>
+                            <span><Clock size={12} /> {plan.class_duration || planData.class_duration || 60} mins per lesson</span>
+                          </span>
+                        </span>
+
+                        <span className="saved-note-cta" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                          <span>View & Print</span>
+                          <Printer size={14} />
+                          {isPublic && (
+                            <span
+                              role="button"
+                              tabIndex={0}
+                              onClick={(e) => handleDeleteSavedPlan(e, plan.id)}
+                              title="Delete from browser"
+                              style={{
+                                marginLeft: 'auto',
+                                padding: '4px',
+                                color: '#ef4444',
+                                cursor: 'pointer',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                              }}
+                            >
+                              <Trash2 size={14} />
+                            </span>
+                          )}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </>
           )}
         </div>
       )}

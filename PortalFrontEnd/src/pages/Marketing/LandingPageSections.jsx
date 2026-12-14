@@ -13,6 +13,7 @@ import PricingSection from './landing-sections/PricingSection';
 import { Link } from 'react-router-dom';
 import { ArrowRight, BookOpen, Gift } from 'lucide-react';
 import { getLearnCoachUrl } from '../../routes/paths';
+import FeaturedBadges from '../../components/Marketing/FeaturedBadges';
 import './LearnerPlanAnnouncement.css';
 
 export { default as MarketingNav } from './landing-sections/MarketingNav';
@@ -216,6 +217,7 @@ export function LandingPageContent({ dashboardVideos, onBookDemo, onImageZoom, o
       <SecuritySection />
       <PricingSection onBookDemo={onBookDemo} />
       <FinalCtaSection onBookDemo={onBookDemo} />
+      <FeaturedBadges site="platform" />
       <MarketingFooter onOpenLegal={onOpenLegal} />
     </>
   );

@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
-  AlertTriangle, ArrowLeft, BookmarkCheck, BookOpen, Check, Copy,
-  FileDown, Globe, Loader2, Lock, Mail, MessageCircle,
+  AlertTriangle, ArrowLeft, BookmarkCheck, BookOpen, Check, Copy, Download,
+  FileDown, Globe, Layers, Loader2, Lock, Mail, MessageCircle, MoreHorizontal,
   Pencil, RotateCcw, Save, Send, Share2, Sparkles, Tv, Undo2, X,
 } from 'lucide-react';
 import RichText from '../RichText.jsx';
@@ -12,6 +13,15 @@ import { playSound } from '../../../../utils/soundEngine';
 
 /** Screen-only banner for save results and refusals. */
 export function EditorNotice({ notice, onDismiss }) {
+  const dismissRef = React.useRef(onDismiss);
+  dismissRef.current = onDismiss;
+
+  React.useEffect(() => {
+    if (!notice || notice.tone !== 'success') return undefined;
+    const timeout = window.setTimeout(() => dismissRef.current(), 5000);
+    return () => window.clearTimeout(timeout);
+  }, [notice]);
+
   if (!notice) return null;
   return (
     <div className={`editor-notice editor-notice--${notice.tone} no-print`} role="status">
@@ -307,11 +317,6 @@ export function BoardNote({ editor, path, label }) {
 export function DocumentToolbar({
   onBack,
   planId,
-  isAiGenerated,
-  copied,
-  copiedForWord,
-  onCopy,
-  onCopyForWord,
   onDownloadWord,
   onDownloadPdf,
   onLaunchSmartboard,
@@ -319,14 +324,64 @@ export function DocumentToolbar({
   onTogglePublish,
   backLabel,
   editor,
+  templates,
+  templateId,
+  onTemplateChange,
+  onOpenRoadmap,
+  onOpenCopilot,
+  children,
 }) {
   const busy = editor.saving;
-  // Exporting an unsaved draft would put a document in a teacher's hands that
-  // the school's record does not contain, so both downloads wait for the save.
-  const downloadBlocked = editor.editing && editor.dirty;
+  const [documentView, setDocumentView] = useState('fit-width');
+  const [documentProgress, setDocumentProgress] = useState(0);
+  const toolbarRef = React.useRef(null);
+  const downloadMenuRef = React.useRef(null);
+  const moreMenuRef = React.useRef(null);
+
+  React.useEffect(() => {
+    const closeMenusOutside = (event) => {
+      const moreMenu = moreMenuRef.current;
+      const downloadMenu = downloadMenuRef.current;
+      if (moreMenu && !moreMenu.contains(event.target)) moreMenu.open = false;
+      if (downloadMenu && !downloadMenu.contains(event.target)) downloadMenu.open = false;
+    };
+    const closeMenusOnEscape = (event) => {
+      if (event.key !== 'Escape') return;
+      const openMenu = [moreMenuRef.current, downloadMenuRef.current]
+        .find((menu) => menu?.open);
+      if (!openMenu) return;
+      event.preventDefault();
+      openMenu.open = false;
+      openMenu.querySelector('summary')?.focus();
+    };
+
+    document.addEventListener('pointerdown', closeMenusOutside);
+    document.addEventListener('keydown', closeMenusOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeMenusOutside);
+      document.removeEventListener('keydown', closeMenusOnEscape);
+    };
+  }, []);
+
+  React.useEffect(() => {
+    const workspace = toolbarRef.current?.closest('.lesson-note-wrapper');
+    if (workspace) workspace.dataset.documentView = documentView;
+  }, [documentView]);
+
+  React.useEffect(() => {
+    const sheet = toolbarRef.current?.closest('.lesson-note-wrapper')?.querySelector('.ges-document-sheet');
+    if (!sheet) return undefined;
+    const updateProgress = () => {
+      const scrollableHeight = sheet.scrollHeight - sheet.clientHeight;
+      setDocumentProgress(scrollableHeight > 0 ? Math.round((sheet.scrollTop / scrollableHeight) * 100) : 0);
+    };
+    updateProgress();
+    sheet.addEventListener('scroll', updateProgress, { passive: true });
+    return () => sheet.removeEventListener('scroll', updateProgress);
+  }, []);
 
   return (
-    <div className="no-print lesson-toolbar">
+    <div ref={toolbarRef} className="no-print lesson-toolbar">
       <button
         type="button"
         onClick={() => {
@@ -339,24 +394,12 @@ export function DocumentToolbar({
         <span className="btn-toolbar-label">{backLabel || 'New Plan'}</span>
       </button>
 
+      {children}
+
       <div className="toolbar-info">
         {planId && (
           <span className="plan-id-tag">
-            <BookmarkCheck size={14} className="text-emerald" /> Plan #{planId} Saved
-          </span>
-        )}
-        {isAiGenerated ? (
-          <span className="ai-status-badge live">
-            <Sparkles size={12} /> AI Synthesized
-          </span>
-        ) : (
-          <span className="ai-status-badge fallback">
-            <BookOpen size={12} /> NaCCA Authority Grounded
-          </span>
-        )}
-        {editor.editedCount > 0 && (
-          <span className="ai-status-badge edited">
-            <Pencil size={12} /> Edited ({editor.editedCount})
+            <BookmarkCheck size={14} className="text-emerald" /> Saved
           </span>
         )}
         {editor.editing && editor.dirty && (
@@ -365,6 +408,49 @@ export function DocumentToolbar({
       </div>
 
       <div className="toolbar-actions">
+        <div className="document-view-controls" role="group" aria-label="Document size">
+          <button
+            type="button"
+            className={documentView === 'fit-width' ? 'is-active' : ''}
+            aria-pressed={documentView === 'fit-width'}
+            onClick={() => setDocumentView('fit-width')}
+          >
+            Fit width
+          </button>
+          <button
+            type="button"
+            className={documentView === 'fit-page' ? 'is-active' : ''}
+            aria-pressed={documentView === 'fit-page'}
+            onClick={() => setDocumentView('fit-page')}
+          >
+            Fit page
+          </button>
+          <output className="document-position" aria-label={`Document position ${documentProgress} percent`}>
+            {documentProgress}%
+          </output>
+        </div>
+        {Array.isArray(templates) && templates.length > 0 && onTemplateChange && (
+          <label className="template-selector-group">
+            <span className="template-selector-label">Template</span>
+            <select
+              className="template-selector-select"
+              value={templateId}
+              onChange={(e) => {
+                playSound('select');
+                onTemplateChange(e.target.value);
+              }}
+              aria-label="Lesson plan template"
+              disabled={busy}
+            >
+              {templates.map((tpl) => (
+                <option key={tpl.id} value={tpl.id}>
+                  {tpl.shortName || tpl.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+
         {onLaunchSmartboard && (
           <button
             type="button"
@@ -372,27 +458,11 @@ export function DocumentToolbar({
               playSound('click');
               onLaunchSmartboard();
             }}
-            className="btn-toolbar btn-toolbar--primary"
-            style={{ background: '#d4a017', color: '#0f172a', borderColor: '#d4a017' }}
+            className="btn-toolbar btn-toolbar--ghost"
             title="Launch interactive full-screen Smartboard slide deck for classroom presentation."
           >
             <Tv size={16} />
-            <span className="btn-toolbar-label">Smartboard Deck</span>
-          </button>
-        )}
-
-        {onTogglePublish && (
-          <button
-            type="button"
-            onClick={() => {
-              playSound('toggle');
-              onTogglePublish();
-            }}
-            className={`btn-toolbar ${isPublished ? 'btn-toolbar--neutral' : 'btn-toolbar--ghost'}`}
-            title={isPublished ? 'Currently published to Student Portal' : 'Draft only — click to publish to Student Portal'}
-          >
-            {isPublished ? <Globe size={16} className="text-emerald" /> : <Lock size={16} />}
-            <span className="btn-toolbar-label">{isPublished ? 'Published to Portal' : 'Publish to Portal'}</span>
+            <span className="btn-toolbar-label">Smartboard</span>
           </button>
         )}
 
@@ -408,70 +478,90 @@ export function DocumentToolbar({
             title="Remove every edit and print the generated text again."
           >
             <RotateCcw size={16} />
-            <span className="btn-toolbar-label">Revert to AI text</span>
+            <span className="btn-toolbar-label">Revert</span>
           </button>
         )}
 
-        <button
-          type="button"
-          onClick={() => {
-            playSound('copy');
-            onCopy();
-          }}
-          className="btn-toolbar btn-toolbar--neutral"
-          disabled={editor.editing}
-        >
-          {copied ? <Check size={16} className="text-emerald" /> : <Copy size={16} />}
-          <span className="btn-toolbar-label">{copied ? 'Copied!' : 'Copy Text'}</span>
-        </button>
+        {(onOpenRoadmap || onOpenCopilot) && (
+          <details ref={moreMenuRef} className="toolbar-more-menu">
+            <summary
+              className="btn-toolbar btn-toolbar--neutral toolbar-more-trigger"
+              aria-label="More plan tools"
+              title="More plan tools"
+            >
+              <MoreHorizontal size={19} />
+            </summary>
+            <div className="toolbar-more-options" role="group" aria-label="Plan tools">
+              {onOpenRoadmap && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    moreMenuRef.current.open = false;
+                    onOpenRoadmap();
+                  }}
+                >
+                  <Layers size={16} />
+                  Module roadmap
+                </button>
+              )}
+              {onOpenCopilot && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    moreMenuRef.current.open = false;
+                    onOpenCopilot();
+                  }}
+                >
+                  <Sparkles size={16} />
+                  NaCCA standards &amp; AI copilot
+                </button>
+              )}
+            </div>
+          </details>
+        )}
 
-        <button
-          type="button"
-          onClick={() => {
-            playSound('copy');
-            onCopyForWord();
-          }}
-          className="btn-toolbar btn-toolbar--neutral"
-          disabled={editor.editing}
-          title="Copy with tables and emphasis, so a paste into Word keeps its layout."
-        >
-          {copiedForWord ? <Check size={16} className="text-emerald" /> : <Copy size={16} />}
-          <span className="btn-toolbar-label">{copiedForWord ? 'Copied for Word!' : 'Copy for Word'}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            playSound('click');
-            onDownloadWord();
-          }}
-          className="btn-toolbar btn-toolbar--neutral"
-          disabled={editor.editing}
-          title="Download the formatted Word document (.docx)."
-        >
-          <FileDown size={16} />
-          <span className="btn-toolbar-label">Download Word document</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            playSound('click');
-            onDownloadPdf();
-          }}
-          className="btn-toolbar btn-toolbar--primary"
-          disabled={downloadBlocked}
-          title={downloadBlocked ? 'Save or discard your changes before downloading.' : 'Download the formatted PDF document.'}
-        >
-          <FileDown size={16} />
-          <span className="btn-toolbar-label">Download PDF</span>
-        </button>
+        <details ref={downloadMenuRef} className="toolbar-download-menu">
+          <summary
+            className="btn-toolbar btn-toolbar--neutral toolbar-download-trigger"
+            aria-label="Download document"
+            title="Download as Word or PDF"
+            aria-disabled={editor.editing || busy}
+          >
+            <Download size={17} />
+          </summary>
+          <div className="toolbar-download-options" role="group" aria-label="Download format">
+            <button
+              type="button"
+              onClick={() => {
+                downloadMenuRef.current.open = false;
+                playSound('click');
+                onDownloadWord();
+              }}
+              disabled={editor.editing || busy}
+            >
+              <FileDown size={16} />
+              Word document (.docx)
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                downloadMenuRef.current.open = false;
+                playSound('click');
+                onDownloadPdf();
+              }}
+              disabled={editor.editing || busy}
+            >
+              <FileDown size={16} />
+              PDF document
+            </button>
+          </div>
+        </details>
       </div>
     </div>
   );
 }
 
-export function EditorActionDock({ editor, planId, onShare, content }) {
+export function EditorActionDock({ editor, planId, onShare, content, onBeginEdit, portalTarget }) {
   const busy = editor.saving;
   const [sharing, setSharing] = useState(false);
   const [shareMessage, setShareMessage] = useState('');
@@ -517,8 +607,10 @@ export function EditorActionDock({ editor, planId, onShare, content }) {
     handleShare();
   };
 
-  return (
+  // Keep the fixed dock outside the app's scroll container so it cannot be clipped.
+  return createPortal(
     <div className="editor-action-group no-print">
+      {content}
       <div className="editor-action-dock" aria-label="Lesson plan editing actions">
         {editor.editing ? (
           <>
@@ -592,7 +684,7 @@ export function EditorActionDock({ editor, planId, onShare, content }) {
             </button>
             <button
               type="button"
-              onClick={() => { setShareMenuOpen(false); editor.begin(); }}
+              onClick={() => { setShareMenuOpen(false); (onBeginEdit || editor.begin)(); }}
               className="btn-toolbar btn-toolbar--primary"
               disabled={!planId}
               title={planId ? 'Edit this note' : 'This note has no saved record to edit yet.'}
@@ -611,7 +703,7 @@ export function EditorActionDock({ editor, planId, onShare, content }) {
           </>
         )}
       </div>
-      {content}
-    </div>
+    </div>,
+    portalTarget || document.body,
   );
 }

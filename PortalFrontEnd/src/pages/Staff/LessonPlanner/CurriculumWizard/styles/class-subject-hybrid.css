@@ -1,0 +1,312 @@
+/* ==========================================================================
+   Apple Design — Step 2: Class & Subject Calibration
+   Fluid selection cards, tactile micro-interactions & optical typography
+   ========================================================================== */
+
+.class-subject-step {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 2vw, 22px);
+  padding: clamp(18px, 2.5vw, 28px);
+  color: var(--apple-text-primary);
+  background: var(--apple-surface-card);
+  border: 1px solid var(--apple-border);
+  border-radius: var(--apple-radius-xl);
+  box-shadow: var(--apple-glass-highlight), var(--apple-glass-shadow);
+  transition: background-color 200ms var(--apple-spring-fast), border-color 200ms var(--apple-spring-fast);
+}
+
+.class-subject-intro {
+  display: grid;
+  gap: 6px;
+}
+
+.class-subject-eyebrow {
+  margin: 0;
+  color: var(--apple-accent);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: var(--apple-tracking-eyebrow);
+  text-transform: uppercase;
+}
+
+.class-subject-intro h1 {
+  margin: 0;
+  color: var(--apple-text-primary);
+  font-size: clamp(1.4rem, 2.2vw, 1.85rem);
+  font-weight: 600;
+  letter-spacing: var(--apple-tracking-title);
+  line-height: 1.22;
+}
+
+.class-subject-intro > p:last-child {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--apple-text-secondary);
+  font-size: 0.92rem;
+  letter-spacing: var(--apple-tracking-body);
+  line-height: 1.5;
+}
+
+/* Section Cards */
+.class-subject-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.class-subject-section-card {
+  min-width: 0;
+  padding: clamp(16px, 2vw, 22px);
+  background: var(--apple-surface-subtle);
+  border: 1px solid var(--apple-border);
+  border-radius: var(--apple-radius-lg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  transition: border-color 180ms var(--apple-spring-fast), background-color 180ms var(--apple-spring-fast);
+}
+
+.class-subject-section-card.is-locked {
+  opacity: 0.55;
+  filter: grayscale(0.2);
+}
+
+.class-subject-section-card .curriculum-choice-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-bottom: 14px;
+}
+
+.class-subject-section-card .curriculum-choice-heading .selector-label {
+  color: var(--apple-text-primary);
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: var(--apple-tracking-title);
+}
+
+.class-subject-section-card .curriculum-choice-heading > span:last-child {
+  color: var(--apple-text-secondary);
+  font-size: 0.82rem;
+  letter-spacing: var(--apple-tracking-body);
+  line-height: 1.4;
+}
+
+/* Grids */
+.class-subject-section-card .curriculum-level-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(116px, 1fr));
+  gap: 10px;
+}
+
+.class-subject-section-card .curriculum-subject-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(196px, 1fr));
+  gap: 10px;
+}
+
+/* Tactile Curriculum Choice Cards (Apple Pressable) */
+.class-subject-section-card .curriculum-choice-card {
+  position: relative;
+  min-height: 62px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--apple-text-primary);
+  background: var(--apple-surface-card);
+  border: 1px solid var(--apple-border);
+  border-radius: var(--apple-radius-md);
+  box-shadow: var(--apple-glass-highlight), 0 2px 6px -1px rgba(0, 0, 0, 0.04);
+  cursor: pointer;
+  outline: none;
+  text-align: left;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--apple-press-duration) var(--apple-spring-fast),
+    border-color 160ms var(--apple-spring-fast),
+    background-color 160ms var(--apple-spring-fast),
+    box-shadow 160ms var(--apple-spring-fast);
+}
+
+.class-subject-section-card .curriculum-choice-card:hover:not(:disabled) {
+  border-color: var(--apple-border-strong);
+  background: var(--apple-surface-raised);
+  transform: translateY(-1.5px);
+  box-shadow: 0 4px 14px -2px rgba(0, 0, 0, 0.08);
+}
+
+.class-subject-section-card .curriculum-choice-card:active:not(:disabled) {
+  transform: scale(0.965);
+}
+
+.class-subject-section-card .curriculum-choice-card:focus-visible {
+  outline: 2px solid var(--apple-accent);
+  outline-offset: 2px;
+}
+
+/* Selected State */
+.class-subject-section-card .curriculum-choice-card.is-selected {
+  background: var(--apple-accent-soft);
+  border-color: var(--apple-accent);
+  box-shadow:
+    inset 0 0 0 1px var(--apple-accent),
+    var(--apple-accent-glow);
+}
+
+/* Number / Initial Badges */
+.class-subject-section-card .curriculum-level-number,
+.class-subject-section-card .curriculum-subject-initial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--apple-radius-sm);
+  background: var(--apple-surface-subtle);
+  border: 1px solid var(--apple-border);
+  color: var(--apple-text-primary);
+  font-size: 0.85rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  transition: background-color 160ms var(--apple-spring-fast), color 160ms var(--apple-spring-fast);
+}
+
+.class-subject-section-card .curriculum-choice-card.is-selected .curriculum-level-number,
+.class-subject-section-card .curriculum-choice-card.is-selected .curriculum-subject-initial {
+  background: var(--apple-accent);
+  border-color: var(--apple-accent);
+  color: #ffffff;
+  box-shadow: 0 2px 8px var(--apple-accent-soft);
+}
+
+.class-subject-section-card .curriculum-choice-name {
+  font-size: 0.88rem;
+  font-weight: 500;
+  letter-spacing: var(--apple-tracking-body);
+  line-height: 1.35;
+  color: var(--apple-text-primary);
+  flex: 1;
+  min-width: 0;
+}
+
+.class-subject-section-card .curriculum-choice-card.is-selected .curriculum-choice-name {
+  font-weight: 600;
+}
+
+.class-subject-section-card .curriculum-choice-mark {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--apple-accent);
+  color: #ffffff;
+}
+
+.class-subject-section-card .curriculum-subject-check {
+  color: var(--apple-accent);
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+/* Collapsed Selected Level Summary */
+.class-subject-section-card .curriculum-selected-level {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border-radius: var(--apple-radius-pill);
+  background: var(--apple-surface-card);
+  border: 1px solid var(--apple-border);
+  color: var(--apple-text-primary);
+  font-size: 0.88rem;
+}
+
+.class-subject-section-card .curriculum-selected-level > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+
+.class-subject-section-card .curriculum-selected-level > span svg {
+  color: var(--apple-success);
+}
+
+.class-subject-section-card .curriculum-selected-level button {
+  background: var(--apple-surface-subtle);
+  border: 1px solid var(--apple-border);
+  color: var(--apple-accent);
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: var(--apple-radius-pill);
+  cursor: pointer;
+  transition: transform var(--apple-press-duration) var(--apple-spring-fast), background-color 140ms var(--apple-spring-fast);
+}
+
+.class-subject-section-card .curriculum-selected-level button:hover {
+  background: var(--apple-surface-subtle-hover);
+}
+
+.class-subject-section-card .curriculum-selected-level button:active {
+  transform: scale(0.96);
+}
+
+/* Placeholder */
+.class-subject-section-card .curriculum-subject-placeholder {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px;
+  border-radius: var(--apple-radius-md);
+  background: var(--apple-surface-card);
+  border: 1px dashed var(--apple-border);
+  color: var(--apple-text-tertiary);
+  font-size: 0.86rem;
+}
+
+/* Tip Callout */
+.class-subject-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: var(--apple-radius-lg);
+  background: var(--apple-accent-soft);
+  border: 1px solid var(--apple-accent-border);
+  color: var(--apple-text-primary);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.class-subject-tip svg {
+  color: var(--apple-accent);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.class-subject-tip strong {
+  color: var(--apple-accent);
+  margin-right: 4px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 600px) {
+  .class-subject-step {
+    padding: 16px;
+  }
+  .class-subject-section-card .curriculum-level-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .class-subject-section-card .curriculum-subject-grid {
+    grid-template-columns: 1fr;
+  }
+}

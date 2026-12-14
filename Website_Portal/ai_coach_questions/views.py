@@ -1,0 +1,2043 @@
+"""
+API views for WAEC Question Generator.
+
+Provides REST endpoints for:
+- Creating/listing question configs
+- Triggering async generation
+- Browsing question library
+- Editing and approving questions
+- Tracking generation status
+"""
+
+import base64
+import ipaddress
+import io
+import logging
+import os
+from urllib.parse import urlsplit
+import wave
+import requests
+
+from django.conf import settings
+from rest_framework import viewsets, status
+from rest_framework.decorators import action
+from rest_framework.parsers import FormParser, MultiPartParser
+from rest_framework.response import Response
+from django.http import HttpResponse, StreamingHttpResponse
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import BasePermission
+from rest_framework.pagination import PageNumberPagination
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework.filters import SearchFilter, OrderingFilter
+from rest_framework.views import APIView
+from rest_framework.exceptions import ValidationError
+from rest_framework.permissions import AllowAny
+from rest_framework.throttling import AnonRateThrottle, ScopedRateThrottle
+from django.db import transaction
+from django.db.models import Q
+from django.shortcuts import get_object_or_404
+from django.utils.timezone import now
+import json
+import time
+import uuid
+
+from lessons.models import CurriculumIndicator
+
+from .models import (
+    QuestionGeneratorConfig,
+    GeneratedQuestion,
+    QuestionEditHistory,
+    QuestionUsageLog,
+    PublicQuestionGeneration,
+    PublicQuestionFeedback,
+)
+from .serializers import (
+    QuestionGeneratorConfigSerializer,
+    GeneratedQuestionDetailSerializer,
+    GeneratedQuestionListSerializer,
+    QuestionEditSerializer,
+    QuestionApprovalSerializer,
+    QuestionLibraryFilterSerializer,
+    QuestionGenerationRequestSerializer,
+    QuestionGenerationStatusSerializer,
+    QuestionEditHistorySerializer,
+    CurriculumIndicatorSerializer,
+    PublicQuestionGenerationSerializer,
+    PublicQuestionEventSerializer,
+    PublicQuestionTimingSerializer,
+    PublicQuestionFeedbackSerializer,
+    PublicQuestionRecentItemSerializer,
+    PublicQuestionTutorSerializer,
+    PublicQuestionTranscriptionSerializer,
+    PublicQuestionSpeechSerializer,
+)
+from .services import (
+    RateLimitService,
+    QuestionApprovalService,
+    QuestionGeneratorService,
+)
+from .validators import WAECValidationService
+from portal.services.ai_service import AIService
+from lessons.rate_limits import ai_rate_limit_response
+from lessons.prompting import read_prompt_text, render_prompt
+
+logger = logging.getLogger(__name__)
+
+
+class StandardPagination(PageNumberPagination):
+    """Standard pagination for API list views."""
+    page_size = 25
+    page_size_query_param = 'page_size'
+    max_page_size = 100
+
+
+class QuestionGeneratorConfigViewSet(viewsets.ModelViewSet):
+    """
+    Manage question generator configurations.
+    
+    List configs, create new, detail view, update, delete.
+    """
+    serializer_class = QuestionGeneratorConfigSerializer
+    permission_classes = [IsAuthenticated]
+    pagination_class = StandardPagination
+    filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
+    filterset_fields = ['difficulty_level', 'question_type']
+    search_fields = ['name', 'indicator__description']
+    ordering_fields = ['created_at', 'name']
+    ordering = ['-created_at']
+
+    def get_queryset(self):
+        """Show configs created by current user."""
+        return QuestionGeneratorConfig.objects.filter(
+            created_by=self.request.user
+        ).prefetch_related('indicator')
+
+    def perform_create(self, serializer):
+        """Auto-set created_by to current user."""
+        serializer.save(created_by=self.request.user)
+
+    @action(detail=True, methods=['post'])
+    def generate_questions(self, request, pk=None):
+        """
+        Generate WAEC-standard objective questions from curriculum context.
+        
+        POST /api/v1/ai-coach/question-generator/configs/{id}/generate_questions/
+        {
+            "use_mock": false  # Optional: use mock data for testing
+        }
+        
+        Returns 201 with generated questions or 400/429 on error.
+        """
+        config = self.get_object()
+
+        # Check rate limits
+        can_gen, reason, retry = RateLimitService.check_can_generate(
+            request.user,
+            config.quantity
+        )
+        if not can_gen:
+            return Response(
+                {
+                    'error': reason,
+                    'retry_after_seconds': retry,
+                },
+                status=status.HTTP_429_TOO_MANY_REQUESTS,
+            )
+
+        try:
+            # Record generation attempt
+            RateLimitService.record_generation(request.user, config.quantity)
+            
+            # Get curriculum context for AI
+            curriculum_context = config.get_context_for_ai()
+            
+            # Check if this is a test request (use mock data)
+            use_mock = request.data.get('use_mock', False)
+            
+            if use_mock:
+                # Mock generation for testing
+                generated_questions_data = self._generate_mock_questions(config)
+                provider_used = 'mock'
+            else:
+                # Real generation using AIService
+                generated_questions_data, error_msg, provider_used = AIService.generate_waec_questions(
+                    curriculum_context=curriculum_context,
+                    quantity=config.quantity,
+                    temperature=0.3,  # Focused/reproducible questions
+                    max_tokens=40 * 1000,  # Max tokens for batch
+                    budget_seconds=30,  # Max 30s for entire batch
+                )
+                
+                if error_msg:
+                    rate_limit_resp = ai_rate_limit_response(error_msg)
+                    if rate_limit_resp is not None:
+                        return rate_limit_resp
+                    return Response(
+                        {
+                            'error': f'AI generation failed: {error_msg}',
+                            'provider': provider_used,
+                        },
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+            
+            # Validate and save questions
+            saved_questions = []
+            stats = {
+                'approved': 0,
+                'approved_with_warnings': 0,
+                'needs_refinement': 0,
+                'rejected': 0,
+            }
+            
+            validation_failures = []
+            
+            for idx, q_data in enumerate(generated_questions_data):
+                try:
+                    # Validate question
+                    validator_input = {
+                        'question_text': q_data['question_text'],
+                        'options': q_data['options'],
+                        'correct_answer': q_data['correct_answer'],
+                        'explanation': q_data.get('explanation', ''),
+                        'bloom_level': config.bloom_level,
+                        'subject': config.indicator.content_standard.sub_strand.strand.subject.name,
+                        'indicator_exemplars': config.indicator.exemplars or [],
+                        'indicator_competencies': config.indicator.core_competencies or [],
+                    }
+                    
+                    validation_result = WAECValidationService.validate_question(validator_input)
+                    
+                    # Create question
+                    question = GeneratedQuestion.objects.create(
+                        config=config,
+                        indicator=config.indicator,
+                        created_by=request.user,
+                        question_text=q_data['question_text'],
+                        options=q_data['options'],
+                        correct_answer=q_data['correct_answer'],
+                        explanation=q_data.get('explanation', ''),
+                        bloom_level=config.bloom_level,
+                        quality_score=validation_result['quality_score'],
+                        critical_thinking_score=validation_result['critical_thinking_score'],
+                        validation_notes=json.dumps(validation_result['issues']),
+                    )
+                    
+                    # Auto-approve based on quality score
+                    approval_status = QuestionApprovalService.auto_approve_question(question)
+                    question.approval_status = approval_status
+                    question.save()
+                    
+                    saved_questions.append(question)
+                    stats[approval_status] += 1
+                    
+                except Exception as e:
+                    validation_failures.append({
+                        'question_index': idx,
+                        'error': str(e),
+                    })
+            
+            return Response(
+                {
+                    'config_id': str(config.id),
+                    'total_generated': len(saved_questions),
+                    'questions': GeneratedQuestionListSerializer(saved_questions, many=True).data,
+                    'stats': stats,
+                    'provider': provider_used,
+                    'validation_failures': validation_failures if validation_failures else None,
+                    'message': f'Successfully generated {len(saved_questions)} questions',
+                },
+                status=status.HTTP_201_CREATED,
+            )
+            
+        except Exception as e:
+            return Response(
+                {'error': f'Generation failed: {str(e)}'},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
+    def _generate_mock_questions(self, config):
+        """Generate mock WAEC-style questions for testing (when use_mock=true)."""
+        quantity = config.quantity
+        questions = []
+        
+        for i in range(quantity):
+            questions.append({
+                'question_text': f'Which of the following best demonstrates {config.indicator.description[:40]}...?',
+                'options': {
+                    'A': f'This is option A for question {i+1}',
+                    'B': f'This is option B for question {i+1}',
+                    'C': f'This is option C for question {i+1}',
+                    'D': f'This is option D for question {i+1}',
+                },
+                'correct_answer': ['A', 'B', 'C', 'D'][i % 4],
+                'explanation': f'This is the correct answer because it best aligns with the curriculum indicator.',
+                'difficulty': config.difficulty_level,
+                'bloom_level': config.bloom_level,
+            })
+        
+        from portal.services.question_balancer import QuestionBalancer
+        return QuestionBalancer.balance_batch(questions)
+
+
+class GeneratedQuestionViewSet(viewsets.ModelViewSet):
+    """
+    Browse and manage generated questions.
+    
+    List, detail, approve, edit, delete.
+    """
+    permission_classes = [IsAuthenticated]
+    pagination_class = StandardPagination
+    filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
+    filterset_fields = ['approval_status', 'bloom_level']
+    search_fields = ['question_text', 'explanation', 'indicator__code']
+    ordering_fields = ['quality_score', 'created_at', 'bloom_level']
+    ordering = ['-quality_score']
+
+    def get_queryset(self):
+        """
+        Show questions visible to current user.
+        For now: all questions are system-wide (visible to all).
+        Later: may restrict to created_by or school scope.
+        """
+        return GeneratedQuestion.objects.select_related(
+            'config', 'indicator', 'created_by'
+        ).prefetch_related('edits')
+
+    def get_serializer_class(self):
+        """Use compact serializer for list, detailed for retrieve."""
+        if self.action == 'retrieve':
+            return GeneratedQuestionDetailSerializer
+        return GeneratedQuestionListSerializer
+
+    @action(detail=True, methods=['post'])
+    def approve(self, request, pk=None):
+        """
+        Manually approve/reject a question.
+        
+        POST /api/v1/ai-coach/question-generator/questions/{id}/approve/
+        {
+            "status": "approved",
+            "notes": "Well-formed question"
+        }
+        """
+        question = self.get_object()
+        serializer = QuestionApprovalSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        new_status = serializer.validated_data['status']
+        notes = serializer.validated_data.get('notes', '')
+
+        question.approval_status = new_status
+        if notes:
+            question.validation_notes = (question.validation_notes or '') + f'\n[Manual: {notes}]'
+        question.save()
+
+        return Response(
+            {
+                'id': str(question.id),
+                'status': new_status,
+                'updated_at': question.updated_at,
+            },
+            status=status.HTTP_200_OK,
+        )
+
+    @action(detail=True, methods=['post'])
+    def edit(self, request, pk=None):
+        """
+        Edit an existing question (creates new version).
+        
+        POST /api/v1/ai-coach/question-generator/questions/{id}/edit/
+        {
+            "question_text": "Updated stem?",
+            "reason": "Improved clarity"
+        }
+        """
+        question = self.get_object()
+        serializer = QuestionEditSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        edit_data = {
+            'edited_by': request.user,
+            'reason': serializer.validated_data['reason'],
+        }
+
+        # Add optional fields if provided
+        for field in ['question_text', 'options', 'correct_answer', 'explanation']:
+            if field in serializer.validated_data:
+                edit_data[field] = serializer.validated_data[field]
+
+        edited_question = question.create_edited_version(**edit_data)
+
+        return Response(
+            GeneratedQuestionDetailSerializer(edited_question).data,
+            status=status.HTTP_201_CREATED,
+        )
+
+    @action(detail=True, methods=['get'])
+    def edit_history(self, request, pk=None):
+        """
+        Get edit history for a question.
+        
+        GET /api/v1/ai-coach/question-generator/questions/{id}/edit_history/
+        """
+        question = self.get_object()
+        edits = QuestionEditHistory.objects.filter(question=question).order_by('-created_at')
+        serializer = QuestionEditHistorySerializer(edits, many=True)
+        return Response(serializer.data)
+
+    @action(detail=False, methods=['get'])
+    def library(self, request):
+        """
+        Advanced filtering for question library.
+        
+        GET /api/v1/ai-coach/question-generator/questions/library/?approval_status=approved&bloom_level=4&quality_score_min=70
+        """
+        queryset = self.get_queryset()
+
+        # Parse filter params
+        filter_serializer = QuestionLibraryFilterSerializer(data=request.query_params)
+        filter_serializer.is_valid(raise_exception=True)
+        filters = filter_serializer.validated_data
+
+        # Apply filters
+        if filters.get('approval_status'):
+            queryset = queryset.filter(
+                approval_status__in=filters['approval_status']
+            )
+        if filters.get('bloom_level'):
+            queryset = queryset.filter(
+                bloom_level__in=[int(b) for b in filters['bloom_level']]
+            )
+        if filters.get('subject'):
+            queryset = queryset.filter(
+                indicator__content_standard__sub_strand__strand__subject__name=filters['subject']
+            )
+        if filters.get('quality_score_min'):
+            queryset = queryset.filter(
+                quality_score__gte=filters['quality_score_min']
+            )
+        if filters.get('quality_score_max'):
+            queryset = queryset.filter(
+                quality_score__lte=filters['quality_score_max']
+            )
+        if filters.get('created_after'):
+            queryset = queryset.filter(created_at__gte=filters['created_after'])
+        if filters.get('created_before'):
+            queryset = queryset.filter(created_at__lte=filters['created_before'])
+        if filters.get('search'):
+            search_term = filters['search']
+            queryset = queryset.filter(
+                Q(question_text__icontains=search_term) |
+                Q(explanation__icontains=search_term)
+            )
+
+        page = self.paginate_queryset(queryset)
+        if page is not None:
+            serializer = GeneratedQuestionListSerializer(page, many=True)
+            return self.get_paginated_response(serializer.data)
+
+        serializer = GeneratedQuestionListSerializer(queryset, many=True)
+        return Response(serializer.data)
+
+    @action(detail=True, methods=['post'])
+    def use(self, request, pk=None):
+        """
+        Record usage of a question (for analytics).
+        
+        POST /api/v1/ai-coach/question-generator/questions/{id}/use/
+        {
+            "context": "practice_quiz",
+            "school_id": "...",
+            "student_id": "..."
+        }
+        """
+        question = self.get_object()
+
+        QuestionUsageLog.objects.create(
+            question=question,
+            user=request.user,
+            context=request.data.get('context', 'manual'),
+            metadata=request.data.get('metadata', {}),
+        )
+
+        return Response(
+            {'message': 'Usage recorded'},
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class QuestionBulkActionViewSet(viewsets.ViewSet):
+    """Bulk actions on multiple questions."""
+
+    permission_classes = [IsAuthenticated]
+
+    @action(detail=False, methods=['post'])
+    def bulk_approve(self, request):
+        """
+        Approve multiple questions at once.
+        
+        POST /api/v1/ai-coach/question-generator/bulk-actions/bulk_approve/
+        {
+            "question_ids": ["uuid1", "uuid2"],
+            "status": "approved"
+        }
+        """
+        question_ids = request.data.get('question_ids', [])
+        new_status = request.data.get('status', 'approved')
+
+        if not question_ids:
+            return Response(
+                {'error': 'question_ids required'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        questions = GeneratedQuestion.objects.filter(id__in=question_ids)
+        updated = questions.update(approval_status=new_status)
+
+        return Response(
+            {'updated_count': updated},
+            status=status.HTTP_200_OK,
+        )
+
+    @action(detail=False, methods=['post'])
+    def bulk_delete(self, request):
+        """Delete multiple questions."""
+        question_ids = request.data.get('question_ids', [])
+
+        if not question_ids:
+            return Response(
+                {'error': 'question_ids required'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        questions = GeneratedQuestion.objects.filter(id__in=question_ids)
+        deleted_count, _ = questions.delete()
+
+        return Response(
+            {'deleted_count': deleted_count},
+            status=status.HTTP_200_OK,
+        )
+
+    @action(detail=False, methods=['post'])
+    def bulk_export(self, request):
+        """
+        Export questions to JSON/CSV.
+        
+        POST /api/v1/ai-coach/question-generator/bulk-actions/bulk_export/
+        {
+            "question_ids": ["uuid1", "uuid2"],
+            "format": "json"
+        }
+        """
+        question_ids = request.data.get('question_ids', [])
+        fmt = request.data.get('format', 'json')
+
+        if not question_ids:
+            return Response(
+                {'error': 'question_ids required'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        questions = GeneratedQuestion.objects.filter(id__in=question_ids)
+
+        if fmt == 'json':
+            serializer = GeneratedQuestionDetailSerializer(questions, many=True)
+            return Response(
+                {
+                    'format': 'json',
+                    'count': len(serializer.data),
+                    'questions': serializer.data,
+                },
+            )
+        else:
+            return Response(
+                {'error': f'Format {fmt} not yet supported'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+
+class CurriculumIndicatorViewSet(viewsets.ReadOnlyModelViewSet):
+    """
+    Read-only endpoints for curriculum indicators.
+    Used for indicator selection in question generation UI.
+    """
+    queryset = CurriculumIndicator.objects.select_related(
+        'content_standard__sub_strand__strand__subject',
+        'content_standard__sub_strand__strand__level',
+    )
+    serializer_class = CurriculumIndicatorSerializer
+    permission_classes = [IsAuthenticated]
+    pagination_class = StandardPagination
+    filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
+    search_fields = [
+        'code', 'description', 'content_standard__description',
+        'content_standard__sub_strand__name',
+        'content_standard__sub_strand__strand__name',
+        'content_standard__sub_strand__strand__subject__name',
+    ]
+    filterset_fields = [
+        'content_standard__sub_strand__strand__subject__name',
+        'content_standard__sub_strand__strand__level__name',
+    ]
+    ordering_fields = ['code', 'description']
+    ordering = ['code']
+
+
+class PublicCurriculumIndicatorViewSet(CurriculumIndicatorViewSet):
+    """Public curriculum lookup, without access to private question records."""
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+
+class PublicQuestionGenerationThrottle(AnonRateThrottle):
+    scope = 'public_question_generation'
+
+
+class PublicQuestionTimingThrottle(AnonRateThrottle):
+    scope = 'public_question_timing'
+
+
+class PublicQuestionGenerationView(APIView):
+    """Generate an ephemeral question batch for the Learn guest workspace and log telemetry."""
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    throttle_classes = [PublicQuestionGenerationThrottle]
+
+    @staticmethod
+    def _remove_subjective_mark_allocations(value):
+        if isinstance(value, list):
+            return [PublicQuestionGenerationView._remove_subjective_mark_allocations(item) for item in value]
+        if not isinstance(value, dict):
+            return value
+        cleaned = {
+            key: PublicQuestionGenerationView._remove_subjective_mark_allocations(item)
+            for key, item in value.items()
+            if key not in {'marks', 'total_marks', 'mark_type', 'marking_scheme'}
+        }
+        if 'marking_guidance' not in cleaned and isinstance(value.get('marking_scheme'), dict):
+            old_steps = value['marking_scheme'].get('steps', [])
+            if isinstance(old_steps, list):
+                cleaned['marking_guidance'] = {
+                    'steps': [
+                        {'description': step['description']}
+                        for step in old_steps
+                        if isinstance(step, dict) and isinstance(step.get('description'), str)
+                    ]
+                }
+        return cleaned
+
+    @staticmethod
+    def _validate_subjective_paper(paper, quantity, indicator_ids, part_layout='nested', subquestion_count=None):
+        if not isinstance(paper, dict) or not isinstance(paper.get('questions'), list):
+            return 'The generated paper did not contain a questions list.'
+        if 'instructions' in paper and (not isinstance(paper['instructions'], str) or not paper['instructions'].strip()):
+            return 'The generated paper instructions must be non-empty text.'
+        questions = paper['questions']
+        used_indicators = set()
+        letter_labels = [chr(code) for code in range(ord('a'), ord('z') + 1)]
+        roman_labels = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x']
+        for q_index, question in enumerate(questions, 1):
+            if not isinstance(question, dict):
+                return f'Question {q_index} is not a valid object.'
+            if not isinstance(question.get('strand'), str) or not question['strand'].strip():
+                return f'Question {q_index} is missing its curriculum strand.'
+            sub_questions = question.get('sub_questions')
+            if not isinstance(sub_questions, list) or not sub_questions:
+                return f'Question {q_index} must contain at least one sub-question.'
+            if len(indicator_ids) == 1:
+                question_indicator_ids = set(indicator_ids)
+            else:
+                raw_indicator_ids = question.get('indicator_ids')
+                if not isinstance(raw_indicator_ids, list):
+                    legacy_id = question.get('indicator_id')
+                    raw_indicator_ids = [legacy_id] if legacy_id is not None else []
+                if any(not isinstance(value, (str, int)) or isinstance(value, bool) for value in raw_indicator_ids):
+                    return f'Question {q_index} must reference curriculum indicators by ID.'
+                question_indicator_ids = {str(value) for value in raw_indicator_ids}
+                if not question_indicator_ids or not question_indicator_ids.issubset(indicator_ids):
+                    return f'Question {q_index} must reference one or more selected curriculum indicators.'
+            used_indicators.update(question_indicator_ids)
+            answerable_part_count = [0]
+            def validate_part(part, depth, position, parent_label=''):
+                label_text = str(part.get('label', position)) if isinstance(part, dict) else str(position)
+                full_label = f'Question {q_index}, part {parent_label}({label_text})' if parent_label else f'Question {q_index}, part ({label_text})'
+                if not isinstance(part, dict):
+                    return f'{full_label} is not a valid object.'
+                if not isinstance(part.get('label'), str) or not part['label'].strip():
+                    return f'{full_label} is missing its part label.'
+                expected_labels = letter_labels if depth == 0 else roman_labels
+                expected_position = expected_labels[position - 1] if position <= len(expected_labels) else None
+                if part['label'] != expected_position:
+                    return f'{full_label} has an unexpected label for the selected question layout.'
+                if not isinstance(part.get('prompt_text'), str) or not part['prompt_text'].strip():
+                    return f'{full_label} is missing its prompt.'
+                children = part.get('sub_questions', [])
+                if not isinstance(children, list):
+                    return f'{full_label} has an invalid sub-question list.'
+                if part_layout == 'lettered' and (depth > 0 or children):
+                    return f'{full_label} must use lettered parts only for this paper layout.'
+                if part_layout == 'nested' and depth == 0 and not children:
+                    return f'{full_label} must contain Roman-numbered sub-parts for this paper layout.'
+                if depth > 1:
+                    return f'{full_label} is nested more deeply than the selected paper layout allows.'
+                if children:
+                    if depth != 0:
+                        return f'{full_label} cannot contain another level of sub-parts.'
+                    for child_index, child in enumerate(children, 1):
+                        error = validate_part(child, depth + 1, child_index, f'{part["label"]}')
+                        if error:
+                            return error
+                    return None
+                if not isinstance(part.get('model_answer'), str) or not part['model_answer'].strip():
+                    return f'{full_label} is missing its model answer.'
+                if not isinstance(part.get('requires_diagram'), bool):
+                    return f'{full_label} must specify whether a diagram is required.'
+                if part['requires_diagram'] and not isinstance(part.get('diagram_spec'), str):
+                    return f'{full_label} needs a diagram description.'
+                scheme = part.get('marking_guidance')
+                steps = scheme.get('steps') if isinstance(scheme, dict) else None
+                if not isinstance(steps, list) or not steps:
+                    return f'{full_label} is missing marking guidance.'
+                for step_index, step in enumerate(steps, 1):
+                    if not isinstance(step, dict) or not isinstance(step.get('description'), str) or not step['description'].strip():
+                        return f'{full_label}, marking guidance step {step_index} needs a description.'
+                answerable_part_count[0] += 1
+                return None
+
+            for sub_index, sub in enumerate(sub_questions, 1):
+                part_error = validate_part(sub, 0, sub_index)
+                if part_error:
+                    return part_error
+            if subquestion_count is not None and answerable_part_count[0] != subquestion_count:
+                return f'Question {q_index} contains {answerable_part_count[0]} answerable parts; {subquestion_count} were requested.'
+        return None
+
+    def post(self, request):
+        start_time = time.monotonic()
+        serializer = PublicQuestionGenerationSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        indicators = data['indicators']
+
+        # Determine curriculum context metadata
+        first_indicator = indicators[0]
+        strand = first_indicator.content_standard.sub_strand.strand
+        subject_name = strand.subject.name if hasattr(strand, 'subject') and strand.subject else ''
+        level_name = strand.level.name if hasattr(strand, 'level') and strand.level else ''
+        indicator_codes = [ind.code for ind in indicators]
+        visitor_id = data.get('visitor_id') or uuid.uuid4()
+        is_regeneration = data.get('is_regeneration', False)
+
+        # Create tracking record in pending state
+        gen_record = PublicQuestionGeneration.objects.create(
+            visitor_id=visitor_id,
+            user=request.user if getattr(request, 'user', None) and request.user.is_authenticated else None,
+            status=PublicQuestionGeneration.STATUS_PENDING,
+            subject=subject_name,
+            level=level_name,
+            indicator_codes=indicator_codes,
+            bloom_level=int(data['bloom_level']),
+            difficulty_level=data['difficulty_level'],
+            quantity_requested=data['quantity'],
+            question_format=data['question_format'],
+            total_marks=None,
+            is_regeneration=is_regeneration,
+        )
+
+        # Reserve the system quota before making a paid provider request.
+        with transaction.atomic():
+            tracker = RateLimitService.get_or_create_system_tracker()
+            tracker = type(tracker).objects.select_for_update().get(pk=tracker.pk)
+            allowed, reason, retry = tracker.check_rate_limit()
+            if not allowed:
+                gen_record.status = PublicQuestionGeneration.STATUS_RATE_LIMITED
+                gen_record.http_status = status.HTTP_429_TOO_MANY_REQUESTS
+                gen_record.duration_ms = int((time.monotonic() - start_time) * 1000)
+                gen_record.completed_at = now()
+                gen_record.error_message = reason or 'Rate limited'
+                gen_record.save(update_fields=['status', 'http_status', 'duration_ms', 'completed_at', 'error_message'])
+                return Response(
+                    {'generation_status': 'failed', 'error_code': 'RATE_LIMITED', 'error': reason, 'retry_after_seconds': retry, 'generation_id': gen_record.id},
+                    status=status.HTTP_429_TOO_MANY_REQUESTS,
+                )
+            if (tracker.questions_generated_hour + data['quantity'] > RateLimitService.HOURLY_LIMIT_SYSTEM
+                    or tracker.questions_generated_day + data['quantity'] > RateLimitService.DAILY_LIMIT_SYSTEM):
+                error_msg = 'System question generation limit reached. Please wait for the current window to reset before generating more questions.'
+                gen_record.status = PublicQuestionGeneration.STATUS_RATE_LIMITED
+                gen_record.http_status = status.HTTP_429_TOO_MANY_REQUESTS
+                gen_record.duration_ms = int((time.monotonic() - start_time) * 1000)
+                gen_record.completed_at = now()
+                gen_record.error_message = error_msg
+                gen_record.save(update_fields=['status', 'http_status', 'duration_ms', 'completed_at', 'error_message'])
+                return Response(
+                    {
+                        'error': error_msg,
+                        'generation_status': 'failed',
+                        'error_code': 'RATE_LIMITED',
+                        'rate_limited': True,
+                        'retry_after_seconds': retry or 3600,
+                        'generation_id': gen_record.id,
+                    },
+                    status=status.HTTP_429_TOO_MANY_REQUESTS,
+                )
+            tracker.increment_usage(data['quantity'])
+
+        bloom_levels = data.get('bloom_levels') or [int(data['bloom_level'])]
+        primary_bloom = bloom_levels[0]
+        config = QuestionGeneratorConfig(
+            indicator=indicators[0],
+            quantity=min(max(1, data['quantity']), 40),
+            bloom_level=primary_bloom,
+            difficulty_level=data['difficulty_level'],
+            question_type='MC',
+        )
+        context = config.get_context_for_ai()
+        context['config']['bloom_levels'] = bloom_levels
+        if len(indicators) > 1:
+            context['indicators'] = []
+            for indicator in indicators:
+                config.indicator = indicator
+                indicator_context = config.get_context_for_ai()['indicator']
+                context['indicators'].append({'id': indicator.pk, **indicator_context})
+
+        if data['question_format'] == 'subjective':
+            bloom_names = {3: 'Apply', 4: 'Analyze', 5: 'Evaluate', 6: 'Create'}
+            bloom_prompt_value = (
+                str(primary_bloom)
+                if len(bloom_levels) == 1
+                else ', '.join(f'{lvl} ({bloom_names.get(lvl, lvl)})' for lvl in bloom_levels)
+            )
+            context_json = json.dumps(context, ensure_ascii=False)
+            prompt = render_prompt(
+                'question_generation/subjective_request.txt',
+                {
+                    'CURRICULUM_CONTEXT': context_json,
+                    'QUESTION_COUNT': str(config.quantity),
+                    'QUESTION_STRUCTURE': data['part_layout'],
+                    'SUBQUESTION_RULE': (
+                        f'Each main question must contain exactly {data["subquestion_count"]} answerable parts.'
+                        if data['subquestion_count'] is not None
+                        else 'Let the generator choose a suitable number of answerable parts for each main question.'
+                    ),
+                    'BLOOM_LEVEL': bloom_prompt_value,
+                    'DIFFICULTY': config.difficulty_level,
+                },
+            )
+            ai_service_started_at = time.monotonic()
+            paper, error, provider = AIService.generate_chat_json(
+                prompt=prompt,
+                system_message=read_prompt_text('question_generation/subjective_system.txt'),
+                temperature=0.3,
+                max_tokens=min(40000, max(4000, config.quantity * 1800)),
+                budget_seconds=30,
+            )
+            gen_record.ai_service_duration_ms = int((time.monotonic() - ai_service_started_at) * 1000)
+            if not error and isinstance(paper, dict):
+                paper = self._remove_subjective_mark_allocations(paper)
+                if isinstance(paper.get('questions'), list):
+                    paper['generated_count'] = len(paper['questions'])
+                    paper['questions'] = paper['questions'][:config.quantity]
+            validation_error = error or self._validate_subjective_paper(
+                paper,
+                config.quantity,
+                {str(item.pk) for item in indicators},
+                data['part_layout'],
+                data['subquestion_count'],
+            )
+            if validation_error:
+                gen_record.status = PublicQuestionGeneration.STATUS_FAILED
+                gen_record.http_status = status.HTTP_503_SERVICE_UNAVAILABLE
+                gen_record.provider = provider or ''
+                gen_record.duration_ms = int((time.monotonic() - start_time) * 1000)
+                gen_record.completed_at = now()
+                gen_record.error_message = str(validation_error)
+                gen_record.save(update_fields=[
+                    'status', 'http_status', 'provider', 'duration_ms',
+                    'ai_service_duration_ms', 'completed_at', 'error_message',
+                ])
+                rate_limit_resp = ai_rate_limit_response(validation_error)
+                if rate_limit_resp is not None:
+                    return rate_limit_resp
+                return Response({'generation_status': 'failed', 'error_code': 'INVALID_AI_OUTPUT', 'error': str(validation_error), 'generation_id': gen_record.id}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+
+            indicators_by_id = {str(item.pk): item for item in indicators}
+            results = []
+            covered_indicator_ids = set()
+            for index, question in enumerate(paper['questions'], 1):
+                if len(indicators) == 1:
+                    raw_indicator_ids = [indicators[0].pk]
+                else:
+                    raw_indicator_ids = question.get('indicator_ids')
+                    if not isinstance(raw_indicator_ids, list):
+                        legacy_id = question.get('indicator_id')
+                        raw_indicator_ids = [legacy_id] if legacy_id is not None else []
+                question_indicators = [indicators_by_id[str(value)] for value in raw_indicator_ids]
+                covered_indicator_ids.update(str(item.pk) for item in question_indicators)
+                indicator = question_indicators[0]
+                results.append({
+                    **question,
+                    'question_number': index,
+                    'indicator_code': indicator.code,
+                    'indicator_id': indicator.pk,
+                    'indicator_codes': [item.code for item in question_indicators],
+                    'indicator_ids': [item.pk for item in question_indicators],
+                })
+            gen_record.status = PublicQuestionGeneration.STATUS_SUCCEEDED
+            gen_record.http_status = status.HTTP_200_OK
+            gen_record.provider = provider or ''
+            gen_record.quantity_generated = len(results)
+            uncovered_indicators = [
+                {'id': item.pk, 'code': item.code, 'description': item.description}
+                for item in indicators if str(item.pk) not in covered_indicator_ids
+            ]
+            generated_count = paper.get('generated_count', len(results))
+            feedback = self._generation_feedback(
+                data['quantity'], generated_count, len(results), uncovered_indicators,
+            )
+            gen_record.generation_feedback = feedback
+            gen_record.avg_quality_score = None
+            gen_record.duration_ms = int((time.monotonic() - start_time) * 1000)
+            gen_record.completed_at = now()
+            gen_record.save(update_fields=[
+                'status', 'http_status', 'provider', 'quantity_generated',
+                'avg_quality_score', 'generation_feedback', 'duration_ms',
+                'ai_service_duration_ms', 'completed_at'
+            ])
+            return Response({
+                'questions': results,
+                'provider': provider,
+                'generation_id': gen_record.id,
+                **feedback,
+                'question_format': 'subjective',
+                'part_layout': data['part_layout'],
+                'subquestion_count': data['subquestion_count'],
+                'exam_metadata': {
+                    'class_level': level_name,
+                    'subject': subject_name,
+                    'instructions': paper.get('instructions', 'Answer all questions.'),
+                },
+            }, status=status.HTTP_200_OK)
+
+        ai_service_started_at = time.monotonic()
+        questions, error, provider = AIService.generate_waec_questions(
+            curriculum_context=context,
+            quantity=config.quantity,
+            temperature=0.3,
+            max_tokens=config.quantity * 1000,
+            budget_seconds=30,
+        )
+        gen_record.ai_service_duration_ms = int((time.monotonic() - ai_service_started_at) * 1000)
+        if error:
+            gen_record.status = PublicQuestionGeneration.STATUS_FAILED
+            gen_record.http_status = status.HTTP_503_SERVICE_UNAVAILABLE
+            gen_record.provider = provider or ''
+            gen_record.duration_ms = int((time.monotonic() - start_time) * 1000)
+            gen_record.completed_at = now()
+            gen_record.error_message = str(error)
+            gen_record.save(update_fields=[
+                'status', 'http_status', 'provider', 'duration_ms',
+                'ai_service_duration_ms', 'completed_at', 'error_message',
+            ])
+
+            rate_limit_resp = ai_rate_limit_response(error)
+            if rate_limit_resp is not None:
+                return rate_limit_resp
+            return Response({'generation_status': 'failed', 'error_code': 'AI_GENERATION_FAILED', 'error': error, 'generation_id': gen_record.id}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+
+        if not isinstance(questions, list) or not questions:
+            gen_record.status = PublicQuestionGeneration.STATUS_FAILED
+            gen_record.http_status = status.HTTP_503_SERVICE_UNAVAILABLE
+            gen_record.provider = provider or ''
+            gen_record.duration_ms = int((time.monotonic() - start_time) * 1000)
+            gen_record.completed_at = now()
+            gen_record.error_message = 'No questions generated by provider'
+            gen_record.save(update_fields=[
+                'status', 'http_status', 'provider', 'duration_ms',
+                'ai_service_duration_ms', 'completed_at', 'error_message',
+            ])
+            return Response(
+                {'generation_status': 'failed', 'error_code': 'NO_QUESTIONS', 'error': 'No questions were generated. Please try again.', 'generation_id': gen_record.id},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        indicators_by_id = {str(indicator.pk): indicator for indicator in indicators}
+        generated_count = len(questions)
+        usable_questions = []
+        for question in questions:
+            if not isinstance(question, dict) or not isinstance(question.get('question_text'), str) or not isinstance(question.get('options'), dict):
+                continue
+            if len(indicators) == 1:
+                raw_ids = [indicators[0].pk]
+            else:
+                raw_ids = question.get('indicator_ids')
+                if not isinstance(raw_ids, list):
+                    raw_id = question.get('indicator_id')
+                    raw_ids = [raw_id] if raw_id is not None else []
+            if raw_ids and all(str(value) in indicators_by_id for value in raw_ids):
+                usable_questions.append((question, raw_ids))
+        delivered_questions = usable_questions[:config.quantity]
+        if not delivered_questions:
+            error_msg = 'The AI returned questions that could not be used. Please try again.'
+            gen_record.status = PublicQuestionGeneration.STATUS_FAILED
+            gen_record.http_status = status.HTTP_503_SERVICE_UNAVAILABLE
+            gen_record.provider = provider or ''
+            gen_record.duration_ms = int((time.monotonic() - start_time) * 1000)
+            gen_record.completed_at = now()
+            gen_record.error_message = error_msg
+            gen_record.save(update_fields=[
+                'status', 'http_status', 'provider', 'duration_ms',
+                'ai_service_duration_ms', 'completed_at', 'error_message',
+            ])
+            return Response({'generation_status': 'failed', 'error_code': 'NO_USABLE_QUESTIONS', 'error': error_msg, 'generation_id': gen_record.id}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+
+        results = []
+        covered_indicator_ids = set()
+        for question, raw_ids in delivered_questions:
+            question_indicators = [indicators_by_id[str(value)] for value in raw_ids]
+            indicator = question_indicators[0]
+            covered_indicator_ids.update(str(item.pk) for item in question_indicators)
+            question_bloom = question.get('bloom_level')
+            effective_bloom = question_bloom if question_bloom in bloom_levels else config.bloom_level
+            validation = WAECValidationService.validate_question({
+                **question,
+                'bloom_level': effective_bloom,
+                'subject': context['subject']['name'],
+                'indicator_exemplars': list(dict.fromkeys(
+                    exemplar for item in question_indicators for exemplar in (item.exemplars or [])
+                )),
+                'indicator_competencies': list(dict.fromkeys(
+                    competency for item in question_indicators for competency in (item.core_competencies or [])
+                )),
+            })
+            results.append({
+                'question_text': question['question_text'],
+                'options': question['options'],
+                'correct_answer': question['correct_answer'],
+                'explanation': question.get('explanation', ''),
+                'quality_score': validation['quality_score'],
+                'validation_issues': validation['issues'],
+                'validation_warnings': validation['warnings'],
+                'indicator_code': indicator.code,
+                'indicator_id': indicator.pk,
+                'indicator_codes': [item.code for item in question_indicators],
+                'indicator_ids': [item.pk for item in question_indicators],
+            })
+
+        # Calculate average WAEC quality score and save success record
+        avg_quality = round(sum(q['quality_score'] for q in results) / len(results), 1) if results else None
+        gen_record.status = PublicQuestionGeneration.STATUS_SUCCEEDED
+        gen_record.http_status = status.HTTP_200_OK
+        gen_record.provider = provider or ''
+        gen_record.quantity_generated = len(results)
+        uncovered_indicators = [
+            {'id': item.pk, 'code': item.code, 'description': item.description}
+            for item in indicators if str(item.pk) not in covered_indicator_ids
+        ]
+        feedback = self._generation_feedback(data['quantity'], generated_count, len(results), uncovered_indicators)
+        gen_record.generation_feedback = feedback
+        gen_record.avg_quality_score = avg_quality
+        gen_record.duration_ms = int((time.monotonic() - start_time) * 1000)
+        gen_record.completed_at = now()
+        gen_record.save(update_fields=[
+            'status', 'http_status', 'provider', 'quantity_generated',
+            'avg_quality_score', 'generation_feedback', 'duration_ms',
+            'ai_service_duration_ms', 'completed_at'
+        ])
+
+        return Response(
+            {
+                'questions': results,
+                'provider': provider,
+                'generation_id': gen_record.id,
+                **feedback,
+            },
+            status=status.HTTP_200_OK,
+        )
+
+    @staticmethod
+    def _generation_feedback(requested_count, generated_count, delivered_count, uncovered_indicators):
+        warnings = []
+        if generated_count > requested_count:
+            warnings.append({
+                'code': 'EXTRA_QUESTIONS_OMITTED',
+                'message': f'The AI generated {generated_count} questions; the first {delivered_count} are included.',
+                'count': generated_count - delivered_count,
+            })
+        if delivered_count < requested_count:
+            warnings.append({
+                'code': 'COUNT_SHORTFALL',
+                'message': f'{delivered_count} of {requested_count} requested questions are ready.',
+                'count': requested_count - delivered_count,
+            })
+        if uncovered_indicators:
+            warnings.append({
+                'code': 'INDICATOR_UNCOVERED',
+                'message': 'Some selected indicators are not represented in these questions.',
+                'indicators': uncovered_indicators,
+            })
+        return {
+            'generation_status': 'partial' if delivered_count < requested_count or uncovered_indicators else 'complete',
+            'requested_count': requested_count,
+            'generated_count': generated_count,
+            'delivered_count': delivered_count,
+            'omitted_count': max(0, generated_count - delivered_count),
+            'coverage': {'uncovered_indicators': uncovered_indicators},
+            'warnings': warnings,
+        }
+
+
+class PublicQuestionTutorThrottle(AnonRateThrottle):
+    scope = 'public_question_tutor'
+
+    def throttle_failure(self):
+        logger.warning('Interactive question tutor throttled by anonymous request limit.')
+        return super().throttle_failure()
+
+
+class PublicQuestionTutorView(APIView):
+    """Return one ephemeral, current-question tutor response for Interactive Stage."""
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    throttle_classes = [PublicQuestionTutorThrottle]
+
+    def post(self, request):
+        serializer = PublicQuestionTutorSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        request_started = time.monotonic()
+
+        prompt = render_prompt(
+            'question_generation/tutor_request.txt',
+            {
+                'SUBJECT': data['subject'],
+                'CLASS_LEVEL': data['class_level'],
+                'HELP_INTENT': data['help_intent'],
+                'SELECTED_TEXT': data.get('selected_text') or 'None selected',
+                'INDICATOR_CODE': data.get('indicator_code') or 'Not supplied',
+                'INDICATOR_DESCRIPTION': data.get('indicator_description') or 'Not supplied',
+                'QUESTION_TEXT': data['question_text'],
+                'OPTIONS_JSON': json.dumps(data.get('options') or 'Not supplied before reveal', ensure_ascii=False),
+                'SELECTED_OPTION': data.get('selected_option') or 'None selected',
+                'ANSWER_REVEALED': 'Yes' if data['stage'] == 'after_reveal' else 'No',
+                'CORRECT_ANSWER': data.get('correct_answer', 'Not supplied before reveal'),
+                'EXPLANATION': data.get('explanation', 'Not supplied before reveal'),
+                'CONVERSATION_HISTORY': json.dumps(data.get('history', []), ensure_ascii=False),
+                'LEARNER_MESSAGE': data['learner_message'],
+            },
+        )
+
+        try:
+            result, error, provider = AIService.generate_chat_json(
+                prompt=prompt,
+                system_message=read_prompt_text('question_generation/tutor_system.txt'),
+                temperature=0.35,
+                max_tokens=220,
+                budget_seconds=20,
+            )
+        except Exception as exc:
+            logger.exception('Interactive question tutor request failed.')
+            error = AIService._redact_error(exc)
+            result = None
+            provider = None
+
+        if error or not isinstance(result, dict):
+            rate_limit_response = ai_rate_limit_response(error or 'Tutor returned no response')
+            if rate_limit_response is not None:
+                return rate_limit_response
+            logger.warning(
+                'Interactive question tutor failed (provider=%s, duration_ms=%s): %s',
+                provider or 'unknown', int((time.monotonic() - request_started) * 1000),
+                error or 'invalid response',
+            )
+            return Response(
+                {'error': 'The voice tutor could not respond just now. You can keep answering or try again.'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        reply = result.get('reply')
+        if not isinstance(reply, str) or not reply.strip() or len(reply) > 900:
+            logger.warning(
+                'Interactive question tutor returned an invalid reply (provider=%s, duration_ms=%s).',
+                provider or 'unknown', int((time.monotonic() - request_started) * 1000),
+            )
+            return Response(
+                {'error': 'The voice tutor could not form a clear response. Please try again.'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        logger.info(
+            'Interactive question tutor completed (provider=%s, duration_ms=%s).',
+            provider or 'unknown', int((time.monotonic() - request_started) * 1000),
+        )
+        return Response({'reply': reply.strip()}, status=status.HTTP_200_OK)
+
+
+class PublicQuestionTranscriptionThrottle(AnonRateThrottle):
+    scope = 'public_question_transcription'
+
+
+class PublicQuestionTranscriptionView(APIView):
+    """Transcribe a short, explicitly submitted voice recording without storing it."""
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    parser_classes = [MultiPartParser, FormParser]
+    throttle_classes = [PublicQuestionTranscriptionThrottle]
+
+    OPENROUTER_TRANSCRIPTION_URL = 'https://openrouter.ai/api/v1/audio/transcriptions'
+    TRANSCRIPTION_MODEL = 'openai/whisper-1'
+
+    def post(self, request):
+        serializer = PublicQuestionTranscriptionSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        api_key = os.environ.get('OPENROUTER_API_KEY', '').strip()
+        if not api_key:
+            return Response(
+                {'error': 'Voice transcription is not configured. You can use typed tutor help instead.'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        audio = serializer.validated_data['audio']
+        mime_type = (audio.content_type or '').split(';', 1)[0].strip().lower()
+        audio_format = serializer.AUDIO_FORMATS[mime_type]
+        audio_bytes = audio.read()
+        started_at = time.monotonic()
+        try:
+            upstream = requests.post(
+                self.OPENROUTER_TRANSCRIPTION_URL,
+                headers={
+                    'Authorization': f'Bearer {api_key}',
+                    'Content-Type': 'application/json',
+                    'HTTP-Referer': 'https://learn.genesisengine.org',
+                    'X-Title': 'Genesis Learn Voice Tutor',
+                },
+                json={
+                    'model': self.TRANSCRIPTION_MODEL,
+                    'input_audio': {
+                        'data': base64.b64encode(audio_bytes).decode('ascii'),
+                        'format': audio_format,
+                    },
+                    'language': 'en',
+                    'temperature': 0,
+                    'response_format': 'json',
+                },
+                timeout=(5, 25),
+            )
+        except requests.RequestException:
+            logger.warning('Voice transcription request failed before receiving a response.')
+            return Response(
+                {'error': 'Voice transcription could not be reached. Retry, or use typed tutor help.'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        if not upstream.ok:
+            logger.warning(
+                'Voice transcription provider failed (status=%s, duration_ms=%s, generation_id=%s).',
+                upstream.status_code, int((time.monotonic() - started_at) * 1000),
+                upstream.headers.get('X-Generation-Id', 'unknown'),
+            )
+            response_status = status.HTTP_429_TOO_MANY_REQUESTS if upstream.status_code == 429 else status.HTTP_503_SERVICE_UNAVAILABLE
+            return Response(
+                {'error': 'Voice transcription could not finish. Retry, or use typed tutor help.'},
+                status=response_status,
+            )
+
+        try:
+            transcription = upstream.json().get('text')
+        except (AttributeError, ValueError):
+            transcription = None
+        if not isinstance(transcription, str) or not transcription.strip():
+            return Response(
+                {'error': 'I could not hear clear words in that recording. Try again or use typed tutor help.'},
+                status=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            )
+
+        transcription = transcription.strip()
+        if len(transcription) > 600:
+            return Response(
+                {'error': 'That recording was too long to use. Record a shorter message and try again.'},
+                status=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            )
+
+        logger.info(
+            'Voice transcription completed (duration_ms=%s, bytes=%s, generation_id=%s).',
+            int((time.monotonic() - started_at) * 1000), len(audio_bytes),
+            upstream.headers.get('X-Generation-Id', 'unknown'),
+        )
+        response = Response({'text': transcription}, status=status.HTTP_200_OK)
+        response['Cache-Control'] = 'no-store'
+        return response
+
+
+class PublicQuestionSpeechThrottle(AnonRateThrottle):
+    scope = 'public_question_speech'
+
+
+class PublicQuestionSpeechView(APIView):
+    """Generate short, optional AI speech without exposing the provider key."""
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    throttle_classes = [PublicQuestionSpeechThrottle]
+
+    OPENROUTER_SPEECH_URL = 'https://openrouter.ai/api/v1/audio/speech'
+    SPEECH_MODEL = 'google/gemini-3.8-flash-lite-tts'
+    SPEECH_VOICE_INSTRUCTIONS = (
+        'Speak as a warm, patient classroom tutor. Use a natural conversational tone, '
+        'clear Ghanaian English pronunciation, gentle sentence breaks, and a steady '
+        'moderate pace. Sound encouraging and human, never theatrical.'
+    )
+    MAX_AUDIO_BYTES = 8 * 1024 * 1024
+    REQUEST_ID_HEADER = 'X-Voice-Tutor-Request-ID'
+    CLIENT_REQUEST_ID_HEADER = 'HTTP_X_VOICE_TUTOR_CLIENT_REQUEST_ID'
+    METRICS_META_KEY = 'voice_tutor_speech_metrics'
+
+    def dispatch(self, request, *args, **kwargs):
+        request_started_at = time.perf_counter()
+        client_request_id = request.META.get(self.CLIENT_REQUEST_ID_HEADER, '')
+        if len(client_request_id) > 36:
+            client_request_id = ''
+        try:
+            client_request_id = str(uuid.UUID(client_request_id)) if client_request_id else None
+        except (AttributeError, TypeError, ValueError):
+            client_request_id = None
+        metrics = {
+            'request_id': uuid.uuid4().hex,
+            'client_request_id': client_request_id,
+            'request_started_at': request_started_at,
+            'input_characters': 0,
+            'audio_output_bytes': 0,
+            'pcm_bytes': 0,
+            'http_status': None,
+            'provider_http_status': None,
+            'provider_error_category': 'none',
+        }
+        request.META[self.METRICS_META_KEY] = metrics
+        self._log_tts_stage(metrics, 'request_received', 0)
+
+        response = super().dispatch(request, *args, **kwargs)
+        metrics['http_status'] = response.status_code
+        response[self.REQUEST_ID_HEADER] = metrics['request_id']
+        self._log_tts_stage(
+            metrics,
+            'django_endpoint_total',
+            (time.perf_counter() - request_started_at) * 1000,
+        )
+        return response
+
+    @staticmethod
+    def _log_tts_stage(
+        metrics,
+        stage,
+        duration_ms,
+        *,
+        level=logging.INFO,
+        provider_http_status=None,
+    ):
+        logger.log(
+            level,
+            (
+                'AI tutor speech timing request_id=%s client_request_id=%s '
+                'stage=%s duration_ms=%.3f '
+                'input_characters=%s audio_output_bytes=%s pcm_bytes=%s '
+                'http_status=%s provider_http_status=%s provider_error_category=%s'
+            ),
+            metrics['request_id'],
+            metrics['client_request_id'],
+            stage,
+            duration_ms,
+            metrics['input_characters'],
+            metrics['audio_output_bytes'],
+            metrics['pcm_bytes'],
+            metrics['http_status'],
+            provider_http_status if provider_http_status is not None else metrics['provider_http_status'],
+            metrics['provider_error_category'],
+        )
+
+    def post(self, request):
+        metrics = request.META[self.METRICS_META_KEY]
+        validation_started_at = time.perf_counter()
+        serializer = PublicQuestionSpeechSerializer(data=request.data)
+        try:
+            serializer.is_valid(raise_exception=True)
+        except ValidationError:
+            metrics['provider_error_category'] = 'validation_error'
+            metrics['http_status'] = status.HTTP_400_BAD_REQUEST
+            self._log_tts_stage(
+                metrics,
+                'validation_failed',
+                (time.perf_counter() - validation_started_at) * 1000,
+                level=logging.WARNING,
+            )
+            raise
+        metrics['input_characters'] = len(serializer.validated_data['input'])
+        self._log_tts_stage(
+            metrics,
+            'validation_completed',
+            (time.perf_counter() - validation_started_at) * 1000,
+        )
+
+        api_key = os.environ.get('OPENROUTER_API_KEY', '').strip()
+        if not api_key:
+            metrics['provider_error_category'] = 'provider_not_configured'
+            metrics['http_status'] = status.HTTP_503_SERVICE_UNAVAILABLE
+            self._log_tts_stage(
+                metrics,
+                'provider_not_configured',
+                0,
+                level=logging.WARNING,
+            )
+            return Response(
+                {'error': 'AI voice is not configured. Switch to Device voice in Voice settings.'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        provider_started_at = time.perf_counter()
+        response_headers_at = None
+
+        def record_response_headers(upstream_response, *args, **kwargs):
+            nonlocal response_headers_at
+            response_headers_at = time.perf_counter()
+            metrics['provider_http_status'] = upstream_response.status_code
+            self._log_tts_stage(
+                metrics,
+                'openrouter_response_headers_received',
+                (response_headers_at - provider_started_at) * 1000,
+                provider_http_status=upstream_response.status_code,
+            )
+            return upstream_response
+
+        self._log_tts_stage(metrics, 'openrouter_request_started', 0)
+        try:
+            upstream = requests.post(
+                self.OPENROUTER_SPEECH_URL,
+                headers={
+                    'Authorization': f'Bearer {api_key}',
+                    'Content-Type': 'application/json',
+                    'HTTP-Referer': 'https://learn.genesisengine.org',
+                    'X-Title': 'Genesis Learn Voice Tutor',
+                },
+                json={
+                    'model': self.SPEECH_MODEL,
+                    'input': serializer.validated_data['input'],
+                    'voice': serializer.validated_data['voice'],
+                    'instructions': self.SPEECH_VOICE_INSTRUCTIONS,
+                    'response_format': 'pcm',
+                },
+                timeout=(5, 25),
+                # Requests runs response hooks after headers arrive and before
+                # consuming the body when stream=False (the existing behavior).
+                hooks={'response': record_response_headers},
+            )
+        except requests.RequestException as exc:
+            metrics['provider_error_category'] = (
+                'provider_timeout' if isinstance(exc, requests.Timeout)
+                else 'provider_connection_error' if isinstance(exc, requests.ConnectionError)
+                else 'provider_request_error'
+            )
+            metrics['http_status'] = status.HTTP_503_SERVICE_UNAVAILABLE
+            self._log_tts_stage(
+                metrics,
+                'openrouter_request_failed',
+                (time.perf_counter() - provider_started_at) * 1000,
+                level=logging.WARNING,
+            )
+            return Response(
+                {'error': 'AI voice could not be reached. Switch to Device voice or retry.'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        response_received_at = time.perf_counter()
+        pcm_bytes = len(upstream.content or b'')
+        metrics['pcm_bytes'] = pcm_bytes
+        metrics['provider_http_status'] = upstream.status_code
+        if upstream.ok and pcm_bytes:
+            self._log_tts_stage(
+                metrics,
+                'pcm_response_received',
+                (response_received_at - provider_started_at) * 1000,
+                provider_http_status=upstream.status_code,
+            )
+            if response_headers_at is not None:
+                self._log_tts_stage(
+                    metrics,
+                    'pcm_body_download_completed',
+                    (response_received_at - response_headers_at) * 1000,
+                    provider_http_status=upstream.status_code,
+                )
+        else:
+            self._log_tts_stage(
+                metrics,
+                'openrouter_response_body_received',
+                (response_received_at - provider_started_at) * 1000,
+                provider_http_status=upstream.status_code,
+            )
+
+        pcm_validation_started_at = time.perf_counter()
+        if not upstream.ok or not upstream.content:
+            metrics['provider_error_category'] = (
+                'provider_http_error' if not upstream.ok else 'empty_audio_response'
+            )
+            metrics['http_status'] = status.HTTP_503_SERVICE_UNAVAILABLE
+            self._log_tts_stage(
+                metrics,
+                'pcm_validation_failed',
+                (time.perf_counter() - pcm_validation_started_at) * 1000,
+                level=logging.WARNING,
+            )
+            return Response(
+                {'error': 'AI voice could not generate speech. Switch to Device voice or retry.'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        content_type = upstream.headers.get('Content-Type', '').lower()
+        if not content_type.startswith('audio/') or pcm_bytes % 2:
+            metrics['provider_error_category'] = (
+                'invalid_audio_content_type' if not content_type.startswith('audio/')
+                else 'invalid_pcm_length'
+            )
+            metrics['http_status'] = status.HTTP_502_BAD_GATEWAY
+            self._log_tts_stage(
+                metrics,
+                'pcm_validation_failed',
+                (time.perf_counter() - pcm_validation_started_at) * 1000,
+                level=logging.WARNING,
+            )
+            return Response(
+                {'error': 'AI voice returned an unsupported audio format. Switch to Device voice or retry.'},
+                status=status.HTTP_502_BAD_GATEWAY,
+            )
+
+        if pcm_bytes > self.MAX_AUDIO_BYTES:
+            metrics['provider_error_category'] = 'audio_size_limit_exceeded'
+            metrics['http_status'] = status.HTTP_502_BAD_GATEWAY
+            self._log_tts_stage(
+                metrics,
+                'pcm_validation_failed',
+                (time.perf_counter() - pcm_validation_started_at) * 1000,
+                level=logging.WARNING,
+            )
+            return Response(
+                {'error': 'The generated audio was too large. Switch to Device voice or retry.'},
+                status=status.HTTP_502_BAD_GATEWAY,
+            )
+        self._log_tts_stage(
+            metrics,
+            'pcm_validation_completed',
+            (time.perf_counter() - pcm_validation_started_at) * 1000,
+        )
+
+        # Gemini Flash Lite TTS returns signed 16-bit mono PCM at 24 kHz.
+        # Wrap it as WAV so browsers can play it consistently through HTMLAudio.
+        wav_conversion_started_at = time.perf_counter()
+        wav_buffer = io.BytesIO()
+        try:
+            with wave.open(wav_buffer, 'wb') as wav_file:
+                wav_file.setnchannels(1)
+                wav_file.setsampwidth(2)
+                wav_file.setframerate(24000)
+                wav_file.writeframes(upstream.content)
+            wav_bytes = wav_buffer.getvalue()
+        except (wave.Error, ValueError):
+            metrics['provider_error_category'] = 'wav_conversion_error'
+            metrics['http_status'] = status.HTTP_502_BAD_GATEWAY
+            self._log_tts_stage(
+                metrics,
+                'pcm_to_wav_failed',
+                (time.perf_counter() - wav_conversion_started_at) * 1000,
+                level=logging.WARNING,
+            )
+            return Response(
+                {'error': 'AI voice returned an invalid audio clip. Switch to Device voice or retry.'},
+                status=status.HTTP_502_BAD_GATEWAY,
+            )
+
+        wav_conversion_duration_ms = (time.perf_counter() - wav_conversion_started_at) * 1000
+        metrics['audio_output_bytes'] = len(wav_bytes)
+        self._log_tts_stage(
+            metrics,
+            'pcm_to_wav_completed',
+            wav_conversion_duration_ms,
+        )
+        logger.info(
+            (
+                'AI tutor speech completed request_id=%s stage=speech_audio_ready '
+                'duration_ms=%.3f input_characters=%s audio_output_bytes=%s '
+                'http_status=%s provider_error_category=%s generation_id=%s'
+            ),
+            metrics['request_id'],
+            (time.perf_counter() - provider_started_at) * 1000,
+            metrics['input_characters'],
+            metrics['audio_output_bytes'],
+            status.HTTP_200_OK,
+            'none',
+            upstream.headers.get('X-Generation-Id', 'unknown'),
+        )
+        response = HttpResponse(wav_bytes, content_type='audio/wav')
+        response['Cache-Control'] = 'no-store'
+        response['X-Content-Type-Options'] = 'nosniff'
+        return response
+
+
+class IsVoiceTutorDiagnosticAccess(BasePermission):
+    """Allow admins, plus explicitly enabled loopback-only local development access."""
+
+    @staticmethod
+    def is_loopback_request(request):
+        remote_addr = request.META.get('REMOTE_ADDR', '')
+        try:
+            address = ipaddress.ip_address(remote_addr)
+        except ValueError:
+            return False
+
+        remote_is_loopback = address.is_loopback
+        mapped_address = getattr(address, 'ipv4_mapped', None)
+        remote_is_loopback = remote_is_loopback or bool(
+            mapped_address and mapped_address.is_loopback
+        )
+        host = urlsplit(f'//{request.get_host()}').hostname
+        host = (host or '').lower()
+        host_is_local = (
+            host in {'localhost', '127.0.0.1', '::1'}
+            or host.endswith('.localhost')
+        )
+        return remote_is_loopback and host_is_local
+
+    def has_permission(self, request, view):
+        user = request.user
+        if (
+            user
+            and user.is_authenticated
+            and (user.is_superuser or getattr(user, 'role', None) == 'ADMIN')
+        ):
+            return True
+
+        if (
+            not getattr(settings, 'DEBUG', False)
+            or getattr(settings, 'ENVIRONMENT', 'production') != 'development'
+            or not getattr(settings, 'VOICE_TUTOR_STREAMING_DIAGNOSTIC_ENABLED', False)
+        ):
+            return False
+
+        return self.is_loopback_request(request)
+
+
+class VoiceTutorStreamingDiagnosticView(APIView):
+    """Measure progressive PCM delivery; anonymous use is restricted to opted-in localhost development."""
+
+    permission_classes = [IsVoiceTutorDiagnosticAccess]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'voice_tutor_streaming_diagnostic'
+
+    OPENROUTER_SPEECH_URL = PublicQuestionSpeechView.OPENROUTER_SPEECH_URL
+    SPEECH_MODEL = PublicQuestionSpeechView.SPEECH_MODEL
+    SPEECH_VOICE_INSTRUCTIONS = PublicQuestionSpeechView.SPEECH_VOICE_INSTRUCTIONS
+    MAX_AUDIO_BYTES = PublicQuestionSpeechView.MAX_AUDIO_BYTES
+    REQUEST_ID_HEADER = PublicQuestionSpeechView.REQUEST_ID_HEADER
+    CLIENT_REQUEST_ID_HEADER = PublicQuestionSpeechView.CLIENT_REQUEST_ID_HEADER
+
+    def get_throttles(self):
+        is_local_development = (
+            getattr(settings, 'DEBUG', False)
+            and getattr(settings, 'ENVIRONMENT', 'production') == 'development'
+            and getattr(settings, 'VOICE_TUTOR_STREAMING_DIAGNOSTIC_ENABLED', False)
+            and IsVoiceTutorDiagnosticAccess.is_loopback_request(self.request)
+        )
+        return [] if is_local_development else super().get_throttles()
+
+    @staticmethod
+    def _log_stage(metrics, stage, timestamp, *, level=logging.INFO, extra=None):
+        extra = extra or {}
+        logger.log(
+            level,
+            (
+                'AI tutor streaming diagnostic request_id=%s client_request_id=%s '
+                'stage=%s duration_ms=%.3f input_characters=%s '
+                'audio_output_bytes=%s http_status=%s provider_http_status=%s '
+                'provider_error_category=%s'
+            ),
+            metrics['request_id'],
+            metrics['client_request_id'],
+            stage,
+            (timestamp - metrics['request_started_at']) * 1000,
+            metrics['input_characters'],
+            metrics['audio_output_bytes'],
+            metrics['http_status'],
+            metrics['provider_http_status'],
+            metrics['provider_error_category'],
+            extra=extra,
+        )
+
+    def dispatch(self, request, *args, **kwargs):
+        request_started_at = time.perf_counter()
+        client_request_id = request.META.get(self.CLIENT_REQUEST_ID_HEADER, '')
+        if len(client_request_id) > 36:
+            client_request_id = ''
+        try:
+            client_request_id = str(uuid.UUID(client_request_id)) if client_request_id else None
+        except (AttributeError, TypeError, ValueError):
+            client_request_id = None
+        metrics = {
+            'request_id': uuid.uuid4().hex,
+            'client_request_id': client_request_id,
+            'request_started_at': request_started_at,
+            'input_characters': 0,
+            'audio_output_bytes': 0,
+            'http_status': None,
+            'provider_http_status': None,
+            'provider_error_category': 'none',
+        }
+        request.META['voice_tutor_stream_diagnostic_metrics'] = metrics
+        self._log_stage(metrics, 'request_received', request_started_at)
+
+        response = super().dispatch(request, *args, **kwargs)
+        metrics['http_status'] = response.status_code
+        response[self.REQUEST_ID_HEADER] = metrics['request_id']
+        response['Cache-Control'] = 'no-store'
+        self._log_stage(metrics, 'response_headers_ready', time.perf_counter())
+        return response
+
+    def post(self, request):
+        metrics = request.META['voice_tutor_stream_diagnostic_metrics']
+        if (
+            not getattr(settings, 'VOICE_TUTOR_STREAMING_DIAGNOSTIC_ENABLED', False)
+            or getattr(settings, 'ENVIRONMENT', 'production') == 'production'
+        ):
+            metrics['http_status'] = status.HTTP_404_NOT_FOUND
+            metrics['provider_error_category'] = 'diagnostic_disabled'
+            return Response({'error': 'TTS streaming diagnostic is disabled.'}, status=404)
+
+        validation_started_at = time.perf_counter()
+        serializer = PublicQuestionSpeechSerializer(data=request.data)
+        try:
+            serializer.is_valid(raise_exception=True)
+        except ValidationError:
+            metrics['http_status'] = status.HTTP_400_BAD_REQUEST
+            metrics['provider_error_category'] = 'validation_error'
+            self._log_stage(
+                metrics,
+                'validation_failed',
+                time.perf_counter(),
+                level=logging.WARNING,
+            )
+            raise
+
+        speech_text = serializer.validated_data['input']
+        metrics['input_characters'] = len(speech_text)
+        self._log_stage(metrics, 'validation_completed', time.perf_counter())
+
+        api_key = os.environ.get('OPENROUTER_API_KEY', '').strip()
+        if not api_key:
+            metrics['http_status'] = status.HTTP_503_SERVICE_UNAVAILABLE
+            metrics['provider_error_category'] = 'provider_not_configured'
+            self._log_stage(
+                metrics,
+                'provider_not_configured',
+                time.perf_counter(),
+                level=logging.WARNING,
+            )
+            return Response(
+                {'error': 'AI voice is not configured for the streaming diagnostic.'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        provider_started_at = time.perf_counter()
+        self._log_stage(metrics, 'openrouter_request_started', provider_started_at)
+        try:
+            upstream = requests.post(
+                self.OPENROUTER_SPEECH_URL,
+                headers={
+                    'Authorization': f'Bearer {api_key}',
+                    'Content-Type': 'application/json',
+                    'HTTP-Referer': 'https://learn.genesisengine.org',
+                    'X-Title': 'Genesis Learn TTS Streaming Diagnostic',
+                },
+                json={
+                    'model': self.SPEECH_MODEL,
+                    'input': speech_text,
+                    'voice': serializer.validated_data['voice'],
+                    'instructions': self.SPEECH_VOICE_INSTRUCTIONS,
+                    'response_format': 'pcm',
+                    'output_delivery': 'stream',
+                },
+                timeout=(5, 25),
+                stream=True,
+            )
+        except requests.RequestException as exc:
+            metrics['http_status'] = status.HTTP_503_SERVICE_UNAVAILABLE
+            metrics['provider_error_category'] = (
+                'provider_timeout' if isinstance(exc, requests.Timeout)
+                else 'provider_connection_error' if isinstance(exc, requests.ConnectionError)
+                else 'provider_request_error'
+            )
+            self._log_stage(
+                metrics,
+                'openrouter_request_failed',
+                time.perf_counter(),
+                level=logging.WARNING,
+            )
+            return Response(
+                {'error': 'OpenRouter could not be reached for the streaming diagnostic.'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        headers_received_at = time.perf_counter()
+        metrics['provider_http_status'] = upstream.status_code
+        self._log_stage(metrics, 'openrouter_response_headers_received', headers_received_at)
+        content_type = upstream.headers.get('Content-Type', '')
+        content_parts = [part.strip().lower() for part in content_type.split(';')]
+        content_parameters = dict(
+            part.split('=', 1) for part in content_parts[1:] if '=' in part
+        )
+        if not upstream.ok:
+            metrics['http_status'] = status.HTTP_503_SERVICE_UNAVAILABLE
+            metrics['provider_error_category'] = 'provider_http_error'
+            upstream.close()
+            self._log_stage(
+                metrics,
+                'openrouter_rejected_request',
+                time.perf_counter(),
+                level=logging.WARNING,
+            )
+            return Response(
+                {'error': 'OpenRouter rejected the streaming diagnostic request.'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+        if (
+            content_parts[0] != 'audio/pcm'
+            or content_parameters.get('rate') != '24000'
+            or content_parameters.get('channels') != '1'
+        ):
+            metrics['http_status'] = status.HTTP_502_BAD_GATEWAY
+            metrics['provider_error_category'] = 'unsupported_pcm_format'
+            upstream.close()
+            self._log_stage(
+                metrics,
+                'unsupported_provider_audio_format',
+                time.perf_counter(),
+                level=logging.WARNING,
+            )
+            return Response(
+                {'error': 'The provider did not return 24 kHz mono PCM.'},
+                status=status.HTTP_502_BAD_GATEWAY,
+            )
+
+        metrics['http_status'] = status.HTTP_200_OK
+        request_id = metrics['request_id']
+        upstream_closed = False
+
+        def close_upstream():
+            nonlocal upstream_closed
+            if not upstream_closed:
+                upstream_closed = True
+                upstream.close()
+
+        def stream_audio():
+            pending_byte = b''
+            stream_started_at = time.perf_counter()
+            completed = False
+            try:
+                for provider_chunk in upstream.iter_content(chunk_size=4096):
+                    if not provider_chunk:
+                        continue
+
+                    if metrics['audio_output_bytes'] == 0:
+                        self._log_stage(
+                            metrics,
+                            'first_upstream_audio_byte',
+                            time.perf_counter(),
+                            extra={'chunk_bytes': len(provider_chunk)},
+                        )
+
+                    aligned_bytes = pending_byte + provider_chunk
+                    even_length = len(aligned_bytes) & ~1
+                    pending_byte = aligned_bytes[even_length:]
+                    if not even_length:
+                        continue
+
+                    pcm_chunk = aligned_bytes[:even_length]
+                    if metrics['audio_output_bytes'] + len(pcm_chunk) > self.MAX_AUDIO_BYTES:
+                        metrics['provider_error_category'] = 'audio_size_limit_exceeded'
+                        logger.warning(
+                            'AI tutor streaming diagnostic request_id=%s stage=audio_size_limit_exceeded '
+                            'audio_output_bytes=%s',
+                            request_id,
+                            metrics['audio_output_bytes'],
+                        )
+                        raise RuntimeError('TTS diagnostic audio exceeded its size limit.')
+
+                    if metrics['audio_output_bytes'] == 0:
+                        self._log_stage(
+                            metrics,
+                            'first_django_forwarded_byte',
+                            time.perf_counter(),
+                            extra={'chunk_bytes': len(pcm_chunk)},
+                        )
+                    metrics['audio_output_bytes'] += len(pcm_chunk)
+                    yield pcm_chunk
+
+                if pending_byte:
+                    metrics['provider_error_category'] = 'incomplete_pcm_sample'
+                    raise RuntimeError('OpenRouter ended the stream on a partial PCM sample.')
+                if metrics['audio_output_bytes'] == 0:
+                    metrics['provider_error_category'] = 'empty_audio_response'
+                    raise RuntimeError('OpenRouter returned an empty audio stream.')
+
+                completed = True
+                self._log_stage(metrics, 'upstream_stream_complete', time.perf_counter())
+                self._log_stage(metrics, 'django_stream_complete', time.perf_counter())
+            except requests.RequestException:
+                metrics['provider_error_category'] = 'provider_stream_error'
+                logger.warning(
+                    'AI tutor streaming diagnostic request_id=%s stage=provider_stream_error '
+                    'audio_output_bytes=%s',
+                    request_id,
+                    metrics['audio_output_bytes'],
+                )
+                raise
+            except GeneratorExit:
+                metrics['provider_error_category'] = 'client_disconnected'
+                logger.info(
+                    'AI tutor streaming diagnostic request_id=%s stage=client_disconnected '
+                    'audio_output_bytes=%s',
+                    request_id,
+                    metrics['audio_output_bytes'],
+                )
+                raise
+            finally:
+                close_upstream()
+                if not completed:
+                    self._log_stage(
+                        metrics,
+                        'django_stream_interrupted',
+                        time.perf_counter(),
+                        level=logging.WARNING,
+                        extra={'stream_duration_ms': (time.perf_counter() - stream_started_at) * 1000},
+                    )
+
+        class UpstreamAudioIterator:
+            def __init__(self):
+                self._generator = stream_audio()
+
+            def __iter__(self):
+                return self
+
+            def __next__(self):
+                return next(self._generator)
+
+            def close(self):
+                try:
+                    self._generator.close()
+                finally:
+                    close_upstream()
+
+        response = StreamingHttpResponse(
+            UpstreamAudioIterator(),
+            content_type='audio/pcm;rate=24000;channels=1',
+            status=status.HTTP_200_OK,
+        )
+        response['X-Content-Type-Options'] = 'nosniff'
+        response['X-Accel-Buffering'] = 'no'
+        response['X-Audio-Sample-Rate'] = '24000'
+        response['X-Audio-Channels'] = '1'
+        response['X-Audio-Bit-Depth'] = '16'
+        return response
+
+
+class PublicQuestionEventView(APIView):
+    """Record user classroom & tool interactions (projection launch, docx export, copy)."""
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = PublicQuestionEventSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        gen_id = serializer.validated_data['generation_id']
+        event = serializer.validated_data['event']
+
+        try:
+            gen = PublicQuestionGeneration.objects.get(pk=gen_id)
+            if event == 'launched_projection':
+                gen.launched_projection = True
+                gen.save(update_fields=['launched_projection'])
+            elif event == 'exported_word_doc':
+                gen.exported_word_doc = True
+                gen.save(update_fields=['exported_word_doc'])
+            elif event == 'copied_to_clipboard':
+                gen.copied_to_clipboard = True
+                gen.save(update_fields=['copied_to_clipboard'])
+            return Response({'status': 'ok', 'event': event}, status=status.HTTP_200_OK)
+        except PublicQuestionGeneration.DoesNotExist:
+            return Response({'error': 'Generation record not found'}, status=status.HTTP_404_NOT_FOUND)
+
+
+class PublicQuestionTimingView(APIView):
+    """Record browser-side generation and local-save durations."""
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    throttle_classes = [PublicQuestionTimingThrottle]
+
+    def post(self, request):
+        serializer = PublicQuestionTimingSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        generation = PublicQuestionGeneration.objects.filter(
+            pk=data['generation_id'],
+            visitor_id=data['visitor_id'],
+        ).first()
+        if generation is None:
+            return Response({'error': 'Generation record not found'}, status=status.HTTP_404_NOT_FOUND)
+
+        generation.client_request_duration_ms = data['client_request_duration_ms']
+        generation.client_save_duration_ms = data['client_save_duration_ms']
+        generation.save(update_fields=['client_request_duration_ms', 'client_save_duration_ms'])
+        return Response({'status': 'ok'}, status=status.HTTP_200_OK)
+
+
+class PublicQuestionFeedbackView(APIView):
+    """Submit anonymous feedback on a public question generation."""
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = PublicQuestionFeedbackSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        gen_id = serializer.validated_data['generation_id']
+
+        try:
+            gen = PublicQuestionGeneration.objects.get(pk=gen_id)
+            feedback = PublicQuestionFeedback.objects.create(
+                generation=gen,
+                helpful=serializer.validated_data['helpful'],
+                rating=serializer.validated_data.get('rating'),
+                reason=serializer.validated_data.get('reason', ''),
+                comment=serializer.validated_data.get('comment', ''),
+            )
+            return Response({'status': 'ok', 'feedback_id': feedback.id}, status=status.HTTP_201_CREATED)
+        except PublicQuestionGeneration.DoesNotExist:
+            return Response({'error': 'Generation record not found'}, status=status.HTTP_404_NOT_FOUND)
+
+
+class PublicQuestionRecentView(APIView):
+    """List recent successful question generations for a persistent visitor_id."""
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        visitor_id = request.query_params.get('visitor_id')
+        if not visitor_id:
+            return Response({'error': 'visitor_id query parameter is required.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            val = uuid.UUID(str(visitor_id))
+        except (ValueError, AttributeError):
+            return Response({'error': 'Invalid visitor_id UUID format.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        recent_gens = PublicQuestionGeneration.objects.filter(
+            visitor_id=val,
+            status=PublicQuestionGeneration.STATUS_SUCCEEDED,
+        ).order_by('-created_at')[:6]
+
+        serializer = PublicQuestionRecentItemSerializer(recent_gens, many=True)
+        return Response({'results': serializer.data})
+
+
+

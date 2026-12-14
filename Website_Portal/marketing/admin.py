@@ -15,6 +15,7 @@ from .campaign_engine import (
 )
 from .models import (
     CampaignRecipientLog,
+    FeaturedBadge,
     InstitutionalLead,
     LeadActivity,
     MarketingCampaign,
@@ -562,9 +563,32 @@ class CampaignRecipientLogAdmin(admin.ModelAdmin):
         return bool(request.user.is_superuser)
 
 
+class FeaturedBadgeAdmin(admin.ModelAdmin):
+    list_display = [
+        'provider_name', 'site', 'placement', 'is_published', 'sort_order', 'updated_at',
+    ]
+    list_filter = ['site', 'placement', 'is_published']
+    list_editable = ['is_published', 'sort_order']
+    search_fields = ['provider_name', 'alt_text', 'destination_url']
+    ordering = ['site', 'placement', 'sort_order', 'provider_name']
+    readonly_fields = ['created_at', 'updated_at']
+    fieldsets = (
+        ('Badge content', {
+            'fields': ('provider_name', 'image_url', 'destination_url', 'alt_text'),
+        }),
+        ('Display', {
+            'fields': ('site', 'placement', 'is_published', 'sort_order'),
+        }),
+        ('Timestamps', {
+            'fields': ('created_at', 'updated_at'),
+        }),
+    )
+
+
 safe_register(InstitutionalLead, InstitutionalLeadAdmin)
 safe_register(MarketingCampaign, MarketingCampaignAdmin)
 safe_register(CampaignRecipientLog, CampaignRecipientLogAdmin)
+safe_register(FeaturedBadge, FeaturedBadgeAdmin)
 
 
 

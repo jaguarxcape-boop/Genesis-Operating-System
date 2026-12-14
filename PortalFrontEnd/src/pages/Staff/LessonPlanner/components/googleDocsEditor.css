@@ -1,0 +1,340 @@
+/* ==========================================================================
+   Google Docs-style Full Document Editor (TipTap / ProseMirror)
+   ========================================================================== */
+
+.gdocs-editor-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.gdocs-toolbar {
+  position: sticky;
+  top: 12px;
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--apple-surface-card, #ffffff);
+  border: 1px solid var(--apple-border-strong, rgba(0, 0, 0, 0.14));
+  box-shadow: 0 10px 28px -6px rgba(0, 0, 0, 0.12);
+}
+
+[data-theme='dark'] .gdocs-toolbar {
+  background: rgba(20, 29, 47, 0.96);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.gdocs-toolbar-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.gdocs-toolbar-sep {
+  width: 1px;
+  height: 22px;
+  background: var(--apple-border, rgba(0, 0, 0, 0.12));
+  margin: 0 2px;
+}
+
+[data-theme='dark'] .gdocs-toolbar-sep {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.gdocs-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--apple-text-primary, #0f172a);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.gdocs-btn:hover:not(:disabled) {
+  background: var(--apple-surface-subtle-hover, rgba(0, 0, 0, 0.06));
+}
+
+.gdocs-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.gdocs-btn.is-active {
+  background: var(--apple-accent-soft, rgba(0, 113, 227, 0.12));
+  color: var(--apple-accent, #0071e3);
+  border-color: var(--apple-accent-border, rgba(0, 113, 227, 0.28));
+}
+
+.gdocs-btn--danger:hover:not(:disabled) {
+  background: rgba(220, 38, 38, 0.1);
+  color: #dc2626;
+}
+
+[data-theme='dark'] .gdocs-btn {
+  color: #e2e8f0;
+}
+
+[data-theme='dark'] .gdocs-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.gdocs-select {
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 7px;
+  border: 1px solid var(--apple-border-strong, rgba(0, 0, 0, 0.16));
+  background: var(--apple-surface-card, #ffffff);
+  color: var(--apple-text-primary, #0f172a);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.gdocs-select--compact {
+  max-width: 112px;
+}
+
+[data-theme='dark'] .gdocs-select {
+  background: rgba(30, 41, 59, 0.9);
+  color: #f8fafc;
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.gdocs-cell-fill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--apple-text-secondary, #475569);
+}
+
+/* Editable ProseMirror Document Canvas */
+.gdocs-document-sheet .ProseMirror {
+  outline: none;
+  min-height: 600px;
+}
+
+.gdocs-document-sheet .ProseMirror table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin: 10px 0;
+}
+
+.gdocs-document-sheet.template-1-sheet .ProseMirror,
+.gdocs-custom-html-view.template-1-sheet {
+  color: #111827;
+  font-family: Calibri, 'Segoe UI', Arial, sans-serif;
+  font-size: 0.85rem;
+  line-height: 1.42;
+}
+
+.gdocs-document-sheet.template-1-sheet .ProseMirror > .template-1-term {
+  margin: 0 0 2px;
+  text-align: center;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.gdocs-document-sheet.template-1-sheet .ProseMirror > .template-1-title {
+  margin: 0 0 2px;
+  text-align: center;
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.gdocs-document-sheet.template-1-sheet .ProseMirror > .template-1-week {
+  display: flex;
+  justify-content: center;
+  gap: 0.35rem;
+  margin: 0 0 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.gdocs-document-sheet.template-1-sheet .ProseMirror h1,
+.gdocs-custom-html-view.template-1-sheet h1 {
+  margin: 0 0 2px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.gdocs-document-sheet.template-1-sheet .ProseMirror > p,
+.gdocs-custom-html-view.template-1-sheet > p {
+  margin: 0 0 4px;
+}
+
+.gdocs-document-sheet.template-1-sheet .ProseMirror > p:first-child,
+.gdocs-custom-html-view.template-1-sheet > p:first-child {
+  margin-bottom: 2px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.gdocs-document-sheet.template-1-sheet .ProseMirror table,
+.gdocs-custom-html-view.template-1-sheet table {
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.gdocs-document-sheet.template-1-sheet .ProseMirror table.template-1-table {
+  width: 100%;
+  table-layout: fixed;
+  margin: 0;
+}
+
+.gdocs-document-sheet.template-1-sheet .ProseMirror .template-1-phase-header th {
+  background: #f1f5f9;
+  font-weight: 700;
+}
+
+.gdocs-document-sheet.template-1-sheet .ProseMirror .template-1-meta-row td {
+  background-color: #fbe4d5;
+}
+
+.gdocs-document-sheet.template-1-sheet .ProseMirror .template-1-assessment-label,
+.gdocs-document-sheet.template-1-sheet .ProseMirror .template-1-sublabel,
+.gdocs-document-sheet.template-1-sheet .ProseMirror .template-1-step-heading,
+.gdocs-document-sheet.template-1-sheet .ProseMirror .template-1-day-title {
+  font-weight: 700;
+}
+
+.gdocs-document-sheet.template-1-sheet .ProseMirror .template-1-sublabel {
+  margin-top: 4px;
+  color: #374151;
+  font-size: 0.78rem;
+}
+
+.gdocs-document-sheet.template-1-sheet .ProseMirror .template-1-day-meta {
+  font-size: 0.75rem;
+}
+
+.gdocs-document-sheet.template-1-sheet .ProseMirror table.template-1-signoff-table,
+.gdocs-custom-html-view.template-1-sheet table.template-1-signoff-table {
+  width: 100%;
+  margin: 28px 0 0;
+  border-collapse: separate;
+  border-spacing: 16px 0;
+  table-layout: fixed;
+}
+
+.gdocs-document-sheet.template-1-sheet .ProseMirror table.template-1-signoff-table td.signoff-box,
+.gdocs-custom-html-view.template-1-sheet table.template-1-signoff-table td.signoff-box {
+  width: 50%;
+  padding: 12px;
+  border: 1px solid #94a3b8;
+  border-radius: 4px;
+  vertical-align: top;
+}
+
+.gdocs-document-sheet.template-1-sheet .ProseMirror .signoff-title,
+.gdocs-custom-html-view.template-1-sheet .signoff-title {
+  margin: 0 0 8px;
+  color: #0f172a;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.gdocs-document-sheet.template-1-sheet .ProseMirror .signoff-blank-line,
+.gdocs-custom-html-view.template-1-sheet .signoff-blank-line {
+  min-height: 20px;
+  margin: 0;
+  border-bottom: 1px dotted #94a3b8;
+}
+
+.gdocs-document-sheet.template-1-sheet .ProseMirror .signature-row,
+.gdocs-custom-html-view.template-1-sheet .signature-row {
+  margin: 8px 0 0;
+  color: #334155;
+  font-size: 0.75rem;
+}
+
+.gdocs-document-sheet.template-1-sheet .ProseMirror > .doc-footer,
+.gdocs-custom-html-view.template-1-sheet > .doc-footer {
+  margin: 24px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid #cbd5e1;
+  color: #64748b;
+  font-size: 0.7rem;
+}
+
+.gdocs-document-sheet.template-1-sheet .ProseMirror table p,
+.gdocs-custom-html-view.template-1-sheet table p {
+  margin: 0 0 4px;
+}
+
+.gdocs-document-sheet.template-1-sheet .ProseMirror th,
+.gdocs-document-sheet.template-1-sheet .ProseMirror td,
+.gdocs-custom-html-view.template-1-sheet th,
+.gdocs-custom-html-view.template-1-sheet td {
+  padding: 6px 8px;
+  vertical-align: top;
+  overflow-wrap: break-word;
+}
+
+.gdocs-document-sheet .ProseMirror th,
+.gdocs-document-sheet .ProseMirror td {
+  border: 1px solid #334155;
+  padding: 6px 8px;
+  vertical-align: top;
+  position: relative;
+  min-width: 40px;
+}
+
+/* TipTap cell selection highlight */
+.gdocs-document-sheet .ProseMirror .selectedCell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 113, 227, 0.15);
+  pointer-events: none;
+}
+
+/* TipTap column resize handle */
+.gdocs-document-sheet .ProseMirror .column-resize-handle {
+  position: absolute;
+  right: -2px;
+  top: 0;
+  bottom: -2px;
+  width: 4px;
+  background-color: #0071e3;
+  pointer-events: none;
+}
+
+.gdocs-document-sheet .ProseMirror.resize-cursor {
+  cursor: col-resize;
+}
+
+.gdocs-custom-html-view table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.gdocs-custom-html-view th,
+.gdocs-custom-html-view td {
+  border: 1px solid #334155;
+  padding: 6px 8px;
+  vertical-align: top;
+}

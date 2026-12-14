@@ -25,7 +25,8 @@ import {
   Clock,
   Tag,
   Megaphone,
-  Receipt
+  Receipt,
+  Sparkles
 } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -152,6 +153,9 @@ const StudentNav = () => {
           </Link>
           <Link to={PATHS.STAFF.LESSON_PLANNER} className={`nav-link-premium ${isActive(PATHS.STAFF.LESSON_PLANNER) ? 'active' : ''}`}>
             <BookOpen size={20} /> <span>Lesson Planner</span>
+          </Link>
+          <Link to={PATHS.STAFF.AI_COACH} className={`nav-link-premium ${isActive(PATHS.STAFF.AI_COACH) ? 'active' : ''}`}>
+            <Sparkles size={20} /> <span>AI Coach</span>
           </Link>
           <Link to={PATHS.STAFF.MOCK_EXAMS} className={`nav-link-premium ${isActive(PATHS.STAFF.MOCK_EXAMS) ? 'active' : ''}`}>
             <PieChart size={20} /> <span>Mock Exams</span>

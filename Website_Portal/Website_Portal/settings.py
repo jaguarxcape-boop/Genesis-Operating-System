@@ -45,10 +45,8 @@ def load_dotenv(path, override=False):
             os.environ[key] = value
 
 
-# Load shared defaults first, then machine-local overrides. The local file is
-# authoritative for development values such as AI_PROVIDER and credentials.
+# Load environment configuration from the project-level .env file.
 load_dotenv(BASE_DIR / ".env")
-load_dotenv(BASE_DIR / ".env.local", override=True)
 
 
 def env_bool(name, default=False):
@@ -79,6 +77,14 @@ ENVIRONMENT = os.environ.get("DJANGO_ENV", "development").strip().lower()
 TESTING = "test" in sys.argv
 DEBUG = env_bool("DJANGO_DEBUG", default=ENVIRONMENT != "production")
 IMPORT_CHUNK_SIZE = max(1, env_int("IMPORT_CHUNK_SIZE", 3))
+PUBLIC_AI_LESSON_PLAN_THROTTLING_ENABLED = env_bool(
+    "PUBLIC_AI_LESSON_PLAN_THROTTLING_ENABLED",
+    default=True,
+)
+VOICE_TUTOR_STREAMING_DIAGNOSTIC_ENABLED = env_bool(
+    "VOICE_TUTOR_STREAMING_DIAGNOSTIC_ENABLED",
+    default=False,
+)
 
 SENTRY_DSN = os.environ.get("SENTRY_DSN", "").strip()
 if SENTRY_DSN and not TESTING:
@@ -104,16 +110,48 @@ elif not DEBUG:
             "DJANGO_SECRET_KEY must be a long, random value (50+ chars) in production."
         )
 
+# ---------------------------------------------------------------------------
+# Platform Domains Configuration (Multi-Tenant & Root Apex Domains)
+# ---------------------------------------------------------------------------
+# Accepts comma-separated list of apex domains in PARENT_HOSTS or PARENT_HOST
+_raw_parent_hosts = os.environ.get("PARENT_HOSTS") or os.environ.get("PARENT_HOST", "genesisengine.org,genesisengine.net,genesis-operating-system.st.addinysite.com")
+PARENT_HOSTS = [
+    h.strip().lower().replace("https://", "").replace("http://", "").split(":")[0]
+    for h in _raw_parent_hosts.split(",")
+    if h.strip()
+]
+if not PARENT_HOSTS:
+    PARENT_HOSTS = ["genesisengine.org", "genesisengine.net"]
+
+# Primary apex host for single-domain references
+PARENT_HOST = PARENT_HOSTS[0]
+
+# Learn workspace app domains
+_raw_learn_hosts = os.environ.get("LEARN_HOSTS", "")
+if _raw_learn_hosts:
+    LEARN_HOSTS = [
+        h.strip().lower().replace("https://", "").replace("http://", "").split(":")[0]
+        for h in _raw_learn_hosts.split(",")
+        if h.strip()
+    ]
+else:
+    LEARN_HOSTS = ["learn.localhost"] + [f"learn.{d}" for d in PARENT_HOSTS]
+
 default_hosts = ["localhost", ".localhost", "127.0.0.1", "testserver"] if DEBUG else []
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", default=default_hosts)
 
-# Explicitly allow Genesis domains if not already in env vars
-for domain in ["genesisengine.org", "genesisengine.net"]:
+# Explicitly allow configured platform parent domains and their wildcard subdomains
+for domain in PARENT_HOSTS:
     if domain not in ALLOWED_HOSTS:
         ALLOWED_HOSTS.append(domain)
     # Also allow subdomains
     if f".{domain}" not in ALLOWED_HOSTS:
         ALLOWED_HOSTS.append(f".{domain}")
+
+# Allow explicit learn hosts
+for lhost in LEARN_HOSTS:
+    if lhost not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(lhost)
 
 # Automatically trust Render domains
 IS_ON_RENDER = os.environ.get("RENDER") == "true"
@@ -131,6 +169,22 @@ if not DEBUG and not ALLOWED_HOSTS:
     raise ImproperlyConfigured("DJANGO_ALLOWED_HOSTS must be set when DEBUG is False.")
 
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS", default=[])
+
+# Auto-trust CSRF origins for all parent domains and learn hosts
+for domain in PARENT_HOSTS:
+    for scheme in ("https://", "http://"):
+        origin = f"{scheme}{domain}"
+        wildcard_origin = f"{scheme}*.{domain}"
+        if origin not in CSRF_TRUSTED_ORIGINS:
+            CSRF_TRUSTED_ORIGINS.append(origin)
+        if wildcard_origin not in CSRF_TRUSTED_ORIGINS:
+            CSRF_TRUSTED_ORIGINS.append(wildcard_origin)
+
+for lhost in LEARN_HOSTS:
+    for scheme in ("https://", "http://"):
+        origin = f"{scheme}{lhost}"
+        if origin not in CSRF_TRUSTED_ORIGINS:
+            CSRF_TRUSTED_ORIGINS.append(origin)
 
 
 # Application definition
@@ -163,6 +217,8 @@ INSTALLED_APPS = [
     "finance",
     "communications",
     "lessons",
+    "blog",
+    "ai_coach_questions",  # AI Coach WAEC Question Generator
 ]
 
 MIDDLEWARE = [
@@ -394,6 +450,12 @@ REST_FRAMEWORK = {
     "EXCEPTION_HANDLER": "portal.exceptions.global_exception_handler",
     "DEFAULT_THROTTLE_RATES": {
         "anon": "5/hour",
+        "public_question_generation": "5/hour",
+        "public_question_timing": "10/hour",
+        "public_question_tutor": "60/hour",
+        "public_question_transcription": "20/hour",
+        "public_question_speech": "30/hour",
+        "voice_tutor_streaming_diagnostic": "5/hour",
         "public_quick_help": "30/hour",
         "public_weekly_plan_steps": "40/hour",
         "public_plan_feedback": "30/hour",
@@ -429,23 +491,39 @@ SIMPLE_JWT = {
 # CORS – allow dynamic institutional subdomains
 # ---------------------------------------------------------------------------
 # Allow localhost for development if no origins specified
-default_cors = ["http://localhost:5173", "http://127.0.0.1:5173"] if DEBUG else []
+default_cors = [
+    "http://localhost:8000",
+    "http://127.0.0.1:8000",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+] if DEBUG else []
 CORS_ALLOWED_ORIGINS = env_list(
     "CORS_ALLOWED_ORIGINS",
     default=default_cors,
 )
-CORS_ALLOWED_ORIGIN_REGEXES = [
-    r"^http://.*\.localhost:5173$",  # Crucial for Multi-Tenant Dev
+default_cors_regexes = [
+    r"^https?://.*\.localhost(:\d+)?$",  # Crucial for Multi-Tenant Dev (any port)
+    r"^https?://localhost(:\d+)?$",
+    r"^https?://127\.0\.0\.1(:\d+)?$",
+] if DEBUG else [
+    r"^https://.*\.genesisengine\.(org|net)$",
+    r"^https://genesisengine\.(org|net)$",
 ]
+CORS_ALLOWED_ORIGIN_REGEXES = env_list(
+    "CORS_ALLOWED_ORIGIN_REGEXES",
+    default=default_cors_regexes,
+)
 CORS_ALLOW_CREDENTIALS = True
 
 CORS_ALLOW_HEADERS = list(default_headers) + [
     "x-school-id",
     "x-action-token",
+    "x-voice-tutor-client-request-id",
 ]
 
 CORS_EXPOSE_HEADERS = [
     "Content-Disposition",
+    "X-Voice-Tutor-Request-ID",
 ]
 
 # ---------------------------------------------------------------------------
@@ -468,7 +546,7 @@ CSRF_TRUSTED_ORIGINS += ["http://*.localhost:8000", "http://*.localhost:5173"]
 
 # Production Domains for CSRF
 if not DEBUG:
-    for domain in ["genesisengine.org", "genesisengine.net"]:
+    for domain in ["genesisengine.org"]:
         urls = [f"https://{domain}", f"https://www.{domain}", f"https://*.{domain}"]
         for url in urls:
             if url not in CSRF_TRUSTED_ORIGINS:
@@ -574,7 +652,7 @@ LEAD_NOTIFICATIONS_ASYNC = env_bool("LEAD_NOTIFICATIONS_ASYNC", default=True)
 # ---------------------------------------------------------------------------
 # Portal URL Configuration
 # ---------------------------------------------------------------------------
-PARENT_HOST = os.environ.get("PARENT_HOST", "genesisengine.org")
+# PARENT_HOST & PARENT_HOSTS initialized above with environment auto-discovery
 PORTAL_PROTOCOL = os.environ.get("PORTAL_PROTOCOL", "https" if not DEBUG else "http")
 # Used for local development redirecting (e.g. localhost:5173)
 LOCAL_DEV_URL = os.environ.get("LOCAL_DEV_URL", "localhost:5173")

@@ -27,11 +27,11 @@
   margin-bottom: 14px;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 560px) {
   .learner-plan-wizard .material-type-step {
     position: fixed;
-    inset: 64px 0 72px;
-    height: calc(100dvh - 136px);
+    inset: 64px 0 calc(138px + env(safe-area-inset-bottom, 0px));
+    height: auto;
     z-index: 800;
     display: flex;
     flex-direction: column;
@@ -62,12 +62,12 @@
     scrollbar-width: none;
     touch-action: pan-x pan-y;
     flex: 0 0 auto;
-    height: 220px !important;
-    min-height: 220px !important;
-    flex-basis: 220px !important;
+    height: auto !important;
+    min-height: 296px !important;
+    flex-basis: auto !important;
     width: 100%;
-    align-items: center;
-    padding: 8px 8px 10px;
+    align-items: stretch;
+    padding: 10px 8px 12px;
     margin-inline: -8px;
     cursor: grab;
   }
@@ -85,13 +85,13 @@
   .material-type-carousel .experience-type-card {
     flex: 0 0 min(92vw, 390px);
     min-width: min(92vw, 390px);
-    height: clamp(208px, 28vh, 244px);
-    min-height: 208px;
+    height: auto;
+    min-height: 274px;
     scroll-snap-align: center;
     scroll-snap-stop: always;
     justify-content: flex-start;
-    gap: 6px;
-    padding-block: 14px;
+    gap: 12px;
+    padding: 18px;
     background: #12192c;
     border: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.5), -2px -2px 8px rgba(255, 255, 255, 0.02);
@@ -158,22 +158,23 @@
   }
 
   .material-type-carousel .card-feature-chips {
-    margin-top: 4px;
+    margin-top: 6px;
     padding-left: 0;
     min-height: 0;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
+    gap: 8px;
   }
 
   .material-type-carousel .feature-chip {
-    min-height: 20px;
-    padding-inline: 7px;
-    font-size: 0.6875rem;
-    line-height: 1;
+    min-height: 24px;
+    padding-inline: 8px;
+    font-size: 0.72rem;
+    line-height: 1.2;
   }
 
   .material-type-carousel .experience-type-desc {
-    font-size: 0.8125rem;
-    line-height: 1.35;
+    font-size: 0.875rem;
+    line-height: 1.5;
     color: #9ca3af;
   }
 
@@ -198,9 +199,13 @@
     margin-top: 0;
   }
 
-  @media (max-height: 650px) {
+  .learner-plan-wizard .material-type-mobile-continue {
+    display: none;
+  }
+
+  @media (max-height: 700px) {
     .learner-plan-wizard .material-type-step {
-      inset: 64px 0 72px;
+      inset: 64px 0 calc(138px + env(safe-area-inset-bottom, 0px));
       padding-block: 12px;
     }
 
@@ -217,17 +222,17 @@
     }
 
     .experience-types-grid.material-type-carousel {
-      height: 206px !important;
-      min-height: 206px !important;
-      flex-basis: 206px !important;
-      padding-block: 8px;
+      height: auto !important;
+      min-height: 246px !important;
+      flex-basis: auto !important;
+      padding-block: 0;
     }
 
     .material-type-carousel .experience-type-card {
-      height: 190px;
-      min-height: 190px;
-      padding: 14px 16px;
-      gap: 8px;
+      height: auto;
+      min-height: 244px;
+      padding: 16px;
+      gap: 10px;
     }
 
     .material-type-carousel .experience-type-title {
@@ -235,15 +240,12 @@
     }
 
     .material-type-carousel .card-top-row {
-      height: 44px;
+      height: auto;
+      min-height: 44px;
       margin-bottom: 0;
     }
 
-    .material-type-carousel .card-feature-chips {
-      display: none;
-    }
-
-    .material-type-carousel .card-radio-indicator {
+    .material-type-carousel .card-top-row .card-feature-chips {
       display: none;
     }
 
@@ -252,12 +254,16 @@
       overflow: hidden;
       -webkit-box-orient: vertical;
       -webkit-line-clamp: 3;
-      font-size: 0.78rem;
-      line-height: 1.35;
+      font-size: 0.8125rem;
+      line-height: 1.45;
     }
 
     .material-type-carousel-controls {
       margin-block: -8px 4px;
+    }
+
+    .material-type-step .selector-hint {
+      display: none;
     }
 
     .material-type-mobile-continue {
@@ -275,7 +281,7 @@
   display: none;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 560px) {
   .material-type-mobile-continue {
     display: flex;
     align-items: center;
@@ -285,7 +291,7 @@
     min-height: 48px;
     border: 0;
     border-radius: 12px;
-    margin-top: 2px;
+    margin-top: auto;
     background: #4f46e5;
     color: #fff;
     font: inherit;
@@ -298,7 +304,7 @@
   }
 }
 
-@media (max-width: 860px) {
+@media (max-width: 560px) {
   .material-type-carousel-controls {
     display: flex;
     align-items: center;
@@ -345,12 +351,13 @@
 
 .experience-type-card {
   position: relative;
-  border: 1.5px solid var(--glass-border, rgba(255, 255, 255, 0.1));
-  border-radius: 16px;
-  padding: 18px 20px;
-  background: rgba(15, 23, 42, 0.55);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--apple-border);
+  border-radius: var(--apple-radius-lg);
+  padding: 20px 22px;
+  background: var(--apple-surface-card);
+  backdrop-filter: var(--apple-blur);
+  -webkit-backdrop-filter: var(--apple-blur);
+  box-shadow: var(--apple-glass-highlight), 0 4px 18px -4px rgba(0, 0, 0, 0.08);
   cursor: pointer;
   color: inherit;
   font: inherit;
@@ -358,50 +365,59 @@
   flex-direction: column;
   justify-content: space-between;
   gap: 14px;
-  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  transition:
+    transform var(--apple-press-duration) var(--apple-spring-fast),
+    border-color 180ms var(--apple-spring-fast),
+    background-color 180ms var(--apple-spring-fast),
+    box-shadow 180ms var(--apple-spring-fast);
   text-align: left;
   min-height: 200px;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .experience-type-card:hover {
-  border-color: rgba(129, 140, 248, 0.45);
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(129, 140, 248, 0.2);
-  transform: translateY(-3px);
-  background: rgba(15, 23, 42, 0.75);
+  border-color: var(--apple-border-strong);
+  box-shadow: var(--apple-glass-highlight), 0 10px 28px -6px rgba(0, 0, 0, 0.12);
+  transform: translateY(-2px);
+  background: var(--apple-surface-raised);
 }
 
 .experience-type-card:active {
-  transform: translateY(-1px) scale(0.995);
+  transform: scale(0.975);
 }
 
 /* Active / Selected Card Styles */
 .experience-type-card.is-active {
-  border-color: #818cf8;
-  background: rgba(30, 41, 59, 0.85);
+  border-color: var(--apple-accent);
+  background: var(--apple-accent-soft);
   box-shadow:
-    0 0 0 2px rgba(99, 102, 241, 0.4),
-    0 12px 30px -8px rgba(99, 102, 241, 0.25);
+    inset 0 0 0 1px var(--apple-accent),
+    var(--apple-accent-glow);
 }
 
 .experience-type-card.card--lesson-plan.is-active {
-  border-color: #818cf8;
-  background: radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.12) 0%, rgba(15, 23, 42, 0.85) 90%);
+  border-color: var(--apple-accent);
+  box-shadow:
+    inset 0 0 0 1px var(--apple-accent),
+    var(--apple-accent-glow);
 }
 
 .experience-type-card.card--learner-notes.is-active {
-  border-color: #34d399;
+  border-color: var(--apple-success);
   box-shadow:
-    0 0 0 2px rgba(16, 185, 129, 0.4),
-    0 12px 30px -8px rgba(16, 185, 129, 0.25);
-  background: radial-gradient(circle at 10% 20%, rgba(16, 185, 129, 0.12) 0%, rgba(15, 23, 42, 0.85) 90%);
+    inset 0 0 0 1px var(--apple-success),
+    var(--apple-success-glow);
+  background: var(--apple-success-soft);
 }
 
 .experience-type-card.card--coverage-plan.is-active {
-  border-color: #c084fc;
+  border-color: #a855f7;
   box-shadow:
-    0 0 0 2px rgba(168, 85, 247, 0.4),
-    0 12px 30px -8px rgba(168, 85, 247, 0.25);
-  background: radial-gradient(circle at 10% 20%, rgba(168, 85, 247, 0.12) 0%, rgba(15, 23, 42, 0.85) 90%);
+    inset 0 0 0 1px #a855f7,
+    0 4px 20px rgba(168, 85, 247, 0.3);
+  background: rgba(168, 85, 247, 0.12);
 }
 
 /* Card Top Row */
@@ -973,4 +989,262 @@
   .experience-type-card:hover,
   .experience-type-card.is-active,
   .experience-type-card.is-active:hover { transition: none; transform: none; }
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   TABLET PORTRAIT — 768 × 1151 (Material Type Step 1)
+   Compact card density, larger description type, stronger selected state
+   ────────────────────────────────────────────────────────────────────────── */
+@media (min-width: 768px) and (max-width: 1151px) {
+  .experience-type-card {
+    padding: 16px;
+  }
+
+  .material-type-carousel .experience-type-desc {
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  .experience-type-card.is-active {
+    border-width: 3px;
+  }
+
+  .material-type-carousel-controls {
+    gap: 12px;
+    margin: 8px 0 10px;
+  }
+
+  .selector-hint {
+    font-size: 0.92rem;
+    margin-top: 12px;
+  }
+}
+
+/* Material selection: spacious, editorial cards inspired by the Learn reference. */
+@media (min-width: 861px) {
+  .material-type-step .step-section-heading {
+    margin-bottom: 22px;
+  }
+
+  .material-type-step .step-section-title {
+    font-size: clamp(1.55rem, 2.1vw, 1.9rem);
+    letter-spacing: -0.035em;
+  }
+
+  .material-type-step .step-section-desc {
+    max-width: 690px;
+    margin-top: 7px;
+    color: var(--wizard-text-secondary, #64748b);
+    font-size: 0.88rem;
+    line-height: 1.55;
+  }
+
+  .material-type-step .experience-types-grid {
+    gap: 16px;
+    margin-bottom: 12px;
+  }
+
+  .material-type-step .experience-type-card {
+    min-height: 220px;
+    padding: 20px;
+    overflow: hidden;
+    align-items: stretch;
+    gap: 0;
+    border: 1px solid var(--wizard-card-border, rgba(148, 163, 184, 0.2));
+    border-radius: 15px;
+    background: var(--wizard-card-bg, #fff);
+    box-shadow: 0 7px 18px -12px rgba(15, 23, 42, 0.34), 0 2px 5px rgba(15, 23, 42, 0.04);
+    text-align: left;
+    transition: border-color 210ms cubic-bezier(0.2, 0.75, 0.25, 1), box-shadow 210ms cubic-bezier(0.2, 0.75, 0.25, 1), transform 210ms cubic-bezier(0.2, 0.75, 0.25, 1), background 210ms ease;
+  }
+
+  .material-type-step .experience-type-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(99, 102, 241, 0.42);
+    box-shadow: 0 13px 26px -16px rgba(30, 41, 59, 0.34), 0 4px 10px rgba(30, 41, 59, 0.05);
+  }
+
+  .material-type-step .experience-type-card:focus-visible {
+    outline: 3px solid rgba(99, 102, 241, 0.48);
+    outline-offset: 3px;
+  }
+
+  .material-type-step .experience-type-card.is-active {
+    border: 1.5px solid #635bff;
+    background: linear-gradient(145deg, rgba(99, 91, 255, 0.075), rgba(255, 255, 255, 0.98) 78%);
+    box-shadow: 0 0 0 1px rgba(99, 91, 255, 0.1), 0 10px 24px -17px rgba(79, 70, 229, 0.45);
+  }
+
+  .material-type-step .card-top-row {
+    position: static;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+  }
+
+  .material-type-step .card-top-identity,
+  .material-type-step .card-heading-copy {
+    display: contents;
+  }
+
+  .material-type-step .card-heading-line { display: none; }
+
+  .material-type-step .experience-type-icon {
+    width: 42px;
+    height: 42px;
+    border: 0;
+    border-radius: 11px;
+    box-shadow: none;
+  }
+
+  .material-type-step .experience-type-icon.icon--indigo,
+  .material-type-step .experience-type-icon.icon--emerald,
+  .material-type-step .experience-type-icon.icon--purple {
+    color: #4038a8;
+    background: #eeedff;
+  }
+
+  .material-type-step .card-main-row {
+    display: block;
+    margin-top: 15px;
+  }
+
+  .material-type-step .card-copy-block {
+    display: grid;
+    gap: 8px;
+  }
+
+  .material-type-step .card-desktop-title {
+    display: block;
+    color: var(--wizard-text-primary, #17263a);
+    font-size: clamp(1rem, 1.2vw, 1.12rem);
+    font-weight: 760;
+    line-height: 1.28;
+    letter-spacing: -0.02em;
+  }
+
+  .material-type-step .experience-type-desc {
+    max-width: 36ch;
+    color: var(--wizard-text-secondary, #60738a);
+    font-size: 0.8rem;
+    line-height: 1.55;
+  }
+
+  .material-type-step .card-feature-chips {
+    position: absolute;
+    right: 18px;
+    bottom: 16px;
+    left: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  .material-type-step .feature-chip {
+    min-height: 25px;
+    padding: 4px 9px;
+    border: 0;
+    border-radius: 999px;
+    color: #5146b8;
+    background: #f1efff;
+    font-size: 0.66rem;
+    line-height: 1.2;
+  }
+
+  .material-type-step .card-radio-indicator {
+    top: 13px;
+    right: 13px;
+    bottom: auto;
+    left: auto;
+    width: 22px;
+    height: 22px;
+    border-color: rgba(99, 102, 241, 0.28);
+    background: #fff;
+  }
+
+  .material-type-step .experience-type-card.is-active .card-radio-indicator {
+    color: #fff;
+    border-color: #5b50ee;
+    background: #5b50ee;
+    box-shadow: 0 2px 5px rgba(79, 70, 229, 0.22);
+  }
+
+  .material-type-step .selector-hint {
+    margin-top: 8px;
+    color: var(--wizard-text-secondary, #64748b);
+    font-size: 0.75rem;
+  }
+
+  [data-theme='dark'] .material-type-step .experience-type-card {
+    --wizard-card-bg: #122238;
+    --wizard-card-border: rgba(148, 163, 184, 0.2);
+    --wizard-text-primary: #f1f5f9;
+    --wizard-text-secondary: #a7b7c9;
+    background: var(--wizard-card-bg);
+  }
+
+  [data-theme='dark'] .material-type-step .experience-type-card.is-active {
+    background: linear-gradient(145deg, rgba(99, 91, 255, 0.16), #122238 78%);
+  }
+
+  [data-theme='dark'] .material-type-step .card-desktop-title { color: #f1f5f9; }
+  [data-theme='dark'] .material-type-step .feature-chip { color: #d8d3ff; background: rgba(129, 119, 255, 0.16); }
+}
+
+/* Material choice hierarchy and selection feedback. */
+@media (min-width: 861px) {
+  .material-type-step .step-section-heading { margin-bottom: 24px; }
+  .material-type-step .step-section-title {
+    font-size: clamp(2rem, 3.2vw, 2.8rem);
+    line-height: 1.12;
+    letter-spacing: -0.045em;
+  }
+  .material-type-step .step-section-desc {
+    max-width: 720px;
+    margin-top: 10px;
+    color: var(--wizard-text-secondary, #526b83);
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+  .material-type-step .experience-type-card { min-height: 236px; padding: 22px; }
+  .material-type-step .card-main-row { margin-top: 17px; }
+  .material-type-step .card-copy-block { gap: 10px; }
+  .material-type-step .card-desktop-title {
+    font-size: clamp(1.25rem, 1.75vw, 1.5rem);
+    line-height: 1.25;
+  }
+  .material-type-step .experience-type-desc {
+    max-width: 38ch;
+    color: var(--wizard-text-secondary, #526b83);
+    font-size: 0.96rem;
+    line-height: 1.6;
+  }
+  .material-type-step .experience-type-card.is-active {
+    background: linear-gradient(145deg, rgba(99, 91, 255, 0.1), rgba(255, 255, 255, 0.98) 82%);
+    box-shadow: 0 0 0 1px rgba(99, 91, 255, 0.08), 0 12px 28px -17px rgba(79, 70, 229, 0.48);
+  }
+  [data-theme='dark'] .material-type-step .step-section-desc,
+  [data-theme='dark'] .material-type-step .experience-type-desc { color: #cbd5e1; }
+}
+
+.material-type-step .material-type-selected-label {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  min-height: 25px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  color: #463ac8;
+  background: #eeedff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+[data-theme='dark'] .material-type-step .material-type-selected-label {
+  color: #ddd9ff;
+  background: rgba(129, 119, 255, 0.2);
 }

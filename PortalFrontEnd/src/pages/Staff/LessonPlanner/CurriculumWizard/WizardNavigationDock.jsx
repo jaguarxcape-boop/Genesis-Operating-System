@@ -1,11 +1,22 @@
-import React from 'react';
-import { ArrowRight, Check, RefreshCw, Sparkles } from 'lucide-react';
+import { ArrowRight, RefreshCw, Sparkles } from 'lucide-react';
+import { playSound } from '../../../../utils/soundEngine';
+
+const PROGRESS_LABELS = {
+  1: 'Material type',
+  2: 'Class & subject',
+  3: 'School week',
+  4: 'Term & stream',
+  5: 'Topic',
+  6: 'Indicators',
+  7: 'Lesson time',
+  8: 'Class details',
+  9: 'Review & create',
+};
 
 export default function WizardNavigationDock({
   progressStepIndex,
   visibleSteps,
   activeStep,
-  canGoToStep,
   goToStep,
   isGenerating,
   isLearnerNotes,
@@ -19,9 +30,14 @@ export default function WizardNavigationDock({
   isAllValid,
   rateLimitBlocked,
   performanceIndicatorRateLimited,
-  stepCompleted,
+  needsPerformanceIndicators,
+  onAddIndicatorsClick,
 }) {
   const previousVisibleStep = visibleSteps[progressStepIndex - 1];
+  const currentStep = visibleSteps[progressStepIndex];
+  const nextStep = visibleSteps[progressStepIndex + 1];
+  const currentStepLabel = PROGRESS_LABELS[currentStep?.id] || currentStep?.label || '';
+  const nextStepLabel = PROGRESS_LABELS[nextStep?.id] || nextStep?.label || '';
   return (
     <nav className="wizard-navigation-dock" aria-label="Wizard navigation toolbar">
       <div className="nav-dock-container">
@@ -31,63 +47,50 @@ export default function WizardNavigationDock({
             type="button"
             className="btn-dock-action btn-dock-back"
             disabled={progressStepIndex === 0 || isGenerating}
-            onClick={() => previousVisibleStep && goToStep(previousVisibleStep.id)}
-            aria-label={previousVisibleStep ? `Back to ${previousVisibleStep.label}` : 'Back'}
+            title={progressStepIndex === 0 ? 'You are on the first step' : undefined}
+            onClick={() => {
+              if (previousVisibleStep) {
+                playSound('navigate');
+                navigator.vibrate?.(8);
+                goToStep(previousVisibleStep.id);
+              }
+            }}
+            aria-label={previousVisibleStep ? `Back to ${previousVisibleStep.label}` : 'Back (disabled on first step)'}
           >
             <span>Back</span>
           </button>
           <button
             type="button"
             className="btn-dock-action btn-dock-reset"
-            onClick={handleResetForm}
+            onClick={() => {
+              playSound('tap');
+              navigator.vibrate?.(8);
+              handleResetForm();
+            }}
             disabled={isGenerating || isDraftingPerformanceIndicators}
-            title="Reset form"
+            aria-label="Reset choices"
+            title="Reset choices"
           >
-            <span className="btn-dock-reset-label">Reset</span>
+            <span className="btn-dock-reset-label">Reset<span className="btn-dock-reset-extra"> choices</span></span>
           </button>
         </div>
 
-        {/* Center: Stepper */}
+        {/* Center: Labeled progress */}
         <div className="nav-dock-center">
           <div className="nav-dock-mobile-progress" aria-live="polite">
-            <strong>{visibleSteps[progressStepIndex]?.label}</strong>
-            <span>Step {progressStepIndex + 1} of {visibleSteps.length}</span>
-          </div>
-          <div className="wizard-stepper nav-dock-stepper" role="navigation" aria-label={isLearnerNotes ? 'Learner notes steps' : 'Lesson plan steps'}>
-            {visibleSteps.map((step, index) => {
-              const isActive = step.id === activeStep;
-              const isCompleted = stepCompleted ? stepCompleted(step.id) : index < progressStepIndex;
-              const canClick = canGoToStep(step.id);
-
-              return (
-                <React.Fragment key={step.id}>
-                  <button
-                    type="button"
-                    className={`stepper-step ${isActive ? 'is-active' : ''} ${isCompleted ? 'is-completed' : ''}`}
-                    onClick={() => canClick && goToStep(step.id)}
-                    disabled={!canClick || isGenerating}
-                    aria-label={`Step ${index + 1}, ${step.label}`}
-                    aria-current={isActive ? 'step' : undefined}
-                    title={`${step.label} - Step ${index + 1}`}
-                  >
-                    <span className="step-circle" aria-hidden="true">
-                      {isCompleted && !isActive ? (
-                        <Check size={14} strokeWidth={2.8} />
-                      ) : (
-                        index + 1
-                      )}
-                    </span>
-                    
-                  </button>
-                  {index < visibleSteps.length - 1 && (
-                    <div
-                      className={`stepper-connector ${index < progressStepIndex ? 'is-completed' : ''}`}
-                      aria-hidden="true"
-                    />
-                  )}
-                </React.Fragment>
-              );
-            })}
+            <div className="nav-dock-progress-copy">
+              <strong>Step {progressStepIndex + 1} of {visibleSteps.length} · {currentStepLabel}</strong>
+            </div>
+            <div
+              className="nav-dock-progress-track"
+              role="progressbar"
+              aria-label="Wizard progress"
+              aria-valuemin={1}
+              aria-valuemax={visibleSteps.length}
+              aria-valuenow={progressStepIndex + 1}
+            >
+              <span style={{ width: `${((progressStepIndex + 1) / visibleSteps.length) * 100}%` }} />
+            </div>
           </div>
         </div>
 
@@ -96,27 +99,32 @@ export default function WizardNavigationDock({
           {progressStepIndex < visibleSteps.length - 1 ? (
             <button
               type="button"
-              className="btn-dock-action btn-dock-next"
-              disabled={!validByStep[activeStep] || isGenerating || (activeStep === 3 && loadingTree)}
+              className={`btn-dock-action btn-dock-next${activeStep === 6 && needsPerformanceIndicators ? ' is-indicator-required' : ''}`}
+              disabled={
+                isGenerating ||
+                (activeStep === 3 && loadingTree) ||
+                (!validByStep[activeStep] && !(activeStep === 6 && needsPerformanceIndicators))
+              }
+              aria-describedby={activeStep === 6 && needsPerformanceIndicators ? 'performance-required-notice' : undefined}
+              aria-label={activeStep === 6 && needsPerformanceIndicators ? 'Add performance indicators to continue' : `Continue to ${nextStepLabel.toLowerCase()}`}
               onClick={() => {
-                const next = visibleSteps[progressStepIndex + 1];
-                if (next) goToStep(next.id);
+                if (activeStep === 6 && needsPerformanceIndicators && onAddIndicatorsClick) {
+                  playSound('tap');
+                  navigator.vibrate?.(8);
+                  onAddIndicatorsClick();
+                  return;
+                }
+                if (nextStep) {
+                  playSound('navigate');
+                  navigator.vibrate?.(10);
+                  goToStep(nextStep.id);
+                }
               }}
             >
               <span>
-                {activeStep === 1
-                  ? 'Continue to Class & Subject'
-                  : activeStep === 2
-                    ? (isLearnerNotes ? 'Continue to Topic' : 'Continue to Academic Week')
-                    : activeStep === 3
-                      ? 'Continue to Topic'
-                      : activeStep === 4
-                        ? 'Continue to Indicators'
-                        : activeStep === 5
-                          ? (isLearnerNotes ? 'Review Learner Notes' : 'Continue to Teaching Time')
-                          : activeStep === 6
-                            ? 'Continue to Class Context'
-                            : 'Review & Finalize'}
+                {activeStep === 6 && needsPerformanceIndicators
+                  ? 'Add indicators'
+                  : `Continue to ${nextStepLabel.toLowerCase()}`}
               </span>
               <ArrowRight size={17} aria-hidden="true" />
             </button>
@@ -125,27 +133,31 @@ export default function WizardNavigationDock({
               type="button"
               className="btn-dock-action btn-dock-next btn-dock-generate"
               disabled={!isAllValid || isGenerating || rateLimitBlocked || performanceIndicatorRateLimited}
-              onClick={handleSubmit}
+              onClick={() => {
+                playSound('success');
+                navigator.vibrate?.([15, 30, 15]);
+                handleSubmit();
+              }}
             >
               {isGenerating ? (
                 <>
                   <RefreshCw className="spin-icon" size={16} />
-                  <span>{isLearnerNotes ? 'Generating Notes…' : 'Synthesizing Plan…'}</span>
+                  <span>{isLearnerNotes ? 'Generating notes…' : 'Synthesizing plan…'}</span>
                 </>
               ) : generateError ? (
                 <>
                   <RefreshCw size={16} />
-                  <span>Retry Generation</span>
+                  <span>Retry generation</span>
                 </>
               ) : (
                 <>
                   <Sparkles size={16} />
                   <span>
                     {docType === 'lesson_plan'
-                      ? 'Generate Weekly Lesson Plan'
+                      ? 'Generate weekly lesson plan'
                       : docType === 'coverage_plan'
-                        ? 'Generate Full Coverage Plan'
-                        : 'Generate Learner Notes'}
+                        ? 'Generate full coverage plan'
+                        : 'Generate learner notes'}
                   </span>
                 </>
               )}

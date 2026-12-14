@@ -104,19 +104,34 @@ class TenantMiddleware:
         from accounts.models import School
 
         host = request.get_host().split(':')[0].lower()
-        parent_host = getattr(settings, 'PARENT_HOST', 'genesisengine.org')
+        parent_hosts = getattr(settings, 'PARENT_HOSTS', None)
+        if not parent_hosts:
+            configured_parent = getattr(settings, 'PARENT_HOST', 'genesisengine.org')
+            parent_hosts = [p.strip() for p in str(configured_parent).split(',') if p.strip()]
 
-        if host == parent_host or host == f"www.{parent_host}":
-            return None  # Root domain — no school context
+        learn_hosts = getattr(settings, 'LEARN_HOSTS', [])
 
-        if host.endswith(f".{parent_host}"):
-            subdomain = host.replace(f".{parent_host}", "")
-        else:
+        # Check if root domain on any recognized platform domain
+        for p in parent_hosts:
+            if host == p or host == f"www.{p}":
+                return None  # Root domain — no school context
+
+        # Check if Learn workspace app on any recognized platform domain
+        if host in learn_hosts or host.startswith('learn.'):
+            return None  # Learn workspace app — no school context
+
+        subdomain = None
+        for p in parent_hosts:
+            if host.endswith(f".{p}"):
+                subdomain = host[:-len(p)-1]
+                break
+
+        if not subdomain:
             # Fallback for localhost or bare domains
             parts = host.split('.')
             subdomain = parts[0]
 
-        if subdomain in ('localhost', 'www', '127', '0'):
+        if subdomain in ('localhost', 'www', '127', '0', 'learn') or host in parent_hosts:
             return None
 
         school = School.objects.filter(subdomain=subdomain).first()

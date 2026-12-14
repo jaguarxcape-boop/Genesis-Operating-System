@@ -104,10 +104,10 @@ export default function Step6TeachingTime({
       </div>
 
       <div className="wizard-step-footer step-footer-split mt-4">
-        <button type="button" className="btn-wizard-back" onClick={() => goToStep(5)}>
+        <button type="button" className="btn-wizard-back" onClick={() => goToStep(6)}>
           <ArrowLeft size={16} /><span>Back to Indicators</span>
         </button>
-        <button type="button" className="btn-wizard-next" disabled={!isStep6Valid} onClick={() => goToStep(7)}>
+        <button type="button" className="btn-wizard-next" disabled={!isStep6Valid} onClick={() => goToStep(8)}>
           <span>Next: Class details</span><ArrowRight size={17} />
         </button>
       </div>

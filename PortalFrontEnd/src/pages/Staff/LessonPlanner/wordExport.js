@@ -68,12 +68,27 @@ function sheetContentWidth(sheet) {
 }
 
 function isWideLessonPlan(sheet) {
+  if (sheet.dataset?.pageOrientation === 'portrait') return false;
+  if (sheet.dataset?.pageOrientation === 'landscape') return true;
   if (sheet.classList.contains('weekly-plan-view--detailed')) return false;
   if (sheet.classList.contains('weekly-plan-view--consolidated')) return true;
   return Boolean(sheet.querySelector('.ges-activities-table'));
 }
 
 const MODERN_COLOR_FUNCTION = /\b(?:oklab|oklch|lab|lch|color-mix|color)\(/i;
+
+function cssColorToHex(color) {
+  if (!color || typeof color !== 'string') return null;
+  const trimmed = color.trim();
+  const hexMatch = trimmed.match(/^#([0-9a-f]{6})$/i);
+  if (hexMatch) return hexMatch[1].toUpperCase();
+  const rgbMatch = trimmed.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+  if (rgbMatch) {
+    const toHex = (n) => Math.max(0, Math.min(255, Number(n))).toString(16).padStart(2, '0');
+    return `${toHex(rgbMatch[1])}${toHex(rgbMatch[2])}${toHex(rgbMatch[3])}`.toUpperCase();
+  }
+  return null;
+}
 
 function cssColorToRgba(color, canvasContext) {
   canvasContext.clearRect(0, 0, 1, 1);
@@ -337,7 +352,13 @@ function convertTableCell(cellEl, isHeader = false, width = undefined) {
   }
 
   let fill = undefined;
-  if (isHeader) {
+  const customFill = cellEl.dataset?.docxFill?.replace(/^#/, '').trim();
+  const inlineBg = cssColorToHex(cellEl.style?.backgroundColor);
+  if (customFill && /^[0-9A-Fa-f]{6}$/.test(customFill)) {
+    fill = customFill.toUpperCase();
+  } else if (inlineBg && inlineBg !== 'FFFFFF') {
+    fill = inlineBg;
+  } else if (isHeader) {
     fill = HEADER_BG;
   } else if (isHighlight) {
     fill = HIGHLIGHT_BG;
@@ -367,13 +388,22 @@ function convertTable(tableEl, availableWidth) {
     (total, cell) => total + Math.max(1, Number(cell.getAttribute('colspan') || 1)),
     0,
   ));
+  const colEls = Array.from(tableEl.querySelectorAll('colgroup > col'));
   const declaredWidths = [];
-  firstRowCells.forEach((cell) => {
-    const span = Math.max(1, Number(cell.getAttribute('colspan') || 1));
-    const match = cell.style.width?.match(/([\d.]+)%/);
-    const share = match ? Number(match[1]) / span : null;
-    for (let index = 0; index < span; index += 1) declaredWidths.push(share);
-  });
+  if (colEls.length === columnCount) {
+    colEls.forEach((col) => {
+      const pctMatch = col.style.width?.match(/([\d.]+)%/);
+      const pxMatch = col.style.width?.match(/([\d.]+)px/);
+      declaredWidths.push(pctMatch ? Number(pctMatch[1]) : (pxMatch ? Number(pxMatch[1]) : null));
+    });
+  } else {
+    firstRowCells.forEach((cell) => {
+      const span = Math.max(1, Number(cell.getAttribute('colspan') || 1));
+      const match = cell.style.width?.match(/([\d.]+)%/);
+      const share = match ? Number(match[1]) / span : null;
+      for (let index = 0; index < span; index += 1) declaredWidths.push(share);
+    });
+  }
   const knownTotal = declaredWidths.reduce((total, width) => total + (width || 0), 0);
   const missingCount = declaredWidths.filter((width) => !width).length;
   const missingShare = missingCount ? Math.max(0, 100 - knownTotal) / missingCount : 0;

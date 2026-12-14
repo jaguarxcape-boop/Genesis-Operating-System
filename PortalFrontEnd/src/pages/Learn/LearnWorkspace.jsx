@@ -1,21 +1,26 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Link, Navigate, NavLink, Route, Routes, useLocation, useSearchParams } from 'react-router-dom';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, Navigate, Route, Routes, useBeforeUnload, useBlocker, useLocation, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import {
   ArrowRight,
-  ArrowUpRight,
   BookOpen,
   BookOpenCheck,
   CalendarDays,
   Check,
   CheckCircle2,
+  ClipboardCheck,
   ChevronLeft,
+  ChevronDown,
   ChevronRight,
+  Ellipsis,
   FileCheck,
   FileText,
+  GraduationCap,
   History,
   Layers,
+  Menu,
   Moon,
+  Newspaper,
   NotebookPen,
   Printer,
   ShieldCheck,
@@ -24,16 +29,42 @@ import {
   Sun,
   Volume2,
   VolumeX,
+  UsersRound,
+  X,
 } from 'lucide-react';
 import { useThemeStore } from '../../store/themeStore';
 import { useSound } from '../../hooks/useSound';
-import { getPublicSavedPlans } from '../../utils/publicLessonStorage';
+import FeaturedBadges from '../../components/Marketing/FeaturedBadges';
+import { getPublicSavedPlans, PUBLIC_LESSON_STORAGE_UPDATED } from '../../utils/publicLessonStorage';
+import { getQuestionHistorySummaries } from '../../utils/publicQuestionHistory';
 import alluFamousPortrait from '../../assets/team/allu-famous.jpg';
 import gideonAduFreduahPortrait from '../../assets/team/gideon-adu-freduah.jpeg';
 import oforiRebeccaPortrait from '../../assets/team/ofori-rebecca.jpg';
 import LessonPlanner from '../Staff/LessonPlanner/LessonPlanner';
+import NotFound from '../Common/NotFound';
 import PrivacyPolicy from '../Marketing/PrivacyPolicy';
+import BlogList from './BlogList';
+import BlogDetail from './BlogDetail';
+import PublicQuestionGenerator from './PublicQuestionGenerator';
+import { getLearnPageMetadata, LEARN_PATHS } from './learnRoutes';
 import './LearnWorkspace.css';
+
+const NAV_ICONS = {
+  home: BookOpen,
+  assessment: ClipboardCheck,
+  subjective: NotebookPen,
+  learning: GraduationCap,
+  create: FileText,
+  guide: BookOpenCheck,
+  materials: History,
+  blog: Newspaper,
+  'ai-coach': Sparkles,
+  lesson: CalendarDays,
+  notes: NotebookPen,
+  more: Ellipsis,
+  team: UsersRound,
+  privacy: ShieldCheck,
+};
 
 function useLocalPlans() {
   const [plans, setPlans] = useState(() => getPublicSavedPlans());
@@ -42,9 +73,11 @@ function useLocalPlans() {
     const refresh = () => setPlans(getPublicSavedPlans());
     window.addEventListener('focus', refresh);
     window.addEventListener('storage', refresh);
+    window.addEventListener(PUBLIC_LESSON_STORAGE_UPDATED, refresh);
     return () => {
       window.removeEventListener('focus', refresh);
       window.removeEventListener('storage', refresh);
+      window.removeEventListener(PUBLIC_LESSON_STORAGE_UPDATED, refresh);
     };
   }, []);
 
@@ -52,113 +85,116 @@ function useLocalPlans() {
 }
 
 function Dashboard() {
-  const { playClick, playNavigate } = useSound();
-  const teamMembers = [
-    {
-      name: 'Gideon Adu Freduah',
-      photo: gideonAduFreduahPortrait,
-      title: 'Founder & Lead Developer',
-      bio: 'A software developer and licensed Mathematics and ICT teacher, Gideon brings experience in both technology and education to building GenesisOS.',
-      linkedin: 'https://gh.linkedin.com/in/gideon-adu-freduah-3321361a8',
-    },
-    {
-      name: 'Allu Famous',
-      photo: alluFamousPortrait,
-      title: 'Licensed Pedagogical Facilitator, TTAG Volta Coordinator',
-      bio: 'With more than 10 years of teaching experience, Allu brings licensed pedagogical expertise across Mathematics, English, Science, and Computing. He currently serves as the TTAG Volta Coordinator.',
-    },
-    {
-      name: 'Ofori Rebecca',
-      photo: oforiRebeccaPortrait,
-      title: 'Licensed Pedagogical Facilitator',
-      bio: 'Ofori Rebecca is a licensed pedagogical facilitator with more than 5 years of experience, bringing practical classroom knowledge and a strong grounding in pedagogy to the GenesisOs AI Coach team.',
-    },
-  ];
-
+  const { playSelect } = useSound();
   return (
-    <div className="learn-dashboard learn-home-page">
-      <section className="learn-welcome-card" aria-labelledby="learn-home-title">
-        <div className="learn-welcome-copy">
-          <span className="learn-eyebrow">GENESIS LEARN <span aria-hidden="true">/</span> GHANA BASIC SCHOOLS</span>
-          <h1 id="learn-home-title">Plan your teaching. Prepare learners to learn.</h1>
-          <p>Use your class and NaCCA curriculum to prepare a lesson plan or clear notes for your learners. Review and edit each draft before using it in class.</p>
-          <div className="learn-welcome-actions">
-            <Link className="learn-primary-action" to="/create" onClick={() => playClick()}>
-              Choose what to create <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-            <Link className="learn-secondary-action" to="/guide" onClick={() => playNavigate()}>
-              See how it works
-            </Link>
-          </div>
-        </div>
-        <div className="learn-home-aside" aria-label="GenesisOs AI Coach is for Ghanaian Basic School teachers">
-          <span className="learn-home-aside-icon"><BookOpenCheck size={25} aria-hidden="true" /></span>
-          <span className="learn-home-aside-label">A practical teacher workspace</span>
-          <strong>From curriculum choice to classroom-ready material.</strong>
-          <span className="learn-home-aside-caption">Make a plan, prepare learner notes, and keep your work together.</span>
-        </div>
-      </section>
-      <section className="learn-home-next" aria-label="Next step">
-        <div>
-          <span className="learn-eyebrow">READY WHEN YOU ARE</span>
-          <h2>Start with what you need today.</h2>
-          <p>Choose a lesson plan or learner notes. The next page will guide you through the details.</p>
-        </div>
-        <Link className="learn-primary-action" to="/create" onClick={() => playClick()}>
-          Go to create <ArrowRight size={16} aria-hidden="true" />
+    <section className="learn-page learn-audience-home" aria-labelledby="learn-category-title">
+      <div className="learn-page-intro">
+        <span className="learn-eyebrow">WELCOME TO GENESISOS</span>
+        <h1 id="learn-category-title">What are you here to do today?</h1>
+        <p>Choose a path to get started. You can come back and choose differently anytime.</p>
+      </div>
+      <div className="learn-audience-grid">
+        <Link
+          className="learn-audience-card learn-audience-card--student"
+          to={`${LEARN_PATHS.AI_COACH}?mode=single&stage=subject`}
+          onClick={() => playSelect()}
+        >
+          <span className="learn-audience-icon"><BookOpen size={28} strokeWidth={1.8} aria-hidden="true" /></span>
+          <span className="learn-audience-kicker">FOR YOUR OWN LEARNING</span>
+          <strong>I’m learning</strong>
+          <span className="learn-audience-description">Practice questions on one topic, then check the answers and explanations.</span>
+          <span className="learn-audience-action">Practice questions <ArrowRight size={18} aria-hidden="true" /></span>
         </Link>
-      </section>
-      <section className="learn-home-shortcuts" aria-label="Quick ways to create a material">
-        <Link className="learn-home-shortcut" to="/create?type=lesson_plan" onClick={() => playClick()}>
-          <CalendarDays size={18} aria-hidden="true" />
-          <span><strong>Lesson plan</strong><small>One lesson or a full week</small></span>
-          <ArrowUpRight size={15} aria-hidden="true" />
+        <Link
+          className="learn-audience-card learn-audience-card--teacher"
+          to={LEARN_PATHS.CREATE}
+          onClick={() => playSelect()}
+        >
+          <span className="learn-audience-icon"><GraduationCap size={28} strokeWidth={1.8} aria-hidden="true" /></span>
+          <span className="learn-audience-kicker">FOR YOUR CLASSROOM</span>
+          <strong>I’m teaching</strong>
+          <span className="learn-audience-description">Create questions for your class, lesson plans, and learner notes.</span>
+          <span className="learn-audience-action">Choose teaching tools <ArrowRight size={18} aria-hidden="true" /></span>
         </Link>
-        <Link className="learn-home-shortcut" to="/create?type=learner_notes" onClick={() => playClick()}>
-          <NotebookPen size={18} aria-hidden="true" />
-          <span><strong>Learner notes</strong><small>Study notes for your class</small></span>
-          <ArrowUpRight size={15} aria-hidden="true" />
-        </Link>
-      </section>
-      <section className="learn-team-section" aria-labelledby="learn-team-title">
-        <div className="learn-team-heading">
-          <span className="learn-eyebrow">THE PEOPLE BEHIND THE WORK</span>
-          <h2 id="learn-team-title">Meet the team behind the GenesisOS AI Coach</h2>
-          <p>Built by people who care about making teaching and learning better.</p>
-        </div>
-        <ul className="learn-team-grid">
-          {teamMembers.map(({ name, photo, title, bio, linkedin }) => (
-            <li className="learn-team-card" key={name}>
-              {photo ? (
-                <img className="learn-team-avatar learn-team-avatar-photo" src={photo} alt={`${name} portrait`} />
-              ) : (
-                <span className="learn-team-avatar" aria-hidden="true">
-                  {name.split(' ').map((part) => part[0]).join('').slice(0, 2)}
-                </span>
-              )}
-              <div className="learn-team-copy">
-                <span className="learn-team-name">{name}</span>
-                {title && <span className="learn-team-title">{title}</span>}
-                {bio && <p className="learn-team-bio">{bio}</p>}
-                {linkedin && (
-                  <a className="learn-team-social" href={linkedin} target="_blank" rel="noreferrer" aria-label={`${name} on LinkedIn (opens in a new tab)`}>
-                    <span className="learn-linkedin-mark" aria-hidden="true">in</span> LinkedIn
-                  </a>
-                )}
-              </div>
-            </li>
-          ))}
-        </ul>
-        <Link className="learn-team-more" to="/team" onClick={() => playNavigate()}>
-          Get to know the team <ArrowRight size={16} aria-hidden="true" />
-        </Link>
-      </section>
-    </div>
+      </div>
+    </section>
   );
 }
 
-function CreateChoices() {
+function DashboardToolCard({ to, icon: Icon, title, description, action }) {
   const { playSelect } = useSound();
+  return (
+    <Link className="learn-dashboard-tool-card" to={to} onClick={() => playSelect()}>
+      <span className="learn-dashboard-tool-icon"><Icon size={24} strokeWidth={1.8} aria-hidden="true" /></span>
+      <strong>{title}</strong>
+      <span className="learn-category-description">{description}</span>
+      <span className="learn-category-action">{action}<ArrowRight size={18} aria-hidden="true" /></span>
+    </Link>
+  );
+}
+
+function CategoryDashboard({ title, description, category, children }) {
+  const { playNavigate } = useSound();
+  return (
+    <section className="learn-page learn-category-dashboard" aria-labelledby="learn-dashboard-title">
+      <Link className="learn-category-back" to="/" onClick={() => playNavigate()}>
+        <ChevronLeft size={17} aria-hidden="true" /> All tools
+      </Link>
+      <div className="learn-page-intro">
+        <span className="learn-eyebrow">{category}</span>
+        <h1 id="learn-dashboard-title">{title}</h1>
+        <p>{description}</p>
+      </div>
+      <div className="learn-dashboard-tool-grid">{children}</div>
+    </section>
+  );
+}
+
+function AssessmentDashboard() {
+  return (
+    <CategoryDashboard
+      category="ASSESSMENT"
+      title="Assessment Tools"
+      description="Create questions and assessment materials to evaluate learner understanding."
+    >
+      <DashboardToolCard
+        to={LEARN_PATHS.AI_COACH}
+        icon={ClipboardCheck}
+        title="Question Generator"
+        description="Build curriculum-aligned practice and written-response assessments."
+        action="Open question generator"
+      />
+    </CategoryDashboard>
+  );
+}
+
+function LearningDashboard() {
+  return (
+    <CategoryDashboard
+      category="LEARNING"
+      title="Learning Tools"
+      description="Prepare teaching and learning materials for your classroom."
+    >
+      <DashboardToolCard
+        to="/create?type=lesson_plan"
+        icon={CalendarDays}
+        title="Lesson Plan"
+        description="Plan what to teach, how to teach it, and what learners should achieve."
+        action="Create a lesson plan"
+      />
+      <DashboardToolCard
+        to="/create?type=learner_notes"
+        icon={NotebookPen}
+        title="Learner Notes"
+        description="Prepare clear, curriculum-based notes learners can understand and revise."
+        action="Create learner notes"
+      />
+    </CategoryDashboard>
+  );
+}
+
+function CreateChoices({ isHome = false }) {
+  const { playSelect, playNavigate } = useSound();
   const choices = [
     {
       id: 'lesson-plan',
@@ -180,16 +216,29 @@ function CreateChoices() {
       action: 'Create study notes',
       to: '/create?type=learner_notes',
     },
+    {
+      id: 'assessment-tools',
+      icon: ClipboardCheck,
+      eyebrow: 'FOR YOUR CLASSROOM',
+      title: 'Assessment tools',
+      description: 'Make questions and quizzes to check what learners understand.',
+      details: 'Create objective questions for one topic or build assessments across several topics.',
+      action: 'Create assessment tools',
+      to: LEARN_PATHS.ASSESSMENT,
+    },
   ];
 
   return (
-    <section className="learn-page learn-create-page" aria-labelledby="learn-create-title">
+    <section className={`learn-page learn-create-page${isHome ? ' learn-home-create-page' : ''}`} aria-labelledby="learn-create-title">
       <div className="learn-page-intro">
-        <span className="learn-eyebrow">CREATE MATERIALS</span>
-        <h1 id="learn-create-title">What would you like to create?</h1>
-        <p>Choose what you need. Whether you are preparing to teach or helping learners study, we will guide you through the process.</p>
+        <h1 id="learn-create-title">What NaCCA-aligned material would you like to create?</h1>
+        <p>
+          {isHome
+            ? 'Create NaCCA-aligned lesson plans and learner notes for your class. Choose a starting point, then review and edit your draft before using it.'
+            : 'Choose what you need. Whether you are preparing to teach or helping learners study, we will guide you through the process.'}
+        </p>
       </div>
-      <div className="learn-choice-grid learn-choice-grid--two">
+      <div className="learn-choice-grid learn-choice-grid--three">
         {choices.map(({ id, icon: Icon, eyebrow, title, description, details, action, to }) => (
           <Link
             className={`learn-choice-card learn-choice-card--${id}`}
@@ -208,6 +257,20 @@ function CreateChoices() {
           </Link>
         ))}
       </div>
+      {isHome && (
+        <aside className="learn-home-context" aria-label="Curriculum alignment and review">
+          <span className="learn-home-context-icon"><ShieldCheck size={19} aria-hidden="true" /></span>
+          <div className="learn-home-context-copy">
+            <strong>Grounded in Ghana’s NaCCA curriculum. Reviewed by you.</strong>
+            <p>Choose your class, subject, strand, and indicator. Check and edit every draft before classroom use.</p>
+          </div>
+          <nav className="learn-home-context-links" aria-label="Learn more">
+            <Link to="/guide" onClick={() => playNavigate()}>How it works <ArrowRight size={15} aria-hidden="true" /></Link>
+            <Link to="/team" onClick={() => playNavigate()}>Meet the team <ArrowRight size={15} aria-hidden="true" /></Link>
+          </nav>
+        </aside>
+      )}
+      {isHome && <FeaturedBadges site="ai_coach" />}
     </section>
   );
 }
@@ -221,7 +284,7 @@ function TeamPage() {
       photo: gideonAduFreduahPortrait,
       title: 'Founder & Lead Developer',
       imageAlt: 'Portrait of Gideon Adu Freduah',
-      bio: 'Gideon is a software developer and licensed Mathematics and ICT teacher. He founded GenesisOS and leads its development, bringing together experience in technology and education to build practical digital tools for Ghanaian schools.',
+      bio: 'Gideon is a software developer and licensed Mathematics and ICT teacher. He founded GenesisOs and leads its development, bringing together experience in technology and education to build practical digital tools for Ghanaian schools.',
       linkedin: 'https://gh.linkedin.com/in/gideon-adu-freduah-3321361a8',
     },
     {
@@ -301,7 +364,7 @@ function GettingStartedPage() {
       badge: 'Step 2 · Curriculum Alignment',
       title: 'Select your class and curriculum',
       detail: 'Choose your basic school grade (KG through JHS 3), subject, strand, and exact NaCCA indicator or topic you are teaching.',
-      tags: ['Basic 1 – JHS 3', 'NaCCA Strands', 'Direct Code Match'],
+      tags: ['Basic 1 to JHS 3', 'NaCCA Strands', 'Direct Code Match'],
       icon: Sliders,
     },
     {
@@ -364,13 +427,13 @@ function GettingStartedPage() {
   return (
     <section className="learn-page learn-guide-page" aria-labelledby="learn-guide-title">
       <div className="learn-page-intro">
-        <span className="learn-eyebrow">HOW GENESIS LEARN WORKS</span>
+        <span className="learn-eyebrow">HOW GENESISOS AI COACH WORKS</span>
         <h1 id="learn-guide-title">Three steps from curriculum to classroom</h1>
         <p>You stay in control. Start with your curriculum selection, then check and adjust the material for your learners.</p>
       </div>
 
       <div className="learn-guide-showcase">
-        {/* Left Column: Connected Vertical Timeline (Direction B) */}
+        {/* Left Column: Connected Vertical Timeline */}
         <div className="learn-timeline-column">
           <div className="learn-timeline-header">
             <span className="learn-timeline-caption">WORKFLOW ROADMAP</span>
@@ -427,7 +490,7 @@ function GettingStartedPage() {
           </div>
         </div>
 
-        {/* Right Column: Interactive Split Showcase (Direction C) */}
+        {/* Right Column: Interactive Split Showcase */}
         <div className="learn-preview-column">
           <div className="learn-preview-card" role="tabpanel" id={`panel-${currentStep.id}`} aria-labelledby={`tab-${currentStep.id}`}>
             {/* Topbar / Window header */}
@@ -463,7 +526,7 @@ function GettingStartedPage() {
                       className="learn-sim-option-card is-primary"
                     >
                       <div className="learn-sim-option-icon">
-                        <CalendarDays size={20} />
+                        <CalendarDays size={20} aria-hidden="true" />
                       </div>
                       <div className="learn-sim-option-info">
                         <div className="learn-sim-option-top">
@@ -472,7 +535,7 @@ function GettingStartedPage() {
                         </div>
                         <p>One lesson or a full week with Starter, Main, and Reflection phases.</p>
                       </div>
-                      <ArrowRight size={16} className="learn-sim-option-arrow" />
+                      <ArrowRight size={16} className="learn-sim-option-arrow" aria-hidden="true" />
                     </Link>
 
                     <Link
@@ -481,7 +544,7 @@ function GettingStartedPage() {
                       className="learn-sim-option-card"
                     >
                       <div className="learn-sim-option-icon is-notes">
-                        <NotebookPen size={20} />
+                        <NotebookPen size={20} aria-hidden="true" />
                       </div>
                       <div className="learn-sim-option-info">
                         <div className="learn-sim-option-top">
@@ -490,7 +553,7 @@ function GettingStartedPage() {
                         </div>
                         <p>Concise explanations, key definitions, examples, and classroom exercises.</p>
                       </div>
-                      <ArrowRight size={16} className="learn-sim-option-arrow" />
+                      <ArrowRight size={16} className="learn-sim-option-arrow" aria-hidden="true" />
                     </Link>
                   </div>
                 </div>
@@ -526,7 +589,7 @@ function GettingStartedPage() {
                     <div className="learn-sim-indicator-box">
                       <div className="learn-sim-indicator-badge">
                         <span className="learn-sim-code">B7.1.1.1.1</span>
-                        <span className="learn-sim-verified"><Check size={12} /> Official NaCCA Code</span>
+                        <span className="learn-sim-verified"><Check size={12} aria-hidden="true" /> Official NaCCA Code</span>
                       </div>
                       <p className="learn-sim-indicator-text">
                         Examine parts of the computer system unit (CPU, RAM, Motherboard, Power Supply) and explain their primary functions in data processing.
@@ -596,7 +659,7 @@ function GettingStartedPage() {
                   onClick={handlePrevStep}
                   aria-label="Previous step"
                 >
-                  <ChevronLeft size={16} /> Previous
+                  <ChevronLeft size={16} aria-hidden="true" /> Previous
                 </button>
                 <button
                   type="button"
@@ -605,7 +668,7 @@ function GettingStartedPage() {
                   onClick={handleNextStep}
                   aria-label="Next step"
                 >
-                  Next <ChevronRight size={16} />
+                  Next <ChevronRight size={16} aria-hidden="true" />
                 </button>
               </div>
               <Link
@@ -613,13 +676,12 @@ function GettingStartedPage() {
                 className="learn-preview-cta"
                 onClick={() => playClick()}
               >
-                Start this step <ArrowRight size={14} />
+                Start this step <ArrowRight size={14} aria-hidden="true" />
               </Link>
             </div>
           </div>
         </div>
       </div>
-
 
       <div className="learn-guide-bottom-bar">
         <Link className="learn-primary-action learn-guide-cta" to="/create" onClick={() => playClick()}>
@@ -632,7 +694,8 @@ function GettingStartedPage() {
     </section>
   );
 }
-function CreateMaterial() {
+
+function CreateMaterial({ onWorkflowStateChange }) {
   const [searchParams] = useSearchParams();
   const requestedType = searchParams.get('type');
   const initialDocType = ['lesson_plan', 'learner_notes', 'coverage_plan'].includes(requestedType)
@@ -644,10 +707,11 @@ function CreateMaterial() {
   return (
     <section className="learn-tool-page">
       <LessonPlanner
-        key={initialDocType || 'default'}
+        key={initialDocType}
         isPublic
         standalone
         initialDocType={initialDocType}
+        onWorkflowStateChange={onWorkflowStateChange}
       />
     </section>
   );
@@ -666,65 +730,368 @@ function MaterialsLibrary() {
   );
 }
 
-function WorkspaceNav() {
-  const { playNavigate } = useSound();
+function WorkspaceNav({ isCollapsed, isMobileOpen, isMobileViewport, onNavigate, onOpenNavigation, onExpandNavigation, sidebarRef }) {
+  const { playNavigate, playClick } = useSound();
   const location = useLocation();
-  const activePage = location.pathname === '/'
-    ? 'home'
-    : location.pathname === '/materials'
-      ? 'materials'
-      : location.pathname === '/guide'
-        ? 'guide'
-        : location.pathname === '/create'
-          ? 'create'
-          : '';
+  const currentSearchParams = new URLSearchParams(location.search);
+  const isSavedLessonPlansActive = location.pathname === LEARN_PATHS.MATERIALS;
+  const isSavedAssessmentToolsActive = location.pathname === LEARN_PATHS.AI_COACH
+    && currentSearchParams.get('view') === 'history';
+  const isSavedActive = isSavedLessonPlansActive || isSavedAssessmentToolsActive;
 
-  const navItems = [
-    { id: 'home', label: 'Home', mobileLabel: 'Home', to: '/', icon: BookOpen },
-    { id: 'create', label: 'Create materials', mobileLabel: 'Create', to: '/create', icon: FileText },
-    { id: 'guide', label: 'How it works', mobileLabel: 'Guide', to: '/guide', icon: BookOpenCheck },
-    { id: 'materials', label: 'Saved materials', mobileLabel: 'Library', to: '/materials', icon: History },
+  const [isCreateExpanded, setIsCreateExpanded] = useState(() => (
+    [LEARN_PATHS.CREATE, LEARN_PATHS.ASSESSMENT, LEARN_PATHS.LEARNING, LEARN_PATHS.AI_COACH].includes(location.pathname)
+    && !isSavedAssessmentToolsActive
+  ));
+  const [isSavedExpanded, setIsSavedExpanded] = useState(() => isSavedActive);
+  const [isMoreExpanded, setIsMoreExpanded] = useState(false);
+  const [isSavedPopupOpen, setIsSavedPopupOpen] = useState(false);
+  const [savedPopupPosition, setSavedPopupPosition] = useState({ left: 12, caretX: 120 });
+  const savedPopupRef = useRef(null);
+  const savedMobileButtonRef = useRef(null);
+
+  const createPaths = [LEARN_PATHS.CREATE, LEARN_PATHS.ASSESSMENT, LEARN_PATHS.LEARNING, LEARN_PATHS.AI_COACH];
+  const morePaths = [LEARN_PATHS.GUIDE, LEARN_PATHS.BLOG, LEARN_PATHS.TEAM, LEARN_PATHS.PRIVACY];
+  const isCreateActive = createPaths.includes(location.pathname) && !isSavedAssessmentToolsActive;
+  const isMoreActive = morePaths.some((path) => location.pathname === path || location.pathname.startsWith(`${path}/`));
+  const isCreateSubnavExpanded = !isCollapsed && isCreateExpanded;
+  const isSavedSubnavExpanded = !isCollapsed && isSavedExpanded;
+  const isMoreSubnavExpanded = !isCollapsed && isMoreExpanded;
+  const playAndClose = () => { playNavigate(); setIsSavedPopupOpen(false); if (isMobileOpen) onNavigate({ focusMain: true }); };
+
+  useEffect(() => {
+    if (isCreateActive) setIsCreateExpanded(true);
+    if (isSavedActive) setIsSavedExpanded(true);
+    if (isMoreActive) setIsMoreExpanded(true);
+  }, [isCreateActive, isSavedActive, isMoreActive]);
+
+  useEffect(() => {
+    setIsSavedPopupOpen(false);
+  }, [location.pathname, location.search]);
+
+  useEffect(() => {
+    if (!isSavedPopupOpen) return undefined;
+
+    const updatePopupPosition = () => {
+      const triggerEl = savedMobileButtonRef.current;
+      if (!triggerEl) return;
+      const rect = triggerEl.getBoundingClientRect();
+      const viewportWidth = window.innerWidth;
+      const popupWidth = savedPopupRef.current?.offsetWidth || Math.min(256, viewportWidth - 24);
+      const triggerCenter = rect.left + rect.width / 2;
+      const maxLeft = Math.max(12, viewportWidth - popupWidth - 12);
+      const left = Math.min(Math.max(12, triggerCenter - popupWidth / 2), maxLeft);
+      const caretX = Math.min(Math.max(triggerCenter - left, 22), popupWidth - 22);
+      setSavedPopupPosition({ left: Math.round(left), caretX: Math.round(caretX) });
+    };
+
+    updatePopupPosition();
+    const navEl = triggerElParent();
+    function triggerElParent() {
+      return savedMobileButtonRef.current?.closest('.learn-mobile-nav') || null;
+    }
+
+    const handlePointerDown = (event) => {
+      if (
+        savedPopupRef.current?.contains(event.target)
+        || savedMobileButtonRef.current?.contains(event.target)
+      ) {
+        return;
+      }
+      setIsSavedPopupOpen(false);
+    };
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setIsSavedPopupOpen(false);
+        savedMobileButtonRef.current?.focus();
+      }
+    };
+
+    window.addEventListener('resize', updatePopupPosition);
+    navEl?.addEventListener('scroll', updatePopupPosition, { passive: true });
+    document.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('resize', updatePopupPosition);
+      navEl?.removeEventListener('scroll', updatePopupPosition);
+      document.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isSavedPopupOpen]);
+
+  const renderNavLink = ({ id, label, path, end = true, className = '' }) => {
+    const Icon = NAV_ICONS[id];
+    const [targetPath, targetQuery = ''] = path.split('?');
+    const targetParams = new URLSearchParams(targetQuery);
+    const currentParams = new URLSearchParams(location.search);
+    const isSelected = targetQuery
+      ? location.pathname === targetPath && [...targetParams.entries()].every(([key, value]) => currentParams.get(key) === value)
+      : location.pathname === targetPath || (!end && location.pathname.startsWith(`${targetPath}/`));
+    return (
+      <Link
+        key={`${id}-${path}`}
+        to={path}
+        className={`learn-nav-link${isSelected ? ' is-active' : ''}${className ? ` ${className}` : ''}`}
+        aria-label={label}
+        aria-current={isSelected ? 'page' : undefined}
+        title={isCollapsed ? label : undefined}
+        onClick={playAndClose}
+      >
+        <Icon size={18} aria-hidden="true" />
+        <span className="learn-nav-label">{label}</span>
+      </Link>
+    );
+  };
+
+  const createLinks = [
+    { id: 'lesson', label: 'Lesson Plan', path: `${LEARN_PATHS.CREATE}?type=lesson_plan` },
+    { id: 'notes', label: 'Learning Notes', path: `${LEARN_PATHS.CREATE}?type=learner_notes` },
+    { id: 'assessment', label: 'Assessment Tools', path: LEARN_PATHS.ASSESSMENT },
+    { id: 'subjective', label: 'Subjective Questions', path: `${LEARN_PATHS.AI_COACH}?format=subjective` },
+  ];
+  const savedLinks = [
+    { id: 'lesson', label: 'Saved lesson plans', path: LEARN_PATHS.MATERIALS },
+    { id: 'assessment', label: 'Saved assessment tools', path: `${LEARN_PATHS.AI_COACH}?view=history` },
+  ];
+  const moreLinks = [
+    { id: 'guide', label: 'How it works', path: LEARN_PATHS.GUIDE },
+    { id: 'blog', label: 'Blog', path: LEARN_PATHS.BLOG },
+    { id: 'team', label: 'Meet the team', path: LEARN_PATHS.TEAM },
+    { id: 'privacy', label: 'Privacy', path: LEARN_PATHS.PRIVACY },
   ];
 
   return (
     <>
-      <aside className="learn-sidebar" aria-label="Learn app navigation">
+      <aside
+        ref={sidebarRef}
+        id="learn-sidebar"
+        className={`learn-sidebar${isCollapsed ? ' is-collapsed' : ' is-expanded'}${isMobileOpen ? ' is-mobile-open' : ''}`}
+        role={isMobileOpen ? 'dialog' : undefined}
+        aria-label="Main navigation"
+        aria-modal={isMobileOpen ? 'true' : undefined}
+        aria-hidden={isMobileViewport && !isMobileOpen}
+        inert={isMobileViewport && !isMobileOpen ? true : undefined}
+      >
         <div className="learn-sidebar-brand">
-          <span className="learn-brand-icon"><BookOpenCheck size={21} /></span>
-          <span><strong>GenesisOs AI Coach</strong><small>TEACHER WORKSPACE</small></span>
+          <Link to="/" className="learn-brand-link" aria-label="GenesisOs AI Coach home" onClick={playAndClose}>
+            <span className="learn-brand-icon"><BookOpenCheck size={21} aria-hidden="true" /></span>
+          </Link>
+          <span className="learn-sidebar-brand-copy"><strong>GenesisOs AI Coach</strong><small>TEACHER WORKSPACE</small></span>
+          <button type="button" className="learn-sidebar-close" aria-label="Close navigation" onClick={() => onNavigate()}>
+            <X size={19} aria-hidden="true" />
+          </button>
         </div>
-        <nav className="learn-sidebar-nav">
+        <nav id="learn-sidebar-navigation" className="learn-sidebar-nav" aria-label="Main navigation">
           <span className="learn-nav-caption">WORKSPACE</span>
-          {navItems.map(({ id, label, to, icon: Icon }) => (
-            <NavLink
-              key={id}
-              to={to}
-              end={id === 'home'}
-              className={`learn-nav-link${activePage === id ? ' is-active' : ''}`}
-              onClick={() => playNavigate()}
+          {renderNavLink({ id: 'home', label: 'Home', path: LEARN_PATHS.HOME })}
+
+          <div className="learn-nav-group">
+            <button
+              type="button"
+              className={`learn-nav-link learn-nav-group-toggle${isCreateActive ? ' is-active' : ''}`}
+              aria-expanded={isCreateSubnavExpanded}
+              aria-controls="learn-create-subnav"
+              aria-label={isCreateSubnavExpanded ? 'Collapse Create navigation' : 'Expand Create navigation'}
+              title={isCollapsed ? 'Create' : undefined}
+              onClick={() => {
+                playClick();
+                if (isCollapsed) {
+                  setIsCreateExpanded(true);
+                  onExpandNavigation();
+                } else {
+                  setIsCreateExpanded((expanded) => !expanded);
+                }
+              }}
             >
-              <Icon size={18} aria-hidden="true" /><span>{label}</span>
-            </NavLink>
-          ))}
+              <FileText size={18} aria-hidden="true" />
+              <span className="learn-nav-label">Create</span>
+              <ChevronDown className="learn-nav-group-chevron" size={16} aria-hidden="true" />
+            </button>
+            <div className="learn-nav-subnav" id="learn-create-subnav" hidden={!isCreateExpanded || isCollapsed}>
+              {createLinks.map((item) => renderNavLink({ ...item, className: 'learn-nav-sublink' }))}
+            </div>
+          </div>
+
+          <div className="learn-nav-group">
+            <button
+              type="button"
+              className={`learn-nav-link learn-nav-group-toggle${isSavedActive ? ' is-active' : ''}`}
+              aria-expanded={isSavedSubnavExpanded}
+              aria-controls="learn-saved-subnav"
+              aria-label={isSavedSubnavExpanded ? 'Collapse Saved navigation' : 'Expand Saved navigation'}
+              title={isCollapsed ? 'Saved' : undefined}
+              onClick={() => {
+                playClick();
+                if (isCollapsed) {
+                  setIsSavedExpanded(true);
+                  onExpandNavigation();
+                } else {
+                  setIsSavedExpanded((expanded) => !expanded);
+                }
+              }}
+            >
+              <History size={18} aria-hidden="true" />
+              <span className="learn-nav-label">Saved</span>
+              <ChevronDown className="learn-nav-group-chevron" size={16} aria-hidden="true" />
+            </button>
+            <div className="learn-nav-subnav" id="learn-saved-subnav" hidden={!isSavedExpanded || isCollapsed}>
+              {savedLinks.map((item) => renderNavLink({ ...item, className: 'learn-nav-sublink' }))}
+            </div>
+          </div>
+          <div className="learn-nav-group">
+            <button
+              type="button"
+              className={`learn-nav-link learn-nav-group-toggle${isMoreActive ? ' is-active' : ''}`}
+              aria-expanded={isMoreSubnavExpanded}
+              aria-controls="learn-more-subnav"
+              aria-label={isMoreSubnavExpanded ? 'Collapse More navigation' : 'Expand More navigation'}
+              title={isCollapsed ? 'More' : undefined}
+              onClick={() => {
+                playClick();
+                if (isCollapsed) {
+                  setIsMoreExpanded(true);
+                  onExpandNavigation();
+                } else {
+                  setIsMoreExpanded((expanded) => !expanded);
+                }
+              }}
+            >
+              <Ellipsis size={18} aria-hidden="true" />
+              <span className="learn-nav-label">More</span>
+              <ChevronDown className="learn-nav-group-chevron" size={16} aria-hidden="true" />
+            </button>
+            <div className="learn-nav-subnav" id="learn-more-subnav" hidden={!isMoreExpanded || isCollapsed}>
+                {moreLinks.map((item) => renderNavLink({ ...item, end: item.id !== 'blog', className: 'learn-nav-sublink' }))}
+            </div>
+          </div>
         </nav>
         <div className="learn-sidebar-footnote">
-          <CheckCircle2 size={16} />
-          <span>Curriculum-grounded for Ghanaian Basic Schools.</span>
+          <CheckCircle2 size={16} aria-hidden="true" />
+          <span className="learn-sidebar-footnote-copy">Curriculum-grounded for Ghanaian Basic Schools.</span>
         </div>
       </aside>
+      <div
+        className={`learn-sidebar-backdrop${isMobileOpen ? ' is-visible' : ''}`}
+        aria-hidden="true"
+        onClick={() => onNavigate()}
+      />
       <nav className="learn-mobile-nav" aria-label="Mobile navigation">
-        {navItems.map(({ id, mobileLabel, to, icon: Icon }) => (
-          <NavLink
-            key={id}
-            to={to}
-            end={id === 'home'}
-            onClick={() => playNavigate()}
-          >
-            <Icon size={18} /><span>{mobileLabel}</span>
-          </NavLink>
-        ))}
+        {renderNavLink({ id: 'home', label: 'Home', path: LEARN_PATHS.HOME, className: 'learn-mobile-nav-link' })}
+        <button
+          type="button"
+          className={`learn-nav-link learn-mobile-nav-link${isCreateActive ? ' is-active' : ''}`}
+          aria-label="Open Create navigation"
+          aria-haspopup="dialog"
+          aria-controls="learn-sidebar"
+          onClick={(event) => { playClick(); setIsCreateExpanded(true); onOpenNavigation(event.currentTarget); }}
+        >
+          <FileText size={18} aria-hidden="true" /><span>Create</span>
+        </button>
+        <button
+          ref={savedMobileButtonRef}
+          type="button"
+          className={`learn-nav-link learn-mobile-nav-link${isSavedActive || isSavedPopupOpen ? ' is-active' : ''}`}
+          aria-label="Saved materials options"
+          aria-haspopup="menu"
+          aria-expanded={isSavedPopupOpen}
+          aria-controls="learn-saved-bottom-popup"
+          onClick={() => {
+            playClick();
+            setIsSavedPopupOpen((open) => !open);
+          }}
+        >
+          <History size={18} aria-hidden="true" /><span>Saved</span>
+        </button>
+        <button
+          type="button"
+          className={`learn-nav-link learn-mobile-nav-link${isMoreActive ? ' is-active' : ''}`}
+          aria-label="More navigation options"
+          aria-haspopup="dialog"
+          aria-controls="learn-sidebar"
+          onClick={(event) => { playClick(); setIsSavedPopupOpen(false); setIsMoreExpanded(true); onOpenNavigation(event.currentTarget); }}
+        >
+          <Ellipsis size={18} aria-hidden="true" /><span>More</span>
+        </button>
       </nav>
+      {isSavedPopupOpen && (
+        <>
+          <div
+            className="learn-saved-bottom-backdrop"
+            aria-hidden="true"
+            onClick={() => setIsSavedPopupOpen(false)}
+          />
+          <div
+            ref={savedPopupRef}
+            id="learn-saved-bottom-popup"
+            className="learn-saved-bottom-popup"
+            role="menu"
+            aria-label="Saved materials"
+            style={{
+              left: `${savedPopupPosition.left}px`,
+              '--saved-caret-x': `${savedPopupPosition.caretX}px`,
+            }}
+          >
+            <Link
+              to={LEARN_PATHS.MATERIALS}
+              role="menuitem"
+              className={`learn-saved-bottom-option${isSavedLessonPlansActive ? ' is-active' : ''}`}
+              onClick={playAndClose}
+            >
+              <CalendarDays size={17} aria-hidden="true" />
+              <span>Saved lesson plans</span>
+              <ChevronRight size={15} className="learn-saved-option-arrow" aria-hidden="true" />
+            </Link>
+            <Link
+              to={`${LEARN_PATHS.AI_COACH}?view=history`}
+              role="menuitem"
+              className={`learn-saved-bottom-option${isSavedAssessmentToolsActive ? ' is-active' : ''}`}
+              onClick={playAndClose}
+            >
+              <ClipboardCheck size={17} aria-hidden="true" />
+              <span>Saved assessment tools</span>
+              <ChevronRight size={15} className="learn-saved-option-arrow" aria-hidden="true" />
+            </Link>
+          </div>
+        </>
+      )}
     </>
+  );
+}
+
+function LeaveCreationDialog({ onLeave, onStay, isQuestionWorkflow }) {
+  const dialogRef = useRef(null);
+  const stayButtonRef = useRef(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    const previousFocus = document.activeElement;
+    dialog.showModal();
+    stayButtonRef.current?.focus();
+    return () => {
+      dialog.close();
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
+    };
+  }, []);
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="learn-leave-dialog"
+      aria-labelledby="learn-leave-title"
+      aria-describedby="learn-leave-description"
+      onCancel={(event) => { event.preventDefault(); onStay(); }}
+    >
+      <span className="learn-leave-dialog-eyebrow">CREATION IN PROGRESS</span>
+      <h2 id="learn-leave-title">{isQuestionWorkflow ? 'Leave question creation?' : 'Leave this material?'}</h2>
+      <p id="learn-leave-description">{isQuestionWorkflow
+        ? 'Your current setup or unsaved edits may be lost, and generation may be interrupted. Previously saved questions remain in this browser.'
+        : 'Your setup is saved on this device, but you can stay and keep working without interrupting your flow.'}</p>
+      <div className="learn-leave-dialog-actions">
+        <button ref={stayButtonRef} type="button" className="learn-leave-dialog-stay" onClick={onStay}>Stay and continue</button>
+        <button type="button" className="learn-leave-dialog-leave" onClick={onLeave}>Leave creation</button>
+      </div>
+    </dialog>
   );
 }
 
@@ -732,38 +1099,43 @@ export default function LearnWorkspace() {
   const { theme, toggleTheme } = useThemeStore();
   const { isMuted, toggleMute, playToggle } = useSound();
   const plans = useLocalPlans();
+  const [questionCount, setQuestionCount] = useState(0);
   const location = useLocation();
-  const pageMeta = useMemo(() => {
-    const pages = {
-      '/': {
-        title: 'GenesisOs AI Coach | Ghana NaCCA Lesson Plans and Learner Notes',
-        description: 'Create Ghana NaCCA curriculum-grounded lesson plans and learner notes with GenesisOs AI Coach. Review and edit each draft before using it in class.',
-      },
-      '/team': {
-        title: 'Meet the Team | GenesisOs AI Coach',
-        description: 'Meet the people building GenesisOs AI Coach, a curriculum-grounded teaching and learning assistant for Ghanaian schools.',
-      },
-      '/create': {
-        title: 'Create Learning Materials | GenesisOs AI Coach',
-        description: 'Prepare Ghana NaCCA-aligned lesson plans and learner notes with GenesisOs AI Coach.',
-      },
-      '/guide': {
-        title: 'How It Works | GenesisOs AI Coach',
-        description: 'See how GenesisOs AI Coach helps Ghanaian teachers move from curriculum selection to classroom-ready learning materials.',
-      },
-      '/materials': {
-        title: 'Saved Learning Materials | GenesisOs AI Coach',
-        description: 'Review and manage lesson plans and learner notes created with GenesisOs AI Coach.',
-      },
-      '/privacy': {
-        title: 'Privacy | GenesisOs AI Coach',
-        description: 'Read the privacy information for GenesisOs AI Coach.',
-      },
+
+  useEffect(() => {
+    let active = true;
+    getQuestionHistorySummaries()
+      .then((summaries) => {
+        if (active && Array.isArray(summaries)) {
+          setQuestionCount(summaries.length);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
     };
-    const currentPage = pages[location.pathname] || pages['/'];
+  }, [location.pathname, location.search]);
+
+  const totalSavedCount = plans.length + questionCount;
+  const [isMobileViewport, setIsMobileViewport] = useState(() => window.matchMedia('(max-width: 720px)').matches);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(true);
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+  const sidebarRef = useRef(null);
+  const sidebarToggleRef = useRef(null);
+  const mobileNavReturnFocusRef = useRef(null);
+  const previousRouteRef = useRef(`${location.pathname}${location.search}`);
+  const [hasActiveCreationDraft, setHasActiveCreationDraft] = useState(false);
+  const [hasQuestionDraft, setHasQuestionDraft] = useState(false);
+
+  useEffect(() => {
+    if (location.pathname === LEARN_PATHS.CREATE) setIsSidebarCollapsed(true);
+  }, [location.pathname]);
+
+  const pageMeta = useMemo(() => {
+    const currentPage = getLearnPageMetadata(location.pathname);
     return {
       ...currentPage,
-      canonical: `https://learn.genesisengine.org${location.pathname === '/' ? '/' : location.pathname}`,
+      canonical: `${window.location.origin}${currentPage.canonicalPath}`,
     };
   }, [location.pathname]);
 
@@ -772,15 +1144,109 @@ export default function LearnWorkspace() {
   }, [theme]);
 
   useEffect(() => {
+    const mediaQuery = window.matchMedia('(max-width: 720px)');
+    const updateViewport = () => setIsMobileViewport(mediaQuery.matches);
+    updateViewport();
+    if (mediaQuery.addEventListener) mediaQuery.addEventListener('change', updateViewport);
+    else mediaQuery.addListener(updateViewport);
+    return () => {
+      if (mediaQuery.removeEventListener) mediaQuery.removeEventListener('change', updateViewport);
+      else mediaQuery.removeListener(updateViewport);
+    };
+  }, []);
+
+  const closeMobileNavigation = useCallback(({ focusMain = false } = {}) => {
+    setIsMobileNavOpen(false);
+    requestAnimationFrame(() => {
+      const target = focusMain ? document.getElementById('learn-main') : mobileNavReturnFocusRef.current || sidebarToggleRef.current;
+      target?.focus();
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!isMobileNavOpen) return undefined;
+    const sidebar = sidebarRef.current;
+    const previousOverflow = document.body.style.overflow;
+    const focusableSelector = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    const getFocusable = () => Array.from(sidebar?.querySelectorAll(focusableSelector) || [])
+      .filter((element) => !element.hasAttribute('hidden') && element.getAttribute('aria-hidden') !== 'true' && element.getClientRects().length > 0);
+    document.body.style.overflow = 'hidden';
+    getFocusable()[0]?.focus();
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeMobileNavigation();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const focusable = getFocusable();
+      if (!focusable.length) {
+        event.preventDefault();
+        sidebar?.focus();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (!sidebar?.contains(document.activeElement)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      } else if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isMobileNavOpen, closeMobileNavigation]);
+
+  useEffect(() => {
+    if (!isMobileViewport) setIsMobileNavOpen(false);
+  }, [isMobileViewport]);
+
+  useEffect(() => {
+    const currentRoute = `${location.pathname}${location.search}`;
+    if (previousRouteRef.current !== currentRoute) {
+      previousRouteRef.current = currentRoute;
+      if (isMobileNavOpen) closeMobileNavigation({ focusMain: true });
+    }
+  }, [location.pathname, location.search, isMobileNavOpen, closeMobileNavigation]);
+
+  useEffect(() => {
     window.scrollTo(0, 0);
   }, [location.pathname, location.search]);
 
+  const isCreateWorkflow = (location.pathname.replace(/\/+$/, '') || '/') === LEARN_PATHS.CREATE;
+  const isQuestionWorkflow = (location.pathname.replace(/\/+$/, '') || '/') === LEARN_PATHS.AI_COACH;
+  const shouldBlockNavigation = useCallback(({ currentLocation, nextLocation }) => (
+    (hasActiveCreationDraft && currentLocation.pathname === LEARN_PATHS.CREATE && nextLocation.pathname !== LEARN_PATHS.CREATE) ||
+    (hasQuestionDraft && currentLocation.pathname === LEARN_PATHS.AI_COACH && nextLocation.pathname !== LEARN_PATHS.AI_COACH)
+  ), [hasActiveCreationDraft, hasQuestionDraft]);
+  const blocker = useBlocker(shouldBlockNavigation);
+
+  useBeforeUnload(useCallback((event) => {
+    if (!(isCreateWorkflow && hasActiveCreationDraft) && !(isQuestionWorkflow && hasQuestionDraft)) return;
+    event.preventDefault();
+    event.returnValue = '';
+  }, [isCreateWorkflow, hasActiveCreationDraft, isQuestionWorkflow, hasQuestionDraft]));
+
+  useEffect(() => {
+    if (!isCreateWorkflow) setHasActiveCreationDraft(false);
+  }, [isCreateWorkflow]);
+
   return (
-    <div className={`learn-app-root ${theme}${location.pathname === '/create' ? ' is-create-workflow' : ''}`}>
+    <div className={`learn-app-root ${theme}${isCreateWorkflow ? ' is-create-workflow' : ''}`}>
       <Helmet>
         <title>{pageMeta.title}</title>
         <meta name="description" content={pageMeta.description} />
-        <meta name="robots" content="index,follow,max-image-preview:large" />
+        <meta name="robots" content={pageMeta.robots} />
         <link rel="canonical" href={pageMeta.canonical} />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="GenesisOs AI Coach" />
@@ -794,24 +1260,61 @@ export default function LearnWorkspace() {
           '@context': 'https://schema.org',
           '@type': 'SoftwareApplication',
           name: 'GenesisOs AI Coach',
-          url: 'https://learn.genesisengine.org/',
+          url: window.location.origin + '/',
           applicationCategory: 'EducationalApplication',
           operatingSystem: 'Web browser',
           description: 'A curriculum-grounded teaching and learning assistant for Ghanaian schools.',
         })}</script>
       </Helmet>
-      <header className="learn-topbar">
+      <a
+        className="learn-skip-content"
+        href="#learn-main"
+        onClick={(event) => {
+          event.preventDefault();
+          document.getElementById('learn-main')?.focus();
+        }}
+      >
+        Skip to main content
+      </a>
+      <header
+        inert={isMobileNavOpen ? true : undefined}
+        className={`learn-topbar${[LEARN_PATHS.HOME, LEARN_PATHS.ASSESSMENT, LEARN_PATHS.LEARNING].includes(location.pathname) ? ' has-page-heading' : ''}`}
+      >
+        <button
+          type="button"
+          ref={sidebarToggleRef}
+          className="learn-sidebar-toggle"
+          aria-label={(isMobileViewport ? isMobileNavOpen : !isSidebarCollapsed) ? 'Close navigation' : 'Open navigation'}
+          aria-expanded={isMobileViewport ? isMobileNavOpen : !isSidebarCollapsed}
+          aria-controls="learn-sidebar"
+          title={(isMobileViewport ? isMobileNavOpen : !isSidebarCollapsed) ? 'Close navigation' : 'Open navigation'}
+          onClick={(event) => {
+            playToggle();
+            if (isMobileViewport) {
+              if (isMobileNavOpen) {
+                closeMobileNavigation();
+              } else {
+                mobileNavReturnFocusRef.current = event.currentTarget;
+                setIsMobileNavOpen(true);
+              }
+            } else {
+              setIsSidebarCollapsed((collapsed) => !collapsed);
+            }
+          }}
+        >
+          {isMobileViewport && isMobileNavOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+        </button>
         <Link className="learn-mobile-brand" to="/" aria-label="GenesisOs AI Coach home">
-          <span className="learn-brand-icon"><BookOpenCheck size={20} /></span><strong>GenesisOs AI Coach</strong>
+          <span className="learn-brand-icon"><BookOpenCheck size={20} aria-hidden="true" /></span><strong>GenesisOs AI Coach</strong>
         </Link>
         <div className="learn-topbar-title">
-          <strong>Welcome to GenesisOs AI Coach</strong>
-          <span>Build curriculum-grounded materials for your class.</span>
+          <strong>{pageMeta.heading || pageMeta.label || 'GenesisOs AI Coach'}</strong>
+          <span>{pageMeta.description}</span>
         </div>
         <div className="learn-topbar-actions">
           <span className="learn-country-chip"><span>GH</span> Ghana · NaCCA</span>
-          <span className="learn-local-save-chip" title="Materials are saved in this browser">
-            <CheckCircle2 size={15} /> Guest · {plans.length} saved
+          <span className="learn-local-save-chip" title="Saved in this browser only — clearing browser data will remove guest items.">
+            <CheckCircle2 size={15} aria-hidden="true" /> Guest · {totalSavedCount} saved
           </span>
           <button
             type="button"
@@ -820,7 +1323,7 @@ export default function LearnWorkspace() {
               playToggle();
               toggleMute();
             }}
-            aria-label={isMuted ? 'Unmute sounds' : 'Mute sounds'}
+            aria-label="Sound feedback"
             aria-pressed={!isMuted}
             title={isMuted ? 'Sound feedback muted (click to enable)' : 'Sound feedback enabled (click to mute)'}
           >
@@ -833,35 +1336,60 @@ export default function LearnWorkspace() {
               playToggle();
               toggleTheme();
             }}
-            aria-label="Toggle color theme"
+            aria-label={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
           >
-            {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
+            {theme === 'light' ? <Moon size={18} aria-hidden="true" /> : <Sun size={18} aria-hidden="true" />}
           </button>
         </div>
       </header>
 
-      <div className="learn-workspace-layout">
-        <WorkspaceNav />
-        <main className="learn-main-content">
+      <div className={`learn-workspace-layout${isSidebarCollapsed && !isMobileNavOpen ? ' is-sidebar-collapsed' : ''}`}>
+        <WorkspaceNav
+          isCollapsed={isSidebarCollapsed && !isMobileNavOpen}
+          isMobileOpen={isMobileNavOpen}
+          isMobileViewport={isMobileViewport}
+          sidebarRef={sidebarRef}
+          onNavigate={({ focusMain = false } = {}) => {
+            setIsSidebarCollapsed(true);
+            closeMobileNavigation({ focusMain });
+          }}
+          onOpenNavigation={(trigger) => {
+            mobileNavReturnFocusRef.current = trigger;
+            setIsMobileNavOpen(true);
+          }}
+          onExpandNavigation={() => setIsSidebarCollapsed(false)}
+        />
+        <main className="learn-main-content" id="learn-main" tabIndex={-1} inert={isMobileNavOpen ? true : undefined}>
           <div key={location.pathname} className="learn-route-stage">
             <Routes>
-              <Route path="/" element={<Dashboard />} />
-              <Route path="/create" element={<CreateMaterial />} />
-              <Route path="/team" element={<TeamPage />} />
-              <Route path="/guide" element={<GettingStartedPage />} />
-              <Route path="/materials" element={<MaterialsLibrary />} />
-              <Route path="/privacy" element={<PrivacyPolicy />} />
-              <Route path="/plan" element={<Navigate to="/create" replace />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
+              <Route path={LEARN_PATHS.HOME} element={<Dashboard />} />
+              <Route path={LEARN_PATHS.ASSESSMENT} element={<AssessmentDashboard />} />
+              <Route path={LEARN_PATHS.LEARNING} element={<LearningDashboard />} />
+              <Route path={LEARN_PATHS.CREATE} element={<CreateMaterial onWorkflowStateChange={setHasActiveCreationDraft} />} />
+              <Route path={LEARN_PATHS.TEAM} element={<TeamPage />} />
+              <Route path={LEARN_PATHS.GUIDE} element={<GettingStartedPage />} />
+              <Route path={LEARN_PATHS.MATERIALS} element={<MaterialsLibrary />} />
+              <Route
+                path={LEARN_PATHS.PRIVACY}
+                element={<PrivacyPolicy canonicalUrl="https://learn.genesisengine.org/privacy" />}
+              />
+              <Route path={LEARN_PATHS.BLOG} element={<BlogList />} />
+              <Route path={LEARN_PATHS.BLOG_POST} element={<BlogDetail />} />
+              <Route path={LEARN_PATHS.AI_COACH} element={<PublicQuestionGenerator onWorkflowStateChange={setHasQuestionDraft} />} />
+              <Route path={LEARN_PATHS.LEGACY_PLAN} element={<Navigate to={LEARN_PATHS.CREATE} replace />} />
+              <Route path="*" element={<NotFound />} />
             </Routes>
           </div>
           <footer className="learn-footer">
             <span>GenesisOs AI Coach · Ghana NaCCA curriculum</span>
             <Link to="/privacy">Privacy</Link>
-            <span>{plans.length} item{plans.length === 1 ? '' : 's'} saved on this device</span>
+            <span>{totalSavedCount} item{totalSavedCount === 1 ? '' : 's'} saved on this device</span>
           </footer>
         </main>
       </div>
+      {blocker.state === 'blocked' && (
+        <LeaveCreationDialog isQuestionWorkflow={isQuestionWorkflow} onStay={() => blocker.reset()} onLeave={() => blocker.proceed()} />
+      )}
     </div>
   );
 }

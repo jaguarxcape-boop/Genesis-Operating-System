@@ -27,6 +27,7 @@ from .catalog import (
     B5ScienceCurriculumTreeView,
     CurriculumCatalogView,
     CurriculumTreeView,
+    CurriculumSearchIndexView,
 )
 from .indicator import CurriculumIndicatorDetailView
 from .plan_detail import (
@@ -63,6 +64,7 @@ __all__ = [
     'CurriculumCatalogView',
     'CurriculumTreeView',
     'B5ScienceCurriculumTreeView',
+    'CurriculumSearchIndexView',
     'AILessonPlanView',
     'PublicAILessonPlanView',
     'PublicPlanFeedbackView',

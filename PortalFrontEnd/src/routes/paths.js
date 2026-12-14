@@ -1,4 +1,5 @@
 // src/routes/paths.js
+import { PLATFORM_DOMAIN } from '../api/config';
 /**
  * Global Routing Registry
  * This emulates Django's reverse() mapping natively for React Router, preventing 404 string typos
@@ -31,6 +32,7 @@ export const PATHS = {
   COMMON: {
     DASHBOARD: '/dashboard', // Redirects natively downwards based on user.role
     FAQ: '/support/faq',
+    SIXTY_THIRTY_TEN: '/sixty-thirty-ten',
   },
 
   // Sales Paths (e.g. user.role === 'SALES')
@@ -87,6 +89,7 @@ export const PATHS = {
     PROFILE: '/staff/profile',
     AUDIT_LOG: '/staff/audit-log',
     MOCK_EXAMS: '/staff/mock-exams',
+    AI_COACH: '/staff/ai-coach',
     PAYSLIPS: '/staff/my-employment/payslips',
     LESSON_PLANNER: '/staff/lesson-planner',
   },
@@ -153,6 +156,7 @@ export const PATHS = {
     ACADEMICS: '/admin/academics/*',
     ACADEMICS_BASE: '/admin/academics',
     PROFILE: '/admin/profile',
+    TTS_STREAM_DIAGNOSTIC: '/admin/diagnostics/voice-tts-stream',
     SCHOOL_PROFILE: '/admin/institutional-profile',
     DISPUTES: '/admin/finance/disputes',
     RESULTS_CLEARANCE: '/admin/clearance',
@@ -172,8 +176,16 @@ export function getLearnCoachUrl() {
   const configuredUrl = import.meta.env.VITE_LEARN_APP_URL;
   if (configuredUrl) return configuredUrl;
 
-  if (typeof window !== 'undefined' && window.location.port === '5173') {
-    return `${window.location.protocol}//learn.localhost:5173/static/`;
+  if (typeof window !== 'undefined') {
+    const { port, protocol } = window.location;
+    if (port === '5173') {
+      return `${protocol}//learn.localhost:5173/static/`;
+    }
+    const domain = PLATFORM_DOMAIN;
+    if (domain && domain !== 'localhost') {
+      const portStr = port && port !== '80' && port !== '443' ? `:${port}` : '';
+      return `${protocol}//learn.${domain}${portStr}/`;
+    }
   }
 
   return 'https://learn.genesisengine.org/';

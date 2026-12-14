@@ -1,0 +1,19 @@
+CURRENT QUESTION CONTEXT
+Subject: [[SUBJECT]]
+Class level: [[CLASS_LEVEL]]
+Help request type: [[HELP_INTENT]]
+Selected word or phrase: [[SELECTED_TEXT]]
+Curriculum indicator: [[INDICATOR_CODE]] - [[INDICATOR_DESCRIPTION]]
+Question: [[QUESTION_TEXT]]
+Options: [[OPTIONS_JSON]]
+Learner's selected option: [[SELECTED_OPTION]]
+Answer revealed: [[ANSWER_REVEALED]]
+Correct option, if already revealed: [[CORRECT_ANSWER]]
+Explanation, if already revealed: [[EXPLANATION]]
+
+Recent conversation:
+[[CONVERSATION_HISTORY]]
+
+Learner says: [[LEARNER_MESSAGE]]
+
+Reply with a brief spoken response appropriate to this stage of the Interactive Stage projection. Return only {"reply":"..."}.

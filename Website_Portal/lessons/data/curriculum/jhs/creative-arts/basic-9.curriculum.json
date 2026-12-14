@@ -1,0 +1,545 @@
+{
+  "subject": "Creative Arts",
+  "level": "JHS 3",
+  "country": "Ghana",
+  "curriculum_framework": "Common Core Programme (CCP)",
+  "strands": [
+    {
+      "code": "B9.1",
+      "name": "DESIGN",
+      "sub_strands": [
+        {
+          "code": "B9.1.1",
+          "name": "DESIGN IN NATURE AND MANMADE ENVIRONMENT",
+          "content_standards": [
+            {
+              "code": "B9.1.1.1",
+              "description": "Demonstrate understanding of design as a concept in relation to the elements (form, value) and principles (variety, proportion) of design and as a medium for creative expression of design in nature and the manmade environment.",
+              "indicators": [
+                {
+                  "code": "B9.1.1.1.1",
+                  "description": "Demonstrate understanding of design as a concept by using the elements and principles of design as a medium for creative expression of design in nature and the manmade environment.",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Research to determine and record the meaning, importance and role of design in nature and the manmade environment for reflection and discussion.",
+                    "Explore and reflect on selected natural and manmade designs to appreciate and determine how design in nature has influenced manmade designs to benefit society for appreciation and discussion."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.1.1.1.2",
+                  "description": "Research to identify and record what constitutes the 'elements of design' in nature and as building blocks for creative expression of design ideas.",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Research to deduce and record what constitutes the 'elements of design' and their application as building blocks for creative expression of design for reflection and discussion."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.1.1.1.3",
+                  "description": "Research to identify and record in writing what constitutes the principles of design and describe how they are used to organise the elements of design into building blocks for creative expression of design in nature and the manmade environment.",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Search for and organise relevant information to describe and record the principles of design and how they apply in nature and the manmade environment for reflection.",
+                    "Identify, describe and record examples of principles of design in nature and the manmade environment for appreciation and discussion.",
+                    "Apply knowledge gained to select examples of elements and principles of design to create own designs using available manual and digital tools, materials and techniques for appreciation, display and feedback."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B9.1.2",
+          "name": "DRAWING, SHADING, COLOURING AND MODELLING FOR DESIGN",
+          "content_standards": [
+            {
+              "code": "B9.1.2.1",
+              "description": "Demonstrate understanding and use of (3-D drawing, shading, colouring and modelling) media and techniques for creative expression of design ideas.",
+              "indicators": [
+                {
+                  "code": "B9.1.2.1.1",
+                  "description": "Explore available manual and digital tools, materials and techniques for 3-D drawing, shading and colouring to create designs from lines, simple shapes and forms.",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explore to determine and document the nature and suitability of available manual tools, materials and techniques for 3-D drawing, shading, and colouring for appreciation and reflection."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.1.2.1.2",
+                  "description": "Demonstrate skills in using available digital tools, materials and techniques for 3-D drawing, shading and colouring to create designs from lines, simple shapes and forms.",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explore available digital tools, materials and techniques to determine and document their suitability for drawing, shading and colouring for appreciation and reflection.",
+                    "Identify, select and experiment the use of available digital tools, materials and techniques for 3-D drawing, shading and colouring to create designs from lines, simple shapes and forms for sharing and appraising.",
+                    "Exhibit own portfolio of freehand and outline drawings and colour work to share design ideas for appreciation, appraising and feedback."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.1.2.1.3",
+                  "description": "Demonstrate ability to generate design ideas and develop models of simple shapes and forms for appreciation and display.",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Identify simple products and generate drawings to illustrate templates for creating models of simple shapes and forms using cardboard, Styrofoam, pulp paper and/or clay for reflection, display and appreciation.",
+                    "Develop own drawings of templates and create models of simple shapes and forms using cardboard, Styrofoam, clay and/or pulp paper for appreciation and sharing.",
+                    "Display own 3-D drawings, templates and models of simple shapes and forms for appreciation, appraisal and feedback."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B9.1.3",
+          "name": "CREATIVITY, INNOVATION AND THE DESIGN PROCESS",
+          "content_standards": [
+            {
+              "code": "B9.1.3.1",
+              "description": "Demonstrate understanding of creativity and innovation in terms of the design process, and its application in developing design solutions to problems in society.",
+              "indicators": [
+                {
+                  "code": "B9.1.3.1.1",
+                  "description": "Distinguish between creativity and innovation and their application for developing design solutions to problems in society.",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Research and define the key differences between creativity and innovation for reflection and discussion.",
+                    "Apply knowledge of creativity and innovation to evaluate the design products that solve specific problems in society for appreciation.",
+                    "Examine specific artefacts available in the local community and report on specific challenges associated with their design for reflection and discussion."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.1.3.1.2",
+                  "description": "Demonstrate understanding of the design process in relation to creativity and innovations in design.",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Research and record the concept, importance and application of the design process in creative problem solving for reflection and discussion.",
+                    "Analyse information gathered and describe the steps in the design process in relation to creativity and innovation for appreciation and sharing.",
+                    "Evaluate the design of different products and suggest ways in which they could be modified to solve other problems in society."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.1.3.1.3",
+                  "description": "Demonstrate ability to apply the design process to create artefacts that solve specific problems in the local community.",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Apply knowledge of creativity and innovation to evaluate specific problems in society to deduce how the design process can be used to solve those problems for reporting and feedback.",
+                    "Reflect on feedback and apply relevant manual and digital tools, materials and techniques to design and create model artefacts that express own concept for solving specific problems in society for appreciation and display.",
+                    "Display design expressions and prototypes of artefacts to disseminate own creativity and innovation for appreciation and feedback."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B9.2",
+      "name": "CREATIVE ARTS",
+      "sub_strands": [
+        {
+          "code": "B9.2.1",
+          "name": "MEDIA AND TECHNIQUES",
+          "content_standards": [
+            {
+              "code": "B9.2.1.1",
+              "description": "Visual Arts: Demonstrate understanding and apply media and techniques in casting, assemblage and folding",
+              "indicators": [
+                {
+                  "code": "B9.2.1.1.1",
+                  "description": "Explore and identify media and techniques used to create visual artworks by casting, assemblage and folding",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Identify, describe, discuss and record information on available tools, materials and equipment from a variety of sources for casting, assemblage and folding.",
+                    "Test, classify and discuss the use of the tools, materials, equipment according to their findings on casting, assemblage and folding.",
+                    "Apply the tools, materials and equipment safely and skilfully to create own artefacts using casting, assemblage and folding techniques and display them for appraisal using peer- and self-evaluation to review work for feedback.",
+                    "Apply knowledge and skills in safety, maintenance and sustainability to organise and store tools, materials and equipment, and clean up the work space."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.2.1.1.2",
+                  "description": "Experiment by using techniques in casting to create visual artworks",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Identify the techniques in casting such as filled-in, hump and hollow to create own cast artworks.",
+                    "Design own cast artworks and apply the relevant techniques of casting to create own visual artworks for display and feedback.",
+                    "Display cast artworks for appreciation, reflection and review using peer- and self-evaluation for feedback."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.2.1.1.3",
+                  "description": "Apply artistic techniques in folding by using available media to make creative artworks.",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Identify the techniques in folding such as creasing, pleating, knotting, to make creative artworks and research artists who use folding techniques in their artwork.",
+                    "Use the techniques in folding such as creasing, pleating and knotting to make creative artworks and use your research into artists who use folding techniques in their artwork to inform the design of your artwork.",
+                    "Display folded artworks for appreciation, reflection and use peer- and self-evaluation to review work."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.2.1.1.4",
+                  "description": "Experiment by using techniques in construction using available media to create own ideas and make visual artworks",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Identify variety of techniques in construction by observing and interacting with artworks made using construction technique.",
+                    "Design and produce an art work applying some of the techniques identified.",
+                    "Display constructed artworks for appreciation, reflection and use peer- and self-evaluation to review work."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B9.2.1.2",
+              "description": "Performing Arts - Music: Demonstrate knowledge, understanding and application of triads, chord progression and improvisation in music",
+              "indicators": [
+                {
+                  "code": "B9.2.1.2.5",
+                  "description": "Sing in pitch triads on all the seven degrees of the scale horizontally (arpeggios) and vertically (harmony)",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Sing and/or perform on melodic instruments triads built on all the seven degrees of the scale melodically.",
+                    "Sing and/or perform on keyboard/melodic instruments triads built on all the seven degrees of the scale harmonically."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.2.1.2.6",
+                  "description": "Create/improvise a melody using (I, VI, IV, V) as the ostinato bass line",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Rehearse an improvised melody on ostinato and perform the melody with voice/instrument based on chord progression."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B9.2.1.3",
+              "description": "Dance and Drama: Demonstrate understanding and application of media and techniques in Dance and Drama",
+              "indicators": [
+                {
+                  "code": "B9.2.1.3.7",
+                  "description": "Create a simple Dance Drama and/or one act based on a topical issue",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Identify and select materials for creating a Dance Drama and/or one act play."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.2.1.3.8",
+                  "description": "Explore and identify the various approaches to improvisation, creating harmony/balance and blocking for dance and drama",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Identify additional parts of the performance space.",
+                    "Explore the parts of the body and props essential for acting and dancing.",
+                    "Explain masking, aside, apron, linear and circular patterns, etc., in dance and drama."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.2.1.3.9",
+                  "description": "Experiment and practise by using the techniques of improvisation, creation of harmony/balance and blocking in dance and drama",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Improvise/execute different postures at various levels and perform various movements on the stage or in the performance space.",
+                    "Perform simple stage movements.",
+                    "Identify the positions on stage.",
+                    "Create a group artwork in place or in motion with stage balance/harmony in mind and use appropriate language to give supportive and informative peer- and self-evaluation."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B9.2.2",
+          "name": "CREATIVE AND AESTHETIC EXPRESSION",
+          "content_standards": [
+            {
+              "code": "B9.2.2.1",
+              "description": "Visual Arts: Exhibit art works produced from competences and skills acquired from the application of the philosophies, designs and processes learnt from different times and cultures",
+              "indicators": [
+                {
+                  "code": "B9.2.2.1.1",
+                  "description": "Design and produce own visual artworks that reflect a range of different times, cultures and topical issues",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Select an artist or art works from a different time or culture. Research and document the elements of design used in the art works such as colour, media, techniques, composition and content.",
+                    "Use the information gathered on the selected artist to plan and use some of the elements of design in the art works and the design process to create an artwork.",
+                    "Develop and use peer- and self-evaluation criteria to review work in progress for reflection, encouragement, guidance and improvement."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.2.2.1.2",
+                  "description": "Plan and display artworks that reflect the influence of a range of different times, cultures and topical issues",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Investigate and apply the knowledge and skills in organising exhibition in Visual Arts paying attention to peculiarity of artefacts involved, target audience, space/venue, finance, publicity, etc.",
+                    "Collaborate to analyse and present reports on the similarities, differences and challenges in preserving and exhibiting art works."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.2.2.1.3",
+                  "description": "Organise an appreciation and appraisal of artworks produced using inspiration and ideas from different times, cultures and other relevant topical issues",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Appreciate and appraise an artwork by using criteria that covers the form, content, elements and principles, purpose, cultural traditional/ contemporary impact.",
+                    "Plan and organise a class exhibition and do self and peer review on exhibits."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B9.2.2.2",
+              "description": "Performing Arts - Music: Exhibit competences in the application of the design process to produce and display own creative musical work that reflect a range of different times, cultures and topical issues",
+              "indicators": [
+                {
+                  "code": "B9.2.2.2.4",
+                  "description": "Design and produce own musical work that reflects a range of different times and cultures that promote and sensitise the public on emerging topical issues",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Research and select your own and works of other musicians within the African continent that promote and sensitise the public on emerging topical issues.",
+                    "Create a rehearsal plan for performing the chosen musical works, identifying and allocating time to the various aspects."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.2.2.2.5",
+                  "description": "Plan and display own and others’ musical works within the African continent that promote and sensitise the public on emerging topical issues",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Give a concert with the selected compositions (to be video recorded) that begins with a presentation on the style and how it is sensitising the public on emerging topical issues."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.2.2.2.6",
+                  "description": "Organise an appreciation and appraisal of own original musical works and those of others on the African continent that promote and sensitise the public on emerging topical issues",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Conduct an enquiry by playing the recorded video clip to a group of people to collect data and write an aesthetic appreciation report.",
+                    "Reflect and refine own work using the feedback from the appraisal and aesthetic appreciation report.",
+                    "Disseminate the findings of your research to the class by giving a presentation."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B9.2.2.3",
+              "description": "Dance and Drama: Producing a dance drama",
+              "indicators": [
+                {
+                  "code": "B9.2.2.3.7",
+                  "description": "Perform an original dance drama and/or one act play on socio-cultural issues",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Rehearse and perform the original dance drama and/or one act play you created with your identified and selected materials to a selected audience."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.2.2.3.8",
+                  "description": "Post-performance analysis of the original dance drama and/ or one act play",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Reflect on the audience response and prescribe areas of improvement."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.2.2.3.9",
+                  "description": "Organise an appreciation and appraisal of own and others’ dance and drama artworks that reflect a range of different times, cultures and topical issues",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Invite an audience to watch the performance of own and others for appreciation and appraisal.",
+                    "Note and record the strengths and weaknesses of the production and performance for discussion and modification of future performances."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B9.2.3",
+          "name": "CONNECTIONS IN LOCAL AND GLOBAL CULTURES",
+          "content_standards": [
+            {
+              "code": "B9.2.3.1",
+              "description": "Visual Art: Demonstrate the skill to correlate and generate ideas from creative artworks of African artists that reflect a range of different times, cultures and topical issues",
+              "indicators": [
+                {
+                  "code": "B9.2.3.1.1",
+                  "description": "Identify, discuss, and analyse creative artworks of African visual artists that reflect their background, influence and way of solving continental issues",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Scout for, gather and classify information on prominent African visual artists and record their respective artworks according to disciplines.",
+                    "Reflect, discuss and appreciate prominent African visual artists, their motivation and inspiration in solving environmental and continental issues.",
+                    "Analyse and make presentations on the contributions of artworks of prominent African visual artists in addressing continental issues."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.2.3.1.2",
+                  "description": "Examine and reflect on how African visual artists use their influence and personal responses to connect with other creative arts and subjects in Africa",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Discuss and compare the approach, significance and achievements of prominent African visual artists in past and present contexts.",
+                    "Appreciate and appraise how prominent African visual artists used their own history, culture and environment experiences to influence the nature of their artworks.",
+                    "Examine, record and make presentation on how prominent African visual artists made connections with other creative arts and subjects in Africa."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B9.2.3.2",
+              "description": "Performing Arts - Music: Demonstrate the skill to correlate African music that reflect the history, culture and topical issues",
+              "indicators": [
+                {
+                  "code": "B9.2.3.2.3",
+                  "description": "Distinguish different ways musical works of African art composers reflect the history, culture, environment and topical issues",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Compare Akin Euba and J. H. K. Nketia.",
+                    "Transcribe a popular song from a composer from an African country that promotes and sensitises the public on an emerging topical issue."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.2.3.2.4",
+                  "description": "Appreciate and appraise at least three (3) African indigenous dance genres and three (3) popular musical genres from an African nation based on their style, instruments, song themes, forms, dance movements, etc",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Research, select and document three (3) African indigenous genres and three (3) popular musical genres from an African nation.",
+                    "Compare and contrast two of the selected indigenous musical types and two of the popular musical types.",
+                    "Watch and write an aesthetic appreciation report on an African movie commenting on acting, drama, music and dance scenes."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B9.2.3.3",
+              "description": "Dance and Drama: Demonstrate the skill to correlate African dance and drama that reflect the history, culture and topical issues",
+              "indicators": [
+                {
+                  "code": "B9.2.3.3.5",
+                  "description": "Reflect on a selected African creative work (dance and/or drama) and appreciate the ideas embedded",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Discuss and document some important aspects of history, culture, and topical issues in the selected Africa creative work."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.2.3.3.6",
+                  "description": "Create and perform a one act play or dance based on your selected African creative work (dance/drama)",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Rehearse and perform a one act play and/or dance (the performance should be recorded)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.2.3.3.7",
+                  "description": "Conduct a performance review",
+                  "core_competencies": [],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Arrange a live performance or view the recorded creative work for appraisal."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

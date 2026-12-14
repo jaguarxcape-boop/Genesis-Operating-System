@@ -1,0 +1,26 @@
+{% extends "admin/change_list.html" %}
+{% load i18n %}
+
+{% block result_list %}
+  {% if question_metrics %}
+    <div class="module" style="margin-bottom: 16px; padding: 14px 18px; background: #0f172a; color: #f8fafc; border-radius: 8px; border: 1px solid #334155;">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; border-bottom: 1px solid #1e293b; padding-bottom: 8px;">
+        <strong style="font-size: 1rem; color: #38bdf8;">Filtered Question Generation Metrics</strong>
+        <span style="font-size: 0.85rem; color: #94a3b8;">WAEC Quality Score: {{ question_metrics.avg_quality }}/100</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; font-size: 0.9rem;">
+        <div><span style="color: #94a3b8; display: block; font-size: 0.75rem;">AVG SERVER TIME</span><strong>{{ question_metrics.avg_duration_sec }}s</strong></div>
+        <div><span style="color: #94a3b8; display: block; font-size: 0.75rem;">AVG AI SERVICE TIME</span><strong>{{ question_metrics.avg_ai_service_duration_sec }}s</strong></div>
+        <div><span style="color: #94a3b8; display: block; font-size: 0.75rem;">AVG BROWSER REQUEST</span><strong>{{ question_metrics.avg_client_request_duration_sec }}s</strong></div>
+        <div><span style="color: #94a3b8; display: block; font-size: 0.75rem;">AVG LOCAL SAVE</span><strong>{{ question_metrics.avg_client_save_duration_sec }}s</strong></div>
+        <div><span style="color: #94a3b8; display: block; font-size: 0.75rem;">TOTAL QUESTIONS</span><strong style="font-size: 1.25rem; color: #38bdf8;">{{ question_metrics.total_questions }}</strong></div>
+        <div><span style="color: #94a3b8; display: block; font-size: 0.75rem;">UNIQUE BROWSERS</span><strong>{{ question_metrics.unique_browsers }}</strong> ({{ question_metrics.successful_browsers }} success)</div>
+        <div><span style="color: #94a3b8; display: block; font-size: 0.75rem;">REQUESTS (OK / FAIL / 429)</span><span style="color: #4ade80;">{{ question_metrics.successful_requests }}</span> / <span style="color: #f87171;">{{ question_metrics.failed_requests }}</span> / <span style="color: #fbbf24;">{{ question_metrics.rate_limited_requests }}</span></div>
+        <div><span style="color: #94a3b8; display: block; font-size: 0.75rem;">PROJECTION LAUNCHED</span><strong style="color: #38bdf8;">{{ question_metrics.projection_sessions }}</strong> ({{ question_metrics.projection_rate }}%)</div>
+        <div><span style="color: #94a3b8; display: block; font-size: 0.75rem;">WORD DOC EXPORTS</span><strong>{{ question_metrics.word_exports }}</strong></div>
+        <div><span style="color: #94a3b8; display: block; font-size: 0.75rem;">FEEDBACK</span><strong>{{ question_metrics.feedback_responses }}</strong> ({{ question_metrics.helpful_rate }}% helpful)</div>
+      </div>
+    </div>
+  {% endif %}
+  {{ block.super }}
+{% endblock %}

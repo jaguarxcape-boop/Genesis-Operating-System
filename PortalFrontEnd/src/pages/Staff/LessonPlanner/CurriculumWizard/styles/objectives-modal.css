@@ -198,6 +198,13 @@
   gap: 6px;
 }
 
+.objective-verb-instructions {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
 .objective-verb-chip {
   padding: 5px 11px;
   border-radius: 7px;
@@ -228,6 +235,13 @@
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+.objective-field-stack {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 6px;
 }
 
 .objective-row-num {
@@ -573,16 +587,54 @@
   box-shadow: 0 4px 14px rgba(79, 70, 229, 0.4);
 }
 
+.sheet-drag-handle-zone {
+  display: none;
+}
+
 @media (max-width: 640px) {
+  .sheet-drag-handle-zone {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    padding: 10px 0 2px;
+    touch-action: none;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .sheet-drag-pill {
+    width: 36px;
+    height: 5px;
+    border-radius: var(--apple-radius-pill, 9999px);
+    background: rgba(255, 255, 255, 0.28);
+    transition: background-color 160ms ease, transform 160ms ease;
+  }
+
+  .sheet-drag-handle-zone:active .sheet-drag-pill {
+    background: rgba(255, 255, 255, 0.45);
+    transform: scaleX(1.1);
+  }
+
+  [data-theme='light'] .sheet-drag-pill {
+    background: rgba(0, 0, 0, 0.22);
+  }
+
+  [data-theme='light'] .sheet-drag-handle-zone:active .sheet-drag-pill {
+    background: rgba(0, 0, 0, 0.38);
+  }
+
   .objective-modal-backdrop {
-    padding: 10px;
+    padding: 0;
     align-items: flex-end;
   }
 
   .objective-modal-card {
     width: 100%;
     max-height: 88vh;
-    border-radius: 20px 20px 0 0;
+    border-radius: var(--apple-radius-xl, 24px) var(--apple-radius-xl, 24px) 0 0;
+    animation: appleSheetSlideUp 340ms var(--apple-spring-ui, cubic-bezier(0.16, 1, 0.3, 1)) both;
   }
 
   .objective-modal-header {
@@ -591,10 +643,36 @@
 
   .objective-modal-body {
     padding: 16px 18px;
+    gap: 14px;
+  }
+
+  .objective-input-row {
+    align-items: flex-start;
+  }
+
+  .objective-row-num {
+    margin-top: 8px;
+  }
+
+  .objective-field-stack {
+    min-width: 0;
+  }
+
+  /* Prevent iOS Safari auto-zoom by ensuring minimum 16px font-size */
+  .objective-input-field {
+    font-size: 16px !important;
+    min-height: 44px;
   }
 
   .objective-modal-footer {
-    padding: 14px 18px;
+    padding: 14px 18px max(14px, env(safe-area-inset-bottom, 14px));
+  }
+
+  .btn-objective-cancel,
+  .btn-objective-done {
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: var(--apple-radius-pill, 9999px);
   }
 }
 
@@ -615,4 +693,3 @@
   line-height: 1.4;
   color: var(--color-text-muted, #94a3b8);
 }
-

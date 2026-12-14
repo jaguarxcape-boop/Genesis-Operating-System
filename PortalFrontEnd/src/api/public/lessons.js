@@ -27,6 +27,18 @@ export async function fetchCurriculumTree({ subject = 'Science', level = 'Basic 
   return await apiGet(`/lessons/tree/?${params.toString()}`, { skipAuth: true });
 }
 
+/** Fetch one published NaCCA indicator and its curriculum context. */
+export async function fetchCurriculumIndicator(code, { subject, level } = {}) {
+  const params = new URLSearchParams();
+  if (subject) params.set('subject', subject);
+  if (level) params.set('level', level);
+  const query = params.toString();
+  return await apiGet(
+    `/lessons/indicators/${encodeURIComponent(code)}/${query ? `?${query}` : ''}`,
+    { skipAuth: true }
+  );
+}
+
 /**
  * Generate a new structured NaCCA document via AI (unauthenticated & rate limited).
  * @param {object} payload - Single-indicator fields, or weekly-plan context:

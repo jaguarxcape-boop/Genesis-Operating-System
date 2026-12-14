@@ -1,0 +1,586 @@
+/* ==========================================================================
+   Genesis OS — Shared UI Components
+   Token-driven, reusable component primitives built on variables.css
+   ========================================================================== */
+
+/* ── Card Variants ──────────────────────────────────────────────────────── */
+
+.card--compact {
+  padding: var(--spacing-md);
+}
+
+.card--selected {
+  border-width: 3px;
+  border-color: var(--wizard-primary, var(--color-primary, #6366f1));
+}
+
+/* ── Input Base ─────────────────────────────────────────────────────────── */
+
+.input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: var(--font-size-base);
+  outline: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  box-sizing: border-box;
+}
+
+.input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+.input:focus {
+  border-color: var(--wizard-primary, var(--color-primary, #6366f1));
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+}
+
+.input--invalid {
+  border-color: #f87171;
+  background: rgba(248, 113, 113, 0.08);
+  color: #fca5a5;
+}
+
+.input--invalid:focus {
+  border-color: #f87171;
+  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.2);
+}
+
+/* ── Clear Button (×) Inside Input Wrapper ─────────────────────────────── */
+
+.input-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 100%;
+}
+
+.input-wrapper .input {
+  padding-right: 40px; /* room for clear button */
+}
+
+.clear-button {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+  padding: 0;
+}
+
+.clear-button:hover {
+  color: var(--color-text-primary);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.clear-button:focus-visible {
+  outline: 2px solid var(--wizard-primary, var(--color-primary, #6366f1));
+  outline-offset: 2px;
+}
+
+/* ── Empty State ────────────────────────────────────────────────────────── */
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: var(--spacing-2xl) var(--spacing-lg);
+  gap: var(--spacing-md);
+}
+
+.empty-state-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-lg);
+  background: rgba(99, 102, 241, 0.12);
+  border: 1px solid rgba(99, 102, 241, 0.25);
+  color: var(--wizard-primary, var(--color-primary, #6366f1));
+  display: grid;
+  place-items: center;
+  font-size: 1.5rem;
+}
+
+.empty-state h2,
+.empty-state h3 {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-lg);
+  line-height: 1.3;
+}
+
+.empty-state p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-base);
+  line-height: 1.6;
+  max-width: 42ch;
+}
+
+/* ── Tablet Portrait Enhancements (768 × 1151) ─────────────────────────── */
+
+@media (min-width: 768px) and (max-width: 1151px) {
+  .card--compact {
+    padding: var(--spacing-lg);
+  }
+
+  .input {
+    min-height: 48px;
+    font-size: clamp(1rem, 2vw, 1.125rem);
+  }
+
+  .empty-state {
+    padding: var(--spacing-3xl, 48px) var(--spacing-xl);
+  }
+
+  .empty-state-icon {
+    width: 56px;
+    height: 56px;
+    font-size: 1.75rem;
+  }
+}
+
+/* ── Reduced Motion ─────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .input,
+  .input--invalid,
+  .clear-button {
+    transition: none;
+  }
+
+  .input:focus,
+  .input--invalid:focus {
+    transition: none;
+  }
+}
+
+/* ── Buttons ─────────────────────────────────────────────────────────────── */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm, 6px);
+  padding: var(--spacing-md, 12px) var(--spacing-lg, 24px);
+  border-radius: var(--radius-md, 12px);
+  font-weight: var(--font-weight-semibold, 600);
+  font-size: var(--font-size-base, clamp(1rem, 0.9rem + 0.5vw, 1.125rem));
+  cursor: pointer;
+  transition: transform var(--transition-fast) var(--transition-ease), box-shadow var(--transition-fast) var(--transition-ease), background-color var(--transition-fast) var(--transition-ease);
+  min-height: 48px;
+  box-sizing: border-box;
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--wizard-primary, var(--color-primary, #6366f1));
+  outline-offset: 2px;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+/* ── Primary CTA ────────────────────────────────────────────────────────── */
+
+.btn--primary {
+  background: var(--wizard-primary, var(--color-primary, #6366f1));
+  color: #fff;
+  border: none;
+}
+
+.btn--primary:hover:not(:disabled) {
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+}
+
+/* ── Secondary action ──────────────────────────────────────────────────── */
+
+.btn--secondary {
+  background: transparent;
+  color: var(--color-text-primary);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.12));
+}
+
+.btn--secondary:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--wizard-primary, var(--color-primary, #6366f1));
+}
+
+/* ── Danger / destructive action ───────────────────────────────────────── */
+
+.btn--danger {
+  background: rgba(248, 113, 113, 0.1);
+  color: #fca5a5;
+  border: 1px solid rgba(248, 113, 113, 0.3);
+}
+
+.btn--danger:hover:not(:disabled) {
+  background: rgba(248, 113, 113, 0.15);
+}
+
+/* ── Ghost / text button ───────────────────────────────────────────────── */
+
+.btn--text {
+  background: transparent;
+  color: var(--wizard-primary, var(--color-primary, #6366f1));
+  border: 0;
+  padding: var(--spacing-sm, 6px) var(--spacing-md, 12px);
+  font-weight: 500;
+}
+
+.btn--text:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+/* ── Wizard navigation buttons ─────────────────────────────────────────── */
+
+.btn-wizard-back,
+.btn-wizard-next {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm, 6px);
+  padding: var(--spacing-md, 12px) var(--spacing-lg, 24px);
+  border-radius: var(--radius-md, 12px);
+  font-weight: var(--font-weight-semibold, 600);
+  font-size: var(--font-size-base, clamp(1rem, 0.9rem + 0.5vw, 1.125rem));
+  min-height: 48px;
+  box-sizing: border-box;
+  transition: background 150ms ease, transform 150ms ease;
+}
+
+.btn-wizard-back {
+  color: var(--color-text-secondary, #64748b);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.btn-wizard-back:hover:not(:disabled) {
+  background: #f8fafc;
+}
+
+.btn-wizard-next {
+  color: #fff;
+  background: var(--wizard-primary, #6366f1);
+}
+
+.btn-wizard-next:hover:not(:disabled) {
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+}
+
+/* ── Learn choice cards (primary vs secondary within grid) ─────────────── */
+
+.learn-choice-card--primary {
+  --learn-accent: #38bdf8;
+  --learn-accent-soft: rgba(56, 189, 248, 0.12);
+}
+
+.learn-choice-card--secondary {
+  border-color: var(--learn-border);
+  color: var(--learn-muted);
+}
+
+/* ── Public question text buttons ──────────────────────────────────────── */
+
+.public-questions-text-button {
+  background: transparent;
+  border: 0;
+  color: var(--learn-accent);
+  font-weight: 700;
+  font-size: var(--font-size-base, clamp(1rem, 0.9rem + 0.5vw, 1.125rem));
+  padding: calc(var(--spacing-md, 12px)) calc(var(--spacing-lg, 20px));
+  text-decoration: none;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+.public-questions-text-button:hover:not(:disabled) {
+  text-decoration: underline;
+  transform: none;
+}
+
+/* ── Focus-visible for all buttons ─────────────────────────────────────── */
+
+.btn:focus-visible,
+.btn--primary:focus-visible,
+.btn--secondary:focus-visible,
+.btn--danger:focus-visible,
+.btn--text:focus-visible,
+.btn-wizard-back:focus-visible,
+.btn-wizard-next:focus-visible,
+.public-questions-text-button:focus-visible {
+  outline: 3px solid var(--learn-accent);
+  outline-offset: 2px;
+}
+
+/* ── Reduced Motion ─────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .btn--primary,
+  .btn--secondary,
+  .btn--danger,
+  .btn--text,
+  .btn-wizard-back,
+  .btn-wizard-next,
+  .public-questions-text-button {
+    transition: none;
+  }
+
+  .btn:focus-visible,
+  .btn--primary:focus-visible,
+  .btn--secondary:focus-visible,
+  .btn--danger:focus-visible,
+  .btn--text:focus-visible,
+  .btn-wizard-back:focus-visible,
+  .btn-wizard-next:focus-visible,
+  .public-questions-text-button:focus-visible {
+    outline: 3px solid var(--learn-accent);
+    outline-offset: 2px;
+  }
+}
+
+/* ── Hover & Active States ─────────────────────────────────────────────── */
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm, 0 4px 12px rgba(99, 102, 241, 0.3));
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: var(--shadow-xs, 0 1px 2px rgba(0, 0, 0, 0.05));
+}
+
+/* ── Primary CTA Hover ─────────────────────────────────────────────────── */
+
+.btn--primary:hover:not(:disabled) {
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+}
+
+/* ── Secondary Hover ──────────────────────────────────────────────────── */
+
+.btn--secondary:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--wizard-primary, #6366f1);
+}
+
+/* ── Danger Hover ─────────────────────────────────────────────────────── */
+
+.btn--danger:hover:not(:disabled) {
+  background: rgba(248, 113, 113, 0.15);
+}
+
+/* ── Wizard Navigation Hover ──────────────────────────────────────────── */
+
+.btn-wizard-back:hover:not(:disabled) {
+  background: #f8fafc;
+}
+
+.btn-wizard-next:hover:not(:disabled) {
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+}
+
+/* ── Text Button Hover ───────────────────────────────────────────────── */
+
+.btn--text:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+/* ── Focus-Visible (All States) ──────────────────────────────────────── */
+
+.btn:focus-visible,
+.btn--primary:focus-visible,
+.btn--secondary:focus-visible,
+.btn--danger:focus-visible,
+.btn--text:focus-visible,
+.btn-wizard-back:focus-visible,
+.btn-wizard-next:focus-visible,
+.public-questions-text-button:focus-visible {
+  outline: 3px solid var(--learn-accent);
+  outline-offset: 2px;
+  background: rgba(56, 189, 248, 0.1);
+  border-radius: var(--radius-md, 12px);
+}
+
+/* ── Reduced Motion: Preserve Scale, Remove Motion ─────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .btn:hover:not(:disabled),
+  .btn:active:not(:disabled),
+  .btn--primary:hover:not(:disabled),
+  .btn--secondary:hover:not(:disabled),
+  .btn--danger:hover:not(:disabled),
+  .btn--text:hover:not(:disabled),
+  .btn-wizard-back:hover:not(:disabled),
+  .btn-wizard-next:hover:not(:disabled),
+  .public-questions-text-button:hover:not(:disabled) {
+    transform: none;
+    box-shadow: none;
+  }
+
+  .btn:focus-visible,
+  .btn--primary:focus-visible,
+  .btn--secondary:focus-visible,
+  .btn--danger:focus-visible,
+  .btn--text:focus-visible,
+  .btn-wizard-back:focus-visible,
+  .btn-wizard-next:focus-visible,
+  .public-questions-text-button:focus-visible {
+    outline: 3px solid var(--learn-accent);
+    outline-offset: 2px;
+  }
+}
+
+/* ── Responsive Wizard Navigation ────────────────────────────────────────── */
+
+@media (max-width: 768px) {
+  .btn-wizard-back,
+  .btn-wizard-next {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .wizard-step-footer step-footer-split mt-4 {
+    flex-direction: column;
+    gap: 12px;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  .btn-wizard-back,
+  .btn-wizard-next {
+    width: 48%;
+    flex: 1 1 48%;
+  }
+
+  .wizard-step-footer step-footer-split mt-4 {
+    justify-content: space-between;
+  }
+}
+
+@media (min-width: 1025px) {
+  .btn-wizard-back {
+    flex: 0 0 auto;
+  }
+
+  .btn-wizard-next {
+    flex: 0 0 auto;
+  }
+
+  .wizard-step-footer step-footer-split mt-4 {
+    justify-content: flex-end;
+    gap: 12px;
+  }
+}
+
+/* ── Responsive Choice Grid ────────────────────────────────────────────── */
+
+@media (max-width: 768px) {
+  .learn-choice-grid,
+  .learn-choice-grid--two {
+    grid-template-columns: 1fr;
+  }
+
+  .learn-choice-card {
+    min-height: 0;
+    padding: var(--spacing-lg, 24px);
+  }
+
+  .learn-choice-card .learn-choice-action {
+    min-height: 44px;
+    padding: var(--spacing-sm, 6px) var(--spacing-md, 12px);
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  .learn-choice-grid,
+  .learn-choice-grid--two {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--spacing-lg, 24px);
+  }
+
+  .learn-choice-card {
+    padding: var(--spacing-md, 12px);
+  }
+
+  .learn-choice-card .learn-choice-action {
+    padding: var(--spacing-sm, 6px) var(--spacing-md, 12px);
+  }
+}
+
+@media (min-width: 1025px) {
+  .learn-choice-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--spacing-md, 12px);
+  }
+
+  .learn-choice-grid--two {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--spacing-lg, 24px);
+  }
+
+  .learn-choice-card {
+    padding: var(--spacing-lg, 24px);
+  }
+
+  .learn-choice-card .learn-choice-action {
+    padding: var(--spacing-md, 12px) var(--spacing-lg, 24px);
+  }
+}
+
+/* ── Touch Target Minimums & Focus for Existing Button Classes ─────────── */
+
+/* Wizard navigation buttons */
+.btn-wizard-back,
+.btn-wizard-next {
+  min-height: 48px !important;
+}
+
+/* Ensure wizard buttons have focus-visible */
+.btn-wizard-back:focus-visible,
+.btn-wizard-next:focus-visible {
+  outline: 3px solid var(--wizard-primary, #6366f1);
+  outline-offset: 2px;
+}
+
+/* Public question text buttons */
+.public-questions-text-button {
+  min-height: 48px !important;
+  padding: var(--spacing-md, 12px) var(--spacing-lg, 24px) !important;
+}
+
+/* Ensure public question text buttons have focus-visible */
+.public-questions-text-button:focus-visible {
+  outline: 3px solid var(--learn-accent);
+  outline-offset: 2px;
+}
+
+/* Learn choice cards - ensure interactive area */
+.learn-choice-card {
+  min-height: 0 !important; /* allow content-driven height */
+}
+
+/* Card action area - ensure tappable */
+.learn-choice-card .learn-choice-action {
+  min-height: 44px;
+  padding: var(--spacing-sm, 6px) var(--spacing-md, 12px);
+}

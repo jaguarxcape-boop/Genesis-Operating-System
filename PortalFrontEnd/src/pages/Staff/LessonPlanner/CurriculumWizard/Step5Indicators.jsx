@@ -4,14 +4,32 @@ import {
   AlertCircle, ArrowLeft, ArrowRight, Check, CheckSquare, ChevronDown,
   ChevronRight, ChevronsDown, ChevronsUp, Plus, RefreshCw, RotateCcw, Sparkles, Target, X,
 } from 'lucide-react';
+import ActionVerbPicker from './ActionVerbPicker';
 
 export default function Step5Indicators(props) {
-  const [activeStandardCode, setActiveStandardCode] = useState('');
+  const [activeStandardCode, setActiveStandardCode] = [
+    props.activeStandardCode ?? '',
+    props.setActiveStandardCode ?? (() => {}),
+  ];
   const [customIndicatorText, setCustomIndicatorText] = useState({});
+  const [lastAddedIndicator, setLastAddedIndicator] = useState(null);
+  const performanceInputRefs = useRef(new Map());
   const sheetCloseButtonRef = useRef(null);
   const sheetRef = useRef(null);
   const standards = props.currentSubStrand?.content_standards || [];
   const activeStandard = standards.find((standard) => standard.code === activeStandardCode);
+  const setPerformanceInputRef = (key) => (element) => {
+    if (element) performanceInputRefs.current.set(key, element);
+    else performanceInputRefs.current.delete(key);
+  };
+  const getPerformanceInputRef = (key) => () => performanceInputRefs.current.get(key);
+
+  useEffect(() => {
+    if (!lastAddedIndicator) return;
+    performanceInputRefs.current
+      .get(`${lastAddedIndicator.code}:item:${lastAddedIndicator.index}`)
+      ?.scrollIntoView({ block: 'nearest' });
+  }, [lastAddedIndicator]);
 
   useEffect(() => {
     if (activeStandardCode && !standards.some((standard) => standard.code === activeStandardCode)) {
@@ -69,7 +87,15 @@ export default function Step5Indicators(props) {
 
             <div className="compact-form-stack">
               <div className="compact-field-card">
-
+                {props.requiresPerformanceIndicators && props.selectedIndicatorCodes.length > 0 && !props.hasEnteredPerformanceIndicators && (
+                  <div className="performance-required-notice" id="performance-required-notice" role="status">
+                    <AlertCircle size={20} aria-hidden="true" />
+                    <div>
+                      <strong>Performance indicators required</strong>
+                      <p>Add at least one performance indicator for each selected NaCCA indicator before continuing. On mobile, open the content standard and use the + button to add it.</p>
+                    </div>
+                  </div>
+                )}
 
                 <div className="weekly-indicator-content weekly-indicator-content--desktop">
                   {props.currentSubStrand && (
@@ -152,7 +178,10 @@ export default function Step5Indicators(props) {
                                 <input
                                   type="checkbox"
                                   checked={selected}
-                                  onChange={() => props.handleIndicatorToggle(indicator.code)}
+                                  onChange={() => {
+                                    props.handleIndicatorToggle(indicator.code);
+                                    setLastAddedIndicator(null);
+                                  }}
                                 />
                                 <span>
                                   <strong>{indicator.code}</strong>
@@ -163,34 +192,75 @@ export default function Step5Indicators(props) {
                               {selected && (
                                 <div className="mobile-performance-indicators">
                                   <div className="mobile-performance-heading">
-                                    <strong>Lesson performance indicators</strong>
-                                    <span>What learners should be able to do</span>
+                                    <strong>Lesson performance indicators {props.requiresPerformanceIndicators ? '(Required)' : '(Optional)'}</strong>
+                                    <span>What learners should be able to do. Enter an indicator and tap + to add it.</span>
+                                    {props.requiresPerformanceIndicators && props.getIndicatorPiList(indicator.code).length === 0 && (
+                                      <span>At least one is required before continuing.</span>
+                                    )}
                                   </div>
                                   {(props.getIndicatorPiList(indicator.code) || []).map((item, index) => (
                                     <div key={`${indicator.code}-${index}`} className="mobile-performance-item">
                                       <span>{index + 1}</span>
                                       <input
+                                        ref={setPerformanceInputRef(`${indicator.code}:item:${index}`)}
+                                        className={lastAddedIndicator?.code === indicator.code && lastAddedIndicator.index === index ? 'is-added' : ''}
                                         value={item}
-                                        onChange={(event) => props.updateIndicatorPiItem(indicator.code, index, event.target.value)}
+                                        onChange={(event) => {
+                                          setLastAddedIndicator(null);
+                                          props.updateIndicatorPiItem(indicator.code, index, event.target.value);
+                                        }}
                                         aria-label={`Performance indicator ${index + 1} for ${indicator.code}`}
                                       />
                                       <button
                                         type="button"
-                                        onClick={() => props.removeIndicatorPiItem(indicator.code, index)}
+                                        onClick={() => {
+                                          props.removeIndicatorPiItem(indicator.code, index);
+                                          setLastAddedIndicator(null);
+                                        }}
                                         aria-label={`Remove performance indicator ${index + 1}`}
                                       >
                                         <X size={16} />
                                       </button>
+                                      <ActionVerbPicker
+                                        id={`mobile-${indicator.code}-item-${index}`}
+                                        value={item}
+                                        onChange={(value) => {
+                                          setLastAddedIndicator(null);
+                                          props.updateIndicatorPiItem(indicator.code, index, value);
+                                        }}
+                                        inputRef={getPerformanceInputRef(`${indicator.code}:item:${index}`)}
+                                      />
                                     </div>
                                   ))}
                                     <div className="mobile-performance-actions">
+                                      <button
+                                        type="button"
+                                        className="mobile-performance-ai"
+                                        disabled={Boolean(props.aiSuggestingForCode) || props.isGenerating}
+                                        onClick={() => props.handleAiSuggestIndicators?.(indicator)}
+                                      >
+                                        {props.aiSuggestingForCode === indicator.code ? (
+                                          <>
+                                            <RefreshCw size={16} className="spin" aria-hidden="true" />
+                                            <span>Drafting indicators...</span>
+                                          </>
+                                        ) : (
+                                          <>
+                                            <Sparkles size={16} aria-hidden="true" />
+                                            <span>Draft with AI</span>
+                                          </>
+                                        )}
+                                      </button>
                                       <div className="mobile-performance-add">
                                       <input
+                                        ref={setPerformanceInputRef(`${indicator.code}:new`)}
                                         value={customIndicatorText[indicator.code] || ''}
-                                        onChange={(event) => setCustomIndicatorText((current) => ({
-                                          ...current,
-                                          [indicator.code]: event.target.value,
-                                        }))}
+                                        onChange={(event) => {
+                                          setCustomIndicatorText((current) => ({
+                                            ...current,
+                                            [indicator.code]: event.target.value,
+                                          }));
+                                        }}
                                         placeholder="Learners can..."
                                         aria-label={`Add performance indicator for ${indicator.code}`}
                                       />
@@ -198,15 +268,32 @@ export default function Step5Indicators(props) {
                                         type="button"
                                         disabled={!customIndicatorText[indicator.code]?.trim()}
                                         onClick={() => {
+                                          const index = props.getIndicatorPiList(indicator.code).length;
                                           props.addIndicatorPiItem(indicator.code, customIndicatorText[indicator.code]);
                                           setCustomIndicatorText((current) => ({ ...current, [indicator.code]: '' }));
+                                          setLastAddedIndicator({ code: indicator.code, index });
                                         }}
                                         aria-label={`Add performance indicator for ${indicator.code}`}
                                       >
-                                        <Plus size={18} />
+                                        <Plus size={18} aria-hidden="true" />
+                                        <span>Add</span>
                                       </button>
+                                      <ActionVerbPicker
+                                        id={`mobile-${indicator.code}-new`}
+                                        value={customIndicatorText[indicator.code] || ''}
+                                        onChange={(value) => {
+                                          setCustomIndicatorText((current) => ({
+                                            ...current,
+                                            [indicator.code]: value,
+                                          }));
+                                        }}
+                                        inputRef={getPerformanceInputRef(`${indicator.code}:new`)}
+                                      />
                                     </div>
                                   </div>
+                                  <span className="sr-only" role="status">
+                                    {lastAddedIndicator?.code === indicator.code ? `Performance indicator ${lastAddedIndicator.index + 1} added.` : ''}
+                                  </span>
                                 </div>
                               )}
                             </div>
@@ -244,7 +331,7 @@ export default function Step5Indicators(props) {
 
             {/* Step 5 Footer */}
             <div className="wizard-step-footer step-footer-split mt-4">
-              <button type="button" className="btn-wizard-back" onClick={() => props.goToStep(4)}>
+              <button type="button" className="btn-wizard-back" onClick={() => props.goToStep(5)}>
                 <ArrowLeft size={16} />
                 <span>Back</span>
               </button>
@@ -252,10 +339,15 @@ export default function Step5Indicators(props) {
                 type="button"
                 className="btn-wizard-next"
                 disabled={!props.isStep5Valid}
-                onClick={() => props.goToStep(props.isLearnerNotes ? 8 : 6)}
-                title={!props.isStep5Valid ? 'Select one official learning indicator' : ''}
+                onClick={() => props.goToStep(props.isLearnerNotes ? 9 : 7)}
+                aria-describedby={props.requiresPerformanceIndicators && props.selectedIndicatorCodes.length > 0 && !props.hasEnteredPerformanceIndicators ? 'performance-required-notice' : undefined}
+                title={!props.isStep5Valid ? 'Complete the required indicator selections before continuing.' : ''}
               >
-                <span>{props.isLearnerNotes ? 'Review Learner Notes' : 'Next: Teaching Time'}</span>
+                <span>
+                  {props.requiresPerformanceIndicators && props.selectedIndicatorCodes.length > 0 && !props.hasEnteredPerformanceIndicators
+                    ? 'Add performance indicators to continue'
+                    : props.isLearnerNotes ? 'Review Learner Notes' : 'Next: Teaching Time'}
+                </span>
                 <ArrowRight size={17} />
               </button>
             </div>

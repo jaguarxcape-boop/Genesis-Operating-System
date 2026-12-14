@@ -628,13 +628,18 @@ input[type="submit"].default:hover {
 }
 
 .submit-row {
-    background: #f8f9fb !important;
+    background: #ffffff !important;
     border-top: 1px solid var(--border) !important;
-    border-radius: 0 0 var(--radius) var(--radius) !important;
-    padding: 14px 16px !important;
+    border-radius: var(--radius) !important;
+    padding: 14px 20px !important;
     display: flex !important;
-    gap: 10px !important;
+    gap: 12px !important;
     align-items: center !important;
+    position: sticky !important;
+    bottom: 0 !important;
+    z-index: 99 !important;
+    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08) !important;
+    margin-top: 24px !important;
 }
 
 /* --- 12. INLINE ADMIN TABLES --- */
@@ -707,6 +712,48 @@ ul.messagelist li.warning {
 ul.messagelist li.error {
     background: #fee2e2 !important;
     color: #991b1b !important;
+}
+
+/* --- ERROR HIGHLIGHTING & AUTO-EXPAND --- */
+p.errornote {
+    background: #fef2f2 !important;
+    color: #991b1b !important;
+    border: 1px solid #fecaca !important;
+    border-left: 4px solid #ef4444 !important;
+    border-radius: var(--radius) !important;
+    padding: 12px 18px !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    margin-bottom: 20px !important;
+}
+
+ul.errorlist {
+    background: #fef2f2 !important;
+    color: #b91c1c !important;
+    border: 1px solid #fecaca !important;
+    border-left: 3px solid #ef4444 !important;
+    border-radius: 6px !important;
+    padding: 8px 12px !important;
+    margin: 6px 0 !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    list-style: none !important;
+}
+
+ul.errorlist li {
+    margin: 0 !important;
+}
+
+/* Force expand any collapsed fieldset that contains an error */
+fieldset.collapsed.errors,
+fieldset.collapsed:has(.errorlist) {
+    display: block !important;
+    border: 1px solid #fca5a5 !important;
+}
+
+fieldset.collapsed.errors *,
+fieldset.collapsed:has(.errorlist) * {
+    display: block !important;
 }
 
 /* --- 15. HELP TEXT --- */

@@ -139,7 +139,10 @@ export default function usePlanEditor({ planData, planId, onSaved }) {
   );
 
   const isEdited = useCallback((path) => edits[path] !== undefined, [edits]);
-  const canEdit = useCallback((path) => editableKind(path) !== null, []);
+  const canEdit = useCallback(
+    (path) => path === 'custom_document_html' || editableKind(path) !== null,
+    [],
+  );
 
   const setValue = useCallback((path, html) => {
     setDraft((current) => ({ ...current, [path]: html }));
@@ -193,6 +196,9 @@ export default function usePlanEditor({ planData, planId, onSaved }) {
             )
           : value(path, path === 'lesson_overview.date' ? planData?.created_on || '' : '');
     });
+    if (typeof edits.custom_document_html === 'string' && edits.custom_document_html.trim()) {
+      seed.custom_document_html = edits.custom_document_html;
+    }
     baseline.current = JSON.stringify(seed);
     setDraft(seed);
     setNotice(null);

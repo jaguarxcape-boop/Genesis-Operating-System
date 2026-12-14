@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   BookOpen,
   Layers,
@@ -11,10 +12,12 @@ import {
   RefreshCw,
   Check,
   ChevronDown,
+  ChevronUp,
   ChevronsDown,
   ChevronsUp,
   CheckSquare,
   Edit3,
+  GripVertical,
   ArrowRight,
   ArrowLeft,
   RotateCcw,
@@ -22,26 +25,31 @@ import {
   X,
   GraduationCap,
   CalendarDays,
+  History,
 } from 'lucide-react';
 import { fetchCurriculumCatalog, fetchCurriculumTree, generateLearnerNotesIndicators, generateIndicatorBasedLessonIndicators, suggestPerformanceIndicators } from '../../../api/staff/lessons';
 import { generateLearnerNotesIndicatorsPublic, generateIndicatorBasedLessonIndicatorsPublic, suggestPerformanceIndicatorsPublic } from '../../../api/public/lessons';
 import { playSound } from '../../../utils/soundEngine';
+import { getPublicGenerationHistory, PUBLIC_LESSON_STORAGE_UPDATED } from '../../../utils/publicLessonStorage';
 import NetlifyErrorBar from './components/NetlifyErrorBar';
 import Step2ClassSubject from './CurriculumWizard/Step2ClassSubject';
 import WizardNavigationDock from './CurriculumWizard/WizardNavigationDock';
 import Step1MaterialType from './CurriculumWizard/Step1MaterialType';
 import Step3AcademicWeek from './CurriculumWizard/Step3AcademicWeek';
+import StepTermStream from './CurriculumWizard/StepTermStream';
 import Step4TopicCascade from './CurriculumWizard/Step4TopicCascade';
 import Step5Indicators from './CurriculumWizard/Step5Indicators';
 import Step6TeachingTime from './CurriculumWizard/Step6TeachingTime';
 import Step7ClassDetails from './CurriculumWizard/Step7ClassDetails';
 import Step8ReviewGenerate from './CurriculumWizard/Step8ReviewGenerate';
 import WizardBreadcrumbs from './CurriculumWizard/WizardBreadcrumbs';
+import ActionVerbPicker from './CurriculumWizard/ActionVerbPicker';
 import './CurriculumSelector.css';
+import './CurriculumWizard/styles/wizard-visual-polish.css';
 
 const DRAFT_STORAGE_KEY = 'genesis_learner_plan_draft';
 const WEEK_PREFERENCES_STORAGE_KEY = 'genesis_lesson_week_preferences';
-const WIZARD_STEP_VERSION = 4;
+const WIZARD_STEP_VERSION = 5;
 
 function SelectionList({ id, options, value, onChange, ariaLabel, className = '' }) {
   return (
@@ -100,10 +108,32 @@ const getCalendarWeekNumber = (dateValue) => {
   return Math.ceil((((utcDate - yearStart) / 86400000) + 1) / 7);
 };
 
+/**
+ * Snaps any date to the Monday of its ISO week.
+ */
+const snapToMonday = (date) => {
+  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const dayOfWeek = d.getDay();              // 0 = Sun, 1 = Mon … 6 = Sat
+  const offset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+  d.setDate(d.getDate() + offset);
+  return d;
+};
+
+/**
+ * Returns the Friday that ends the school week starting on `monday`.
+ */
+const fridayOfWeek = (monday) => {
+  const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate());
+  d.setDate(d.getDate() + 4);
+  return d;
+};
+
+/**
+ * Returns the current school week as Monday → Friday.
+ */
 const getCurrentWeekDates = () => {
-  const today = new Date();
-  const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - ((today.getDay() + 6) % 7));
-  const friday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 4);
+  const monday = snapToMonday(new Date());
+  const friday = fridayOfWeek(monday);
   return { start: formatDateInput(monday), end: formatDateInput(friday) };
 };
 
@@ -112,10 +142,9 @@ const loadWeekPreferences = () => {
     const saved = JSON.parse(localStorage.getItem(WEEK_PREFERENCES_STORAGE_KEY) || '{}');
     return {
       term: typeof saved.term === 'string' ? saved.term : '',
-      classStream: typeof saved.classStream === 'string' ? saved.classStream : '',
     };
   } catch {
-    return { term: '', classStream: '' };
+    return { term: '' };
   }
 };
 
@@ -141,19 +170,20 @@ const LESSON_PLAN_STEPS = [
   { id: 1, label: 'Material Type' },
   { id: 2, label: 'Class & Subject' },
   { id: 3, label: 'Academic Week' },
-  { id: 4, label: 'Topic' },
-  { id: 5, label: 'Indicators' },
-  { id: 6, label: 'Teaching Time' },
-  { id: 7, label: 'Class Details' },
-  { id: 8, label: 'Review & Generate' },
+  { id: 4, label: 'Term' },
+  { id: 5, label: 'Topic' },
+  { id: 6, label: 'Indicators' },
+  { id: 7, label: 'Teaching Time' },
+  { id: 8, label: 'Class Details' },
+  { id: 9, label: 'Review & Generate' },
 ];
 
 const LEARNER_NOTES_STEPS = [
   { id: 1, label: 'Material Type' },
   { id: 2, label: 'Class & Subject' },
-  { id: 4, label: 'Topic' },
-  { id: 5, label: 'Indicators' },
-  { id: 8, label: 'Review & Generate' },
+  { id: 5, label: 'Topic' },
+  { id: 6, label: 'Indicators' },
+  { id: 9, label: 'Review & Generate' },
 ];
 
 export default function CurriculumSelector({
@@ -166,8 +196,53 @@ export default function CurriculumSelector({
   generationProgress,
   onClearError,
   onRetry,
-  rateLimitBlocked = false
+  rateLimitBlocked = false,
+  onDraftStateChange,
 }) {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [generationHistory, setGenerationHistory] = useState(() => (
+    isPublic ? getPublicGenerationHistory() : []
+  ));
+  const [isGenerationHistoryOpen, setIsGenerationHistoryOpen] = useState(false);
+  const generationHistoryToggleRef = useRef(null);
+  const generationHistoryContainerRef = useRef(null);
+
+  useEffect(() => {
+    if (!isPublic) return undefined;
+    const refreshHistory = () => setGenerationHistory(getPublicGenerationHistory());
+    window.addEventListener('focus', refreshHistory);
+    window.addEventListener('storage', refreshHistory);
+    window.addEventListener(PUBLIC_LESSON_STORAGE_UPDATED, refreshHistory);
+    return () => {
+      window.removeEventListener('focus', refreshHistory);
+      window.removeEventListener('storage', refreshHistory);
+      window.removeEventListener(PUBLIC_LESSON_STORAGE_UPDATED, refreshHistory);
+    };
+  }, [isPublic]);
+
+  useEffect(() => {
+    if (!isGenerationHistoryOpen) return undefined;
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') {
+        setIsGenerationHistoryOpen(false);
+        generationHistoryToggleRef.current?.focus();
+      }
+    };
+    const closeOnOutsideClick = (event) => {
+      if (
+        generationHistoryContainerRef.current &&
+        !generationHistoryContainerRef.current.contains(event.target)
+      ) {
+        setIsGenerationHistoryOpen(false);
+      }
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    document.addEventListener('pointerdown', closeOnOutsideClick);
+    return () => {
+      window.removeEventListener('keydown', closeOnEscape);
+      document.removeEventListener('pointerdown', closeOnOutsideClick);
+    };
+  }, [isGenerationHistoryOpen]);
   const storedDraft = useMemo(() => loadSavedDraft(), []);
   const weekPreferences = useMemo(() => loadWeekPreferences(), []);
   const defaultWeekDates = useMemo(() => getCurrentWeekDates(), []);
@@ -176,20 +251,29 @@ export default function CurriculumSelector({
     : storedDraft;
   const startsWithLearnerNotes = (initialDocType || initialDraft?.docType) === 'learner_notes';
 
-  // Clamp the restored draft step to the current wizard.
+  // Clamp the restored draft step or URL param to the current wizard.
   const [activeStep, setActiveStep] = useState(() => {
-    const s = initialDraft?.activeStep;
+    let rawStep = null;
+    try {
+      const search = new URLSearchParams(window.location.search);
+      const param = Number(search.get('step'));
+      if (param >= 1 && param <= 9) rawStep = param;
+    } catch {}
+
+    const s = rawStep !== null ? rawStep : initialDraft?.activeStep;
     const restoredStep = initialDraft?.wizardStepVersion === WIZARD_STEP_VERSION
       ? s
-      : initialDraft?.wizardStepVersion === 3
-        ? s
-        : initialDraft?.wizardStepVersion === 2
-        ? (s === 7 ? 8 : s)
-        : s >= 3 && s <= 6 ? s + 1 : s;
-    if (startsWithLearnerNotes && [3, 6, 7].includes(restoredStep)) {
-      return restoredStep === 3 ? 4 : 8;
+      : initialDraft?.wizardStepVersion === 4
+        ? (s >= 4 && s <= 8 ? s + 1 : s)
+        : initialDraft?.wizardStepVersion === 3
+          ? (s >= 4 && s <= 8 ? s + 1 : s)
+          : initialDraft?.wizardStepVersion === 2
+          ? (s === 7 ? 9 : s >= 4 && s <= 6 ? s + 1 : s)
+          : s >= 3 && s <= 6 ? s + 2 : s;
+    if (startsWithLearnerNotes && [3, 4, 7, 8].includes(restoredStep)) {
+      return [3, 4].includes(restoredStep) ? 5 : 9;
     }
-    return (restoredStep >= 1 && restoredStep <= 8) ? restoredStep : 1;
+    return (restoredStep >= 1 && restoredStep <= 9) ? restoredStep : 1;
   });
   const [stepDirection, setStepDirection] = useState('forward');
   const activeStepRef = useRef(activeStep);
@@ -216,6 +300,7 @@ export default function CurriculumSelector({
   ));
   const [mobileIndicatorsExpanded, setMobileIndicatorsExpanded] = useState(true);
   const [collapsedStandardCodes, setCollapsedStandardCodes] = useState({});
+  const [activeStandardCode, setActiveStandardCode] = useState('');
 
   // Lesson Configuration State
   const initialWeekStart = initialDraft?.dateRangeStart || defaultWeekDates.start;
@@ -228,7 +313,6 @@ export default function CurriculumSelector({
       : getCalendarWeekNumber(initialWeekStart),
   );
   const [term, setTerm] = useState(initialDraft?.term || weekPreferences.term);
-  const [classStream, setClassStream] = useState(initialDraft?.classStream || weekPreferences.classStream);
   const [dateRangeStart, setDateRangeStart] = useState(initialWeekStart);
   const [dateRangeEnd, setDateRangeEnd] = useState(initialWeekEnd);
   const [lessonCountMode, setLessonCountMode] = useState(
@@ -255,10 +339,28 @@ export default function CurriculumSelector({
   const [durationMinutes, setDurationMinutes] = useState(initialDraft?.durationMinutes || 60);
   const [classSize, setClassSize] = useState(initialDraft?.classSize || 35);
   const [teacherNotes, setTeacherNotes] = useState(initialDraft?.teacherNotes || '');
-  const [docType, setDocType] = useState(initialDocType || initialDraft?.docType || null);
+  const [docType, setDocType] = useState(() => {
+    try {
+      const search = new URLSearchParams(window.location.search);
+      const m = search.get('material');
+      if (m && ['lesson_plan', 'learner_notes', 'coverage_plan'].includes(m)) return m;
+    } catch {}
+    return initialDocType || initialDraft?.docType || null;
+  });
   const [aiSuggestingForCode, setAiSuggestingForCode] = useState(null);
   const [isAddingForCode, setIsAddingForCode] = useState(null);
   const [newPiText, setNewPiText] = useState('');
+  const performanceIndicatorInputRefs = useRef(new Map());
+  const setPerformanceIndicatorInputRef = (key) => (element) => {
+    if (element) performanceIndicatorInputRefs.current.set(key, element);
+    else performanceIndicatorInputRefs.current.delete(key);
+  };
+  const getPerformanceIndicatorInputRef = (key) => () => performanceIndicatorInputRefs.current.get(key);
+
+  /* Drag-and-drop reorder state */
+  const [draggedItem, setDraggedItem] = useState(null);
+  const [dragOverItem, setDragOverItem] = useState(null);
+  const dragRef = useRef(null);
 
   const [isEditingObjective, setIsEditingObjective] = useState(false);
   const [objectiveApplied, setObjectiveApplied] = useState(Boolean(initialDraft?.performanceIndicatorsApproved));
@@ -268,6 +370,25 @@ export default function CurriculumSelector({
   const isLearnerNotes = docType === 'learner_notes';
   const visibleSteps = isLearnerNotes ? LEARNER_NOTES_STEPS : LESSON_PLAN_STEPS;
   const progressStepIndex = Math.max(0, visibleSteps.findIndex((step) => step.id === activeStep));
+
+  const hasMeaningfulDraft = Boolean(
+    activeStep > 1 ||
+    selectedLevel ||
+    selectedSubject ||
+    selectedStrandCode ||
+    selectedSubStrandCode ||
+    selectedContentStandardCode ||
+    selectedIndicatorCode ||
+    selectedIndicatorCodes.length ||
+    teacherNotes.trim() ||
+    targetPerformanceIndicator.trim(),
+  );
+
+  useEffect(() => {
+    onDraftStateChange?.(hasMeaningfulDraft);
+  }, [hasMeaningfulDraft, onDraftStateChange]);
+
+  useEffect(() => () => onDraftStateChange?.(false), [onDraftStateChange]);
 
   useEffect(() => {
     if (performanceIndicatorRetryAfter == null) return undefined;
@@ -287,31 +408,69 @@ export default function CurriculumSelector({
   const levelSelectRef = useRef(null);
   const classSizeInputRef = useRef(null);
 
-  // Navigate to a step and always scroll wizard top into view
-  const goToStep = useCallback((step) => {
+  // Navigate to a step. The active-step effect below handles scrolling after render.
+  const goToStep = useCallback((step, { replace = false } = {}) => {
     const targetStep = isLearnerNotes
-      ? ({ 3: 4, 6: 8, 7: 8 }[step] || step)
+      ? ({ 3: 5, 4: 5, 7: 9, 8: 9 }[step] || step)
       : step;
     setStepDirection(targetStep < activeStepRef.current ? 'backward' : 'forward');
     activeStepRef.current = targetStep;
     setActiveStep(targetStep);
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (targetStep === 1) {
+        next.delete('step');
+      } else {
+        next.set('step', String(targetStep));
+      }
+      return next;
+    }, { replace });
     playSound('navigate');
-    // Allow React to paint the new step before scrolling
-    requestAnimationFrame(() => {
-      const stepContainer = document.querySelector('.learner-plan-wizard .wizard-step-container');
+  }, [isLearnerNotes, setSearchParams]);
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const stepContainer = wizardTopRef.current?.querySelector('.wizard-step-container');
+      if (!stepContainer) return;
+
       const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      const breadcrumb = document.querySelector('.learner-plan-wizard .wizard-breadcrumbs');
+      const breadcrumb = wizardTopRef.current?.querySelector('.wizard-breadcrumbs');
       const breadcrumbHeight = breadcrumb?.getBoundingClientRect().height || 0;
-      const stepTop = stepContainer?.getBoundingClientRect().top || 0;
+      const stepTop = stepContainer.getBoundingClientRect().top;
       const top = stepTop + window.scrollY - breadcrumbHeight - 12;
       window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? 'auto' : 'smooth' });
     });
-  }, [isLearnerNotes]);
+
+    return () => cancelAnimationFrame(frame);
+  }, [activeStep]);
+
+  // Sync activeStep with URL searchParams (supports browser Back / Forward and mobile swipe-to-back)
+  useEffect(() => {
+    const raw = searchParams.get('step');
+    const paramStep = raw ? Number(raw) : 1;
+    const clampedStep = paramStep >= 1 && paramStep <= 9 ? paramStep : 1;
+    const safeStep = isLearnerNotes && [3, 4, 7, 8].includes(clampedStep)
+      ? ([3, 4].includes(clampedStep) ? 5 : 9)
+      : clampedStep;
+
+    if (safeStep !== activeStepRef.current) {
+      setStepDirection(safeStep < activeStepRef.current ? 'backward' : 'forward');
+      activeStepRef.current = safeStep;
+      setActiveStep(safeStep);
+    }
+  }, [searchParams, isLearnerNotes]);
 
   const handleResetForm = () => {
     if (isGenerating || isDraftingPerformanceIndicators) return;
     const confirmed = window.confirm('Start a new form? This clears the selections and entries in your current draft.');
     if (!confirmed) return;
+
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete('step');
+      next.delete('material');
+      return next;
+    });
 
     const week = getCurrentWeekDates();
     activeStepRef.current = 1;
@@ -329,7 +488,6 @@ export default function CurriculumSelector({
     setMobileIndicatorsExpanded(true);
     setWeekNumber(getCalendarWeekNumber(week.start));
     setTerm('');
-    setClassStream('');
     setDateRangeStart(week.start);
     setDateRangeEnd(week.end);
     setLessonCountMode('ai_decide');
@@ -365,7 +523,7 @@ export default function CurriculumSelector({
   useEffect(() => {
     if (activeStep === 2 && levelSelectRef.current) {
       levelSelectRef.current.focus();
-    } else if (activeStep === 7 && classSizeInputRef.current) {
+    } else if (activeStep === 8 && classSizeInputRef.current) {
       classSizeInputRef.current.focus();
     }
   }, [activeStep]);
@@ -373,7 +531,7 @@ export default function CurriculumSelector({
   // If parent reports a generation error / timeout, go to review and retry.
   useEffect(() => {
     if (generateError) {
-      goToStep(8);
+      goToStep(9);
     }
   }, [generateError, goToStep]);
 
@@ -404,7 +562,6 @@ export default function CurriculumSelector({
         teacherNotes,
         docType,
         term,
-        classStream,
         dateRangeStart,
         dateRangeEnd,
         lessonCountMode,
@@ -420,7 +577,7 @@ export default function CurriculumSelector({
     selectedIndicatorCodes,
     weekNumber, lessonNumber, totalLessons, exemplarScope,
     targetPerformanceIndicator, objectiveApplied, durationMinutes,
-    classSize, teacherNotes, docType, term, classStream, dateRangeStart,
+    classSize, teacherNotes, docType, term, dateRangeStart,
     dateRangeEnd, lessonCountMode, requestedLessonCount, teachingDays,
     isGenerating,
   ]);
@@ -429,7 +586,6 @@ export default function CurriculumSelector({
     try {
       const preferences = {};
       if (term.trim()) preferences.term = term.trim();
-      if (classStream.trim()) preferences.classStream = classStream.trim();
       if (Object.keys(preferences).length) {
         localStorage.setItem(WEEK_PREFERENCES_STORAGE_KEY, JSON.stringify(preferences));
       } else {
@@ -438,7 +594,7 @@ export default function CurriculumSelector({
     } catch {
       // Keep the planner usable when browser storage is unavailable.
     }
-  }, [term, classStream]);
+  }, [term]);
 
   // Fetch catalog on mount
   useEffect(() => {
@@ -513,14 +669,12 @@ export default function CurriculumSelector({
     setObjectiveApplied(false);
     setPerformanceIndicatorError('');
     if (onClearError) onClearError();
-    if (window.matchMedia('(max-width: 600px)').matches) {
-      window.requestAnimationFrame(() => {
-        document.querySelector('.curriculum-selected-level')?.scrollIntoView({
-          block: 'start',
-          behavior: 'smooth',
-        });
-      });
-    }
+    window.requestAnimationFrame(() => {
+      const subjectSection = document.getElementById('curriculum-subject-label')
+        ?.closest('.class-subject-section-card');
+      const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      subjectSection?.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' });
+    });
   };
 
   const handleSubjectChange = (value) => {
@@ -535,12 +689,25 @@ export default function CurriculumSelector({
     setObjectiveApplied(false);
     setPerformanceIndicatorError('');
     if (onClearError) onClearError();
-    if (activeStep === 2) goToStep(isLearnerNotes ? 4 : 3);
+    if (activeStep === 2) goToStep(isLearnerNotes ? 5 : 3);
   };
 
   const handleWeekStartChange = (value) => {
-    setDateRangeStart(value);
-    if (value) setWeekNumber(getCalendarWeekNumber(value));
+    if (!value) {
+      setDateRangeStart('');
+      return;
+    }
+    const picked = new Date(`${value}T00:00:00`);
+    if (Number.isNaN(picked.getTime())) {
+      setDateRangeStart(value);
+      return;
+    }
+    // Snap to Monday → Friday
+    const monday = snapToMonday(picked);
+    const friday = fridayOfWeek(monday);
+    setDateRangeStart(formatDateInput(monday));
+    setDateRangeEnd(formatDateInput(friday));
+    setWeekNumber(getCalendarWeekNumber(formatDateInput(monday)));
   };
 
   const handleUseCurrentWeek = () => {
@@ -561,23 +728,6 @@ export default function CurriculumSelector({
     return currentStrand.sub_strands?.find(ss => ss.code === selectedSubStrandCode) || null;
   }, [currentStrand, selectedSubStrandCode]);
 
-  const canGoToStep = useCallback((step) => {
-    const targetStep = isLearnerNotes
-      ? ({ 3: 4, 6: 8, 7: 8 }[step] || step)
-      : step;
-    const prerequisites = {
-      1: true,
-      2: Boolean(docType),
-      3: Boolean(docType && selectedLevel && selectedSubject),
-      4: Boolean(docType && selectedLevel && selectedSubject),
-      5: Boolean(docType && selectedLevel && selectedSubject && selectedStrandCode && selectedSubStrandCode),
-      6: Boolean(docType && selectedLevel && selectedSubject && selectedStrandCode && selectedSubStrandCode && selectedIndicatorCodes.length > 0),
-      7: Boolean(docType && selectedLevel && selectedSubject && selectedStrandCode && selectedSubStrandCode && selectedIndicatorCodes.length > 0),
-      8: Boolean(docType && selectedLevel && selectedSubject && selectedStrandCode && selectedSubStrandCode && selectedIndicatorCodes.length > 0),
-    };
-    return Boolean(prerequisites[targetStep]);
-  }, [isLearnerNotes, docType, selectedLevel, selectedSubject, selectedStrandCode, selectedSubStrandCode, selectedIndicatorCodes.length]);
-
   const currentContentStandard = useMemo(() => {
     if (!currentSubStrand || !selectedIndicatorCode) return null;
     return (
@@ -593,6 +743,9 @@ export default function CurriculumSelector({
   }, [currentContentStandard, selectedIndicatorCode]);
   const isIndicatorBasedLesson = docType === 'coverage_plan' && Boolean(currentIndicator) &&
     !(currentIndicator.exemplars || []).some((exemplar) => String(exemplar).trim());
+  const currentExemplars = (currentIndicator?.exemplars || [])
+    .map((exemplar) => String(exemplar).trim())
+    .filter(Boolean);
 
   // Dynamic lesson options based on indicator exemplars
   const dynamicLessonOptions = useMemo(() => {
@@ -700,6 +853,12 @@ export default function CurriculumSelector({
     if (!raw || !raw.trim()) return [];
     return raw.split('\n').map((item) => item.trim()).filter(Boolean);
   }, [targetPerformanceIndicator]);
+  const currentLessonPerformanceIndicators = currentIndicator
+    ? getIndicatorPiList(currentIndicator.code).map((item) => String(item).trim()).filter(Boolean)
+    : [];
+  const coveragePerformanceIndicatorsValid = docType !== 'coverage_plan' || isIndicatorBasedLesson ||
+    currentLessonPerformanceIndicators.length === 0 ||
+    currentLessonPerformanceIndicators.length === currentExemplars.length;
 
   const setIndicatorPiList = useCallback((code, items) => {
     const cleanItems = (items || []).map((i) => i.trim()).filter(Boolean);
@@ -725,6 +884,106 @@ export default function CurriculumSelector({
     updated[index] = newText;
     setIndicatorPiList(code, updated);
   }, [getIndicatorPiList, setIndicatorPiList]);
+
+  const reorderIndicatorPiItems = useCallback((code, fromIndex, toIndex) => {
+    const current = getIndicatorPiList(code);
+    if (fromIndex < 0 || fromIndex >= current.length || toIndex < 0 || toIndex >= current.length) return;
+    const updated = [...current];
+    const [moved] = updated.splice(fromIndex, 1);
+    updated.splice(toIndex, 0, moved);
+    setIndicatorPiList(code, updated);
+  }, [getIndicatorPiList, setIndicatorPiList]);
+
+  // Called by the dock's "Add indicators" button when PIs are missing.
+  // On mobile: open the bottom-sheet for the first content standard that has
+  // a selected indicator without a PI.
+  // On desktop: expand that standard if collapsed, open the inline add input for
+  // its first incomplete indicator, and scroll/focus it.
+  const handleAddIndicatorsClick = useCallback(() => {
+    if (!currentSubStrand) return;
+    const standards = currentSubStrand.content_standards || [];
+    let incompleteStandard = null;
+    let incompleteIndicator = null;
+
+    for (const standard of standards) {
+      const missing = (standard.indicators || []).find(
+        (ind) => selectedIndicatorCodes.includes(ind.code) && getIndicatorPiList(ind.code).length === 0,
+      );
+      if (missing) {
+        incompleteStandard = standard;
+        incompleteIndicator = missing;
+        break;
+      }
+    }
+
+    if (!incompleteStandard || !incompleteIndicator) return;
+
+    const isMobile = window.matchMedia('(max-width: 768px)').matches;
+    if (isMobile) {
+      setActiveStandardCode(incompleteStandard.code);
+      return;
+    }
+
+    setCollapsedStandardCodes((prev) => (
+      prev[incompleteStandard.code]
+        ? { ...prev, [incompleteStandard.code]: false }
+        : prev
+    ));
+    setIsAddingForCode(incompleteIndicator.code);
+    setNewPiText('');
+
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        const targetInput = performanceIndicatorInputRefs.current.get(`${incompleteIndicator.code}:new`)
+          || document.querySelector('.pi-add-input')
+          || document.querySelector('.pi-item-input');
+        if (targetInput) {
+          targetInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          targetInput.focus({ preventScroll: true });
+        } else {
+          document.getElementById('performance-required-notice')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      });
+    });
+  }, [currentSubStrand, selectedIndicatorCodes, getIndicatorPiList]);
+
+  const handleDragStart = useCallback((e, code, index) => {
+    dragRef.current = { code, index };
+    setDraggedItem({ code, index });
+    e.dataTransfer.setData('text/plain', JSON.stringify({ code, index }));
+    e.dataTransfer.effectAllowed = 'move';
+  }, []);
+
+  const handleDragOver = useCallback((e, code, index) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    if (draggedItem && draggedItem.code === code && draggedItem.index !== index) {
+      setDragOverItem({ code, index });
+    } else if (!draggedItem || draggedItem.code !== code) {
+      setDragOverItem(null);
+    }
+  }, [draggedItem]);
+
+  const handleDrop = useCallback((e, code, toIndex) => {
+    e.preventDefault();
+    const from = dragRef.current;
+    if (!from || from.code !== code) {
+      setDragOverItem(null);
+      setDraggedItem(null);
+      dragRef.current = null;
+      return;
+    }
+    reorderIndicatorPiItems(code, from.index, toIndex);
+    setDraggedItem(null);
+    setDragOverItem(null);
+    dragRef.current = null;
+  }, [reorderIndicatorPiItems]);
+
+  const handleDragEnd = useCallback(() => {
+    setDraggedItem(null);
+    setDragOverItem(null);
+    dragRef.current = null;
+  }, []);
 
   const handleAiSuggestIndicators = useCallback(async (indicator) => {
     if (aiSuggestingForCode || isGenerating) return;
@@ -875,62 +1134,133 @@ export default function CurriculumSelector({
                {isChecked && (
   <div className="inline-pi-card">
     <div className="pi-card-header">
-      <span className="pi-card-title">Performance Indicators (Optional)</span>
-      <span className="pi-card-subtitle">Define what learners will do, or let AI suggest from the curriculum</span>
+      <span className="pi-card-title">Performance Indicators {docType === 'coverage_plan' && !isIndicatorBasedLesson ? '(Optional)' : '(Required)'}</span>
+      <span className="pi-card-subtitle">
+        {docType === 'coverage_plan' && !isIndicatorBasedLesson
+          ? 'Optional: enter one lesson outcome per exemplar, in the order shown. Leave blank and AI will draft one for each lesson.'
+          : 'Define what learners will be able to do.'}
+      </span>
     </div>
+    {docType === 'coverage_plan' && !isIndicatorBasedLesson && !coveragePerformanceIndicatorsValid && (
+      <p className="weekly-indicator-warning" role="alert">
+        Enter one performance indicator for each of the {currentExemplars.length} exemplars, or clear the list to have AI draft them.
+      </p>
+    )}
 
     {/* List of items */}
     {getIndicatorPiList(indicator.code).length > 0 && (
       <div className="pi-list-container">
-        {getIndicatorPiList(indicator.code).map((item, index) => (
-          <div key={index} className="pi-list-item">
-            <span className="pi-item-number">{index + 1}</span>
-            <input
-              type="text"
-              className="pi-item-input"
-              value={item}
-              onChange={(e) => updateIndicatorPiItem(indicator.code, index, e.target.value)}
-              placeholder="e.g. Learners can..."
-              aria-label={`Performance indicator ${index + 1} for ${indicator.code}`}
-            />
-            <button
-              type="button"
-              className="btn-pi-remove"
-              onClick={() => removeIndicatorPiItem(indicator.code, index)}
-              title="Remove this indicator"
-              aria-label="Remove indicator"
+        {getIndicatorPiList(indicator.code).map((item, index) => {
+          const isDragged = draggedItem?.code === indicator.code && draggedItem.index === index;
+          const isDragOver = dragOverItem?.code === indicator.code && dragOverItem.index === index;
+          const piCount = getIndicatorPiList(indicator.code).length;
+          return (
+            <div
+              key={index}
+              className={`pi-list-item ${isDragged ? 'dragging' : ''} ${isDragOver ? 'drag-over' : ''}`}
+              draggable={true}
+              onDragStart={(e) => handleDragStart(e, indicator.code, index)}
+              onDragOver={(e) => handleDragOver(e, indicator.code, index)}
+              onDrop={(e) => handleDrop(e, indicator.code, index)}
+              onDragEnd={handleDragEnd}
             >
-              <X size={14} />
-            </button>
-          </div>
-        ))}
+              <button
+                type="button"
+                className="drag-handle"
+                aria-label="Drag to reorder performance indicator"
+                onMouseDown={(e) => e.preventDefault()}
+              >
+                <GripVertical size={16} />
+              </button>
+              <span className="pi-item-number">{index + 1}</span>
+              <div className="pi-item-editor">
+                {docType === 'coverage_plan' && !isIndicatorBasedLesson && currentExemplars[index] && (
+                  <small className="pi-item-exemplar">For exemplar {index + 1}: {currentExemplars[index]}</small>
+                )}
+                <input
+                  type="text"
+                  className="pi-item-input"
+                  value={item}
+                  onChange={(e) => updateIndicatorPiItem(indicator.code, index, e.target.value)}
+                  placeholder="e.g. Learners can..."
+                  aria-label={`Performance indicator ${index + 1} for ${indicator.code}`}
+                  ref={setPerformanceIndicatorInputRef(`${indicator.code}:item:${index}`)}
+                />
+                <ActionVerbPicker
+                  id={`${indicator.code}-item-${index}`}
+                  value={item}
+                  onChange={(value) => updateIndicatorPiItem(indicator.code, index, value)}
+                  inputRef={getPerformanceIndicatorInputRef(`${indicator.code}:item:${index}`)}
+                />
+              </div>
+              <button
+                type="button"
+                className="btn-pi-move-up"
+                disabled={index === 0}
+                onClick={() => reorderIndicatorPiItems(indicator.code, index, index - 1)}
+                title="Move up"
+                aria-label="Move indicator up"
+              >
+                <ChevronUp size={14} />
+              </button>
+              <button
+                type="button"
+                className="btn-pi-move-down"
+                disabled={index === piCount - 1}
+                onClick={() => reorderIndicatorPiItems(indicator.code, index, index + 1)}
+                title="Move down"
+                aria-label="Move indicator down"
+              >
+                <ChevronDown size={14} />
+              </button>
+              <button
+                type="button"
+                className="btn-pi-remove"
+                onClick={() => removeIndicatorPiItem(indicator.code, index)}
+                title="Remove this indicator"
+                aria-label="Remove indicator"
+              >
+                <X size={14} />
+              </button>
+            </div>
+          );
+        })}
       </div>
     )}
 
     {/* Inline Add Input if currently adding */}
     {isAddingForCode === indicator.code ? (
       <div className="pi-add-row">
-        <input
-          type="text"
-          className="pi-add-input"
-          value={newPiText}
-          onChange={(e) => setNewPiText(e.target.value)}
-          placeholder="e.g. Learners can describe..."
-          aria-label={`Add performance indicator for ${indicator.code}`}
-          autoFocus
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') {
-              e.preventDefault();
-              if (newPiText.trim()) {
-                addIndicatorPiItem(indicator.code, newPiText);
+        <div className="pi-add-editor">
+          <input
+            type="text"
+            className="pi-add-input"
+            value={newPiText}
+            onChange={(e) => setNewPiText(e.target.value)}
+            placeholder="e.g. Learners can describe..."
+            aria-label={`Add performance indicator for ${indicator.code}`}
+            autoFocus
+            ref={setPerformanceIndicatorInputRef(`${indicator.code}:new`)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                if (newPiText.trim()) {
+                  addIndicatorPiItem(indicator.code, newPiText);
+                  setNewPiText('');
+                }
+              } else if (e.key === 'Escape') {
+                setIsAddingForCode(null);
                 setNewPiText('');
               }
-            } else if (e.key === 'Escape') {
-              setIsAddingForCode(null);
-              setNewPiText('');
-            }
-          }}
-        />
+            }}
+          />
+          <ActionVerbPicker
+            id={`${indicator.code}-new`}
+            value={newPiText}
+            onChange={setNewPiText}
+            inputRef={getPerformanceIndicatorInputRef(`${indicator.code}:new`)}
+          />
+        </div>
         <button
           type="button"
           className="btn-pi-confirm-add"
@@ -960,6 +1290,26 @@ export default function CurriculumSelector({
 
     {/* Actions bar */}
     <div className="pi-actions-bar">
+      <button
+        type="button"
+        className="btn-pi-ai-suggest"
+        disabled={Boolean(aiSuggestingForCode) || isGenerating}
+        onClick={() => handleAiSuggestIndicators(indicator)}
+        title="Suggest Bloom-aligned performance indicators with AI"
+      >
+        {aiSuggestingForCode === indicator.code ? (
+          <>
+            <RefreshCw size={14} className="spin" />
+            <span>Drafting...</span>
+          </>
+        ) : (
+          <>
+            <Sparkles size={14} />
+            <span>Draft with AI</span>
+          </>
+        )}
+      </button>
+
       {isAddingForCode !== indicator.code && (
         <button
           type="button"
@@ -985,23 +1335,6 @@ export default function CurriculumSelector({
         </button>
       )}
     </div>
-
-    {/* Quick stems when adding */}
-    {isAddingForCode === indicator.code && (
-      <div className="pi-quick-chips" role="group" aria-label="Quick stems">
-        <span className="pi-chips-prefix">Quick stems:</span>
-        {['Learners can identify', 'Learners can classify', 'Learners can explain', 'Learners can demonstrate'].map((stem) => (
-          <button
-            key={stem}
-            type="button"
-            className="btn-quick-chip"
-            onClick={() => setNewPiText((prev) => (prev ? `${prev} ${stem.replace('Learners can ', '')}` : `${stem} `))}
-          >
-            + {stem.replace('Learners can ', '')}...
-          </button>
-        ))}
-      </div>
-    )}
 
     {getIndicatorPiList(indicator.code).length === 0 && isAddingForCode !== indicator.code && (
       <span className="inline-pi-hint">
@@ -1054,7 +1387,7 @@ export default function CurriculumSelector({
     setIsEditingObjective(false);
     setPerformanceIndicatorError('');
     if (onClearError) onClearError();
-    if (activeStep === 4) goToStep(5);
+    if (activeStep === 5) goToStep(6);
   };
 
   const handleIndicatorToggle = (code) => {
@@ -1085,6 +1418,15 @@ export default function CurriculumSelector({
       setObjectiveApplied(false);
       setIsEditingObjective(false);
       setPerformanceIndicatorError('');
+      setSearchParams((prev) => {
+        const next = new URLSearchParams(prev);
+        if (nextType) {
+          next.set('material', nextType);
+        } else {
+          next.delete('material');
+        }
+        return next;
+      }, { replace: true });
     }
     if (nextType !== 'lesson_plan' && selectedIndicatorCodes.length > 1) {
       const [firstCode] = selectedIndicatorCodes;
@@ -1151,7 +1493,7 @@ export default function CurriculumSelector({
     if (!isAllValid || isGenerating || rateLimitBlocked || performanceIndicatorRateLimited) return;
     if (requiresPerformanceIndicators && !hasEnteredPerformanceIndicators) {
       setPerformanceIndicatorError('Add at least one performance indicator before generating the lesson plan.');
-      goToStep(5);
+      goToStep(6);
       return;
     }
 
@@ -1179,7 +1521,7 @@ export default function CurriculumSelector({
               : {}),
             teaching_days: teachingDays,
             term: term.trim(),
-            class_stream: classStream.trim(),
+            class_stream: '',
             date_range: dateRangeStart && dateRangeEnd
               ? { start: dateRangeStart, end: dateRangeEnd }
               : null,
@@ -1200,7 +1542,13 @@ export default function CurriculumSelector({
               approved_performance_indicators: selectedIndicatorCodes.flatMap((code) => getIndicatorPi(code).split('\n').map((item) => item.trim()).filter(Boolean)),
             }
         : docType === 'coverage_plan'
-          ? { artifact_type: 'coverage_plan', exemplar_scope: 'all' }
+          ? {
+              artifact_type: 'coverage_plan',
+              exemplar_scope: 'all',
+              ...(currentLessonPerformanceIndicators.length
+                ? { approved_performance_indicators_by_exemplar: currentLessonPerformanceIndicators }
+                : {}),
+            }
         : {
             lesson_number: Number(lessonNumber) || 1,
             total_lessons: Number(totalLessons) || 1,
@@ -1232,13 +1580,14 @@ export default function CurriculumSelector({
     selectedIndicatorCodes.every((code) => hasIndicatorPi(code));
   const canDraftWithAi = docType === 'learner_notes' || isIndicatorBasedLesson;
   const requiresPerformanceIndicators =
-    docType === 'lesson_plan' ||
+    docType === 'lesson_plan' || docType === 'learner_notes' ||
     (docType === 'coverage_plan' && isIndicatorBasedLesson);
   const isStep5Valid = docType === 'lesson_plan'
     ? selectedIndicatorCodes.length >= 1 && selectedIndicatorCodes.length <= 8 &&
       hasEnteredPerformanceIndicators
     : selectedIndicatorCodes.length === 1 &&
-      (!requiresPerformanceIndicators || hasEnteredPerformanceIndicators);
+      (!requiresPerformanceIndicators || hasEnteredPerformanceIndicators) &&
+      coveragePerformanceIndicatorsValid;
   const isStep6Valid = Number(durationMinutes) >= 30 && Number(durationMinutes) <= 120 &&
     (docType !== 'lesson_plan' || (
       lessonCountMode === 'ai_decide' ||
@@ -1255,28 +1604,36 @@ export default function CurriculumSelector({
     : isStep1Valid && isStep2Valid && isStep3Valid &&
       isStep4Valid && isStep5Valid && isStep6Valid && isStep7Valid;
 
-  const validByStep = {
+  const canGoToStep = useCallback((step) => {
+    const targetStep = isLearnerNotes
+      ? ({ 3: 5, 4: 5, 7: 9, 8: 9 }[step] || step)
+      : step;
+    const hasTopic = Boolean(docType && selectedLevel && selectedSubject && selectedStrandCode && selectedSubStrandCode);
+    const prerequisites = {
+      1: true,
+      2: Boolean(docType),
+      3: Boolean(docType && selectedLevel && selectedSubject),
+      4: Boolean(docType && selectedLevel && selectedSubject),
+      5: Boolean(docType && selectedLevel && selectedSubject),
+      6: hasTopic,
+      7: hasTopic && isStep5Valid,
+      8: hasTopic && isStep5Valid,
+      9: hasTopic && isStep5Valid,
+    };
+    return Boolean(prerequisites[targetStep]);
+  }, [isLearnerNotes, docType, selectedLevel, selectedSubject, selectedStrandCode, selectedSubStrandCode, isStep5Valid]);
+
+  const validByStep = useMemo(() => ({
     1: isStep1Valid,
     2: isStep2Valid,
     3: isStep3Valid,
-    4: isStep4Valid,
-    5: isStep5Valid,
-    6: isStep6Valid,
-    7: isStep7Valid,
-    8: isAllValid,
-  };
-
-  const stepCompleted = (id) => {
-    if (id === 1) return isStep1Valid;
-    if (id === 2) return isStep2Valid;
-    if (id === 3) return isStep3Valid;
-    if (id === 4) return isStep4Valid;
-    if (id === 5) return isStep5Valid;
-    if (id === 6) return isStep6Valid;
-    if (id === 7) return isStep7Valid;
-    if (id === 8) return isAllValid && !isGenerating;
-    return false;
-  };
+    4: true,
+    5: isStep4Valid,
+    6: isStep5Valid,
+    7: isStep6Valid,
+    8: isStep7Valid,
+    9: isAllValid,
+  }), [isStep1Valid, isStep2Valid, isStep3Valid, isStep4Valid, isStep5Valid, isStep6Valid, isStep7Valid, isAllValid]);
 
   const previousVisibleStep = visibleSteps[Math.max(0, progressStepIndex - 1)];
 
@@ -1292,14 +1649,96 @@ export default function CurriculumSelector({
     );
   }
 
+  const historyControl = isPublic && docType === 'lesson_plan' ? (
+    <div className="lesson-generation-history" ref={generationHistoryContainerRef}>
+      <button
+        ref={generationHistoryToggleRef}
+        type="button"
+        className={`lesson-generation-history-toggle${generationHistory.length === 0 ? ' is-empty-count' : ''}`}
+        aria-expanded={isGenerationHistoryOpen}
+        aria-controls="lesson-generation-history-panel"
+        onClick={() => setIsGenerationHistoryOpen((open) => !open)}
+      >
+        <History size={15} aria-hidden="true" />
+        <span>Recent settings</span>
+        <small>{generationHistory.length}</small>
+        <ChevronDown size={14} aria-hidden="true" />
+      </button>
+      {isGenerationHistoryOpen && (
+        <aside
+          id="lesson-generation-history-panel"
+          className={`lesson-generation-history-panel${generationHistory.length === 0 ? ' is-empty' : ''}`}
+          aria-label="Recent lesson settings"
+        >
+          <header>
+            <div>
+              <strong>Recent lesson settings</strong>
+              <p>Review settings from your previous plans.</p>
+            </div>
+            <button
+              type="button"
+              aria-label="Close recent lesson settings"
+              onClick={() => {
+                setIsGenerationHistoryOpen(false);
+                generationHistoryToggleRef.current?.focus();
+              }}
+            >
+              <X size={16} aria-hidden="true" />
+            </button>
+          </header>
+          <div className="lesson-generation-history-list">
+            {generationHistory.length === 0 ? (
+              <div className="lesson-generation-history-empty">
+                <span className="lesson-generation-history-empty-icon"><History size={18} aria-hidden="true" /></span>
+                <strong>No recent settings yet</strong>
+                <span>Your saved lesson settings will appear here once you create one.</span>
+                <button
+                  type="button"
+                  className="lesson-generation-history-empty-action"
+                  onClick={() => setIsGenerationHistoryOpen(false)}
+                >
+                  Create your first lesson plan
+                </button>
+              </div>
+            ) : generationHistory.map((entry) => (
+              <details className="lesson-generation-history-entry" key={entry.id}>
+                <summary>
+                  <span>
+                    <strong>{entry.subject || 'Lesson plan'}{entry.level ? ` · ${entry.level}` : ''}</strong>
+                    <small>{new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(entry.created_at))}</small>
+                  </span>
+                  <em className={`is-${entry.status || 'complete'}`}>
+                    {entry.status === 'needs_review' ? 'Needs review' : entry.status === 'failed' ? 'Failed' : entry.status === 'generating' ? 'Generating' : 'Complete'}
+                  </em>
+                </summary>
+                <dl>
+                  <div><dt>Plan</dt><dd>{entry.weekly_plan ? 'Weekly lesson plan' : 'Lesson plan'}</dd></div>
+                  {entry.term && <div><dt>Term</dt><dd>{entry.term}</dd></div>}
+                  {entry.week_number && <div><dt>Week</dt><dd>{entry.week_number}</dd></div>}
+                  {entry.class_stream && <div><dt>Class / stream</dt><dd>{entry.class_stream}</dd></div>}
+                  {entry.lesson_count && <div><dt>Number of lessons</dt><dd>{entry.lesson_count}</dd></div>}
+                  {entry.lesson_count_mode && <div><dt>Lesson count</dt><dd>{entry.lesson_count_mode === 'teacher_selected' ? 'Teacher selected' : 'AI decided'}</dd></div>}
+                  {entry.teaching_days?.length > 0 && <div><dt>Teaching days</dt><dd>{entry.teaching_days.join(', ')}</dd></div>}
+                  {entry.date_range?.start && <div><dt>Date range</dt><dd>{entry.date_range.start} – {entry.date_range.end}</dd></div>}
+                  {entry.duration_minutes && <div><dt>Duration</dt><dd>{entry.duration_minutes} minutes</dd></div>}
+                  {entry.class_size && <div><dt>Class size</dt><dd>{entry.class_size} learners</dd></div>}
+                  {entry.indicator_codes?.length > 0 && <div><dt>Indicators</dt><dd>{entry.indicator_codes.join(', ')}</dd></div>}
+                </dl>
+              </details>
+            ))}
+          </div>
+        </aside>
+      )}
+    </div>
+  ) : null;
+
   return (
-    <div className="learner-plan-wizard" ref={wizardTopRef} data-step-direction={stepDirection}>
+    <div className="learner-plan-wizard" ref={wizardTopRef} data-step-direction={stepDirection} data-active-step={activeStep}>
       <div className="wizard-main">
         <WizardBreadcrumbs
           activeStep={activeStep}
           canGoToStep={canGoToStep}
           classSize={classSize}
-          classStream={classStream}
           currentStrand={currentStrand}
           currentSubStrand={currentSubStrand}
           docType={docType}
@@ -1307,12 +1746,24 @@ export default function CurriculumSelector({
           goToStep={goToStep}
           isLearnerNotes={isLearnerNotes}
           levelOptions={levelOptions}
+          rightSlot={historyControl}
           selectedIndicatorCodes={selectedIndicatorCodes}
           selectedLevel={selectedLevel}
           selectedSubject={selectedSubject}
           subjectOptions={subjectOptions}
           weekNumber={weekNumber}
         />
+        {activeStep > 6 && requiresPerformanceIndicators && !hasEnteredPerformanceIndicators && (
+          <div className="wizard-retry-banner" role="alert">
+            <div className="retry-banner-text">
+              <strong>Performance indicators required</strong>
+              <p>Add at least one performance indicator for each selected NaCCA indicator before continuing.</p>
+            </div>
+            <button type="button" className="btn-retry-now" onClick={() => goToStep(6)}>
+              Add performance indicators
+            </button>
+          </div>
+        )}
        
         {/* -- STEP 1: DOCUMENT TYPE ---------------------------------- */}
         {activeStep === 1 && (
@@ -1335,6 +1786,9 @@ export default function CurriculumSelector({
             handleSubjectChange={handleSubjectChange}
             setIsChangingLevel={setIsChangingLevel}
             goToStep={goToStep}
+            visibleSteps={visibleSteps}
+            progressStepIndex={progressStepIndex}
+            canGoToStep={canGoToStep}
           />
         )}
 
@@ -1343,21 +1797,24 @@ export default function CurriculumSelector({
             weekNumber={weekNumber}
             dateRangeStart={dateRangeStart}
             dateRangeEnd={dateRangeEnd}
-            term={term}
-            classStream={classStream}
             handleUseCurrentWeek={handleUseCurrentWeek}
             setDateRangeStart={setDateRangeStart}
             setDateRangeEnd={setDateRangeEnd}
             handleWeekStartChange={handleWeekStartChange}
             setWeekNumber={setWeekNumber}
-            setTerm={setTerm}
-            setClassStream={setClassStream}
             isStep3Valid={isStep3Valid}
             loadingTree={loadingTree}
             goToStep={goToStep}
           />
         )}
-        {activeStep === 4 && (
+        {!isLearnerNotes && activeStep === 4 && (
+          <StepTermStream
+            term={term}
+            setTerm={setTerm}
+            goToStep={goToStep}
+          />
+        )}
+        {activeStep === 5 && (
           <Step4TopicCascade
             selectedSubject={selectedSubject}
             selectedLevel={selectedLevel}
@@ -1377,11 +1834,12 @@ export default function CurriculumSelector({
             goToStep={goToStep}
           />
         )}
-        {activeStep === 5 && (
+        {activeStep === 6 && (
           <Step5Indicators
             docType={docType}
             selectedIndicatorCodes={selectedIndicatorCodes}
             hasEnteredPerformanceIndicators={hasEnteredPerformanceIndicators}
+            requiresPerformanceIndicators={requiresPerformanceIndicators}
             currentSubStrand={currentSubStrand}
             currentStrand={currentStrand}
             handleToggleAllStandards={toggleAllStandards}
@@ -1405,12 +1863,14 @@ export default function CurriculumSelector({
             subStrandIndicatorCount={subStrandIndicatorCount}
             mobileIndicatorsExpanded={mobileIndicatorsExpanded}
             setMobileIndicatorsExpanded={setMobileIndicatorsExpanded}
+            activeStandardCode={activeStandardCode}
+            setActiveStandardCode={setActiveStandardCode}
             isStep5Valid={isStep5Valid}
             isLearnerNotes={isLearnerNotes}
             goToStep={goToStep}
           />
         )}
-        {!isLearnerNotes && activeStep === 6 && (
+        {!isLearnerNotes && activeStep === 7 && (
           <Step6TeachingTime
             docType={docType}
             lessonCountMode={lessonCountMode}
@@ -1426,7 +1886,7 @@ export default function CurriculumSelector({
             SelectionList={SelectionList}
           />
         )}
-        {!isLearnerNotes && activeStep === 7 && (
+        {!isLearnerNotes && activeStep === 8 && (
           <Step7ClassDetails
             classSize={classSize}
             setClassSize={setClassSize}
@@ -1437,7 +1897,7 @@ export default function CurriculumSelector({
             goToStep={goToStep}
           />
         )}
-        {activeStep === 8 && (
+        {activeStep === 9 && (
           <Step8ReviewGenerate
             isLearnerNotes={isLearnerNotes}
             selectedLevel={selectedLevel}
@@ -1445,14 +1905,13 @@ export default function CurriculumSelector({
             docType={docType}
             term={term}
             weekNumber={weekNumber}
-            classStream={classStream}
             dateRangeStart={dateRangeStart}
             dateRangeEnd={dateRangeEnd}
             currentStrand={currentStrand}
             currentSubStrand={currentSubStrand}
             selectedIndicators={selectedIndicators}
             requiresPerformanceIndicators={requiresPerformanceIndicators}
-            targetPerformanceIndicator={targetPerformanceIndicator}
+            targetPerformanceIndicator={selectedIndicatorCodes.flatMap((code) => getIndicatorPiList(code)).join('\n')}
             durationMinutes={durationMinutes}
             lessonCountMode={lessonCountMode}
             teachingDays={teachingDays}
@@ -1468,13 +1927,13 @@ export default function CurriculumSelector({
             performanceIndicatorRateLimited={performanceIndicatorRateLimited}
             generationProgress={generationProgress}
           />
-        )}
+        )}
+
       </div>
-      {activeStep !== 1 && <WizardNavigationDock
+      <WizardNavigationDock
         progressStepIndex={progressStepIndex}
         visibleSteps={visibleSteps}
         activeStep={activeStep}
-        canGoToStep={canGoToStep}
         goToStep={goToStep}
         isGenerating={isGenerating}
         isLearnerNotes={isLearnerNotes}
@@ -1488,8 +1947,9 @@ export default function CurriculumSelector({
         isAllValid={isAllValid}
         rateLimitBlocked={rateLimitBlocked}
         performanceIndicatorRateLimited={performanceIndicatorRateLimited}
-        stepCompleted={stepCompleted}
-      />}
+        needsPerformanceIndicators={requiresPerformanceIndicators && selectedIndicatorCodes.length > 0 && !hasEnteredPerformanceIndicators}
+        onAddIndicatorsClick={handleAddIndicatorsClick}
+      />
       <NetlifyErrorBar
         error={generateError || treeError || performanceIndicatorError}
         onDismiss={() => {

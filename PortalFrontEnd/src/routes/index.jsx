@@ -22,6 +22,8 @@ const ADMIN_CAPABILITIES = [
     'attendance.manage_attendance', 'communications.manage_communications',
     'accounts.manage_roles_users', 'accounts.manage_school_settings',
 ];
+const TTS_STREAMING_DIAGNOSTIC_ENABLED = import.meta.env.VITE_ENABLE_TTS_STREAMING_DIAGNOSTIC === 'true';
+const LOCAL_TTS_STREAMING_DIAGNOSTIC_ENABLED = import.meta.env.DEV && TTS_STREAMING_DIAGNOSTIC_ENABLED;
 
 // -------------------------------------------------------------
 // LAZY-LOADED ROUTE NODES (Split Bundles!)
@@ -30,10 +32,15 @@ const Login = lazy(() => import('../pages/Auth/Login'));
 const VerifyGuardianEmail = lazy(() => import('../pages/Auth/VerifyGuardianEmail'));
 const Dashboard = lazy(() => import('../pages/Common/Dashboard'));
 const FAQPage = lazy(() => import('../pages/Common/FAQPage'));
+const SixtyThirtyTenDemo = lazy(() => import('../pages/SixtyThirtyTenDemo'));
 const NotFound = lazy(() => import('../pages/Common/NotFound')); // Ensure this exists
 const PrivacyPolicy = lazy(() => import('../pages/Marketing/PrivacyPolicy'));
 const LegalDocumentPage = lazy(() => import('../pages/Marketing/LegalDocumentPage'));
 const PublicLessonPlanner = lazy(() => import('../pages/Public/LessonPlanner/PublicLessonPlanner'));
+const LessonPlansLanding = lazy(() => import('../pages/Public/LessonPlans/LessonPlansLanding'));
+const CurriculumLessonPlans = lazy(() => import('../pages/Public/LessonPlans/CurriculumLessonPlans'));
+const IndicatorLessonPlan = lazy(() => import('../pages/Public/LessonPlans/IndicatorLessonPlan'));
+const EditorialPolicy = lazy(() => import('../pages/Public/LessonPlans/EditorialPolicy'));
 
 // Sales Pages
 const SalesDashboard = lazy(() => import('../pages/Sales/SalesDashboard'));
@@ -76,6 +83,7 @@ const AdmissionsManagement = lazy(() => import('../pages/Staff/AdmissionsManagem
 const AcademicGradingOverview = lazy(() => import('../pages/Staff/AcademicGradingOverview'));
 const AssignmentDeficitMonitor = lazy(() => import('../pages/Staff/AssignmentDeficitMonitor'));
 const LessonPlanner = lazy(() => import('../pages/Staff/LessonPlanner/LessonPlanner'));
+const AICoach = lazy(() => import('../pages/AICoach'));
 
 // Admin Pages
 const TimetableAdminContainer = lazy(() => import('../pages/Admin/Timetable/TimetableAdminContainer'));
@@ -109,6 +117,7 @@ const AdjustmentList = lazy(() => import('../pages/Admin/Finance/Adjustments/Adj
 const CreateAdjustment = lazy(() => import('../pages/Admin/Finance/Adjustments/CreateAdjustment'));
 const ApprovalQueue = lazy(() => import('../pages/Admin/Finance/Adjustments/ApprovalQueue'));
 const FinanceReports = lazy(() => import('../pages/Admin/Finance/Reports/FinanceReports'));
+const TtsStreamingDiagnostic = lazy(() => import('../pages/Learn/Projection/TtsStreamingDiagnostic'));
 
 // Finance Pages
 
@@ -185,7 +194,15 @@ export const router = createBrowserRouter([
     { path: PATHS.AUTH.VERIFY_GUARDIAN_EMAIL, element: <SuspenseWrapper><VerifyGuardianEmail /></SuspenseWrapper> },
     { path: PATHS.AMBASSADOR.APPLY, element: <SuspenseWrapper><AmbassadorApplication /></SuspenseWrapper> },
     { path: PATHS.PUBLIC.PLAN, element: <SuspenseWrapper><PublicLessonPlanner /></SuspenseWrapper> },
+    { path: '/lesson-plans', element: <SuspenseWrapper><LessonPlansLanding /></SuspenseWrapper> },
+    { path: '/lesson-plans/:level/:subject', element: <SuspenseWrapper><CurriculumLessonPlans /></SuspenseWrapper> },
+    { path: '/lesson-plans/:level/:subject/:indicatorCode', element: <SuspenseWrapper><IndicatorLessonPlan /></SuspenseWrapper> },
+    { path: '/lesson-plans/editorial-policy', element: <SuspenseWrapper><EditorialPolicy /></SuspenseWrapper> },
     { path: '/lesson-planner', element: <Navigate to={PATHS.PUBLIC.PLAN} replace /> },
+    ...(LOCAL_TTS_STREAMING_DIAGNOSTIC_ENABLED ? [{
+        path: PATHS.ADMIN.TTS_STREAM_DIAGNOSTIC,
+        element: <SuspenseWrapper><TtsStreamingDiagnostic /></SuspenseWrapper>,
+    }] : []),
     
     // Marketing Routing Domain
     { path: PATHS.MARKETING.PRIVACY, element: <SuspenseWrapper><PrivacyPolicy /></SuspenseWrapper> },
@@ -216,6 +233,7 @@ export const router = createBrowserRouter([
             // Common
             { path: PATHS.COMMON.DASHBOARD, element: <SuspenseWrapper><Dashboard /></SuspenseWrapper> },
             { path: PATHS.COMMON.FAQ, element: <SuspenseWrapper><FAQPage /></SuspenseWrapper> },
+            { path: PATHS.COMMON.SIXTY_THIRTY_TEN, element: <SuspenseWrapper><SixtyThirtyTenDemo /></SuspenseWrapper> },
 
             // Student Routing Domain
             {
@@ -254,6 +272,7 @@ export const router = createBrowserRouter([
                     { path: PATHS.STAFF.VP_ASSIGNMENT_DEFICITS, element: <SuspenseWrapper><AssignmentDeficitMonitor /></SuspenseWrapper> },
                     { path: PATHS.STAFF.MOCK_EXAMS, element: <SuspenseWrapper><StaffMockExamManager /></SuspenseWrapper> },
                     { path: PATHS.STAFF.LESSON_PLANNER, element: <SuspenseWrapper><LessonPlanner /></SuspenseWrapper> },
+                    { path: PATHS.STAFF.AI_COACH, element: <SuspenseWrapper><AICoach /></SuspenseWrapper> },
                     { path: '/staff/my-employment', element: <Navigate to={PATHS.STAFF.PAYSLIPS} replace /> },
                     { path: PATHS.STAFF.PAYSLIPS, element: <SuspenseWrapper><MyPayslips /></SuspenseWrapper> },
                 ]
@@ -290,6 +309,14 @@ export const router = createBrowserRouter([
                     </ProtectedRoute>
                 ), // Intercepts Admin pages natively inside Layout
                 children: [
+                    ...(TTS_STREAMING_DIAGNOSTIC_ENABLED && !LOCAL_TTS_STREAMING_DIAGNOSTIC_ENABLED ? [{
+                        path: PATHS.ADMIN.TTS_STREAM_DIAGNOSTIC,
+                        element: (
+                            <ProtectedRoute requiredRole="ADMIN">
+                                <SuspenseWrapper><TtsStreamingDiagnostic /></SuspenseWrapper>
+                            </ProtectedRoute>
+                        ),
+                    }] : []),
                     { path: PATHS.ADMIN.DASHBOARD, element: <SuspenseWrapper><AdminDashboard /></SuspenseWrapper> },
                     { path: PATHS.ADMIN.SECURITY_LOGS, element: <ProtectedRoute requiredPermission="accounts.manage_school_settings"><SuspenseWrapper><AdminSecurityLogs /></SuspenseWrapper></ProtectedRoute> },
                     { path: PATHS.ADMIN.GRADING_SETTINGS, element: <ProtectedRoute requiredPermission="academics.manage_academics"><SuspenseWrapper><AdminGradingSettings /></SuspenseWrapper></ProtectedRoute> },

@@ -7,8 +7,12 @@
  */
 
 const STORAGE_KEY = 'genesis_sound_muted';
+const STORAGE_KEY_VOLUME = 'genesis_sound_volume';
+const DEFAULT_VOLUME = 0.85; // Classroom-ready, clear and loud default
+
 let audioCtx = null;
 let masterGain = null;
+let compressor = null;
 const subscribers = new Set();
 
 function isMutedInitial() {
@@ -20,12 +24,25 @@ function isMutedInitial() {
   }
 }
 
+function getVolumeInitial() {
+  if (typeof window === 'undefined') return DEFAULT_VOLUME;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_VOLUME);
+    if (raw === null || raw === undefined) return DEFAULT_VOLUME;
+    const parsed = parseFloat(raw);
+    return isNaN(parsed) ? DEFAULT_VOLUME : Math.min(1.0, Math.max(0.0, parsed));
+  } catch {
+    return DEFAULT_VOLUME;
+  }
+}
+
 let soundMuted = isMutedInitial();
+let soundVolume = getVolumeInitial();
 
 function notifySubscribers() {
   subscribers.forEach((callback) => {
     try {
-      callback(soundMuted);
+      callback(soundMuted, soundVolume);
     } catch (e) {
       console.warn('Sound subscriber error:', e);
     }
@@ -40,9 +57,22 @@ function getAudioContext() {
   if (!audioCtx) {
     try {
       audioCtx = new AudioCtx();
+
+      // Dynamics compressor prevents digital clipping when sounds are played loud
+      // and provides broadcast-quality perceptual fullness in large rooms
+      compressor = audioCtx.createDynamicsCompressor();
+      compressor.threshold.setValueAtTime(-10, audioCtx.currentTime);
+      compressor.knee.setValueAtTime(15, audioCtx.currentTime);
+      compressor.ratio.setValueAtTime(6, audioCtx.currentTime);
+      compressor.attack.setValueAtTime(0.003, audioCtx.currentTime);
+      compressor.release.setValueAtTime(0.12, audioCtx.currentTime);
+
       masterGain = audioCtx.createGain();
-      masterGain.gain.setValueAtTime(0.12, audioCtx.currentTime); // Soft, comfortable default volume
-      masterGain.connect(audioCtx.destination);
+      const currentGain = soundMuted ? 0 : soundVolume;
+      masterGain.gain.setValueAtTime(currentGain, audioCtx.currentTime);
+
+      masterGain.connect(compressor);
+      compressor.connect(audioCtx.destination);
     } catch (e) {
       console.warn('Could not initialize AudioContext:', e);
       return null;
@@ -64,6 +94,38 @@ export function isSoundMuted() {
 }
 
 /**
+ * Get current volume level (0.0 to 1.0).
+ */
+export function getSoundVolume() {
+  return soundVolume;
+}
+
+/**
+ * Set sound volume (0.0 to 1.0) and persist to storage.
+ */
+export function setSoundVolume(volume) {
+  const parsed = typeof volume === 'number' && !isNaN(volume) ? volume : DEFAULT_VOLUME;
+  soundVolume = Math.min(1.0, Math.max(0.0, Math.round(parsed * 100) / 100));
+
+  try {
+    localStorage.setItem(STORAGE_KEY_VOLUME, String(soundVolume));
+  } catch (e) {
+    // Ignore storage errors
+  }
+
+  if (masterGain && audioCtx && !soundMuted) {
+    try {
+      masterGain.gain.setValueAtTime(soundVolume, audioCtx.currentTime);
+    } catch (e) {
+      // Ignore audio parameter errors
+    }
+  }
+
+  notifySubscribers();
+  return soundVolume;
+}
+
+/**
  * Set sound mute state and persist to storage.
  */
 export function setSoundMuted(muted) {
@@ -73,6 +135,15 @@ export function setSoundMuted(muted) {
   } catch (e) {
     // Ignore storage errors
   }
+
+  if (masterGain && audioCtx) {
+    try {
+      masterGain.gain.setValueAtTime(soundMuted ? 0 : soundVolume, audioCtx.currentTime);
+    } catch (e) {
+      // Ignore audio parameter errors
+    }
+  }
+
   notifySubscribers();
 }
 
@@ -96,7 +167,7 @@ export function subscribeSound(callback) {
  * Play a specific sound feedback type.
  * All sounds are designed to be subtle, calm, and non-distracting for school staff and learners.
  *
- * @param {'click' | 'tap' | 'navigate' | 'select' | 'generate' | 'success' | 'error' | 'copy' | 'toggle' | 'delete'} type
+ * @param {'click' | 'tap' | 'navigate' | 'select' | 'generate' | 'success' | 'error' | 'copy' | 'toggle' | 'delete' | 'duo_correct' | 'duo_incorrect'} type
  */
 export function playSound(type) {
   if (soundMuted) return;
@@ -328,6 +399,77 @@ export function playSound(type) {
 
         osc.start(now);
         osc.stop(now + 0.07);
+        break;
+      }
+
+      case 'duo_correct': {
+        // Duolingo-style signature correct chime: cheerful, bright two-tone ascending bell (G5 -> C6)
+        // High classroom presence and clarity, protected by master limiter
+        const notes = [
+          { freq: 783.99, time: 0.00, dur: 0.15, gainVal: 0.65 }, // G5
+          { freq: 1046.50, time: 0.10, dur: 0.38, gainVal: 0.82 }  // C6
+        ];
+
+        notes.forEach(({ freq, time, dur, gainVal }) => {
+          const osc = ctx.createOscillator();
+          const overtone = ctx.createOscillator();
+          const noteGain = ctx.createGain();
+          const noteTime = now + time;
+
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, noteTime);
+
+          overtone.type = 'sine';
+          overtone.frequency.setValueAtTime(freq * 2, noteTime);
+
+          noteGain.gain.setValueAtTime(0.001, noteTime);
+          noteGain.gain.linearRampToValueAtTime(gainVal, noteTime + 0.015);
+          noteGain.gain.exponentialRampToValueAtTime(0.0001, noteTime + dur);
+
+          osc.connect(noteGain);
+          overtone.connect(noteGain);
+          noteGain.connect(masterGain);
+
+          osc.start(noteTime);
+          overtone.start(noteTime);
+          osc.stop(noteTime + dur);
+          overtone.stop(noteTime + dur);
+        });
+        break;
+      }
+
+      case 'duo_incorrect': {
+        // Duolingo-style signature gentle double boop / down-tone: friendly and non-punitive
+        // Audible and distinct in large rooms
+        const notes = [
+          { startFreq: 260, endFreq: 200, time: 0.00, dur: 0.16, gainVal: 0.60 },
+          { startFreq: 190, endFreq: 135, time: 0.12, dur: 0.28, gainVal: 0.70 }
+        ];
+
+        notes.forEach(({ startFreq, endFreq, time, dur, gainVal }) => {
+          const osc = ctx.createOscillator();
+          const filter = ctx.createBiquadFilter();
+          const noteGain = ctx.createGain();
+          const noteTime = now + time;
+
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(550, noteTime);
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(startFreq, noteTime);
+          osc.frequency.exponentialRampToValueAtTime(endFreq, noteTime + dur);
+
+          noteGain.gain.setValueAtTime(0.001, noteTime);
+          noteGain.gain.linearRampToValueAtTime(gainVal, noteTime + 0.02);
+          noteGain.gain.exponentialRampToValueAtTime(0.0001, noteTime + dur);
+
+          osc.connect(filter);
+          filter.connect(noteGain);
+          noteGain.connect(masterGain);
+
+          osc.start(noteTime);
+          osc.stop(noteTime + dur);
+        });
         break;
       }
 

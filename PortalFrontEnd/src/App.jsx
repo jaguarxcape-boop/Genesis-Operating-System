@@ -1,21 +1,50 @@
 import React, { useEffect, lazy, Suspense } from 'react'
-import { RouterProvider, BrowserRouter, Routes, Route } from 'react-router-dom'
+import { RouterProvider, BrowserRouter, Routes, Route, Navigate, createBrowserRouter } from 'react-router-dom'
 import { useAuthStore } from './store/authStore'
 import { useThemeStore } from './store/themeStore'
 import useTenantStore from './store/tenantStore'
 import UnknownSchool from './pages/Common/UnknownSchool'
+import { LEARN_PATHS } from './pages/Learn/learnRoutes'
 
 const LandingPage = lazy(() => import('./pages/Marketing/LandingPage'))
 const PrivacyPolicy = lazy(() => import('./pages/Marketing/PrivacyPolicy'))
 const LegalDocumentPage = lazy(() => import('./pages/Marketing/LegalDocumentPage'))
 const AmbassadorApplication = lazy(() => import('./pages/Ambassador/AmbassadorApplication'))
 const PublicLessonPlanner = lazy(() => import('./pages/Public/LessonPlanner/PublicLessonPlanner'))
+const LessonPlansLanding = lazy(() => import('./pages/Public/LessonPlans/LessonPlansLanding'))
+const CurriculumLessonPlans = lazy(() => import('./pages/Public/LessonPlans/CurriculumLessonPlans'))
+const IndicatorLessonPlan = lazy(() => import('./pages/Public/LessonPlans/IndicatorLessonPlan'))
+const EditorialPolicy = lazy(() => import('./pages/Public/LessonPlans/EditorialPolicy'))
 const LearnWorkspace = lazy(() => import('./pages/Learn/LearnWorkspace'))
 import { router } from './routes' 
 import GenesisLogo from './components/GenesisLogo'
 import GenesisLoader from './components/Common/GenesisLoader'
 import { PremiumNotificationProvider } from './context/PremiumNotificationProvider'
+import { isLearnHostname } from './api/config'
 import './App.css'
+
+const learnRouters = new Map()
+
+function getLearnRouter(basename) {
+  if (!learnRouters.has(basename)) {
+    learnRouters.set(basename, createBrowserRouter([
+      {
+        path: LEARN_PATHS.HOMEPAGE,
+        element: <Navigate to={LEARN_PATHS.HOME} replace />,
+      },
+      {
+        path: '*',
+        element: (
+          <Suspense fallback={<div className="learn-app-loading" role="status">Opening GenesisOs AI Coach…</div>}>
+            <LearnWorkspace />
+          </Suspense>
+        ),
+      },
+    ], { basename }))
+  }
+
+  return learnRouters.get(basename)
+}
 
 /**
  * Main App Component
@@ -35,7 +64,7 @@ function App() {
 
   // Initialize auth and tenant on app load
   useEffect(() => {
-    const isLearnHost = ['learn.genesisengine.org', 'learn.localhost'].includes(window.location.hostname)
+    const isLearnHost = isLearnHostname(window.location.hostname)
     const tenantBootstrap = hydrateTenant()
     if (isLearnHost) {
       Promise.resolve(tenantBootstrap).finally(() => setHasBootstrapped(true))
@@ -83,13 +112,7 @@ function App() {
 
   // The entire application tree is now dictated securely by src/routes/index.jsx
   if (isLearnApp) {
-    return (
-      <BrowserRouter basename={routerBasename}>
-        <Suspense fallback={<div className="learn-app-loading" role="status">Opening GenesisOs AI Coach…</div>}>
-          <LearnWorkspace />
-        </Suspense>
-      </BrowserRouter>
-    );
+    return <RouterProvider router={getLearnRouter(routerBasename)} />;
   }
 
   return (
@@ -113,6 +136,10 @@ function App() {
               <Route path="/" element={<LandingPage />} />
               <Route path="/plan" element={<PublicLessonPlanner />} />
               <Route path="/lesson-planner" element={<PublicLessonPlanner />} />
+              <Route path="/lesson-plans" element={<LessonPlansLanding />} />
+              <Route path="/lesson-plans/:level/:subject" element={<CurriculumLessonPlans />} />
+              <Route path="/lesson-plans/:level/:subject/:indicatorCode" element={<IndicatorLessonPlan />} />
+              <Route path="/lesson-plans/editorial-policy" element={<EditorialPolicy />} />
               <Route path="/privacy" element={<PrivacyPolicy />} />
               <Route path="/legal/*" element={<LegalDocumentPage />} />
               <Route path="/ambassador/apply" element={<AmbassadorApplication />} />
@@ -129,4 +156,3 @@ function App() {
 }
 
 export default App
-

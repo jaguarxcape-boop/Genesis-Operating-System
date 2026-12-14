@@ -15,6 +15,51 @@ export async function fetchCurriculumCatalog() {
   return await apiGet('/lessons/catalog/', { skipAuth: true });
 }
 
+let memoryIndexCache = null;
+
+/**
+ * Fetch the complete, compact list of all curriculum indicators for high-speed
+ * in-memory searching on the client. Cached in memory and sessionStorage.
+ * @returns {Promise<Array<object>>}
+ */
+export async function fetchCurriculumSearchIndex() {
+  if (memoryIndexCache && memoryIndexCache.length > 0) {
+    return memoryIndexCache;
+  }
+
+  const STORAGE_KEY = 'genesis_curriculum_search_index_v1';
+  try {
+    const cached = sessionStorage.getItem(STORAGE_KEY);
+    if (cached) {
+      const parsed = JSON.parse(cached);
+      if (Array.isArray(parsed?.indicators) && parsed.indicators.length > 0) {
+        memoryIndexCache = parsed.indicators;
+        return memoryIndexCache;
+      }
+    }
+  } catch (err) {
+    console.warn('Could not read curriculum search index from sessionStorage', err);
+  }
+
+  try {
+    const data = await apiGet('/lessons/search-index/', { skipAuth: true });
+    if (Array.isArray(data?.indicators)) {
+      memoryIndexCache = data.indicators;
+      try {
+        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (err) {
+        // QuotaExceededError or private browsing
+      }
+      return memoryIndexCache;
+    }
+  } catch (err) {
+    console.error('Failed to fetch curriculum search index', err);
+    throw err;
+  }
+
+  return [];
+}
+
 /**
  * Fetch the cascading curriculum tree for any (subject, level) pair.
  * Defaults to Basic 5 Science when called with no args, preserving the

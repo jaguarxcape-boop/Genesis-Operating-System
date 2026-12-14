@@ -53,6 +53,7 @@ class PortalAdminSite(AdminSite):
         if request.user.is_superuser:
             extra_context['total_schools'] = School.objects.count()
             from lessons.models import PublicPlanGeneration
+            from ai_coach_questions.models import PublicQuestionGeneration
 
             window_start = timezone.now() - timedelta(days=30)
             usage = PublicPlanGeneration.objects.filter(
@@ -104,6 +105,67 @@ class PortalAdminSite(AdminSite):
             )
             usage['window_days'] = 30
             extra_context['public_learner_planner'] = usage
+
+            # Aggregate 30-day Question Generator metrics
+            from django.db.models import Avg, Sum
+            q_usage = PublicQuestionGeneration.objects.filter(
+                created_at__gte=window_start,
+            ).aggregate(
+                unique_visitors=Count(
+                    'visitor_id',
+                    filter=Q(status=PublicQuestionGeneration.STATUS_SUCCEEDED),
+                    distinct=True,
+                ),
+                successful_requests=Count(
+                    'id',
+                    filter=Q(status=PublicQuestionGeneration.STATUS_SUCCEEDED),
+                ),
+                failed_requests=Count(
+                    'id',
+                    filter=Q(status=PublicQuestionGeneration.STATUS_FAILED),
+                ),
+                total_questions=Sum(
+                    'quantity_generated',
+                    filter=Q(status=PublicQuestionGeneration.STATUS_SUCCEEDED),
+                ),
+                projection_sessions=Count(
+                    'id',
+                    filter=Q(launched_projection=True),
+                ),
+                word_exports=Count(
+                    'id',
+                    filter=Q(exported_word_doc=True),
+                ),
+                avg_quality=Avg(
+                    'avg_quality_score',
+                    filter=Q(status=PublicQuestionGeneration.STATUS_SUCCEEDED),
+                ),
+                feedback_responses=Count('feedback', distinct=True),
+                helpful_responses=Count(
+                    'feedback',
+                    filter=Q(feedback__helpful=True),
+                    distinct=True,
+                ),
+            )
+            q_usage['total_questions'] = q_usage['total_questions'] or 0
+            q_usage['avg_quality'] = round(q_usage['avg_quality'], 1) if q_usage['avg_quality'] is not None else 0.0
+            q_usage['projection_rate'] = (
+                round(q_usage['projection_sessions'] * 100 / q_usage['successful_requests'], 1)
+                if q_usage['successful_requests']
+                else 0
+            )
+            q_usage['feedback_rate'] = (
+                round(q_usage['feedback_responses'] * 100 / q_usage['successful_requests'], 1)
+                if q_usage['successful_requests']
+                else 0
+            )
+            q_usage['helpful_rate'] = (
+                round(q_usage['helpful_responses'] * 100 / q_usage['feedback_responses'], 1)
+                if q_usage['feedback_responses']
+                else 0
+            )
+            q_usage['window_days'] = 30
+            extra_context['public_question_generator'] = q_usage
 
         return super().index(request, extra_context)
 

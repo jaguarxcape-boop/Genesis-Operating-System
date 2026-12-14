@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
+import { smartScrollTo } from '../../../../utils/scrollUtils';
 import './Step4TopicCascade.css';
 
 export default function Step4TopicCascade({
@@ -22,15 +23,34 @@ export default function Step4TopicCascade({
 }) {
   const selectedCodeBadge = currentSubStrand?.code || currentStrand?.code;
   const subStrandRef = useRef(null);
+  const indicatorsRef = useRef(null);
   const [mobileStrandsExpanded, setMobileStrandsExpanded] = useState(false);
 
   useEffect(() => {
-    if (!selectedStrandCode || mobileStrandsExpanded || !window.matchMedia('(max-width: 560px)').matches) return;
+    if (!selectedStrandCode) return;
     const frame = window.requestAnimationFrame(() => {
-      subStrandRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      smartScrollTo(subStrandRef.current, {
+        offset: 88,
+        align: 'start',
+        behavior: 'smooth',
+        focusTarget: true,
+      });
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [selectedStrandCode, mobileStrandsExpanded]);
+  }, [selectedStrandCode]);
+
+  useEffect(() => {
+    if (!selectedSubStrandCode) return;
+    const frame = window.requestAnimationFrame(() => {
+      smartScrollTo(indicatorsRef.current, {
+        offset: 88,
+        align: 'start',
+        behavior: 'smooth',
+        focusTarget: true,
+      });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [selectedSubStrandCode]);
 
   const chooseStrand = (code) => {
     handleStrandChange(code);
@@ -96,6 +116,7 @@ export default function Step4TopicCascade({
             {currentStrand?.sub_strands?.length ? (
               <>
                 <div className="topic-options-list" role="radiogroup" aria-label="Sub-strand">
+                  <span className="indicators-anchor" ref={indicatorsRef} style={{ display: 'none' }} />
                   {currentStrand.sub_strands.map((sub) => {
                     const isSelected = selectedSubStrandCode === sub.code;
                     const contentStandardCount = sub.content_standards?.length ?? 0;

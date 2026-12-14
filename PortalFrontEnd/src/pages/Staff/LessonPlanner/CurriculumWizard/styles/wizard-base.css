@@ -18,9 +18,9 @@
   margin: 0;
   width: 100%;
   min-width: 0;
-  container-type: inline-size;
   gap: 20px;
   padding-top: 1.5rem;
+  padding-bottom: 112px;
   animation: lpFadeIn 0.35s ease-out;
 }
 
@@ -29,7 +29,7 @@
   .learner-plan-wizard {
     gap: 0;
     padding-top: 8px;
-    padding-bottom: 0;
+    padding-bottom: calc(160px + env(safe-area-inset-bottom, 0px));
     scroll-margin-top: 68px;
   }
 
@@ -61,22 +61,72 @@
   100% { transform: none; opacity: 1; }
 }
 
-@keyframes wizardStepForward {
-  from { opacity: 0; transform: translateX(12px); }
-  to { opacity: 1; transform: none; }
+/* ──────────────────────────────────────────────────────────────────────────
+   APPLE HIERARCHICAL STACK TRANSITIONS (Push & Pop)
+   GPU-accelerated directional transitions with Apple spring curve
+   ────────────────────────────────────────────────────────────────────────── */
+@keyframes appleStackPushIn {
+  from {
+    opacity: 0;
+    transform: translate3d(24px, 0, 0) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
 }
 
-@keyframes wizardStepBackward {
-  from { opacity: 0; transform: translateX(-12px); }
-  to { opacity: 1; transform: none; }
+@keyframes appleStackPopIn {
+  from {
+    opacity: 0;
+    transform: translate3d(-24px, 0, 0) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
 }
 
 .learner-plan-wizard[data-step-direction='forward'] .wizard-step-container {
-  animation: wizardStepForward 260ms cubic-bezier(0.2, 0.75, 0.25, 1) backwards;
+  animation: appleStackPushIn 340ms var(--apple-spring-ui, cubic-bezier(0.32, 0.72, 0, 1)) backwards;
+  will-change: transform, opacity;
 }
 
 .learner-plan-wizard[data-step-direction='backward'] .wizard-step-container {
-  animation: wizardStepBackward 260ms cubic-bezier(0.2, 0.75, 0.25, 1) backwards;
+  animation: appleStackPopIn 340ms var(--apple-spring-ui, cubic-bezier(0.32, 0.72, 0, 1)) backwards;
+  will-change: transform, opacity;
+}
+
+@media (max-width: 560px) {
+  @keyframes appleMobilePushIn {
+    from {
+      opacity: 0;
+      transform: translate3d(36px, 0, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes appleMobilePopIn {
+    from {
+      opacity: 0;
+      transform: translate3d(-36px, 0, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  .learner-plan-wizard[data-step-direction='forward'] .wizard-step-container {
+    animation: appleMobilePushIn 320ms var(--apple-spring-ui, cubic-bezier(0.32, 0.72, 0, 1)) backwards;
+  }
+
+  .learner-plan-wizard[data-step-direction='backward'] .wizard-step-container {
+    animation: appleMobilePopIn 320ms var(--apple-spring-ui, cubic-bezier(0.32, 0.72, 0, 1)) backwards;
+  }
 }
 
 /* ──────────────────────────────────────────────────────────────────────────
@@ -85,6 +135,8 @@
 .wizard-main {
   display: flex;
   flex-direction: column;
+  /* Keep container queries on the form content, outside the fixed navigation dock. */
+  container-type: inline-size;
   gap: 16px;
   width: 100%;
   min-width: 0;
@@ -735,7 +787,9 @@
 }
 
 .weekly-final-review-edit {
-  margin-top: 14px;
+  display: block;
+  min-height: 44px;
+  margin-top: 10px;
   padding: 7px 10px;
   border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.16));
   border-radius: var(--radius-sm, 8px);
@@ -762,15 +816,6 @@
   color: var(--color-text-primary, #f1f5f9);
   font-size: 0.84rem;
 }
-
-.weekly-final-review-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 14px;
-}
-
-.weekly-final-review-edit { margin-top: 0; }
 
 .weekly-final-review-edit:hover {
   border-color: rgba(129, 140, 248, 0.55);

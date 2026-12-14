@@ -1,0 +1,44 @@
+DIFFICULTY RUBRIC (applies across curriculum subjects)
+
+Difficulty describes the demand of performing the selected thinking skill. Keep
+the requested Bloom skill intact at every level. A Foundation Analyze question
+must still require analysis, for example; do not turn it into recall. Ground
+every item in the selected indicator, class level, and knowledge learners are
+expected to have been taught.
+
+FOUNDATION
+- Use a familiar, direct context or a clear subject-based representation.
+- Keep the information to interpret and the reasoning demand modest.
+- Require one clear decision or a short, direct application of taught learning.
+- Use near transfer: change surface details while keeping the task structure
+  close to common instruction and practice.
+- Do not remove the essential thinking required by the selected Bloom skill.
+
+CORE
+- Require learners to interpret relevant information and select or apply an
+  appropriate taught idea or method.
+- A question may connect related ideas or require a short chain of reasoning.
+- Use a familiar or moderately varied context; the learner should recognize
+  which taught knowledge is relevant without being told every step.
+- Keep the reasoning within the selected indicator and class-level learning.
+
+EXTENDED
+- Require learners to transfer, adapt, combine, or evaluate taught learning in
+  a less familiar but accessible context.
+- Include multiple dependent reasoning decisions, meaningful evidence to weigh,
+  or a method/plan to select, when appropriate to the indicator and Bloom skill.
+- Keep all required knowledge within the selected indicator, class level, and
+  stated prerequisites. Novelty must come from applying learning, not from
+  obscure facts or content learners have not been taught.
+
+ACROSS ALL LEVELS
+- Do not create difficulty through long or confusing wording, hidden
+  prerequisites, irrelevant details, culturally unfamiliar assumptions, or
+  unnecessarily difficult numbers or vocabulary.
+- Match language to the selected class level. Use Ghanaian contexts where they
+  naturally support the learning; do not add them as decoration.
+- Use the requested level consistently for every question. Return that exact
+  level in each question's difficulty field.
+- Before returning each item, internally check that its reasoning demand,
+  familiarity, and information load fit the requested level while preserving
+  the selected Bloom skill. Revise any item that does not fit.

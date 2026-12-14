@@ -4,7 +4,72 @@
  */
 
 const STORAGE_KEY = 'genesis_public_lesson_plans';
+const GENERATION_HISTORY_KEY = 'genesis_public_generation_history';
 const MAX_STORED_PLANS = 50;
+const MAX_GENERATION_HISTORY = 20;
+export const PUBLIC_LESSON_STORAGE_UPDATED = 'genesis:public-lesson-storage-updated';
+
+export function getPublicGenerationHistory() {
+  if (typeof window === 'undefined' || !window.localStorage) return [];
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(GENERATION_HISTORY_KEY) || '[]');
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (error) {
+    console.warn('Failed to read public lesson generation history:', error);
+    return [];
+  }
+}
+
+export function recordPublicGenerationSettings(payload) {
+  if (typeof window === 'undefined' || !window.localStorage || !payload) return null;
+  const id = `generation_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  const indicatorCodes = [...new Set([
+    ...(Array.isArray(payload.indicator_codes) ? payload.indicator_codes : []),
+    payload.indicator_code,
+  ].filter(Boolean).map(String))];
+  const entry = {
+    id,
+    created_at: new Date().toISOString(),
+    status: 'generating',
+    subject: payload.subject || '',
+    level: payload.level || '',
+    artifact_type: payload.artifact_type || payload.mode || 'lesson_plan',
+    weekly_plan: Boolean(payload.weekly_plan),
+    indicator_codes: indicatorCodes,
+    week_number: payload.week_number || null,
+    term: payload.term || '',
+    class_stream: payload.class_stream || '',
+    lesson_count_mode: payload.lesson_count_mode || '',
+    lesson_count: payload.lesson_count || null,
+    teaching_days: Array.isArray(payload.teaching_days) ? payload.teaching_days : [],
+    duration_minutes: Number(payload.duration_minutes) || null,
+    class_size: Number(payload.class_size) || null,
+    date_range: payload.date_range || null,
+  };
+  try {
+    window.localStorage.setItem(GENERATION_HISTORY_KEY, JSON.stringify([
+      entry,
+      ...getPublicGenerationHistory().filter((item) => item.id !== id),
+    ].slice(0, MAX_GENERATION_HISTORY)));
+    window.dispatchEvent(new Event(PUBLIC_LESSON_STORAGE_UPDATED));
+    return id;
+  } catch (error) {
+    console.warn('Could not save public lesson generation settings:', error);
+    return null;
+  }
+}
+
+export function updatePublicGenerationStatus(id, status) {
+  if (!id || typeof window === 'undefined' || !window.localStorage) return;
+  const history = getPublicGenerationHistory();
+  const updated = history.map((item) => item.id === id ? { ...item, status } : item);
+  try {
+    window.localStorage.setItem(GENERATION_HISTORY_KEY, JSON.stringify(updated));
+    window.dispatchEvent(new Event(PUBLIC_LESSON_STORAGE_UPDATED));
+  } catch (error) {
+    console.warn('Could not update public lesson generation status:', error);
+  }
+}
 
 /**
  * Safely parse JSON from localStorage
@@ -33,6 +98,7 @@ function writeStorage(items) {
   }
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items.slice(0, MAX_STORED_PLANS)));
+    window.dispatchEvent(new Event(PUBLIC_LESSON_STORAGE_UPDATED));
   } catch (err) {
     console.error('Failed to write public lesson plans to localStorage:', err);
   }

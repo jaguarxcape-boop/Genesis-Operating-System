@@ -1,0 +1,25 @@
+PRACTICAL AND APPLIED MODULE
+
+Apply this module to Computing, Creative Arts, Career Technology, and other
+subjects where learners apply a procedure, tool, material, design principle, or
+practical process.
+
+DOMAIN GUIDANCE (all difficulty levels)
+- Use procedures, tools, materials, software features, and terminology covered
+  by the indicator. Do not assume a particular brand, device, or interface
+  unless the curriculum context names it.
+- Keep procedures safe. Do not make an unsafe action appear to be a desirable
+  distractor.
+- For Computing, describe screens and actions in plain text rather than relying
+  on a version-specific interface.
+- For Creative Arts and design tasks, assess an element, principle, or stated
+  purpose; do not treat personal taste as an objectively correct answer.
+- For Create items in multiple-choice form, ask learners to select a suitable
+  plan, sequence, or design choice for one stated purpose.
+- Distractors may reflect plausible errors such as incorrect sequence, wrong
+  tool or material, a skipped safety or saving step, or misapplied principles.
+
+FOUNDATION EMPHASIS (only when requested difficulty is Foundation)
+- Use one familiar process or task and at most one decision point.
+- Keep the procedure close to how the skill is taught while still requiring
+  learners to apply the selected skill, not merely name a tool.

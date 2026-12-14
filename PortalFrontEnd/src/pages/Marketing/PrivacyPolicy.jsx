@@ -38,7 +38,7 @@ const fadeUp = {
   }),
 };
 
-export default function PrivacyPolicy() {
+export default function PrivacyPolicy({ canonicalUrl = 'https://genesisengine.org/privacy' } = {}) {
   const navigate = useNavigate();
   const [isTocOpen, setIsTocOpen] = useState(false);
   const [markdown, setMarkdown] = useState('');
@@ -74,14 +74,14 @@ export default function PrivacyPolicy() {
     }
     const canonical = document.querySelector('link[rel="canonical"]');
     const prevCanonical = canonical?.getAttribute('href') ?? '';
-    if (canonical) canonical.setAttribute('href', 'https://genesisengine.org/privacy');
+    if (canonical) canonical.setAttribute('href', canonicalUrl);
 
     return () => {
       document.title = prevTitle;
       if (metaDesc) metaDesc.setAttribute('content', prevDesc);
       if (canonical) canonical.setAttribute('href', prevCanonical);
     };
-  }, []);
+  }, [canonicalUrl]);
 
   const scrollTo = (id) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -144,7 +144,7 @@ export default function PrivacyPolicy() {
       <Helmet>
         <title>Privacy Policy | GenesisOs</title>
         <meta name="description" content="Read the GenesisOs Privacy Policy. Learn how we collect, use, and protect data for Ghanaian educational institutions." />
-        <link rel="canonical" href="https://genesisengine.org/privacy" />
+        <link rel="canonical" href={canonicalUrl} />
       </Helmet>
       <div className="pp-glow pp-glow-1" />
       <div className="pp-glow pp-glow-2" />

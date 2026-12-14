@@ -3,11 +3,60 @@
  * Centralizes environmental variables and enforces logic for dev-fallbacks vs prod-failures.
  */
 
+/**
+ * Access dynamic runtime configuration injected by Django into window.__GENESIS_CONFIG__.
+ * This provides a single source of truth from backend environment variables (PARENT_HOSTS)
+ * without requiring client-side recompilation.
+ */
+export const getRuntimeConfig = () => {
+    if (typeof window !== 'undefined' && window.__GENESIS_CONFIG__) {
+        return window.__GENESIS_CONFIG__;
+    }
+    return null;
+};
+
+const KNOWN_PLATFORM_DOMAINS = [
+    'genesis-operating-system.st.addinysite.com',
+    'genesisengine.org',
+    'genesisengine.net',
+];
+
+export const isLearnHostname = (hostname = (typeof window !== 'undefined' ? window.location.hostname : '')) => {
+    if (!hostname) return false;
+
+    // 1. Dynamic runtime config injected by Django
+    const runtimeConfig = getRuntimeConfig();
+    if (runtimeConfig?.learnHosts && Array.isArray(runtimeConfig.learnHosts)) {
+        if (runtimeConfig.learnHosts.includes(hostname)) return true;
+    }
+
+    // 2. Generic learn prefix (learn.*)
+    if (hostname.startsWith('learn.')) return true;
+
+    // 3. Fallback known hosts
+    return (
+        hostname === 'learn.genesisengine.org' ||
+        hostname === 'learn.localhost' ||
+        hostname === 'learn.genesis-operating-system.st.addinysite.com'
+    );
+};
+
 const getPlatformDomain = () => {
+    if (typeof window === 'undefined') return 'localhost';
     const hostname = window.location.hostname;
 
-    // 1. Explicit environment variable (supports comma-separated list)
-    const envDomains = import.meta.env.VITE_PLATFORM_DOMAIN;
+    // 1. Dynamic runtime config injected by Django (Single Source of Truth)
+    const runtimeConfig = getRuntimeConfig();
+    if (runtimeConfig?.parentHosts && Array.isArray(runtimeConfig.parentHosts)) {
+        for (const domain of runtimeConfig.parentHosts) {
+            if (hostname === domain || hostname.endsWith(`.${domain}`)) {
+                return domain;
+            }
+        }
+    }
+
+    // 2. Explicit environment variable (supports comma-separated list for Vite dev)
+    const envDomains = import.meta.env.VITE_PLATFORM_DOMAINS || import.meta.env.VITE_PLATFORM_DOMAIN;
     if (envDomains && envDomains !== 'localhost') {
         const domains = envDomains.split(',').map(d => d.trim().replace(/^https?:\/\//, '').split(':')[0]);
         for (const domain of domains) {
@@ -17,7 +66,14 @@ const getPlatformDomain = () => {
         }
     }
 
-    // 2. Auto-Discovery for Render & Custom Domains
+    // 3. Known Platform Domains Fallback
+    for (const domain of KNOWN_PLATFORM_DOMAINS) {
+        if (hostname === domain || hostname.endsWith(`.${domain}`)) {
+            return domain;
+        }
+    }
+
+    // 4. Auto-Discovery for Render & Custom Domains
     // Handle localhost (including subdomains like school.localhost)
     if (hostname === 'localhost' || hostname.endsWith('.localhost') || hostname === '127.0.0.1') return 'localhost';
 
@@ -61,13 +117,13 @@ const getApiBaseUrl = () => {
     if (!base) {
         const isLocalhostEnv = hostname === 'localhost' || hostname.endsWith('.localhost') || hostname === '127.0.0.1';
         if (isLocalhostEnv) {
-            // Special case for local dev: API is usually on 8000, Frontend on 5173
-            // If we are on a subdomain (e.g. school.localhost:5173), we want school.localhost:8000/api
+            // When already running on backend port (e.g. Django serving frontend dist at learn.localhost:8000)
             const port = window.location.port;
-            if (port === '5173') {
-                return `${protocol}://${hostname}:8000/api`;
+            if (port === '8000') {
+                return `${protocol}://${currentHost}/api`;
             }
-            return `${protocol}://localhost:8000/api`;
+            // When frontend is on Vite/dev server (e.g. 5173), target Django on port 8000 with matching hostname/subdomain
+            return `${protocol}://${hostname}:8000/api`;
         } else {
             base = currentHost; // Default for Render/Production (same-domain API)
         }
@@ -94,7 +150,11 @@ const getMediaBaseUrl = () => {
     const hostname = window.location.hostname;
     const isLocalhostEnv = hostname === 'localhost' || hostname.endsWith('.localhost') || hostname === '127.0.0.1';
     if (isLocalhostEnv) {
-        return `${protocol}://localhost:8000`;
+        const port = window.location.port;
+        if (port === '8000') {
+            return `${protocol}://${window.location.host}`;
+        }
+        return `${protocol}://${hostname}:8000`;
     }
     return '';
 };
@@ -113,7 +173,7 @@ export const getInstitutionalUrl = (subdomain, path = '') => {
 
     // 1. If we are on a production domain, always use that domain for links
     if (PLATFORM_DOMAIN !== 'localhost') {
-        return `${protocol}//${subdomain}.6${PLATFORM_DOMAIN}${port}${path}`;
+        return `${protocol}//${subdomain}.${PLATFORM_DOMAIN}${port}${path}`;
     }
 
     // 2. Development Fallback (localhost)

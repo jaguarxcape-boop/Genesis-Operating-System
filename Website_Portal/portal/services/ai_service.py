@@ -7,8 +7,23 @@ from typing import Any
 
 import requests
 
+from portal.services.question_balancer import QuestionBalancer
+from lessons.prompting import read_prompt_text
+
 
 logger = logging.getLogger('portal')
+
+QUESTION_SUBJECT_MODULES = {
+	'mathematics': 'mathematics', 'maths': 'mathematics', 'math': 'mathematics',
+	'english': 'language_reading', 'english language': 'language_reading',
+	'ghanaian language': 'language_reading', 'ghanaian languages': 'language_reading',
+	'french': 'language_reading',
+	'science': 'scientific_reasoning', 'integrated science': 'scientific_reasoning',
+	'social studies': 'social_values', 'history': 'social_values',
+	'religious and moral education': 'social_values', 'rme': 'social_values',
+	'computing': 'practical_applied', 'creative arts': 'practical_applied',
+	'career technology': 'practical_applied',
+}
 
 
 def _env_seconds(name, default):
@@ -127,9 +142,10 @@ class AIService:
 	# parsing and cleanup. The cap also applies when the environment variable is
 	# set too high, so deployment configuration cannot accidentally reintroduce
 	# worker timeouts. A failed walk can then use the caller's offline fallback.
+	GENERATION_BUDGET_CAP_SECONDS = _env_seconds('AI_GENERATION_BUDGET_CAP_SECONDS', 90.0)
 	GENERATION_BUDGET = max(
 		5.0,
-		min(_env_seconds('AI_GENERATION_BUDGET_SECONDS', 80.0), 90.0),
+		min(_env_seconds('AI_GENERATION_BUDGET_SECONDS', 80.0), GENERATION_BUDGET_CAP_SECONDS),
 	)
 	# Verified callable for the GenesisOS NVIDIA account. The previous default
 	# (llama-3.1-nemotron-ultra-253b-v1) is listed in /v1/models but 404s, and
@@ -730,3 +746,302 @@ class AIService:
 				for key, item in value.items()
 			}
 		return value
+
+	# ---------------------------------------------------------------- WAEC Questions
+	@classmethod
+	def generate_waec_questions(
+		cls,
+		curriculum_context: dict,
+		quantity: int = 5,
+		temperature: float = 0.3,
+		max_tokens: int = 4000,
+		provider_override: str = None,
+		budget_seconds: float = None,
+	) -> tuple[list[dict], str, str]:
+		"""
+		Generate WAEC-standard objective questions from curriculum context.
+
+		Args:
+			curriculum_context: {
+				'indicator': {
+					'code': str,
+					'description': str,
+					'exemplars': list[str],
+					'learner_content': dict,
+					'core_competencies': list[str],
+				},
+				'subject': {'name': str, 'code': str},
+				'level': {'name': str, 'code': str},
+				'strand': {'code': str, 'name': str},
+				'config': {
+					'bloom_level': int (3-6),
+					'difficulty_level': str,
+					'question_type': str ('MC', 'TF', etc),
+					'quantity': int
+				}
+			}
+			quantity: Number of questions to generate (1-40, max)
+			temperature: 0.2-0.5 for focused/reproducible (0.3 recommended)
+			max_tokens: Approximate tokens per question (~1000)
+			provider_override: Force provider ('openrouter'|'gemini'|'groq'|'nvidia'|None)
+			budget_seconds: Max seconds for entire request
+
+		Returns:
+			(questions_list, error_or_none, provider_used_or_none)
+
+		Each question in list: {
+			'question_text': str (15-40 words),
+			'options': {
+				'A': str, 'B': str, 'C': str, 'D': str
+			},
+			'correct_answer': 'A'|'B'|'C'|'D',
+			'explanation': str (1-2 sentences),
+			'difficulty': 'foundation'|'core'|'extended',
+			'bloom_level': int (3-6),
+		}
+
+		Error return if generation fails:
+			- ([], error_message, provider)
+		"""
+		# Build shared assessment instructions. NaCCA indicator and class-level
+		# context below define the scope; this generator serves Basic School learners.
+		indicators = curriculum_context.get('indicators', [])
+		multi_indicator_system_rule = (
+			"\n- Include indicator_ids as an array of one or more exact numeric selected IDs on every question. "
+			"A question may cover more than one indicator; across delivered questions, cover as many selected indicators as possible."
+			if len(indicators) > 1 else ""
+		)
+
+		system_prompt = f"""You are an expert assessment designer for Ghanaian Basic School learners.
+Generate clear, curriculum-aligned multiple-choice questions grounded in the supplied NaCCA context.
+
+CRITICAL STANDARDS:
+1. Test the exact selected Bloom skill: Apply, Analyze, Evaluate, or Create. Never lower or change it to make an item easier.
+2. Keep each stem concise, clear, unambiguous, and appropriate to the selected class level. Do not impose a fixed word count.
+3. Provide exactly four plausible options from the same knowledge category and exactly one correct answer.
+4. Make each distractor reflect a plausible learner error or misconception related to the indicator; keep all distractors clearly wrong when the skill is applied correctly.
+5. Keep options similar in length and grammatical form so the correct answer does not stand out.
+6. Make the correct answer unquestionably correct and provide a brief explanation (one or two sentences).
+7. Do not use trick wording, grammatical clues, absurd options, or "All of the above" / "None of the above" options.
+8. Explain the concept without referring to answer letters; option positions may be rebalanced after generation.
+
+OUTPUT REQUIREMENTS:
+- Return ONLY a JSON object with a "questions" array of question objects
+- No markdown, no preamble, no extra text
+- Each question must have all 5 fields: question_text, options, correct_answer, explanation, difficulty
+- options must be a JSON object with exactly the keys "A", "B", "C", and "D", each containing the option text
+- Validate that correct_answer is one of A, B, C, D
+- Ensure all options exist before setting correct_answer
+- Do not output question numbers, skill checks, difficulty checks, distractor rationales, or subject-module QA fields{multi_indicator_system_rule}"""
+
+		# Build curriculum context section
+		indicator = curriculum_context.get('indicator', {})
+		subject = curriculum_context.get('subject', {})
+		level = curriculum_context.get('level', {})
+		config = curriculum_context.get('config', {})
+
+		bloom_level = config.get('bloom_level', 3)
+		raw_bloom_levels = config.get('bloom_levels')
+		if isinstance(raw_bloom_levels, (list, tuple)) and raw_bloom_levels:
+			bloom_levels = [int(lvl) for lvl in raw_bloom_levels]
+		else:
+			bloom_levels = [int(bloom_level)]
+		difficulty = config.get('difficulty_level', 'core')
+		subject_name = subject.get('name', 'Science')
+		difficulty_guidance = read_prompt_text(
+			'question_generation/difficulty_rules.txt'
+		).strip()
+		subject_module = QUESTION_SUBJECT_MODULES.get(
+			str(subject_name or '').strip().casefold(), 'general'
+		)
+		difficulty_guidance += '\n\n' + read_prompt_text(
+			f'question_generation/subjects/{subject_module}.txt'
+		).strip()
+		bloom_names = {3: 'Apply', 4: 'Analyze', 5: 'Evaluate', 6: 'Create'}
+		if len(bloom_levels) == 1:
+			single_lvl = bloom_levels[0]
+			bloom_label = bloom_names.get(single_lvl, str(single_lvl))
+			bloom_summary = f"{bloom_label} (Bloom level {single_lvl})"
+			bloom_instruction = f"test the selected {bloom_label} skill"
+		else:
+			bloom_summary = ', '.join(
+				f"{bloom_names.get(lvl, str(lvl))} (Bloom level {lvl})"
+				for lvl in bloom_levels
+			)
+			bloom_instruction = (
+				"distribute questions across the selected thinking skills: "
+				+ ', '.join(bloom_names.get(lvl, str(lvl)) for lvl in bloom_levels)
+			)
+
+		curriculum_context_text = f"""CURRICULUM CONTEXT:
+Subject: {subject_name}
+Level: {level.get('name', 'Unknown')}
+Indicator Code: {indicator.get('code', 'Unknown')}
+Indicator: {indicator.get('description', 'No description')}
+Target thinking skill(s): {bloom_summary}
+Difficulty: {difficulty}
+Core Competencies: {', '.join(indicator.get('core_competencies', []) or [])}
+Exemplars: {', '.join(indicator.get('exemplars', []) or [])}
+
+Generate {quantity} questions that align with this indicator and {bloom_instruction}."""
+
+		indicators = curriculum_context.get('indicators', [])
+		if len(indicators) > 1:
+			indicator_details = [
+				{
+					'id': item['id'],
+					'code': item['code'],
+					'description': item['description'],
+					'exemplars': item.get('exemplars', []),
+					'core_competencies': item.get('core_competencies', []),
+				}
+				for item in indicators
+			]
+			curriculum_context_text = f"""CURRICULUM CONTEXT:
+Subject: {subject_name}
+Level: {level.get('name', 'Unknown')}
+Target thinking skill(s): {bloom_summary}
+Difficulty: {difficulty}
+Selected indicators: {json.dumps(indicator_details, ensure_ascii=False)}
+
+Generate {quantity} questions across the selected indicators and {bloom_instruction}. Cover every indicator at least once.
+Each question must include indicator_ids as an array containing one or more exact numeric IDs from the selected indicators. A question may cover more than one indicator. Cover every selected indicator across the batch when possible."""
+
+		# Combine into final prompt
+		prompt = f"""{curriculum_context_text}
+
+DIFFICULTY RUBRIC AND SUBJECT MODULE:
+{difficulty_guidance}
+
+Apply the subject-module self-check internally. Do not add module-specific fields to the JSON response.
+
+Return a JSON object with a "questions" array containing exactly {quantity} questions.
+Every question's difficulty field must be exactly "{difficulty}"."""
+
+		# Call AIService
+		try:
+			config_data = cls.get_provider_config()
+			parsed, error_msg, provider = cls.generate_chat_json(
+				prompt=prompt,
+				system_message=system_prompt,
+				temperature=temperature,
+				max_tokens=max_tokens,
+				budget_seconds=budget_seconds,
+				provider_override=provider_override,
+			)
+
+			if error_msg or parsed is None:
+				logger.warning(
+					f"WAEC question generation failed: {error_msg} (provider: {provider})"
+				)
+				return [], error_msg or "Generation returned no results", provider
+
+			# Providers configured for JSON object output wrap the question array.
+			if isinstance(parsed, dict):
+				parsed = parsed.get('questions')
+
+			# Validate response is a list
+			if not isinstance(parsed, list):
+				logger.warning(f"WAEC generation returned non-list: {type(parsed)}")
+				return [], f"Generation returned {type(parsed)} instead of list", provider
+
+			# Validate and filter questions
+			valid_questions = []
+			expected_indicator_ids = {
+				str(item.get('id')) for item in indicators if item.get('id') is not None
+			} if len(indicators) > 1 else None
+			for idx, q in enumerate(parsed):
+				if isinstance(q, dict) and isinstance(q.get('options'), list):
+					options = q['options']
+					if len(options) == 4 and all(isinstance(item, str) for item in options):
+						matches = [re.fullmatch(r'\s*([A-D])[.):]\s*(\S.*?)\s*', item) for item in options]
+						if all(matches) and {match.group(1) for match in matches} == {'A', 'B', 'C', 'D'}:
+							q = {**q, 'options': {match.group(1): match.group(2) for match in matches}}
+				if cls._validate_waec_question(
+					q,
+					expected_difficulty=difficulty,
+					expected_indicator_ids=expected_indicator_ids,
+				):
+					valid_questions.append(q)
+				else:
+					logger.warning(f"WAEC question {idx} failed validation")
+
+			if not valid_questions:
+				return [], "No valid questions generated (all failed validation)", provider
+			# Preserve valid partial or over-complete output so the API can return
+			# usable questions with count feedback instead of discarding the batch.
+
+			# Silently rebalance options to guarantee an even spread across A, B, C, D
+			valid_questions = QuestionBalancer.balance_batch(valid_questions)
+
+			logger.info(
+				f"Generated {len(valid_questions)}/{len(parsed)} valid WAEC questions "
+				f"(provider: {provider}, subject: {subject_name})"
+			)
+			return valid_questions, None, provider
+
+		except AIProviderRateLimitError as e:
+			error = f"Rate limited by AI provider: {cls._redact_error(e)}"
+			logger.warning(error)
+			return [], error, None
+		except Exception as e:
+			error = f"WAEC generation error: {cls._redact_error(e)}"
+			logger.error(error, exc_info=True)
+			return [], error, None
+
+	@staticmethod
+	def _validate_waec_question(
+		question: dict,
+		expected_difficulty: str | None = None,
+		expected_indicator_ids: set[str] | None = None,
+	) -> bool:
+		"""
+		Validate that a question object has all required fields and correct structure.
+		Returns True if valid, False if should be filtered out.
+		"""
+		if not isinstance(question, dict):
+			return False
+
+		# Required fields
+		required = {'question_text', 'options', 'correct_answer', 'explanation', 'difficulty'}
+		if not all(field in question for field in required):
+			return False
+
+		# Validate types
+		if not isinstance(question['question_text'], str) or len(question['question_text'].strip()) < 10:
+			return False
+		if not isinstance(question['options'], dict):
+			return False
+		if not isinstance(question['correct_answer'], str):
+			return False
+		if not isinstance(question['explanation'], str) or len(question['explanation'].strip()) < 5:
+			return False
+		if not isinstance(question['difficulty'], str) or question['difficulty'] not in {
+			'foundation', 'core', 'extended'
+		}:
+			return False
+		if expected_difficulty and question['difficulty'] != expected_difficulty:
+			return False
+		if expected_indicator_ids is not None:
+			raw_ids = question.get('indicator_ids')
+			if not isinstance(raw_ids, list):
+				indicator_id = question.get('indicator_id')
+				raw_ids = [indicator_id] if indicator_id is not None else []
+			if not raw_ids or any(str(value) not in expected_indicator_ids for value in raw_ids):
+				return False
+
+		# Validate options
+		options = question['options']
+		expected_keys = {'A', 'B', 'C', 'D'}
+		if set(options.keys()) != expected_keys:
+			return False
+
+		# Validate all option values are non-empty strings
+		if not all(isinstance(v, str) and len(v.strip()) > 0 for v in options.values()):
+			return False
+
+		# Validate correct_answer is one of the options
+		if question['correct_answer'] not in expected_keys:
+			return False
+
+		return True

@@ -114,8 +114,9 @@ def _env_seconds(name, default):
 # WSGI worker's own timeout) and each call gets an even slice of what is left;
 # an exemplar a call could not cover is rebuilt from the authoritative taxonomy
 # and listed in ``exemplars_pending`` so the client can regenerate just those.
-COVERAGE_AI_BUDGET_SECONDS = max(5.0, _env_seconds('AI_COVERAGE_BUDGET_SECONDS', 90.0))
-COVERAGE_MIN_CALL_SECONDS = 3.0
+COVERAGE_AI_BUDGET_MIN_SECONDS = _env_seconds('AI_COVERAGE_BUDGET_MIN_SECONDS', 5.0)
+COVERAGE_AI_BUDGET_SECONDS = max(COVERAGE_AI_BUDGET_MIN_SECONDS, _env_seconds('AI_COVERAGE_BUDGET_SECONDS', 90.0))
+COVERAGE_MIN_CALL_SECONDS = _env_seconds('AI_COVERAGE_MIN_CALL_SECONDS', 3.0)
 
 
 def _normalise_exemplar_text(value):

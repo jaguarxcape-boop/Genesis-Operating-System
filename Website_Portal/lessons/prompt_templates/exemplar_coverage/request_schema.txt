@@ -10,6 +10,11 @@ Generate a week-long NaCCA teaching document for:
 This indicator carries exactly [[COUNT]] official exemplars. Each one becomes its OWN complete lesson, in curriculum order:
 [[LISTING]]
 
+[[APPROVED_PERFORMANCE_INDICATOR]]
+When a teacher-approved performance indicator is supplied, keep it as the
+lesson's sole performance indicator and align the lesson activities and
+assessment to it. When none is supplied, draft one outcome for this exemplar.
+
 For every lesson performance indicator, use "Learners can" followed by one measurable
 Bloom action verb matched to the official indicator's thinking demand. Prefer verbs
 from this vocabulary: identify, explain, classify, calculate, determine, compare,

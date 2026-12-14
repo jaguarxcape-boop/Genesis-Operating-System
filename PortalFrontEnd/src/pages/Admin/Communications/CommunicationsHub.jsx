@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
-  Mail, MessageSquare, Globe, Loader2, CheckCircle2, AlertTriangle,
+  Mail, MessageSquare, Globe, Loader2, CheckCircle2,
   X, RefreshCw, Send, Eye, RotateCcw, GraduationCap, Building2,
   Search, UserCheck, Users, Plus, Receipt, ShieldAlert,
 } from 'lucide-react';
@@ -109,7 +109,7 @@ export default function CommunicationsHub() {
   const [body, setBody] = useState('');
   const [channels, setChannels] = useState(() => ({
     EMAIL: Boolean(hasSubscriptionFeature('comm_email')),
-    SMS: Boolean(hasSubscriptionFeature('comm_sms')),
+    SMS: false,
   }));
 
   // Synchronize default channels to active subscription features when opening composer
@@ -117,7 +117,7 @@ export default function CommunicationsHub() {
     if (!composeDraftId && !isComposeOpen) {
       setChannels({
         EMAIL: Boolean(hasSubscriptionFeature('comm_email')),
-        SMS: Boolean(hasSubscriptionFeature('comm_sms')),
+        SMS: false,
       });
     }
   }, [hasSubscriptionFeature, composeDraftId, isComposeOpen]);
@@ -126,12 +126,12 @@ export default function CommunicationsHub() {
     if (!composeDraftId) {
       setChannels({
         EMAIL: Boolean(hasSubscriptionFeature('comm_email')),
-        SMS: Boolean(hasSubscriptionFeature('comm_sms')),
+        SMS: false,
       });
     }
     setIsComposeOpen(true);
   };
-  const [audienceType, setAudienceType] = useState('ALL_PARENTS');
+  const [audienceType, setAudienceType] = useState('');
   const [formsSel, setFormsSel] = useState([]);
   const [deptsSel, setDeptsSel] = useState([]);
   const [studentsSel, setStudentsSel] = useState([]);
@@ -154,6 +154,20 @@ export default function CommunicationsHub() {
   const [confirmSendModal, setConfirmSendModal] = useState(null);
   const [confirmSendBusy, setConfirmSendBusy] = useState(false);
   const [confirmSendError, setConfirmSendError] = useState(null);
+  const [broadBroadcastAcknowledged, setBroadBroadcastAcknowledged] = useState(false);
+  const confirmSendModalRef = useRef(null);
+  const confirmSendBackRef = useRef(null);
+
+  useEffect(() => {
+    if (!confirmSendModal) return undefined;
+    const previousFocus = document.activeElement;
+    confirmSendBackRef.current?.focus();
+    return () => {
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) {
+        previousFocus.focus();
+      }
+    };
+  }, [confirmSendModal]);
 
   // ---- Announcements ---------------------------------------------------
   const [announcements, setAnnouncements] = useState([]);
@@ -297,9 +311,9 @@ export default function CommunicationsHub() {
     setBody('');
     setChannels({
       EMAIL: Boolean(hasSubscriptionFeature('comm_email')),
-      SMS: Boolean(hasSubscriptionFeature('comm_sms')),
+      SMS: false,
     });
-    setAudienceType('ALL_PARENTS');
+    setAudienceType('');
     setFormsSel([]);
     setDeptsSel([]);
     setStudentsSel([]);
@@ -322,6 +336,10 @@ export default function CommunicationsHub() {
     const activeChannels = Object.entries(channels).filter(([, v]) => v).map(([k]) => k);
     if (activeChannels.length === 0) {
       setComposeMsg({ tone: 'danger', text: 'Please select at least one delivery channel (Email or SMS).' });
+      return null;
+    }
+    if (!audienceType) {
+      setComposeMsg({ tone: 'danger', text: 'Choose a target audience before saving or sending.' });
       return null;
     }
     setComposeBusy(true);
@@ -404,6 +422,7 @@ export default function CommunicationsHub() {
         isFromCompose: true,
       });
       setConfirmSendError(null);
+      setBroadBroadcastAcknowledged(false);
     } catch (e) {
       setComposeMsg({ tone: 'danger', text: e.message });
     } finally {
@@ -428,6 +447,7 @@ export default function CommunicationsHub() {
         isFromCompose: false,
       });
       setConfirmSendError(null);
+      setBroadBroadcastAcknowledged(false);
     } catch (e) {
       alert(e.message);
     } finally {
@@ -854,6 +874,16 @@ export default function CommunicationsHub() {
                     </button>
                   ))}
                 </div>
+                {!audienceType && (
+                  <p className="comm-audience-required" role="status">
+                    Choose an audience explicitly. No recipients are selected by default.
+                  </p>
+                )}
+                {audienceType === 'ALL_PARENTS' && (
+                  <p className="comm-audience-warning" role="status">
+                    Whole School is selected. Review the resolved recipient count and cost before sending.
+                  </p>
+                )}
 
                 {/* Scope filters for FEE_DEBTORS */}
                 {audienceType === 'FEE_DEBTORS' && (
@@ -1249,19 +1279,50 @@ export default function CommunicationsHub() {
 
       {/* 5. Send Preview & Confirmation Modal */}
       {confirmSendModal && (
-        <div className="comm-overlay" onClick={() => !confirmSendBusy && setConfirmSendModal(null)}>
-          <div className="comm-modal comm-modal-confirm" onClick={e => e.stopPropagation()}>
+        <div
+          className="comm-overlay"
+          role="presentation"
+          onClick={() => !confirmSendBusy && setConfirmSendModal(null)}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape' && !confirmSendBusy) setConfirmSendModal(null);
+            if (event.key !== 'Tab') return;
+            const controls = confirmSendModalRef.current?.querySelectorAll(
+              'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]',
+            );
+            if (!controls?.length) return;
+            const first = controls[0];
+            const last = controls[controls.length - 1];
+            if (event.shiftKey && document.activeElement === first) {
+              event.preventDefault();
+              last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+              event.preventDefault();
+              first.focus();
+            }
+          }}
+        >
+          <div
+            ref={confirmSendModalRef}
+            className="comm-modal comm-modal-confirm"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="broadcast-confirm-title"
+            aria-describedby="broadcast-confirm-description"
+            tabIndex={-1}
+            onClick={e => e.stopPropagation()}
+          >
             <div className="comm-modal-head">
-              <h3>Broadcast Preview & Confirmation</h3>
+              <h3 id="broadcast-confirm-title">Broadcast Preview & Confirmation</h3>
               <button
                 className="comm-modal-x"
                 onClick={() => !confirmSendBusy && setConfirmSendModal(null)}
                 disabled={confirmSendBusy}
+                aria-label="Close broadcast confirmation"
               >
                 <X size={18} />
               </button>
             </div>
-            <p className="comm-modal-sub">
+            <p id="broadcast-confirm-description" className="comm-modal-sub">
               Review your broadcast scope, estimated cost, and a personalized sample before dispatching.
             </p>
 
@@ -1352,9 +1413,24 @@ export default function CommunicationsHub() {
               </div>
             )}
 
+            {confirmSendModal.audienceType === 'ALL_PARENTS' && (
+              <label className="comm-broadcast-acknowledgement">
+                <input
+                  type="checkbox"
+                  checked={broadBroadcastAcknowledged}
+                  onChange={(event) => setBroadBroadcastAcknowledged(event.target.checked)}
+                  disabled={confirmSendBusy}
+                />
+                <span>
+                  I reviewed this Whole School audience, all delivery channels, and the estimated cost.
+                </span>
+              </label>
+            )}
+
             <div className="comm-modal-actions">
               <button
                 type="button"
+                ref={confirmSendBackRef}
                 className="comm-btn-ghost"
                 onClick={() => setConfirmSendModal(null)}
                 disabled={confirmSendBusy}
@@ -1368,6 +1444,7 @@ export default function CommunicationsHub() {
                 disabled={
                   confirmSendBusy ||
                   confirmSendModal.previewData.total === 0 ||
+                  (confirmSendModal.audienceType === 'ALL_PARENTS' && !broadBroadcastAcknowledged) ||
                   ((confirmSendModal.channels || []).includes('SMS') &&
                     parseFloat(confirmSendModal.previewData.sms_cost_estimated || 0) > balance)
                 }
