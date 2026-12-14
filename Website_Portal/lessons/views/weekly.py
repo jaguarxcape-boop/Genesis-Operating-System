@@ -13,6 +13,12 @@ from ..outcomes import normalize_lesson_performance_indicators
 from ..pedagogy import build_pedagogy_directive
 from ..prompting import render_prompt
 from ..richtext import normalise_note_blocks
+from ..source_materials import (
+    apply_teacher_source_material_to_plan,
+    build_teacher_source_directive,
+    normalize_teacher_source_material,
+    has_poetry_source_context,
+)
 from .constants import (
     enforce_nacca_core_competencies,
     normalise_nacca_core_competencies,
@@ -68,7 +74,7 @@ class WeeklyPlanMixin:
     @staticmethod
     def _validate_weekly_outline(
         outline, codes, expected_count=None, indicator_descriptions=None,
-        repair_generated_verbs=False,
+        repair_generated_verbs=False, approved_performance_indicators_by_code=None,
     ):
         if not isinstance(outline, dict):
             raise ValueError('The weekly outline must be an object.')
@@ -87,6 +93,9 @@ class WeeklyPlanMixin:
             )
         selected = set(codes)
         indicator_descriptions = indicator_descriptions or {}
+        approved_performance_indicators_by_code = (
+            approved_performance_indicators_by_code or {}
+        )
         normalized_lessons = []
         covered = set()
         for index, lesson in enumerate(lessons):
@@ -111,7 +120,12 @@ class WeeklyPlanMixin:
             if isinstance(focus, str) and len(focus) > 500:
                 raise ValueError(f'Outline lesson {index + 1} focus must be 500 characters or fewer.')
             if not isinstance(focus, str) or not focus.strip():
-                focus = ' '.join(
+                approved_focus = [
+                    outcome
+                    for code in lesson_codes
+                    for outcome in approved_performance_indicators_by_code.get(code, [])
+                ]
+                focus = ' '.join(approved_focus) or ' '.join(
                     str(indicator_descriptions.get(code, '')).strip()
                     for code in lesson_codes
                     if str(indicator_descriptions.get(code, '')).strip()
@@ -144,6 +158,43 @@ class WeeklyPlanMixin:
                 f'The outline did not assign every selected indicator ({", ".join(missing)}).'
             )
         return {'title': title.strip(), 'lessons': normalized_lessons}
+
+    @staticmethod
+    def _apply_approved_weekly_indicators(lesson, approved_by_code):
+        if not isinstance(lesson, dict):
+            return
+        lesson_codes = lesson.get('indicator_codes')
+        if not isinstance(lesson_codes, list):
+            return
+
+        approved = []
+        has_unapproved_code = False
+        for code in lesson_codes:
+            outcomes = (
+                (approved_by_code.get(code) or [])
+                if isinstance(code, str) else []
+            )
+            if outcomes:
+                approved.extend(item for item in outcomes if item not in approved)
+            else:
+                has_unapproved_code = True
+        if not approved:
+            return
+
+        if has_unapproved_code:
+            generated = lesson.get('performance_indicators')
+            if isinstance(generated, list):
+                approved.extend(item for item in generated if item not in approved)
+        lesson['performance_indicators'] = approved
+
+    @staticmethod
+    def _apply_approved_weekly_indicators_to_outline(outline, approved_by_code):
+        if not isinstance(outline, dict) or not isinstance(outline.get('lessons'), list):
+            return
+        for lesson in outline['lessons']:
+            WeeklyPlanMixin._apply_approved_weekly_indicators(
+                lesson, approved_by_code,
+            )
 
     @staticmethod
     def _missing_weekly_outline_codes(outline, codes):
@@ -785,17 +836,83 @@ class WeeklyPlanMixin:
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        approved_indicators_by_code = {}
+        raw_indicators_by_code = request.data.get(
+            'approved_performance_indicators_by_code',
+        )
+        if isinstance(raw_indicators_by_code, dict):
+            for code, values in raw_indicators_by_code.items():
+                if code not in codes or not isinstance(values, list) or not values:
+                    continue
+                try:
+                    approved_indicators_by_code[code] = (
+                        normalize_lesson_performance_indicators(
+                            values, minimum=1, maximum=5,
+                        )
+                    )
+                except ValueError as exc:
+                    return Response(
+                        {'error': f'Invalid approved performance indicators for {code}: {exc}'},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+
+        raw_approved_indicators = request.data.get(
+            'approved_performance_indicators',
+            [],
+        )
+        if not isinstance(raw_approved_indicators, list):
+            raw_approved_indicators = []
+        try:
+            approved_indicators = normalize_lesson_performance_indicators(
+                raw_approved_indicators, minimum=1, maximum=5,
+            ) if raw_approved_indicators else []
+        except ValueError as exc:
+            return Response(
+                {'error': f'Invalid approved performance indicators: {exc}'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if (
+            len(codes) == 1
+            and codes[0] not in approved_indicators_by_code
+            and approved_indicators
+        ):
+            approved_indicators_by_code[codes[0]] = approved_indicators
+        teacher_indicators_context = json.dumps(
+            approved_indicators_by_code, ensure_ascii=False,
+        )
+        poetry_source_context = has_poetry_source_context(
+            contexts,
+            approved_indicators_by_code,
+            approved_indicators,
+            teacher_notes,
+        )
+        try:
+            teacher_source_material = normalize_teacher_source_material(
+                request.data.get('teacher_source_material'),
+                poetry_context=poetry_source_context,
+            )
+        except ValueError as exc:
+            return Response({'error': str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        teacher_source_directive = build_teacher_source_directive(
+            teacher_source_material,
+        )
+
         step = request.data.get('weekly_plan_step')
         if isinstance(step, str) and step in {'outline', 'lesson', 'phase'}:
             outline = None
             if step in {'lesson', 'phase'}:
                 try:
+                    raw_outline = request.data.get('weekly_outline')
+                    self._apply_approved_weekly_indicators_to_outline(
+                        raw_outline, approved_indicators_by_code,
+                    )
                     outline = self._validate_weekly_outline(
-                        request.data.get('weekly_outline'), codes,
+                        raw_outline, codes,
                         expected_count=expected_lesson_count,
                         indicator_descriptions={
                             code: by_code[code].description for code in codes
                         },
+                        approved_performance_indicators_by_code=approved_indicators_by_code,
                     )
                     lesson_index = int(request.data.get('lesson_index'))
                 except (TypeError, ValueError) as exc:
@@ -843,11 +960,13 @@ class WeeklyPlanMixin:
                         'SUB_STRAND_NAME': sub_strand.name,
                         'OFFICIAL_CURRICULUM_CONTEXT': context_json,
                         'SELECTED_INDICATORS': selected_indicators_json,
+                        'TEACHER_APPROVED_PERFORMANCE_INDICATORS': teacher_indicators_context,
                         'LESSON_COUNT_INSTRUCTION': lesson_count_instruction,
                         'DURATION_MINUTES': duration_minutes,
                         'SUBJECT_PEDAGOGY_GUIDANCE': build_pedagogy_directive(subject.name),
                     },
                 )
+                step_system = f'{step_system}\n\n{teacher_source_directive}'
                 weekly_context = [
                     f'Term: {term}' if term else '',
                     f'Class/stream: {class_stream}' if class_stream else '',
@@ -873,6 +992,9 @@ class WeeklyPlanMixin:
                 if error_response:
                     return error_response
                 generated, provider = result
+                self._apply_approved_weekly_indicators_to_outline(
+                    generated, approved_indicators_by_code,
+                )
                 try:
                     clean_outline = self._validate_weekly_outline(
                         generated, codes, expected_count=expected_lesson_count,
@@ -880,6 +1002,7 @@ class WeeklyPlanMixin:
                             code: by_code[code].description for code in codes
                         },
                         repair_generated_verbs=True,
+                        approved_performance_indicators_by_code=approved_indicators_by_code,
                     )
                 except ValueError as exc:
                     missing_codes = self._missing_weekly_outline_codes(generated, codes)
@@ -896,12 +1019,14 @@ class WeeklyPlanMixin:
                         {
                             'SELECTED_INDICATORS': selected_indicators_json,
                             'MISSING_INDICATOR_CODES': json.dumps(missing_codes),
+                            'TEACHER_APPROVED_PERFORMANCE_INDICATORS': teacher_indicators_context,
                             'EXPECTED_LESSON_COUNT': (
                                 expected_lesson_count if expected_lesson_count is not None
                                 else len(generated.get('lessons', []))
                             ),
                         },
                     )
+                    repair_system = f'{repair_system}\n\n{teacher_source_directive}'
                     repair_prompt = render_prompt(
                         'weekly_plan/outline/repair_request.txt',
                         {
@@ -928,6 +1053,9 @@ class WeeklyPlanMixin:
                             status=status.HTTP_502_BAD_GATEWAY,
                         )
                     repaired_outline, provider = repaired_result
+                    self._apply_approved_weekly_indicators_to_outline(
+                        repaired_outline, approved_indicators_by_code,
+                    )
                     try:
                         clean_outline = self._validate_weekly_outline(
                             repaired_outline, codes,
@@ -935,6 +1063,7 @@ class WeeklyPlanMixin:
                             indicator_descriptions={
                                 code: by_code[code].description for code in codes
                             },
+                            approved_performance_indicators_by_code=approved_indicators_by_code,
                         )
                     except ValueError as repair_exc:
                         return Response(
@@ -950,59 +1079,6 @@ class WeeklyPlanMixin:
                             },
                             status=status.HTTP_502_BAD_GATEWAY,
                         )
-
-                approved_indicators_by_code = {}
-                raw_indicators_by_code = request.data.get(
-                    'approved_performance_indicators_by_code',
-                )
-                if isinstance(raw_indicators_by_code, dict):
-                    for code, values in raw_indicators_by_code.items():
-                        if code not in codes or not isinstance(values, list):
-                            continue
-                        try:
-                            normalized = normalize_lesson_performance_indicators(
-                                values, minimum=1, maximum=5,
-                            )
-                            approved_indicators_by_code[code] = normalized
-                        except ValueError as exc:
-                            return Response(
-                                {'error': f'Invalid approved performance indicators for {code}: {exc}'},
-                                status=status.HTTP_400_BAD_REQUEST,
-                            )
-
-                raw_approved_indicators = request.data.get(
-                    'approved_performance_indicators',
-                    [],
-                )
-                if not isinstance(raw_approved_indicators, list):
-                    raw_approved_indicators = []
-                try:
-                    approved_indicators = normalize_lesson_performance_indicators(
-                        raw_approved_indicators, minimum=1, maximum=5,
-                    ) if raw_approved_indicators else []
-                except ValueError as exc:
-                    return Response(
-                        {'error': f'Invalid approved performance indicators: {exc}'},
-                        status=status.HTTP_400_BAD_REQUEST,
-                    )
-
-                for outline_lesson in clean_outline['lessons']:
-                    lesson_codes = outline_lesson['indicator_codes']
-                    approved_for_lesson = []
-                    for code in lesson_codes:
-                        for indicator in approved_indicators_by_code.get(code, []):
-                            if indicator not in approved_for_lesson:
-                                approved_for_lesson.append(indicator)
-                    if (
-                        not approved_for_lesson
-                        and len(codes) == 1
-                        and codes[0] in approved_indicators_by_code
-                    ):
-                        approved_for_lesson = list(approved_indicators_by_code[codes[0]])
-                    if not approved_for_lesson and len(codes) == 1 and approved_indicators:
-                        approved_for_lesson = list(approved_indicators)
-                    if approved_for_lesson:
-                        outline_lesson['performance_indicators'] = approved_for_lesson[:5]
 
                 try:
                     for index, outline_lesson in enumerate(clean_outline['lessons']):
@@ -1089,6 +1165,7 @@ class WeeklyPlanMixin:
                         'SUBJECT_PEDAGOGY_GUIDANCE': build_pedagogy_directive(subject.name),
                     },
                 )
+                phase_system = f'{phase_system}\n\n{teacher_source_directive}'
                 phase_prompt = render_prompt(
                     'weekly_plan/phase_retry/request.txt',
                     {
@@ -1185,6 +1262,7 @@ class WeeklyPlanMixin:
                     'SUBJECT_PEDAGOGY_GUIDANCE': build_pedagogy_directive(subject.name),
                 },
             )
+            step_system = f'{step_system}\n\n{teacher_source_directive}'
             step_prompt = render_prompt(
                 'weekly_plan/lesson/request_schema.txt',
                 {
@@ -1244,12 +1322,17 @@ class WeeklyPlanMixin:
 
         if step == 'finalize':
             try:
+                raw_outline = request.data.get('weekly_outline')
+                self._apply_approved_weekly_indicators_to_outline(
+                    raw_outline, approved_indicators_by_code,
+                )
                 outline = self._validate_weekly_outline(
-                    request.data.get('weekly_outline'), codes,
+                    raw_outline, codes,
                     expected_count=expected_lesson_count,
                     indicator_descriptions={
                         code: by_code[code].description for code in codes
                     },
+                    approved_performance_indicators_by_code=approved_indicators_by_code,
                 )
                 for index, outline_lesson in enumerate(outline['lessons']):
                     if requested_teaching_days:
@@ -1295,11 +1378,13 @@ class WeeklyPlanMixin:
                 'LEVEL_NAME': level.name,
                 'SUB_STRAND_NAME': sub_strand.name,
                 'OFFICIAL_CURRICULUM_CONTEXT': json.dumps(contexts, ensure_ascii=False),
+                'TEACHER_APPROVED_PERFORMANCE_INDICATORS': teacher_indicators_context,
                 'LESSON_COUNT_INSTRUCTION': lesson_count_instruction,
                 'DURATION_MINUTES': duration_minutes,
                 'SUBJECT_PEDAGOGY_GUIDANCE': build_pedagogy_directive(subject.name),
             },
         )
+        system_prompt = f'{system_prompt}\n\n{teacher_source_directive}'
         user_prompt = render_prompt(
             'weekly_plan/complete/request_schema.txt',
             {
@@ -1307,6 +1392,7 @@ class WeeklyPlanMixin:
                 'DURATION_MINUTES': duration_minutes,
                 'CLASS_SIZE': class_size,
                 'TEACHER_GUIDANCE': teacher_notes or 'None provided.',
+                'TEACHER_APPROVED_PERFORMANCE_INDICATORS': teacher_indicators_context,
             },
         )
 
@@ -1366,6 +1452,10 @@ class WeeklyPlanMixin:
             return Response(
                 {'error': f'The generated plan must contain between 1 and {MAX_WEEKLY_LESSONS} complete lessons. Please retry.'},
                 status=status.HTTP_502_BAD_GATEWAY,
+            )
+        for lesson in raw_lessons:
+            self._apply_approved_weekly_indicators(
+                lesson, approved_indicators_by_code,
             )
         if expected_lesson_count is not None and len(raw_lessons) != expected_lesson_count:
             return Response(
@@ -1502,6 +1592,8 @@ class WeeklyPlanMixin:
             '_provider': provider,
             '_week_number_defaulted': week_number_defaulted,
         })
+        plan['_teacher_source_material'] = teacher_source_material
+        apply_teacher_source_material_to_plan(plan, teacher_source_material)
         title = generated.get('title')
         if isinstance(title, str) and title.strip():
             plan['lesson_overview']['weekly_title'] = title.strip()[:160]

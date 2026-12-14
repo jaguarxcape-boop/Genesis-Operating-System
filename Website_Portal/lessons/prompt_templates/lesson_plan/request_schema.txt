@@ -8,6 +8,12 @@ Generate a comprehensive NaCCA lesson note for:
 - Estimated Class Size: [[CLASS_SIZE]]
 - Teacher Focus / Custom Notes: [[TEACHER_GUIDANCE]]
 
+When a teacher-supplied performance indicator is present above, treat it as the
+authoritative instructional target and base the lesson content, activities, and
+assessment on it. Do not use exemplars to replace or expand that target. If no
+teacher indicator is present, derive the lesson outcome from the relevant
+official exemplar when available.
+
 Return ONLY a valid JSON object matching this schema:
 {
   "curriculum_metadata": {
@@ -52,7 +58,7 @@ Return ONLY a valid JSON object matching this schema:
         "step": "Step 1",
         "title": "short step title",
         "duration": "whole-minute estimate as 'X mins' for [[CLASS_SIZE]] learners to actually complete this step — REQUIRED, do not omit",
-        "teacher_activities": "detailed teacher instructions incorporating NaCCA exemplars",
+        "teacher_activities": "detailed teacher instructions teaching the approved performance indicator, or the relevant NaCCA exemplar when no teacher indicator was supplied",
         "learner_activities": "hands-on learner actions",
         "core_competencies_applied": ["competency 1", "competency 2"]
       },

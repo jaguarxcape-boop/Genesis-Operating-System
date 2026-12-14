@@ -1,7 +1,9 @@
 import React from 'react';
+import { Loader2, Zap } from 'lucide-react';
 import RichText from '../RichText.jsx';
 import { formatSheetDate, getConfiguredLessonDuration, normaliseKeyWords, toList, toTextList } from '../planViewUtils';
 import { noteToPlainText, richHtmlToPlainText } from '../richText';
+import CoverageRetryGuidance from './CoverageRetryGuidance';
 
 const joined = (value, separator = ', ') => toTextList(value).join(separator);
 const unique = (values) => {
@@ -60,6 +62,7 @@ export default function Template1Sheet({
   isBlankTemplate = false,
   weeklyPlanMode = false,
   weeklyPlanView = 'detailed',
+  coverageRetry,
 }) {
   const meta = planData.curriculum_metadata || {};
   const overview = planData.lesson_overview || {};
@@ -80,6 +83,7 @@ export default function Template1Sheet({
         const lessonPhases = lesson.phases || lesson;
         return {
           basePath: `${collectionKey}[${index}]`,
+          exemplarIndex: Number(lesson.exemplar_index) || index + 1,
           dayLabel: lesson.weekday || 'Not assigned',
           duration: configuredDuration,
           starter: lessonPhases.phase_1_starter || lesson.starter || {},
@@ -147,6 +151,8 @@ export default function Template1Sheet({
           {renderRich(editor, 'lesson_overview.week', String(overview.week || 1), 'template-1-week-num')}
         </div>
       </div>
+
+      {planData.artifact_type === 'coverage_plan' && <CoverageRetryGuidance />}
 
       <div className="template-1-table-wrap">
         <table className="template-1-table">
@@ -216,6 +222,31 @@ export default function Template1Sheet({
               const noteFallback = lesson.notes ? noteToPlainText(lesson.notes) : '';
               return (
                 <React.Fragment key={lesson.basePath || 'single-lesson'}>
+                  {collectionKey === 'exemplar_lessons' && coverageRetry?.pendingSet.has(lesson.exemplarIndex) && (
+                    <tr className="no-print">
+                      <td colSpan={8}>
+                        <div className="template-1-retry">
+                          <span>Lesson {lessonIndex + 1} needs planning</span>
+                          <button
+                            type="button"
+                            className="btn-regenerate-day"
+                            aria-label={`Retry lesson ${lessonIndex + 1}`}
+                            disabled={coverageRetry.isBusy || coverageRetry.rateLimitBlocked || !coverageRetry.canRegenerate}
+                            onClick={() => coverageRetry.onRegenerateDay(lesson.exemplarIndex)}
+                            title={coverageRetry.canRegenerate
+                              ? 'Ask the AI to retry only this lesson and merge it into this document'
+                              : 'This document must be saved before this lesson can be retried'}
+                          >
+                            {coverageRetry.regeneratingIndex === lesson.exemplarIndex ? (
+                              <><Loader2 size={13} className="spin-icon" /> Retrying…</>
+                            ) : (
+                              <><Zap size={13} /> Retry this lesson</>
+                            )}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
                   <tr>
                     <td className="template-1-day-cell"><div className="template-1-day-title">{lesson.dayLabel}</div><div className="template-1-day-meta">{durationLabel(lesson.duration)}</div></td>
                     <td colSpan={2}>

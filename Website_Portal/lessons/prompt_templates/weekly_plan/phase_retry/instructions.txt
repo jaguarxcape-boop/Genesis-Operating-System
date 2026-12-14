@@ -4,6 +4,9 @@ Official curriculum context:
 [[LESSON_CURRICULUM_CONTEXT]]
 Approved lesson outline:
 [[APPROVED_LESSON_OUTLINE]]
+Use the approved performance indicators in this outline as the instructional
+source of truth for the requested phase. Do not let official exemplars replace or
+expand those targets.
 Existing lesson content (preserve it; do not rewrite other phases):
 [[CURRENT_LESSON_CONTENT]]
 Use the same teaching context and indicator assignments. Produce only the requested

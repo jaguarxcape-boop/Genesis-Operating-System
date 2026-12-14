@@ -190,6 +190,41 @@ Teacher edits live in `plan_data['edits']` (a field-path-keyed dict), **separate
 - Accurate provenance on print (`edited by X on Y`)
 - Exact diff visibility
 
+#### `PublicPlanGeneration` — Metadata for Public Requests
+
+Stores **anonymous usage statistics** for unauthenticated public generation requests. The plan content itself is **never stored** (stays in browser `localStorage`); only metadata is recorded server-side.
+
+| Field | Type | Purpose |
+|---|---|---|
+| `visitor_id` | `UUIDField` | Anonymous browser session identifier (not user-tied) |
+| `status` | `CharField` | `pending` / `succeeded` / `failed` |
+| `indicator_code` | `CharField` | The NaCCA indicator that was selected |
+| `subject` | `CharField` | Subject name (e.g., "Mathematics") |
+| `level` | `CharField` | Level (e.g., "Basic 5") |
+| `doc_type` | `CharField` | `lesson_plan` or `learner_notes` |
+| `is_regeneration` | `BooleanField` | True if the user regenerated the same plan |
+| `duration_ms` | `PositiveIntegerField` | Time taken for AI service to respond |
+| `http_status` | `PositiveSmallIntegerField` | HTTP response code (200, 429, 500, etc.) |
+| `created_at` | `DateTimeField` | Timestamp of request |
+| `ip_address_hash` | `CharField` | Hashed IP for basic rate-limit tracking (privacy-safe) |
+
+**Important:** This model is **platform-level** (not school-specific) and stores no identifying user information.
+
+#### `PublicPlanFeedback` — Public Feedback on Generated Plans
+
+Anonymous feedback ratings and comments on publicly generated plans.
+
+| Field | Type | Purpose |
+|---|---|---|
+| `generation` | `FK → PublicPlanGeneration` | Link to the generation request that prompted this feedback |
+| `rating` | `IntegerField` | 1–5 star rating |
+| `comment` | `TextField` | Optional feedback text (max 500 chars) |
+| `helpful_aspects` | `JSONField` | List of tags user found helpful (e.g., ["clear", "realistic"]) |
+| `improvement_suggestions` | `JSONField` | List of suggestion tags (e.g., ["more_examples", "shorter"]) |
+| `created_at` | `DateTimeField` | When feedback was submitted |
+
+**Usage:** Teachers may optionally rate and comment on public plans, helping to identify content quality issues without user authentication.
+
 ---
 
 ### 3.2 Curriculum Data Files
@@ -292,6 +327,7 @@ All routes under `/api/lessons/` (declared in [`lessons/urls.py`](file:///c:/Use
 |---|---|---|---|
 | `GET` | `/lessons/catalog/` | Public | All seeded (subject, level) pairs with indicator counts |
 | `GET` | `/lessons/tree/` | Public | Full cascading curriculum tree for a `?subject=&level=` pair |
+| `GET` | `/lessons/search-index/` | Public | Compact full-curriculum index for client-side full-text search |
 | `GET` | `/lessons/b5-science/tree/` | Public | Backwards-compatible alias for Science / Basic 5 |
 | `POST` | `/lessons/generate-plan/` | 🔒 Auth | Generate + persist an AI lesson plan or learner notes |
 | `POST` | `/lessons/ai-plan/` | 🔒 Auth | Alias for `/generate-plan/` |
@@ -303,6 +339,7 @@ All routes under `/api/lessons/` (declared in [`lessons/urls.py`](file:///c:/Use
 | `PATCH` | `/lessons/plans/<pk>/` | 🔒 Auth | Save teacher edits with an `expected_version` concurrency check |
 | `GET` | `/lessons/indicators/<code>/` | 🔒 Auth | Inspect a single NaCCA indicator by code |
 | `POST` | `/lessons/copilot/` | 🔒 Auth | Run a pedagogical copilot action |
+| `GET` | `/lessons/plans/<plan_id>/support-notes/` | 🔒 Auth | Generate support notes for teacher guidance |
 
 #### `/lessons/generate-plan/` — Request Body
 
@@ -327,9 +364,30 @@ request accepts this planning context:
   "teaching_days": ["Monday", "Wednesday", "Friday"],
   "duration_minutes": 40,
   "class_size": 35,
-  "teacher_notes": "Optional teaching guidance"
+  "teacher_notes": "Optional teaching guidance",
+  "teacher_source_material": {
+    "mode": "teacher_will_select",
+    "type": "poem",
+    "title": "",
+    "content": ""
+  }
 }
 ```
+
+`teacher_source_material` is available on lesson-plan, coverage, and learner-notes
+requests, including every weekly outline, lesson, phase-retry, and finalize request.
+Its `mode` is `not_required`, `teacher_provided`, or `teacher_will_select`.
+Teacher-provided material requires text or a description in `content`. The source
+option remains optional even when the curriculum or teacher performance indicator
+depends on poetry. If a source is supplied or the teacher chooses one, its type
+must be `poem`; if no source is supplied, the AI keeps activities adaptable and
+must not recommend or invent a poem or make source-specific claims.
+Other material types are optional and subject-specific: language subjects offer
+literary sources, mathematics offers diagrams, data displays, and manipulatives,
+science and technical subjects offer practical/visual resources, and humanities
+offer maps, documents, and artefacts. The source details are kept in plan metadata
+for retry continuity; the plan lists the material requirement, not the pasted
+source text, in its teaching and learning materials.
 
 The first entry in `indicator_codes` must match `indicator_code`. The server verifies
 that every selected indicator belongs to the same subject, level, and sub-strand.
@@ -365,6 +423,7 @@ planned duration, which may be less than the available period; the generator mus
 filler to consume unused time.
 
 The follow-up requests use `weekly_plan_step` with the same weekly request fields:
+include `teacher_source_material` unchanged in each request.
 
 ```json
 {"weekly_plan": true, "weekly_plan_step": "lesson", "weekly_outline": {}, "lesson_index": 0}
@@ -405,6 +464,15 @@ learner-note generation:
 > multiple subjects at the same level. Omitting them triggers a warning and may return the wrong subject.
 
 ---
+
+### Indicator-based lesson (default for a single-indicator plan)
+
+The default single-indicator flow creates **one lesson from the teacher-approved
+performance indicators**, even when the curriculum indicator has several official
+exemplars. Exemplars may support classroom examples, but they do not set the
+lesson count or add learning targets. If the teacher asks GenesisOS to draft
+performance indicators, it may use the official curriculum context and exemplars
+to draft them for teacher review before lesson generation.
 
 ### 3.6 AI Generation Pipeline
 
@@ -509,10 +577,11 @@ When the AI service is unavailable, rate-limited, or returns an unusable respons
 Defined in [`lessons/views/coverage.py`](file:///c:/Users/user/Documents/GitHub/Genesis-Operating-System-master/Website_Portal/lessons/views/coverage.py).
 
 > [!IMPORTANT]
-> **What coverage mode covers:** Coverage mode operates on the **official NaCCA exemplars of a
+> **What explicit exemplar coverage covers:** Coverage mode operates on the **official NaCCA exemplars of a
 > single, already-selected indicator**. A NaCCA indicator carries a list of `exemplars` — concrete
 > classroom activity instructions (e.g. "Learners go outside and measure...", "Present a chart
 > and..."). Coverage mode means: **one complete lesson per exemplar of that one indicator**.
+> This is an explicit teacher-selected option; it is not the default indicator-based lesson flow.
 >
 > It does **not** span multiple indicators. The UI selects exactly one indicator at a time;
 > there is no multi-indicator selection. If a content standard has 4 indicators, you would
@@ -560,10 +629,10 @@ than the available lesson period; the difference is shown as unallocated time ra
 padded with unnecessary work. The schedule, selected indicators, and teacher context are
 saved and included in print, Word, plain-text, and Smartboard views.
 
-The earlier single-indicator request path remains available for existing clients. It may
-return AI-proposed `teaching_days` for a meaningful progression of one indicator. That
-legacy path is distinct from the new multi-indicator weekly-plan mode. `exemplar_scope:
-"all"` remains the separate per-exemplar coverage behavior described above.
+The single-indicator request path creates one lesson from the approved performance
+indicators. Official exemplars remain supporting context and do not determine the
+number of lessons. `exemplar_scope: "all"` is the explicit per-exemplar coverage
+behavior described above.
 
 ---
 
@@ -1078,3 +1147,66 @@ rather than compensated for in the selector.
 | **Edit auth scope** | Only the original author can edit. A school that wants head-teacher corrections must widen the `_may_edit` check to `plan.school_id == user.school_id`. |
 | **`_week_number_defaulted`** | Set to `true` when `week_number` was not supplied. The printed sheet shows the correct week only if the teacher provides it. |
 | **Board note ≠ Study notes** | `phases.detailed_student_notes` (board note) and `study_notes` (revision notes) are two different fields in a lesson plan. See §3.10 for a full breakdown. |
+
+---
+
+### 9.1 Weekly Lesson Plan Flow Audit
+
+**Consolidated from LEARNER_PLAN_AUDIT.md** — This section captures teacher UX findings for the lesson planner setup flow.
+
+#### Logical Flow (Teacher Perspective)
+
+1. Teacher opens **Staff > Lesson Planner**
+2. Teacher selects **subject** and **level**
+3. Teacher selects **strand** and **sub-strand**
+4. System pre-selects all indicators in the chosen sub-strand (for weekly mode)
+5. Teacher reviews selected indicators (can unselect; max 8 for weekly)
+6. Teacher chooses **document type**: "Weekly Lesson Plan" or "Learner Notes"
+7. Teacher sets **pacing**: duration per lesson, week number, class size
+8. Teacher clicks **"Generate [Document Type]"**
+9. Backend creates outline (1–5 lessons for weekly mode)
+10. Frontend generates each lesson in serial, storing completions in `sessionStorage` (resumable)
+11. If phase missing, frontend shows retry option (phase-level, not full lesson retry)
+12. Backend finalizes (no new AI call) and validates: lesson count, phase completeness, indicator coverage
+13. Teacher receives one weekly document with schedule table, lesson sections, board notes, exercises, assessments
+
+#### Weekly Plan Artifact Capability
+
+| Scenario | Supported? | Notes |
+|---|---|---|
+| **One weekly lesson plan for teacher** | ✅ YES | Selecting 1–8 indicators, keeping `doc_type: lesson_plan` (default) produces one multi-lesson document with teaching days. |
+| **One weekly learner-notes handout** | ❌ NO | Learner notes are single-indicator only; a teacher expecting one weekly learner-facing document must generate notes repeatedly. |
+| **Timetable-shaped planning** | ⚠️ PARTIAL | Teacher can assign weekday names after generation, but system does not ask for actual timetable (class stream, term, school periods, double periods, number of periods before generation). AI decides lesson count, not teacher's real weekly schedule. |
+
+#### Teacher UX Friction Points
+
+**High Friction:**
+- **CTA says "Generate Learner Plan" for all modes** — Low-confidence teacher may expect learner notes even when generating weekly lesson plans
+- **Document type chosen late** — Teacher selects indicators before understanding whether output will be lessons or notes
+- **System auto-selects all indicators in sub-strand** — New teacher may not know they can deselect; may hit 8-indicator cap or generate too broad a week
+- **Weekly generation is multi-step** — Outline + per-lesson generation + phase retry + finalization feels fragile to first-time user
+- **Naming: "learner plan", "lesson plan", "learner notes", "coverage plan"** — Terms are inconsistent across UI; mental model is muddy
+
+**Medium Friction:**
+- **Weekday assignment is after generation** — Teacher naturally plans from Monday/Tuesday; here they generate first, then fit lessons into days
+- **AI chooses number of lessons** — Useful, but teachers know their timetable (1/2/3/4/5 periods/week)
+- **No term or class stream in setup** — Exported document requires manual cleanup before staff-room sharing
+- **Public mode edits are not persistent** — Public visitors can generate and export, but server-side edits are disabled
+- **Learner notes are not weekly** — Contradicts the implied "one document for the week" promise
+
+#### Recommended UX Flow (Future)
+
+1. **Choose document type first** (not last): "Weekly Lesson Plan" or "Learner Notes"
+2. **Choose subject, level, week**
+3. **Choose real teaching days or number of periods** before generating
+4. **Choose curriculum indicators** for that week (pre-filter sub-strand to what will be taught)
+5. **Generate** with clear progress and resumability language
+6. **Review one document**, optionally assign weekdays if not supplied
+7. **Export** to Word/PDF with term and class stream pre-filled
+
+#### Current Naming Standard (Phase 1)
+
+Standardized around **three distinct artifacts:**
+- **"Weekly Lesson Plan"** — Multi-indicator, multi-lesson, teacher-facing (default; `doc_type: lesson_plan`, `weekly_plan: true`)
+- **"Learner Notes"** — Single-indicator revision material for students (learner-facing; `doc_type: learner_notes`)
+- **"One-Indicator Coverage Plan"** — Special mode covering all exemplars of one indicator as separate lessons (future enhancement; `coverage_mode: true`)

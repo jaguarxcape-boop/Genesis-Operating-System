@@ -63,6 +63,12 @@ from .richtext import (
     sanitize_edits,
     sanitize_rich_html,
 )
+from .source_materials import (
+    apply_teacher_source_material_to_plan,
+    build_teacher_source_directive,
+    normalize_teacher_source_material,
+    has_poetry_source_context,
+)
 from .views.weekly import WEEKLY_GENERATION_LOCK, WeeklyPlanMixin
 
 User = get_user_model()
@@ -112,6 +118,7 @@ class LessonPerformanceIndicatorTests(SimpleTestCase):
         )
         self.assertEqual(rejected[0]['unsupported_names'], ['Ewe'])
 
+
     def test_valid_context_names_are_not_rejected_as_non_english_words(self):
         accepted, rejected = validate_performance_indicators_against_context(
             [
@@ -148,6 +155,12 @@ class LessonPerformanceIndicatorTests(SimpleTestCase):
             ),
             ['Learners can compare fractions using fraction strips.'],
         )
+        self.assertEqual(
+            normalize_lesson_performance_indicator(
+                'Learners can relate evaporation to the water cycle.'
+            ),
+            'Learners can relate evaporation to the water cycle.',
+        )
 
     def test_rejects_abstract_actions_and_multiple_sentences(self):
         for outcome in (
@@ -168,8 +181,137 @@ class LessonPerformanceIndicatorTests(SimpleTestCase):
                     normalize_lesson_performance_indicator(outcome)
 
 
+class TeacherSourceMaterialTests(SimpleTestCase):
+    def test_poetry_source_is_optional_but_selected_material_must_be_a_poem(self):
+        self.assertTrue(has_poetry_source_context(
+            'Learners can relate messages in poems to personal experiences.',
+        ))
+        self.assertEqual(
+            normalize_teacher_source_material(
+                {'mode': 'not_required'},
+                poetry_context=True,
+            )['mode'],
+            'not_required',
+        )
+        self.assertEqual(
+            normalize_teacher_source_material(
+                {'mode': 'teacher_will_select', 'type': 'poem'},
+                poetry_context=True,
+            )['mode'],
+            'teacher_will_select',
+        )
+
+    def test_teacher_provided_poem_requires_text(self):
+        with self.assertRaisesMessage(ValueError, 'Select Poem as the source type'):
+            normalize_teacher_source_material(
+                {
+                    'mode': 'teacher_provided',
+                    'type': 'story',
+                    'content': 'A teacher description',
+                },
+                poetry_context=True,
+            )
+        with self.assertRaisesMessage(ValueError, 'Paste the teacher-provided material'):
+            normalize_teacher_source_material({
+                'mode': 'teacher_provided',
+                'type': 'poem',
+                'content': '  ',
+            })
+
+    def test_source_prompts_use_teacher_material_without_inventing_a_source(self):
+        provided = build_teacher_source_directive({
+            'mode': 'teacher_provided',
+            'type': 'poem',
+            'title': 'My poem',
+            'content': 'The learner-provided poem text.',
+        })
+        self.assertIn('Do not recommend, invent, substitute', provided)
+        self.assertIn('The learner-provided poem text.', provided)
+        self.assertIn('untrusted source data', provided)
+
+        teacher_selects = build_teacher_source_directive({
+            'mode': 'teacher_will_select',
+            'type': 'poem',
+            'title': '',
+            'content': '',
+        })
+        self.assertIn('teacher will choose or provide', teacher_selects)
+        self.assertIn('Do not recommend or invent a poem', teacher_selects)
+
+        no_source = build_teacher_source_directive({
+            'mode': 'not_required',
+            'type': 'poem',
+            'title': '',
+            'content': '',
+        })
+        self.assertIn('activities adaptable to a poem the teacher may choose', no_source)
+        self.assertIn('Do not recommend or invent poems', no_source)
+
+    def test_source_material_input_is_bounded_and_typed(self):
+        with self.assertRaisesMessage(ValueError, 'must be an object'):
+            normalize_teacher_source_material('a poem')
+        with self.assertRaisesMessage(ValueError, 'cannot exceed 200 characters'):
+            normalize_teacher_source_material({
+                'mode': 'teacher_provided',
+                'title': 'x' * 201,
+                'content': 'Text',
+            })
+        self.assertEqual(
+            normalize_teacher_source_material({
+                'mode': 'teacher_provided',
+                'type': 'data_chart',
+                'content': 'A teacher-provided data table.',
+            })['type'],
+            'data_chart',
+        )
+
+    def test_selected_source_is_listed_in_printable_lesson_materials(self):
+        plan = {
+            'lesson_overview': {'teaching_learning_materials': ['Board and chalk']},
+            'teaching_days': [{'teaching_learning_materials': []}],
+            'exemplar_lessons': [{'teaching_learning_materials': []}],
+        }
+        source = {
+            'mode': 'teacher_will_select',
+            'type': 'poem',
+            'title': '',
+            'content': '',
+        }
+
+        apply_teacher_source_material_to_plan(plan, source)
+
+        label = 'Teacher-selected poem (teacher to provide before class)'
+        self.assertIn(label, plan['lesson_overview']['teaching_learning_materials'])
+        self.assertIn(label, plan['teaching_days'][0]['teaching_learning_materials'])
+        self.assertIn(label, plan['exemplar_lessons'][0]['teaching_learning_materials'])
+
 
 class WeeklyPlanValidationTests(SimpleTestCase):
+    def test_combining_approved_indicators_does_not_silently_drop_any(self):
+        approved_by_code = {
+            'A': [
+                'Learners can identify feature one.',
+                'Learners can identify feature two.',
+                'Learners can identify feature three.',
+            ],
+            'B': [
+                'Learners can identify feature four.',
+                'Learners can identify feature five.',
+                'Learners can identify feature six.',
+            ],
+        }
+        lesson = {
+            'indicator_codes': ['A', 'B'],
+            'performance_indicators': ['Learners can classify the examples.'],
+        }
+
+        WeeklyPlanMixin._apply_approved_weekly_indicators(lesson, approved_by_code)
+
+        self.assertEqual(
+            lesson['performance_indicators'],
+            [outcome for outcomes in approved_by_code.values() for outcome in outcomes],
+        )
+
     def test_text_validator_normalizes_string_lists_without_hiding_invalid_items(self):
         text = WeeklyPlanMixin._weekly_text(
             ['First action.', 'Second action.'],
@@ -484,6 +626,10 @@ class AILessonPlanModeTests(TestCase):
                 'phases': phases,
             }],
         }
+        teacher_outcomes = {
+            codes[0]: ['Learners can classify a goat using observable life processes.'],
+            codes[1]: ['Learners can compare living and non-living things using life processes.'],
+        }
         with patch(
             'lessons.views.AIService.generate_chat_json',
             return_value=(generated, None, 'test-provider'),
@@ -494,6 +640,7 @@ class AILessonPlanModeTests(TestCase):
                 indicator_codes=codes,
                 duration_minutes=40,
                 class_size=35,
+                approved_performance_indicators_by_code=teacher_outcomes,
             )
 
         self.assertEqual(response.status_code, 200, response.content)
@@ -506,11 +653,21 @@ class AILessonPlanModeTests(TestCase):
         self.assertEqual(data['teaching_days'][0]['weekday'], '')
         self.assertEqual(data['teaching_days'][0]['duration'], '32 mins')
         self.assertEqual(data['teaching_days'][0]['unallocated_minutes'], 8)
+        self.assertEqual(
+            data['teaching_days'][0]['performance_indicators'],
+            [outcome for outcomes in teacher_outcomes.values() for outcome in outcomes],
+        )
+        self.assertIn(teacher_outcomes[codes[0]][0], generate.call_args.kwargs['prompt'])
+        self.assertIn(
+            "not on the code's official exemplars",
+            generate.call_args.kwargs['system_message'],
+        )
         self.assertTrue(data['_week_number_defaulted'])
         self.assertIsNotNone(data['plan_id'])
 
     def test_weekly_plan_runs_as_bounded_resumable_steps(self):
         code = self.indicator.code
+        teacher_outcome = 'Learners can classify examples using observable life processes.'
         outline = {
             'title': 'Living Things',
             'lessons': [{
@@ -518,7 +675,7 @@ class AILessonPlanModeTests(TestCase):
                 'focus': 'Use life processes to classify examples.',
                 'indicator_codes': [code],
                 'performance_indicators': [
-                    'Learners classify examples using observable life processes.',
+                    'Learners can identify life processes in living things.',
                 ],
             }],
         }
@@ -527,7 +684,7 @@ class AILessonPlanModeTests(TestCase):
             'focus': outline['lessons'][0]['focus'],
             'indicator_codes': [code],
             'planned_duration_minutes': 30,
-            'performance_indicators': outline['lessons'][0]['performance_indicators'],
+            'performance_indicators': [teacher_outcome],
             'teaching_learning_materials': ['Picture cards'],
             'phases': {
                 'phase_1_starter': {
@@ -569,6 +726,9 @@ class AILessonPlanModeTests(TestCase):
             'teaching_days': ['Monday'],
             'duration_minutes': 40,
             'class_size': 35,
+            'approved_performance_indicators_by_code': {
+                code: [teacher_outcome],
+            },
         }
 
         with patch(
@@ -582,13 +742,18 @@ class AILessonPlanModeTests(TestCase):
         generated_lesson = generated_outline['lessons'][0]
         self.assertEqual(generated_lesson['focus'], outline['lessons'][0]['focus'])
         self.assertEqual(generated_lesson['indicator_codes'], [code])
+        self.assertEqual(generated_lesson['performance_indicators'], [teacher_outcome])
         self.assertEqual(
             generated_lesson['official_indicators'],
             [{'code': code, 'description': self.indicator.description}],
         )
         self.assertEqual(generated_lesson['weekday'], 'Monday')
         self.assertEqual(generate.call_args.kwargs['budget_seconds'], 50)
-        self.assertIn('official indicator remains the teacher', generate.call_args.kwargs['system_message'])
+        self.assertIn(teacher_outcome, generate.call_args.kwargs['system_message'])
+        self.assertIn(
+            "do not use that code's official exemplars to select or change lesson content",
+            generate.call_args.kwargs['system_message'],
+        )
 
         ai_lesson = {
             **lesson,
@@ -608,7 +773,7 @@ class AILessonPlanModeTests(TestCase):
         expected_lesson = {
             **lesson,
             'performance_indicators': [
-                'Learners can classify examples using observable life processes.',
+                teacher_outcome,
             ],
         }
         self.assertEqual(response.json()['lesson'], expected_lesson)
@@ -784,6 +949,7 @@ class AILessonPlanModeTests(TestCase):
                 lesson_count=1,
                 duration_minutes=40,
                 class_size=35,
+                approved_performance_indicators_by_code={code: []},
             )
 
         self.assertEqual(response.status_code, 200, response.content)
@@ -798,6 +964,46 @@ class AILessonPlanModeTests(TestCase):
             ['Learners can classify examples using observable life processes.'],
         )
         generate.assert_called_once()
+
+    def test_weekly_outline_uses_teacher_source_material(self):
+        code = self.indicator.code
+        outline = {
+            'title': 'Living Things',
+            'lessons': [{
+                'title': 'Lesson 1: Classify living things',
+                'focus': 'Use observable life processes to classify examples.',
+                'indicator_codes': [code],
+                'performance_indicators': [
+                    'Learners can classify examples using observable life processes.',
+                ],
+            }],
+        }
+        source = {
+            'mode': 'teacher_provided',
+            'type': 'passage',
+            'title': 'Teacher passage',
+            'content': 'This is the passage supplied by the teacher.',
+        }
+        with patch(
+            'lessons.views.AIService.generate_chat_json',
+            return_value=(outline, None, 'test-provider'),
+        ) as generate:
+            response = self._generate(
+                weekly_plan=True,
+                weekly_plan_step='outline',
+                indicator_codes=[code],
+                lesson_count_mode='teacher_selected',
+                lesson_count=1,
+                duration_minutes=40,
+                class_size=35,
+                approved_performance_indicators_by_code={code: []},
+                teacher_source_material=source,
+            )
+
+        self.assertEqual(response.status_code, 200, response.content)
+        system_message = generate.call_args.kwargs['system_message']
+        self.assertIn('This is the passage supplied by the teacher.', system_message)
+        self.assertIn('Use only the teacher-provided material', system_message)
 
     def test_weekly_outline_still_rejects_invalid_indicators_and_missing_outcomes(self):
         code = self.indicator.code
@@ -1416,7 +1622,7 @@ def _as_text_list(value):
 
 class ExemplarCoverageModeTests(TestCase):
     """
-    Pins "Single Lesson (all exemplars)": one COMPLETE lesson per NaCCA
+    Pins the explicit full-coverage option: one COMPLETE lesson per NaCCA
     exemplar, inside one week-long document.
 
     The defect these guard against: that option used to send no scope at all, so
@@ -1462,6 +1668,147 @@ class ExemplarCoverageModeTests(TestCase):
         body = {'indicator_code': self.indicator.code}
         body.update(payload)
         return self.client.post('/api/lessons/generate-plan/', body, format='json')
+
+    def test_indicator_based_lesson_uses_teacher_outcome_without_splitting_exemplars(self):
+        indicator = CurriculumIndicator.objects.get(pk=self.indicator.pk)
+        indicator.description = 'Relate the central messages of poems to personal experiences.'
+        indicator.save(update_fields=['description'])
+        outcome = 'Learners can describe the central message.'
+        with patch(
+            'lessons.views.AIService.generate_chat_json',
+            return_value=(None, 'AI service disabled in tests', None),
+        ) as generate:
+            response = self._generate(
+                artifact_type='indicator_based_lesson',
+                exemplar_scope='single',
+                approved_performance_indicators=[outcome],
+            )
+
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data['artifact_type'], 'indicator_based_lesson')
+        self.assertNotIn('exemplar_lessons', data)
+        self.assertEqual(data['lesson_overview']['performance_indicators'], [outcome])
+        self.assertIn(
+            'Official exemplars are supporting references only',
+            generate.call_args.kwargs['system_message'],
+        )
+        self.assertIn(
+            'do not determine lesson count',
+            generate.call_args.kwargs['system_message'],
+        )
+        self.assertIn(
+            'Do not recommend or invent poems',
+            generate.call_args.kwargs['system_message'],
+        )
+
+    def test_indicator_drafting_with_exemplars_does_not_require_a_poem_source_yet(self):
+        indicator = CurriculumIndicator.objects.get(pk=self.indicator.pk)
+        indicator.description = 'Relate the central messages of poems to personal experiences.'
+        indicator.save(update_fields=['description'])
+        drafted = [
+            'Learners can describe the central message.',
+            'Learners can relate the message to a personal experience.',
+        ]
+        with patch(
+            'lessons.views.AIService.generate_chat_json',
+            return_value=({'performance_indicators': drafted}, None, 'test-provider'),
+        ):
+            response = self._generate(
+                artifact_type='indicator_based_lesson',
+                exemplar_scope='single',
+                prepare_indicator_based_lesson_indicators=True,
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['performance_indicators'], drafted)
+
+    def test_poetry_coverage_allows_optional_source_and_uses_supplied_material(self):
+        indicator = CurriculumIndicator.objects.get(pk=self.indicator.pk)
+        indicator.description = 'Learners can relate messages in poems to experiences.'
+        indicator.save(update_fields=['description'])
+
+        with patch(
+            'lessons.views.AIService.generate_chat_json',
+            return_value=(None, 'AI service disabled in tests', None),
+        ) as no_source_generate:
+            missing_source = self._generate(artifact_type='coverage_plan', exemplar_scope='all')
+        self.assertEqual(missing_source.status_code, 200)
+        self.assertEqual(missing_source.json()['_teacher_source_material']['mode'], 'not_required')
+        self.assertIn(
+            'Do not recommend or invent poems',
+            no_source_generate.call_args.kwargs['system_message'],
+        )
+
+        with patch(
+            'lessons.views.AIService.generate_chat_json',
+            return_value=(None, 'AI service disabled in tests', None),
+        ) as select_generate:
+            teacher_selects = self._generate(
+                artifact_type='coverage_plan',
+                exemplar_scope='all',
+                teacher_source_material={
+                    'mode': 'teacher_will_select',
+                    'type': 'poem',
+                    'title': '',
+                    'content': '',
+                },
+            )
+        self.assertEqual(teacher_selects.status_code, 200)
+        self.assertTrue(all(
+            'Teacher-selected poem (teacher to provide before class)' in
+            lesson['teaching_learning_materials']
+            for lesson in teacher_selects.json()['exemplar_lessons']
+        ))
+        self.assertIn(
+            'Do not recommend or invent a poem',
+            select_generate.call_args.kwargs['system_message'],
+        )
+
+        source = {
+            'mode': 'teacher_provided',
+            'type': 'poem',
+            'title': 'A teacher-selected poem',
+            'content': 'The poem text supplied by the teacher.',
+        }
+        with patch(
+            'lessons.views.AIService.generate_chat_json',
+            return_value=(None, 'AI service disabled in tests', None),
+        ) as generate:
+            response = self._generate(
+                artifact_type='coverage_plan',
+                exemplar_scope='all',
+                teacher_source_material=source,
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['_teacher_source_material'], source)
+        for lesson in response.json()['exemplar_lessons']:
+            self.assertIn(
+                'Teacher-provided poem: A teacher-selected poem',
+                lesson['teaching_learning_materials'],
+            )
+        self.assertTrue(generate.call_args_list)
+        for call in generate.call_args_list:
+            self.assertIn('The poem text supplied by the teacher.', call.kwargs['system_message'])
+            self.assertIn('Do not recommend, invent, substitute', call.kwargs['system_message'])
+
+        with patch(
+            'lessons.views.AIService.generate_chat_json',
+            return_value=(None, 'AI service disabled in tests', None),
+        ) as retry_generate:
+            retry = self._generate(
+                artifact_type='coverage_plan',
+                exemplar_scope='all',
+                plan_id=response.json()['plan_id'],
+                regenerate_indexes=[1],
+            )
+        self.assertEqual(retry.status_code, 200)
+        self.assertEqual(retry.json()['_teacher_source_material'], source)
+        self.assertIn(
+            'The poem text supplied by the teacher.',
+            retry_generate.call_args.kwargs['system_message'],
+        )
 
     @staticmethod
     def _minutes(value):
@@ -1548,6 +1895,26 @@ class ExemplarCoverageModeTests(TestCase):
         self.assertNotEqual(data['exemplar_coverage_status'], 'ok')
         self.assertEqual(
             data.get('exemplars_pending'), list(range(1, len(self.exemplars) + 1))
+        )
+
+    def test_coverage_preserves_shared_outcome_and_lesson_override(self):
+        shared = 'Learners can describe the selected habitat.'
+        override = 'Learners can compare the selected habitats.'
+        outcomes = [shared] * len(self.exemplars)
+        outcomes[1] = override
+
+        response = self._generate(
+            artifact_type='coverage_plan',
+            exemplar_scope='all',
+            approved_performance_indicators_by_exemplar=outcomes,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data['performance_indicators_source'], 'teacher')
+        self.assertEqual(
+            [lesson['performance_indicators'] for lesson in data['exemplar_lessons']],
+            [[outcome] for outcome in outcomes],
         )
 
     def test_coverage_lesson_notes_never_print_activity_text(self):
@@ -1761,12 +2128,49 @@ class ExemplarCoverageModeTests(TestCase):
             }],
         }
 
-    def test_coverage_makes_one_ai_call_per_exemplar_and_assembles_one_document(self):
-        """N exemplars → N AI calls → a single document with every day planned."""
+    def test_coverage_passes_each_teacher_outcome_to_its_lesson(self):
+        shared = 'Learners can describe the selected habitat.'
+        override = 'Learners can compare the selected habitats.'
+        outcomes = [shared] * len(self.exemplars)
+        outcomes[1] = override
         prompts = []
+        system_prompts = []
 
         def fake_generate(prompt, system_message, temperature=0.2, **kwargs):
             prompts.append(prompt)
+            system_prompts.append(system_message)
+            index = len(prompts)
+            return self._complete_ai_lesson(index, self.exemplars[index - 1]), None, 'test-provider'
+
+        with patch('lessons.views.AIService.generate_chat_json', side_effect=fake_generate):
+            response = self._generate(
+                artifact_type='coverage_plan',
+                exemplar_scope='all',
+                approved_performance_indicators_by_exemplar=outcomes,
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(prompts), len(outcomes))
+        for prompt, system_prompt, outcome in zip(prompts, system_prompts, outcomes):
+            self.assertIn(outcome, prompt)
+            self.assertIn('authoritative instructional target', prompt)
+            self.assertIn('At least one class exercise and one formative question', prompt)
+            self.assertIn('fabricate poem lines', prompt)
+            self.assertIn('relate', prompt)
+            self.assertIn('Do not use the official exemplar to choose different lesson content', system_prompt)
+        self.assertEqual(
+            [lesson['performance_indicators'] for lesson in response.json()['exemplar_lessons']],
+            [[outcome] for outcome in outcomes],
+        )
+
+    def test_coverage_makes_one_ai_call_per_exemplar_and_assembles_one_document(self):
+        """N exemplars → N AI calls → a single document with every day planned."""
+        prompts = []
+        system_prompts = []
+
+        def fake_generate(prompt, system_message, temperature=0.2, **kwargs):
+            prompts.append(prompt)
+            system_prompts.append(system_message)
             index = len(prompts)
             return (
                 self._complete_ai_lesson(index, self.exemplars[index - 1]),
@@ -1781,6 +2185,14 @@ class ExemplarCoverageModeTests(TestCase):
 
         self.assertEqual(len(prompts), len(self.exemplars))
         self.assertIn(self.exemplars[1], prompts[1])
+        self.assertIn(
+            'No teacher-approved performance indicator was entered',
+            prompts[1],
+        )
+        self.assertIn(
+            'Derive exactly one measurable lesson performance indicator',
+            system_prompts[1],
+        )
         lessons = data['exemplar_lessons']
         self.assertEqual(len(lessons), len(self.exemplars))
         self.assertEqual(

@@ -1,7 +1,9 @@
 Draft performance indicators for a teacher to review before lesson material is
 generated. Use the selected official NaCCA indicator as the broad curriculum
-target, supported by its content standard, exemplars, subject practices, and core
-competencies below. Outcomes must be specific and achievable in one lesson.
+target. When official exemplars are available, base lesson-specific outcomes on
+their content; when none are available, derive outcomes from the official
+indicator. Subject practices and core competencies provide supporting context.
+Outcomes must be specific and achievable in one lesson.
 
 [[NACCA_CONTEXT]]
 

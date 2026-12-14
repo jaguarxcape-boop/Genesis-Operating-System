@@ -18,6 +18,11 @@ wording without changing application logic.
 - JSON braces are literal examples and do not need escaping.
 - Subject pedagogy guidance is appended to applicable generation instructions
   according to the selected subject.
+- Teacher source-material policy is appended by
+  [`source_materials.py`](../source_materials.py) to single-lesson, coverage, and
+  every weekly generation/retry prompt. For poetry-dependent work, the request
+  must contain teacher-provided poem text or explicitly state that the teacher
+  will select the poem; the AI must not invent or recommend one.
 
 ## Individual lesson plan
 
@@ -38,8 +43,8 @@ is learner-facing notes rather than a teacher lesson plan.
 | --- | --- |
 | [`learner_notes/instructions.txt`](learner_notes/instructions.txt) | Keeps the response learner-facing, grounded in the selected curriculum, and free of teacher directions or lesson phases. |
 | [`learner_notes/request_schema.txt`](learner_notes/request_schema.txt) | Provides the selected indicator and the JSON fields used to render notes, key words, examples, summaries, and review questions. |
-| [`learner_notes/performance_indicators/instructions.txt`](learner_notes/performance_indicators/instructions.txt) | Drafts a small set of observable lesson outcomes that stay within the broad NaCCA indicator and can be reviewed by the teacher. |
-| [`learner_notes/performance_indicators/request.txt`](learner_notes/performance_indicators/request.txt) | Supplies the selected official curriculum context and the JSON response shape for the pre-notes outcome drafting step. |
+| [`learner_notes/performance_indicators/instructions.txt`](learner_notes/performance_indicators/instructions.txt) | Drafts observable outcomes from official exemplars when available, otherwise from the broad NaCCA indicator, for teacher review. |
+| [`learner_notes/performance_indicators/request.txt`](learner_notes/performance_indicators/request.txt) | Supplies the official curriculum context and JSON response shape for the pre-notes outcome drafting step. |
 
 ## Weekly lesson plan
 

@@ -42,6 +42,7 @@ import MobileBottomNav from './components/MobileBottomNav';
 import { playSound } from '../../../utils/soundEngine';
 import { ACTION_VERBS } from './CurriculumWizard/actionVerbs';
 import './LessonPlanner.css';
+import { teacherCoverageOutcomesForRetry } from './coverageOutcomes';
 
 const WEEKLY_PROGRESS_KEY = 'genesis_weekly_plan_progress';
 const withPlannerInputs = (planData, payload) => {
@@ -57,6 +58,8 @@ const withPlannerInputs = (planData, payload) => {
   return {
     ...planData,
     ...(Array.isArray(planData.teaching_days) ? { teaching_days: teachingDays } : {}),
+    _teacher_source_material:
+      payload?.teacher_source_material || planData._teacher_source_material || null,
     class_duration: Number(payload?.duration_minutes) || Number(planData.class_duration) || 60,
     class_size: Number(payload?.class_size) || planData.class_size,
   };
@@ -129,7 +132,8 @@ const getArtifactType = (plan) => (
 const getArtifactLabel = (artifactType) => {
   if (artifactType === 'weekly_lesson_plan') return 'Weekly Teacher Lesson Plan';
   if (artifactType === 'single_indicator_learner_notes') return 'Learner Study Notes & Exercises';
-  if (artifactType === 'coverage_plan') return 'Full Indicator Coverage Plan';
+  if (artifactType === 'coverage_plan') return 'Full Exemplar Coverage Plan';
+  if (artifactType === 'indicator_based_lesson') return 'Indicator-Based Lesson';
   return 'Lesson Plan';
 };
 
@@ -790,8 +794,18 @@ export default function LessonPlanner({
       lastPayload?.week_number
     );
 
+    const teacherOutcomes = teacherCoverageOutcomesForRetry(currentPlanData);
+    if (teacherOutcomes === null) {
+      setGenerateError('The saved teacher outcomes are incomplete. Review the lesson indicators before retrying.');
+      return;
+    }
+    const { approved_performance_indicators_by_exemplar: _previousOutcomes, ...retryPayload } = lastPayload || {};
     const payload = {
-      ...(lastPayload || {}),
+      ...retryPayload,
+      teacher_source_material:
+        retryPayload.teacher_source_material ||
+        currentPlanData?._teacher_source_material ||
+        { mode: 'not_required', type: 'other', title: '', content: '' },
       indicator_code: meta.indicator_code,
       subject: meta.subject || lastPayload?.subject,
       level: meta.level || lastPayload?.level,
@@ -799,6 +813,7 @@ export default function LessonPlanner({
         ? { week_number: weekNumber }
         : {}),
       exemplar_scope: 'all',
+      ...(teacherOutcomes ? { approved_performance_indicators_by_exemplar: teacherOutcomes } : {}),
       plan_id: currentPlanId,
       regenerate_indexes: indexes,
       ...(isPublic && String(currentPlanId).startsWith('local_')
@@ -1290,7 +1305,9 @@ export default function LessonPlanner({
                   ? 'Weekly Plan Needs Attention'
                   : 'Building Your Weekly Teacher Lesson Plan...'
               : lastPayload?.artifact_type === 'coverage_plan'
-                ? 'Building Your Full Indicator Coverage Plan...'
+                ? 'Building Your Full Exemplar Coverage Plan...'
+                : lastPayload?.artifact_type === 'indicator_based_lesson'
+                  ? 'Building Your Indicator-Based Lesson...'
                 : lastPayload?.mode === 'learner_notes'
                   ? 'Preparing Learner Study Notes & Exercises...'
                   : 'Preparing Your Lesson Plan...'}</h3>
@@ -1299,6 +1316,8 @@ export default function LessonPlanner({
                 ? 'Lessons are generated one request at a time. Completed lesson drafts appear below as soon as they are ready; the weekly plan is finalized only after every lesson passes validation.'
                 : lastPayload?.artifact_type === 'coverage_plan'
                   ? 'Preparing one complete lesson for each official exemplar in the selected indicator.'
+                  : lastPayload?.artifact_type === 'indicator_based_lesson'
+                    ? 'Building one lesson from the approved performance indicators; official exemplars are supporting references only.'
                   : lastPayload?.mode === 'learner_notes'
                     ? 'Preparing learner-facing revision notes for the selected indicator.'
                     : 'Preparing a teacher-facing GES lesson plan grounded in the selected curriculum indicator.'}

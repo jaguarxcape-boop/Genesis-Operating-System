@@ -2,6 +2,8 @@ Prepare the weekly plan for week [[WEEK_NUMBER]].
 Available duration per lesson: [[DURATION_MINUTES]] minutes.
 Estimated class size: [[CLASS_SIZE]].
 Teacher guidance: [[TEACHER_GUIDANCE]]
+Teacher-approved performance indicators by code:
+[[TEACHER_APPROVED_PERFORMANCE_INDICATORS]]
 Return this JSON shape:
 {
   "title": "short weekly plan title",

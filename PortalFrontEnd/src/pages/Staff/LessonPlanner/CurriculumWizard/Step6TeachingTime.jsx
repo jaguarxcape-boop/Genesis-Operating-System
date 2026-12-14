@@ -10,6 +10,9 @@ export default function Step6TeachingTime({
   setTeachingDays,
   durationMinutes,
   setDurationMinutes,
+  hasOfficialExemplars,
+  exemplarScope,
+  setExemplarScope,
   isStep6Valid,
   goToStep,
   SelectionList,
@@ -17,16 +20,48 @@ export default function Step6TeachingTime({
   return (
     <div className="wizard-step-container">
       <div className="step-section-heading">
-        <h2 className="step-section-title">How many lessons, and when?</h2>
-        <p className="step-section-desc">Choose a lesson count and duration. Teaching days are optional.</p>
+        <h2 className="step-section-title">
+          {docType === 'coverage_plan' ? 'Lesson scope and duration' : 'How many lessons, and when?'}
+        </h2>
+        <p className="step-section-desc">
+          {docType === 'coverage_plan'
+            ? hasOfficialExemplars
+              ? 'Use your performance indicators for one lesson, or explicitly plan one lesson per exemplar.'
+              : 'Plan one lesson from your approved performance indicators.'
+            : 'Choose a lesson count and duration. Teaching days are optional.'}
+        </p>
       </div>
 
       <div className="compact-field-card weekly-pacing-card mt-3">
         <div className="selector-grid weekly-pacing-grid">
           {docType === 'coverage_plan' ? (
-            <p className="weekly-plan-pacing-hint weekly-pacing-panel">
-              One lesson per official exemplar.
-            </p>
+            <div className="weekly-planning-options weekly-pacing-panel">
+              {hasOfficialExemplars ? (
+                <>
+                  <span className="selector-label">Lesson planning basis</span>
+                  <SelectionList
+                    id="planner-exemplar-scope"
+                    ariaLabel="How to use official curriculum exemplars"
+                    value={exemplarScope === 'all' ? 'all' : 'single'}
+                    onChange={setExemplarScope}
+                    options={[
+                      { value: 'single', label: 'One lesson based on my performance indicators' },
+                      { value: 'all', label: 'One lesson per official exemplar' },
+                    ]}
+                    className="wizard-choice-list--compact"
+                  />
+                  <p className="selector-hint">
+                    {exemplarScope === 'all'
+                      ? 'The plan will contain one lesson for each official exemplar.'
+                      : 'Your performance indicators set the lesson scope. Exemplars are supporting references only.'}
+                  </p>
+                </>
+              ) : (
+                <p className="weekly-plan-pacing-hint">
+                  One lesson based on your performance indicators.
+                </p>
+              )}
+            </div>
           ) : (
           <div className="weekly-planning-options weekly-pacing-panel">
             <span className="selector-label">Number of lessons this week</span>

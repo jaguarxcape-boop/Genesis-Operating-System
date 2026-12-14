@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useRef } from 'react';
 const MATERIAL_TYPE_LABELS = {
   lesson_plan: 'Weekly Lesson Plan',
   learner_notes: 'Study Notes & Exercises',
-  coverage_plan: 'Single Lesson Plan',
+  coverage_plan: 'Indicator-Based Lesson',
 };
 
 export default function WizardBreadcrumbs({
@@ -15,6 +15,7 @@ export default function WizardBreadcrumbs({
   docType,
   durationMinutes,
   goToStep,
+  isExemplarCoveragePlan,
   isLearnerNotes,
   levelOptions,
   rightSlot = null,
@@ -31,7 +32,9 @@ export default function WizardBreadcrumbs({
     if (activeStep > 1 && docType) {
       breadcrumbItems.push({
         id: 'material-type',
-        label: MATERIAL_TYPE_LABELS[docType],
+        label: docType === 'coverage_plan' && isExemplarCoveragePlan
+          ? 'Full Exemplar Coverage'
+          : MATERIAL_TYPE_LABELS[docType],
         step: 1,
         canClick: canGoToStep(1),
       });

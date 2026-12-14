@@ -15,7 +15,7 @@ OBSERVABLE_ACTION_VERBS = {
     'match', 'model', 'multiply', 'name', 'observe', 'operate', 'order', 'organise',
     'organize', 'outline', 'paint', 'paraphrase', 'perform', 'plan', 'plant',
     'plot', 'predict', 'prepare', 'present', 'produce', 'pronounce', 'prove',
-    'read', 'recall', 'recite', 'recognise', 'recognize', 'record', 'represent',
+    'read', 'recall', 'recite', 'recognise', 'recognize', 'record', 'relate', 'represent',
     'select', 'sequence', 'show', 'sing', 'sketch', 'solve', 'sort', 'speak',
     'state', 'subtract', 'summarise', 'summarize', 'support', 'test', 'trace',
     'transcribe', 'translate', 'use', 'verify', 'weave', 'write',
