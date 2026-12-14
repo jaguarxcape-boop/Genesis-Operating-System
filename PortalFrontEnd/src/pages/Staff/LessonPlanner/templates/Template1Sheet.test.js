@@ -1,0 +1,78 @@
+import assert from 'node:assert/strict';
+import { after, before, test } from 'node:test';
+import { createServer } from 'vite';
+import react from '@vitejs/plugin-react';
+
+let server;
+let Template1Sheet;
+
+before(async () => {
+  server = await createServer({
+    configFile: false,
+    plugins: [{
+      name: 'stub-rich-text-for-retry-tests',
+      enforce: 'pre',
+      resolveId(source) {
+        if (source.endsWith('/richText')) return '\0retry-test-rich-text';
+      },
+      load(id) {
+        if (id === '\0retry-test-rich-text') {
+          return 'export const richHtmlToPlainText = value => String(value || ""); export const noteToPlainText = () => ""; export const richValueToPlainText = value => String(value || "");';
+        }
+      },
+    }, react()],
+    optimizeDeps: { noDiscovery: true },
+    server: { middlewareMode: true },
+  });
+  ({ default: Template1Sheet } = await server.ssrLoadModule('/src/pages/Staff/LessonPlanner/templates/Template1Sheet.jsx'));
+});
+
+after(async () => {
+  await server?.close();
+});
+
+function findElements(node, type) {
+  if (Array.isArray(node)) return node.flatMap((child) => findElements(child, type));
+  if (!node || typeof node !== 'object') return [];
+  return [
+    ...(node.type === type ? [node] : []),
+    ...findElements(node.props?.children, type),
+  ];
+}
+
+const planData = {
+  artifact_type: 'coverage_plan',
+  exemplar_lessons: [{ exemplar_index: 4 }, { exemplar_index: 8 }, {}],
+};
+
+test('only pending lessons have retry buttons and use exemplar identifiers', () => {
+  const retried = [];
+  const tree = Template1Sheet({
+    planData,
+    coverageRetry: {
+      pendingSet: new Set([8, 3]),
+      canRegenerate: true,
+      onRegenerateDay: (index) => retried.push(index),
+    },
+  });
+  const buttons = findElements(tree, 'button');
+  assert.equal(buttons.length, 2);
+  buttons.forEach((button) => button.props.onClick());
+  assert.deepEqual(retried, [8, 3]);
+  assert.equal(findElements(tree, 'tr').filter((row) => row.props.className === 'no-print').length, 2);
+});
+
+test('retry respects busy, rate limit, and unsaved states', () => {
+  for (const state of [
+    { isBusy: true },
+    { rateLimitBlocked: true },
+    { canRegenerate: false },
+  ]) {
+    const tree = Template1Sheet({
+      planData,
+      coverageRetry: { pendingSet: new Set([3]), canRegenerate: true, ...state },
+    });
+    assert.equal(findElements(tree, 'button')[0].props.disabled, true);
+  }
+  assert.equal(findElements(Template1Sheet({ planData }), 'button').length, 0);
+});

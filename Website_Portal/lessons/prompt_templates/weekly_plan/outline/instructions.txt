@@ -2,6 +2,15 @@ You are planning a coherent weekly sequence for
 [[SUBJECT_NAME]], [[LEVEL_NAME]], sub-strand "[[SUB_STRAND_NAME]]". Use only this official
 curriculum context:
 [[OFFICIAL_CURRICULUM_CONTEXT]]
+Teacher-approved performance indicators by selected indicator code:
+[[TEACHER_APPROVED_PERFORMANCE_INDICATORS]]
+
+For any selected code with teacher-approved performance indicators, use those
+outcomes verbatim and make the lesson focus and sequence serve them. Do not use
+that code's official exemplars to select or change lesson content. For a code
+without teacher-approved outcomes, derive its lesson performance indicators
+from its official exemplars when available, otherwise from its official
+indicator description.
 The teacher selected exactly these indicators for this plan. Every listed code
 must appear in at least one lesson's indicator_codes:
 [[SELECTED_INDICATORS]]
@@ -24,8 +33,10 @@ impressive verb. Never use vague or unobservable verbs such as "understand", "kn
 "appreciate", "learn" or "comprehend". Each indicator must be achievable in this
 single [[DURATION_MINUTES]]-minute lesson.
 Do not replace or paraphrase official indicator descriptions as though they were
-optional objectives; the official indicator remains the teacher's reference point.
-A missing focus may be derived from the assigned official indicator description(s).
+optional objectives; the official indicator remains the broader curriculum
+reference point. Derive a missing focus from teacher-approved outcomes for its
+assigned codes when present; otherwise derive it from their official exemplars
+and indicator descriptions.
 This is an outline only: do not write teaching phases yet.
 Return JSON only with title and lessons. Do not use codes outside the selected set.
 [[SUBJECT_PEDAGOGY_GUIDANCE]]

@@ -5,6 +5,7 @@ import {
   ChevronRight, ChevronsDown, ChevronsUp, Plus, RefreshCw, RotateCcw, Sparkles, Target, X,
 } from 'lucide-react';
 import ActionVerbPicker from './ActionVerbPicker';
+import SharedCoverageOutcomes from './SharedCoverageOutcomes';
 
 export default function Step5Indicators(props) {
   const [activeStandardCode, setActiveStandardCode] = [
@@ -53,7 +54,7 @@ export default function Step5Indicators(props) {
       if (event.key !== 'Tab' || !sheetRef.current) return;
 
       const focusable = Array.from(sheetRef.current.querySelectorAll(
-        'button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])',
       ));
       if (focusable.length === 0) return;
 
@@ -193,7 +194,9 @@ export default function Step5Indicators(props) {
                                 <div className="mobile-performance-indicators">
                                   <div className="mobile-performance-heading">
                                     <strong>Lesson performance indicators {props.requiresPerformanceIndicators ? '(Required)' : '(Optional)'}</strong>
-                                    <span>What learners should be able to do. Enter an indicator and tap + to add it.</span>
+                                    <span>{props.docType === 'coverage_plan' && !props.isIndicatorBasedLesson
+                                      ? 'Add one shared outcome for all lessons, one per exemplar, or leave blank for AI.'
+                                      : 'What learners should be able to do. Enter an indicator and tap + to add it.'}</span>
                                     {props.requiresPerformanceIndicators && props.getIndicatorPiList(indicator.code).length === 0 && (
                                       <span>At least one is required before continuing.</span>
                                     )}
@@ -232,6 +235,18 @@ export default function Step5Indicators(props) {
                                       />
                                     </div>
                                   ))}
+                                  {props.docType === 'coverage_plan' && !props.isIndicatorBasedLesson && props.getIndicatorPiList(indicator.code).length === 1 && (
+                                    <SharedCoverageOutcomes
+                                      exemplars={props.currentExemplars}
+                                      overrides={props.coverageOverrides[indicator.code] || {}}
+                                      onChange={(key, value) => props.updateCoverageOverride(indicator.code, key, value)}
+                                    />
+                                  )}
+                                  {props.docType === 'coverage_plan' && !props.isIndicatorBasedLesson && !props.coveragePerformanceIndicatorsValid && (
+                                    <p className="weekly-indicator-warning" role="alert">
+                                      Use one shared outcome, one per exemplar, or clear the outcomes for AI.
+                                    </p>
+                                  )}
                                     <div className="mobile-performance-actions">
                                       <button
                                         type="button"
@@ -321,7 +336,7 @@ export default function Step5Indicators(props) {
                 {props.docType !== 'lesson_plan' && props.selectedIndicatorCodes.length !== 1 && (
                   <p className="weekly-indicator-warning" role="alert">
                     {props.docType === 'coverage_plan'
-                      ? 'Full Indicator Coverage Plans cover one indicator. Select exactly one indicator to continue.'
+                      ? 'Indicator-based lessons and full exemplar coverage plans cover one indicator. Select exactly one indicator to continue.'
                       : 'Learner Notes cover one indicator. Select exactly one indicator to continue.'}
                   </p>
                 )}

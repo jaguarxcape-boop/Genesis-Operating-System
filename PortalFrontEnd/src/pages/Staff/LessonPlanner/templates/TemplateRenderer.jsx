@@ -14,6 +14,7 @@ export default function LessonPlanTemplateRenderer({
   isBlankTemplate = false,
   weeklyPlanMode = false,
   weeklyPlanView = 'detailed',
+  coverageRetry,
 }) {
   if (templateId === 'template_1') {
     return (
@@ -23,6 +24,7 @@ export default function LessonPlanTemplateRenderer({
         isBlankTemplate={isBlankTemplate}
         weeklyPlanMode={weeklyPlanMode}
         weeklyPlanView={weeklyPlanView}
+        coverageRetry={coverageRetry}
       />
     );
   }

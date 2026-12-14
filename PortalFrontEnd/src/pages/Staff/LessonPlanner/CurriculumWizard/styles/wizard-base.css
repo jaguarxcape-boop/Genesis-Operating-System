@@ -644,6 +644,139 @@
   margin-bottom: 16px;
 }
 
+.teacher-source-material-card {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.teacher-source-material-card .field-card-label-row {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+}
+
+.source-material-required,
+.source-material-optional {
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 5px 10px;
+}
+
+.source-material-required {
+  background: var(--card-bg-warning);
+  color: var(--color-warning);
+}
+
+.source-material-optional {
+  background: var(--color-surface-hover);
+  color: var(--color-text-muted);
+}
+
+.source-material-mode-list {
+  display: grid;
+  gap: 8px;
+}
+
+.source-material-mode {
+  align-items: flex-start;
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  gap: 10px;
+  min-height: 56px;
+  padding: 12px;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.source-material-mode.is-selected {
+  background: var(--card-bg-primary);
+  border-color: var(--primary-accent);
+}
+
+.source-material-mode.is-disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+
+.source-material-mode input {
+  flex: 0 0 auto;
+  height: 18px;
+  margin: 2px 0 0;
+  width: 18px;
+}
+
+.source-material-mode span {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.source-material-mode strong {
+  color: var(--color-text-primary);
+  font-size: 0.92rem;
+}
+
+.source-material-mode small {
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.source-material-fields {
+  display: grid;
+  gap: 8px;
+}
+
+.source-material-fields label {
+  color: var(--color-text-primary);
+  font-size: 0.88rem;
+  font-weight: 650;
+  margin-top: 4px;
+}
+
+.source-material-fields label span {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.source-material-fields select,
+.source-material-fields input,
+.source-material-fields textarea {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 44px;
+  width: 100%;
+}
+
+.source-material-fields textarea {
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.source-material-mode:focus-within,
+.source-material-fields :focus-visible {
+  outline: 2px solid var(--primary-accent);
+  outline-offset: 2px;
+}
+
+.source-material-validation {
+  color: var(--color-danger);
+  font-size: 0.88rem;
+  line-height: 1.45;
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .source-material-mode {
+    transition: none;
+  }
+}
+
 .weekly-final-review-list {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

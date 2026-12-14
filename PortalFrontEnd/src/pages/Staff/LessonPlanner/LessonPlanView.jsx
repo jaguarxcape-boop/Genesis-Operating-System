@@ -20,6 +20,7 @@ import { ConsolidatedWeeklyLearnerPlan, DetailedWeeklyLearnerPlan } from './Week
 import { fetchLessonSupportNotes, generateLessonSupportNotes, suggestPerformanceIndicators } from '../../../api/staff/lessons';
 import { suggestPerformanceIndicatorsPublic } from '../../../api/public/lessons';
 import LessonPlanTemplateRenderer from './templates/TemplateRenderer';
+import CoverageRetryGuidance from './templates/CoverageRetryGuidance';
 import {
   LESSON_PLAN_TEMPLATES,
   getStoredTemplateId,
@@ -856,6 +857,7 @@ Extension: ${text('differentiation.extension_activities')}
         portalTarget={actionPortalTarget}
       />
 
+      <div className={`document-viewport${editor.editing ? ' document-viewport--editing' : ''}`} role="region" aria-label="Lesson plan document" tabIndex={0}>
       {editor.editing ? (
         <GoogleDocsPlanEditor
           initialHtml={savedCustomHtml || docEditorSeedHtml}
@@ -1445,6 +1447,7 @@ Extension: ${text('differentiation.extension_activities')}
         </footer>
       </div>
       )}
+      </div>
     </div>
   );
 }
@@ -1482,17 +1485,17 @@ function CoverageLessonSheet({ lesson, index, total, editor, text, isPending, ca
               onClick={() => onRegenerateDay && onRegenerateDay(lesson.exemplar_index || index + 1)}
               title={
                 canRegenerate
-                  ? 'Ask the AI to plan only this day again and merge it into this document'
-                  : 'This document must be saved before this day can be regenerated'
+                  ? `Ask the AI to retry only this ${dayMode ? 'day' : 'lesson'} and merge it into this document`
+                  : `This document must be saved before this ${dayMode ? 'day' : 'lesson'} can be retried`
               }
             >
               {isRegeneratingDay ? (
                 <>
-                  <Loader2 size={13} className="spin-icon" /> Regenerating…
+                  <Loader2 size={13} className="spin-icon" /> Retrying…
                 </>
               ) : (
                 <>
-                  <Zap size={13} /> Regenerate this day
+                  <Zap size={13} /> {dayMode ? 'Retry this day' : 'Retry this lesson'}
                 </>
               )}
             </button>
@@ -1943,6 +1946,7 @@ ${items('study_notes.review_questions', toList(notes.review_questions)).map((que
       />
 
       {/* Learner Study Notes Document (Print-ready A4) */}
+      <div className={`document-viewport${editor.editing ? ' document-viewport--editing' : ''}`} role="region" aria-label="Learner notes document" tabIndex={0}>
       <div className="ges-document-sheet" id="printable-lesson-note">
         <div className="doc-header">
           <div className="doc-emblem-text">
@@ -2146,6 +2150,7 @@ ${items('study_notes.review_questions', toList(notes.review_questions)).map((que
           </span>
         </footer>
       </div>
+      </div>
     </div>
   );
 }
@@ -2208,6 +2213,9 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
     : [];
   const pendingSet = new Set(pendingIndexes);
   const hasPendingDays = pendingIndexes.length > 0;
+  const downloadsBlocked = hasPendingDays;
+  const downloadBlockedReason = 'Retry every pending lesson successfully before downloading the plan.';
+  const downloadBlockedReasonId = 'coverage-download-blocked-reason';
   const canRegenerate = Boolean(planId) && typeof onRegenerateRemaining === 'function';
   const dayExemplarIndex = (lesson, idx) => Number(lesson?.exemplar_index) || idx + 1;
   const regenerateDay = (exemplarIndex) => {
@@ -2273,6 +2281,7 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
   };
 
   const handleDownloadPdf = async () => {
+    if (downloadsBlocked) return;
     try {
       await downloadSheetAsPdf(planExportFilename(
         planData, editor, weeklyPlanMode ? 'weekly-plan' : teachingDaysMode ? 'teaching-sessions' : 'coverage-plan', 'pdf',
@@ -2292,6 +2301,7 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
   };
 
   const handleDownloadWord = async () => {
+    if (downloadsBlocked) return;
     try {
       await downloadSheetAsWord(
         documentTitle,
@@ -2304,14 +2314,18 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
     }
   };
 
-  const handleShareWord = (destination) =>
-    shareSheetAsWord(
+  const handleShareWord = (destination) => {
+    if (downloadsBlocked && !['whatsapp', 'x', 'copy'].includes(destination)) {
+      return 'download-blocked';
+    }
+    return shareSheetAsWord(
       documentTitle,
       planExportFilename(
         planData, editor, weeklyPlanMode ? 'weekly-plan' : teachingDaysMode ? 'teaching-sessions' : 'coverage-plan', 'docx',
       ),
       destination,
     );
+  };
 
   /** Plain-text export: one block per lesson, so a teacher can paste into a doc. */
   const handleCopyText = () => {
@@ -2450,6 +2464,9 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
         planId={planId}
         onDownloadWord={handleDownloadWord}
         onDownloadPdf={handleDownloadPdf}
+        downloadsBlocked={downloadsBlocked}
+        downloadBlockedReason={downloadBlockedReason}
+        downloadBlockedReasonId={downloadBlockedReasonId}
         onLaunchSmartboard={() => setShowSmartboard(true)}
         isPublished={isPublishedToPortal}
         onTogglePublish={() => setIsPublishedToPortal((prev) => !prev)}
@@ -2469,10 +2486,18 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
         editor={editor}
         planId={planId}
         onShare={handleShareWord}
+        downloadsBlocked={downloadsBlocked}
+        downloadBlockedReason={downloadBlockedReason}
+        downloadBlockedReasonId={downloadBlockedReasonId}
         content={actionDockContent}
         onBeginEdit={handleBeginDocumentEdit}
         portalTarget={actionPortalTarget}
       />
+      {downloadsBlocked && (
+        <span id={downloadBlockedReasonId} className="coverage-download-reason no-print">
+          {downloadBlockedReason}
+        </span>
+      )}
 
       {!editor.editing && weeklyPlanMode && (
         <div className="weekly-plan-format-control no-print" role="group" aria-label="Weekly plan format">
@@ -2490,6 +2515,7 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
         </div>
       )}
 
+      <div className={`document-viewport${editor.editing ? ' document-viewport--editing' : ''}`} role="region" aria-label="Lesson plan document" tabIndex={0}>
       {editor.editing ? (
         <GoogleDocsPlanEditor
           initialHtml={savedCustomHtml || docEditorSeedHtml}
@@ -2517,6 +2543,14 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
           isBlankTemplate={isBlankTemplate}
           weeklyPlanMode={weeklyPlanMode}
           weeklyPlanView={weeklyPlanView}
+          coverageRetry={{
+            pendingSet,
+            canRegenerate,
+            isBusy: isRegenerating,
+            regeneratingIndex,
+            rateLimitBlocked,
+            onRegenerateDay: regenerateDay,
+          }}
         />
       ) : (
       <div className={`ges-document-sheet${weeklyPlanMode ? ` weekly-plan-view--${weeklyPlanView}` : ''}`} id="printable-lesson-note">
@@ -2534,6 +2568,8 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
             </div>
           </div>
         </div>
+
+        {!teachingDaysMode && <CoverageRetryGuidance />}
 
         <table className="ges-table ges-meta-table">
           <tbody>
@@ -2696,17 +2732,17 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
                         onClick={() => regenerateDay(dayExemplarIndex(lesson, idx))}
                         title={
                           canRegenerate
-                            ? 'Ask the AI to plan only this day again and merge it into this document'
-                            : 'This document must be saved before this day can be regenerated'
+                            ? `Ask the AI to retry only this ${teachingDaysMode ? 'day' : 'lesson'} and merge it into this document`
+                            : `This document must be saved before this ${teachingDaysMode ? 'day' : 'lesson'} can be retried`
                         }
                       >
                         {regeneratingIndex === dayExemplarIndex(lesson, idx) ? (
                           <>
-                            <Loader2 size={13} className="spin-icon" /> Regenerating…
+                            <Loader2 size={13} className="spin-icon" /> Retrying…
                           </>
                         ) : (
                           <>
-                            <Zap size={13} /> Regenerate day
+                            <Zap size={13} /> Retry lesson
                           </>
                         )}
                       </button>
@@ -2763,7 +2799,8 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
           <div className="notes-unavailable-notice">
             <strong>Exemplars needing attention:</strong>{' '}
             {planData.exemplars_pending.map((n) => `E${n}`).join(', ')}.
-            Retry only these lessons; the generated content for the rest of the plan is preserved.
+            Retry only these lessons; the generated content for the rest of the plan is preserved.{' '}
+            <span role="status">{downloadBlockedReason}</span>
             <div style={{ marginTop: '8px' }}>
               <button
                 type="button"
@@ -2772,13 +2809,13 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
                 onClick={() => onRegenerateRemaining && !rateLimitBlocked && onRegenerateRemaining(planData.exemplars_pending)}
                 title={
                   planId
-                    ? 'Ask the AI to plan only these days again and merge them into this document'
-                    : 'This document must be saved before days can be regenerated'
+                    ? 'Ask the AI to retry only these incomplete lessons and merge them into this document'
+                    : 'Save this document before retrying incomplete lessons'
                 }
               >
                 {isRegenerating ? (
                   <>
-                    <Loader2 size={16} className="spin-icon" /> Regenerating…
+                    <Loader2 size={16} className="spin-icon" /> Retrying…
                   </>
                 ) : (
                   <>
@@ -3121,6 +3158,7 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
         </footer>
       </div>
       )}
+      </div>
     </div>
   );
 }

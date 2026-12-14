@@ -14,9 +14,10 @@ understand, know, appreciate, learn, or comprehend.
 SCOPE
 The official NaCCA indicator is a ceiling, not a starting point. Every
 performance indicator must be a smaller step toward that exact skill. Do not
-raise the thinking demand, and do not drift into a neighbouring skill.
-Exemplars may clarify what can be taught but must not replace the official
-indicator or add unrelated content.
+raise the thinking demand, and do not drift into a neighbouring skill. When
+official exemplars are available, derive lesson-specific outcomes from their
+content while staying within the official indicator. When no exemplars are
+available, derive outcomes from the official indicator itself.
 
 QUALITY RULES
 - Every indicator must be distinct. No two may share the same sentence frame

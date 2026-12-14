@@ -5,7 +5,7 @@ import '../../../../styles/shared-components.css';
 const MATERIAL_TYPE_OPTIONS = [
   { id: 'lesson_plan', Icon: CalendarDays, iconClass: 'icon--indigo', title: 'Weekly Lesson Plan', description: 'Plan a week of lessons with activities and ways to check learning.' },
   { id: 'learner_notes', Icon: GraduationCap, iconClass: 'icon--emerald', title: 'Study Notes & Exercises', description: 'Give learners clear notes and questions to practise.' },
-  { id: 'coverage_plan', Icon: Layers, iconClass: 'icon--purple', title: 'Single Lesson Plan', description: 'Cover one NaCCA indicator with examples and teaching tips.' },
+  { id: 'coverage_plan', Icon: Layers, iconClass: 'icon--purple', title: 'Indicator-Based Lesson', description: 'Create one lesson from your performance indicators. Curriculum exemplars can inform activities but will not determine the lesson count.' },
 ];
 
 export default function Step1MaterialType({

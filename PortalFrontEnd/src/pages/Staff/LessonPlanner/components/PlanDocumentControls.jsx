@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   AlertTriangle, ArrowLeft, BookmarkCheck, BookOpen, Check, Copy, Download,
-  FileDown, Globe, Layers, Loader2, Lock, Mail, MessageCircle, MoreHorizontal,
+  FileDown, FileText, Globe, Layers, Loader2, Lock, Mail, MessageCircle, MoreHorizontal,
   Pencil, RotateCcw, Save, Send, Share2, Sparkles, Tv, Undo2, X,
 } from 'lucide-react';
 import RichText from '../RichText.jsx';
@@ -10,6 +10,7 @@ import RichTextEditor, { RichListField } from '../RichTextEditor';
 import { richHtmlToPlainText } from '../richText';
 import { formatDateInput, formatSheetDate, toList, toTextList } from '../planViewUtils';
 import { playSound } from '../../../../utils/soundEngine';
+import { getDocumentScale } from './documentScale';
 
 /** Screen-only banner for save results and refusals. */
 export function EditorNotice({ notice, onDismiss }) {
@@ -319,6 +320,9 @@ export function DocumentToolbar({
   planId,
   onDownloadWord,
   onDownloadPdf,
+  downloadsBlocked = false,
+  downloadBlockedReason = '',
+  downloadBlockedReasonId,
   onLaunchSmartboard,
   isPublished,
   onTogglePublish,
@@ -332,8 +336,10 @@ export function DocumentToolbar({
   children,
 }) {
   const busy = editor.saving;
+  const downloadDisabled = editor.editing || busy || downloadsBlocked;
   const [documentView, setDocumentView] = useState('fit-width');
-  const [documentProgress, setDocumentProgress] = useState(0);
+  const [documentScale, setDocumentScale] = useState(null);
+  const [savedViewer, setSavedViewer] = useState(false);
   const toolbarRef = React.useRef(null);
   const downloadMenuRef = React.useRef(null);
   const moreMenuRef = React.useRef(null);
@@ -363,22 +369,31 @@ export function DocumentToolbar({
     };
   }, []);
 
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     const workspace = toolbarRef.current?.closest('.lesson-note-wrapper');
-    if (workspace) workspace.dataset.documentView = documentView;
-  }, [documentView]);
+    const viewport = workspace?.querySelector('.document-viewport');
+    const isSavedViewer = Boolean(workspace?.closest('.saved-plan-viewer-content'));
+    setSavedViewer(isSavedViewer);
+    if (!workspace || !viewport || !isSavedViewer) return undefined;
+    workspace.dataset.documentView = documentView;
 
-  React.useEffect(() => {
-    const sheet = toolbarRef.current?.closest('.lesson-note-wrapper')?.querySelector('.ges-document-sheet');
-    if (!sheet) return undefined;
-    const updateProgress = () => {
-      const scrollableHeight = sheet.scrollHeight - sheet.clientHeight;
-      setDocumentProgress(scrollableHeight > 0 ? Math.round((sheet.scrollTop / scrollableHeight) * 100) : 0);
+    const updateScale = () => {
+      const sheet = viewport.querySelector('.ges-document-sheet');
+      if (!sheet || editor.editing) return;
+      const dimensions = getDocumentScale(
+        documentView, viewport.clientWidth, viewport.clientHeight, sheet.dataset.pageOrientation,
+      );
+      if (!dimensions) return;
+      const { paperWidth, scale } = dimensions;
+      workspace.style.setProperty('--document-paper-width', `${paperWidth}px`);
+      workspace.style.setProperty('--document-scale', String(scale));
+      setDocumentScale(Math.round(scale * 100));
     };
-    updateProgress();
-    sheet.addEventListener('scroll', updateProgress, { passive: true });
-    return () => sheet.removeEventListener('scroll', updateProgress);
-  }, []);
+    updateScale();
+    const observer = new ResizeObserver(updateScale);
+    observer.observe(viewport);
+    return () => observer.disconnect();
+  }, [documentView, editor.editing, templateId]);
 
   return (
     <div ref={toolbarRef} className="no-print lesson-toolbar">
@@ -408,7 +423,7 @@ export function DocumentToolbar({
       </div>
 
       <div className="toolbar-actions">
-        <div className="document-view-controls" role="group" aria-label="Document size">
+        {savedViewer && !editor.editing && <div className="document-view-controls" role="group" aria-label="Document size">
           <button
             type="button"
             className={documentView === 'fit-width' ? 'is-active' : ''}
@@ -425,13 +440,23 @@ export function DocumentToolbar({
           >
             Fit page
           </button>
-          <output className="document-position" aria-label={`Document position ${documentProgress} percent`}>
-            {documentProgress}%
+          <button
+            type="button"
+            className={documentView === 'actual-size' ? 'is-active' : ''}
+            aria-pressed={documentView === 'actual-size'}
+            onClick={() => setDocumentView('actual-size')}
+            aria-label="View document at actual size"
+          >
+            Actual size
+          </button>
+          <output className="document-position" aria-label={`Document zoom ${documentScale ?? 100} percent`}>
+            {documentScale ?? 100}%
           </output>
-        </div>
+        </div>}
         {Array.isArray(templates) && templates.length > 0 && onTemplateChange && (
           <label className="template-selector-group">
             <span className="template-selector-label">Template</span>
+            <FileText className="template-selector-icon" size={18} aria-hidden="true" />
             <select
               className="template-selector-select"
               value={templateId}
@@ -524,8 +549,12 @@ export function DocumentToolbar({
           <summary
             className="btn-toolbar btn-toolbar--neutral toolbar-download-trigger"
             aria-label="Download document"
-            title="Download as Word or PDF"
-            aria-disabled={editor.editing || busy}
+            title={downloadsBlocked ? downloadBlockedReason : 'Download as Word or PDF'}
+            aria-disabled={downloadDisabled}
+            aria-describedby={downloadsBlocked ? downloadBlockedReasonId : undefined}
+            onClick={(event) => {
+              if (downloadsBlocked) event.preventDefault();
+            }}
           >
             <Download size={17} />
           </summary>
@@ -537,7 +566,9 @@ export function DocumentToolbar({
                 playSound('click');
                 onDownloadWord();
               }}
-              disabled={editor.editing || busy}
+              disabled={downloadDisabled}
+              title={downloadsBlocked ? downloadBlockedReason : undefined}
+              aria-describedby={downloadsBlocked ? downloadBlockedReasonId : undefined}
             >
               <FileDown size={16} />
               Word document (.docx)
@@ -549,7 +580,9 @@ export function DocumentToolbar({
                 playSound('click');
                 onDownloadPdf();
               }}
-              disabled={editor.editing || busy}
+              disabled={downloadDisabled}
+              title={downloadsBlocked ? downloadBlockedReason : undefined}
+              aria-describedby={downloadsBlocked ? downloadBlockedReasonId : undefined}
             >
               <FileDown size={16} />
               PDF document
@@ -561,7 +594,17 @@ export function DocumentToolbar({
   );
 }
 
-export function EditorActionDock({ editor, planId, onShare, content, onBeginEdit, portalTarget }) {
+export function EditorActionDock({
+  editor,
+  planId,
+  onShare,
+  content,
+  onBeginEdit,
+  portalTarget,
+  downloadsBlocked = false,
+  downloadBlockedReason = '',
+  downloadBlockedReasonId,
+}) {
   const busy = editor.saving;
   const [sharing, setSharing] = useState(false);
   const [shareMessage, setShareMessage] = useState('');
@@ -575,15 +618,21 @@ export function EditorActionDock({ editor, planId, onShare, content, onBeginEdit
       if (result === 'menu') {
         setShareMenuOpen(true);
       } else if (result === 'copied') {
-        setShareMessage('Full document text copied. Paste it into any social app, or download the DOCX to attach the formatted plan.');
+        setShareMessage(downloadsBlocked
+          ? 'Full document text copied. Complete the pending lessons to unlock file downloads.'
+          : 'Full document text copied. Paste it into any social app, or download the DOCX to attach the formatted plan.');
       } else if (result === 'opened') {
-        setShareMessage('A text preview opened in the selected app. Download the DOCX to share the full formatted plan.');
+        setShareMessage(downloadsBlocked
+          ? 'A text preview opened in the selected app. Complete the pending lessons to unlock file downloads.'
+          : 'A text preview opened in the selected app. Download the DOCX to share the full formatted plan.');
       } else if (result === 'downloaded') {
         setShareMessage('DOCX downloaded. Attach it to a message or social post.');
       } else if (result === 'email-prepared') {
         setShareMessage('PDF downloaded and email draft opened. Attach the PDF before sending.');
       } else if (result === 'pdf-downloaded') {
         setShareMessage('PDF downloaded. Attach it to an email to share the full plan.');
+      } else if (result === 'download-blocked') {
+        setShareMessage(downloadBlockedReason || 'Complete all lessons before downloading.');
       }
     } catch (error) {
       if (error?.name !== 'AbortError') {
@@ -597,6 +646,11 @@ export function EditorActionDock({ editor, planId, onShare, content, onBeginEdit
   const startShare = () => {
     if (shareMenuOpen) {
       setShareMenuOpen(false);
+      return;
+    }
+    if (downloadsBlocked) {
+      setShareMessage('');
+      setShareMenuOpen(true);
       return;
     }
     if (typeof window !== 'undefined' && window.matchMedia?.('(min-width: 769px)').matches) {
@@ -651,6 +705,11 @@ export function EditorActionDock({ editor, planId, onShare, content, onBeginEdit
                   </button>
                 </div>
                 <p>WhatsApp and X receive a text preview. Email sharing sends the PDF where supported; otherwise, download and attach the PDF.</p>
+                {downloadsBlocked && (
+                  <p className="editor-share-blocked">
+                    {downloadBlockedReason} Text sharing remains available.
+                  </p>
+                )}
                 <div className="editor-share-menu-actions">
                   <button type="button" onClick={() => { setShareMenuOpen(false); handleShare('whatsapp'); }}>
                     <MessageCircle size={16} /> WhatsApp
@@ -658,13 +717,25 @@ export function EditorActionDock({ editor, planId, onShare, content, onBeginEdit
                   <button type="button" onClick={() => { setShareMenuOpen(false); handleShare('x'); }}>
                     <Send size={16} /> X
                   </button>
-                  <button type="button" onClick={() => { setShareMenuOpen(false); handleShare('email'); }}>
+                  <button
+                    type="button"
+                    onClick={() => { setShareMenuOpen(false); handleShare('email'); }}
+                    disabled={downloadsBlocked}
+                    title={downloadsBlocked ? downloadBlockedReason : undefined}
+                    aria-describedby={downloadsBlocked ? downloadBlockedReasonId : undefined}
+                  >
                     <Mail size={16} /> Email PDF
                   </button>
                   <button type="button" onClick={() => { setShareMenuOpen(false); handleShare('copy'); }}>
                     <Copy size={16} /> Copy full text
                   </button>
-                  <button type="button" onClick={() => { setShareMenuOpen(false); handleShare('download'); }}>
+                  <button
+                    type="button"
+                    onClick={() => { setShareMenuOpen(false); handleShare('download'); }}
+                    disabled={downloadsBlocked}
+                    title={downloadsBlocked ? downloadBlockedReason : undefined}
+                    aria-describedby={downloadsBlocked ? downloadBlockedReasonId : undefined}
+                  >
                     <FileDown size={16} /> Download Word document
                   </button>
                 </div>
@@ -677,7 +748,10 @@ export function EditorActionDock({ editor, planId, onShare, content, onBeginEdit
               disabled={sharing || !onShare}
               aria-expanded={shareMenuOpen}
               aria-controls={shareMenuOpen ? 'editor-share-menu' : undefined}
-              title="Share this plan as a PDF, copy its text, or download the editable DOCX."
+              aria-describedby={downloadsBlocked ? downloadBlockedReasonId : undefined}
+              title={downloadsBlocked
+                ? 'Share text only; complete every lesson to enable file sharing.'
+                : 'Share this plan as a PDF, copy its text, or download the editable DOCX.'}
             >
               {sharing ? <Loader2 size={16} className="spin-icon" /> : <Share2 size={16} />}
               <span className="btn-toolbar-label">{sharing ? 'Preparing...' : 'Share document'}</span>

@@ -311,9 +311,9 @@ class ExemplarCoverageMixin:
                 'COUNT': count,
                 'LISTING': listing,
                 'APPROVED_PERFORMANCE_INDICATOR': (
-                    f"Teacher-approved lesson performance indicator for this exemplar (use verbatim): {approved_performance_indicator}"
+                    f"Teacher-approved performance indicator for this lesson (authoritative instructional target, use verbatim): {approved_performance_indicator}"
                     if approved_performance_indicator else
-                    'No teacher-approved lesson performance indicator was entered. Draft one for this exemplar using the official NaCCA indicator and exemplar.'
+                    'No teacher-approved performance indicator was entered. Derive one from the official NaCCA indicator and this assigned exemplar; use that derived outcome as the lesson target.'
                 ),
             },
         )

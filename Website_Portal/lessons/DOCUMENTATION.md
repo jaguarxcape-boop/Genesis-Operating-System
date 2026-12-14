@@ -364,9 +364,30 @@ request accepts this planning context:
   "teaching_days": ["Monday", "Wednesday", "Friday"],
   "duration_minutes": 40,
   "class_size": 35,
-  "teacher_notes": "Optional teaching guidance"
+  "teacher_notes": "Optional teaching guidance",
+  "teacher_source_material": {
+    "mode": "teacher_will_select",
+    "type": "poem",
+    "title": "",
+    "content": ""
+  }
 }
 ```
+
+`teacher_source_material` is available on lesson-plan, coverage, and learner-notes
+requests, including every weekly outline, lesson, phase-retry, and finalize request.
+Its `mode` is `not_required`, `teacher_provided`, or `teacher_will_select`.
+Teacher-provided material requires text or a description in `content`. The source
+option remains optional even when the curriculum or teacher performance indicator
+depends on poetry. If a source is supplied or the teacher chooses one, its type
+must be `poem`; if no source is supplied, the AI keeps activities adaptable and
+must not recommend or invent a poem or make source-specific claims.
+Other material types are optional and subject-specific: language subjects offer
+literary sources, mathematics offers diagrams, data displays, and manipulatives,
+science and technical subjects offer practical/visual resources, and humanities
+offer maps, documents, and artefacts. The source details are kept in plan metadata
+for retry continuity; the plan lists the material requirement, not the pasted
+source text, in its teaching and learning materials.
 
 The first entry in `indicator_codes` must match `indicator_code`. The server verifies
 that every selected indicator belongs to the same subject, level, and sub-strand.
@@ -402,6 +423,7 @@ planned duration, which may be less than the available period; the generator mus
 filler to consume unused time.
 
 The follow-up requests use `weekly_plan_step` with the same weekly request fields:
+include `teacher_source_material` unchanged in each request.
 
 ```json
 {"weekly_plan": true, "weekly_plan_step": "lesson", "weekly_outline": {}, "lesson_index": 0}
@@ -442,6 +464,15 @@ learner-note generation:
 > multiple subjects at the same level. Omitting them triggers a warning and may return the wrong subject.
 
 ---
+
+### Indicator-based lesson (default for a single-indicator plan)
+
+The default single-indicator flow creates **one lesson from the teacher-approved
+performance indicators**, even when the curriculum indicator has several official
+exemplars. Exemplars may support classroom examples, but they do not set the
+lesson count or add learning targets. If the teacher asks GenesisOS to draft
+performance indicators, it may use the official curriculum context and exemplars
+to draft them for teacher review before lesson generation.
 
 ### 3.6 AI Generation Pipeline
 
@@ -546,10 +577,11 @@ When the AI service is unavailable, rate-limited, or returns an unusable respons
 Defined in [`lessons/views/coverage.py`](file:///c:/Users/user/Documents/GitHub/Genesis-Operating-System-master/Website_Portal/lessons/views/coverage.py).
 
 > [!IMPORTANT]
-> **What coverage mode covers:** Coverage mode operates on the **official NaCCA exemplars of a
+> **What explicit exemplar coverage covers:** Coverage mode operates on the **official NaCCA exemplars of a
 > single, already-selected indicator**. A NaCCA indicator carries a list of `exemplars` — concrete
 > classroom activity instructions (e.g. "Learners go outside and measure...", "Present a chart
 > and..."). Coverage mode means: **one complete lesson per exemplar of that one indicator**.
+> This is an explicit teacher-selected option; it is not the default indicator-based lesson flow.
 >
 > It does **not** span multiple indicators. The UI selects exactly one indicator at a time;
 > there is no multi-indicator selection. If a content standard has 4 indicators, you would
@@ -597,10 +629,10 @@ than the available lesson period; the difference is shown as unallocated time ra
 padded with unnecessary work. The schedule, selected indicators, and teacher context are
 saved and included in print, Word, plain-text, and Smartboard views.
 
-The earlier single-indicator request path remains available for existing clients. It may
-return AI-proposed `teaching_days` for a meaningful progression of one indicator. That
-legacy path is distinct from the new multi-indicator weekly-plan mode. `exemplar_scope:
-"all"` remains the separate per-exemplar coverage behavior described above.
+The single-indicator request path creates one lesson from the approved performance
+indicators. Official exemplars remain supporting context and do not determine the
+number of lessons. `exemplar_scope: "all"` is the explicit per-exemplar coverage
+behavior described above.
 
 ---
 

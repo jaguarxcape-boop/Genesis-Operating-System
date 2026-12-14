@@ -33,6 +33,10 @@ the learner notes explain the knowledge needed for every approved indicator and 
 cover the broader indicator's required concepts. Exercises and assessment must let
 learners demonstrate each approved indicator; do not broaden the lesson beyond the
 official indicator or omit part of its scope.
+Treat the approved outline's performance indicators as the lesson's instructional
+source of truth. Build the focus, teaching activities, learner practice, assessment,
+and notes directly around them. Do not let official exemplars replace or expand those
+targets.
 Include 1-5 main activities, teacher and learner actions, concise learner-facing board
 notes, at least two complete, answerable class exercises and two formative questions,
 and specific materials. Give each exercise's actual question or instructions, not just

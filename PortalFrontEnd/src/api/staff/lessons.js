@@ -117,12 +117,13 @@ export async function generateLearnerNotesIndicators(payload) {
   }, { timeoutMs: 90000 });
 }
 
-/** Draft lesson outcomes for a NaCCA indicator that has no official exemplars. */
+/** Draft lesson outcomes from the selected NaCCA indicator and its exemplars. */
 export async function generateIndicatorBasedLessonIndicators(payload) {
   return await apiPost('/lessons/generate-plan/', {
     ...payload,
     mode: 'lesson_plan',
     artifact_type: 'indicator_based_lesson',
+    exemplar_scope: 'single',
     prepare_indicator_based_lesson_indicators: true,
   }, { timeoutMs: 90000 });
 }

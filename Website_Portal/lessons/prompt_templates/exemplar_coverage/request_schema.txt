@@ -11,15 +11,40 @@ This indicator carries exactly [[COUNT]] official exemplars. Each one becomes it
 [[LISTING]]
 
 [[APPROVED_PERFORMANCE_INDICATOR]]
-When a teacher-approved performance indicator is supplied, keep it as the
-lesson's sole performance indicator and align the lesson activities and
-assessment to it. When none is supplied, draft one outcome for this exemplar.
+When a teacher-approved performance indicator is supplied, it is the lesson's
+authoritative instructional target. Keep it verbatim and base the lesson title,
+teaching sequence, activities, exercises, assessment, homework, resources, and
+differentiation on it. The assigned exemplar is only the curriculum-coverage
+label; do not use it to choose different content, add another target, or replace
+the teacher's target. When no teacher-approved indicator is supplied, derive one
+outcome from the official NaCCA indicator and assigned exemplar, then base the
+lesson on that outcome.
 
 For every lesson performance indicator, use "Learners can" followed by one measurable
 Bloom action verb matched to the official indicator's thinking demand. Prefer verbs
-from this vocabulary: identify, explain, classify, calculate, determine, compare,
-justify, and design. Avoid vague verbs such as understand, know, appreciate, learn,
-or comprehend.
+from this vocabulary: identify, explain, relate, classify, calculate, determine,
+compare, justify, and design. Avoid vague verbs such as understand, know, appreciate,
+learn, or comprehend. When a teacher-approved performance indicator is supplied,
+preserve its wording exactly rather than substituting a preferred verb.
+
+PERFORMANCE-INDICATOR ALIGNMENT — CHECK EACH LESSON:
+- Activities should build toward the lesson's approved performance indicator.
+- Class exercises and formative assessment must measure that indicator, not merely
+  a related poetry skill such as reciting, identifying rhyme, or writing a stanza.
+- At least one class exercise and one formative question must require each learner
+  to demonstrate the complete approved indicator, not just a prerequisite step.
+- For an indicator about relating a poem's central message to personal experience,
+  require learners to state the message and explain a relevant connection to an
+  experience. Do not treat naming the poem's topic or reciting it as sufficient.
+
+POEM TEXT AND EVIDENCE:
+- Use poem text only when it is included in the request or teacher guidance. Do not
+  fabricate poem lines, quote text that was not supplied, or assert a poem's specific
+  central message without textual evidence.
+- If the task requires a poem but none is supplied, plan around a
+  teacher-selected poem. Identify that poem as a resource and write instructions
+  and questions learners can answer from the poem they are given; do not fabricate
+  its content.
 
 Return ONLY a valid JSON object with EXACTLY this top-level key:
 {
@@ -50,5 +75,6 @@ Rules:
 2. Every entry: phase_1_starter.duration + each phase_2 step's duration + phase_3_reflection.duration MUST sum to exactly [[PERIOD_MINUTES]] minutes.
 3. Every entry has its OWN performance indicator (exactly 1), its own materials, key_words, at least 2 complete, answerable class_exercises and at least 2 formative_assessment_questions — none shared, none empty. Do not provide only a title such as "worksheet" or "poster"; include the actual learner-facing questions or instructions. Learners can answer in their exercise books without a printed worksheet.
 4. Every exemplar lesson MUST include at least one compulsory homework task linked to its objective. It must be short, independently doable with ordinary materials, and safe to complete at home. Do not assign posters, charts, models, purchases, internet/device use, travel, or dependence on adult help by default. Projects are optional and do not replace the required homework task.
-5. NEVER copy the Official Exemplar text as lesson content: transform each exemplar into your own teachable content.
-6. Return valid JSON only — no prose before or after.
+5. When a teacher-approved performance indicator is supplied, do not use the official exemplar as the source of lesson content or as an additional learning target. When none is supplied, use the assigned exemplar to derive the lesson outcome and relevant content without copying the exemplar text verbatim.
+6. Before returning, check that the activities and assessment in every lesson align with its performance indicator, that no poem content has been invented, and that all required lessons are complete.
+7. Return valid JSON only — no prose before or after.

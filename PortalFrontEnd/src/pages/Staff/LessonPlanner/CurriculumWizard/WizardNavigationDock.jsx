@@ -25,6 +25,7 @@ export default function WizardNavigationDock({
   validByStep,
   loadingTree,
   docType,
+  isExemplarCoveragePlan,
   generateError,
   handleSubmit,
   isAllValid,
@@ -156,7 +157,9 @@ export default function WizardNavigationDock({
                     {docType === 'lesson_plan'
                       ? 'Generate weekly lesson plan'
                       : docType === 'coverage_plan'
-                        ? 'Generate full coverage plan'
+                        ? isExemplarCoveragePlan
+                          ? 'Generate full exemplar coverage'
+                          : 'Generate indicator-based lesson'
                         : 'Generate learner notes'}
                   </span>
                 </>

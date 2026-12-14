@@ -79,13 +79,11 @@ def enforce_nacca_core_competencies(value):
 # ---------------------------------------------------------------------------
 # Exemplar coverage mode ("one complete lesson per exemplar")
 # ---------------------------------------------------------------------------
-# An indicator can carry several NaCCA exemplars. The selector's "Single Lesson"
-# option hands that whole set to the model as context, which — told to fit ONE
-# period — answers by summarising every exemplar into a single thin lesson.
-# Coverage mode makes "one complete lesson per exemplar" an explicit, guarded
-# contract: each official exemplar becomes its own complete lesson inside one
-# document, and any exemplar the model failed to plan is rebuilt from the
-# authoritative NaCCA taxonomy and disclosed rather than silently merged away.
+# An indicator can carry several NaCCA exemplars. Indicator-based lessons use
+# the teacher's approved outcomes for lesson scope; full exemplar coverage is a
+# separate, explicit mode that creates one complete lesson per official exemplar.
+# Any exemplar the model failed to plan is rebuilt from the authoritative NaCCA
+# taxonomy and disclosed rather than silently merged away.
 EXEMPLAR_SCOPE_AUTO = 'auto'
 EXEMPLAR_SCOPE_ALL_ALIASES = frozenset({
     'all', 'all_exemplars', 'every_exemplar', 'cover_all', 'full',

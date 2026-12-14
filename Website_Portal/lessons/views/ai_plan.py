@@ -28,6 +28,12 @@ from ..outcomes import (
 from ..pedagogy import build_pedagogy_directive, resolve_subject_domain
 from ..richtext import normalise_note_blocks
 from ..prompting import render_prompt
+from ..source_materials import (
+    apply_teacher_source_material_to_plan,
+    build_teacher_source_directive,
+    normalize_teacher_source_material,
+    has_poetry_source_context,
+)
 from .constants import (
     _coverage_plan_is_requested,
     enforce_nacca_core_competencies,
@@ -313,8 +319,8 @@ class AILessonPlanView(WeeklyPlanMixin, PlanGuardsMixin, DeterministicPlanMixin,
                 teacher_notes=teacher_notes,
             )
 
-        # Coverage mode: the selector's "Single Lesson (all N exemplars)" option
-        # asks for one complete lesson per official exemplar inside one document.
+        # Exemplar coverage is an explicit opt-in, separate from the default
+        # indicator-based lesson path.
         # An indicator with a single exemplar has nothing to split, so it keeps
         # the ordinary single-lesson shape even if the client asks for coverage.
         exemplars = [
@@ -341,10 +347,9 @@ class AILessonPlanView(WeeklyPlanMixin, PlanGuardsMixin, DeterministicPlanMixin,
         if artifact_type == 'indicator_based_lesson' and (
             doc_type != GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN
             or request.data.get('exemplar_scope') != 'single'
-            or exemplars
         ):
             return Response(
-                {'error': 'Indicator-based lessons are available only for lesson-plan mode when the selected NaCCA indicator has no official exemplars.'},
+                {'error': "Indicator-based lessons require lesson-plan mode and exemplar_scope 'single'. Official exemplars may be present as supporting references."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         if artifact_type == 'indicator_based_lesson' and not request.data.get('prepare_indicator_based_lesson_indicators'):
@@ -383,11 +388,40 @@ class AILessonPlanView(WeeklyPlanMixin, PlanGuardsMixin, DeterministicPlanMixin,
                 )
             if len(exemplars) == 1:
                 approved_performance_indicators = list(approved_performance_indicators_by_exemplar)
+        regenerate_indexes = request.data.get('regenerate_indexes')
+        coverage_plan_id = request.data.get('plan_id')
+        raw_teacher_source_material = request.data.get('teacher_source_material')
+        if (
+            'teacher_source_material' not in request.data
+            and coverage_plan_id
+            and regenerate_indexes
+        ):
+            stored_source_plan = self._load_coverage_plan(coverage_plan_id, indicator)
+            if stored_source_plan is not None:
+                raw_teacher_source_material = (
+                    (stored_source_plan.plan_data or {}).get('_teacher_source_material')
+                )
+        poetry_source_context = has_poetry_source_context(
+            indicator.description,
+            exemplars,
+            target_performance_indicator,
+            approved_performance_indicators,
+            approved_performance_indicators_by_exemplar,
+            teacher_notes,
+        )
+        try:
+            teacher_source_material = normalize_teacher_source_material(
+                raw_teacher_source_material,
+                poetry_context=poetry_source_context,
+            )
+        except ValueError as exc:
+            return Response({'error': str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        teacher_source_directive = build_teacher_source_directive(
+            teacher_source_material,
+        )
         # Optional regeneration: rebuild only the requested exemplars of a stored
         # coverage plan and merge them back, leaving the rest of the document
         # untouched (see ``regenerate_indexes`` / ``plan_id`` in step 4).
-        regenerate_indexes = request.data.get('regenerate_indexes')
-        coverage_plan_id = request.data.get('plan_id')
 
         # 3. Format authoritative context block
         exemplars_formatted = "\n".join([f"  - {ex}" for ex in indicator.exemplars]) or "  - None specified"
@@ -420,11 +454,11 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
         if suggest_indicators or request.data.get('prepare_learner_notes_indicators') is True or preparing_indicator_based_lesson:
             if not suggest_indicators:
                 if preparing_indicator_based_lesson and (
-                    artifact_type != 'indicator_based_lesson' or exemplars or
+                    artifact_type != 'indicator_based_lesson' or
                     doc_type != GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN
                 ):
                     return Response(
-                        {'error': 'Performance indicators can be drafted for an indicator-based lesson only when the selected NaCCA indicator has no official exemplars.'},
+                        {'error': 'Performance indicators can be drafted here only for an indicator-based lesson.'},
                         status=status.HTTP_400_BAD_REQUEST,
                     )
                 if doc_type != GeneratedLessonPlan.DOC_TYPE_LEARNER_NOTES:
@@ -491,12 +525,30 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
         )
 
         if cover_all_exemplars:
+            if approved_performance_indicators_by_exemplar:
+                coverage_outcome_directive = (
+                    "The teacher supplied the performance indicator for this lesson in "
+                    "the user prompt. It is the authoritative instructional target: keep "
+                    "it verbatim and derive the title, learning sequence, activities, "
+                    "practice, assessment, materials, homework, and differentiation from "
+                    "it. Do not use the official exemplar to choose different lesson "
+                    "content, add a second target, or replace the teacher's target. The "
+                    "exemplar identifies the coverage slot only."
+                )
+            else:
+                coverage_outcome_directive = (
+                    "No teacher performance indicator was supplied. Derive exactly one "
+                    "measurable lesson performance indicator from this lesson's official "
+                    "NaCCA indicator and assigned exemplar, then build all lesson content "
+                    "and assessment around that outcome."
+                )
             lesson_scope_directive = (
                 f"12. EXEMPLAR COVERAGE — ONE COMPLETE LESSON PER EXEMPLAR:\n"
                 f"   - Return ONE complete lesson per exemplar listed in the task, in curriculum order, under the 'exemplar_lessons' array.\n"
                 f"   - Each lesson covers exactly ONE exemplar, is paced to {duration_minutes} minutes, and names that exemplar verbatim in its 'exemplar' field.\n"
                 f"   - Do NOT merge, summarise away, drop or repeat any exemplar: every listed exemplar must appear once as its own complete lesson.\n"
-                f"   - Each lesson's performance_indicators must contain exactly one concise sentence: 'Learners can' + one observable Bloom cognitive action verb + specific, assessable exemplar content. Match the verb to the official indicator's thinking demand: Remember (name/list/state), Understand (describe/explain/classify), Apply (use/calculate/demonstrate/determine), Analyse (compare/categorize/infer), Evaluate (judge/justify), or Create (design/construct/propose). Use one main cognitive action, avoid vague verbs such as understand/know/appreciate/learn/comprehend, and keep it achievable in {duration_minutes} minutes.\n"
+                f"   - {coverage_outcome_directive}\n"
+                f"   - Each lesson's performance_indicators must contain exactly one concise sentence: use the teacher-supplied outcome verbatim when present; otherwise use 'Learners can' + one observable Bloom cognitive action verb + specific, assessable content derived from the assigned exemplar. Match a generated verb to the official indicator's thinking demand and keep the outcome achievable in {duration_minutes} minutes.\n"
             )
         else:
             lesson_scope_directive = (
@@ -510,8 +562,17 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                 )
             if artifact_type == 'indicator_based_lesson':
                 approved_lines = "\n".join(f"   - {item}" for item in approved_performance_indicators)
+                if exemplars:
+                    lesson_scope_directive += (
+                        "   - This is ONE indicator-based lesson. The teacher-approved performance indicators below define its scope. "
+                        "Official exemplars are supporting references only: they do not determine lesson count, replace the teacher's targets, "
+                        "or authorize extra targets. Do not split this lesson across exemplars.\n"
+                    )
+                else:
+                    lesson_scope_directive += (
+                        "   - NO OFFICIAL EXEMPLARS ARE LISTED for this NaCCA indicator. Do not invent or label any activity as an official exemplar.\n"
+                    )
                 lesson_scope_directive += (
-                    "   - NO OFFICIAL EXEMPLARS ARE LISTED for this NaCCA indicator. Do not invent or label any activity as an official exemplar.\n"
                     "   - The teacher has reviewed and approved these specific lesson performance indicators; teach and assess each one:\n"
                     f"{approved_lines}\n"
                     "   - Keep these approved indicators verbatim in lesson_overview.performance_indicators. Build the lesson activities, board notes, and assessment directly around them.\n"
@@ -519,7 +580,7 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
             elif artifact_type == 'coverage_plan' and approved_performance_indicators:
                 approved_lines = "\n".join(f"   - {item}" for item in approved_performance_indicators)
                 lesson_scope_directive += (
-                    "   - The teacher supplied these lesson performance indicators. Use them as this lesson's approved outcomes and do not replace or add another outcome:\n"
+                    "   - The teacher supplied these lesson performance indicators. They are the authoritative instructional targets: keep them verbatim and build the lesson title, activities, exercises, assessment, resources, and homework directly around them. Do not use official exemplars to choose different content or add another target:\n"
                     f"{approved_lines}\n"
                 )
             elif artifact_type == 'coverage_plan':
@@ -605,6 +666,8 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                 practices_formatted=practices_formatted,
                 approved_performance_indicators=approved_performance_indicators,
             )
+
+        system_prompt = f'{system_prompt}\n\n{teacher_source_directive}'
 
         # 4. Generate AI lesson plan
         parsed_plan = None
@@ -741,6 +804,7 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                     overview['performance_indicators'] = [target_performance_indicator] + [
                         pi for pi in existing_pis if str(pi).strip()
                     ]
+        parsed_plan['_teacher_source_material'] = teacher_source_material
 
         # Keep failed or unusable generation responses as blank manual-fill
         # templates. These content guards apply only to actual AI output.
@@ -967,7 +1031,17 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
         }
         if artifact_type == 'indicator_based_lesson':
             parsed_plan['curriculum_metadata']['approved_performance_indicators'] = approved_performance_indicators
-            parsed_plan['curriculum_metadata']['exemplar_note'] = 'No official exemplars are listed for this NaCCA indicator.'
+            parsed_plan['curriculum_metadata']['exemplar_note'] = (
+                'Official exemplars are supporting references and do not determine lesson scope.'
+                if exemplars else
+                'No official exemplars are listed for this NaCCA indicator.'
+            )
+
+        if doc_type == GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN:
+            apply_teacher_source_material_to_plan(
+                parsed_plan,
+                teacher_source_material,
+            )
 
         # 7. Persist to GeneratedLessonPlan (if enabled)
         # The record belongs to the SCHOOL: `school_id` is injected by

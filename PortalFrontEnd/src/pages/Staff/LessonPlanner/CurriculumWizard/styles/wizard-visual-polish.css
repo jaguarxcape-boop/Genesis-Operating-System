@@ -523,3 +523,17 @@
 .learner-plan-wizard .btn-dock-reset:hover:not(:disabled) {
   color: var(--apple-text-primary);
 }
+
+@media (min-width: 561px) and (max-width: 860px) {
+  .learner-plan-wizard {
+    padding-bottom: 24px;
+  }
+
+  .learner-plan-wizard .wizard-navigation-dock,
+  .wizard-navigation-dock {
+    position: static;
+    width: calc(100% - 24px);
+    max-width: 1080px;
+    margin: 16px auto 12px;
+  }
+}

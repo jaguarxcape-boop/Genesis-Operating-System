@@ -3,6 +3,8 @@ Create ONE weekly lesson-plan document for [[SUBJECT_NAME]], [[LEVEL_NAME]], sub
 "[[SUB_STRAND_NAME]]". The official curriculum JSON below is authoritative.
 
 [[OFFICIAL_CURRICULUM_CONTEXT]]
+Teacher-approved performance indicators by selected indicator code:
+[[TEACHER_APPROVED_PERFORMANCE_INDICATORS]]
 
 Planning rules:
 - STRICT PUNCTUATION RULE: Never use the em dash character (U+2014, "—") anywhere in the weekly
@@ -24,6 +26,11 @@ Planning rules:
   topic, or age group, and do not invent categories or descriptions. Return an empty
   array only when no official competency can be reasonably justified.
 - Plan the selected indicators as one coherent week. Cover every selected indicator.
+- For any code with teacher-approved performance indicators, preserve them verbatim
+  and base that lesson's focus, teaching sequence, activities, practice, and assessment
+  on those outcomes, not on the code's official exemplars. For a code with no
+  teacher-approved outcomes, derive its lesson outcomes from official exemplars when
+  available, otherwise from the official indicator description.
 - Write every lesson performance indicator as exactly one concise sentence in the form
   "Learners can" + one observable Bloom cognitive action verb + specific, assessable
   lesson content. Match the verb to the official indicator's thinking demand: Remember

@@ -42,14 +42,33 @@ import Step5Indicators from './CurriculumWizard/Step5Indicators';
 import Step6TeachingTime from './CurriculumWizard/Step6TeachingTime';
 import Step7ClassDetails from './CurriculumWizard/Step7ClassDetails';
 import Step8ReviewGenerate from './CurriculumWizard/Step8ReviewGenerate';
+import { getSourceMaterialTypes } from './CurriculumWizard/sourceMaterialTypes';
 import WizardBreadcrumbs from './CurriculumWizard/WizardBreadcrumbs';
 import ActionVerbPicker from './CurriculumWizard/ActionVerbPicker';
+import SharedCoverageOutcomes from './CurriculumWizard/SharedCoverageOutcomes';
+import {
+  isCoverageOutcomeCountValid,
+  isExemplarCoverageRequested,
+  resolveCoverageOutcomes,
+} from './coverageOutcomes';
 import './CurriculumSelector.css';
 import './CurriculumWizard/styles/wizard-visual-polish.css';
 
 const DRAFT_STORAGE_KEY = 'genesis_learner_plan_draft';
 const WEEK_PREFERENCES_STORAGE_KEY = 'genesis_lesson_week_preferences';
-const WIZARD_STEP_VERSION = 5;
+const WIZARD_STEP_VERSION = 6;
+
+const EMPTY_TEACHER_SOURCE = {
+  mode: 'not_required',
+  type: 'other',
+  title: '',
+  content: '',
+};
+const SOURCE_MATERIAL_TYPES = [
+  'poem', 'passage', 'story', 'song', 'play', 'image', 'video', 'diagram',
+  'data_chart', 'manipulatives', 'model', 'apparatus', 'map', 'document',
+  'artefact', 'other',
+];
 
 function SelectionList({ id, options, value, onChange, ariaLabel, className = '' }) {
   return (
@@ -261,7 +280,7 @@ export default function CurriculumSelector({
     } catch {}
 
     const s = rawStep !== null ? rawStep : initialDraft?.activeStep;
-    const restoredStep = initialDraft?.wizardStepVersion === WIZARD_STEP_VERSION
+    const restoredStep = [WIZARD_STEP_VERSION, 5].includes(initialDraft?.wizardStepVersion)
       ? s
       : initialDraft?.wizardStepVersion === 4
         ? (s >= 4 && s <= 8 ? s + 1 : s)
@@ -328,9 +347,15 @@ export default function CurriculumSelector({
   const [totalLessons, setTotalLessons] = useState(initialDraft?.totalLessons || 1);
   const [exemplarScope, setExemplarScope] = useState(initialDraft?.exemplarScope || 'single');
   const [targetPerformanceIndicator, setTargetPerformanceIndicator] = useState(
-    Array.isArray(initialDraft?.approvedPerformanceIndicators)
+    typeof initialDraft?.targetPerformanceIndicator === 'string'
+      ? initialDraft.targetPerformanceIndicator
+      : Array.isArray(initialDraft?.approvedPerformanceIndicators)
       ? initialDraft.approvedPerformanceIndicators.join('\n')
       : '',
+  );
+  const [coverageOverrides, setCoverageOverrides] = useState(
+    initialDraft?.coverageOverrides && typeof initialDraft.coverageOverrides === 'object'
+      ? initialDraft.coverageOverrides : {},
   );
   const [isDraftingPerformanceIndicators, setIsDraftingPerformanceIndicators] = useState(false);
   const [performanceIndicatorError, setPerformanceIndicatorError] = useState('');
@@ -339,6 +364,21 @@ export default function CurriculumSelector({
   const [durationMinutes, setDurationMinutes] = useState(initialDraft?.durationMinutes || 60);
   const [classSize, setClassSize] = useState(initialDraft?.classSize || 35);
   const [teacherNotes, setTeacherNotes] = useState(initialDraft?.teacherNotes || '');
+  const [teacherSourceMaterial, setTeacherSourceMaterial] = useState(() => {
+    const saved = initialDraft?.teacherSourceMaterial;
+    if (!saved || typeof saved !== 'object') return { ...EMPTY_TEACHER_SOURCE };
+    return {
+      mode: ['not_required', 'teacher_provided', 'teacher_will_select'].includes(saved.mode)
+        ? saved.mode
+        : 'not_required',
+      type: SOURCE_MATERIAL_TYPES.includes(saved.type) ? saved.type : 'other',
+      title: typeof saved.title === 'string' ? saved.title : '',
+      content: typeof saved.content === 'string' ? saved.content : '',
+    };
+  });
+  const updateTeacherSourceMaterial = (updates) => {
+    setTeacherSourceMaterial((current) => ({ ...current, ...updates }));
+  };
   const [docType, setDocType] = useState(() => {
     try {
       const search = new URLSearchParams(window.location.search);
@@ -381,6 +421,9 @@ export default function CurriculumSelector({
     selectedIndicatorCode ||
     selectedIndicatorCodes.length ||
     teacherNotes.trim() ||
+    teacherSourceMaterial.mode !== 'not_required' ||
+    teacherSourceMaterial.title.trim() ||
+    teacherSourceMaterial.content.trim() ||
     targetPerformanceIndicator.trim(),
   );
 
@@ -497,6 +540,7 @@ export default function CurriculumSelector({
     setTotalLessons(1);
     setExemplarScope('single');
     setTargetPerformanceIndicator('');
+    setCoverageOverrides({});
     setIsDraftingPerformanceIndicators(false);
     setPerformanceIndicatorError('');
     setPerformanceIndicatorRetryAfter(null);
@@ -504,6 +548,7 @@ export default function CurriculumSelector({
     setDurationMinutes(60);
     setClassSize(35);
     setTeacherNotes('');
+    setTeacherSourceMaterial({ ...EMPTY_TEACHER_SOURCE });
     setDocType(initialDocType || null);
     setIsEditingObjective(false);
     setObjectiveApplied(false);
@@ -554,12 +599,14 @@ export default function CurriculumSelector({
         totalLessons,
         exemplarScope,
         targetPerformanceIndicator,
+        coverageOverrides,
         approvedPerformanceIndicators: targetPerformanceIndicator.split('\n').map((item) => item.trim()).filter(Boolean),
         performanceIndicatorsApproved: objectiveApplied,
         objectiveApplied,
         durationMinutes,
         classSize,
         teacherNotes,
+        teacherSourceMaterial,
         docType,
         term,
         dateRangeStart,
@@ -576,8 +623,8 @@ export default function CurriculumSelector({
     selectedSubStrandCode, selectedContentStandardCode, selectedIndicatorCode,
     selectedIndicatorCodes,
     weekNumber, lessonNumber, totalLessons, exemplarScope,
-    targetPerformanceIndicator, objectiveApplied, durationMinutes,
-    classSize, teacherNotes, docType, term, dateRangeStart,
+    targetPerformanceIndicator, coverageOverrides, objectiveApplied, durationMinutes,
+    classSize, teacherNotes, teacherSourceMaterial, docType, term, dateRangeStart,
     dateRangeEnd, lessonCountMode, requestedLessonCount, teachingDays,
     isGenerating,
   ]);
@@ -666,6 +713,7 @@ export default function CurriculumSelector({
     setSelectedIndicatorCode('');
     setSelectedIndicatorCodes([]);
     setTargetPerformanceIndicator('');
+    setCoverageOverrides({});
     setObjectiveApplied(false);
     setPerformanceIndicatorError('');
     if (onClearError) onClearError();
@@ -686,6 +734,7 @@ export default function CurriculumSelector({
     setSelectedIndicatorCode('');
     setSelectedIndicatorCodes([]);
     setTargetPerformanceIndicator('');
+    setCoverageOverrides({});
     setObjectiveApplied(false);
     setPerformanceIndicatorError('');
     if (onClearError) onClearError();
@@ -741,11 +790,12 @@ export default function CurriculumSelector({
     if (!currentContentStandard || !selectedIndicatorCode) return null;
     return currentContentStandard.indicators?.find(ind => ind.code === selectedIndicatorCode) || null;
   }, [currentContentStandard, selectedIndicatorCode]);
-  const isIndicatorBasedLesson = docType === 'coverage_plan' && Boolean(currentIndicator) &&
-    !(currentIndicator.exemplars || []).some((exemplar) => String(exemplar).trim());
   const currentExemplars = (currentIndicator?.exemplars || [])
     .map((exemplar) => String(exemplar).trim())
     .filter(Boolean);
+  const isExemplarCoveragePlan = docType === 'coverage_plan' &&
+    isExemplarCoverageRequested(exemplarScope, currentExemplars);
+  const isIndicatorBasedLesson = docType === 'coverage_plan' && !isExemplarCoveragePlan;
 
   // Dynamic lesson options based on indicator exemplars
   const dynamicLessonOptions = useMemo(() => {
@@ -835,11 +885,13 @@ export default function CurriculumSelector({
       .reduce((count, standard) => count + (standard.indicators || []).length, 0)
   ), [currentSubStrand]);
   const getIndicatorPi = (code) => targetPerformanceIndicator ? (targetPerformanceIndicator.split('\n---\n').find((block) => block.startsWith(`[${code}]\n`))?.slice(`[${code}]\n`.length) || '') : '';
-  const setIndicatorPi = (code, value) => {
+  const setIndicatorPi = (code, value, keepEmpty = false) => {
     const blocks = targetPerformanceIndicator ? targetPerformanceIndicator.split('\n---\n') : [];
     const existing = blocks.findIndex((block) => block.startsWith(`[${code}]\n`));
     const newBlock = `[${code}]\n${value}`;
-    if (existing >= 0) {
+    if (!value && !keepEmpty) {
+      if (existing >= 0) blocks.splice(existing, 1);
+    } else if (existing >= 0) {
       blocks[existing] = newBlock;
     } else {
       blocks.push(newBlock);
@@ -849,21 +901,36 @@ export default function CurriculumSelector({
   };
 
   const getIndicatorPiList = useCallback((code) => {
-    const raw = getIndicatorPi(code);
-    if (!raw || !raw.trim()) return [];
-    return raw.split('\n').map((item) => item.trim()).filter(Boolean);
+    const prefix = `[${code}]\n`;
+    const block = targetPerformanceIndicator.split('\n---\n').find((item) => item.startsWith(prefix));
+    return block ? block.slice(prefix.length).split('\n') : [];
   }, [targetPerformanceIndicator]);
+  const currentLessonOutcomeInputs = currentIndicator ? getIndicatorPiList(currentIndicator.code) : [];
   const currentLessonPerformanceIndicators = currentIndicator
-    ? getIndicatorPiList(currentIndicator.code).map((item) => String(item).trim()).filter(Boolean)
+    ? currentLessonOutcomeInputs.map((item) => item.trim()).filter(Boolean)
     : [];
   const coveragePerformanceIndicatorsValid = docType !== 'coverage_plan' || isIndicatorBasedLesson ||
-    currentLessonPerformanceIndicators.length === 0 ||
-    currentLessonPerformanceIndicators.length === currentExemplars.length;
+    isCoverageOutcomeCountValid(currentLessonOutcomeInputs, currentExemplars);
 
   const setIndicatorPiList = useCallback((code, items) => {
-    const cleanItems = (items || []).map((i) => i.trim()).filter(Boolean);
-    setIndicatorPi(code, cleanItems.join('\n'));
+    const nextItems = items || [];
+    setIndicatorPi(code, nextItems.join('\n'), nextItems.length > 0);
+    if (!nextItems.length) {
+      setCoverageOverrides((current) => {
+        const next = { ...current };
+        delete next[code];
+        return next;
+      });
+    }
   }, [targetPerformanceIndicator]);
+
+  const updateCoverageOverride = (code, key, value) => {
+    setCoverageOverrides((current) => ({
+      ...current,
+      [code]: { ...(current[code] || {}), [key]: value },
+    }));
+    setObjectiveApplied(false);
+  };
 
   const addIndicatorPiItem = useCallback((code, text) => {
     const trimmed = (text || '').trim();
@@ -1136,14 +1203,16 @@ export default function CurriculumSelector({
     <div className="pi-card-header">
       <span className="pi-card-title">Performance Indicators {docType === 'coverage_plan' && !isIndicatorBasedLesson ? '(Optional)' : '(Required)'}</span>
       <span className="pi-card-subtitle">
-        {docType === 'coverage_plan' && !isIndicatorBasedLesson
-          ? 'Optional: enter one lesson outcome per exemplar, in the order shown. Leave blank and AI will draft one for each lesson.'
-          : 'Define what learners will be able to do.'}
+        {isExemplarCoveragePlan
+          ? 'Optional: add one shared outcome for all lessons, or one outcome per exemplar. Leave blank for AI-drafted outcomes.'
+          : isIndicatorBasedLesson
+            ? 'These performance indicators define this lesson. Exemplars may support activities but will not add lesson targets.'
+            : 'Define what learners will be able to do.'}
       </span>
     </div>
-    {docType === 'coverage_plan' && !isIndicatorBasedLesson && !coveragePerformanceIndicatorsValid && (
+    {isExemplarCoveragePlan && !coveragePerformanceIndicatorsValid && (
       <p className="weekly-indicator-warning" role="alert">
-        Enter one performance indicator for each of the {currentExemplars.length} exemplars, or clear the list to have AI draft them.
+        Use one shared outcome, enter one for each of the {currentExemplars.length} exemplars, or clear the list for AI-drafted outcomes.
       </p>
     )}
 
@@ -1174,7 +1243,10 @@ export default function CurriculumSelector({
               </button>
               <span className="pi-item-number">{index + 1}</span>
               <div className="pi-item-editor">
-                {docType === 'coverage_plan' && !isIndicatorBasedLesson && currentExemplars[index] && (
+                {isExemplarCoveragePlan && piCount === 1 && (
+                  <small className="pi-item-exemplar">Shared outcome for all lessons</small>
+                )}
+                {isExemplarCoveragePlan && piCount > 1 && currentExemplars[index] && (
                   <small className="pi-item-exemplar">For exemplar {index + 1}: {currentExemplars[index]}</small>
                 )}
                 <input
@@ -1226,6 +1298,14 @@ export default function CurriculumSelector({
           );
         })}
       </div>
+    )}
+
+    {isExemplarCoveragePlan && getIndicatorPiList(indicator.code).length === 1 && (
+      <SharedCoverageOutcomes
+        exemplars={currentExemplars}
+        overrides={coverageOverrides[indicator.code] || {}}
+        onChange={(key, value) => updateCoverageOverride(indicator.code, key, value)}
+      />
     )}
 
     {/* Inline Add Input if currently adding */}
@@ -1361,6 +1441,7 @@ export default function CurriculumSelector({
     setSelectedIndicatorCodes([]);
     setCollapsedStandardCodes({});
     setTargetPerformanceIndicator('');
+    setCoverageOverrides({});
     setObjectiveApplied(false);
     setIsEditingObjective(false);
     setPerformanceIndicatorError('');
@@ -1383,6 +1464,7 @@ export default function CurriculumSelector({
       setPerformanceIndicatorsExpanded(true);
     }
     setTargetPerformanceIndicator('');
+    setCoverageOverrides({});
     setObjectiveApplied(false);
     setIsEditingObjective(false);
     setPerformanceIndicatorError('');
@@ -1397,6 +1479,7 @@ export default function CurriculumSelector({
     const nextPrimary = next[0] || '';
     if (nextPrimary !== selectedIndicatorCode) {
       setTargetPerformanceIndicator('');
+      setCoverageOverrides({});
       setObjectiveApplied(false);
       setIsEditingObjective(false);
       setPerformanceIndicatorError('');
@@ -1415,6 +1498,7 @@ export default function CurriculumSelector({
     if (nextType !== docType) {
       setDocType(nextType);
       setTargetPerformanceIndicator('');
+      setCoverageOverrides({});
       setObjectiveApplied(false);
       setIsEditingObjective(false);
       setPerformanceIndicatorError('');
@@ -1433,6 +1517,7 @@ export default function CurriculumSelector({
       setSelectedIndicatorCodes([firstCode]);
       setSelectedIndicatorCode(firstCode);
       setTargetPerformanceIndicator('');
+      setCoverageOverrides({});
       setObjectiveApplied(false);
     }
     if (onClearError) onClearError();
@@ -1541,12 +1626,14 @@ export default function CurriculumSelector({
               exemplar_scope: 'single',
               approved_performance_indicators: selectedIndicatorCodes.flatMap((code) => getIndicatorPi(code).split('\n').map((item) => item.trim()).filter(Boolean)),
             }
-        : docType === 'coverage_plan'
+        : docType === 'coverage_plan' && isExemplarCoveragePlan
           ? {
               artifact_type: 'coverage_plan',
               exemplar_scope: 'all',
               ...(currentLessonPerformanceIndicators.length
-                ? { approved_performance_indicators_by_exemplar: currentLessonPerformanceIndicators }
+                ? { approved_performance_indicators_by_exemplar: resolveCoverageOutcomes(
+                    currentLessonPerformanceIndicators, currentExemplars, coverageOverrides[currentIndicator.code],
+                  ) }
                 : {}),
             }
         : {
@@ -1564,6 +1651,7 @@ export default function CurriculumSelector({
           return pi.length ? `Performance indicators for ${code}:\n${pi.map((p) => `- ${p}`).join('\n')}` : '';
         }).filter(Boolean),
       ].filter(Boolean).join('\n\n'),
+      teacher_source_material: teacherSourceMaterial,
     });
   };
 
@@ -1599,10 +1687,35 @@ export default function CurriculumSelector({
       teachingDays.length === Number(requestedLessonCount)
     ));
   const isStep7Valid = Number(classSize) >= 5 && Number(classSize) <= 100;
+  const poetrySourceContext = /\bpoem(?:s)?\b|\bpoetry\b|\bpoetic\b/i.test([
+    ...selectedIndicators.map((indicator) => indicator.description || ''),
+    ...selectedIndicators.flatMap((indicator) => indicator.exemplars || []),
+    ...currentExemplars,
+    targetPerformanceIndicator,
+    teacherNotes,
+    ...selectedIndicatorCodes.flatMap((code) => getIndicatorPiList(code)),
+  ].join(' '));
+  const isSourceMaterialValid =
+    (!poetrySourceContext ||
+      teacherSourceMaterial.mode === 'not_required' ||
+      teacherSourceMaterial.type === 'poem') &&
+    (teacherSourceMaterial.mode !== 'teacher_provided' ||
+      Boolean(teacherSourceMaterial.content.trim()));
   const isAllValid = isLearnerNotes
-    ? isStep1Valid && isStep2Valid && isStep4Valid && isStep5Valid
+    ? isStep1Valid && isStep2Valid && isStep4Valid && isStep5Valid && isSourceMaterialValid
     : isStep1Valid && isStep2Valid && isStep3Valid &&
-      isStep4Valid && isStep5Valid && isStep6Valid && isStep7Valid;
+      isStep4Valid && isStep5Valid && isStep6Valid && isStep7Valid && isSourceMaterialValid;
+  useEffect(() => {
+    const availableTypes = getSourceMaterialTypes(selectedSubject, {
+      poetryContext: poetrySourceContext,
+    });
+    if (!availableTypes.some(({ value }) => value === teacherSourceMaterial.type)) {
+      setTeacherSourceMaterial((current) => ({
+        ...current,
+        type: poetrySourceContext ? 'poem' : 'other',
+      }));
+    }
+  }, [selectedSubject, poetrySourceContext, teacherSourceMaterial.type]);
 
   const canGoToStep = useCallback((step) => {
     const targetStep = isLearnerNotes
@@ -1744,6 +1857,7 @@ export default function CurriculumSelector({
           docType={docType}
           durationMinutes={durationMinutes}
           goToStep={goToStep}
+          isExemplarCoveragePlan={isExemplarCoveragePlan}
           isLearnerNotes={isLearnerNotes}
           levelOptions={levelOptions}
           rightSlot={historyControl}
@@ -1860,6 +1974,11 @@ export default function CurriculumSelector({
             removeIndicatorPiItem={removeIndicatorPiItem}
             handleAiSuggestIndicators={handleAiSuggestIndicators}
             aiSuggestingForCode={aiSuggestingForCode}
+            currentExemplars={currentExemplars}
+            coveragePerformanceIndicatorsValid={coveragePerformanceIndicatorsValid}
+            isIndicatorBasedLesson={isIndicatorBasedLesson}
+            coverageOverrides={coverageOverrides}
+            updateCoverageOverride={updateCoverageOverride}
             subStrandIndicatorCount={subStrandIndicatorCount}
             mobileIndicatorsExpanded={mobileIndicatorsExpanded}
             setMobileIndicatorsExpanded={setMobileIndicatorsExpanded}
@@ -1881,6 +2000,9 @@ export default function CurriculumSelector({
             setTeachingDays={setTeachingDays}
             durationMinutes={durationMinutes}
             setDurationMinutes={setDurationMinutes}
+            hasOfficialExemplars={currentExemplars.length > 0}
+            exemplarScope={exemplarScope}
+            setExemplarScope={setExemplarScope}
             isStep6Valid={isStep6Valid}
             goToStep={goToStep}
             SelectionList={SelectionList}
@@ -1912,6 +2034,12 @@ export default function CurriculumSelector({
             selectedIndicators={selectedIndicators}
             requiresPerformanceIndicators={requiresPerformanceIndicators}
             targetPerformanceIndicator={selectedIndicatorCodes.flatMap((code) => getIndicatorPiList(code)).join('\n')}
+            coverageOutcomes={isExemplarCoveragePlan && currentLessonPerformanceIndicators.length === 1
+              ? resolveCoverageOutcomes(currentLessonPerformanceIndicators, currentExemplars, coverageOverrides[currentIndicator.code])
+              : null}
+            coverageExemplars={currentExemplars}
+            isIndicatorBasedLesson={isIndicatorBasedLesson}
+            isExemplarCoveragePlan={isExemplarCoveragePlan}
             durationMinutes={durationMinutes}
             lessonCountMode={lessonCountMode}
             teachingDays={teachingDays}
@@ -1919,6 +2047,10 @@ export default function CurriculumSelector({
             classSize={classSize}
             teacherNotes={teacherNotes}
             setTeacherNotes={setTeacherNotes}
+            teacherSourceMaterial={teacherSourceMaterial}
+            updateTeacherSourceMaterial={updateTeacherSourceMaterial}
+            poetrySourceContext={poetrySourceContext}
+            isSourceMaterialValid={isSourceMaterialValid}
             goToStep={goToStep}
             generateError={generateError}
             handleSubmit={handleSubmit}
@@ -1942,6 +2074,7 @@ export default function CurriculumSelector({
         validByStep={validByStep}
         loadingTree={loadingTree}
         docType={docType}
+        isExemplarCoveragePlan={isExemplarCoveragePlan}
         generateError={generateError}
         handleSubmit={handleSubmit}
         isAllValid={isAllValid}
