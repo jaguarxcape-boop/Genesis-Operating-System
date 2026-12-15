@@ -1,13 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { BookOpenCheck, Check, ClipboardList, Info, Lock, Minus, Plus } from 'lucide-react';
+import { BookOpenCheck, Check, ClipboardList, Lock, Minus, Plus } from 'lucide-react';
 import {
   BLOOM_LABELS,
   BLOOM_HELP,
   DIFFICULTY_LABELS,
   DIFFICULTY_HELP,
   RESPONSE_TYPE_OPTIONS,
+  areQuestionOptionsDefault,
   formatBloomSummary,
-  getOptionCompatibilityWarning,
   normalizeBloomLevels,
 } from './constants';
 
@@ -108,6 +108,7 @@ export default function QuestionOptionsStep({
   showQuantityError,
   quantityValidationAttempt = 0,
   suggestedQuantity,
+  defaultQuestionQuantity,
   bloom,
   setBloom,
   bloomValid = true,
@@ -131,6 +132,9 @@ export default function QuestionOptionsStep({
   }, [quantityValidationAttempt, showQuantityError, quantityValid, bloomValid, questionFormat, subquestionPatternValid]);
 
   const selectedBlooms = normalizeBloomLevels(bloom);
+  const optionsAreDefault = areQuestionOptionsDefault({
+    questionFormat, quantity, difficulty, bloom, defaultQuestionQuantity,
+  });
   const showBloomError = (showQuantityError || bloomTouched) && !bloomValid;
   const toggleBloom = (level) => {
     setBloomTouched(true);
@@ -215,10 +219,6 @@ export default function QuestionOptionsStep({
     </div>
   );
 
-  const compatibilityWarning = getOptionCompatibilityWarning({
-    questionFormat,
-    bloomLevels: selectedBlooms,
-  });
   const numericQuantity = Math.max(1, Number(quantity) || 1);
   const selectedFormatOption = RESPONSE_TYPE_OPTIONS.find((opt) => opt.value === questionFormat) || RESPONSE_TYPE_OPTIONS[0];
 
@@ -231,11 +231,6 @@ export default function QuestionOptionsStep({
             ? 'Choose a starting point; you can adjust formatting later.'
             : 'Choose response type, count, difficulty, and thinking skills.'}</p>
         </div>
-        {onResetOptions && (
-          <button type="button" className="public-questions-text-button" onClick={() => { setBloomTouched(false); onResetOptions(); }}>
-            Reset options
-          </button>
-        )}
       </div>
 
       {target && (
@@ -467,16 +462,15 @@ export default function QuestionOptionsStep({
         )}
       </div>
 
-      {compatibilityWarning && (
-        <div className="public-questions-compat-warning" role="status">
-          <Info size={15} aria-hidden="true" />
-          <span>{compatibilityWarning}</span>
+      {onResetOptions && (
+        <div className="public-questions-options-reset">
           <button
             type="button"
-            className="public-questions-compat-action"
-            onClick={() => { setBloomTouched(true); setBloom([3, 4]); playSelect?.(); }}
+            className="public-questions-text-button public-questions-options-reset-button"
+            disabled={optionsAreDefault}
+            onClick={() => { setBloomTouched(false); onResetOptions(); }}
           >
-            Use Apply &amp; Analyze
+            Reset question options
           </button>
         </div>
       )}

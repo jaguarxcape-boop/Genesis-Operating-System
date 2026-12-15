@@ -200,8 +200,7 @@ export function useQuestionGeneratorNav({
       });
       return next;
     }, { replace });
-    setStep(nextStep);
-  }, [mode, quantityEdited, suggestedQuantity, setQuantity, setSearchParams, playNavigate, setError, setStep]);
+  }, [mode, quantityEdited, suggestedQuantity, setQuantity, setSearchParams, playNavigate, setError]);
 
   return {
     searchParams,

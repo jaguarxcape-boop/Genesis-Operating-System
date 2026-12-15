@@ -40,6 +40,15 @@ export function normalizeBloomLevels(value, fallback = []) {
   return normalized.length ? normalized : [...fallback]
 }
 
+export function areQuestionOptionsDefault({ questionFormat, quantity, difficulty, bloom, defaultQuestionQuantity }) {
+  const selectedBlooms = normalizeBloomLevels(bloom)
+  return questionFormat === 'multiple_choice'
+    && Number(quantity) === defaultQuestionQuantity
+    && difficulty === 'core'
+    && selectedBlooms.length === DEFAULT_BLOOM_LEVELS.length
+    && selectedBlooms.every((level, index) => level === DEFAULT_BLOOM_LEVELS[index])
+}
+
 export function formatBloomSummary(value) {
   return normalizeBloomLevels(value)
     .map((level) => BLOOM_LABELS[level])

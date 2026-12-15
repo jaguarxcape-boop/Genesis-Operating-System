@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
-  AlertCircle, Archive, ChevronRight, Download, Pencil, Presentation,
+  AlertCircle, Archive, ArrowLeft, ChevronDown, ChevronRight, Download, Pencil, Presentation,
 } from 'lucide-react';
 import {
   cloneSubjectiveParts, isValidSubjectiveQuestion, updateSubjectivePart,
@@ -122,7 +122,31 @@ export default function QuestionReviewStep({
   onGenerateRemainder,
   generatingMissing,
   onOpenHistory,
+  onReturnToGenerator,
 }) {
+  const [actionsOpen, setActionsOpen] = useState(false);
+  const actionsRef = useRef(null);
+  const actionsButtonRef = useRef(null);
+
+  useEffect(() => {
+    if (!actionsOpen) return undefined;
+    const handlePointerDown = (event) => {
+      if (!actionsRef.current?.contains(event.target)) setActionsOpen(false);
+    };
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setActionsOpen(false);
+        actionsButtonRef.current?.focus();
+      }
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [actionsOpen]);
+
   const requestedCount = batch.requested_count ?? batch.quantity;
   const remainingCount = Math.max(0, requestedCount - batch.questions.length);
   return (
@@ -141,16 +165,10 @@ export default function QuestionReviewStep({
           </p>
         </div>
         <div className="public-questions-review-actions">
-          <span>Next steps</span>
-          <div className="public-questions-share-actions" aria-label="Question actions">
-            <button
-              type="button"
-              disabled={!batch.questions.length || editingIndex !== null || exporting}
-              onClick={exportQuestions}
-            >
-              <Download size={18} aria-hidden="true" />
-              {exporting ? 'Making your Word file...' : 'Download Word file'}
-            </button>
+          <button type="button" disabled={editingIndex !== null} onClick={onReturnToGenerator}>
+            <ArrowLeft size={18} aria-hidden="true" /> Question generator
+          </button>
+          <div className="public-questions-review-secondary-actions">
             <button
               type="button"
               className="primary"
@@ -159,9 +177,35 @@ export default function QuestionReviewStep({
             >
               <Presentation size={18} aria-hidden="true" /> Show questions
             </button>
-            <button type="button" onClick={onOpenHistory}>
-              <Archive size={18} aria-hidden="true" /> Past questions
-            </button>
+            <div className="public-questions-review-menu" ref={actionsRef}
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget)) setActionsOpen(false);
+              }}>
+              <button
+                ref={actionsButtonRef}
+                type="button"
+                aria-expanded={actionsOpen}
+                aria-controls="public-questions-review-menu"
+                onClick={() => setActionsOpen((open) => !open)}
+              >
+                More <ChevronDown size={18} aria-hidden="true" />
+              </button>
+              {actionsOpen && (
+                <div id="public-questions-review-menu" className="public-questions-share-actions" aria-label="Question actions">
+                  <button
+                    type="button"
+                    disabled={!batch.questions.length || editingIndex !== null || exporting}
+                    onClick={() => { actionsButtonRef.current?.focus(); setActionsOpen(false); exportQuestions(); }}
+                  >
+                    <Download size={18} aria-hidden="true" />
+                    {exporting ? 'Making your Word file...' : 'Download Word file'}
+                  </button>
+                  <button type="button" onClick={() => { setActionsOpen(false); onOpenHistory(); }}>
+                    <Archive size={18} aria-hidden="true" /> Past questions
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
         <p className="public-questions-review-guidance" role="note">
