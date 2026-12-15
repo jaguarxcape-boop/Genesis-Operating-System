@@ -29,7 +29,8 @@ export default function QuestionProjection({
   batch,
   nextIndicator,
   onClose,
-  onNextIndicator
+  onNextIndicator,
+  onRetryDifficulty,
 }) {
   const dialogRef = useRef(null);
   const questionStageRef = useRef(null);
@@ -653,7 +654,8 @@ export default function QuestionProjection({
     showLeaveConfirm,
     onDismissLeaveConfirm: () => setShowLeaveConfirm(false),
     isTestMode: mode === 'test',
-    isReviewMode
+    isReviewMode,
+    isInteractiveCompletion: showInteractiveCompletion,
   });
 
   if (!currentQuestion) {
@@ -797,12 +799,11 @@ export default function QuestionProjection({
             totalQuestions={totalQuestions}
             completionHeadingRef={completionHeadingRef}
             nextIndicator={nextIndicator}
+            difficulty={batch?.difficulty_level || batch?.difficulty}
             onRestart={handleRestartInteractive}
             onEnd={handleRequestClose}
-            onNextIndicator={() => {
-              onClose?.();
-              onNextIndicator?.(nextIndicator);
-            }}
+            onRetryDifficulty={onRetryDifficulty}
+            onNextIndicator={() => onNextIndicator?.(nextIndicator)}
           />
         ) : (
           <>
@@ -872,7 +873,6 @@ export default function QuestionProjection({
                   type="button"
                   className="projection-next-btn"
                   onClick={() => {
-                    onClose?.();
                     onNextIndicator?.(nextIndicator);
                   }}
                 >

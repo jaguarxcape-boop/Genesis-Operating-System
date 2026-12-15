@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { indicatorIdsForStrand, indicatorIdsForSubStrand, suggestedQuestionCount, updateIndicatorsForStrand } from './questionCoverage.js';
+import { indicatorIdsForStrand, indicatorIdsForSubStrand, nextCurriculumIndicator, suggestedQuestionCount, updateIndicatorsForStrand } from './questionCoverage.js';
 import { areQuestionOptionsDefault } from './QuestionGenerator/constants.js';
 
 test('collects every indicator in a strand without duplicates', () => {
@@ -15,6 +15,26 @@ test('suggests enough questions for coverage within the supported range', () => 
   assert.equal(suggestedQuestionCount(1), 5);
   assert.equal(suggestedQuestionCount(12), 12);
   assert.equal(suggestedQuestionCount(45), 40);
+});
+
+test('finds the next indicator across curriculum boundaries', () => {
+  const tree = { strands: [
+    { name: 'Numbers', sub_strands: [{ name: 'Counting', content_standards: [
+      { code: 'A', indicators: [{ id: 1, code: 'A1' }, { id: 2, code: 'A2' }] },
+      { code: 'B', indicators: [{ id: 3, code: 'B1', description: 'Next topic' }] },
+    ] }] },
+    { name: 'Shapes', sub_strands: [{ name: 'Geometry', content_standards: [
+      { code: 'C', indicators: [{ id: 4, code: 'C1' }] },
+    ] }] },
+  ] };
+  assert.equal(nextCurriculumIndicator(tree, 'A1', 'Maths', 'Basic 5').code, 'A2');
+  assert.deepEqual(nextCurriculumIndicator(tree, 'A2', 'Maths', 'Basic 5'), {
+    id: 3, code: 'B1', description: 'Next topic', strand: 'Numbers',
+    sub_strand: 'Counting', standard: 'B', subject: 'Maths', level: 'Basic 5',
+  });
+  assert.equal(nextCurriculumIndicator(tree, 'B1', 'Maths', 'Basic 5').code, 'C1');
+  assert.equal(nextCurriculumIndicator(tree, 'C1', 'Maths', 'Basic 5'), null);
+  assert.equal(nextCurriculumIndicator(tree, 'missing', 'Maths', 'Basic 5'), null);
 });
 
 test('selects multiple whole strands while preserving refinements in other strands', () => {

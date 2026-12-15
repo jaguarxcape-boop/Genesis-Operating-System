@@ -26,10 +26,12 @@ export function useProjectionKeyboard({
   showLeaveConfirm = false,
   onDismissLeaveConfirm,
   isTestMode = false,
-  isReviewMode = false
+  isReviewMode = false,
+  isInteractiveCompletion = false,
 }) {
   useEffect(() => {
     function handleKeyDown(event) {
+      if (isInteractiveCompletion && event.key !== 'Escape') return;
       // Don't hijack if user is typing in an input or textarea
       const tag = event.target?.tagName?.toLowerCase();
       if (tag === 'input' || tag === 'textarea' || tag === 'select') {
@@ -196,6 +198,7 @@ export function useProjectionKeyboard({
     isBlackout,
     showSettings,
     isTestMode,
-    isReviewMode
+    isReviewMode,
+    isInteractiveCompletion,
   ]);
 }
