@@ -330,6 +330,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     && (mode !== 'mock' || (subject && level && wholeStrands.length > 0 && selectedIndicators.length <= 40));
 
   const suggestedQuantity = suggestedQuestionCount(selectedIndicators.length);
+  const defaultQuestionQuantity = mode === 'mock' ? suggestedQuantity : 5;
   const navigationSuggestedQuantity = suggestedQuantity;
   const target = mode === 'single' ? indicator : mode === 'mock' && level && subject ? {
     code: 'Multi-topic assessment',
@@ -1426,9 +1427,10 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
 
   function focusSelectionSummary() {
     window.requestAnimationFrame(() => {
-      const summary = document.querySelector('.public-questions-impact-summary');
-      summary?.focus();
-      summary?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      const summary = document.querySelector('.public-questions-footer-summary');
+      const focusTarget = summary?.getClientRects().length ? summary : headingRef.current;
+      focusTarget?.focus();
+      focusTarget?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
   }
 
@@ -1653,6 +1655,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             showQuantityError={showQuantityError}
             quantityValidationAttempt={quantityValidationAttempt}
             suggestedQuantity={suggestedQuantity}
+            defaultQuestionQuantity={defaultQuestionQuantity}
             bloom={bloom}
             setBloom={setBloom}
             bloomValid={bloomValid}
@@ -1663,10 +1666,10 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             onResetTopic={handleResetSampleTopic}
             onChangeTopic={() => moveTo(1)}
             onResetOptions={() => {
-              setQuantity(5);
+              setQuantity(defaultQuestionQuantity);
               setQuantityEdited(false);
               setCustomQuestionRange(false);
-              setQuestionFormat('multiple_choice');
+              changeQuestionFormat('multiple_choice');
               setBloom([...DEFAULT_BLOOM_LEVELS]);
               setDifficulty('core');
               setShowQuantityError(false);
@@ -1680,18 +1683,28 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             headingRef={headingRef}
             target={target}
             mode={mode}
+            subject={subject}
+            level={level}
             selectedIndicators={selectedIndicators}
             selectedCoverage={selectedCoverage}
             quantity={quantity}
             questionFormat={questionFormat}
+            setQuestionFormat={changeQuestionFormat}
+            subjectiveAllowed={subjectiveAllowed}
             partLayout={partLayout}
             subquestionPattern={subquestionPattern}
             resolvedSubquestionCount={resolvedSubquestionCount}
             estimatedDurationMinutes={estimatedDurationMinutes}
             bloom={bloom}
+            setBloom={setBloom}
             difficulty={difficulty}
+            setDifficulty={setDifficulty}
+            quantityValid={quantityValid}
+            subquestionPatternValid={subquestionPatternValid}
+            generationOptionsValid={generationOptionsValid}
             moveTo={moveTo}
             editOption={editOption}
+            playSelect={playSelect}
           />
         )}
 
@@ -1717,15 +1730,12 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
           selectionValid={selectionValid}
           quantityValid={generationOptionsValid}
           selectedIndicators={selectedIndicators}
-          selectedCoverage={selectedCoverage}
           quantity={quantity}
           questionFormat={questionFormat}
           bloom={bloom}
           difficulty={difficulty}
-          suggestedQuantity={suggestedQuantity}
           subject={subject}
           level={level}
-          coverageMode={coverageMode}
           wholeStrands={wholeStrands}
           loading={loading}
           switchMode={switchMode}
@@ -1762,6 +1772,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             onGenerateRemainder={generateRemainingQuestions}
             generatingMissing={loading}
             onOpenHistory={openQuestionHistory}
+            onReturnToGenerator={resetSetup}
           />
         )}
 

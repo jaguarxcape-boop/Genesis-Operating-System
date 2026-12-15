@@ -590,7 +590,7 @@ export default function QuestionHistory({
                       onReuse ? onReuse(item.history_id) : onOpen?.(item.history_id)
                     }
                   >
-                    <span>Reuse</span>
+                    <span>Different questions</span>
                     <ArrowUpRight size={15} aria-hidden="true" />
                   </button>
                 </div>

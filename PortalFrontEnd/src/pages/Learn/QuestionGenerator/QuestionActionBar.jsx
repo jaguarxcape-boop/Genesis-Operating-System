@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import {
   ArrowLeft, ArrowRight, LoaderCircle, RefreshCw, Sparkles,
 } from 'lucide-react';
@@ -12,15 +12,12 @@ export default function QuestionActionBar({
   selectionValid,
   quantityValid,
   selectedIndicators,
-  selectedCoverage = [],
   quantity,
   questionFormat = 'multiple_choice',
   bloom = [],
   difficulty = 'core',
-  suggestedQuantity,
   subject,
   level,
-  coverageMode,
   wholeStrands,
   loading,
   switchMode,
@@ -31,11 +28,8 @@ export default function QuestionActionBar({
   generate,
   playNavigate,
 }) {
+  const resetDialogRef = useRef(null);
   if (!mode || step >= 4) return null;
-  const displayedQuantity = questionFormat === 'subjective' && step === 1
-    ? 5
-    : step === 1 ? suggestedQuantity : Number(quantity);
-  const quantityLabel = questionFormat === 'subjective' ? 'main question' : 'question';
   const bloomSummary = formatBloomSummary(bloom);
   const step1Summary = mode === 'mock' && selectedIndicators.length > 0
     ? `${wholeStrands.length} ${wholeStrands.length === 1 ? 'strand' : 'strands'} · ${selectedIndicators.length} ${selectedIndicators.length === 1 ? 'indicator' : 'indicators'} selected`
@@ -44,34 +38,6 @@ export default function QuestionActionBar({
 
   return (
     <div className="public-questions-actions public-questions-workflow-actions">
-      {step !== 1 && step !== 2 && selectedIndicators.length > 0 && (
-        <div className="public-questions-impact-summary" role="group" aria-label="Generation impact summary" aria-live="polite" tabIndex={-1}>
-          <div>
-            <strong>
-              {questionFormat === 'subjective' ? `Questions 1–${displayedQuantity}` : `${displayedQuantity} ${quantityLabel}${displayedQuantity === 1 ? '' : 's'}`}
-            </strong>
-            {mode === 'mock' && (
-              <span>{selectedIndicators.length} indicator{selectedIndicators.length === 1 ? '' : 's'} selected</span>
-            )}
-            {mode === 'mock' && selectedCoverage.length > 0 && (
-              <span className="public-questions-impact-topics">
-                {selectedCoverage.slice(0, 2).map((group) => group.strand).join(' · ')}
-                {selectedCoverage.length > 2 ? ` · +${selectedCoverage.length - 2} strands` : ''}
-              </span>
-            )}
-          </div>
-          {(questionFormat === 'subjective' ? displayedQuantity : Math.max(selectedIndicators.length, displayedQuantity)) >= 20 && (
-            <span className="public-questions-impact-warning">
-              Larger requests use more AI capacity. Review the scope before generating.
-            </span>
-          )}
-          {step > 1 && mode === 'mock' && (
-            <button type="button" className="public-questions-text-button" onClick={() => moveTo(1)}>
-              Change scope
-            </button>
-          )}
-        </div>
-      )}
       {step === 1 && (mode !== 'single' || singleStage === 'indicator') && !selectionValid && (
         <p id="question-selection-hint" className="public-questions-action-hint">
           {mode === 'mock' && selectedIndicators.length > 40
@@ -118,16 +84,20 @@ export default function QuestionActionBar({
         {step > 2 && (
           <button
             type="button"
-            onClick={resetSetup}
+            className="public-questions-text-button public-questions-review-reset"
+            onClick={(event) => {
+              event.currentTarget.focus();
+              resetDialogRef.current?.showModal();
+            }}
             disabled={loading}
             aria-label="Reset current setup"
           >
-            <RefreshCw size={16} aria-hidden="true" /> Reset
+            <RefreshCw size={16} aria-hidden="true" /> Reset setup
           </button>
         )}
 
         {step === 1 && step1Summary && (
-          <span className="public-questions-footer-summary" aria-live="polite">
+          <span className="public-questions-footer-summary" aria-live="polite" tabIndex={-1}>
             {step1Summary}
           </span>
         )}
@@ -166,7 +136,8 @@ export default function QuestionActionBar({
               className="primary"
               type="button"
               onClick={generate}
-              disabled={loading}
+              disabled={loading || !quantityValid}
+              aria-describedby={!quantityValid ? 'review-options-error' : undefined}
             >
               {loading ? (
                 <>
@@ -184,6 +155,21 @@ export default function QuestionActionBar({
           )
         )}
       </div>
+      {step > 2 && (
+        <dialog
+          ref={resetDialogRef}
+          className="public-questions-bulk-dialog public-questions-generation-confirm"
+          aria-labelledby="question-reset-title"
+          aria-describedby="question-reset-description"
+        >
+          <h2 id="question-reset-title">Reset this setup?</h2>
+          <p id="question-reset-description">Your selected topics and question options will be cleared. Saved question sets will not be deleted.</p>
+          <div className="public-questions-bulk-actions">
+            <button type="button" onClick={() => resetDialogRef.current?.close()}>Keep editing</button>
+            <button type="button" className="primary" onClick={() => { resetDialogRef.current?.close(); resetSetup(); }}>Reset setup</button>
+          </div>
+        </dialog>
+      )}
     </div>
   );
 }

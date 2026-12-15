@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import {
-  Archive, ArrowRight, FileText, PanelRightClose, PanelRightOpen, RotateCcw, Sparkles, Target,
+  ArrowRight, FileText, History, PanelRightClose, PanelRightOpen, RotateCcw, Sparkles, Target,
 } from 'lucide-react';
 import QuickStartBanner from './QuickStartBanner';
 import { choiceFlashStyle } from './constants';
@@ -39,110 +39,56 @@ export default function QuestionGeneratorLanding({
   };
 
   return (
-    <div className={`public-questions-landing${recentClassesOpen ? ' recent-classes-open' : ''}`}>
-      <div className="public-questions-landing-main">
-      <div className="public-questions-section-heading public-questions-mode-heading">
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', width: '100%' }}>
-          <h2 ref={headingRef} tabIndex={-1} style={{ flex: 1, minWidth: 0 }}>
+    <div className="public-questions-landing-container">
+      <div className={`public-questions-landing${recentClasses.length ? ' has-recent-classes' : ''}`}>
+        <div className="public-questions-section-heading public-questions-mode-heading">
+          <h2 ref={headingRef} tabIndex={-1}>
             {questionFormat === 'subjective' ? 'Choose topics for your written-response paper' : 'What would you like to check?'}
           </h2>
-          <button type="button" className="public-questions-history-open" onClick={onOpenHistory}>
-            <Archive size={17} aria-hidden="true" />
-            <span>Question history</span>
-            <span className="public-questions-history-count">{historyCount}</span>
-          </button>
           {!showQuickStart && questionFormat !== 'subjective' && (
-            <button
-              type="button"
-              className="quick-start-toggle-chip"
-              onClick={onRestoreQuickStart}
-              aria-label="Try a sample topic"
-            >
-              <Sparkles size={14} aria-hidden="true" />
-              <span>Try a sample topic</span>
-            </button>
+            <div className="public-questions-landing-actions">
+              <button
+                type="button"
+                className="quick-start-toggle-chip"
+                onClick={onRestoreQuickStart}
+                aria-label="Try a sample topic"
+              >
+                <Sparkles size={14} aria-hidden="true" />
+                <span>Try a sample topic</span>
+              </button>
+            </div>
           )}
         </div>
-      </div>
 
-      {showQuickStart && questionFormat !== 'subjective' && (
-        <QuickStartBanner
-          sampleInfo={sampleInfo}
-          onApplySample={onApplySample}
-          onBrowseTopics={handleScrollToChoiceGrid}
-          onDismiss={onDismissQuickStart}
-        />
-      )}
-
-    
-
-      <div className="learn-create-page">
-        <div className="learn-choice-grid learn-choice-grid--two" ref={choiceGridRef}>
-          <button
-            type="button"
-            className="learn-choice-card public-questions-choice-flash"
-            style={choiceFlashStyle(0)}
-            onClick={() => {
-              switchMode('single');
-              advanceSingleStage('subject');
-              setScope('all');
-              setSearch('');
-              setPage(1);
-              playNavigate?.();
-            }}
-          >
-            <span className="learn-choice-card-heading">
-              <span className="learn-choice-icon"><Target size={28} aria-hidden="true" /></span>
-            </span>
-            <strong className="learn-choice-title">Questions on one topic</strong>
-            <span className="learn-choice-description">
-              Create questions about one topic.
-            </span>
-            <span className="learn-choice-details">
-              <strong>Good for:</strong> class checks, homework, and revision.
-            </span>
-            <span className="learn-choice-action">
-              Choose a topic <ArrowRight size={18} aria-hidden="true" />
-            </span>
-          </button>
-
-          <button
-            type="button"
-            className="learn-choice-card public-questions-choice-flash"
-            style={choiceFlashStyle(1)}
-            onClick={() => {
-              switchMode('mock');
-              setScope('all');
-              setSearch('');
-              setPage(1);
-              playNavigate?.();
-            }}
-          >
-            <span className="learn-choice-card-heading">
-              <span className="learn-choice-icon"><FileText size={28} aria-hidden="true" /></span>
-            </span>
-            <strong className="learn-choice-title">Questions on several topics</strong>
-            <span className="learn-choice-description">
-              Choose topics for one test. Keep to one class and subject.
-            </span>
-            <span className="learn-choice-details">
-              <strong>Good for:</strong> topic tests, mock exams, and end-of-term revision.
-            </span>
-            <span className="learn-choice-action">
-              Choose topics <ArrowRight size={18} aria-hidden="true" />
-            </span>
-          </button>
-        </div>
-      </div>
-      </div>
-      {recentClasses.length > 0 && (
-        <aside className="public-questions-recent-drawer" aria-label="Recent teaching classes">
-          <button type="button" className="public-questions-recent-toggle" aria-expanded={recentClassesOpen} aria-controls="public-questions-recent-list" onClick={() => setRecentClassesOpen((open) => !open)} title={recentClassesOpen ? 'Close recent classes' : 'Open recent classes'}>
-            {recentClassesOpen ? <PanelRightClose size={19} aria-hidden="true" /> : <PanelRightOpen size={19} aria-hidden="true" />}
-            <span className="public-questions-recent-toggle-label">Recent classes</span>
-            <span className="public-questions-recent-count">{recentClasses.length}</span>
-          </button>
-          {recentClassesOpen && (
+        <aside className="public-questions-recent-drawer" aria-label="Question shortcuts">
+          <div className="public-questions-shortcuts">
+            <button
+              type="button"
+              className="public-questions-shortcut public-questions-recent-toggle"
+              aria-label={`Recent classes (${recentClasses.length})`}
+              aria-expanded={recentClasses.length > 0 && recentClassesOpen}
+              aria-controls={recentClasses.length > 0 && recentClassesOpen ? 'public-questions-recent-list' : undefined}
+              disabled={!recentClasses.length}
+              onClick={() => setRecentClassesOpen((open) => !open)}
+              title={recentClasses.length ? 'Recent classes' : 'No recent classes yet'}
+            >
+              {recentClassesOpen && recentClasses.length > 0
+                ? <PanelRightClose size={20} aria-hidden="true" />
+                : <PanelRightOpen size={20} aria-hidden="true" />}
+              {recentClasses.length > 0 && <span className="public-questions-shortcut-count" aria-hidden="true">{recentClasses.length}</span>}
+            </button>
+            <button
+              type="button"
+              className="public-questions-shortcut public-questions-history-open"
+              onClick={onOpenHistory}
+              aria-label={`Question history (${historyCount} saved)`}
+              title="Question history"
+            >
+              <History size={20} aria-hidden="true" />
+              {historyCount > 0 && <span className="public-questions-shortcut-count" aria-hidden="true">{historyCount}</span>}
+            </button>
+          </div>
+          {recentClasses.length > 0 && recentClassesOpen && (
             <div className="public-questions-recent-drawer-content" id="public-questions-recent-list">
               <div className="public-questions-recent-drawer-heading"><RotateCcw size={15} aria-hidden="true" /><span>Pick up where you left off</span></div>
               <div className="public-questions-recent-pills">
@@ -155,7 +101,77 @@ export default function QuestionGeneratorLanding({
             </div>
           )}
         </aside>
-      )}
+
+        <div className="public-questions-landing-main">
+          {showQuickStart && questionFormat !== 'subjective' && (
+            <QuickStartBanner
+              sampleInfo={sampleInfo}
+              onApplySample={onApplySample}
+              onBrowseTopics={handleScrollToChoiceGrid}
+              onDismiss={onDismissQuickStart}
+            />
+          )}
+
+          <div className="learn-create-page">
+            <div className="learn-choice-grid learn-choice-grid--two" ref={choiceGridRef}>
+              <button
+                type="button"
+                className="learn-choice-card public-questions-choice-flash"
+                style={choiceFlashStyle(0)}
+                onClick={() => {
+                  switchMode('single');
+                  advanceSingleStage('subject');
+                  setScope('all');
+                  setSearch('');
+                  setPage(1);
+                  playNavigate?.();
+                }}
+              >
+                <span className="learn-choice-card-heading">
+                  <span className="learn-choice-icon"><Target size={28} aria-hidden="true" /></span>
+                </span>
+                <strong className="learn-choice-title">Questions on one topic</strong>
+                <span className="learn-choice-description">
+                  Create questions about one topic.
+                </span>
+                <span className="learn-choice-details">
+                  <strong>Good for:</strong> class checks, homework, and revision.
+                </span>
+                <span className="learn-choice-action">
+                  Choose a topic <ArrowRight size={18} aria-hidden="true" />
+                </span>
+              </button>
+
+              <button
+                type="button"
+                className="learn-choice-card public-questions-choice-flash"
+                style={choiceFlashStyle(1)}
+                onClick={() => {
+                  switchMode('mock');
+                  setScope('all');
+                  setSearch('');
+                  setPage(1);
+                  playNavigate?.();
+                }}
+              >
+                <span className="learn-choice-card-heading">
+                  <span className="learn-choice-icon"><FileText size={28} aria-hidden="true" /></span>
+                </span>
+                <strong className="learn-choice-title">Questions on several topics</strong>
+                <span className="learn-choice-description">
+                  Choose topics for one test. Keep to one class and subject.
+                </span>
+                <span className="learn-choice-details">
+                  <strong>Good for:</strong> topic tests, mock exams, and end-of-term revision.
+                </span>
+                <span className="learn-choice-action">
+                  Choose topics <ArrowRight size={18} aria-hidden="true" />
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
