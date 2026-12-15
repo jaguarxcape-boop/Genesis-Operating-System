@@ -15,6 +15,26 @@ export function suggestedQuestionCount(indicatorCount) {
   return Math.min(40, Math.max(5, indicatorCount));
 }
 
+export function curriculumIndicatorsInOrder(tree, subject, level) {
+  return (tree?.strands || []).flatMap((strand) => (strand.sub_strands || []).flatMap((subStrand) => (
+    (subStrand.content_standards || []).flatMap((standard) => (standard.indicators || []).map((indicator) => ({
+      ...indicator,
+      strand: strand.name,
+      sub_strand: subStrand.name,
+      standard: standard.code,
+      subject,
+      level,
+    })))
+  )));
+}
+
+export function nextCurriculumIndicator(tree, code, subject, level) {
+  if (!code) return null;
+  const indicators = curriculumIndicatorsInOrder(tree, subject, level);
+  const index = indicators.findIndex((indicator) => indicator.code === code);
+  return index < 0 ? null : indicators[index + 1] || null;
+}
+
 export function summarizeIndicatorCoverage(indicators = []) {
   const strands = new Map();
   indicators.forEach((indicator) => {

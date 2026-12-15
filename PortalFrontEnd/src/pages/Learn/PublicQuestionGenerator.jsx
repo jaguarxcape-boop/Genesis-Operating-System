@@ -5,7 +5,10 @@ import { fetchCurriculumCatalog, fetchCurriculumTree } from '../../api/staff/les
 import { useSound } from '../../hooks/useSound';
 import QuestionProjection from './QuestionProjection';
 import CurriculumSearchEngine from './CurriculumSearchEngine';
-import { summarizeIndicatorCoverage, suggestedQuestionCount } from './questionCoverage';
+import {
+  curriculumIndicatorsInOrder, indicatorIdsForStrand, nextCurriculumIndicator,
+  summarizeIndicatorCoverage, suggestedQuestionCount,
+} from './questionCoverage';
 import { getPublicQuestionVisitorId, recordQuestionEvent, recordQuestionTiming } from '../../utils/publicQuestionAnalytics';
 import {
   getRecentClasses, recordClassContext, recordLastBatch, getLastBatch, syncRecentGenerationsFromServer,
@@ -140,6 +143,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   const [coverageMode, setCoverageMode] = useState(null);
   const [wholeStrandIds, setWholeStrandIds] = useState([]);
   const [tree, setTree] = useState(null);
+  const [treeContext, setTreeContext] = useState(null);
   const [treeError, setTreeError] = useState('');
   const [treeAttempt, setTreeAttempt] = useState(0);
   const [strandId, setStrandId] = useState(() => {
@@ -211,6 +215,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   const generationDialogRef = useRef(null);
   const generationConfirmDialogRef = useRef(null);
   const generationInFlightRef = useRef(false);
+  const projectionPreparationRef = useRef(0);
   const editTextRef = useRef(null);
   const editButtonRefs = useRef([]);
   const restoreEditFocusRef = useRef(null);
@@ -374,32 +379,14 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     }
   };
 
-  // Next sibling indicator resolution
   const nextIndicator = useMemo(() => {
-    if (!batch?.indicator?.code || !tree) return null;
-    const batchCode = batch.indicator.code;
-    for (const st of tree.strands || []) {
-      for (const sub of st.sub_strands || []) {
-        for (const cs of sub.content_standards || []) {
-          const idx = cs.indicators.findIndex((ind) => ind.code === batchCode);
-          if (idx !== -1 && idx < cs.indicators.length - 1) {
-            const next = cs.indicators[idx + 1];
-            return {
-              id: next.id,
-              code: next.code,
-              description: next.description,
-              strand: st.name,
-              sub_strand: sub.name,
-              standard: cs.code,
-              subject: batch.indicator.subject || subject,
-              level: batch.indicator.level || level,
-            };
-          }
-        }
-      }
-    }
-    return null;
-  }, [batch?.indicator?.code, tree, subject, level]);
+    const batchSubject = batch?.subject || batch?.indicator?.subject;
+    const batchLevel = batch?.level || batch?.indicator?.level;
+    if (batch?.scope === 'mock' || (batch?.selectedIndicators?.length || 0) > 1
+      || !batchSubject || !batchLevel
+      || treeContext?.subject !== batchSubject || treeContext?.level !== batchLevel) return null;
+    return nextCurriculumIndicator(tree, batch?.indicator?.code, batchSubject, batchLevel);
+  }, [batch, tree, treeContext]);
 
   const hasDraft = loading || editingIndex !== null || Boolean(storageError) || (step !== 4 && (Boolean(indicator) || selectedIds.length > 0 || (mode === 'single' && singleStage !== 'subject')));
 
@@ -807,6 +794,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     fetchCurriculumTree({ level, subject }).then((data) => {
       if (active) {
         setTree(data);
+        setTreeContext({ subject, level });
         setTreeError('');
       }
     }).catch((err) => {
@@ -815,6 +803,10 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     });
     return () => { active = false; };
   }, [mode, level, subject, treeAttempt]);
+
+  useEffect(() => {
+    if (!projecting) projectionPreparationRef.current += 1;
+  }, [projecting]);
 
   function editOption(fieldId) {
     optionFocusRef.current = fieldId;
@@ -1226,6 +1218,93 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     setIndicator(nextInd);
     setError('');
     setStep(2);
+  }
+
+  async function prepareProjectionRetry(nextDifficulty) {
+    const requestId = ++projectionPreparationRef.current;
+    const batchSubject = batch?.subject || batch?.indicator?.subject;
+    const batchLevel = batch?.level || batch?.indicator?.level;
+    const isSingle = batch?.scope !== 'mock' && (batch?.selectedIndicators?.length || 0) <= 1
+      && Boolean(batch?.indicator?.code);
+    const savedIndicators = isSingle ? [batch.indicator] : batch?.selectedIndicators || [];
+    const savedQuantity = Number(batch?.requested_count ?? batch?.quantity ?? batch?.questions?.length);
+    if (!batchSubject || !batchLevel || !savedIndicators.length) {
+      throw new Error('This set does not include enough curriculum details to prepare another set.');
+    }
+    if (!Number.isInteger(savedQuantity) || savedQuantity < 1 || savedQuantity > 40) {
+      throw new Error('This set has an invalid question count. Open question options to choose a new count.');
+    }
+
+    let retryTree = treeContext?.subject === batchSubject && treeContext?.level === batchLevel ? tree : null;
+    if (!retryTree) retryTree = await fetchCurriculumTree({ subject: batchSubject, level: batchLevel });
+    if (requestId !== projectionPreparationRef.current) return;
+    const available = curriculumIndicatorsInOrder(retryTree, batchSubject, batchLevel);
+    const restoredIndicators = savedIndicators.map((saved) => available.find((item) => (
+      (saved.id != null && String(item.id) === String(saved.id))
+      || (saved.code && item.code === saved.code)
+    )));
+    if (restoredIndicators.some((item) => !item)) {
+      throw new Error('Some indicators from this set are no longer available. Choose the topics again to continue.');
+    }
+    const restoredIds = restoredIndicators.map((item) => item.id);
+    const restoredStrands = (retryTree.strands || [])
+      .filter((strand) => indicatorIdsForStrand(strand).some((id) => restoredIds.includes(id)))
+      .map((strand) => String(strand.id));
+    if (!isSingle && !restoredStrands.length) {
+      throw new Error('Could not restore the topics in this set. Choose the topics again to continue.');
+    }
+
+    const format = batch.question_format === 'subjective' ? 'subjective' : 'multiple_choice';
+    const partCount = Number(batch.subquestion_count);
+    setTree(retryTree);
+    setTreeContext({ subject: batchSubject, level: batchLevel });
+    setSubject(batchSubject);
+    setLevel(batchLevel);
+    setDepartment(batch.department || '');
+    setMode(isSingle ? 'single' : 'mock');
+    setSingleStage('indicator');
+    setIndicator(isSingle ? restoredIndicators[0] : null);
+    setSelectedIds(isSingle ? [] : restoredIds);
+    setWholeStrandIds(isSingle ? [] : restoredStrands);
+    setQuantity(savedQuantity);
+    setQuantityEdited(true);
+    setCustomQuestionRange(![5, 10, 15].includes(savedQuantity));
+    setQuestionFormat(format);
+    setPartLayout(batch.part_layout === 'lettered' ? 'lettered' : 'nested');
+    setSubquestionPattern(Number.isInteger(partCount) && partCount >= 2 && partCount <= 12
+      ? ([2, 3, 4].includes(partCount) ? String(partCount) : 'custom') : 'auto');
+    if (partCount >= 2 && partCount <= 12) setCustomSubquestionCount(String(partCount));
+    setBloom(normalizeBloomLevels(batch.bloom_levels ?? batch.bloom_level ?? batch.bloom, DEFAULT_BLOOM_LEVELS));
+    setDifficulty(nextDifficulty);
+    setAdvancedOptionsOpen(format === 'subjective');
+    setIsSampleActive(false);
+    setError('');
+    setSearchParams((previous) => {
+      const next = new URLSearchParams(previous);
+      next.delete('view');
+      next.delete('coverage_step');
+      next.delete('strand');
+      next.delete('sub_strand');
+      next.delete('standard');
+      next.set('step', '2');
+      next.set('mode', isSingle ? 'single' : 'mock');
+      next.set('subject', batchSubject);
+      next.set('level', batchLevel);
+      if (batch.department) next.set('department', batch.department);
+      else next.delete('department');
+      if (isSingle) {
+        next.set('stage', 'indicator');
+        next.set('indicator', restoredIndicators[0].code);
+      } else {
+        next.delete('stage');
+        next.delete('indicator');
+      }
+      if (format === 'subjective') next.set('format', 'subjective');
+      else next.delete('format');
+      return next;
+    });
+    setProjecting(false);
+    playNavigate?.();
   }
 
   async function refreshHistorySummaries() {
@@ -1782,6 +1861,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             nextIndicator={nextIndicator}
             onClose={handleCloseProjection}
             onNextIndicator={prepareNextIndicator}
+            onRetryDifficulty={prepareProjectionRetry}
             playNavigate={playNavigate}
             playClick={playClick}
           />
