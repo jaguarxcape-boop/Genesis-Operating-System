@@ -1,10 +1,5 @@
 /* Small, scoped finishing rules for the material step and its persistent dock. */
 
-/* Step 1 has no breadcrumb content until the teacher advances. Avoid an empty strip. */
-.learner-plan-wizard .wizard-breadcrumbs:empty {
-  display: none;
-}
-
 @media (min-width: 861px) {
   .material-type-step .step-section-title {
     font-size: clamp(2rem, 3vw, 2.5rem);
@@ -78,9 +73,16 @@
   }
 
   .nav-dock-center {
+    align-items: center;
+    flex-direction: column;
+    gap: 8px;
     min-width: 0;
     width: 100%;
     justify-content: stretch;
+  }
+
+  .nav-dock-drafts-trigger {
+    display: inline-flex;
   }
 
   .nav-dock-stepper {

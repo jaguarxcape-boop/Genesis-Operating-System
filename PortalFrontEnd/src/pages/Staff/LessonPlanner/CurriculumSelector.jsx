@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { createPortal } from 'react-dom';
 import {
   BookOpen,
   Layers,
@@ -20,12 +21,12 @@ import {
   GripVertical,
   ArrowRight,
   ArrowLeft,
-  RotateCcw,
   Plus,
   X,
   GraduationCap,
   CalendarDays,
   History,
+  ImagePlus,
 } from 'lucide-react';
 import { fetchCurriculumCatalog, fetchCurriculumTree, generateLearnerNotesIndicators, generateIndicatorBasedLessonIndicators, suggestPerformanceIndicators } from '../../../api/staff/lessons';
 import { generateLearnerNotesIndicatorsPublic, generateIndicatorBasedLessonIndicatorsPublic, suggestPerformanceIndicatorsPublic } from '../../../api/public/lessons';
@@ -39,11 +40,11 @@ import Step3AcademicWeek from './CurriculumWizard/Step3AcademicWeek';
 import StepTermStream from './CurriculumWizard/StepTermStream';
 import Step4TopicCascade from './CurriculumWizard/Step4TopicCascade';
 import Step5Indicators from './CurriculumWizard/Step5Indicators';
+import TeacherSourceUpload from './CurriculumWizard/TeacherSourceUpload';
 import Step6TeachingTime from './CurriculumWizard/Step6TeachingTime';
 import Step7ClassDetails from './CurriculumWizard/Step7ClassDetails';
 import Step8ReviewGenerate from './CurriculumWizard/Step8ReviewGenerate';
 import { getSourceMaterialTypes } from './CurriculumWizard/sourceMaterialTypes';
-import WizardBreadcrumbs from './CurriculumWizard/WizardBreadcrumbs';
 import ActionVerbPicker from './CurriculumWizard/ActionVerbPicker';
 import SharedCoverageOutcomes from './CurriculumWizard/SharedCoverageOutcomes';
 import {
@@ -54,7 +55,6 @@ import {
 import './CurriculumSelector.css';
 import './CurriculumWizard/styles/wizard-visual-polish.css';
 
-const DRAFT_STORAGE_KEY = 'genesis_learner_plan_draft';
 const WEEK_PREFERENCES_STORAGE_KEY = 'genesis_lesson_week_preferences';
 const WIZARD_STEP_VERSION = 6;
 
@@ -69,6 +69,76 @@ const SOURCE_MATERIAL_TYPES = [
   'data_chart', 'manipulatives', 'model', 'apparatus', 'map', 'document',
   'artefact', 'other',
 ];
+
+function normalizeSourcePreview(preview) {
+  if (!preview || typeof preview !== 'object' || Array.isArray(preview)) return null;
+  const sources = Array.isArray(preview.sources)
+    ? preview.sources
+      .filter((source) => (
+        source &&
+        typeof source.filename === 'string' &&
+        ['image', 'document'].includes(source.kind) &&
+        ['success', 'failed'].includes(source.status)
+      ))
+      .map((source, index) => ({
+        index: Number.isInteger(source.index) ? source.index : index,
+        sourceId: typeof source.sourceId === 'string' ? source.sourceId : '',
+        filename: source.filename,
+        kind: source.kind,
+        status: source.status,
+        content: typeof source.content === 'string' ? source.content : '',
+        extractedContent: typeof source.extractedContent === 'string'
+          ? source.extractedContent
+          : (typeof source.content === 'string' ? source.content : ''),
+        error: typeof source.error === 'string' ? source.error : '',
+      }))
+    : [];
+  const content = typeof preview.content === 'string' ? preview.content : '';
+  return {
+    files: Array.isArray(preview.files)
+      ? preview.files.filter((filename) => typeof filename === 'string')
+      : sources.filter((source) => source.status === 'success').map((source) => source.filename),
+    sources,
+    content,
+    totalCharacters: Number.isFinite(preview.totalCharacters)
+      ? preview.totalCharacters
+      : content.length,
+  };
+}
+
+const INDICATOR_SOURCE_IDENTITY_FIELDS = [
+  'subject',
+  'level',
+  'strand_code',
+  'sub_strand_code',
+  'content_standard_code',
+  'indicator_code',
+];
+
+function normalizeIndicatorSourceIdentity(identity) {
+  if (!identity || typeof identity !== 'object' || Array.isArray(identity)) return null;
+  const normalized = {};
+  for (const field of INDICATOR_SOURCE_IDENTITY_FIELDS) {
+    if (typeof identity[field] !== 'string' || !identity[field].trim()) return null;
+    normalized[field] = identity[field].trim();
+  }
+  return normalized;
+}
+
+function getIndicatorSourceKey(identity) {
+  return JSON.stringify(INDICATOR_SOURCE_IDENTITY_FIELDS.map((field) => identity[field]));
+}
+
+function normalizeIndicatorSourceMaterials(materials) {
+  if (!materials || typeof materials !== 'object' || Array.isArray(materials)) return {};
+  return Object.entries(materials).reduce((normalized, [key, entry]) => {
+    const identity = normalizeIndicatorSourceIdentity(entry?.identity);
+    const preview = normalizeSourcePreview(entry?.preview);
+    if (!identity || !preview || getIndicatorSourceKey(identity) !== key) return normalized;
+    normalized[key] = { identity, preview };
+    return normalized;
+  }, {});
+}
 
 function SelectionList({ id, options, value, onChange, ariaLabel, className = '' }) {
   return (
@@ -167,23 +237,6 @@ const loadWeekPreferences = () => {
   }
 };
 
-const loadSavedDraft = () => {
-  try {
-    const localRaw = localStorage.getItem(DRAFT_STORAGE_KEY);
-    if (localRaw) return JSON.parse(localRaw);
-
-    const raw = sessionStorage.getItem(DRAFT_STORAGE_KEY);
-    if (!raw) return null;
-    const migratedDraft = JSON.parse(raw);
-    localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(migratedDraft));
-    sessionStorage.removeItem(DRAFT_STORAGE_KEY);
-    return raw ? JSON.parse(raw) : null;
-  } catch (err) {
-    console.warn('Failed to parse learner plan draft:', err);
-    return null;
-  }
-};
-
 // Step metadata for the progress bar
 const LESSON_PLAN_STEPS = [
   { id: 1, label: 'Material Type' },
@@ -207,16 +260,25 @@ const LEARNER_NOTES_STEPS = [
 
 export default function CurriculumSelector({
   initialDocType = null,
+  initialDraft: providedInitialDraft = null,
+  draftId,
   isPublic = false,
   onGenerate,
+  onDraftUpdate,
+  onStartNewDraft,
+  onOpenDraftLibrary,
+  draftLibraryCount = 0,
+  isDraftLibraryOpen = false,
   onTreeLoaded,
   isGenerating,
   generateError,
   generationProgress,
   onClearError,
-  onRetry,
   rateLimitBlocked = false,
   onDraftStateChange,
+  draftSaveStatus = 'saved',
+  draftSaveError = '',
+  onDismissDraftSaveError,
 }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const [generationHistory, setGenerationHistory] = useState(() => (
@@ -262,12 +324,12 @@ export default function CurriculumSelector({
       document.removeEventListener('pointerdown', closeOnOutsideClick);
     };
   }, [isGenerationHistoryOpen]);
-  const storedDraft = useMemo(() => loadSavedDraft(), []);
   const weekPreferences = useMemo(() => loadWeekPreferences(), []);
   const defaultWeekDates = useMemo(() => getCurrentWeekDates(), []);
-  const initialDraft = initialDocType && storedDraft?.docType !== initialDocType
+  const initialDraft = initialDocType && providedInitialDraft?.docType &&
+    providedInitialDraft.docType !== initialDocType
     ? null
-    : storedDraft;
+    : providedInitialDraft;
   const startsWithLearnerNotes = (initialDocType || initialDraft?.docType) === 'learner_notes';
 
   // Clamp the restored draft step or URL param to the current wizard.
@@ -279,7 +341,9 @@ export default function CurriculumSelector({
       if (param >= 1 && param <= 9) rawStep = param;
     } catch {}
 
-    const s = rawStep !== null ? rawStep : initialDraft?.activeStep;
+    const s = Number.isInteger(initialDraft?.activeStep)
+      ? initialDraft.activeStep
+      : rawStep;
     const restoredStep = [WIZARD_STEP_VERSION, 5].includes(initialDraft?.wizardStepVersion)
       ? s
       : initialDraft?.wizardStepVersion === 4
@@ -305,6 +369,7 @@ export default function CurriculumSelector({
   const [loadingTree, setLoadingTree] = useState(false);
   const [loadingCatalog, setLoadingCatalog] = useState(true);
   const [treeError, setTreeError] = useState(null);
+  const [treeErrorAction, setTreeErrorAction] = useState(null);
 
   // Cascading Selection State
   const [selectedStrandCode, setSelectedStrandCode] = useState(initialDraft?.selectedStrandCode || '');
@@ -317,6 +382,7 @@ export default function CurriculumSelector({
       ? initialDraft.selectedIndicatorCodes
       : (initialDraft?.selectedIndicatorCode ? [initialDraft.selectedIndicatorCode] : [])
   ));
+  const [showMissingPerformanceIndicatorError, setShowMissingPerformanceIndicatorError] = useState(false);
   const [mobileIndicatorsExpanded, setMobileIndicatorsExpanded] = useState(true);
   const [collapsedStandardCodes, setCollapsedStandardCodes] = useState({});
   const [activeStandardCode, setActiveStandardCode] = useState('');
@@ -359,6 +425,7 @@ export default function CurriculumSelector({
   );
   const [isDraftingPerformanceIndicators, setIsDraftingPerformanceIndicators] = useState(false);
   const [performanceIndicatorError, setPerformanceIndicatorError] = useState('');
+  const [performanceIndicatorErrorAction, setPerformanceIndicatorErrorAction] = useState(null);
   const [performanceIndicatorRetryAfter, setPerformanceIndicatorRetryAfter] = useState(null);
   const [performanceIndicatorRateLimited, setPerformanceIndicatorRateLimited] = useState(false);
   const [durationMinutes, setDurationMinutes] = useState(initialDraft?.durationMinutes || 60);
@@ -376,6 +443,15 @@ export default function CurriculumSelector({
       content: typeof saved.content === 'string' ? saved.content : '',
     };
   });
+  const [legacySourcePreview, setLegacySourcePreview] = useState(() => (
+    normalizeSourcePreview(initialDraft?.sourcePreview)
+  ));
+  const [indicatorSourceMaterials, setIndicatorSourceMaterials] = useState(() => (
+    normalizeIndicatorSourceMaterials(initialDraft?.indicatorSourceMaterials)
+  ));
+  const hasLegacySourceMaterial = Boolean(
+    legacySourcePreview?.content?.trim() || legacySourcePreview?.sources?.length,
+  );
   const updateTeacherSourceMaterial = (updates) => {
     setTeacherSourceMaterial((current) => ({ ...current, ...updates }));
   };
@@ -390,6 +466,10 @@ export default function CurriculumSelector({
   const [aiSuggestingForCode, setAiSuggestingForCode] = useState(null);
   const [isAddingForCode, setIsAddingForCode] = useState(null);
   const [newPiText, setNewPiText] = useState('');
+  const [editingIndicatorCode, setEditingIndicatorCode] = useState('');
+  const [pendingIndicatorSwitch, setPendingIndicatorSwitch] = useState(null);
+  const indicatorEditorDialogRef = useRef(null);
+  const indicatorSwitchDialogRef = useRef(null);
   const performanceIndicatorInputRefs = useRef(new Map());
   const setPerformanceIndicatorInputRef = (key) => (element) => {
     if (element) performanceIndicatorInputRefs.current.set(key, element);
@@ -403,6 +483,46 @@ export default function CurriculumSelector({
   const dragRef = useRef(null);
 
   const [isEditingObjective, setIsEditingObjective] = useState(false);
+
+  useEffect(() => {
+    const dialog = indicatorEditorDialogRef.current;
+    if (!editingIndicatorCode || !dialog) return undefined;
+
+    const previousFocus = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    if (!dialog.open) dialog.showModal();
+    dialog.querySelector('button')?.focus();
+
+    const desktopViewport = window.matchMedia('(min-width: 769px)');
+    const handleViewportChange = (event) => {
+      if (!event.matches) setEditingIndicatorCode('');
+    };
+    desktopViewport.addEventListener('change', handleViewportChange);
+
+    return () => {
+      desktopViewport.removeEventListener('change', handleViewportChange);
+      if (dialog.open) dialog.close();
+      document.body.style.overflow = previousOverflow;
+      if (previousFocus instanceof HTMLElement) previousFocus.focus();
+    };
+  }, [editingIndicatorCode]);
+
+  useEffect(() => {
+    const dialog = indicatorSwitchDialogRef.current;
+    if (!dialog) return;
+    if (pendingIndicatorSwitch && !dialog.open) dialog.showModal();
+    else if (!pendingIndicatorSwitch && dialog.open) dialog.close();
+  }, [pendingIndicatorSwitch]);
+
+  useEffect(() => {
+    if (
+      editingIndicatorCode &&
+      !selectedIndicatorCodes.includes(editingIndicatorCode)
+    ) {
+      setEditingIndicatorCode('');
+    }
+  }, [editingIndicatorCode, selectedIndicatorCodes]);
   const [objectiveApplied, setObjectiveApplied] = useState(Boolean(initialDraft?.performanceIndicatorsApproved));
   const [performanceIndicatorsExpanded, setPerformanceIndicatorsExpanded] = useState(
     Boolean(initialDraft?.approvedPerformanceIndicators?.length)
@@ -412,6 +532,7 @@ export default function CurriculumSelector({
   const progressStepIndex = Math.max(0, visibleSteps.findIndex((step) => step.id === activeStep));
 
   const hasMeaningfulDraft = Boolean(
+    docType ||
     activeStep > 1 ||
     selectedLevel ||
     selectedSubject ||
@@ -424,6 +545,9 @@ export default function CurriculumSelector({
     teacherSourceMaterial.mode !== 'not_required' ||
     teacherSourceMaterial.title.trim() ||
     teacherSourceMaterial.content.trim() ||
+    legacySourcePreview?.content?.trim() ||
+    legacySourcePreview?.sources?.length ||
+    Object.keys(indicatorSourceMaterials).length > 0 ||
     targetPerformanceIndicator.trim(),
   );
 
@@ -477,10 +601,8 @@ export default function CurriculumSelector({
       if (!stepContainer) return;
 
       const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      const breadcrumb = wizardTopRef.current?.querySelector('.wizard-breadcrumbs');
-      const breadcrumbHeight = breadcrumb?.getBoundingClientRect().height || 0;
       const stepTop = stepContainer.getBoundingClientRect().top;
-      const top = stepTop + window.scrollY - breadcrumbHeight - 12;
+      const top = stepTop + window.scrollY - 12;
       window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? 'auto' : 'smooth' });
     });
 
@@ -505,8 +627,12 @@ export default function CurriculumSelector({
 
   const handleResetForm = () => {
     if (isGenerating || isDraftingPerformanceIndicators) return;
-    const confirmed = window.confirm('Start a new form? This clears the selections and entries in your current draft.');
+    const confirmed = window.confirm('Start a new draft? Your current draft will be saved in the draft library.');
     if (!confirmed) return;
+    if (onStartNewDraft) {
+      onStartNewDraft();
+      return;
+    }
 
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
@@ -528,6 +654,7 @@ export default function CurriculumSelector({
     setSelectedContentStandardCode('');
     setSelectedIndicatorCode('');
     setSelectedIndicatorCodes([]);
+    setShowMissingPerformanceIndicatorError(false);
     setMobileIndicatorsExpanded(true);
     setWeekNumber(getCalendarWeekNumber(week.start));
     setTerm('');
@@ -543,21 +670,19 @@ export default function CurriculumSelector({
     setCoverageOverrides({});
     setIsDraftingPerformanceIndicators(false);
     setPerformanceIndicatorError('');
+    setPerformanceIndicatorErrorAction(null);
     setPerformanceIndicatorRetryAfter(null);
     setPerformanceIndicatorRateLimited(false);
     setDurationMinutes(60);
     setClassSize(35);
     setTeacherNotes('');
     setTeacherSourceMaterial({ ...EMPTY_TEACHER_SOURCE });
+    setLegacySourcePreview(null);
+    setIndicatorSourceMaterials({});
     setDocType(initialDocType || null);
     setIsEditingObjective(false);
     setObjectiveApplied(false);
     if (onClearError) onClearError();
-    try {
-      localStorage.removeItem(DRAFT_STORAGE_KEY);
-    } catch {
-      // Keep reset usable when browser storage is unavailable.
-    }
     requestAnimationFrame(() => {
       document.querySelector('.learner-plan-wizard .wizard-step-container')
         ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -582,42 +707,41 @@ export default function CurriculumSelector({
 
   // Persist setup drafts across refreshes, tabs, and navigation until generation starts.
   useEffect(() => {
-    if (isGenerating) return undefined;
-    try {
-      localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify({
-        wizardStepVersion: WIZARD_STEP_VERSION,
-        activeStep,
-        selectedLevel,
-        selectedSubject,
-        selectedStrandCode,
-        selectedSubStrandCode,
-        selectedContentStandardCode,
-        selectedIndicatorCode,
-        selectedIndicatorCodes,
-        weekNumber,
-        lessonNumber,
-        totalLessons,
-        exemplarScope,
-        targetPerformanceIndicator,
-        coverageOverrides,
-        approvedPerformanceIndicators: targetPerformanceIndicator.split('\n').map((item) => item.trim()).filter(Boolean),
-        performanceIndicatorsApproved: objectiveApplied,
-        objectiveApplied,
-        durationMinutes,
-        classSize,
-        teacherNotes,
-        teacherSourceMaterial,
-        docType,
-        term,
-        dateRangeStart,
-        dateRangeEnd,
-        lessonCountMode,
-        requestedLessonCount,
-        teachingDays,
-      }));
-    } catch (e) {
-      // storage quota or private mode fail-safe
-    }
+    if (isGenerating || !hasMeaningfulDraft || !draftId || !onDraftUpdate) return undefined;
+    onDraftUpdate(draftId, {
+      wizardStepVersion: WIZARD_STEP_VERSION,
+      activeStep,
+      selectedLevel,
+      selectedSubject,
+      selectedStrandCode,
+      selectedSubStrandCode,
+      selectedContentStandardCode,
+      selectedIndicatorCode,
+      selectedIndicatorCodes,
+      weekNumber,
+      lessonNumber,
+      totalLessons,
+      exemplarScope,
+      targetPerformanceIndicator,
+      coverageOverrides,
+      approvedPerformanceIndicators: targetPerformanceIndicator.split('\n').map((item) => item.trim()).filter(Boolean),
+      performanceIndicatorsApproved: objectiveApplied,
+      objectiveApplied,
+      durationMinutes,
+      classSize,
+      teacherNotes,
+      teacherSourceMaterial,
+      sourcePreview: normalizeSourcePreview(legacySourcePreview),
+      indicatorSourceMaterials: normalizeIndicatorSourceMaterials(indicatorSourceMaterials),
+      docType,
+      term,
+      dateRangeStart,
+      dateRangeEnd,
+      lessonCountMode,
+      requestedLessonCount,
+      teachingDays,
+    });
+    return undefined;
   }, [
     activeStep, selectedLevel, selectedSubject, selectedStrandCode,
     selectedSubStrandCode, selectedContentStandardCode, selectedIndicatorCode,
@@ -626,7 +750,8 @@ export default function CurriculumSelector({
     targetPerformanceIndicator, coverageOverrides, objectiveApplied, durationMinutes,
     classSize, teacherNotes, teacherSourceMaterial, docType, term, dateRangeStart,
     dateRangeEnd, lessonCountMode, requestedLessonCount, teachingDays,
-    isGenerating,
+    legacySourcePreview, indicatorSourceMaterials,
+    hasMeaningfulDraft, draftId, onDraftUpdate, isGenerating,
   ]);
 
   useEffect(() => {
@@ -643,29 +768,36 @@ export default function CurriculumSelector({
     }
   }, [term]);
 
-  // Fetch catalog on mount
+  const loadCatalog = useCallback(async (isCurrent = () => true) => {
+    setLoadingCatalog(true);
+    setTreeError(null);
+    setTreeErrorAction(null);
+    try {
+      const data = await fetchCurriculumCatalog();
+      if (!isCurrent()) return;
+      setCatalog(data);
+    } catch (err) {
+      console.error('Failed to load curriculum catalog:', err);
+      if (isCurrent()) {
+        setTreeError('Failed to load the subject catalogue. Please check your connection and try again.');
+        setTreeErrorAction({ label: 'Retry loading subjects', onClick: () => loadCatalog() });
+      }
+    } finally {
+      if (isCurrent()) setLoadingCatalog(false);
+    }
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
-    (async () => {
-      setLoadingCatalog(true);
-      try {
-        const data = await fetchCurriculumCatalog();
-        if (cancelled) return;
-        setCatalog(data);
-      } catch (err) {
-        console.error('Failed to load curriculum catalog:', err);
-        if (!cancelled) setTreeError('Failed to load the subject catalogue. Please check connection.');
-      } finally {
-        if (!cancelled) setLoadingCatalog(false);
-      }
-    })();
+    void loadCatalog(() => !cancelled);
     return () => { cancelled = true; };
-  }, []);
+  }, [loadCatalog]);
 
   // Load Tree when subject/level changes
   const loadTree = async (subject, level) => {
     setLoadingTree(true);
     setTreeError(null);
+    setTreeErrorAction(null);
     try {
       const data = await fetchCurriculumTree({ subject, level });
       setTreeData(data);
@@ -673,6 +805,10 @@ export default function CurriculumSelector({
     } catch (err) {
       console.error('Failed to load curriculum tree:', err);
       setTreeError(err.message || 'Failed to load NaCCA curriculum data. Please check connection.');
+      setTreeErrorAction({
+        label: 'Retry curriculum load',
+        onClick: () => loadTree(subject, level),
+      });
     } finally {
       setLoadingTree(false);
     }
@@ -712,6 +848,7 @@ export default function CurriculumSelector({
     setSelectedContentStandardCode('');
     setSelectedIndicatorCode('');
     setSelectedIndicatorCodes([]);
+    setShowMissingPerformanceIndicatorError(false);
     setTargetPerformanceIndicator('');
     setCoverageOverrides({});
     setObjectiveApplied(false);
@@ -733,6 +870,7 @@ export default function CurriculumSelector({
     setSelectedContentStandardCode('');
     setSelectedIndicatorCode('');
     setSelectedIndicatorCodes([]);
+    setShowMissingPerformanceIndicatorError(false);
     setTargetPerformanceIndicator('');
     setCoverageOverrides({});
     setObjectiveApplied(false);
@@ -777,6 +915,116 @@ export default function CurriculumSelector({
     return currentStrand.sub_strands?.find(ss => ss.code === selectedSubStrandCode) || null;
   }, [currentStrand, selectedSubStrandCode]);
 
+  const getIndicatorSourceIdentity = useCallback((indicator, standard) => {
+    const resolvedStandard = standard?.indicators?.some((item) => item.code === indicator.code)
+      ? standard
+      : currentSubStrand?.content_standards?.find((item) => (
+        item.indicators?.some((candidate) => candidate.code === indicator.code)
+      ));
+    if (
+      !selectedSubject ||
+      !selectedLevel ||
+      !currentStrand?.code ||
+      !currentSubStrand?.code ||
+      !resolvedStandard?.code ||
+      !indicator?.code
+    ) return null;
+    return {
+      subject: selectedSubject,
+      level: selectedLevel,
+      strand_code: currentStrand.code,
+      sub_strand_code: currentSubStrand.code,
+      content_standard_code: resolvedStandard.code,
+      indicator_code: indicator.code,
+    };
+  }, [selectedSubject, selectedLevel, currentStrand, currentSubStrand]);
+
+  const handleIndicatorSourcePreviewChange = useCallback((identity, preview) => {
+    const normalizedIdentity = normalizeIndicatorSourceIdentity(identity);
+    if (!normalizedIdentity) return;
+    const key = getIndicatorSourceKey(normalizedIdentity);
+    const normalizedPreview = normalizeSourcePreview(preview);
+    setIndicatorSourceMaterials((current) => {
+      if (!normalizedPreview) {
+        const remaining = { ...current };
+        delete remaining[key];
+        return remaining;
+      }
+      return {
+        ...current,
+        [key]: { identity: normalizedIdentity, preview: normalizedPreview },
+      };
+    });
+  }, []);
+
+  const handleAttachLegacySourcePreview = useCallback((identity) => {
+    const normalizedIdentity = normalizeIndicatorSourceIdentity(identity);
+    const preview = normalizeSourcePreview(legacySourcePreview);
+    if (!normalizedIdentity || !preview) return;
+    const key = getIndicatorSourceKey(normalizedIdentity);
+    setIndicatorSourceMaterials((current) => ({
+      ...current,
+      [key]: { identity: normalizedIdentity, preview },
+    }));
+    setLegacySourcePreview(null);
+  }, [legacySourcePreview]);
+
+  const renderIndicatorSourceUpload = (indicator, standard) => {
+    const identity = getIndicatorSourceIdentity(indicator, standard);
+    if (!identity) return null;
+    const key = getIndicatorSourceKey(identity);
+    const sourceEntry = indicatorSourceMaterials[key];
+    const hasAssignedSource = Boolean(
+      sourceEntry?.preview?.content?.trim() || sourceEntry?.preview?.sources?.length,
+    );
+    return (
+      <details
+        key={`source-${key}`}
+        className="indicator-source-disclosure"
+        data-has-source={hasAssignedSource}
+      >
+        <summary>
+          <ImagePlus size={16} aria-hidden="true" />
+          <span>
+            <strong>Sources for {indicator.code}</strong>
+            {(sourceEntry?.preview?.sources?.length || hasAssignedSource || hasLegacySourceMaterial) && (
+              <small>
+                {sourceEntry?.preview?.sources?.length
+                  ? `${sourceEntry.preview.sources.length} saved source${sourceEntry.preview.sources.length === 1 ? '' : 's'}`
+                  : hasAssignedSource
+                    ? 'Saved extracted text'
+                    : 'Unassigned saved sources available'}
+              </small>
+            )}
+          </span>
+          <ChevronDown size={16} aria-hidden="true" />
+        </summary>
+        <div className="indicator-source-disclosure-content">
+          {hasLegacySourceMaterial && !hasAssignedSource && (
+            <div className="indicator-source-legacy-notice">
+              <p>
+                This draft has saved sources from an earlier version that are not assigned to an indicator.
+                They will not be sent to AI unless you attach them here.
+              </p>
+              <button
+                type="button"
+                onClick={() => handleAttachLegacySourcePreview(identity)}
+              >
+                Attach saved sources to {indicator.code}
+              </button>
+            </div>
+          )}
+          <TeacherSourceUpload
+            isPublic={isPublic}
+            draftId={draftId}
+            preview={sourceEntry?.preview || null}
+            onPreviewChange={(preview) => handleIndicatorSourcePreviewChange(identity, preview)}
+          />
+        </div>
+      </details>
+    );
+  };
+
   const currentContentStandard = useMemo(() => {
     if (!currentSubStrand || !selectedIndicatorCode) return null;
     return (
@@ -796,6 +1044,7 @@ export default function CurriculumSelector({
   const isExemplarCoveragePlan = docType === 'coverage_plan' &&
     isExemplarCoverageRequested(exemplarScope, currentExemplars);
   const isIndicatorBasedLesson = docType === 'coverage_plan' && !isExemplarCoveragePlan;
+  const isSingleIndicatorMode = docType === 'learner_notes' || docType === 'coverage_plan';
 
   // Dynamic lesson options based on indicator exemplars
   const dynamicLessonOptions = useMemo(() => {
@@ -967,6 +1216,7 @@ export default function CurriculumSelector({
   // On desktop: expand that standard if collapsed, open the inline add input for
   // its first incomplete indicator, and scroll/focus it.
   const handleAddIndicatorsClick = useCallback(() => {
+    setShowMissingPerformanceIndicatorError(true);
     if (!currentSubStrand) return;
     const standards = currentSubStrand.content_standards || [];
     let incompleteStandard = null;
@@ -974,7 +1224,8 @@ export default function CurriculumSelector({
 
     for (const standard of standards) {
       const missing = (standard.indicators || []).find(
-        (ind) => selectedIndicatorCodes.includes(ind.code) && getIndicatorPiList(ind.code).length === 0,
+        (ind) => selectedIndicatorCodes.includes(ind.code) &&
+          !getIndicatorPiList(ind.code).some((item) => item.trim()),
       );
       if (missing) {
         incompleteStandard = standard;
@@ -1052,17 +1303,31 @@ export default function CurriculumSelector({
     dragRef.current = null;
   }, []);
 
-  const handleAiSuggestIndicators = useCallback(async (indicator) => {
+  const handleAiSuggestIndicators = useCallback(async (indicator, standard) => {
     if (aiSuggestingForCode || isGenerating) return;
     setAiSuggestingForCode(indicator.code);
+    setPerformanceIndicatorError('');
+    setPerformanceIndicatorErrorAction(null);
     playSound('select');
     try {
       const fn = isPublic ? suggestPerformanceIndicatorsPublic : suggestPerformanceIndicators;
+      const identity = getIndicatorSourceIdentity(indicator, standard);
+      const sourceEntry = identity
+        ? indicatorSourceMaterials[getIndicatorSourceKey(identity)]
+        : null;
+      const sourceContent = sourceEntry?.preview?.content?.trim();
       const res = await fn({
         indicator_code: indicator.code,
         subject: selectedSubject,
         level: selectedLevel,
         doc_type: docType,
+        ...(sourceContent ? {
+          indicator_source_material: {
+            identity,
+            content: sourceContent,
+            files: sourceEntry.preview.files,
+          },
+        } : {}),
       });
       const suggested = Array.isArray(res?.performance_indicators) ? res.performance_indicators : [];
       if (!suggested.length) {
@@ -1077,10 +1342,17 @@ export default function CurriculumSelector({
       playSound('error');
       const msg = err?.data?.error || err?.response?.data?.error || err?.message || 'Could not draft indicators. Please retry.';
       setPerformanceIndicatorError(msg);
+      setPerformanceIndicatorErrorAction({
+        label: 'Retry indicator draft',
+        onClick: () => handleAiSuggestIndicators(indicator, standard),
+      });
     } finally {
       setAiSuggestingForCode(null);
     }
-  }, [aiSuggestingForCode, isGenerating, isPublic, selectedSubject, selectedLevel, docType, getIndicatorPiList, setIndicatorPiList]);
+  }, [
+    aiSuggestingForCode, isGenerating, isPublic, selectedSubject, selectedLevel, docType,
+    getIndicatorSourceIdentity, indicatorSourceMaterials, getIndicatorPiList, setIndicatorPiList,
+  ]);
   const handleAppendPiStem = (code, stem) => {
     const current = getIndicatorPi(code);
     if (!current.trim()) {
@@ -1180,6 +1452,7 @@ export default function CurriculumSelector({
                     <input
                       type="checkbox"
                       checked={isChecked}
+                      disabled={isDraftingPerformanceIndicators}
                       onChange={() => handleIndicatorToggle(indicator.code)}
                     />
                     <span className="weekly-indicator-copy">
@@ -1198,8 +1471,48 @@ export default function CurriculumSelector({
                       )
                     ) : null}
                   </label>
-               {isChecked && (
-  <div className="inline-pi-card">
+                  {isChecked && (
+                    <>
+                      <button
+                        type="button"
+                        className="indicator-editor-trigger"
+                        onClick={() => setEditingIndicatorCode(indicator.code)}
+                      >
+                        <Edit3 size={15} aria-hidden="true" />
+                        <span>Edit</span>
+                      </button>
+                      {editingIndicatorCode === indicator.code && createPortal(
+                        <dialog
+                          ref={indicatorEditorDialogRef}
+                          className="indicator-editor-dialog"
+                          aria-labelledby={`indicator-editor-title-${standard.code}-${indicator.code}`}
+                          onCancel={(event) => {
+                            event.preventDefault();
+                            setEditingIndicatorCode('');
+                          }}
+                          onClick={(event) => {
+                            if (event.target === event.currentTarget) {
+                              setEditingIndicatorCode('');
+                            }
+                          }}
+                        >
+                          <header className="indicator-editor-dialog-header">
+                            <div>
+                              <span>{indicator.code}</span>
+                              <h2 id={`indicator-editor-title-${standard.code}-${indicator.code}`}>
+                                {indicator.description}
+                              </h2>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => setEditingIndicatorCode('')}
+                              aria-label="Close indicator editor"
+                            >
+                              <X size={20} aria-hidden="true" />
+                            </button>
+                          </header>
+                          <div className="indicator-editor-dialog-content">
+                            <div className="inline-pi-card">
     <div className="pi-card-header">
       <span className="pi-card-title">Performance Indicators {docType === 'coverage_plan' && !isIndicatorBasedLesson ? '(Optional)' : '(Required)'}</span>
       <span className="pi-card-subtitle">
@@ -1210,10 +1523,20 @@ export default function CurriculumSelector({
             : 'Define what learners will be able to do.'}
       </span>
     </div>
+    {renderIndicatorSourceUpload(indicator, standard)}
     {isExemplarCoveragePlan && !coveragePerformanceIndicatorsValid && (
-      <p className="weekly-indicator-warning" role="alert">
-        Use one shared outcome, enter one for each of the {currentExemplars.length} exemplars, or clear the list for AI-drafted outcomes.
-      </p>
+      <NetlifyErrorBar
+        inline
+        error={`Use one shared outcome, enter one for each of the ${currentExemplars.length} exemplars, or clear the list for AI-drafted outcomes.`}
+        primaryAction={{
+          label: 'Edit outcomes',
+          onClick: (event) => {
+            const target = event.currentTarget.closest('.indicator-editor-dialog-content')?.querySelector('.pi-item-input');
+            target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            target?.focus({ preventScroll: true });
+          },
+        }}
+      />
     )}
 
     {/* List of items */}
@@ -1374,7 +1697,7 @@ export default function CurriculumSelector({
         type="button"
         className="btn-pi-ai-suggest"
         disabled={Boolean(aiSuggestingForCode) || isGenerating}
-        onClick={() => handleAiSuggestIndicators(indicator)}
+        onClick={() => handleAiSuggestIndicators(indicator, standard)}
         title="Suggest Bloom-aligned performance indicators with AI"
       >
         {aiSuggestingForCode === indicator.code ? (
@@ -1421,8 +1744,13 @@ export default function CurriculumSelector({
         Add your own performance indicators for this topic.
       </span>
     )}
-  </div>
-)} 
+                            </div>
+                          </div>
+                        </dialog>,
+                        document.body,
+                      )}
+                    </>
+                  )}
                 </div>
               );
             })}
@@ -1433,12 +1761,14 @@ export default function CurriculumSelector({
   });
 
   const handleStrandChange = (value) => {
+    setEditingIndicatorCode('');
     setSelectedStrandCode(value);
     setExpandedStrandCode(value);
     setSelectedSubStrandCode('');
     setSelectedContentStandardCode('');
     setSelectedIndicatorCode('');
     setSelectedIndicatorCodes([]);
+    setShowMissingPerformanceIndicatorError(false);
     setCollapsedStandardCodes({});
     setTargetPerformanceIndicator('');
     setCoverageOverrides({});
@@ -1449,6 +1779,7 @@ export default function CurriculumSelector({
   };
 
   const handleSubStrandChange = (value) => {
+    setEditingIndicatorCode('');
     setSelectedSubStrandCode(value);
     setMobileIndicatorsExpanded(true);
     setCollapsedStandardCodes({});
@@ -1459,6 +1790,7 @@ export default function CurriculumSelector({
       .map((indicator) => indicator.code);
     const codes = docType === 'lesson_plan' ? [] : availableCodes.slice(0, 1);
     setSelectedIndicatorCodes(codes);
+    setShowMissingPerformanceIndicatorError(false);
     setSelectedIndicatorCode(codes[0] || '');
     if (codes.length > 0) {
       setPerformanceIndicatorsExpanded(true);
@@ -1473,9 +1805,28 @@ export default function CurriculumSelector({
   };
 
   const handleIndicatorToggle = (code) => {
-    const next = selectedIndicatorCodes.includes(code)
+    if (isDraftingPerformanceIndicators) return;
+    const wasSelected = selectedIndicatorCodes.includes(code);
+    const next = wasSelected
       ? selectedIndicatorCodes.filter((selected) => selected !== code)
       : [...selectedIndicatorCodes, code];
+    const requestedSwitchCode = wasSelected ? next[0] || '' : code;
+    if (
+      isSingleIndicatorMode &&
+      selectedIndicatorCodes.length > 0 &&
+      (!wasSelected || requestedSwitchCode !== selectedIndicatorCode)
+    ) {
+      setPendingIndicatorSwitch({
+        currentCodes: [...selectedIndicatorCodes],
+        nextCode: requestedSwitchCode || null,
+      });
+      return;
+    }
+    if (wasSelected) {
+      if (editingIndicatorCode === code) setEditingIndicatorCode('');
+    } else if (window.matchMedia('(min-width: 769px)').matches) {
+      setEditingIndicatorCode(code);
+    }
     const nextPrimary = next[0] || '';
     if (nextPrimary !== selectedIndicatorCode) {
       setTargetPerformanceIndicator('');
@@ -1485,6 +1836,7 @@ export default function CurriculumSelector({
       setPerformanceIndicatorError('');
     }
     setSelectedIndicatorCodes(next);
+    setShowMissingPerformanceIndicatorError(false);
     setSelectedIndicatorCode(nextPrimary);
     if (next.length > 0) {
       setPerformanceIndicatorsExpanded(true);
@@ -1493,10 +1845,37 @@ export default function CurriculumSelector({
     if (onClearError) onClearError();
   };
 
+  const confirmIndicatorSwitch = () => {
+    if (!pendingIndicatorSwitch) return;
+    const { nextCode } = pendingIndicatorSwitch;
+    if (indicatorSwitchDialogRef.current?.open) {
+      indicatorSwitchDialogRef.current.close();
+    }
+    setSelectedIndicatorCodes(nextCode ? [nextCode] : []);
+    setShowMissingPerformanceIndicatorError(false);
+    setSelectedIndicatorCode(nextCode || '');
+    setTargetPerformanceIndicator('');
+    setCoverageOverrides({});
+    setObjectiveApplied(false);
+    setIsEditingObjective(false);
+    setPerformanceIndicatorError('');
+    setPerformanceIndicatorErrorAction(null);
+    setIsAddingForCode(null);
+    setNewPiText('');
+    setEditingIndicatorCode(
+      nextCode && window.matchMedia('(min-width: 769px)').matches ? nextCode : '',
+    );
+    if (nextCode) setPerformanceIndicatorsExpanded(true);
+    setPendingIndicatorSwitch(null);
+    playSound('select');
+    if (onClearError) onClearError();
+  };
+
   const handleDocTypeChange = (nextType) => {
     playSound('select');
     if (nextType !== docType) {
       setDocType(nextType);
+      setShowMissingPerformanceIndicatorError(false);
       setTargetPerformanceIndicator('');
       setCoverageOverrides({});
       setObjectiveApplied(false);
@@ -1527,6 +1906,17 @@ export default function CurriculumSelector({
     const indicators = targetPerformanceIndicator.split('\n').map((item) => item.trim()).filter(Boolean);
     if (!indicators.length || indicators.length > 5) {
       setPerformanceIndicatorError('Keep between 1 and 5 indicators, with one indicator per line.');
+      setPerformanceIndicatorErrorAction({
+        label: 'Edit indicators',
+        onClick: () => {
+          goToStep(6);
+          requestAnimationFrame(() => {
+            const target = document.querySelector('.pi-item-input, .pi-textarea, [aria-label^="Add performance indicator"]');
+            target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            target?.focus({ preventScroll: true });
+          });
+        },
+      });
       playSound('error');
       return;
     }
@@ -1534,6 +1924,7 @@ export default function CurriculumSelector({
     setObjectiveApplied(true);
     setIsEditingObjective(false);
     setPerformanceIndicatorError('');
+    setPerformanceIndicatorErrorAction(null);
     playSound('success');
   };
 
@@ -1541,6 +1932,7 @@ export default function CurriculumSelector({
     if (!currentIndicator || isDraftingPerformanceIndicators || performanceIndicatorRateLimited || rateLimitBlocked) return;
     setIsDraftingPerformanceIndicators(true);
     setPerformanceIndicatorError('');
+    setPerformanceIndicatorErrorAction(null);
     setObjectiveApplied(false);
     try {
       const draftIndicators = isIndicatorBasedLesson
@@ -1559,6 +1951,7 @@ export default function CurriculumSelector({
     } catch (error) {
       const data = error?.data || error?.response?.data;
       const responseStatus = error?.status || error?.response?.status;
+      const isRateLimited = responseStatus === 429 || data?.rate_limited;
       if (responseStatus === 429 || data?.rate_limited) {
         const retrySeconds = Number(data?.retry_after_seconds);
         setPerformanceIndicatorRateLimited(true);
@@ -1567,6 +1960,11 @@ export default function CurriculumSelector({
       } else {
         setPerformanceIndicatorError(data?.error || data?.detail || error?.message || 'Could not prepare indicators. Please retry.');
       }
+      setPerformanceIndicatorErrorAction({
+        label: 'Retry AI draft',
+        onClick: () => handleDraftPerformanceIndicators(),
+        disabled: isRateLimited || rateLimitBlocked,
+      });
     } finally {
       setIsDraftingPerformanceIndicators(false);
     }
@@ -1577,19 +1975,11 @@ export default function CurriculumSelector({
     if (e) e.preventDefault();
     if (!isAllValid || isGenerating || rateLimitBlocked || performanceIndicatorRateLimited) return;
     if (requiresPerformanceIndicators && !hasEnteredPerformanceIndicators) {
-      setPerformanceIndicatorError('Add at least one performance indicator before generating the lesson plan.');
       goToStep(6);
       return;
     }
 
     if (onClearError) onClearError();
-    try {
-      localStorage.removeItem(DRAFT_STORAGE_KEY);
-      sessionStorage.removeItem(DRAFT_STORAGE_KEY);
-    } catch {
-      // Generation can continue when browser storage is unavailable.
-    }
-
     onGenerate({
       indicator_code: selectedIndicatorCodes[0] || selectedIndicatorCode,
       subject: selectedSubject,
@@ -1844,39 +2234,121 @@ export default function CurriculumSelector({
       )}
     </div>
   ) : null;
+  const draftLibraryControl = isPublic && onOpenDraftLibrary ? (
+    <button
+      type="button"
+      className="lesson-generation-history-toggle"
+      onClick={onOpenDraftLibrary}
+    >
+      <FileText size={15} aria-hidden="true" />
+      <span>Draft library</span>
+    </button>
+  ) : null;
 
   return (
     <div className="learner-plan-wizard" ref={wizardTopRef} data-step-direction={stepDirection} data-active-step={activeStep}>
-      <div className="wizard-main">
-        <WizardBreadcrumbs
-          activeStep={activeStep}
-          canGoToStep={canGoToStep}
-          classSize={classSize}
-          currentStrand={currentStrand}
-          currentSubStrand={currentSubStrand}
-          docType={docType}
-          durationMinutes={durationMinutes}
-          goToStep={goToStep}
-          isExemplarCoveragePlan={isExemplarCoveragePlan}
-          isLearnerNotes={isLearnerNotes}
-          levelOptions={levelOptions}
-          rightSlot={historyControl}
-          selectedIndicatorCodes={selectedIndicatorCodes}
-          selectedLevel={selectedLevel}
-          selectedSubject={selectedSubject}
-          subjectOptions={subjectOptions}
-          weekNumber={weekNumber}
-        />
-        {activeStep > 6 && requiresPerformanceIndicators && !hasEnteredPerformanceIndicators && (
-          <div className="wizard-retry-banner" role="alert">
-            <div className="retry-banner-text">
-              <strong>Performance indicators required</strong>
-              <p>Add at least one performance indicator for each selected NaCCA indicator before continuing.</p>
+      <dialog
+        ref={indicatorSwitchDialogRef}
+        className="indicator-switch-dialog"
+        aria-labelledby="indicator-switch-title"
+        aria-describedby="indicator-switch-loss indicator-switch-sources"
+        onCancel={(event) => {
+          event.preventDefault();
+          setPendingIndicatorSwitch(null);
+        }}
+      >
+        {pendingIndicatorSwitch && (
+          <>
+            <div className="indicator-switch-dialog-heading">
+              <span className="indicator-switch-dialog-icon" aria-hidden="true">
+                <AlertCircle size={20} />
+              </span>
+              <div>
+                <span className="indicator-switch-dialog-eyebrow">Single-indicator lesson</span>
+                <h2 id="indicator-switch-title">
+                  {pendingIndicatorSwitch.nextCode ? 'Switch indicator?' : 'Remove selected indicator?'}
+                </h2>
+              </div>
             </div>
-            <button type="button" className="btn-retry-now" onClick={() => goToStep(6)}>
-              Add performance indicators
-            </button>
+            <p className="indicator-switch-dialog-selection">
+              {pendingIndicatorSwitch.currentCodes.join(', ')}
+              {pendingIndicatorSwitch.nextCode
+                ? ` will be replaced by ${pendingIndicatorSwitch.nextCode}.`
+                : ' will be removed.'}
+            </p>
+            <p id="indicator-switch-loss" className="indicator-switch-dialog-copy">
+              Any performance indicators or exemplar outcomes you entered or generated for the current selection, plus unfinished text in its add field, will be cleared.
+            </p>
+            <p id="indicator-switch-sources" className="indicator-switch-dialog-preserved">
+              Uploaded source files and extracted text will remain saved with their current indicator; they will not be transferred or deleted.
+            </p>
+            <div className="indicator-switch-dialog-actions">
+              <button
+                type="button"
+                className="indicator-switch-dialog-cancel"
+                autoFocus
+                onClick={() => setPendingIndicatorSwitch(null)}
+              >
+                Keep current selection
+              </button>
+              <button
+                type="button"
+                className="indicator-switch-dialog-confirm"
+                onClick={confirmIndicatorSwitch}
+              >
+                {pendingIndicatorSwitch.nextCode ? 'Switch indicator' : 'Remove indicator'}
+              </button>
+            </div>
+          </>
+        )}
+      </dialog>
+      <div className="wizard-main">
+        {(draftLibraryControl || historyControl) && (
+          <div className="wizard-utility-actions">
+            {draftLibraryControl}
+            {historyControl}
           </div>
+        )}
+        {draftId && draftSaveStatus === 'error' && (
+          <NetlifyErrorBar
+            inline
+            error={draftSaveError || 'Draft could not be saved.'}
+            primaryAction={onOpenDraftLibrary
+              ? { label: 'Open draft library', onClick: onOpenDraftLibrary }
+              : { label: 'Dismiss', onClick: onDismissDraftSaveError }}
+            onDismiss={onDismissDraftSaveError}
+          />
+        )}
+        {treeError && (
+          <NetlifyErrorBar
+            inline
+            error={treeError}
+            primaryAction={treeErrorAction || {
+              label: 'Review class and subject',
+              onClick: () => goToStep(2),
+            }}
+          />
+        )}
+        {performanceIndicatorError && (
+          <NetlifyErrorBar
+            inline
+            error={performanceIndicatorError}
+            primaryAction={performanceIndicatorErrorAction || {
+              label: 'Review indicators',
+              onClick: () => goToStep(6),
+            }}
+            onDismiss={() => {
+              setPerformanceIndicatorError('');
+              setPerformanceIndicatorErrorAction(null);
+            }}
+          />
+        )}
+        {activeStep > 6 && showMissingPerformanceIndicatorError && requiresPerformanceIndicators && !hasEnteredPerformanceIndicators && (
+          <NetlifyErrorBar
+            inline
+            error="Add at least one performance indicator for each selected NaCCA indicator before continuing."
+            primaryAction={{ label: 'Add performance indicators', onClick: () => goToStep(6) }}
+          />
         )}
        
         {/* -- STEP 1: DOCUMENT TYPE ---------------------------------- */}
@@ -1933,7 +2405,6 @@ export default function CurriculumSelector({
             selectedSubject={selectedSubject}
             selectedLevel={selectedLevel}
             isLearnerNotes={isLearnerNotes}
-            treeError={treeError}
             currentSubStrand={currentSubStrand}
             loadingTree={loadingTree}
             treeData={treeData}
@@ -1950,10 +2421,14 @@ export default function CurriculumSelector({
         )}
         {activeStep === 6 && (
           <Step5Indicators
+            renderIndicatorSourceUpload={renderIndicatorSourceUpload}
+            hasUnassignedSourceMaterial={hasLegacySourceMaterial}
             docType={docType}
             selectedIndicatorCodes={selectedIndicatorCodes}
             hasEnteredPerformanceIndicators={hasEnteredPerformanceIndicators}
+            showMissingPerformanceIndicatorError={showMissingPerformanceIndicatorError}
             requiresPerformanceIndicators={requiresPerformanceIndicators}
+            isDraftingPerformanceIndicators={isDraftingPerformanceIndicators}
             currentSubStrand={currentSubStrand}
             currentStrand={currentStrand}
             handleToggleAllStandards={toggleAllStandards}
@@ -2052,7 +2527,6 @@ export default function CurriculumSelector({
             poetrySourceContext={poetrySourceContext}
             isSourceMaterialValid={isSourceMaterialValid}
             goToStep={goToStep}
-            generateError={generateError}
             handleSubmit={handleSubmit}
             isGenerating={isGenerating}
             rateLimitBlocked={rateLimitBlocked}
@@ -2081,22 +2555,12 @@ export default function CurriculumSelector({
         rateLimitBlocked={rateLimitBlocked}
         performanceIndicatorRateLimited={performanceIndicatorRateLimited}
         needsPerformanceIndicators={requiresPerformanceIndicators && selectedIndicatorCodes.length > 0 && !hasEnteredPerformanceIndicators}
+        showMissingPerformanceIndicatorError={showMissingPerformanceIndicatorError}
         onAddIndicatorsClick={handleAddIndicatorsClick}
-      />
-      <NetlifyErrorBar
-        error={generateError || treeError || performanceIndicatorError}
-        onDismiss={() => {
-          if (generateError && onClearError) onClearError();
-          if (treeError) setTreeError(null);
-          if (performanceIndicatorError) setPerformanceIndicatorError('');
-        }}
-        onRetry={
-          generateError && onRetry
-            ? onRetry
-            : treeError && selectedSubject && selectedLevel
-              ? () => loadTree(selectedSubject, selectedLevel)
-              : null
-        }
+        isPublic={isPublic}
+        onOpenDraftLibrary={onOpenDraftLibrary}
+        draftLibraryCount={draftLibraryCount}
+        isDraftLibraryOpen={isDraftLibraryOpen}
       />
     </div>
   );

@@ -1,4 +1,4 @@
-import { ArrowRight, RefreshCw, Sparkles } from 'lucide-react';
+import { ArrowRight, FileText, RefreshCw, Sparkles } from 'lucide-react';
 import { playSound } from '../../../../utils/soundEngine';
 
 const PROGRESS_LABELS = {
@@ -32,7 +32,12 @@ export default function WizardNavigationDock({
   rateLimitBlocked,
   performanceIndicatorRateLimited,
   needsPerformanceIndicators,
+  showMissingPerformanceIndicatorError,
   onAddIndicatorsClick,
+  isPublic,
+  onOpenDraftLibrary,
+  draftLibraryCount = 0,
+  isDraftLibraryOpen = false,
 }) {
   const previousVisibleStep = visibleSteps[progressStepIndex - 1];
   const currentStep = visibleSteps[progressStepIndex];
@@ -93,6 +98,20 @@ export default function WizardNavigationDock({
               <span style={{ width: `${((progressStepIndex + 1) / visibleSteps.length) * 100}%` }} />
             </div>
           </div>
+          {!isPublic && onOpenDraftLibrary && (
+            <button
+              type="button"
+              className="planner-drafts-trigger nav-dock-drafts-trigger"
+              aria-haspopup="dialog"
+              aria-expanded={isDraftLibraryOpen}
+              aria-controls="lesson-plan-draft-library"
+              onClick={onOpenDraftLibrary}
+            >
+              <FileText size={17} aria-hidden="true" />
+              Draft library
+              <span className="planner-drafts-trigger-count">{draftLibraryCount}</span>
+            </button>
+          )}
         </div>
 
         {/* Right: Next / Continue */}
@@ -106,7 +125,11 @@ export default function WizardNavigationDock({
                 (activeStep === 3 && loadingTree) ||
                 (!validByStep[activeStep] && !(activeStep === 6 && needsPerformanceIndicators))
               }
-              aria-describedby={activeStep === 6 && needsPerformanceIndicators ? 'performance-required-notice' : undefined}
+              aria-describedby={activeStep === 6 &&
+                needsPerformanceIndicators &&
+                showMissingPerformanceIndicatorError
+                ? 'performance-required-notice'
+                : undefined}
               aria-label={activeStep === 6 && needsPerformanceIndicators ? 'Add performance indicators to continue' : `Continue to ${nextStepLabel.toLowerCase()}`}
               onClick={() => {
                 if (activeStep === 6 && needsPerformanceIndicators && onAddIndicatorsClick) {

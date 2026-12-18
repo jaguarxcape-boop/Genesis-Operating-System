@@ -259,7 +259,11 @@ export default function usePlanEditor({ planData, planId, onSaved }) {
       if (onSaved) onSaved(envelope);
       return true;
     } catch (error) {
-      setNotice({ tone: 'error', message: error?.message || 'Could not save your changes.' });
+      setNotice({
+        tone: 'error',
+        message: error?.message || 'Could not save your changes.',
+        action: { label: 'Retry save', onClick: () => save() },
+      });
       return false;
     } finally {
       setSaving(false);
@@ -288,7 +292,11 @@ export default function usePlanEditor({ planData, planId, onSaved }) {
       if (onSaved) onSaved(envelope);
       return true;
     } catch (error) {
-      setNotice({ tone: 'error', message: error?.message || 'Could not revert this note.' });
+      setNotice({
+        tone: 'error',
+        message: error?.message || 'Could not revert this note.',
+        action: { label: 'Retry revert', onClick: () => reset() },
+      });
       return false;
     } finally {
       setSaving(false);

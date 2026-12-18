@@ -11,6 +11,7 @@ import { richHtmlToPlainText } from '../richText';
 import { formatDateInput, formatSheetDate, toList, toTextList } from '../planViewUtils';
 import { playSound } from '../../../../utils/soundEngine';
 import { getDocumentScale } from './documentScale';
+import NetlifyErrorBar from './NetlifyErrorBar';
 
 /** Screen-only banner for save results and refusals. */
 export function EditorNotice({ notice, onDismiss }) {
@@ -24,6 +25,17 @@ export function EditorNotice({ notice, onDismiss }) {
   }, [notice]);
 
   if (!notice) return null;
+  if (notice.tone === 'error') {
+    return (
+      <NetlifyErrorBar
+        inline
+        error={notice.message}
+        primaryAction={notice.action}
+        onDismiss={onDismiss}
+      />
+    );
+  }
+
   return (
     <div className={`editor-notice editor-notice--${notice.tone} no-print`} role="status">
       {notice.tone === 'error' || notice.tone === 'warning' ? (
@@ -608,11 +620,15 @@ export function EditorActionDock({
   const busy = editor.saving;
   const [sharing, setSharing] = useState(false);
   const [shareMessage, setShareMessage] = useState('');
+  const [shareError, setShareError] = useState('');
+  const [shareErrorAction, setShareErrorAction] = useState(null);
   const [shareMenuOpen, setShareMenuOpen] = useState(false);
 
   const handleShare = async (destination = 'native') => {
     setSharing(true);
     setShareMessage('');
+    setShareError('');
+    setShareErrorAction(null);
     try {
       const result = await onShare(destination);
       if (result === 'menu') {
@@ -636,7 +652,11 @@ export function EditorActionDock({
       }
     } catch (error) {
       if (error?.name !== 'AbortError') {
-        setShareMessage(error?.message || 'Could not share this document.');
+        setShareError(error?.message || 'Could not share this document.');
+        setShareErrorAction({
+          label: 'Retry sharing',
+          onClick: () => handleShare(destination),
+        });
       }
     } finally {
       setSharing(false);
@@ -766,6 +786,14 @@ export function EditorActionDock({
               <Pencil size={16} />
               <span className="btn-toolbar-label">Edit</span>
             </button>
+            {shareError && (
+              <NetlifyErrorBar
+                inline
+                error={shareError}
+                primaryAction={shareErrorAction}
+                onDismiss={() => setShareError('')}
+              />
+            )}
             {shareMessage && (
               <div className="editor-share-status" role="status">
                 <span>{shareMessage}</span>

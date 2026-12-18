@@ -10,11 +10,20 @@ export default function NetlifyErrorBar({
   rateLimitRemaining,
   onDismiss,
   onRetry,
+  primaryAction,
   noticeAction,
+  messageId,
+  children,
+  inline = false,
   className = '',
 }) {
-  const isRateLimited = Boolean(rateLimitNotice && rateLimitRemaining > 0);
-  const isRateLimitNotice = Boolean(rateLimitNotice) && !isRateLimited;
+  const isRateLimited = Boolean(
+    rateLimitNotice && (!rateLimitNotice.hasExactWait || rateLimitRemaining > 0),
+  );
+  const isRateLimitNotice = Boolean(
+    rateLimitNotice?.hasExactWait && rateLimitRemaining <= 0,
+  );
+  const isRateLimitBlocked = Boolean(rateLimitNotice && (!rateLimitNotice.hasExactWait || isRateLimited));
 
   // A message can be an actual error, an informational notice, or a rate-limit pause.
   // Only one channel is shown at a time; error takes precedence over notice.
@@ -36,9 +45,14 @@ export default function NetlifyErrorBar({
 
   if (!message) return null;
 
-  const variant = isNotice ? 'notice' : 'error';
-  const tag = isRateLimited ? 'PAUSED' : isNotice ? 'NOTICE' : 'ERROR';
-  const showRetry = Boolean(onRetry) && variant === 'error' && !isRateLimited;
+  const variant = isNotice || isRateLimitNotice ? 'notice' : 'error';
+  const tag = isRateLimited ? 'PAUSED' : isNotice || isRateLimitNotice ? 'NOTICE' : 'ERROR';
+  const action = primaryAction || (onRetry
+    ? { label: 'Retry', onClick: onRetry }
+    : onDismiss && variant === 'error'
+      ? { label: 'Dismiss', onClick: onDismiss }
+      : null);
+  const showAction = Boolean(action) && (variant === 'error' || isRateLimited || isRateLimitNotice);
 
   const formatSeconds = (sec) => {
     const s = Math.max(0, Math.ceil(Number(sec) || 0));
@@ -47,9 +61,9 @@ export default function NetlifyErrorBar({
     return `${m}:${String(rem).padStart(2, '0')}`;
   };
 
-  return createPortal(
+  const alert = (
     <div
-      className={`netlify-error-bar netlify-error-bar--${variant} ${className}`}
+      className={`netlify-error-bar netlify-error-bar--${variant}${inline ? ' netlify-error-bar--inline' : ''} ${className}`}
       role="alert"
       aria-live="assertive"
     >
@@ -62,25 +76,27 @@ export default function NetlifyErrorBar({
         </div>
 
         <div className="netlify-error-text">
-          <p className="netlify-error-message">{message}</p>
-          {isRateLimited && (
+          <p id={messageId} className="netlify-error-message">{message}</p>
+          {isRateLimited && rateLimitNotice?.hasExactWait && (
             <span className="netlify-error-timer">
               <Clock size={13} />
               Retry in {formatSeconds(rateLimitRemaining)}
             </span>
           )}
+          {children && <div className="netlify-error-details">{children}</div>}
         </div>
       </div>
 
       <div className="netlify-error-actions">
-        {showRetry && (
+        {showAction && (
           <button
             type="button"
             className="btn-netlify-retry"
-            onClick={onRetry}
+            onClick={action.onClick}
+            disabled={action.disabled || (showRateLimit && isRateLimitBlocked)}
           >
-            <RotateCcw size={13} />
-            <span>Retry</span>
+            {action.icon || (action.label?.toLowerCase().includes('retry') ? <RotateCcw size={13} /> : null)}
+            <span>{action.label}</span>
           </button>
         )}
         {isNotice && noticeAction && (
@@ -104,7 +120,8 @@ export default function NetlifyErrorBar({
           </button>
         )}
       </div>
-    </div>,
-    document.body,
+    </div>
   );
+
+  return inline ? alert : createPortal(alert, document.body);
 }

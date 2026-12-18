@@ -58,8 +58,9 @@ class AIService:
 
 	Routing is by CAPABILITY, not by vendor preference:
 
-	* ``extract_vision_json`` - image bytes in, structured rows out. Pinned to
-	  Gemini, whose vision extraction is the stronger tool for this job.
+	* ``extract_vision_json`` - existing image extraction, pinned to direct Gemini.
+	* ``extract_lesson_source_image_json`` - lesson-source images, pinned to
+	  Gemini 3.1 Flash Lite through OpenRouter.
 	* ``generate_chat_json``  - prompt in, JSON out. OpenRouter is tried first,
 	  with NVIDIA, Groq, and Gemini as automatic failovers.
 
@@ -129,8 +130,10 @@ class AIService:
 	NVIDIA_URL = 'https://integrate.api.nvidia.com/v1/chat/completions'
 	GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions'
 	OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions'
+	OPENROUTER_RESPONSES_URL = 'https://openrouter.ai/api/v1/responses'
 	DEFAULT_GROQ_MODEL = 'openai/gpt-oss-20b'
 	DEFAULT_OPENROUTER_MODEL = 'deepseek/deepseek-chat'
+	LESSON_SOURCE_IMAGE_MODEL = 'google/gemini-3.1-flash-lite'
 	DEFAULT_TIMEOUT = 60
 	RATE_LIMIT_WAIT_RE = re.compile(
 		r'(?:please\s+)?try again in\s+([0-9]+(?:\.[0-9]+)?)\s*(?:s|sec(?:onds?)?)\b',
@@ -418,6 +421,63 @@ class AIService:
 			return None, f"Gemini failed: {err_msg}", None
 
 	@classmethod
+	def extract_lesson_source_image_json(
+		cls, base64_image, mime_type, system_prompt, temperature=0.0, budget_seconds=None,
+	):
+		"""Extract lesson-source image content through the pinned OpenRouter Gemini model."""
+		config = cls.get_provider_config()
+		if not config['openrouter_api_key']:
+			return None, (
+				'OpenRouter API key is not configured in environment (OPENROUTER_API_KEY); '
+				'lesson source image extraction requires OpenRouter.'
+			), None
+
+		try:
+			try:
+				budget = float(budget_seconds) if budget_seconds is not None else cls.GENERATION_BUDGET
+			except (TypeError, ValueError):
+				budget = cls.GENERATION_BUDGET
+			budget = max(1.0, min(budget, cls.GENERATION_BUDGET))
+			text = cls._post_with_retry(
+				f"OpenRouter ({cls.LESSON_SOURCE_IMAGE_MODEL}) vision",
+				cls.OPENROUTER_RESPONSES_URL,
+				headers={
+					"Authorization": f"Bearer {config['openrouter_api_key']}",
+					"Content-Type": "application/json",
+					"HTTP-Referer": "https://genesisengine.org",
+					"X-Title": "Genesis OS",
+				},
+				json_payload={
+					"model": cls.LESSON_SOURCE_IMAGE_MODEL,
+					"input": [{
+						"role": "user",
+						"content": [
+							{"type": "input_text", "text": system_prompt},
+							{
+								"type": "input_image",
+								"image_url": f"data:{mime_type};base64,{base64_image}",
+								"detail": "auto",
+							},
+						],
+					}],
+					"text": {"format": {"type": "json_object"}},
+					"temperature": temperature,
+					"max_output_tokens": 4096,
+					"store": False,
+				},
+				extract=cls._extract_openrouter_responses_text,
+				deadline=time.monotonic() + budget,
+			)
+			parsed = cls._parse_json(text)
+			if parsed is None:
+				raise ValueError('Gemini returned invalid or unparseable JSON.')
+			return parsed, None, cls.PROVIDER_OPENROUTER
+		except Exception as exc:
+			err_msg = cls._redact_error(exc)
+			logger.warning('OpenRouter Gemini lesson-source image extraction failed: %s', err_msg)
+			return None, f"OpenRouter Gemini image extraction failed: {err_msg}", None
+
+	@classmethod
 	def _post_with_retry(cls, label, url, *, json_payload, extract, headers=None, params=None, deadline=None):
 		"""
 		POSTs a provider request, retrying ONLY transient faults.
@@ -660,6 +720,20 @@ class AIService:
 	def _extract_openrouter_response(cls, response):
 		payload = response.json()
 		return payload["choices"][0]["message"]["content"]
+
+	@staticmethod
+	def _extract_openrouter_responses_text(response):
+		payload = response.json()
+		text = [
+			content['text']
+			for item in payload.get('output', [])
+			if item.get('type') == 'message'
+			for content in item.get('content', [])
+			if content.get('type') == 'output_text' and isinstance(content.get('text'), str)
+		]
+		if not text:
+			raise ValueError('OpenRouter returned no text output.')
+		return ''.join(text)
 
 	@classmethod
 	def _gemini_request(cls, api_key, model, system_prompt, base64_image, mime_type, temperature, deadline=None):

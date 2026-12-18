@@ -391,6 +391,30 @@ class GeneratedLessonPlan(TenantAwareModel):
         return f"Plan #{self.id} ({self.indicator.code}) by {teacher_display} on {self.created_at.strftime('%Y-%m-%d')}"
 
 
+class LessonPlanDraft(models.Model):
+    """Private, resumable setup state for one lesson-plan generation attempt."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    teacher = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='lesson_plan_drafts',
+    )
+    draft_data = models.JSONField(default=dict)
+    revision = models.PositiveIntegerField(default=1)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-updated_at']
+        indexes = [
+            models.Index(fields=['teacher', '-updated_at'], name='lesson_draft_owner_updated'),
+        ]
+
+    def __str__(self):
+        return f"Lesson-plan draft {self.pk} for user {self.teacher_id}"
+
+
 class LessonSupportNote(TenantAwareModel):
     """Teacher reference or learner-facing notes attached to a generated lesson."""
 

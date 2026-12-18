@@ -11,6 +11,7 @@ import {
 } from './wordExport';
 import { richHtmlToPlainText, noteToPlainText } from './richText';
 import SmartboardPresenter from './SmartboardPresenter';
+import NetlifyErrorBar from './components/NetlifyErrorBar';
 import {
   BoardNote, DocumentToolbar, EditableBlock, EditableDate, EditableDuration, EditableList,
   EditorActionDock, EditorNotice,
@@ -366,10 +367,13 @@ function SupportNotesActions({ planId, planData = {} }) {
 
             <div className="support-notes-body">
               {error && (
-                <div className="support-notes-error" role="alert">
-                  <AlertCircle size={15} />
-                  <span>{error}</span>
-                </div>
+                <NetlifyErrorBar
+                  inline
+                  error={error}
+                  primaryAction={String(planId).startsWith('local_')
+                    ? { label: 'Sign in', onClick: () => window.location.assign('/login') }
+                    : { label: 'Retry notes', onClick: generate }}
+                />
               )}
 
               {(indicatorCode || contentStandard) && (
@@ -405,7 +409,13 @@ function SupportNotesActions({ planId, planData = {} }) {
                   value={indicators}
                   onChange={e => setIndicators(e.target.value)}
                 />
-                {suggestError && <p className="support-notes-hint-error">{suggestError}</p>}
+                {suggestError && (
+                  <NetlifyErrorBar
+                    inline
+                    error={suggestError}
+                    primaryAction={{ label: 'Retry indicator suggestions', onClick: handleAiSuggestIndicators }}
+                  />
+                )}
               </div>
 
               <div className="support-notes-field">

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ThumbsDown, ThumbsUp, X } from 'lucide-react';
 import { submitPublicPlanFeedback } from '../../../../api/public/lessons';
+import NetlifyErrorBar from './NetlifyErrorBar';
 
 const REASONS = [
   ['accurate', 'Accurate and useful'],
@@ -23,6 +24,7 @@ export default function PublicPlanFeedback({
   const [comment, setComment] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState('');
+  const [failedSubmission, setFailedSubmission] = useState(null);
   const [showDetails, setShowDetails] = useState(false);
 
   useEffect(() => {
@@ -49,6 +51,7 @@ export default function PublicPlanFeedback({
     if (!usageId || isSaving) return;
     setIsSaving(true);
     setError('');
+    setFailedSubmission(null);
     try {
       await submitPublicPlanFeedback({
         generation_id: usageId,
@@ -62,6 +65,7 @@ export default function PublicPlanFeedback({
     } catch (submitError) {
       console.error('Failed to submit anonymous lesson-plan feedback:', submitError);
       setError(submitError.message || 'Feedback could not be sent. Please try again.');
+      setFailedSubmission({ rating, details });
     } finally {
       setIsSaving(false);
     }
@@ -116,7 +120,17 @@ export default function PublicPlanFeedback({
               <ThumbsDown size={16} /> Not yet
             </button>
           </div>
-          {error && <p className="public-plan-feedback-error" role="alert">{error}</p>}
+          {error && (
+            <NetlifyErrorBar
+              inline
+              error={error}
+              primaryAction={{
+                label: 'Retry feedback',
+                onClick: () => submit(failedSubmission?.rating ?? false, Boolean(failedSubmission?.details)),
+                disabled: isSaving,
+              }}
+            />
+          )}
         </>
       )}
     </section>
@@ -153,7 +167,17 @@ function FeedbackDetails({
         onChange={(event) => onCommentChange(event.target.value)}
         placeholder="Please don't include names or personal information."
       />
-      {error && <p className="public-plan-feedback-error" role="alert">{error}</p>}
+      {error && (
+        <NetlifyErrorBar
+          inline
+          error={error}
+          primaryAction={{
+            label: 'Retry feedback',
+            onClick: () => submit(failedSubmission?.rating ?? helpful ?? false, Boolean(failedSubmission?.details)),
+            disabled: isSaving,
+          }}
+        />
+      )}
       <div className="public-plan-feedback-actions">
         <button type="button" disabled={isSaving} onClick={onSubmit}>
           {isSaving ? 'Sending…' : 'Send detail'}
