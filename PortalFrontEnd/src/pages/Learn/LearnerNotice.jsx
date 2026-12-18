@@ -1,18 +1,31 @@
-import { AlertCircle, AlertTriangle, CheckCircle2, Info } from 'lucide-react';
+import { AlertCircle, AlertTriangle, CheckCircle2, Info, Sparkles } from 'lucide-react';
 
 const TYPES = {
   error: { Icon: AlertCircle, label: 'Error' },
   warning: { Icon: AlertTriangle, label: 'Warning' },
   info: { Icon: Info, label: 'Information' },
   success: { Icon: CheckCircle2, label: 'Success' },
+  calm: { Icon: Sparkles, label: '' },
 };
 
-export default function LearnerNotice({ type, children, role, id, focusRef, className = '' }) {
-  const { Icon, label } = TYPES[type];
+export default function LearnerNotice({ type, title, actions, children, role, ariaLive, id, focusRef, className = '' }) {
+  const { Icon, label } = TYPES[type] || TYPES.info;
+  const heading = title === undefined ? label : title;
   return (
-    <div id={id} ref={focusRef} tabIndex={focusRef ? -1 : undefined} className={`learner-notice learner-notice--${type} ${className}`.trim()} role={role}>
-      <Icon size={20} aria-hidden="true" />
-      <div><strong>{label}</strong><p>{children}</p></div>
+    <div
+      id={id}
+      ref={focusRef}
+      tabIndex={focusRef ? -1 : undefined}
+      className={`learner-notice learner-notice--${type} ${className}`.trim()}
+      role={role}
+      aria-live={ariaLive}
+    >
+      <Icon size={22} aria-hidden="true" />
+      <div className="learner-notice-body">
+        {heading && <strong>{heading}</strong>}
+        <p>{children}</p>
+        {actions && <div className="learner-notice-actions">{actions}</div>}
+      </div>
     </div>
   );
 }

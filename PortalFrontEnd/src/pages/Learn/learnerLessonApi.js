@@ -4,12 +4,12 @@ import { isValidLessonEntry } from './learnerLessonStorage';
 import { LearnerRequestError, readLearnerResponse } from './learnerRequest';
 
 export const LEARNER_GOALS = [
-  ['understand', 'Understand a topic'], ['practice', 'Practice questions'],
-  ['exam', 'Prepare for an exam'], ['improve', 'Improve in a subject'],
+  ['understand', 'Learn something new'], ['practice', 'Practice questions'],
+  ['exam', 'Get ready for a test'], ['improve', 'Get better at a subject'],
 ];
 export const LEARNER_FAMILIARITY = [
   ['new', "I'm new to this"], ['some', 'I know a little'],
-  ['comfortable', "I'm comfortable"], ['unsure', "I'm not sure"],
+  ['comfortable', 'I know a lot'], ['unsure', "I'm not sure"],
 ];
 
 export function lessonPayload(choices, focusQuestion = '') {

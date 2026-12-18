@@ -51,6 +51,7 @@ import BlogList from './BlogList';
 import BlogDetail from './BlogDetail';
 import PublicQuestionGenerator from './PublicQuestionGenerator';
 import LearnerPractice from './LearnerPractice';
+import { LEARNER_STRINGS } from './learnerStrings';
 import useLearnerTapFeedback from './useLearnerTapFeedback';
 import useLearnerMusic from './useLearnerMusic';
 import { getLearnPageMetadata, LEARN_PATHS } from './learnRoutes';
@@ -1117,6 +1118,7 @@ export default function LearnWorkspace() {
   const [questionCount, setQuestionCount] = useState(0);
   const location = useLocation();
   const isLearnerPractice = (location.pathname.replace(/\/+$/, '') || '/') === LEARN_PATHS.PRACTICE;
+  const isLearnerLessonsView = isLearnerPractice && new URLSearchParams(location.search).get('view') === 'lessons';
   const learnerFeedback = useLearnerTapFeedback(isLearnerPractice);
   const learnerMusic = useLearnerMusic(isLearnerPractice);
 
@@ -1145,6 +1147,7 @@ export default function LearnWorkspace() {
   const [hasActiveCreationDraft, setHasActiveCreationDraft] = useState(false);
   const [hasQuestionDraft, setHasQuestionDraft] = useState(false);
   const [learnerUnsaved, setLearnerUnsaved] = useState(false);
+  const [headerAnnouncement, setHeaderAnnouncement] = useState('');
 
   useEffect(() => {
     if (location.pathname === LEARN_PATHS.CREATE) setIsSidebarCollapsed(true);
@@ -1329,29 +1332,75 @@ export default function LearnWorkspace() {
           <Link className="learner-brand" to={LEARN_PATHS.HOME} onClick={confirmLearnerNavigation}>
             <span><Sparkles size={21} aria-hidden="true" /></span><strong>GenesisOs AI Coach</strong>
           </Link>
-          <nav aria-label="Learner navigation">
-            <Link to={LEARN_PATHS.HOME} onClick={confirmLearnerNavigation}><House size={17} aria-hidden="true" /> Learn</Link>
-            <Link to={`${LEARN_PATHS.PRACTICE}?view=lessons`} onClick={confirmLearnerNavigation}><BookOpen size={17} aria-hidden="true" /> Saved lessons</Link>
-            <button type="button" className="learn-sound-toggle" aria-label="Sound effects across AI Coach" aria-pressed={!learnerFeedback.isMuted}
-              title={learnerFeedback.isMuted ? 'Turn sound effects on across AI Coach' : 'Turn sound effects off across AI Coach'}
-              onClick={() => learnerFeedback.setMuted(!learnerFeedback.isMuted)}>
-              {learnerFeedback.isMuted ? <VolumeX size={18} aria-hidden="true" /> : <Volume2 size={18} aria-hidden="true" />}
-            </button>
-            <button type="button" className="learn-sound-toggle" aria-label="Background music" aria-pressed={learnerMusic.enabled}
-              title={learnerMusic.enabled ? 'Turn background music off' : 'Turn background music on'} onClick={learnerMusic.toggle}>
-              <Music2 size={18} aria-hidden="true" />
-            </button>
-            <button type="button" className="learn-sound-toggle learner-vibration-toggle" aria-label={learnerFeedback.vibrationAvailable ? 'Tap vibration' : 'Tap vibration unavailable on this device'}
-              aria-pressed={learnerFeedback.vibrationAvailable && learnerFeedback.vibrationEnabled}
-              disabled={!learnerFeedback.vibrationAvailable}
-              title={!learnerFeedback.vibrationAvailable ? 'Vibration is not supported on this device' : learnerFeedback.vibrationEnabled ? 'Turn tap vibration off' : 'Turn tap vibration on'}
-              onClick={learnerFeedback.toggleVibration}>
-              {learnerFeedback.vibrationAvailable && learnerFeedback.vibrationEnabled ? <Vibrate size={18} aria-hidden="true" /> : <VibrateOff size={18} aria-hidden="true" />}
-            </button>
-            <button type="button" className="learn-theme-toggle" onClick={toggleTheme}
-              aria-label={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}>
-              {theme === 'light' ? <Moon size={18} aria-hidden="true" /> : <Sun size={18} aria-hidden="true" />}
-            </button>
+          <nav className="learner-topbar-nav" aria-label="Learner navigation">
+            <div className="learner-nav-tabs" role="tablist" aria-label="Learning sections">
+              <Link
+                to={LEARN_PATHS.PRACTICE}
+                role="tab"
+                aria-selected={!isLearnerLessonsView}
+                className={`learner-nav-tab${!isLearnerLessonsView ? ' is-active' : ''}`}
+                onClick={confirmLearnerNavigation}
+              >
+                <House size={18} aria-hidden="true" />
+                <span>{LEARNER_STRINGS.header.learnTab}</span>
+              </Link>
+              <Link
+                to={`${LEARN_PATHS.PRACTICE}?view=lessons`}
+                role="tab"
+                aria-selected={isLearnerLessonsView}
+                className={`learner-nav-tab${isLearnerLessonsView ? ' is-active' : ''}`}
+                onClick={confirmLearnerNavigation}
+              >
+                <BookOpen size={18} aria-hidden="true" />
+                <span>{LEARNER_STRINGS.header.savedTab}</span>
+              </Link>
+            </div>
+            <div className="learner-nav-actions">
+              <button type="button" className="learn-sound-toggle learner-labeled-icon-btn" aria-label="Sound effects across AI Coach" aria-pressed={!learnerFeedback.isMuted}
+                title={learnerFeedback.isMuted ? 'Turn sound effects on across AI Coach' : 'Turn sound effects off across AI Coach'}
+                onClick={() => {
+                  const nextMuted = !learnerFeedback.isMuted;
+                  learnerFeedback.setMuted(nextMuted);
+                  setHeaderAnnouncement(nextMuted ? 'Sound effects off' : 'Sound effects on');
+                }}>
+                {learnerFeedback.isMuted ? <VolumeX size={18} aria-hidden="true" /> : <Volume2 size={18} aria-hidden="true" />}
+                <span className="learner-icon-label">{LEARNER_STRINGS.header.soundLabel}</span>
+              </button>
+              <button type="button" className="learn-sound-toggle learner-labeled-icon-btn" aria-label="Background music" aria-pressed={learnerMusic.enabled}
+                title={learnerMusic.enabled ? 'Turn background music off' : 'Turn background music on'}
+                onClick={() => {
+                  setHeaderAnnouncement(learnerMusic.enabled ? 'Background music off' : 'Background music on');
+                  learnerMusic.toggle();
+                }}>
+                <Music2 size={18} aria-hidden="true" />
+                <span className="learner-icon-label">{LEARNER_STRINGS.header.musicLabel}</span>
+              </button>
+              {learnerFeedback.vibrationAvailable && (
+                <button type="button" className="learn-sound-toggle learner-vibration-toggle learner-labeled-icon-btn"
+                  aria-label={learnerFeedback.vibrationEnabled ? LEARNER_STRINGS.header.vibrateOnLabel : LEARNER_STRINGS.header.vibrateOffLabel}
+                  aria-pressed={learnerFeedback.vibrationEnabled}
+                  title={learnerFeedback.vibrationEnabled ? 'Turn tap vibration off' : 'Turn tap vibration on'}
+                  onClick={() => {
+                    setHeaderAnnouncement(learnerFeedback.vibrationEnabled ? LEARNER_STRINGS.header.vibrateOffLabel : LEARNER_STRINGS.header.vibrateOnLabel);
+                    learnerFeedback.toggleVibration();
+                  }}>
+                  {learnerFeedback.vibrationEnabled ? <Vibrate size={18} aria-hidden="true" /> : <VibrateOff size={18} aria-hidden="true" />}
+                  <span className="learner-icon-label">
+                    {learnerFeedback.vibrationEnabled ? LEARNER_STRINGS.header.vibrateOnLabel : LEARNER_STRINGS.header.vibrateOffLabel}
+                  </span>
+                </button>
+              )}
+              <button type="button" className="learn-theme-toggle learner-labeled-icon-btn"
+                onClick={() => {
+                  setHeaderAnnouncement(theme === 'light' ? 'Dark theme enabled' : 'Light theme enabled');
+                  toggleTheme();
+                }}
+                aria-label={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}>
+                {theme === 'light' ? <Moon size={18} aria-hidden="true" /> : <Sun size={18} aria-hidden="true" />}
+                <span className="learner-icon-label">{theme === 'light' ? LEARNER_STRINGS.header.darkLabel : LEARNER_STRINGS.header.lightLabel}</span>
+              </button>
+            </div>
+            <span className="learner-sr-only" aria-live="polite">{headerAnnouncement}</span>
           </nav>
           {learnerMusic.status === 'waiting' && <p className="learner-feedback-warning" role="status">Tap or press a key to start the background music.</p>}
           {learnerMusic.status === 'unavailable' && <p className="learner-feedback-warning" role="status">Background music is unavailable. Try turning it off and on.</p>}
