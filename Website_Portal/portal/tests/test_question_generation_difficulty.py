@@ -36,6 +36,17 @@ class QuestionGenerationDifficultyTests(unittest.TestCase):
         self.assertIn('difficulty field must be exactly "foundation"', prompt)
 
     @patch('portal.services.ai_service.AIService.generate_chat_json')
+    def test_learner_visual_guidance_and_payload_survive_generation(self, generate):
+        visual = {'version': 1, 'type': 'shaded_grid', 'rows': 2, 'columns': 2, 'shaded': 2}
+        generate.return_value = ({'questions': [{**self.question, 'visual': visual}]}, None, 'test')
+        context = {**self.context, 'config': {**self.context['config'], 'learner_practice': True, 'learner_visuals': True}}
+        questions, error, _ = AIService.generate_waec_questions(context, quantity=1)
+        self.assertIsNone(error)
+        self.assertEqual(questions[0]['visual'], visual)
+        self.assertIn('"type":"shaded_grid"', generate.call_args.kwargs['prompt'])
+        self.assertIn('optional visual field', generate.call_args.kwargs['system_message'])
+
+    @patch('portal.services.ai_service.AIService.generate_chat_json')
     def test_difficulty_mismatch_is_rejected(self, generate):
         generate.return_value = (
             {'questions': [{**self.question, 'difficulty': 'core'}]}, None, 'test'

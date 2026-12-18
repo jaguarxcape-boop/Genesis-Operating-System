@@ -659,12 +659,7 @@ class AIService:
 	@classmethod
 	def _extract_openrouter_response(cls, response):
 		payload = response.json()
-		raw_payload = json.dumps(payload, ensure_ascii=False)
-		content = payload["choices"][0]["message"]["content"]
-		print(f"[OPENROUTER RESPONSE RAW] {raw_payload}")
-		print(f"[OPENROUTER RESPONSE CONTENT] {content}")
-		logger.info("[OPENROUTER RESPONSE] %s", raw_payload)
-		return content
+		return payload["choices"][0]["message"]["content"]
 
 	@classmethod
 	def _gemini_request(cls, api_key, model, system_prompt, base64_image, mime_type, temperature, deadline=None):
@@ -917,6 +912,12 @@ Apply the subject-module self-check internally. Do not add module-specific field
 
 Return a JSON object with a "questions" array containing exactly {quantity} questions.
 Every question's difficulty field must be exactly "{difficulty}"."""
+		if config.get('learner_practice'):
+			if config.get('learner_visuals'):
+				prompt += '\n' + read_prompt_text('question_generation/learner_visuals.txt')
+				system_prompt += '\nFor learner practice, the optional visual field described in the request is permitted.'
+			else:
+				prompt += '\nDo not refer to figures, pictures, tables or charts that are not included in the question text.'
 
 		# Call AIService
 		try:

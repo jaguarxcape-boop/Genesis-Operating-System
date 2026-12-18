@@ -1,5 +1,7 @@
+import { API_BASE_URL } from '../api/config';
+
 const VISITOR_STORAGE_KEY = 'genesis_public_question_visitor_id';
-const BASE_URL = '/api/v1/ai-coach/question-generator/public';
+const BASE_URL = `${API_BASE_URL}/ai-coach/question-generator/public`;
 let temporaryVisitorId = null;
 
 function createVisitorId() {

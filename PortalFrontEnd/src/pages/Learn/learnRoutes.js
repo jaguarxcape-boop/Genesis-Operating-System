@@ -11,6 +11,7 @@ export const LEARN_PATHS = Object.freeze({
   BLOG: '/blog',
   BLOG_POST: '/blog/:slug',
   AI_COACH: '/ai-coach',
+  PRACTICE: '/practice',
   LEGACY_PLAN: '/plan',
 });
 
@@ -102,6 +103,14 @@ export const LEARN_ROUTES = Object.freeze([
     title: 'GenesisOs AI Coach Blog | NaCCA Curriculum & Teaching Resources',
     description: 'Read the GenesisOs AI Coach blog for NaCCA curriculum guides, lesson planning tips, and teaching resources for Ghanaian Basic Schools.',
     robots: 'index,follow,max-image-preview:large',
+  },
+  {
+    id: 'practice',
+    path: LEARN_PATHS.PRACTICE,
+    title: 'Practice Questions | GenesisOs',
+    heading: 'Practice',
+    description: 'Practice questions on a curriculum or student-chosen topic.',
+    robots: 'noindex,nofollow',
   },
   {
     id: 'ai-coach',

@@ -2,6 +2,7 @@ import React from 'react';
 import ReactMarkdown from 'react-markdown';
 import rehypeKatex from 'rehype-katex';
 import remarkMath from 'remark-math';
+import remarkBareFractions from './remarkBareFractions';
 import './MathContent.css';
 import 'katex/dist/katex.min.css';
 
@@ -13,7 +14,7 @@ export default function MathContent({ children, className = '' }) {
   return (
     <span className={`math-content ${className}`.trim()}>
       <ReactMarkdown
-        remarkPlugins={[remarkMath]}
+        remarkPlugins={[remarkMath, remarkBareFractions]}
         rehypePlugins={[[rehypeKatex, { throwOnError: false }]]}
         components={{
           p: ({ children: paragraphChildren }) => <>{paragraphChildren}</>,
