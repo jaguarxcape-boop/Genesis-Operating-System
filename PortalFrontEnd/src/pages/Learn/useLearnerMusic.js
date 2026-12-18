@@ -12,7 +12,7 @@ function readPreference() {
     console.warn('Could not read the music preference.', error);
     return { enabled: !isSoundMuted(), error: true };
   }
-}
+} 
 
 export default function useLearnerMusic(active) {
   const [preference, setPreference] = useState(readPreference);

@@ -1,14 +1,16 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import * as Sentry from '@sentry/react';
 import { ArrowLeft, ArrowRight, Check, Trash2, X } from 'lucide-react';
 import { API_BASE_URL } from '../../api/config';
 import { focusWithScroll } from '../../utils/scrollUtils';
 import { requestObjectiveLesson } from './learnerLessonApi';
+import { LEARNER_STRINGS } from './learnerStrings';
 import MathContent from './MathContent';
 import LearnerPath, { LearnerProgress } from './LearnerPath';
 import LearnerNotice from './LearnerNotice';
 import LearnerPreparing from './LearnerPreparing';
 import { deleteLesson, readLessons, saveLesson } from './learnerLessonStorage';
-import { LearnerRequestError, learnerErrorMessage } from './learnerRequest';
+import { LearnerRequestError } from './learnerRequest';
 import useLearnerRequest from './useLearnerRequest';
 import './LearnerPractice.css';
 
@@ -145,11 +147,20 @@ export default function LearnerLessons({ initialLesson, initialError, hasPractic
 
   async function nextObjective() {
     if (!mayLeave()) return;
-    const controller = request.begin('next-lesson', { choices: active.choices });
+    const controller = request.begin('next-lesson', { choices: active.choices }, {
+      onTimeout: () => {
+        console.error('Timed out preparing the next objective after 30s.');
+        Sentry.captureMessage('Learner next-lesson request timed out after 30s', 'warning');
+        focusRequestFeedback.current = true;
+        setNextErrorKind('calm');
+        setNextHasRetryDelay(false);
+        setNextError(LEARNER_STRINGS.recovery.body);
+      },
+    });
     if (!controller) return;
     const nextIndex = active.objectiveIndex + 1;
     setNextError('');
-    setNextErrorKind('error');
+    setNextErrorKind('calm');
     setNextHasRetryDelay(false);
     setRequestNotice('');
     try {
@@ -158,6 +169,7 @@ export default function LearnerLessons({ initialLesson, initialError, hasPractic
         currentLessons = readLessons(window.localStorage);
       } catch (error) {
         console.error('Could not read saved lessons.', error);
+        Sentry.captureException(error);
         focusRequestFeedback.current = true;
         setNextError('Saved lessons could not be read. Check browser storage and try again.');
         return;
@@ -176,11 +188,14 @@ export default function LearnerLessons({ initialLesson, initialError, hasPractic
     } catch (error) {
       if (!request.isCurrent(controller)) return;
       console.error('Could not prepare the next objective.', error);
+      Sentry.captureException(error);
       focusRequestFeedback.current = true;
       request.applyCooldown(error);
-      setNextErrorKind(error instanceof LearnerRequestError && error.code === 'rate_limit' ? 'warning' : 'error');
+      const isRateLimit = error instanceof LearnerRequestError && error.code === 'rate_limit';
+      setNextErrorKind('calm');
       setNextHasRetryDelay(Boolean(error?.retryAfterMs));
-      setNextError(learnerErrorMessage(error, 'Could not reach the lesson service. Please check your connection and try again.'));
+      const seconds = error?.retryAfterMs ? Math.ceil(error.retryAfterMs / 1000) : 0;
+      setNextError(isRateLimit ? LEARNER_STRINGS.recovery.rateLimitBody(seconds) : LEARNER_STRINGS.recovery.body);
     } finally {
       request.finish(controller);
     }
@@ -276,9 +291,21 @@ export default function LearnerLessons({ initialLesson, initialError, hasPractic
               <p>Next: {active.objectives[active.objectiveIndex + 1]}</p>
               <button type="button" className="learner-practice-primary" disabled={request.cooldown} onClick={nextObjective}>Continue to next objective</button>
             </>}
-            {nextError && <LearnerNotice type={nextErrorKind === 'warning' && nextHasRetryDelay && !request.cooldown ? 'info' : nextErrorKind}
-              role={nextErrorKind === 'warning' && nextHasRetryDelay && !request.cooldown ? 'status' : 'alert'} focusRef={requestFeedbackRef}>
-              {nextErrorKind === 'warning' && nextHasRetryDelay && !request.cooldown ? 'You can try again now.' : nextError}
+            {nextError && <LearnerNotice
+              type={nextErrorKind === 'calm' ? 'calm' : nextHasRetryDelay && !request.cooldown ? 'info' : nextErrorKind}
+              title={LEARNER_STRINGS.recovery.title}
+              role="status"
+              ariaLive="polite"
+              focusRef={requestFeedbackRef}
+              actions={<>
+                <button type="button" className="learner-practice-primary" onClick={() => { if (mayLeave()) onChooseTopic(); }}>
+                  {LEARNER_STRINGS.recovery.pickAnotherTopic}
+                </button>
+                <button type="button" className="learner-practice-secondary" disabled={request.cooldown} onClick={nextObjective}>
+                  {LEARNER_STRINGS.recovery.tryAgain}
+                </button>
+              </>}>
+              {nextHasRetryDelay && !request.cooldown ? 'You can try again now, or pick another topic.' : nextError}
             </LearnerNotice>}
             <button type="button" className="learner-practice-secondary" onClick={() => { if (mayLeave()) onPractice(active.choices); }}>Practise questions</button>
             <button type="button" className="learner-practice-secondary" onClick={() => { if (mayLeave()) onChooseTopic(); }}>{hasPractice ? 'Clear practice and choose another topic' : 'Choose another topic'}</button>
