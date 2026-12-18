@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { isSoundMuted } from '../../utils/soundEngine';
-import { createLearnerMusicBuffer } from './learnerMusic';
+import learnerBackgroundMusic from '../../assets/learn/learner-background-music.mp3';
 
 const MUSIC_KEY = 'genesis_learner_music_enabled';
+const MUSIC_VOLUME = 0.25;
 
 function readPreference() {
   try {
@@ -12,7 +13,7 @@ function readPreference() {
     console.warn('Could not read the music preference.', error);
     return { enabled: !isSoundMuted(), error: true };
   }
-} 
+}
 
 export default function useLearnerMusic(active) {
   const [preference, setPreference] = useState(readPreference);
@@ -29,82 +30,86 @@ export default function useLearnerMusic(active) {
 
   useEffect(() => {
     if (!active || !preference.enabled) return undefined;
-    const AudioContext = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContext) {
+    if (typeof window === 'undefined' || typeof window.Audio !== 'function') {
       // Playback support is determined by the browser when the music starts.
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setStatus('unavailable');
       return undefined;
     }
 
-    let context;
-    let source;
+    let audio;
     let disposed = false;
     try {
-      context = new AudioContext();
-      source = context.createBufferSource();
-      source.buffer = createLearnerMusicBuffer(context);
-      source.loop = true;
-      const gain = context.createGain();
-      gain.gain.value = 0.35;
-      source.connect(gain);
-      gain.connect(context.destination);
-      source.start();
+      audio = new window.Audio(learnerBackgroundMusic);
+      audio.loop = true;
+      audio.preload = 'auto';
+      audio.volume = MUSIC_VOLUME;
     } catch (error) {
       console.warn('Could not prepare background music.', error);
-      if (context && context.state !== 'closed') {
-        context.close().catch((closeError) => console.warn('Could not close music audio.', closeError));
-      }
       setStatus('unavailable');
       return undefined;
     }
 
     function updateStatus() {
-      if (!disposed && !document.hidden) setStatus(context.state === 'running' ? 'playing' : 'waiting');
+      if (!disposed && !document.hidden) {
+        setStatus(!audio.paused ? 'playing' : 'waiting');
+      }
     }
 
     function resume() {
       if (disposed || document.hidden) return;
-      if (context.state === 'running') {
+      if (!audio.paused) {
         updateStatus();
         return;
       }
-      context.resume().then(updateStatus).catch((error) => {
-        if (disposed) return;
-        console.warn('Could not start background music.', error);
-        setStatus(error.name === 'NotAllowedError' ? 'waiting' : 'unavailable');
-      });
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise.then(updateStatus).catch((error) => {
+          if (disposed || error?.name === 'AbortError') return;
+          console.warn('Could not start background music.', error);
+          setStatus(error?.name === 'NotAllowedError' ? 'waiting' : 'unavailable');
+        });
+      } else {
+        updateStatus();
+      }
     }
 
     function onVisibilityChange() {
-      if (document.hidden && context.state === 'running') {
-        context.suspend().then(() => {
-          if (!document.hidden) resume();
-        }).catch((error) => console.warn('Could not pause background music.', error));
+      if (document.hidden && !audio.paused) {
+        audio.pause();
       } else if (!document.hidden) {
         updateStatus();
         resume();
       }
     }
 
-    context.addEventListener('statechange', updateStatus);
+    function onAudioError() {
+      if (!disposed) {
+        console.warn('Background music audio failed to load or play.');
+        setStatus('unavailable');
+      }
+    }
+
+    audio.addEventListener('playing', updateStatus);
+    audio.addEventListener('pause', updateStatus);
+    audio.addEventListener('error', onAudioError);
     document.addEventListener('pointerdown', resume, true);
     document.addEventListener('keydown', resume, true);
     document.addEventListener('visibilitychange', onVisibilityChange);
     if (document.hidden) onVisibilityChange();
-    else {
-      updateStatus();
-      resume();
-    }
+    else resume();
 
     return () => {
       disposed = true;
-      context.removeEventListener('statechange', updateStatus);
+      audio.removeEventListener('playing', updateStatus);
+      audio.removeEventListener('pause', updateStatus);
+      audio.removeEventListener('error', onAudioError);
       document.removeEventListener('pointerdown', resume, true);
       document.removeEventListener('keydown', resume, true);
       document.removeEventListener('visibilitychange', onVisibilityChange);
-      source.stop();
-      context.close().catch((error) => console.warn('Could not close music audio.', error));
+      audio.pause();
+      audio.removeAttribute('src');
+      audio.load();
     };
   }, [active, preference.enabled]);
 

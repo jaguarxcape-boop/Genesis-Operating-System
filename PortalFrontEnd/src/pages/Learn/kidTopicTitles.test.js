@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { getKidTopicTitle } from './kidTopicTitles.js';
+import { formatTopicDescription, getKidTopicTitle } from './kidTopicTitles.js';
 
 test('prefers explicit short field when present on indicator', () => {
   assert.equal(
@@ -13,26 +13,14 @@ test('prefers explicit short field when present on indicator', () => {
   );
 });
 
-test('uses flagged short title overrides for long curriculum sentences', () => {
-  assert.equal(
-    getKidTopicTitle({
-      description: 'Identify networking devices (router, switch, modem, network interface card) and their uses',
-    }),
-    'Networking devices',
-  );
-  assert.equal(
-    getKidTopicTitle({
-      description: 'Model numbers up to 1,000,000 using graph sheets and multi-base blocks',
-    }),
-    'Big numbers up to 1,000,000',
-  );
+test('shows full curriculum description without cutting off with ellipsis', () => {
+  const full = 'Demonstrate understanding of the different sources of water in the community';
+  assert.equal(getKidTopicTitle({ description: full }), full);
 });
 
-test('falls back to first 6 words with ellipsis when no short title exists', () => {
+test('fixes theterm’s display typo without altering surrounding wording', () => {
   assert.equal(
-    getKidTopicTitle({
-      description: 'Demonstrate understanding of the different sources of water in the community',
-    }),
-    'Demonstrate understanding of the different sources…',
+    formatTopicDescription("Describe the meanings of theterm's algorithm, decomposition and abstraction"),
+    "Describe the meanings of the term's algorithm, decomposition and abstraction",
   );
 });

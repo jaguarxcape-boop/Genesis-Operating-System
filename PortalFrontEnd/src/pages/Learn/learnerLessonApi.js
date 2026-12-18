@@ -4,8 +4,8 @@ import { isValidLessonEntry } from './learnerLessonStorage';
 import { LearnerRequestError, readLearnerResponse } from './learnerRequest';
 
 export const LEARNER_GOALS = [
-  ['understand', 'Learn something new'], ['practice', 'Practice questions'],
-  ['exam', 'Get ready for a test'], ['improve', 'Get better at a subject'],
+  ['understand', 'Learn a new idea'], ['practice', 'Try quiz questions'],
+  ['exam', 'Test myself'], ['improve', 'Fix tricky spots'],
 ];
 export const LEARNER_FAMILIARITY = [
   ['new', "I'm new to this"], ['some', 'I know a little'],
