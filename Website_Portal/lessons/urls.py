@@ -12,6 +12,10 @@ from .views import (
     CurriculumIndicatorDetailView,
     AILessonCopilotView,
     LessonSupportNotesView,
+    LessonSourceMaterialExtractionView,
+    PublicLessonSourceMaterialExtractionView,
+    LessonPlanDraftCollectionView,
+    LessonPlanDraftDetailView,
 )
 
 app_name = 'lessons'
@@ -32,12 +36,28 @@ urlpatterns = [
 
     # Public Unauthenticated AI Lesson Plan Generator (rate-limited, localStorage persisted)
     path('public/generate-plan/', PublicAILessonPlanView.as_view(), name='public_generate_plan'),
+    path(
+        'public/source-material/extract/',
+        PublicLessonSourceMaterialExtractionView.as_view(),
+        name='public_extract_source_material',
+    ),
     path('public/feedback/', PublicPlanFeedbackView.as_view(), name='public_plan_feedback'),
 
     # AI Lesson Plan Generator & Persistence (Authenticated staff)
     path('ai-plan/', AILessonPlanView.as_view(), name='ai_lesson_plan'),
     path('generate-plan/', AILessonPlanView.as_view(), name='generate_plan'),
     path('generate-ai-plan/', AILessonPlanView.as_view(), name='generate_ai_lesson_plan'),
+    path(
+        'source-material/extract/',
+        LessonSourceMaterialExtractionView.as_view(),
+        name='extract_source_material',
+    ),
+    path('drafts/', LessonPlanDraftCollectionView.as_view(), name='lesson_plan_drafts'),
+    path(
+        'drafts/<uuid:draft_id>/',
+        LessonPlanDraftDetailView.as_view(),
+        name='lesson_plan_draft_detail',
+    ),
 
     # Saved Lesson Plans
     path('plans/<int:pk>/', GeneratedLessonPlanDetailView.as_view(), name='plan_detail'),

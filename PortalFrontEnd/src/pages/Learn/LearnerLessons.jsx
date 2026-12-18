@@ -10,11 +10,12 @@ import LearnerPath, { LearnerProgress } from './LearnerPath';
 import LearnerNotice from './LearnerNotice';
 import LearnerPreparing from './LearnerPreparing';
 import { deleteLesson, readLessons, saveLesson } from './learnerLessonStorage';
+import { updateLessonAttempt } from './learnerGoalHistory';
 import { LearnerRequestError } from './learnerRequest';
 import useLearnerRequest from './useLearnerRequest';
 import './LearnerPractice.css';
 
-export default function LearnerLessons({ initialLesson, initialError, hasPractice, onClose, onChooseTopic, onPractice, onStorageWarningChange }) {
+export default function LearnerLessons({ initialLesson, initialError, onClose, onChooseTopic, onPractice, onStorageWarningChange, onGoalHistory }) {
   const [initial] = useState(() => {
     try {
       return { lessons: readLessons(window.localStorage), error: initialError };
@@ -31,7 +32,6 @@ export default function LearnerLessons({ initialLesson, initialError, hasPractic
   const [reportStatus, setReportStatus] = useState('');
   const [reporting, setReporting] = useState(false);
   const [nextError, setNextError] = useState('');
-  const [nextErrorKind, setNextErrorKind] = useState('error');
   const [nextHasRetryDelay, setNextHasRetryDelay] = useState(false);
   const [requestNotice, setRequestNotice] = useState('');
   const [savedMessage, setSavedMessage] = useState('');
@@ -80,12 +80,20 @@ export default function LearnerLessons({ initialLesson, initialError, hasPractic
     setCurrent(entry);
     try {
       setLessons(saveLesson(window.localStorage, entry));
-      setStorageError('');
-      setSavedMessage('Lesson progress saved on this device.');
     } catch (error) {
       console.error('Could not save lesson.', error);
       setSavedMessage('');
       setStorageError('This lesson or its latest progress could not be saved. Keep this page open and check browser storage.');
+      return;
+    }
+    try {
+      updateLessonAttempt(window.localStorage, entry);
+      setStorageError('');
+      setSavedMessage('Lesson progress saved on this device.');
+    } catch (error) {
+      console.error('Could not update learner goal history.', error);
+      setSavedMessage('Your lesson is saved, but its goal history could not be updated.');
+      setStorageError('Goal history could not be updated in this browser. Your saved lesson is still available.');
     }
   }
 
@@ -133,6 +141,8 @@ export default function LearnerLessons({ initialLesson, initialError, hasPractic
   const step = active?.progress.step;
   const section = lesson && step > 0 && step <= lesson.sections.length ? lesson.sections[step - 1] : null;
   const selected = section ? active.progress.answers[step - 1] : null;
+  const hasNextObjective = Boolean(active && Number.isInteger(active.objectiveIndex)
+    && active.objectiveIndex + 1 < active.objectives.length);
   const mayLeave = () => !storageError || window.confirm('A browser storage warning is still present. Leave anyway?');
 
   useEffect(() => {
@@ -152,7 +162,6 @@ export default function LearnerLessons({ initialLesson, initialError, hasPractic
         console.error('Timed out preparing the next objective after 30s.');
         Sentry.captureMessage('Learner next-lesson request timed out after 30s', 'warning');
         focusRequestFeedback.current = true;
-        setNextErrorKind('calm');
         setNextHasRetryDelay(false);
         setNextError(LEARNER_STRINGS.recovery.body);
       },
@@ -160,7 +169,6 @@ export default function LearnerLessons({ initialLesson, initialError, hasPractic
     if (!controller) return;
     const nextIndex = active.objectiveIndex + 1;
     setNextError('');
-    setNextErrorKind('calm');
     setNextHasRetryDelay(false);
     setRequestNotice('');
     try {
@@ -192,7 +200,6 @@ export default function LearnerLessons({ initialLesson, initialError, hasPractic
       focusRequestFeedback.current = true;
       request.applyCooldown(error);
       const isRateLimit = error instanceof LearnerRequestError && error.code === 'rate_limit';
-      setNextErrorKind('calm');
       setNextHasRetryDelay(Boolean(error?.retryAfterMs));
       const seconds = error?.retryAfterMs ? Math.ceil(error.retryAfterMs / 1000) : 0;
       setNextError(isRateLimit ? LEARNER_STRINGS.recovery.rateLimitBody(seconds) : LEARNER_STRINGS.recovery.body);
@@ -204,7 +211,7 @@ export default function LearnerLessons({ initialLesson, initialError, hasPractic
   if (request.pending) {
     return <LearnerPreparing kind="next-lesson" choices={active.choices} slow={request.pending.slow}
       focusQuestion={active.focusQuestion} objective={active.objectives[active.objectiveIndex + 1]}
-      objectiveLabel={`Objective ${active.objectiveIndex + 2} of ${active.objectives.length}`}
+      objectiveLabel={`Objective ${active.objectiveIndex + 2} of ${active.objectives.length}`} onGoalHistory={onGoalHistory}
       onStop={() => {
           focusRequestFeedback.current = true;
           request.cancel();
@@ -219,12 +226,12 @@ export default function LearnerLessons({ initialLesson, initialError, hasPractic
         <h1 id="learner-lessons-title">Saved lessons</h1>
         <p>Pick up where you left off.</p>
       </header>}
-      <LearnerNotice type="info">Lessons are saved only in this browser. Others using this device may be able to see them.</LearnerNotice>
+      {!active && <LearnerNotice type="info">Lessons are saved only in this browser. Others using this device may be able to see them.</LearnerNotice>}
       {storageError && <LearnerNotice type="warning" role="alert">{storageError}</LearnerNotice>}
       {requestNotice && <LearnerNotice type="info" role="status" focusRef={requestFeedbackRef}>{requestNotice}</LearnerNotice>}
-      {active && savedMessage && !storageError && <LearnerNotice type="success">{savedMessage}</LearnerNotice>}
       {!active ? (
         <div className="learner-practice-card">
+          {onGoalHistory && <button type="button" className="learner-practice-secondary" onClick={onGoalHistory}>My learning progress <ArrowRight size={18} aria-hidden="true" /></button>}
           {lessons.length === 0 && <p>No saved lessons yet.</p>}
           {lessons.map((entry) => (
             <article key={entry.id} className="learner-practice-review-item">
@@ -239,16 +246,17 @@ export default function LearnerLessons({ initialLesson, initialError, hasPractic
         </div>
       ) : (
         <div className="learner-practice-card learner-active-lesson">
-          <button type="button" className="learner-back-link" onClick={() => { if (mayLeave()) { setCurrent(null); setReportStatus(''); } }}><ArrowLeft size={17} aria-hidden="true" /> Saved lessons</button>
-          <LearnerProgress caption={section ? 'See an example' : step === 0 ? 'Getting started' : 'Lesson summary'} label={`${active.objectiveIndex != null ? `Objective ${active.objectiveIndex + 1} of ${active.objectives.length} · ` : ''}Step ${step + 1} of ${lesson.sections.length + 2}`} value={step + 1} max={lesson.sections.length + 2} />
-          <h1 id="learner-lessons-title" ref={lessonHeadingRef} tabIndex={-1}>{section ? section.title : step === 0 ? lesson.title : 'You’ve reached the end of this lesson'}</h1>
-          {active.objectiveIndex != null && <p className="learner-lesson-objective">{active.objectives[active.objectiveIndex]}</p>}
-          <details className="learner-outline-disclosure"><summary>Lesson outline</summary><nav className="learner-lesson-outline" aria-label="Lesson outline">
-            {['Start', ...lesson.sections.map((item) => item.title), 'Finish'].map((title, index) => (
-              <button type="button" key={index} aria-current={step === index ? 'step' : undefined}
-                onClick={() => { if (index !== step) focusAfterAction.current = 'heading'; persist({ ...active, progress: { ...active.progress, step: index } }); }}>{title}</button>
-            ))}
-          </nav></details>
+          <nav className="learner-lesson-utility-nav" aria-label="Learning navigation">
+            <button type="button" className="learner-link-button learner-lesson-utility-link" onClick={() => { if (mayLeave()) onClose(); }}><ArrowLeft size={17} aria-hidden="true" /> Back to learning</button>
+            {onGoalHistory && <button type="button" className="learner-link-button learner-lesson-utility-link" onClick={() => { if (mayLeave()) onGoalHistory(); }}>My learning progress <ArrowRight size={17} aria-hidden="true" /></button>}
+          </nav>
+          {savedMessage && !storageError && <p className="learner-saved-inline" role="status"><Check size={16} aria-hidden="true" /> {savedMessage}</p>}
+          {active.objectiveIndex != null && <LearnerProgress className="learner-plan-progress" caption="Learning plan" label={`Objective ${active.objectiveIndex + 1} of ${active.objectives.length}`} value={active.objectiveIndex + (step + 1) / (lesson.sections.length + 2)} max={active.objectives.length} />}
+          <LearnerProgress className="learner-objective-progress" caption="Current objective" label={`Step ${step + 1} of ${lesson.sections.length + 2}`} value={step + 1} max={lesson.sections.length + 2} />
+          <header className="learner-lesson-content-heading">
+            <h1 id="learner-lessons-title" ref={lessonHeadingRef} tabIndex={-1}>{section ? section.title : step === 0 ? lesson.title : hasNextObjective ? 'You finished this step!' : active.objectiveIndex != null ? 'You finished your learning plan!' : 'You finished this lesson!'}</h1>
+            {active.objectiveIndex != null && <p className="learner-lesson-objective">{active.objectives[active.objectiveIndex]}</p>}
+          </header>
           {step === 0 && <>
             <h2>What you will learn</h2>
             {active.objectiveIndex != null ? <p><MathContent>{active.objectives[active.objectiveIndex]}</MathContent></p>
@@ -287,38 +295,43 @@ export default function LearnerLessons({ initialLesson, initialError, hasPractic
           {step === lesson.sections.length + 1 && <>
             <h3>Remember</h3>
             <p><MathContent>{lesson.summary}</MathContent></p>
-            {active.objectiveIndex != null && active.objectiveIndex + 1 < active.objectives.length && <>
-              <p>Next: {active.objectives[active.objectiveIndex + 1]}</p>
-              <button type="button" className="learner-practice-primary" disabled={request.cooldown} onClick={nextObjective}>Continue to next objective</button>
-            </>}
+            {hasNextObjective && !nextError && <p className="learner-lesson-next-objective">Next up: {active.objectives[active.objectiveIndex + 1]}</p>}
+            {hasNextObjective && !nextError && <button type="button" className="learner-practice-primary" disabled={request.cooldown} onClick={nextObjective}>Continue to objective {active.objectiveIndex + 2} <ArrowRight size={18} aria-hidden="true" /></button>}
             {nextError && <LearnerNotice
-              type={nextErrorKind === 'calm' ? 'calm' : nextHasRetryDelay && !request.cooldown ? 'info' : nextErrorKind}
-              title={LEARNER_STRINGS.recovery.title}
+              type={nextHasRetryDelay && !request.cooldown ? 'info' : 'error'}
+              title="Couldn’t prepare the next step."
               role="status"
               ariaLive="polite"
               focusRef={requestFeedbackRef}
               actions={<>
-                <button type="button" className="learner-practice-primary" onClick={() => { if (mayLeave()) onChooseTopic(); }}>
-                  {LEARNER_STRINGS.recovery.pickAnotherTopic}
-                </button>
-                <button type="button" className="learner-practice-secondary" disabled={request.cooldown} onClick={nextObjective}>
+                <button type="button" className="learner-practice-primary" disabled={request.cooldown} onClick={nextObjective}>
                   {LEARNER_STRINGS.recovery.tryAgain}
                 </button>
+                <button type="button" className="learner-practice-secondary" onClick={() => { if (mayLeave()) onChooseTopic(); }}>Choose another topic</button>
               </>}>
-              {nextHasRetryDelay && !request.cooldown ? 'You can try again now, or pick another topic.' : nextError}
+              {nextHasRetryDelay && !request.cooldown ? 'You can try again now.' : nextError}
             </LearnerNotice>}
-            <button type="button" className="learner-practice-secondary" onClick={() => { if (mayLeave()) onPractice(active.choices); }}>Practise questions</button>
-            <button type="button" className="learner-practice-secondary" onClick={() => { if (mayLeave()) onChooseTopic(); }}>{hasPractice ? 'Clear practice and choose another topic' : 'Choose another topic'}</button>
+            {!nextError && <div className="learner-lesson-end-actions">
+              <button type="button" className={hasNextObjective ? 'learner-practice-secondary' : 'learner-practice-primary'} onClick={() => { if (mayLeave()) onPractice(active.choices); }}>Practise questions <ArrowRight size={18} aria-hidden="true" /></button>
+              <button type="button" className="learner-practice-secondary" onClick={() => { if (mayLeave()) onChooseTopic(); }}>Choose another topic</button>
+            </div>}
           </>}
+          <details className="learner-outline-disclosure"><summary>Lesson outline</summary><nav className="learner-lesson-outline" aria-label="Lesson outline">
+            {['Start', ...lesson.sections.map((item) => item.title), 'Finish'].map((title, index) => (
+              <button type="button" key={index} aria-current={step === index ? 'step' : undefined}
+                onClick={() => { if (index !== step) focusAfterAction.current = 'heading'; persist({ ...active, progress: { ...active.progress, step: index } }); }}>{title}</button>
+            ))}
+          </nav></details>
           <div className="learner-lesson-navigation">
             {step > 0 && <button type="button" className="learner-practice-secondary" onClick={() => { focusAfterAction.current = 'heading'; persist({ ...active, progress: { ...active.progress, step: step - 1 } }); }}><ArrowLeft size={18} aria-hidden="true" /> Back</button>}
             {step < lesson.sections.length + 1 && <button ref={selected?.revealed && selected.choice === section?.check.correct_answer ? feedbackActionRef : undefined} type="button" className="learner-practice-primary" onClick={() => { focusAfterAction.current = 'heading'; persist({ ...active, progress: { ...active.progress, step: step + 1 } }); }}>{section && !selected?.revealed ? 'Continue without checking' : 'Continue'} <ArrowRight size={18} aria-hidden="true" /></button>}
           </div>
-          <button type="button" className="learner-practice-secondary" onClick={() => { if (mayLeave()) { setCurrent(null); setReportStatus(''); } }}>Saved lessons</button>
-          <button type="button" className="learner-practice-secondary" disabled={reporting || active.reported} onClick={report}>{reporting ? 'Sending report...' : active.reported ? 'Problem reported' : 'Report a problem'}</button>
-          <small>Reporting sends the current section, or the lesson title and summary, for review. Long text may be shortened.</small>
-          {reportStatus && <LearnerNotice type={reportStatus.startsWith('Thank you') ? 'success' : 'error'} role="status">{reportStatus}</LearnerNotice>}
-          <button type="button" className="learner-practice-secondary" onClick={() => { if (mayLeave()) onClose(); }}>Return to learning</button>
+          <details className="learner-more-options learner-lesson-report-options">
+            <summary>More options</summary>
+            <button type="button" className="learner-practice-secondary" disabled={reporting || active.reported} onClick={report}>{reporting ? 'Sending report...' : active.reported ? 'Problem reported' : 'Report a problem'}</button>
+            <small>Reporting sends the current section, or the lesson title and summary, for review. Long text may be shortened.</small>
+            {reportStatus && <LearnerNotice type={reportStatus.startsWith('Thank you') ? 'success' : 'error'} role="status">{reportStatus}</LearnerNotice>}
+          </details>
         </div>
       )}
       </div><LearnerPath key={active ? 'lesson' : 'library'} current={active ? 'lesson' : undefined} /></div>

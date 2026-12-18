@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import JSZip from 'jszip';
+import { useSearchParams } from 'react-router-dom';
 import { 
   Sparkles, 
   BookOpen, 
@@ -41,6 +42,24 @@ import UnitRoadmapDrawer from './components/UnitRoadmapDrawer';
 import MobileBottomNav from './components/MobileBottomNav';
 import { playSound } from '../../../utils/soundEngine';
 import { ACTION_VERBS } from './CurriculumWizard/actionVerbs';
+import DraftLibrary from './CurriculumWizard/DraftLibrary';
+import {
+  createLessonPlanDraftId,
+  deleteLessonPlanDraftImages,
+  deleteLocalLessonPlanDraft,
+  initializeLocalLessonPlanDraftState,
+  loadLocalLessonPlanDraft,
+  loadLocalLessonPlanDrafts,
+  saveLocalLessonPlanDraft,
+  setActiveLessonPlanDraftId,
+  summarizeLessonPlanDraft,
+} from '../../../utils/lessonPlanDraftStorage';
+import {
+  deleteLessonPlanDraft,
+  fetchLessonPlanDraft,
+  fetchLessonPlanDrafts,
+  saveLessonPlanDraft,
+} from '../../../api/staff/lessons';
 import './LessonPlanner.css';
 import { teacherCoverageOutcomesForRetry } from './coverageOutcomes';
 
@@ -123,6 +142,29 @@ const readWeeklyProgress = () => {
   }
 };
 
+const getDraftGenerationCheckpoint = (draftData) => {
+  const checkpoint = draftData?.generationCheckpoint;
+  return checkpoint && typeof checkpoint === 'object' && !Array.isArray(checkpoint)
+    ? checkpoint
+    : null;
+};
+
+const getProgressFromWeeklyJob = (job) => {
+  if (!job?.outline?.lessons?.length) {
+    return { completed: 0, total: null, label: 'Resuming weekly lesson generation' };
+  }
+  const completed = (job.lessons || []).filter(
+    (lesson) => lesson && !lesson.missing_phases?.length,
+  ).length;
+  return {
+    completed,
+    total: job.outline.lessons.length,
+    label: completed === job.outline.lessons.length
+      ? 'All lessons are ready; checking and saving the weekly plan'
+      : 'Continuing weekly lesson generation',
+  };
+};
+
 const getArtifactType = (plan) => (
   plan?.artifact_type ||
   plan?.plan_data?.artifact_type ||
@@ -182,9 +224,58 @@ export default function LessonPlanner({
   initialDocType = null,
   onWorkflowStateChange,
 }) {
-  const [activeView, setActiveView] = useState(initialView); // 'selector' | 'generating' | 'viewer' | 'saved'
-  const [currentPlanData, setCurrentPlanData] = useState(null);
-  const [currentPlanId, setCurrentPlanId] = useState(null);
+  const [, setPlannerSearchParams] = useSearchParams();
+  const [initialDraftState] = useState(() => initializeLocalLessonPlanDraftState(initialDocType));
+  const initialGenerationCheckpoint = getDraftGenerationCheckpoint(
+    initialDraftState.activeDraftData,
+  );
+  const restoredWeeklyJob = initialGenerationCheckpoint?.weeklyJob || readWeeklyProgress();
+  const hasRecoverableGeneration = Boolean(
+    initialGenerationCheckpoint?.payload &&
+    ['running', 'interrupted'].includes(initialGenerationCheckpoint.status),
+  );
+  const hasRecoverableResult = Boolean(
+    initialGenerationCheckpoint?.status === 'result_ready' &&
+    initialGenerationCheckpoint.planData,
+  );
+  const [activeView, setActiveView] = useState(
+    hasRecoverableResult ? 'viewer' : hasRecoverableGeneration ? 'generating' : initialView,
+  ); // 'selector' | 'generating' | 'viewer' | 'saved'
+  const [activeDraftId, setActiveDraftId] = useState(initialDraftState.activeDraftId);
+  const [activeDraftData, setActiveDraftData] = useState(initialDraftState.activeDraftData);
+  const [localDrafts, setLocalDrafts] = useState(initialDraftState.drafts);
+  const [serverDrafts, setServerDrafts] = useState([]);
+  const [draftsLoading, setDraftsLoading] = useState(false);
+  const [isDraftLibraryOpen, setIsDraftLibraryOpen] = useState(false);
+  const [draftLibraryError, setDraftLibraryError] = useState(initialDraftState.error);
+  const [draftLibraryErrorAction, setDraftLibraryErrorAction] = useState(null);
+  const [draftSaveStatus, setDraftSaveStatus] = useState(
+    initialDraftState.error ? 'error' : initialDraftState.activeDraftData ? 'saved' : 'ready',
+  );
+  const [draftSaveError, setDraftSaveError] = useState(initialDraftState.error);
+  const [busyDraftId, setBusyDraftId] = useState(null);
+  const [conflictedDraftIds, setConflictedDraftIds] = useState(() => new Set());
+  const draftRevisionByIdRef = useRef(new Map(
+    initialDraftState.drafts
+      .filter((draft) => Number.isInteger(draft.revision))
+      .map((draft) => [draft.id, draft.revision]),
+  ));
+  const draftSyncTimersRef = useRef(new Map());
+  const draftSyncQueueRef = useRef(new Map());
+  const draftSyncInFlightRef = useRef(new Set());
+  const draftSyncWaitersRef = useRef(new Map());
+  const draftSyncRunnerRef = useRef(null);
+  const generationDraftIdRef = useRef(
+    hasRecoverableResult || hasRecoverableGeneration
+      ? initialDraftState.activeDraftId
+      : null,
+  );
+  const [currentPlanData, setCurrentPlanData] = useState(
+    hasRecoverableResult ? initialGenerationCheckpoint.planData : null,
+  );
+  const [currentPlanId, setCurrentPlanId] = useState(
+    hasRecoverableResult ? initialGenerationCheckpoint.planId || null : null,
+  );
   const [currentUsageId, setCurrentUsageId] = useState(null);
   const [feedbackStatus, setFeedbackStatus] = useState('pending');
   const [feedbackHelpful, setFeedbackHelpful] = useState(null);
@@ -195,18 +286,32 @@ export default function LessonPlanner({
   // Which single day a per-day regeneration is working on, so only that day's
   // button shows progress while every other day's button is merely disabled.
   const [regeneratingIndex, setRegeneratingIndex] = useState(null);
-  const [generateError, setGenerateError] = useState(null);
+  const [generateError, setGenerateError] = useState(
+    hasRecoverableGeneration
+      ? initialGenerationCheckpoint.payload.weekly_plan
+        ? 'Generation stopped when this page closed. Your weekly setup and completed lessons are saved; retry to continue.'
+        : 'Generation stopped when this page closed. Your lesson setup is saved; retry to start generation again.'
+      : null,
+  );
   const [generateNotice, setGenerateNotice] = useState(null);
   const [rateLimitNotice, setRateLimitNotice] = useState(null);
   const [rateLimitUntil, setRateLimitUntil] = useState(null);
   const [rateLimitRemaining, setRateLimitRemaining] = useState(0);
   const [outlineValidationErrors, setOutlineValidationErrors] = useState([]);
-  const [lastPayload, setLastPayload] = useState(null);
-  const [weeklyJob, setWeeklyJob] = useState(() => readWeeklyProgress());
-  const [generationProgress, setGenerationProgress] = useState(null);
+  const [lastPayload, setLastPayload] = useState(
+    hasRecoverableGeneration || hasRecoverableResult
+      ? initialGenerationCheckpoint.payload || null
+      : null,
+  );
+  const [weeklyJob, setWeeklyJob] = useState(restoredWeeklyJob);
+  const [generationProgress, setGenerationProgress] = useState(
+    initialGenerationCheckpoint?.progress ||
+    (hasRecoverableGeneration ? getProgressFromWeeklyJob(restoredWeeklyJob) : null),
+  );
   const [phaseRetryState, setPhaseRetryState] = useState(null);
+  const [weeklyPhaseErrors, setWeeklyPhaseErrors] = useState({});
   const generationInFlightRef = useRef(false);
-  const errorAlertRef = useRef(null);
+  const [generateErrorAction, setGenerateErrorAction] = useState(null);
 
   // Copilot Assistant State
   const [copilotLoadingAction, setCopilotLoadingAction] = useState(null);
@@ -259,6 +364,7 @@ export default function LessonPlanner({
   const [isCopilotOpen, setIsCopilotOpen] = useState(false);
   const [isRoadmapOpen, setIsRoadmapOpen] = useState(false);
   const [toast, setToast] = useState(null);
+  const [plannerError, setPlannerError] = useState(null);
 
   useEffect(() => {
     onWorkflowStateChange?.(hasSelectorDraft || isGenerating);
@@ -267,34 +373,514 @@ export default function LessonPlanner({
   useEffect(() => () => onWorkflowStateChange?.(false), [onWorkflowStateChange]);
 
   const showToast = (message, type = 'info', actionLabel = null, onAction = null) => {
+    if (type === 'error') {
+      setToast(null);
+      setPlannerError({
+        message,
+        action: actionLabel && onAction
+          ? { label: actionLabel, onClick: onAction }
+          : { label: 'Dismiss', onClick: () => setPlannerError(null) },
+      });
+      playSound('error');
+      return;
+    }
+
     setToast({ message, type, actionLabel, onAction });
     if (type === 'success') {
       playSound('success');
-    } else if (type === 'error') {
-      playSound('error');
     }
-    if (type !== 'error') {
-      setTimeout(() => setToast(null), 5000);
+    setTimeout(() => setToast(null), 5000);
+  };
+
+  const refreshLocalDrafts = useCallback(() => {
+    try {
+      const records = loadLocalLessonPlanDrafts();
+      records.forEach((record) => {
+        if (Number.isInteger(record.revision)) {
+          draftRevisionByIdRef.current.set(record.id, record.revision);
+        }
+      });
+      setLocalDrafts(records.map(summarizeLessonPlanDraft));
+      return true;
+    } catch (error) {
+      const message = error?.message || 'Could not refresh browser-saved lesson drafts.';
+      setDraftLibraryError(message);
+      setDraftSaveError(message);
+      setDraftSaveStatus('error');
+      return false;
+    }
+  }, []);
+
+  useEffect(() => {
+    if (isPublic) return undefined;
+    let cancelled = false;
+    setDraftsLoading(true);
+    fetchLessonPlanDrafts()
+      .then((response) => {
+        if (cancelled) return;
+        const drafts = Array.isArray(response?.drafts) ? response.drafts : [];
+        drafts.forEach((draft) => {
+          let localRecord = null;
+          try {
+            localRecord = loadLocalLessonPlanDraft(draft.id);
+          } catch (error) {
+            setDraftLibraryError(
+              error?.message || 'Could not compare browser and account lesson drafts.',
+            );
+          }
+          const localIsNewer = localRecord &&
+            new Date(localRecord.updated_at).getTime() > new Date(draft.updated_at).getTime();
+          if (Number.isInteger(draft.revision) && !localIsNewer) {
+            draftRevisionByIdRef.current.set(draft.id, draft.revision);
+          }
+        });
+        setServerDrafts(drafts);
+        if (!initialDraftState.error) setDraftLibraryError('');
+      })
+      .catch((error) => {
+        if (!cancelled) {
+          const message = `Account drafts could not be loaded. Browser-saved drafts remain available. ${error?.message || ''}`.trim();
+          setDraftLibraryError(message);
+          setDraftSaveError(message);
+          setDraftSaveStatus('error');
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setDraftsLoading(false);
+      });
+    return () => { cancelled = true; };
+  }, [initialDraftState, isPublic]);
+
+  const saveDraftSnapshot = useCallback((draftId, draftData) => {
+    try {
+      const currentDraftData = loadLocalLessonPlanDraft(draftId)?.draft_data;
+      const snapshot = draftData.generationCheckpoint === undefined &&
+        currentDraftData?.generationCheckpoint
+        ? { ...draftData, generationCheckpoint: currentDraftData.generationCheckpoint }
+        : draftData;
+      const serverSnapshot = { ...snapshot };
+      delete serverSnapshot.generationCheckpoint;
+      saveLocalLessonPlanDraft(
+        draftId,
+        snapshot,
+        draftRevisionByIdRef.current.get(draftId) ?? null,
+      );
+      if (draftId === activeDraftId) setActiveDraftData(snapshot);
+      refreshLocalDrafts();
+      setActiveLessonPlanDraftId(draftId);
+      setDraftSaveError('');
+
+      if (isPublic) {
+        setDraftSaveStatus('saved');
+        return;
+      }
+
+      setDraftSaveStatus('saving');
+      const previousTimer = draftSyncTimersRef.current.get(draftId);
+      if (previousTimer) clearTimeout(previousTimer);
+      const timer = setTimeout(() => {
+        draftSyncTimersRef.current.delete(draftId);
+        draftSyncQueueRef.current.set(draftId, serverSnapshot);
+        void draftSyncRunnerRef.current?.(draftId);
+      }, 700);
+      draftSyncTimersRef.current.set(draftId, timer);
+    } catch (error) {
+      const message = error?.message || 'Could not save this lesson-plan draft in the browser.';
+      setDraftSaveStatus('error');
+      setDraftSaveError(message);
+      setDraftLibraryError(message);
+    }
+  }, [activeDraftId, isPublic, refreshLocalDrafts]);
+
+  const persistGenerationCheckpoint = useCallback((updates) => {
+    if (!activeDraftId) return;
+    try {
+      const currentDraftData = loadLocalLessonPlanDraft(activeDraftId)?.draft_data ||
+        activeDraftData ||
+        {};
+      const checkpoint = {
+        ...(currentDraftData.generationCheckpoint || {}),
+        ...updates,
+        updatedAt: new Date().toISOString(),
+      };
+      saveDraftSnapshot(activeDraftId, {
+        ...currentDraftData,
+        generationCheckpoint: checkpoint,
+      });
+    } catch (error) {
+      const message = error?.message || 'Could not save generation progress to this draft.';
+      setDraftSaveStatus('error');
+      setDraftSaveError(message);
+      setDraftLibraryError(message);
+    }
+  }, [activeDraftId, activeDraftData, saveDraftSnapshot]);
+
+  draftSyncRunnerRef.current = async (draftId) => {
+    if (draftSyncInFlightRef.current.has(draftId)) return;
+    draftSyncInFlightRef.current.add(draftId);
+    while (draftSyncQueueRef.current.has(draftId)) {
+      const draftData = draftSyncQueueRef.current.get(draftId);
+      draftSyncQueueRef.current.delete(draftId);
+      try {
+        const expectedRevision = draftRevisionByIdRef.current.get(draftId) ?? 0;
+        const response = await saveLessonPlanDraft(draftId, draftData, expectedRevision);
+        if (Number.isInteger(response?.revision)) {
+          draftRevisionByIdRef.current.set(draftId, response.revision);
+          saveLocalLessonPlanDraft(draftId, draftData, response.revision);
+        }
+        const summary = { ...response };
+        delete summary.draft_data;
+        setServerDrafts((current) => [
+          summary,
+          ...current.filter((draft) => draft.id !== draftId),
+        ]);
+        setDraftLibraryError('');
+        refreshLocalDrafts();
+        if (!draftSyncQueueRef.current.has(draftId) && draftId === activeDraftId) {
+          setDraftSaveStatus('saved');
+          setDraftSaveError('');
+        }
+        setConflictedDraftIds((current) => {
+          const next = new Set(current);
+          next.delete(draftId);
+          return next;
+        });
+      } catch (error) {
+        const message = error?.data?.error || error?.message ||
+          'The draft is saved in this browser, but account sync failed.';
+        draftSyncQueueRef.current.delete(draftId);
+        if (draftId === activeDraftId) {
+          setDraftSaveStatus('error');
+          setDraftSaveError(`Saved in this browser, but account sync failed: ${message}`);
+        }
+        setDraftLibraryError(`Account sync failed; the browser copy is safe. ${message}`);
+        if (error?.status === 409 || error?.data?.code === 'stale_draft') {
+          setConflictedDraftIds((current) => new Set(current).add(draftId));
+          if (Number.isInteger(error?.data?.current_revision)) {
+            draftRevisionByIdRef.current.set(draftId, error.data.current_revision);
+            setServerDrafts((current) => current.map((draft) => (
+              draft.id === draftId
+                ? { ...draft, revision: error.data.current_revision }
+                : draft
+            )));
+          }
+        }
+        break;
+      }
+    }
+    draftSyncInFlightRef.current.delete(draftId);
+    const waiters = draftSyncWaitersRef.current.get(draftId) || [];
+    draftSyncWaitersRef.current.delete(draftId);
+    waiters.forEach((resolve) => resolve());
+  };
+
+  useEffect(() => () => {
+    draftSyncTimersRef.current.forEach((timer) => clearTimeout(timer));
+    draftSyncTimersRef.current.clear();
+  }, []);
+
+  const draftSummaries = (() => {
+    const merged = new Map(serverDrafts.map((draft) => [draft.id, draft]));
+    localDrafts.forEach((localDraft) => {
+      const remoteDraft = merged.get(localDraft.id);
+      if (!remoteDraft) {
+        merged.set(localDraft.id, localDraft);
+        return;
+      }
+      const localIsNewer = new Date(localDraft.updated_at) >= new Date(remoteDraft.updated_at);
+      merged.set(localDraft.id, {
+        ...remoteDraft,
+        ...(localIsNewer ? localDraft : {}),
+        revision: remoteDraft.revision ?? localDraft.revision,
+        updated_at: localIsNewer ? localDraft.updated_at : remoteDraft.updated_at,
+      });
+    });
+    return [...merged.values()].sort(
+      (left, right) => new Date(right.updated_at) - new Date(left.updated_at),
+    );
+  })();
+
+  const handleRefreshDrafts = async () => {
+    const localRefreshed = refreshLocalDrafts();
+    if (isPublic) {
+      if (localRefreshed) setDraftLibraryError('');
+      return;
+    }
+    setDraftsLoading(true);
+    try {
+      const response = await fetchLessonPlanDrafts();
+      const drafts = Array.isArray(response?.drafts) ? response.drafts : [];
+      drafts.forEach((draft) => {
+        let localRecord = null;
+        try {
+          localRecord = loadLocalLessonPlanDraft(draft.id);
+        } catch (error) {
+          setDraftLibraryError(
+            error?.message || 'Could not compare browser and account lesson drafts.',
+          );
+        }
+        const localIsNewer = localRecord &&
+          new Date(localRecord.updated_at).getTime() > new Date(draft.updated_at).getTime();
+        if (Number.isInteger(draft.revision) && !localIsNewer) {
+          draftRevisionByIdRef.current.set(draft.id, draft.revision);
+        }
+      });
+      setServerDrafts(drafts);
+      if (localRefreshed) setDraftLibraryError('');
+    } catch (error) {
+      const message = error?.message || 'Account drafts could not be refreshed.';
+      setDraftLibraryError(message);
+    } finally {
+      setDraftsLoading(false);
     }
   };
 
-  useEffect(() => {
-    if (generateError || rateLimitNotice) {
-      if (errorAlertRef.current) {
-        window.requestAnimationFrame(() => {
-          const rect = errorAlertRef.current?.getBoundingClientRect();
-          if (rect) {
-            window.scrollTo({
-              top: Math.max(0, window.scrollY + rect.top - 96),
-              behavior: 'smooth',
-            });
+  const restoreGenerationCheckpoint = (draftId, draftData) => {
+    const checkpoint = getDraftGenerationCheckpoint(draftData);
+    if (checkpoint?.status === 'result_ready' && checkpoint.planData) {
+      generationDraftIdRef.current = draftId;
+      setLastPayload(checkpoint.payload || null);
+      setWeeklyJob(checkpoint.weeklyJob || null);
+      setGenerationProgress(checkpoint.progress || null);
+      setCurrentPlanData(checkpoint.planData);
+      setCurrentPlanId(checkpoint.planId || null);
+      setCurrentUsageId(null);
+      setFeedbackStatus('pending');
+      setFeedbackHelpful(null);
+      setGenerateNotice(null);
+      setGenerateError(null);
+      setActiveView('viewer');
+      return;
+    }
+
+    if (
+      checkpoint?.payload &&
+      ['running', 'interrupted'].includes(checkpoint.status)
+    ) {
+      generationDraftIdRef.current = draftId;
+      const restoredJob = checkpoint.weeklyJob || readWeeklyProgress();
+      setLastPayload(checkpoint.payload);
+      setWeeklyJob(restoredJob);
+      setGenerationProgress(
+        checkpoint.progress || getProgressFromWeeklyJob(restoredJob),
+      );
+      setCurrentPlanData(null);
+      setCurrentPlanId(null);
+      setGenerateNotice(null);
+      setGenerateError(checkpoint.payload.weekly_plan
+        ? 'Generation stopped when this page closed. Your weekly setup and completed lessons are saved; retry to continue.'
+        : 'Generation stopped when this page closed. Your lesson setup is saved; retry to start generation again.');
+      setActiveView('generating');
+      return;
+    }
+
+    generationDraftIdRef.current = null;
+    setLastPayload(null);
+    setWeeklyJob(null);
+    setGenerationProgress(null);
+    setGenerateError(null);
+    setGenerateNotice(null);
+    setActiveView('selector');
+  };
+
+  const startNewDraft = () => {
+    const draftId = createLessonPlanDraftId();
+    setPlannerSearchParams((previous) => {
+      const next = new URLSearchParams(previous);
+      next.delete('step');
+      next.delete('material');
+      return next;
+    });
+    setActiveLessonPlanDraftId(draftId);
+    setActiveDraftId(draftId);
+    setActiveDraftData(null);
+    setDraftSaveStatus('ready');
+    setDraftSaveError('');
+    setIsDraftLibraryOpen(false);
+    setLastPayload(null);
+    setGenerationProgress(null);
+    setWeeklyJob(null);
+    generationDraftIdRef.current = null;
+    try {
+      sessionStorage.removeItem(WEEKLY_PROGRESS_KEY);
+    } catch (storageError) {
+      console.warn('Could not clear previous weekly progress:', storageError);
+    }
+    setActiveView('selector');
+    playSound('navigate');
+  };
+
+  const resumeDraft = async (draftId) => {
+    setBusyDraftId(draftId);
+    setDraftLibraryError('');
+    try {
+      let record = loadLocalLessonPlanDraft(draftId);
+      const remoteSummary = serverDrafts.find((draft) => draft.id === draftId);
+      if (!isPublic && remoteSummary) {
+        const forceRemote = conflictedDraftIds.has(draftId);
+        const remoteTime = new Date(remoteSummary.updated_at).getTime() || 0;
+        const localTime = new Date(record?.updated_at || 0).getTime() || 0;
+        let remoteIsNewer = forceRemote || !record ||
+          remoteTime > localTime ||
+          (
+            remoteTime === localTime &&
+            Number.isInteger(remoteSummary.revision) &&
+            Number.isInteger(record.revision) &&
+            remoteSummary.revision > record.revision
+          );
+        if (
+          remoteIsNewer &&
+          record?.draft_data &&
+          !window.confirm(
+            'A newer account copy exists. Select OK to replace this browser draft, or Cancel to keep this browser draft and sync it to the account.',
+          )
+        ) {
+          const currentRevision = draftRevisionByIdRef.current.get(draftId) ??
+            remoteSummary.revision;
+          record = saveLocalLessonPlanDraft(
+            draftId,
+            record.draft_data,
+            currentRevision,
+          );
+          if (Number.isInteger(currentRevision)) {
+            draftRevisionByIdRef.current.set(draftId, currentRevision);
           }
-        });
-      } else {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+          setConflictedDraftIds((current) => {
+            const next = new Set(current);
+            next.delete(draftId);
+            return next;
+          });
+          refreshLocalDrafts();
+          remoteIsNewer = false;
+        }
+        if (remoteIsNewer) {
+          const localCheckpoint = getDraftGenerationCheckpoint(record?.draft_data);
+          const checkpointIsNewer = localCheckpoint &&
+            new Date(localCheckpoint.updatedAt).getTime() > remoteTime;
+          const remoteDraft = await fetchLessonPlanDraft(draftId);
+          record = {
+            ...remoteDraft,
+            draft_data: checkpointIsNewer
+              ? { ...remoteDraft.draft_data, generationCheckpoint: localCheckpoint }
+              : remoteDraft.draft_data,
+          };
+          saveLocalLessonPlanDraft(draftId, record.draft_data, record.revision);
+          if (Number.isInteger(record.revision)) {
+            draftRevisionByIdRef.current.set(draftId, record.revision);
+          }
+          setConflictedDraftIds((current) => {
+            const next = new Set(current);
+            next.delete(draftId);
+            return next;
+          });
+          refreshLocalDrafts();
+        }
+      }
+
+      if (!record?.draft_data) {
+        throw new Error('This draft has no saved lesson-plan content yet.');
+      }
+      setPlannerSearchParams((previous) => {
+        const next = new URLSearchParams(previous);
+        const step = record.draft_data.activeStep;
+        if (Number.isInteger(step)) next.set('step', String(step));
+        else next.delete('step');
+        next.delete('material');
+        return next;
+      });
+      setActiveLessonPlanDraftId(draftId);
+      setActiveDraftId(draftId);
+      setActiveDraftData(record.draft_data);
+      setDraftSaveStatus('saved');
+      setDraftSaveError('');
+      restoreGenerationCheckpoint(draftId, record.draft_data);
+      playSound('navigate');
+      setIsDraftLibraryOpen(false);
+      return true;
+    } catch (error) {
+      const message = error?.message || 'Could not open this lesson-plan draft.';
+      setDraftLibraryError(message);
+      setDraftLibraryErrorAction({
+        label: 'Retry opening draft',
+        onClick: () => resumeDraft(draftId),
+      });
+      return false;
+    } finally {
+      setBusyDraftId(null);
+    }
+  };
+
+  const removeDraft = async (draftId) => {
+    const timer = draftSyncTimersRef.current.get(draftId);
+    if (timer) clearTimeout(timer);
+    draftSyncTimersRef.current.delete(draftId);
+    draftSyncQueueRef.current.delete(draftId);
+    if (draftSyncInFlightRef.current.has(draftId)) {
+      await new Promise((resolve) => {
+        const waiters = draftSyncWaitersRef.current.get(draftId) || [];
+        draftSyncWaitersRef.current.set(draftId, [...waiters, resolve]);
+      });
+    }
+
+    if (!isPublic) {
+      try {
+        await deleteLessonPlanDraft(draftId);
+      } catch (error) {
+        if (error?.status !== 404) throw error;
       }
     }
-  }, [generateError, rateLimitNotice]);
+    deleteLocalLessonPlanDraft(draftId);
+    setServerDrafts((current) => current.filter((draft) => draft.id !== draftId));
+    refreshLocalDrafts();
+    try {
+      await deleteLessonPlanDraftImages(draftId);
+    } catch (error) {
+      console.error('Could not remove images for the deleted lesson-plan draft:', error);
+      setDraftLibraryError(
+        'The draft was deleted, but some browser-stored images could not be removed.',
+      );
+    }
+    if (activeDraftId === draftId) {
+      const nextId = createLessonPlanDraftId();
+      setActiveLessonPlanDraftId(nextId);
+      setActiveDraftId(nextId);
+      setActiveDraftData(null);
+      setDraftSaveStatus('ready');
+      setDraftSaveError('');
+    }
+  };
+
+  const handleDeleteDraft = async (draft) => {
+    const label = draft.title || 'this lesson-plan draft';
+    if (!window.confirm(`Delete "${label}"? This cannot be undone.`)) return;
+    setBusyDraftId(draft.id);
+    setDraftLibraryError('');
+    try {
+      await removeDraft(draft.id);
+    } catch (error) {
+      const message = error?.message || 'Could not delete this lesson-plan draft.';
+      setDraftLibraryError(message);
+      setDraftLibraryErrorAction({
+        label: 'Retry deleting draft',
+        onClick: () => handleDeleteDraft(draft),
+      });
+    } finally {
+      setBusyDraftId(null);
+    }
+  };
+
+  const completeDraftAfterSave = async (draftId) => {
+    if (!draftId) return;
+    try {
+      await removeDraft(draftId);
+      setDraftSaveError('');
+    } catch (error) {
+      const message = error?.message || 'The plan was saved, but its draft could not be removed.';
+      setDraftSaveStatus('error');
+      setDraftSaveError(`Plan saved. ${message}`);
+      console.error('Could not remove completed lesson-plan draft:', error);
+    }
+  };
 
   const registerAiRateLimit = (error) => {
     const data = error?.data || error?.response?.data || {};
@@ -318,19 +904,13 @@ export default function LessonPlanner({
     setRateLimitUntil(retryAt);
     setRateLimitRemaining(hasExactWait ? Math.ceil(retryAfterSeconds) : 0);
     setGenerateError(null);
+    setGenerateErrorAction(null);
     setGenerateNotice(null);
     return hasExactWait
       ? 'Generation is temporarily paused because too many requests were sent at once. Your setup is saved.'
       : 'Generation is temporarily paused because too many requests were sent at once. Your setup is saved. Please wait a few minutes, then retry.';
   };
 
-  const rateLimitMessage = rateLimitNotice
-    ? rateLimitRemaining > 0
-      ? 'Generation is temporarily paused because too many requests were sent at once. Your setup is saved.'
-      : rateLimitNotice.hasExactWait
-        ? 'Thank you for helping us share AI capacity fairly. The wait is over, and you can continue whenever you’re ready.'
-        : 'Generation is temporarily paused because too many requests were sent at once. Your setup is saved. Please wait a few minutes, then retry.'
-    : null;
   const rateLimitBlocked = Boolean(rateLimitNotice && (!rateLimitNotice.hasExactWait || rateLimitRemaining > 0));
 
   // Saved Notes History
@@ -374,6 +954,7 @@ export default function LessonPlanner({
 
   const handleRetryPersistGeneratedPlan = async () => {
     if (isPublic || !currentPlanData?._persistence_pending || isSavingRecoveredPlan) return;
+    setPlannerError(null);
     setIsSavingRecoveredPlan(true);
     try {
       const envelope = await persistGeneratedLessonPlan({
@@ -391,11 +972,18 @@ export default function LessonPlanner({
       setCurrentPlanId(envelope.id);
       loadSavedHistory();
       showToast('Your lesson plan is now saved to school history.', 'success');
+      if (generationDraftIdRef.current) {
+        const draftId = generationDraftIdRef.current;
+        generationDraftIdRef.current = null;
+        void completeDraftAfterSave(draftId);
+      }
     } catch (err) {
       console.error('Could not retry saving generated lesson plan:', err);
       showToast(
         err.message || 'The plan is still available here. Please retry saving.',
         'error',
+        'Retry saving',
+        handleRetryPersistGeneratedPlan,
       );
     } finally {
       setIsSavingRecoveredPlan(false);
@@ -409,16 +997,38 @@ export default function LessonPlanner({
     setRateLimitUntil(null);
     generationInFlightRef.current = true;
     setIsGenerating(true);
+    setPlannerError(null);
     setLastPayload(payload);
+    generationDraftIdRef.current = activeDraftId;
     const generationHistoryId = isPublic && payload.mode !== 'learner_notes'
       ? recordPublicGenerationSettings(payload)
       : null;
     setActiveView('generating');
     setGenerateError(null);
+    setGenerateErrorAction(null);
     setGenerateNotice(null);
     playSound('generate');
     let canResumeWeeklyPlan = false;
     let failedWeeklyStep = null;
+    let currentProgress = null;
+    const saveProgress = (progress, checkpointUpdates = {}) => {
+      currentProgress = progress;
+      setGenerationProgress(progress);
+      persistGenerationCheckpoint({
+        status: 'running',
+        payload,
+        progress,
+        ...checkpointUpdates,
+      });
+    };
+    persistGenerationCheckpoint({
+      status: 'running',
+      payload,
+      weeklyJob: resumeJobOverride || weeklyJob || null,
+      progress: { completed: 0, total: null, label: 'Starting generation' },
+      planData: null,
+      planId: null,
+    });
 
     try {
       let response;
@@ -434,10 +1044,21 @@ export default function LessonPlanner({
           : weeklyJob?.payloadKey === payloadKey
             ? weeklyJob
           : { payloadKey, payload, outline: null, lessons: [], usageId: null };
+        persistGenerationCheckpoint({
+          status: 'running',
+          payload,
+          weeklyJob: job,
+        });
         canResumeWeeklyPlan = Boolean(job.outline);
         const persistJob = (nextJob) => {
           job = nextJob;
           setWeeklyJob(nextJob);
+          persistGenerationCheckpoint({
+            status: 'running',
+            payload,
+            weeklyJob: nextJob,
+            progress: getProgressFromWeeklyJob(nextJob),
+          });
           try {
             sessionStorage.setItem(WEEKLY_PROGRESS_KEY, JSON.stringify(nextJob));
           } catch (storageError) {
@@ -445,7 +1066,7 @@ export default function LessonPlanner({
           }
         };
 
-        setGenerationProgress({
+        saveProgress({
           completed: job.lessons.filter((lesson) => lesson && !lesson.missing_phases?.length).length,
           total: job.outline?.lessons?.length || null,
           label: job.outline ? 'Resuming weekly lessons' : 'Planning the weekly lesson sequence',
@@ -468,14 +1089,14 @@ export default function LessonPlanner({
         }
 
         const lessons = [...(job.lessons || [])];
-        setGenerationProgress({
+        saveProgress({
           completed: lessons.filter((lesson) => lesson && !lesson.missing_phases?.length).length,
           total: job.outline.lessons.length,
           label: 'Generating complete lesson plans',
         });
         for (let index = 0; index < job.outline.lessons.length; index += 1) {
           if (lessons[index]) continue;
-          setGenerationProgress({
+          saveProgress({
             completed: lessons.filter((lesson) => lesson && !lesson.missing_phases?.length).length,
             total: job.outline.lessons.length,
             lessonIndex: index,
@@ -501,12 +1122,12 @@ export default function LessonPlanner({
           const completedLessons = lessons.filter(
             (lesson) => lesson && !lesson.missing_phases?.length,
           ).length;
-          setGenerationProgress({
+          saveProgress({
             completed: completedLessons,
             total: lessons.length,
             failedStep: 'phases',
             label: 'Some lessons need individual phase retries',
-          });
+          }, { status: 'interrupted', weeklyJob: job });
           setGenerateError(null);
           setGenerateNotice('Review the completed phase content below and retry only the missing phases. The plan will not be finalized until all phases pass validation.');
           setActiveView('generating');
@@ -514,7 +1135,7 @@ export default function LessonPlanner({
           return;
         }
 
-        setGenerationProgress({
+        saveProgress({
           completed: lessons.length,
           total: lessons.length,
           label: 'Checking coverage and saving the complete plan',
@@ -552,20 +1173,45 @@ export default function LessonPlanner({
 
       if (isPublic) {
         const savedEnvelope = savePublicPlan({ ...planWithInputs, usage_id: usageId });
-        setCurrentPlanData(applyPlanEnvelope(savedEnvelope));
+        const savedPlanData = applyPlanEnvelope(savedEnvelope);
+        setCurrentPlanData(savedPlanData);
         setCurrentPlanId(savedEnvelope.id);
         setCurrentUsageId(savedEnvelope.usage_id);
         setFeedbackStatus(savedEnvelope.feedback_status || 'pending');
         setFeedbackHelpful(savedEnvelope.feedback_helpful ?? null);
+        persistGenerationCheckpoint({
+          status: 'result_ready',
+          payload,
+          planData: savedPlanData,
+          planId: savedEnvelope.id,
+          weeklyJob: null,
+          progress: null,
+        });
       } else {
         setCurrentPlanData(planWithInputs);
         setCurrentPlanId(response.plan_id || null);
         setCurrentUsageId(null);
+        persistGenerationCheckpoint({
+          status: 'result_ready',
+          payload,
+          planData: planWithInputs,
+          planId: response.plan_id || null,
+          weeklyJob: null,
+          progress: null,
+        });
       }
 
       setActiveView('viewer');
       updatePublicGenerationStatus(generationHistoryId, 'complete');
       loadSavedHistory(); // refresh history list in background
+      const generatedDraftId = generationDraftIdRef.current;
+      if (
+        generatedDraftId &&
+        (isPublic || (!documentResponse._persistence_pending && Boolean(response.plan_id)))
+      ) {
+        generationDraftIdRef.current = null;
+        void completeDraftAfterSave(generatedDraftId);
+      }
       const artifactLabel = getArtifactLabel(
         payload.artifact_type ||
         (payload.mode === 'learner_notes' ? 'single_indicator_learner_notes' : 'lesson_plan')
@@ -577,6 +1223,8 @@ export default function LessonPlanner({
           ? `${artifactLabel} generated and saved to your browser!`
           : `${artifactLabel} generated successfully!`,
         !isPublic && documentResponse._persistence_pending ? 'error' : 'success',
+        !isPublic && documentResponse._persistence_pending ? 'Retry saving' : null,
+        !isPublic && documentResponse._persistence_pending ? handleRetryPersistGeneratedPlan : null,
       );
     } catch (err) {
       updatePublicGenerationStatus(generationHistoryId, 'failed');
@@ -587,10 +1235,28 @@ export default function LessonPlanner({
         ? 'We could not complete this step. Your saved progress is intact. Please try again.'
         : err.message || 'This step could not be completed. Your completed weekly-plan steps are saved; retry to continue.';
       setGenerateNotice(null);
-      if (!rateLimitErrorMessage) setGenerateError(errMsg);
+      if (!rateLimitErrorMessage) {
+        setGenerateError(errMsg);
+        const status = err?.status || err?.response?.status;
+        setGenerateErrorAction(status === 400 || status === 422
+          ? {
+              label: 'Review setup',
+              onClick: () => {
+                setActiveView('selector');
+              },
+            }
+          : {
+              label: failedWeeklyStep?.type === 'finalize'
+                ? 'Retry finalization'
+                : failedWeeklyStep?.type === 'lesson'
+                  ? `Retry lesson ${failedWeeklyStep.index + 1}`
+                  : 'Retry generation',
+              onClick: () => handleGeneratePlan(payload),
+            });
+      }
       if (canResumeWeeklyPlan) {
-        setGenerationProgress((current) => ({
-          ...(current || {}),
+        const nextProgress = {
+          ...(currentProgress || generationProgress || {}),
           failedIndex: failedWeeklyStep?.type === 'lesson' ? failedWeeklyStep.index : null,
           failedStep: failedWeeklyStep?.type || 'lesson',
           label: failedWeeklyStep?.type === 'finalize'
@@ -598,10 +1264,21 @@ export default function LessonPlanner({
             : failedWeeklyStep?.type === 'lesson'
               ? `Lesson ${failedWeeklyStep.index + 1} needs retry`
               : 'Weekly planning needs retry',
-        }));
+        };
+        setGenerationProgress(nextProgress);
+        persistGenerationCheckpoint({
+          status: 'interrupted',
+          payload,
+          progress: nextProgress,
+        });
         setActiveView('generating');
       } else {
-        setActiveView('selector');
+        persistGenerationCheckpoint({
+          status: 'interrupted',
+          payload,
+          progress: currentProgress || generationProgress,
+        });
+        setActiveView('generating');
       }
     } finally {
       generationInFlightRef.current = false;
@@ -626,6 +1303,11 @@ export default function LessonPlanner({
     };
     const nextJob = { ...activeWeeklyJob, outline, lessons };
     setWeeklyJob(nextJob);
+    persistGenerationCheckpoint({
+      status: 'interrupted',
+      payload: lastPayload,
+      weeklyJob: nextJob,
+    });
     try {
       sessionStorage.setItem(WEEKLY_PROGRESS_KEY, JSON.stringify(nextJob));
     } catch (storageError) {
@@ -658,6 +1340,11 @@ export default function LessonPlanner({
       : activeWeeklyJob;
     if (addedFinalPunctuation) {
       setWeeklyJob(reviewJob);
+      persistGenerationCheckpoint({
+        status: 'interrupted',
+        payload: lastPayload,
+        weeklyJob: reviewJob,
+      });
       try {
         sessionStorage.setItem(WEEKLY_PROGRESS_KEY, JSON.stringify(reviewJob));
       } catch (storageError) {
@@ -694,6 +1381,11 @@ export default function LessonPlanner({
       outlineApproved: true,
     };
     setWeeklyJob(approvedJob);
+    persistGenerationCheckpoint({
+      status: 'running',
+      payload: lastPayload,
+      weeklyJob: approvedJob,
+    });
     try {
       sessionStorage.setItem(WEEKLY_PROGRESS_KEY, JSON.stringify(approvedJob));
     } catch (storageError) {
@@ -715,14 +1407,28 @@ export default function LessonPlanner({
     );
 
     setPhaseRetryState({ lessonIndex, phaseName });
+    const phaseFailureKey = `${lessonIndex}:${phaseName}`;
+    setWeeklyPhaseErrors((current) => {
+      const next = { ...current };
+      delete next[phaseFailureKey];
+      return next;
+    });
     setGenerateError(null);
+    setGenerateErrorAction(null);
     setGenerateNotice(null);
-    setGenerationProgress({
+    const retryProgress = {
       completed: job.lessons.filter((item) => item && !item.missing_phases?.length).length,
       total: job.outline.lessons.length,
       lessonIndex,
       phaseName,
       label: `Retrying Lesson ${lessonIndex + 1} ${phaseName.replaceAll('_', ' ')}`,
+    };
+    setGenerationProgress(retryProgress);
+    persistGenerationCheckpoint({
+      status: 'running',
+      payload,
+      weeklyJob: job,
+      progress: retryProgress,
     });
     try {
       const phaseResponse = await generateWeeklyStep({
@@ -738,6 +1444,12 @@ export default function LessonPlanner({
       lessons[lessonIndex] = phaseResponse.lesson;
       const nextJob = { ...job, lessons };
       setWeeklyJob(nextJob);
+      persistGenerationCheckpoint({
+        status: 'interrupted',
+        payload,
+        weeklyJob: nextJob,
+        progress: getProgressFromWeeklyJob(nextJob),
+      });
       try {
         sessionStorage.setItem(WEEKLY_PROGRESS_KEY, JSON.stringify(nextJob));
       } catch (storageError) {
@@ -747,33 +1459,57 @@ export default function LessonPlanner({
       if (incomplete) {
         setGenerateError(null);
         setGenerateNotice('Phase updated. Retry any other missing phases below; the completed content is preserved.');
-        setGenerationProgress({
+        const nextProgress = {
           completed: lessons.filter((item) => item && !item.missing_phases?.length).length,
           total: lessons.length,
           failedStep: 'phases',
           label: 'Some lessons still need phase retries',
+        };
+        setGenerationProgress(nextProgress);
+        persistGenerationCheckpoint({
+          status: 'interrupted',
+          payload,
+          weeklyJob: nextJob,
+          progress: nextProgress,
         });
       } else {
         setGenerateError(null);
         setGenerateNotice('All lesson phases are ready. Finalize the weekly plan to validate and save it.');
-        setGenerationProgress({
+        const nextProgress = {
           completed: lessons.length,
           total: lessons.length,
           failedStep: 'finalize',
           label: 'All phases are ready for final validation',
+        };
+        setGenerationProgress(nextProgress);
+        persistGenerationCheckpoint({
+          status: 'interrupted',
+          payload,
+          weeklyJob: nextJob,
+          progress: nextProgress,
         });
       }
     } catch (err) {
       console.error('Weekly lesson phase retry failed:', err);
       const rateLimitErrorMessage = registerAiRateLimit(err);
       setGenerateNotice(null);
-      if (!rateLimitErrorMessage) setGenerateError(err.message || 'This phase could not be completed. Retry this phase.');
-      setGenerationProgress((current) => ({
-        ...(current || {}),
+      setWeeklyPhaseErrors((current) => ({
+        ...current,
+        [phaseFailureKey]: rateLimitErrorMessage || err.message || 'This phase could not be completed. Retry this phase.',
+      }));
+      const nextProgress = {
+        ...(generationProgress || {}),
         failedIndex: lessonIndex,
         failedPhase: phaseName,
         label: `Lesson ${lessonIndex + 1} ${phaseName.replaceAll('_', ' ')} needs retry`,
-      }));
+      };
+      setGenerationProgress(nextProgress);
+      persistGenerationCheckpoint({
+        status: 'interrupted',
+        payload,
+        weeklyJob: job,
+        progress: nextProgress,
+      });
     } finally {
       setPhaseRetryState(null);
     }
@@ -788,6 +1524,7 @@ export default function LessonPlanner({
       .filter((n) => Number.isFinite(n) && n >= 1);
     const meta = currentPlanData?.curriculum_metadata || {};
     if (!currentPlanId || indexes.length === 0 || !meta.indicator_code || rateLimitBlocked) return;
+    setPlannerError(null);
     const weekNumber = Number(
       currentPlanData?.lesson_overview?.week ??
       currentPlanData?.study_notes?.week ??
@@ -797,6 +1534,14 @@ export default function LessonPlanner({
     const teacherOutcomes = teacherCoverageOutcomesForRetry(currentPlanData);
     if (teacherOutcomes === null) {
       setGenerateError('The saved teacher outcomes are incomplete. Review the lesson indicators before retrying.');
+      setGenerateErrorAction({
+        label: 'Review lesson setup',
+        onClick: () => {
+          setGenerateError(null);
+          setGenerateErrorAction(null);
+          setActiveView('selector');
+        },
+      });
       return;
     }
     const { approved_performance_indicators_by_exemplar: _previousOutcomes, ...retryPayload } = lastPayload || {};
@@ -866,10 +1611,14 @@ export default function LessonPlanner({
     } catch (err) {
       console.error('Lesson day regeneration failed:', err);
       const rateLimitErrorMessage = registerAiRateLimit(err);
-      showToast(
-        rateLimitErrorMessage || err.message || 'Regeneration timed out. Please try the pending days again.',
-        rateLimitErrorMessage ? 'info' : 'error',
-      );
+      if (!rateLimitErrorMessage) {
+        showToast(
+          err.message || 'Regeneration timed out. Please try the pending days again.',
+          'error',
+          'Retry pending days',
+          () => handleRegenerateRemaining(indexes, activeIndex),
+        );
+      }
     } finally {
       setIsRegenerating(false);
       setRegeneratingIndex(null);
@@ -891,6 +1640,7 @@ export default function LessonPlanner({
     if (copilotLoadingAction) return;
 
     const indicatorCode = currentPlanData?.curriculum_metadata?.indicator_code || 'B5.1.1.1.1';
+    setPlannerError(null);
     setCopilotLoadingAction(actionKey);
     setCopilotMessage(null);
 
@@ -914,8 +1664,12 @@ export default function LessonPlanner({
     } catch (err) {
       console.error('Copilot action failed:', err);
       const rateLimitErrorMessage = registerAiRateLimit(err);
-      setCopilotMessage(rateLimitErrorMessage || 'Failed to run AI Copilot action. Please try again.');
-      setTimeout(() => setCopilotMessage(null), 4500);
+      if (rateLimitErrorMessage) {
+        setCopilotMessage(null);
+      } else {
+        setCopilotMessage(null);
+        showToast(err?.message || 'Failed to run AI Copilot action. Please try again.', 'error', 'Retry AI action', () => handleCopilotAction(actionKey));
+      }
     } finally {
       setCopilotLoadingAction(null);
     }
@@ -950,6 +1704,8 @@ export default function LessonPlanner({
   };
 
   const handleOpenSavedPlan = async (planId) => {
+    generationDraftIdRef.current = null;
+    setPlannerError(null);
     try {
       if (isPublic) {
         const localRecord = getPublicPlan(planId);
@@ -975,6 +1731,7 @@ export default function LessonPlanner({
       }
     } catch (err) {
       console.error('Failed to open saved plan:', err);
+      showToast(err?.message || 'Could not open this saved lesson plan.', 'error', 'Retry opening plan', () => handleOpenSavedPlan(planId));
     }
   };
 
@@ -997,6 +1754,7 @@ export default function LessonPlanner({
   const handleDownloadAllSavedPlans = async () => {
     if (savedPlans.length === 0 || downloadingAllPlans) return;
 
+    setPlannerError(null);
     setDownloadingAllPlans(true);
     try {
       const zip = new JSZip();
@@ -1034,7 +1792,7 @@ export default function LessonPlanner({
       showToast(`${savedPlans.length} saved plans downloaded as a ZIP file.`, 'success');
     } catch (error) {
       console.error('Failed to create saved plans archive:', error);
-      showToast('The saved plans ZIP could not be created. Please try again.', 'error');
+      showToast('The saved plans ZIP could not be created. Please try again.', 'error', 'Retry download', handleDownloadAllSavedPlans);
     } finally {
       setDownloadingAllPlans(false);
     }
@@ -1045,6 +1803,11 @@ export default function LessonPlanner({
     if (!envelope) return;
     setCurrentPlanData(applyPlanEnvelope(envelope));
     loadSavedHistory();
+    if (generationDraftIdRef.current) {
+      const draftId = generationDraftIdRef.current;
+      generationDraftIdRef.current = null;
+      void completeDraftAfterSave(draftId);
+    }
   };
 
   const activeWeeklyJob = weeklyJob?.payloadKey === JSON.stringify({
@@ -1142,6 +1905,21 @@ export default function LessonPlanner({
           </div>
 
           <div className="banner-right">
+            <button
+              type="button"
+              className="planner-drafts-trigger planner-drafts-trigger--header"
+              aria-haspopup="dialog"
+              aria-expanded={isDraftLibraryOpen}
+              aria-controls="lesson-plan-draft-library"
+              onClick={() => {
+                setIsDraftLibraryOpen(true);
+                void handleRefreshDrafts();
+              }}
+            >
+              <FileText size={17} aria-hidden="true" />
+              Draft library
+              <span className="planner-drafts-trigger-count">{draftSummaries.length}</span>
+            </button>
             <div className="planner-stats-strip">
               <div className="stat-pill">
                 <span className="stat-num">{curriculumMeta?.strands_count ?? '—'}</span>
@@ -1159,24 +1937,6 @@ export default function LessonPlanner({
           </div>
         </div>
       )}
-      {!isPublic && currentPlanData?._persistence_pending && (
-        <div className="no-print planner-alert" role="alert">
-          <AlertCircle size={20} />
-          <span>
-            {currentPlanData.persistence_message ||
-              'Your plan is available but has not been saved to school history.'}
-          </span>
-          <button
-            type="button"
-            className="btn-generate"
-            onClick={handleRetryPersistGeneratedPlan}
-            disabled={isSavingRecoveredPlan}
-          >
-            {isSavingRecoveredPlan ? 'Saving…' : 'Retry saving'}
-          </button>
-        </div>
-      )}
-
       {/* Workspace shell: sidebar nav + main content */}
       <div className="planner-body-with-sidebar">
         <aside className="planner-sidebar-nav no-print" aria-label="Lesson planner workspace">
@@ -1272,16 +2032,34 @@ export default function LessonPlanner({
 
         <div className="planner-main-content">
 
-      {/* Netlify-style bottom bar (errors render as ERROR, notices render as NOTICE) */}
+      {/* One shared error surface for the lesson-planner workflow. */}
       <NetlifyErrorBar
-        error={generateError}
+        error={plannerError?.message || generateError}
         notice={generateNotice}
         rateLimitNotice={rateLimitNotice}
         rateLimitRemaining={rateLimitRemaining}
+        primaryAction={plannerError?.action || generateErrorAction || (
+          generationProgress?.failedPhase && Number.isInteger(generationProgress.failedIndex)
+            ? {
+                label: `Retry ${generationProgress.failedPhase.replaceAll('_', ' ')}`,
+                onClick: () => handleRetryWeeklyPhase(
+                  generationProgress.failedIndex,
+                  generationProgress.failedPhase,
+                ),
+              }
+            : generateError && lastPayload
+              ? { label: 'Retry generation', onClick: () => handleGeneratePlan(lastPayload) }
+              : null
+        )}
         onDismiss={() => {
-          setGenerateError(null);
-          setGenerateNotice(null);
-          setRateLimitNotice(null);
+          if (plannerError) {
+            setPlannerError(null);
+          } else {
+            setGenerateError(null);
+            setGenerateErrorAction(null);
+            setGenerateNotice(null);
+            setRateLimitNotice(null);
+          }
         }}
         onRetry={lastPayload ? () => handleGeneratePlan(lastPayload) : null}
         noticeAction={activeView === 'generating' && canFinalizeWeeklyPlan && generateNotice ? {
@@ -1322,14 +2100,14 @@ export default function LessonPlanner({
                     ? 'Preparing learner-facing revision notes for the selected indicator.'
                     : 'Preparing a teacher-facing GES lesson plan grounded in the selected curriculum indicator.'}
             </p>
-            {generateNotice || generateError ? (
+            {generateNotice ? (
               <div
-                className={`generating-inline-alert${generateNotice ? ' generating-inline-alert--notice' : ''}`}
-                role="alert"
-                aria-label={generateNotice ? 'Notice' : 'Error'}
+                className="generating-inline-alert generating-inline-alert--notice"
+                role="status"
+                aria-live="polite"
               >
-                {generateNotice ? <Info size={18} /> : <AlertCircle size={18} />}
-                <span>{generateNotice || generateError}</span>
+                <Info size={18} />
+                <span>{generateNotice}</span>
               </div>
             ) : null}
             {canFinalizeWeeklyPlan && (
@@ -1400,24 +2178,28 @@ export default function LessonPlanner({
                           : [];
                         const boardNote = phases.detailed_student_notes || {};
                         const reflection = phases.phase_3_reflection || {};
-                        const renderPhaseRetry = (phaseName, phaseLabel) => (
-                          <div className="weekly-generation-phase-retry-slot">
-                            <span>{phaseLabel} could not be generated.</span>
-                            <button
-                              type="button"
-                              className="btn-generate"
-                              disabled={Boolean(phaseRetryState) || rateLimitBlocked}
-                              onClick={() => handleRetryWeeklyPhase(index, phaseName)}
-                            >
-                              {phaseRetryState?.lessonIndex === index && phaseRetryState.phaseName === phaseName
-                                ? `Retrying ${phaseLabel}…`
-                                : `Retry ${phaseLabel}`}
-                            </button>
-                          </div>
-                        );
+                        const renderPhaseRetry = (phaseName, phaseLabel) => {
+                          const phaseFailureKey = `${index}:${phaseName}`;
+                          return (
+                            <NetlifyErrorBar
+                              inline
+                              className="weekly-phase-error-alert"
+                              error={weeklyPhaseErrors[phaseFailureKey] || `${phaseLabel} could not be generated.`}
+                              primaryAction={{
+                                label: phaseRetryState?.lessonIndex === index && phaseRetryState.phaseName === phaseName
+                                  ? `Retrying ${phaseLabel}…`
+                                  : `Retry ${phaseLabel}`,
+                                onClick: () => handleRetryWeeklyPhase(index, phaseName),
+                                disabled: Boolean(phaseRetryState) || rateLimitBlocked,
+                              }}
+                            />
+                          );
+                        };
 
                         return (
                           <li
+                            id={`weekly-lesson-${index}`}
+                            tabIndex={-1}
                             key={index}
                             className={`weekly-generation-lesson ${outlineValidationErrors.some((item) => item.lesson === index + 1) ? 'has-validation-error' : ''} ${
                               isOutlineReview
@@ -1479,13 +2261,15 @@ export default function LessonPlanner({
                                           ))}
                                         />
                                         {lessonIndicatorErrors?.indicators?.find((item) => item.indicator === objectiveIndex + 1) && (
-                                          <p
-                                            id={`weekly-objective-error-${index}-${objectiveIndex}`}
-                                            className="weekly-generation-objective-error"
-                                            role="alert"
-                                          >
-                                            {lessonIndicatorErrors.indicators.find((item) => item.indicator === objectiveIndex + 1).error}
-                                          </p>
+                                          <NetlifyErrorBar
+                                            inline
+                                            messageId={`weekly-objective-error-${index}-${objectiveIndex}`}
+                                            error={lessonIndicatorErrors.indicators.find((item) => item.indicator === objectiveIndex + 1).error}
+                                            primaryAction={{
+                                              label: 'Edit objective',
+                                              onClick: () => document.getElementById(`weekly-objective-${index}-${objectiveIndex}`)?.focus(),
+                                            }}
+                                          />
                                         )}
                                         {objectives.length > 1 && (
                                           <button
@@ -1624,33 +2408,44 @@ export default function LessonPlanner({
                           Approve objectives and generate full lessons
                         </button>
                         {outlineValidationErrors.length > 0 && (
-                          <div className="no-print planner-alert weekly-outline-alert" role="alert">
-                            <AlertCircle size={20} />
-                            <div className="planner-alert-content">
-                              <strong>Some lesson indicators need changes</strong>
-                              <p>{generateError}</p>
-                              <ul>
-                                {outlineValidationErrors.map(({ lesson, reasons, indicators }) => (
-                                  <li key={lesson}>
-                                    <strong>Lesson {lesson}:</strong>
-                                    {reasons.length > 0 && <span> {reasons.join('; ')}.</span>}
-                                    {indicators.length > 0 && (
-                                      <ul>
-                                        {indicators.map(({ indicator, error }) => (
-                                          <li key={indicator}>
-                                            <a href={`#weekly-objective-${lesson - 1}-${indicator - 1}`}>
-                                              Performance indicator {indicator}: {error}
-                                            </a>
-                                          </li>
-                                        ))}
-                                      </ul>
-                                    )}
-                                  </li>
-                                ))}
-                              </ul>
-                              <p className="planner-alert-hint">Select an error to jump to that field. Match one observable Bloom action verb to the official indicator’s thinking level; for example, “Learners can compare two local sources of water.”</p>
-                            </div>
-                          </div>
+                          <NetlifyErrorBar
+                            inline
+                            className="weekly-outline-alert"
+                            error="Some lesson indicators need changes."
+                            primaryAction={{
+                              label: 'Fix first issue',
+                              onClick: () => {
+                                const firstIssue = outlineValidationErrors[0];
+                                const firstIndicator = firstIssue?.indicators?.[0]?.indicator;
+                                const target = firstIndicator
+                                  ? document.getElementById(`weekly-objective-${firstIssue.lesson - 1}-${firstIndicator - 1}`)
+                                  : document.getElementById(`weekly-lesson-${(firstIssue?.lesson || 1) - 1}`);
+                                target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                target?.focus({ preventScroll: true });
+                              },
+                            }}
+                          >
+                            <ul>
+                              {outlineValidationErrors.map(({ lesson, reasons, indicators }) => (
+                                <li key={lesson}>
+                                  <strong>Lesson {lesson}:</strong>
+                                  {reasons.length > 0 && <span> {reasons.join('; ')}.</span>}
+                                  {indicators.length > 0 && (
+                                    <ul>
+                                      {indicators.map(({ indicator, error }) => (
+                                        <li key={indicator}>
+                                          <a href={`#weekly-objective-${lesson - 1}-${indicator - 1}`}>
+                                            Performance indicator {indicator}: {error}
+                                          </a>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  )}
+                                </li>
+                              ))}
+                            </ul>
+                            <p className="planner-alert-hint">Match one observable Bloom action verb to the official indicator’s thinking level; for example, “Learners can compare two local sources of water.”</p>
+                          </NetlifyErrorBar>
                         )}
                       </>
                     )}
@@ -1719,17 +2514,36 @@ export default function LessonPlanner({
       {/* View 2: Curriculum Selector (kept mounted to preserve all teacher configuration across timeouts/retries) */}
       <div style={{ display: activeView === 'selector' ? 'block' : 'none' }}>
         <CurriculumSelector
-          initialDocType={initialDocType}
+          key={activeDraftId}
+          initialDocType={activeDraftData?.docType || initialDocType}
+          initialDraft={activeDraftData}
+          draftId={activeDraftId}
           isPublic={isPublic}
           onGenerate={handleGeneratePlan}
+          onDraftUpdate={saveDraftSnapshot}
+          onStartNewDraft={startNewDraft}
+          onOpenDraftLibrary={() => {
+            setIsDraftLibraryOpen(true);
+            void handleRefreshDrafts();
+          }}
+          draftLibraryCount={draftSummaries.length}
+          isDraftLibraryOpen={isDraftLibraryOpen}
           onTreeLoaded={setCurriculumMeta}
           isGenerating={isGenerating}
           generateError={generateError}
           rateLimitBlocked={rateLimitBlocked}
           generationProgress={generationProgress}
-          onClearError={() => setGenerateError(null)}
-          onRetry={() => lastPayload && handleGeneratePlan(lastPayload)}
+          onClearError={() => {
+            setGenerateError(null);
+            setGenerateErrorAction(null);
+          }}
           onDraftStateChange={setHasSelectorDraft}
+          draftSaveStatus={draftSaveStatus}
+          draftSaveError={draftSaveError}
+          onDismissDraftSaveError={() => {
+            setDraftSaveError('');
+            setDraftSaveStatus('ready');
+          }}
         />
       </div>
 
@@ -1782,17 +2596,11 @@ export default function LessonPlanner({
           {loadingSaved ? (
             <div className="planner-loading-note">Loading saved plans...</div>
           ) : savedHistoryError ? (
-            <div className="planner-empty-state" role="alert">
-              <AlertCircle size={36} />
-              <p>{savedHistoryError}</p>
-              <button
-                type="button"
-                onClick={loadSavedHistory}
-                className="btn-generate"
-              >
-                Try again
-              </button>
-            </div>
+            <NetlifyErrorBar
+              inline
+              error={savedHistoryError}
+              primaryAction={{ label: 'Retry loading plans', onClick: loadSavedHistory }}
+            />
           ) : savedPlans.length === 0 ? (
             <div className="planner-empty-state">
               <FileText size={36} />
@@ -1925,6 +2733,7 @@ export default function LessonPlanner({
                               <Trash2 size={14} />
                             </span>
                           )}
+
                         </span>
                       </button>
                     );
@@ -1936,6 +2745,20 @@ export default function LessonPlanner({
         </div>
       )}
 
+      <DraftLibrary
+        isOpen={isDraftLibraryOpen}
+        drafts={draftSummaries}
+        activeDraftId={activeDraftId}
+        isLoading={draftsLoading}
+        error={draftLibraryError}
+        errorAction={draftLibraryErrorAction}
+        busyDraftId={busyDraftId}
+        onNew={startNewDraft}
+        onResume={resumeDraft}
+        onDelete={handleDeleteDraft}
+        onRefresh={handleRefreshDrafts}
+        onClose={() => setIsDraftLibraryOpen(false)}
+      />
 
         </div>{/* /.planner-main-content */}
       </div>{/* /.planner-body-with-sidebar */}
@@ -1952,7 +2775,7 @@ export default function LessonPlanner({
       )}
 
       {/* Mobile Sticky Bottom Navigation Bar */}
-      {!standalone && activeView !== 'selector' && <MobileBottomNav
+      {!standalone && activeView !== 'selector' && activeView !== 'drafts' && <MobileBottomNav
         activeView={activeView}
         setActiveView={setActiveView}
         hasActivePlan={Boolean(currentPlanData)}

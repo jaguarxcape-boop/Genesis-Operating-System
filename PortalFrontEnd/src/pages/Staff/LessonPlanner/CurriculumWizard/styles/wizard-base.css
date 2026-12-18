@@ -143,10 +143,6 @@
   padding-bottom: 0;
 }
 
-.learner-plan-wizard .wizard-step-container {
-  scroll-margin-top: calc(var(--wizard-breadcrumb-height, 68px) + 12px);
-}
-
 /* ──────────────────────────────────────────────────────────────────────────
    STEPPER BAR — Clean glass surface with restrained indigo accent
    ────────────────────────────────────────────────────────────────────────── */
@@ -1334,51 +1330,4 @@
   background: #eef2ff;
   border-color: #c7d2fe;
   color: #4f46e5;
-}
-
-
-/* ──────────────────────────────────────────────────────────────────────────
-   Breadcrumbs at top of wizard ("those kinda crumps at the top too")
-   ────────────────────────────────────────────────────────────────────────── */
-.wizard-breadcrumbs {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  font-size: 0.92rem;
-  font-weight: 500;
-  color: #64748b;
-  margin-bottom: 4px;
-  padding: 0 4px;
-}
-
-.breadcrumb-separator {
-  color: #94a3b8;
-  user-select: none;
-}
-
-.breadcrumb-segment {
-  color: #475569;
-}
-
-.breadcrumb-segment--active {
-  color: #0f172a;
-  font-weight: 600;
-}
-
-
-/* ──────────────────────────────────────────────────────────────────────────
-   Theme overrides for wizard-breadcrumbs
-   ────────────────────────────────────────────────────────────────────────── */
-.wizard-breadcrumbs {
-  color: var(--color-text-muted, #64748b);
-}
-.wizard-breadcrumbs .breadcrumb-separator {
-  color: var(--color-text-light, #94a3b8);
-}
-.wizard-breadcrumbs .breadcrumb-segment {
-  color: var(--color-text-muted, #475569);
-}
-.wizard-breadcrumbs .breadcrumb-segment--active {
-  color: var(--color-text-primary, #0f172a);
 }

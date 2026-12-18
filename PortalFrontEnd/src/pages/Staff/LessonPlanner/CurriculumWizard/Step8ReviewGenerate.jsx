@@ -1,4 +1,7 @@
 import { getSourceMaterialTypes } from './sourceMaterialTypes';
+import NetlifyErrorBar from '../components/NetlifyErrorBar';
+
+const MAX_TEACHER_SOURCE_CONTENT_LENGTH = 100_000;
 
 export default function Step8ReviewGenerate({
   isLearnerNotes,
@@ -30,7 +33,6 @@ export default function Step8ReviewGenerate({
   poetrySourceContext,
   isSourceMaterialValid,
   goToStep,
-  generateError,
   isGenerating,
   rateLimitBlocked,
   performanceIndicatorRateLimited,
@@ -39,55 +41,11 @@ export default function Step8ReviewGenerate({
   const sourceMaterialTypes = getSourceMaterialTypes(selectedSubject, {
     poetryContext: poetrySourceContext,
   });
-  const generationFix = (() => {
-    const error = String(generateError || '').toLowerCase();
-    if (/poem|source material|teacher-provided material/.test(error)) {
-      return { step: 9, label: 'Choose source material', selector: '.teacher-source-material-card' };
-    }
-    if (/performance indicator|observable|action verb|learners can/.test(error)) {
-      return { step: 6, label: 'Fix performance indicators', selector: '[aria-label^="Performance indicator"], [aria-label^="Add performance indicator"]' };
-    }
-    if (/class size|number of learners/.test(error)) {
-      return { step: 8, label: 'Fix class details', selector: 'input[name="classSize"], [aria-label*="class size" i]' };
-    }
-    if (/duration|teaching time|lesson count/.test(error)) {
-      return { step: 7, label: 'Fix teaching time', selector: 'input[name="durationMinutes"], [aria-label*="duration" i]' };
-    }
-    if (/term/.test(error)) {
-      return { step: 4, label: 'Fix term', selector: '#planner-term' };
-    }
-    if (/week|date/.test(error)) {
-      return { step: 3, label: 'Fix academic week', selector: 'input[type="number"], input[type="date"]' };
-    }
-    if (/indicator|strand|topic|curriculum/.test(error)) {
-      return { step: 5, label: 'Fix topic and indicators', selector: 'button, input' };
-    }
-    if (/class|subject|level/.test(error)) {
-      return { step: 2, label: 'Fix class and subject', selector: 'button, select, input' };
-    }
-    return { step: 9, label: 'Review setup', selector: '.weekly-final-review-card' };
-  })();
   const sourceMaterialValidationMessage =
     poetrySourceContext && teacherSourceMaterial.mode !== 'not_required' &&
     teacherSourceMaterial.type !== 'poem'
       ? 'Choose Poem for a poetry lesson, or leave source material as not required.'
       : 'Add the teacher-provided text or a description, or choose another source option.';
-
-  const handleFixGenerationSetup = () => {
-    goToStep(generationFix.step);
-    window.setTimeout(() => {
-      let target = document.querySelector(generationFix.selector);
-      if (generationFix.step === 6) {
-        const quotedWords = String(generateError || '').match(/["']([^"']+)["']/g)?.map((value) => value.slice(1, -1).toLowerCase()) || [];
-        const matchingInput = Array.from(document.querySelectorAll('.pi-item-input')).find((input) =>
-          quotedWords.some((word) => input.value.toLowerCase().includes(word)),
-        );
-        target = matchingInput || target;
-      }
-      target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      target?.focus({ preventScroll: true });
-    }, 120);
-  };
 
   return (
     <div className="wizard-step-container">
@@ -96,22 +54,6 @@ export default function Step8ReviewGenerate({
         <p className="step-section-desc">Check the setup below before creating your material.</p>
       </div>
 
-      {generateError && (
-        <div className="wizard-retry-banner" role="alert">
-          <div className="retry-banner-text">
-            <strong>Generation paused</strong>
-            <p>{generateError}</p>
-          </div>
-          <button
-            type="button"
-            className="btn-retry-now"
-            onClick={handleFixGenerationSetup}
-            disabled={isGenerating || rateLimitBlocked || performanceIndicatorRateLimited}
-          >
-            {isGenerating ? 'Checking...' : generationFix.label}
-          </button>
-        </div>
-      )}
       {isGenerating && generationProgress && (
         <p className="selector-pacing-note" role="status" aria-live="polite">
           {generationProgress.label}
@@ -304,7 +246,7 @@ export default function Step8ReviewGenerate({
               id="teacher-source-content"
               className="logistics-input"
               rows={5}
-              maxLength={12000}
+              maxLength={MAX_TEACHER_SOURCE_CONTENT_LENGTH}
               value={teacherSourceMaterial.content}
               onChange={(event) => updateTeacherSourceMaterial({ content: event.target.value })}
               placeholder={teacherSourceMaterial.type === 'poem'
@@ -316,9 +258,18 @@ export default function Step8ReviewGenerate({
           </div>
         )}
         {!isSourceMaterialValid && (
-          <p className="source-material-validation" role="alert">
-            {sourceMaterialValidationMessage}
-          </p>
+          <NetlifyErrorBar
+            inline
+            error={sourceMaterialValidationMessage}
+            primaryAction={{
+              label: 'Review source material',
+              onClick: () => {
+                const card = document.querySelector('.teacher-source-material-card');
+                card?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                card?.querySelector('input, textarea, button')?.focus({ preventScroll: true });
+              },
+            }}
+          />
         )}
       </section>
 

@@ -1,5 +1,6 @@
-import { ArrowLeft, ArrowRight, CalendarDays, AlertCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarDays } from 'lucide-react';
 import { formatDateLabel } from './utils';
+import NetlifyErrorBar from '../components/NetlifyErrorBar';
 
 export default function Step3AcademicWeek({
   weekNumber,
@@ -68,14 +69,25 @@ export default function Step3AcademicWeek({
               </div>
             </div>
             {Boolean(dateRangeStart) !== Boolean(dateRangeEnd) && (
-              <p className="weekly-indicator-warning" role="alert">
-                <AlertCircle size={14} aria-hidden="true" /> Enter both dates, or clear both dates.
-              </p>
+              <NetlifyErrorBar
+                inline
+                error="Enter both dates, or clear both dates."
+                primaryAction={{
+                  label: 'Edit dates',
+                  onClick: () => document.getElementById(dateRangeStart ? 'planner-date-end' : 'planner-date-start')?.focus(),
+                }}
+              />
             )}
             {dateRangeStart && dateRangeEnd && dateRangeEnd < dateRangeStart && (
-              <p className="weekly-indicator-warning weekly-indicator-warning--invalid" id="date-range-error" role="alert">
-                <AlertCircle size={14} aria-hidden="true" /> The end date must not be before the start date.
-              </p>
+              <NetlifyErrorBar
+                inline
+                messageId="date-range-error"
+                error="The end date must not be before the start date."
+                primaryAction={{
+                  label: 'Edit end date',
+                  onClick: () => document.getElementById('planner-date-end')?.focus(),
+                }}
+              />
             )}
           </div>
           <div className="selector-field academic-week-number-field">

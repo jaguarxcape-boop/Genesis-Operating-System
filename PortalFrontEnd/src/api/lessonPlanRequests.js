@@ -27,5 +27,19 @@ export async function postWeeklyLessonPlanStep(endpoint, payload, options = {}) 
         setTimeout(resolve, retryAfterSeconds * 1000);
       });
     }
+
   }
+}
+
+export async function extractLessonSourceMaterial(files, { isPublic = false } = {}) {
+  const formData = new FormData();
+  files.forEach((file) => formData.append('files', file));
+  const endpoint = isPublic
+    ? '/lessons/public/source-material/extract/'
+    : '/lessons/source-material/extract/';
+
+  return await apiPost(endpoint, formData, {
+    skipAuth: isPublic,
+    timeoutMs: 120000,
+  });
 }

@@ -30,7 +30,9 @@ from ..richtext import normalise_note_blocks
 from ..prompting import render_prompt
 from ..source_materials import (
     apply_teacher_source_material_to_plan,
+    build_indicator_source_context,
     build_teacher_source_directive,
+    normalize_indicator_source_material,
     normalize_teacher_source_material,
     has_poetry_source_context,
 )
@@ -450,6 +452,27 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
             request.data.get('prepare_performance_indicators') is True
             or request.data.get('suggest_performance_indicators') is True
         )
+        if 'indicator_source_material' in request.data and not suggest_indicators:
+            return Response(
+                {'error': 'Indicator source material can only be used to draft performance indicators.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        indicator_source_material = None
+        if 'indicator_source_material' in request.data:
+            try:
+                indicator_source_material = normalize_indicator_source_material(
+                    request.data.get('indicator_source_material'),
+                    expected_identity={
+                        'subject': subject.name,
+                        'level': level.name,
+                        'strand_code': strand.code,
+                        'sub_strand_code': sub_strand.code,
+                        'content_standard_code': content_standard.code,
+                        'indicator_code': indicator.code,
+                    },
+                )
+            except ValueError as exc:
+                return Response({'error': str(exc)}, status=status.HTTP_400_BAD_REQUEST)
         preparing_indicator_based_lesson = request.data.get('prepare_indicator_based_lesson_indicators') is True
         if suggest_indicators or request.data.get('prepare_learner_notes_indicators') is True or preparing_indicator_based_lesson:
             if not suggest_indicators:
@@ -467,9 +490,15 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                             {'error': 'Performance indicators can be prepared here only for Learner Notes.'},
                             status=status.HTTP_400_BAD_REQUEST,
                         )
+            indicator_context = nacca_context
+            if indicator_source_material:
+                indicator_context = (
+                    f'{nacca_context}\n\n'
+                    f'{build_indicator_source_context(indicator_source_material)}'
+                )
             prompt = render_prompt(
                 'learner_notes/performance_indicators/request.txt',
-                {'NACCA_CONTEXT': nacca_context},
+                {'NACCA_CONTEXT': indicator_context},
             )
             instructions = render_prompt(
                 'learner_notes/performance_indicators/instructions.txt',
@@ -489,12 +518,15 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                 return rate_limit_response
             try:
                 performance_indicators = normalize_lesson_performance_indicators(
-                    (draft or {}).get('performance_indicators'), minimum=2, maximum=4,
+                    (draft or {}).get('performance_indicators'), minimum=1, maximum=5,
                     repair_generated_verbs=True,
                 )
                 performance_indicators, rejected_indicators = validate_performance_indicators_against_context(
                     performance_indicators,
-                    nacca_context,
+                    '\n'.join(filter(None, [
+                        nacca_context,
+                        indicator_source_material['content'] if indicator_source_material else '',
+                    ])),
                 )
                 if rejected_indicators:
                     logger.warning(

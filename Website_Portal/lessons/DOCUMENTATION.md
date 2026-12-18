@@ -31,7 +31,7 @@
    - [Mobile Components](#46-mobile-components)
    - [Word Export (`wordExport.js`)](#47-word-export-wordexportjs)
    - [Rich Text Rendering (`RichText.jsx`, `RichTextEditor.jsx`)](#48-rich-text-rendering)
-   - [Draft Persistence (`sessionStorage`)](#49-draft-persistence-sessionstorage)
+   - [Draft Persistence (Browser and Account)](#49-draft-persistence-browser-and-account)
    - [Public vs Authenticated Mode](#410-public-vs-authenticated-mode)
 5. [API Client Layer](#5-api-client-layer)
 6. [Document Schemas](#6-document-schemas)
@@ -190,6 +190,14 @@ Teacher edits live in `plan_data['edits']` (a field-path-keyed dict), **separate
 - Accurate provenance on print (`edited by X on Y`)
 - Exact diff visibility
 
+#### `LessonPlanDraft`
+
+An in-progress wizard attempt owned by one authenticated teacher. Drafts are separate
+from school-scoped generated plans and are deleted only after a plan is successfully
+saved or the teacher explicitly deletes the draft. The JSON draft data includes wizard
+selections, reviewed source text, and the active step; uploaded image binaries remain
+in the teacher's browser.
+
 #### `PublicPlanGeneration` — Metadata for Public Requests
 
 Stores **anonymous usage statistics** for unauthenticated public generation requests. The plan content itself is **never stored** (stays in browser `localStorage`); only metadata is recorded server-side.
@@ -329,6 +337,8 @@ All routes under `/api/lessons/` (declared in [`lessons/urls.py`](file:///c:/Use
 | `GET` | `/lessons/tree/` | Public | Full cascading curriculum tree for a `?subject=&level=` pair |
 | `GET` | `/lessons/search-index/` | Public | Compact full-curriculum index for client-side full-text search |
 | `GET` | `/lessons/b5-science/tree/` | Public | Backwards-compatible alias for Science / Basic 5 |
+| `POST` | `/lessons/source-material/extract/` | 🔒 Auth | Extract and return reviewed source text from PDF, DOCX, JPG, or PNG uploads |
+| `POST` | `/lessons/public/source-material/extract/` | Public (rate-limited) | Public source extraction; originals are not attached to saved plans |
 | `POST` | `/lessons/generate-plan/` | 🔒 Auth | Generate + persist an AI lesson plan or learner notes |
 | `POST` | `/lessons/ai-plan/` | 🔒 Auth | Alias for `/generate-plan/` |
 | `POST` | `/lessons/public/generate-plan/` | Public (rate-limited) | Generate without auth; stores anonymous usage metadata, not plan content |
@@ -337,9 +347,54 @@ All routes under `/api/lessons/` (declared in [`lessons/urls.py`](file:///c:/Use
 | `POST` | `/lessons/plans/` | 🔒 Auth | Retry saving a generated plan retained after a transient database failure |
 | `GET` | `/lessons/plans/<pk>/` | 🔒 Auth | Retrieve a saved plan by ID |
 | `PATCH` | `/lessons/plans/<pk>/` | 🔒 Auth | Save teacher edits with an `expected_version` concurrency check |
+| `GET` | `/lessons/drafts/` | 🔒 Auth | List this teacher's resumable lesson-plan drafts |
+| `GET` | `/lessons/drafts/<uuid>/` | 🔒 Auth | Retrieve one draft and its wizard state |
+| `PUT` | `/lessons/drafts/<uuid>/` | 🔒 Auth | Create or update a draft with an `expected_revision` concurrency check |
+| `DELETE` | `/lessons/drafts/<uuid>/` | 🔒 Auth | Delete one of this teacher's drafts |
 | `GET` | `/lessons/indicators/<code>/` | 🔒 Auth | Inspect a single NaCCA indicator by code |
 | `POST` | `/lessons/copilot/` | 🔒 Auth | Run a pedagogical copilot action |
 | `GET` | `/lessons/plans/<plan_id>/support-notes/` | 🔒 Auth | Generate support notes for teacher guidance |
+
+#### Lesson source extraction
+
+The staff and public source-extraction routes accept multipart form data with one or
+more `files` fields. The supported formats are PDF, DOCX, JPG, and PNG; each request
+accepts up to two PDF/DOCX documents and ten JPG/PNG images, each no larger than 10 MB.
+PDFs are limited to 25 pages,
+and combined extracted text is limited to 100,000 characters for review. This extraction
+limit matches the 100,000-character limit on teacher-provided source text accepted by
+lesson generation. The extraction preview is still not automatically passed into
+generation. PDF and DOCX text are parsed on the server; only separately uploaded JPG/PNG
+images are sent to Gemini 3.1 Flash Lite through OpenRouter. Images embedded in PDF or
+DOCX files are not processed. Public uploads are rate-limited to five requests per
+hour per IP; authenticated uploads use the existing vision extraction rate limit.
+Image failures are reported per file and do not discard text extracted from other
+files. A successful response contains `content` (combined text from successful files),
+`files` (successfully extracted filenames), `total_characters`, and `sources` (one
+result per uploaded file, including its original index, filename, kind, status,
+extracted content, and any error). A batch with only failed images still returns a
+reviewable response so the teacher can retry an image or replace it. Each lesson-plan
+wizard attempt is autosaved as an independent draft with its selections, reviewed text,
+and active step. Signed-in drafts sync to the teacher's account; public drafts remain
+browser-local. Image binaries are stored in browser IndexedDB, never in the account
+draft JSON, and are not available on another device. If browser image storage fails,
+the extracted text remains saved and the UI reports that the original image may need
+to be uploaded again. Drafts are retained after generation errors or interrupted
+generation and removed only after the generated plan is saved or the user deletes the
+draft. In the indicator-selection step, each selected indicator has its own optional
+source panel. Its reviewed extraction is sent only with that indicator's performance-
+indicator drafting request; it is not sent to another indicator or to lesson-plan
+generation. The server verifies the uploaded source's subject, level, strand,
+sub-strand, content-standard, and indicator identity against the resolved curriculum
+record. Uploaded content is treated as untrusted supplementary data and cannot expand
+the official indicator's scope. Reuse across indicators requires attaching/uploading
+the source separately to each intended indicator.
+
+The `indicator_source_material` request property is available only when preparing
+performance indicators. It contains an `identity` object with the six curriculum
+fields above, extracted `content`, and optional source `files`. Content is limited to
+100,000 characters. Legacy draft sources that lack indicator identity remain
+unassigned until the teacher explicitly attaches them to one indicator.
 
 #### `/lessons/generate-plan/` — Request Body
 
@@ -523,9 +578,11 @@ To use OpenRouter alone for text generation, set `AI_PROVIDER=openrouter` and
 in deployment secrets or the ignored `.env` file; without that key, text
 generation cannot reach OpenRouter and uses the existing offline fallback.
 Setting `AI_PROVIDER=auto` enables failover across OpenRouter, NVIDIA, Groq, and
-Gemini. Vision extraction remains Gemini-only and requires `GEMINI_API_KEY`.
-Keep provider keys in deployment secrets or local environment configuration,
-never in source control.
+Gemini. Lesson-source image uploads use the fixed OpenRouter model
+`google/gemini-3.1-flash-lite` and require `OPENROUTER_API_KEY`; this image route
+does not fall back to another provider or model. Other vision extraction continues
+to use direct Gemini and requires `GEMINI_API_KEY`. Keep provider keys in deployment
+secrets or local environment configuration, never in source control.
 
 **System prompt guardrails include:**
 1. **Anti-hallucination** — must use the exact indicator and content standard codes from the DB
@@ -809,9 +866,25 @@ the separate one-lesson-per-exemplar mode. The generation screen describes the c
 artifact and exposes retry/resume progress for completed weekly steps.
 
 #### Draft Persistence
-All selections are saved to `sessionStorage` under key `genesis_learner_plan_draft` on every
-change. The draft is restored on component mount, so a page refresh or browser crash does not
-lose the teacher's configuration.
+The selector edits one draft at a time, and the fixed, slide-down Drafts library
+supports creating, resuming, refreshing, and deleting independent attempts. It can be
+dismissed with Escape, the close control, or the backdrop. Browser-local draft metadata is stored
+under `genesis_lesson_plan_drafts_v1`; the active draft ID uses
+`genesis_lesson_plan_active_draft_v1`. Authenticated users also sync JSON state to
+`/lessons/drafts/`, with optimistic revisions to detect edits from another tab or
+device. Public users keep draft metadata in local storage only. Uploaded images are
+stored separately in IndexedDB by draft and source ID; account sync never includes
+image binaries.
+
+Each snapshot includes the wizard's `activeStep`, curriculum selections, performance
+indicators, date and lesson settings, teacher notes, and reviewed source text keyed by
+the complete curriculum identity of its indicator. Image files are stored separately
+in IndexedDB by draft and source ID and can be restored for retry after a refresh in
+the same browser. Clearing one indicator's upload removes only that indicator's image
+records. Another device restores the extracted text and navigation but requires the
+image to be uploaded again for retry. A draft survives failed, interrupted, and
+partially completed generation; it is removed after successful plan persistence or an
+explicit delete.
 
 ---
 
@@ -882,16 +955,20 @@ Uses the [`docx`](https://www.npmjs.com/package/docx) npm library to generate na
 
 ---
 
-### 4.9 Draft Persistence (`sessionStorage`)
+### 4.9 Draft Persistence (Browser and Account)
 
-`CurriculumSelector` persists the teacher's current wizard configuration to `sessionStorage`
-under key `genesis_learner_plan_draft`. This survives page refreshes and navigation within the
-session tab, but not across browser tabs or incognito windows.
+Lesson-plan wizard attempts are stored independently rather than replacing one
+singleton draft. Local storage preserves draft JSON and active navigation for all
+users; authenticated users sync the same JSON to user-owned account drafts. The API
+uses a revision number so concurrent edits return a conflict instead of silently
+overwriting one another.
 
-Persisted state includes: `activeStep`, `selectedSubject`, `selectedLevel`, `selectedStrandCode`,
-`selectedSubStrandCode`, `selectedContentStandardCode`, `selectedIndicatorCode`, `weekNumber`,
-`lessonNumber`, `totalLessons`, `exemplarScope`, `targetPerformanceIndicator`, `durationMinutes`,
-`classSize`, `teacherNotes`, `docType`, `objectiveApplied`.
+Image files are kept in browser IndexedDB, keyed by draft and source, and are excluded
+from server requests. A resumed draft restores its exact wizard step and all text
+state. The browser can also restore source images for retries; cross-device resumes
+restore the extracted text but not the image file. Generation failures leave the
+draft intact. Cleanup occurs only after successful plan persistence, including a
+successful retry of pending plan persistence.
 
 ---
 
@@ -906,6 +983,7 @@ for unauthenticated visitors.
 | Plan generation endpoint | `/lessons/generate-plan/` | `/lessons/public/generate-plan/` |
 | Rate limiting | None | 5 requests / hour / IP |
 | Plan persistence | PostgreSQL `GeneratedLessonPlan` | `localStorage` (keyed `publicLessonPlan_*`) |
+| Draft persistence | User-owned `/lessons/drafts/` API plus local browser copy | Browser `localStorage` only |
 | Usage metrics | Not applicable | Server-side metadata; unique browser IDs are counted among plan generators |
 | Feedback | Not applicable | Optional one-tap rating with optional reason/comment |
 | Plan listing source | `GET /lessons/plans/` | `localStorage` keys |

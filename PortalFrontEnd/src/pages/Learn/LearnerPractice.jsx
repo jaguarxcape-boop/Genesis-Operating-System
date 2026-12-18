@@ -18,8 +18,10 @@ import LearnerNotice from './LearnerNotice';
 import LearnerPreparing from './LearnerPreparing';
 import LearnerPath, { LearnerProgress } from './LearnerPath';
 import LearnerPracticeReview from './LearnerPracticeReview';
+import LearnerGoalHistory from './LearnerGoalHistory';
 import { clearLessonDraft, readLessonDraft, saveLesson, saveLessonDraft } from './learnerLessonStorage';
 import { LEARNER_FAMILIARITY as FAMILIARITY, LEARNER_GOALS as GOALS, lessonPayload, requestObjectiveLesson } from './learnerLessonApi';
+import { createGoalAttemptId, saveGoalAttempt, updateQuizAttempt } from './learnerGoalHistory';
 import { FAMILIARITY_EMOJIS, getSubjectMeta, LEARNER_STRINGS, LEVEL_OPTIONS, LEVELS } from './learnerStrings';
 import { formatTopicDescription, getKidTopicTitle } from './kidTopicTitles';
 import { LEARN_PATHS } from './learnRoutes';
@@ -282,6 +284,7 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
   const [session, setSession] = useState(saved.session);
   const [storageError, setStorageError] = useState(saved.error);
   const [cacheError, setCacheError] = useState('');
+  const [historyError, setHistoryError] = useState('');
   const [goal, setGoal] = useState('');
   const [source, setSource] = useState('curriculum');
   const [topic, setTopic] = useState('');
@@ -315,6 +318,7 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
   const [objectiveReview, setObjectiveReview] = useState(savedDraft.draft);
   const [draftError, setDraftError] = useState(savedDraft.error);
   const [lessonStorageWarning, setLessonStorageWarning] = useState(false);
+  const historyReturnRef = useRef(false);
   const request = useLearnerRequest();
   const { pending, cooldown, cancel } = request;
   const loading = Boolean(pending);
@@ -550,6 +554,37 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
       console.error('Could not save learner practice.', saveError);
       setStorageError('Your practice is open, but could not be saved on this browser. Keep this page open.');
     }
+    if (next.attemptId) {
+      try {
+        updateQuizAttempt(window.localStorage, next);
+        setHistoryError('');
+      } catch (historySaveError) {
+        console.error('Could not save learner goal history.', historySaveError);
+        setHistoryError('Your goal history could not be updated in this browser. Your current practice may still be available while this page stays open.');
+      }
+    }
+  }
+
+  function ensureGoalAttempt(choices, forceNew = false, activity = choices.goal === 'understand' ? 'lesson' : 'practice') {
+    const attemptChoices = !forceNew && choices.attemptId ? choices : { ...choices, attemptId: createGoalAttemptId() };
+    try {
+      saveGoalAttempt(window.localStorage, {
+        id: attemptChoices.attemptId,
+        goal: attemptChoices.goal,
+        subject: attemptChoices.subject,
+        topic: attemptChoices.topic,
+        level: attemptChoices.level,
+        source: attemptChoices.source,
+        choices: attemptChoices,
+        activity,
+        progress: 0,
+      });
+      setHistoryError('');
+    } catch (historySaveError) {
+      console.error('Could not save learner goal history.', historySaveError);
+      setHistoryError('This goal could not be saved to history in this browser. You can continue while this page stays open.');
+    }
+    return attemptChoices;
   }
 
   function clearSession() {
@@ -579,8 +614,9 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
   }
 
   async function generatePractice(choices, { fresh = false } = {}) {
-    const controller = request.begin('practice', { choices }, {
-      onTimeout: () => handleRequestFailure('practice', new Error('Learner practice request timed out after 30s.'), { choices }),
+    const attemptChoices = ensureGoalAttempt(choices, fresh, 'practice');
+    const controller = request.begin('practice', { choices: attemptChoices }, {
+      onTimeout: () => handleRequestFailure('practice', new Error('Learner practice request timed out after 30s.'), { choices: attemptChoices }),
     });
     if (!controller) return;
     const startedAt = Date.now();
@@ -589,18 +625,18 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
     setHasRetryDelay(false);
     setRequestNotice('');
     setCacheError('');
-    const isCustom = choices.source === 'student';
+    const isCustom = attemptChoices.source === 'student';
     const url = `${API_BASE_URL}/ai-coach/question-generator/public/${isCustom ? 'learner-topic' : 'generate'}/`;
     const payload = isCustom
-      ? { topic: choices.topic, class_level: choices.level, goal: choices.goal, familiarity: choices.familiarity, visitor_id: getPublicQuestionVisitorId() }
-      : { indicator: choices.indicatorId, quantity: 5, bloom_levels: [3], difficulty_level: DIFFICULTIES[choices.familiarity], visitor_id: getPublicQuestionVisitorId(), learner_visuals: true };
+      ? { topic: attemptChoices.topic, class_level: attemptChoices.level, goal: attemptChoices.goal, familiarity: attemptChoices.familiarity, visitor_id: getPublicQuestionVisitorId() }
+      : { indicator: attemptChoices.indicatorId, quantity: 5, bloom_levels: [3], difficulty_level: DIFFICULTIES[attemptChoices.familiarity], visitor_id: getPublicQuestionVisitorId(), learner_visuals: true };
     try {
       if (import.meta.env.DEV && !fresh) {
         try {
-          const cached = readPracticeQuestions(window.localStorage, choices);
+          const cached = readPracticeQuestions(window.localStorage, attemptChoices);
           if (cached) {
             focusAfterAction.current = '';
-            saveSession({ ...choices, ...cached, answers: [], index: 0 });
+            saveSession({ ...attemptChoices, ...cached, answers: [], index: 0 });
             setPracticeReady(true);
             reportToken.current += 1;
             setReportStatus('');
@@ -627,12 +663,12 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
         requestedCount: data.requested_count || 5,
       };
       focusAfterAction.current = '';
-      saveSession({ ...choices, ...questionSet, index: 0 });
+      saveSession({ ...attemptChoices, ...questionSet, index: 0 });
       setPracticeReady(true);
       if (import.meta.env.DEV) {
         try {
           const { generationId, questions, requestedCount } = questionSet;
-          saveFirstPracticeQuestions(window.localStorage, choices, { generationId, questions, requestedCount });
+          saveFirstPracticeQuestions(window.localStorage, attemptChoices, { generationId, questions, requestedCount });
         } catch (storageFailure) {
           console.error('Could not save development practice questions.', storageFailure);
           setCacheError('These questions could not be saved for reuse in this browser.');
@@ -644,7 +680,7 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
     } catch (requestError) {
       await waitMinimumPending(startedAt, controller.signal);
       if (!request.isCurrent(controller)) return;
-      handleRequestFailure('practice', requestError, { choices });
+      handleRequestFailure('practice', requestError, { choices: attemptChoices });
     } finally {
       request.finish(controller);
     }
@@ -711,6 +747,7 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
     const resolvedGoal = goal || 'practice';
     const choices = {
       goal: resolvedGoal, source, topic: source === 'student' ? topic.trim() : indicator.description,
+      subject: source === 'student' ? 'My topics' : indicator.subject,
       level: source === 'student' ? level : indicator.level, familiarity,
       indicatorId: source === 'curriculum' ? indicator.id : null,
     };
@@ -746,8 +783,9 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
   }
 
   async function generateObjectives(choices, focusQuestion = '') {
-    const controller = request.begin('objectives', { choices, focusQuestion }, {
-      onTimeout: () => handleRequestFailure('objectives', new Error('Learner objectives request timed out after 30s.'), { choices, focusQuestion }),
+    const attemptChoices = ensureGoalAttempt(choices, false, 'lesson');
+    const controller = request.begin('objectives', { choices: attemptChoices, focusQuestion }, {
+      onTimeout: () => handleRequestFailure('objectives', new Error('Learner objectives request timed out after 30s.'), { choices: attemptChoices, focusQuestion }),
     });
     if (!controller) return;
     const startedAt = Date.now();
@@ -757,7 +795,7 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
     setHasRetryDelay(false);
     try {
       const response = await fetch(`${API_BASE_URL}/ai-coach/question-generator/public/learner-objectives/`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(lessonPayload(choices, focusQuestion)), signal: controller.signal,
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(lessonPayload(attemptChoices, focusQuestion)), signal: controller.signal,
       });
       const data = await readLearnerResponse(response, 'Could not prepare objectives. Please try again.');
       await waitMinimumPending(startedAt, controller.signal);
@@ -767,11 +805,11 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
         throw new LearnerRequestError('The objectives were incomplete. Please try again.');
       }
       focusAfterAction.current = 'objectives';
-      persistDraft({ choices, focusQuestion, objectives: data.objectives });
+      persistDraft({ choices: attemptChoices, focusQuestion, objectives: data.objectives });
     } catch (requestError) {
       await waitMinimumPending(startedAt, controller.signal);
       if (!request.isCurrent(controller)) return;
-      handleRequestFailure('objectives', requestError, { choices, focusQuestion });
+      handleRequestFailure('objectives', requestError, { choices: attemptChoices, focusQuestion });
     } finally {
       request.finish(controller);
     }
@@ -938,8 +976,47 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
     }
   }, [session?.index, answer?.revealed, complete, objectiveReview, pending]);
 
+  function setGoalHistoryOpen(open) {
+    const next = new URLSearchParams(searchParams);
+    if (open) next.set('view', 'goals');
+    else next.delete('view');
+    setSearchParams(next);
+  }
+
+  if (searchParams.get('view') === 'goals') {
+    return <LearnerGoalHistory onClose={() => {
+      historyReturnRef.current = false;
+      setGoalHistoryOpen(false);
+    }} onOpen={(record, lessonEntry) => {
+      setGoalHistoryOpen(false);
+      if (record.activity === 'lesson' && lessonEntry) {
+        historyReturnRef.current = true;
+        setLessonView({ entry: lessonEntry, saveError: '' });
+      } else if (record.session) {
+        saveSession(record.session);
+        setLessonView(null);
+      } else if (record.activity === 'lesson' || record.choices?.goal === 'understand') {
+        let draft = null;
+        try {
+          draft = readLessonDraft(window.localStorage);
+        } catch (draftReadError) {
+          console.error('Could not read the saved objective draft while reopening a goal.', draftReadError);
+        }
+        if (draft?.choices?.attemptId === record.id) {
+          setObjectiveReview(draft);
+          setLessonView(null);
+        } else {
+          generateObjectives(record.choices);
+        }
+      } else if (record.choices) {
+        generatePractice(record.choices);
+      }
+    }} />;
+  }
+
   if (searchParams.get('view') === 'lessons') {
-    return <LearnerLessons key={location.key} initialLesson={null} initialError="" hasPractice={Boolean(session)} onStorageWarningChange={setLessonStorageWarning}
+    return <LearnerLessons key={location.key} initialLesson={null} initialError="" onStorageWarningChange={setLessonStorageWarning}
+      onGoalHistory={() => setGoalHistoryOpen(true)}
       onClose={() => {
         const next = new URLSearchParams(searchParams);
         next.delete('view');
@@ -968,7 +1045,11 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
   if (pending) {
     const { choices, focusQuestion, objectives } = pending.choices;
     return <LearnerPreparing kind={pending.kind} choices={choices} slow={pending.slow}
-      focusQuestion={focusQuestion} objective={objectives?.[0]} onStop={() => {
+      focusQuestion={focusQuestion} objective={objectives?.[0]} onGoalHistory={() => {
+        focusRequestFeedback.current = true;
+        cancel();
+        setGoalHistoryOpen(true);
+      }} onStop={() => {
         focusRequestFeedback.current = true;
         cancel();
         setRequestNotice('Stopped waiting. You can change your choices or try again.');
@@ -983,7 +1064,9 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
             <p className="learner-practice-kicker"><BookOpen size={16} aria-hidden="true" /> Your learning</p>
             <h1 id="lesson-objectives-title" ref={objectivesHeadingRef} tabIndex={-1}>What would you like to learn?</h1>
             <p>Review these objectives for {objectiveReview.choices.topic}. Edit them or add your own. We’ll prepare the first one now and work through the others one at a time.</p>
+            <button type="button" className="learner-practice-secondary" onClick={() => setGoalHistoryOpen(true)}>My learning progress <ArrowRight size={18} aria-hidden="true" /></button>
           </header>
+          {historyError && <LearnerNotice type="warning" role="alert">{historyError}</LearnerNotice>}
           <LearnerNotice type="info">Your objectives are saved only in this browser. Others using this device may be able to see them.</LearnerNotice>
           {draftError && <LearnerNotice type="warning" role="alert">{draftError}</LearnerNotice>}
           {requestNotice && <LearnerNotice type="info" role="status" focusRef={requestFeedbackRef}>{requestNotice}</LearnerNotice>}
@@ -1054,8 +1137,12 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
   }
 
   if (lessonView) {
-    return <LearnerLessons initialLesson={lessonView.entry} initialError={lessonView.saveError} hasPractice={Boolean(session)} onStorageWarningChange={setLessonStorageWarning}
-      onClose={() => setLessonView(null)}
+    return <LearnerLessons initialLesson={lessonView.entry} initialError={lessonView.saveError} onStorageWarningChange={setLessonStorageWarning}
+      onGoalHistory={() => setGoalHistoryOpen(true)}
+      onClose={() => {
+        setLessonView(null);
+        if (historyReturnRef.current) setGoalHistoryOpen(true);
+      }}
       onChooseTopic={() => {
         if (session) {
           if (!chooseAnotherTopic()) return;
@@ -1083,6 +1170,7 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
       </div>}
       <div className={`learner-layout${complete ? ' learner-results-layout' : ''}`}><div className="learner-main">
         {storageError && <LearnerNotice type="warning" role="alert">{storageError}</LearnerNotice>}
+        {historyError && <LearnerNotice type="warning" role="alert">{historyError}</LearnerNotice>}
         {cacheError && <LearnerNotice type="warning" role="alert">{cacheError}</LearnerNotice>}
         {draftError && <><LearnerNotice type="warning" role="alert">{draftError}</LearnerNotice>
           <button type="button" className="learner-practice-secondary" onClick={discardDraft}>Discard saved objective draft</button></>}
@@ -1102,6 +1190,7 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
               />
             </div>
             <div className="learner-setup-toolbar">
+              <button type="button" className="learner-practice-secondary" onClick={() => setGoalHistoryOpen(true)}>My learning progress <ArrowRight size={18} aria-hidden="true" /></button>
               {setupPosition > 0 && <button type="button" className="learner-back-link learner-setup-back"
                 aria-label={`Back to ${SETUP_LABELS[SETUP_STEPS[setupPosition - 1]].toLowerCase()}`}
                 onClick={() => goToSetupStep(SETUP_STEPS[setupPosition - 1])}>
@@ -1638,6 +1727,7 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
             }} />}
             <div className="learner-question-topbar">
               <h1 id="learner-practice-title" className="learner-topic-badge">{session.topic} · {session.level}</h1>
+              <button type="button" className="learner-practice-secondary learner-question-history-link" onClick={() => setGoalHistoryOpen(true)}>My learning progress <ArrowRight size={17} aria-hidden="true" /></button>
               {speech.supported && (
                 <button
                   type="button"
@@ -1752,7 +1842,7 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
             {results.hasMissingAnswers && <LearnerNotice className="learner-results-warning" type="warning" role="alert">Some saved answers are unavailable, so they are not included in this result.</LearnerNotice>}
             {(session.source === 'student' || session.indicatorId != null) && <>
               <button type="button" className="learner-practice-primary learner-results-primary" disabled={loading || cooldown} onClick={() => generateObjectives({
-                goal: session.goal, source: session.source, topic: session.topic, level: session.level,
+                goal: session.goal, source: session.source, topic: session.topic, subject: session.subject, level: session.level,
                 familiarity: session.familiarity, indicatorId: session.indicatorId,
               }, lessonFocus === '' ? '' : session.questions[Number(lessonFocus)].question_text)}>
                 {loading ? 'Preparing...' : 'Start a guided lesson'} <ArrowRight size={18} aria-hidden="true" />
@@ -1763,18 +1853,20 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
             <small className="learner-results-disclaimer">AI answers can make mistakes. Ask your teacher if something doesn’t seem right.</small>
             {(session.source === 'student' || session.indicatorId != null) ? (
               <button className="learner-practice-secondary learner-results-more" type="button" disabled={loading || cooldown} onClick={() => generatePractice({
-                goal: session.goal, source: session.source, topic: session.topic, level: session.level,
-                familiarity: session.familiarity, indicatorId: session.indicatorId,
+                goal: session.goal, source: session.source, topic: session.topic, subject: session.subject, level: session.level,
+                familiarity: session.familiarity, indicatorId: session.indicatorId, attemptId: session.attemptId,
               }, { fresh: true })}>
                 {loading ? 'Preparing...' : 'Practise more'}
               </button>
             ) : (
               <button className="learner-practice-secondary learner-results-more" type="button" onClick={() => {
-                saveSession({ ...session, answers: [], index: 0 });
+                const attemptChoices = ensureGoalAttempt(session, true);
+                saveSession({ ...session, ...attemptChoices, answers: [], index: 0 });
               }}>
                 Practise again
               </button>
             )}
+            <button type="button" className="learner-practice-secondary learner-results-more" onClick={() => setGoalHistoryOpen(true)}>My learning progress <ArrowRight size={18} aria-hidden="true" /></button>
             <button className="learner-link-button learner-results-another-topic" type="button" disabled={loading} onClick={chooseAnotherTopic}>Choose another topic</button>
           </div>
         )}

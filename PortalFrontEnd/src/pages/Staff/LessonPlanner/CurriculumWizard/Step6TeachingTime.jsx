@@ -1,4 +1,5 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react';
+import NetlifyErrorBar from '../components/NetlifyErrorBar';
 
 export default function Step6TeachingTime({
   docType,
@@ -112,9 +113,14 @@ export default function Step6TeachingTime({
               </div>
             </fieldset>
             {teachingDays.length > 0 && lessonCountMode === 'teacher_selected' && teachingDays.length !== Number(requestedLessonCount) && (
-              <p className="weekly-indicator-warning" role="alert">
-                Choose exactly {requestedLessonCount} teaching days or clear the day selection.
-              </p>
+              <NetlifyErrorBar
+                inline
+                error={`Choose exactly ${requestedLessonCount} teaching days or clear the day selection.`}
+                primaryAction={{
+                  label: 'Edit teaching days',
+                  onClick: () => document.querySelector('.teaching-days-fieldset input')?.focus(),
+                }}
+              />
             )}
             {teachingDays.length > 0 && lessonCountMode === 'ai_decide' && (
               <p className="selector-hint">Using {teachingDays.length} lessons from the selected days.</p>

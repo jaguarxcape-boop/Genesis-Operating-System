@@ -41,6 +41,11 @@ from .ai_plan import (
     PublicPlanFeedbackView,
 )
 from .support_notes import LessonSupportNotesView
+from .source_extraction import (
+    LessonSourceMaterialExtractionView,
+    PublicLessonSourceMaterialExtractionView,
+)
+from .drafts import LessonPlanDraftCollectionView, LessonPlanDraftDetailView
 
 __all__ = [
     # Constants & honesty guards
@@ -73,4 +78,8 @@ __all__ = [
     'CurriculumIndicatorDetailView',
     'AILessonCopilotView',
     'LessonSupportNotesView',
+    'LessonSourceMaterialExtractionView',
+    'PublicLessonSourceMaterialExtractionView',
+    'LessonPlanDraftCollectionView',
+    'LessonPlanDraftDetailView',
 ]

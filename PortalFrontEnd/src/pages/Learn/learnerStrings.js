@@ -151,7 +151,7 @@ export const LEARNER_STRINGS = {
   },
   recovery: {
     title: "Oops! This lesson isn't ready yet.",
-    body: "Let's try another topic.",
+    body: "We couldn’t prepare this right now. Please try again.",
     rateLimitBody: (seconds) => seconds
       ? `We need a short break. Please wait ${seconds} seconds, then tap Try again.`
       : "We need a short break. Please wait a moment, or let's try another topic.",

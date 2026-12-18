@@ -3,9 +3,10 @@ Tests for the AI provider adapter's capability routing and failover.
 
 The policy these tests pin is the one the platform agreed to:
 
-* ``extract_vision_json`` - image in, rows out. Gemini only. There is no NVIDIA
-  branch, so it can never silently downgrade onto a provider that was not chosen
-  for the job.
+* ``extract_vision_json`` - existing general image extraction, pinned to direct
+  Gemini.
+* ``extract_lesson_source_image_json`` - lesson-source images, pinned to
+  Gemini 3.1 Flash Lite through OpenRouter, with no model/provider fallback.
 * ``generate_chat_json``  - text. OpenRouter first, then NVIDIA, Groq, and Gemini as
   automatic failovers, so a provider failure degrades rather than breaks the engine.
 
@@ -41,6 +42,15 @@ class _FakeResponse:
 
 def _gemini_payload(text):
 	return {'candidates': [{'content': {'parts': [{'text': text}]}}]}
+
+
+def _openrouter_responses_payload(text):
+	return {
+		'output': [{
+			'type': 'message',
+			'content': [{'type': 'output_text', 'text': text}],
+		}],
+	}
 
 
 def _nvidia_payload(text):
@@ -382,6 +392,61 @@ class VisionRoutingTests(SimpleTestCase):
 
 		self.assertIsNone(provider)
 		self.assertIn('GEMINI_API_KEY', error)
+		post.assert_not_called()
+
+
+class LessonSourceImageRoutingTests(SimpleTestCase):
+	def setUp(self):
+		config = _both_providers_configured()
+		config['openrouter_api_key'] = 'openrouter-test-key'
+		config['gemini_api_key'] = ''
+		patch.object(AIService, 'get_provider_config', return_value=config).start()
+		self.addCleanup(patch.stopall)
+
+	def test_lesson_images_use_the_pinned_gemini_model_through_openrouter(self):
+		with patch('portal.services.ai_service.requests.post') as post:
+			post.return_value = _FakeResponse(
+				200,
+				payload=_openrouter_responses_payload('{"text":"Read source"}'),
+			)
+			result, error, provider = AIService.extract_lesson_source_image_json(
+				'b64data', 'image/jpeg', 'Read the source',
+			)
+
+		self.assertIsNone(error)
+		self.assertEqual(provider, AIService.PROVIDER_OPENROUTER)
+		self.assertEqual(result, {'text': 'Read source'})
+		self.assertEqual(post.call_count, 1)
+		self.assertEqual(
+			post.call_args.args[0],
+			AIService.OPENROUTER_RESPONSES_URL,
+		)
+		self.assertEqual(
+			post.call_args.kwargs['headers']['Authorization'],
+			'Bearer openrouter-test-key',
+		)
+		body = post.call_args.kwargs['json']
+		self.assertEqual(body['model'], 'google/gemini-3.1-flash-lite')
+		self.assertEqual(body['text']['format'], {'type': 'json_object'})
+		self.assertFalse(body['store'])
+		self.assertEqual(
+			body['input'][0]['content'][1]['image_url'],
+			'data:image/jpeg;base64,b64data',
+		)
+
+	def test_missing_openrouter_key_does_not_fall_back_to_direct_gemini(self):
+		config = _both_providers_configured()
+		config['openrouter_api_key'] = ''
+		config['gemini_api_key'] = 'gemini-test-key'
+		with patch.object(AIService, 'get_provider_config', return_value=config), \
+			patch('portal.services.ai_service.requests.post') as post:
+			result, error, provider = AIService.extract_lesson_source_image_json(
+				'b64data', 'image/png', 'Read the source',
+			)
+
+		self.assertIsNone(result)
+		self.assertIn('OPENROUTER_API_KEY', error)
+		self.assertIsNone(provider)
 		post.assert_not_called()
 
 

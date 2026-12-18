@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  AlertCircle, ArrowLeft, ArrowRight, Check, CheckSquare, ChevronDown,
+  ArrowLeft, ArrowRight, Check, CheckSquare, ChevronDown,
   ChevronRight, ChevronsDown, ChevronsUp, Plus, RefreshCw, RotateCcw, Sparkles, Target, X,
 } from 'lucide-react';
 import ActionVerbPicker from './ActionVerbPicker';
 import SharedCoverageOutcomes from './SharedCoverageOutcomes';
+import NetlifyErrorBar from '../components/NetlifyErrorBar';
 
 export default function Step5Indicators(props) {
   const [activeStandardCode, setActiveStandardCode] = [
@@ -24,6 +25,22 @@ export default function Step5Indicators(props) {
     else performanceInputRefs.current.delete(key);
   };
   const getPerformanceInputRef = (key) => () => performanceInputRefs.current.get(key);
+  const focusPerformanceIndicator = (code) => {
+    const targetCode = code || props.selectedIndicatorCodes.find((selectedCode) => (
+      !(props.getIndicatorPiList(selectedCode) || []).some((item) => item.trim())
+    )) || props.selectedIndicatorCodes[0];
+    const target = targetCode
+      ? performanceInputRefs.current.get(`${targetCode}:new`) ||
+        performanceInputRefs.current.get(`${targetCode}:item:0`)
+      : document.querySelector('.pi-item-input, [aria-label^="Add performance indicator"]');
+    target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    target?.focus({ preventScroll: true });
+  };
+  const focusIndicatorSelection = () => {
+    const target = document.querySelector('.weekly-indicator-content input[type="checkbox"]');
+    target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    target?.focus({ preventScroll: true });
+  };
 
   useEffect(() => {
     if (!lastAddedIndicator) return;
@@ -85,17 +102,27 @@ export default function Step5Indicators(props) {
 
   return (
 <div className="wizard-step-container">
-
             <div className="compact-form-stack">
               <div className="compact-field-card">
-                {props.requiresPerformanceIndicators && props.selectedIndicatorCodes.length > 0 && !props.hasEnteredPerformanceIndicators && (
-                  <div className="performance-required-notice" id="performance-required-notice" role="status">
-                    <AlertCircle size={20} aria-hidden="true" />
-                    <div>
-                      <strong>Performance indicators required</strong>
-                      <p>Add at least one performance indicator for each selected NaCCA indicator before continuing. On mobile, open the content standard and use the + button to add it.</p>
-                    </div>
+                {props.hasUnassignedSourceMaterial && (
+                  <div className="indicator-source-unassigned-notice" role="status">
+                    Saved source material from an earlier draft is not assigned to an indicator and will not be sent to AI.
+                    Open the sources panel for the intended indicator to attach it.
                   </div>
+                )}
+                {props.showMissingPerformanceIndicatorError &&
+                  props.requiresPerformanceIndicators &&
+                  props.selectedIndicatorCodes.length > 0 &&
+                  !props.hasEnteredPerformanceIndicators && (
+                  <NetlifyErrorBar
+                    inline
+                    messageId="performance-required-notice"
+                    error="Select each indicator to add at least one performance indicator before continuing."
+                    primaryAction={{
+                      label: 'Add performance indicators',
+                      onClick: () => focusPerformanceIndicator(),
+                    }}
+                  />
                 )}
 
                 <div className="weekly-indicator-content weekly-indicator-content--desktop">
@@ -179,6 +206,7 @@ export default function Step5Indicators(props) {
                                 <input
                                   type="checkbox"
                                   checked={selected}
+                                  disabled={props.isDraftingPerformanceIndicators}
                                   onChange={() => {
                                     props.handleIndicatorToggle(indicator.code);
                                     setLastAddedIndicator(null);
@@ -201,6 +229,7 @@ export default function Step5Indicators(props) {
                                       <span>At least one is required before continuing.</span>
                                     )}
                                   </div>
+                                  {props.renderIndicatorSourceUpload?.(indicator, activeStandard)}
                                   {(props.getIndicatorPiList(indicator.code) || []).map((item, index) => (
                                     <div key={`${indicator.code}-${index}`} className="mobile-performance-item">
                                       <span>{index + 1}</span>
@@ -243,16 +272,21 @@ export default function Step5Indicators(props) {
                                     />
                                   )}
                                   {props.docType === 'coverage_plan' && !props.isIndicatorBasedLesson && !props.coveragePerformanceIndicatorsValid && (
-                                    <p className="weekly-indicator-warning" role="alert">
-                                      Use one shared outcome, one per exemplar, or clear the outcomes for AI.
-                                    </p>
+                                    <NetlifyErrorBar
+                                      inline
+                                      error="Use one shared outcome, one per exemplar, or clear the outcomes for AI."
+                                      primaryAction={{
+                                        label: 'Edit outcomes',
+                                        onClick: () => focusPerformanceIndicator(indicator.code),
+                                      }}
+                                    />
                                   )}
                                     <div className="mobile-performance-actions">
                                       <button
                                         type="button"
                                         className="mobile-performance-ai"
                                         disabled={Boolean(props.aiSuggestingForCode) || props.isGenerating}
-                                        onClick={() => props.handleAiSuggestIndicators?.(indicator)}
+                                        onClick={() => props.handleAiSuggestIndicators?.(indicator, activeStandard)}
                                       >
                                         {props.aiSuggestingForCode === indicator.code ? (
                                           <>
@@ -329,16 +363,20 @@ export default function Step5Indicators(props) {
                 )}
 
                 {props.docType === 'lesson_plan' && props.selectedIndicatorCodes.length > 8 && (
-                  <p className="weekly-indicator-warning" role="alert">
-                    A weekly plan can include up to 8 indicators at a time. Unselect at least {props.selectedIndicatorCodes.length - 8}.
-                  </p>
+                  <NetlifyErrorBar
+                    inline
+                    error={`A weekly plan can include up to 8 indicators at a time. Unselect at least ${props.selectedIndicatorCodes.length - 8}.`}
+                    primaryAction={{ label: 'Review indicators', onClick: focusIndicatorSelection }}
+                  />
                 )}
                 {props.docType !== 'lesson_plan' && props.selectedIndicatorCodes.length !== 1 && (
-                  <p className="weekly-indicator-warning" role="alert">
-                    {props.docType === 'coverage_plan'
+                  <NetlifyErrorBar
+                    inline
+                    error={props.docType === 'coverage_plan'
                       ? 'Indicator-based lessons and full exemplar coverage plans cover one indicator. Select exactly one indicator to continue.'
                       : 'Learner Notes cover one indicator. Select exactly one indicator to continue.'}
-                  </p>
+                    primaryAction={{ label: 'Review indicators', onClick: focusIndicatorSelection }}
+                  />
                 )}
 
               </div>
@@ -355,7 +393,12 @@ export default function Step5Indicators(props) {
                 className="btn-wizard-next"
                 disabled={!props.isStep5Valid}
                 onClick={() => props.goToStep(props.isLearnerNotes ? 9 : 7)}
-                aria-describedby={props.requiresPerformanceIndicators && props.selectedIndicatorCodes.length > 0 && !props.hasEnteredPerformanceIndicators ? 'performance-required-notice' : undefined}
+                aria-describedby={props.showMissingPerformanceIndicatorError &&
+                  props.requiresPerformanceIndicators &&
+                  props.selectedIndicatorCodes.length > 0 &&
+                  !props.hasEnteredPerformanceIndicators
+                  ? 'performance-required-notice'
+                  : undefined}
                 title={!props.isStep5Valid ? 'Complete the required indicator selections before continuing.' : ''}
               >
                 <span>

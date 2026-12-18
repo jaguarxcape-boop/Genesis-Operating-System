@@ -7,7 +7,7 @@ import LearnerPath from './LearnerPath';
 import MathContent from './MathContent';
 import useLearnerSpeech from './useLearnerSpeech';
 
-export default function LearnerPreparing({ kind, choices, slow, focusQuestion, objective, objectiveLabel, onStop }) {
+export default function LearnerPreparing({ kind, choices, slow, focusQuestion, objective, objectiveLabel, onStop, onGoalHistory }) {
   const headingRef = useRef(null);
   const [progress, setProgress] = useState(14);
   const [factIndex, setFactIndex] = useState(0);
@@ -71,6 +71,7 @@ export default function LearnerPreparing({ kind, choices, slow, focusQuestion, o
               <p>{currentFact}</p>
             </div>
             <div className="learner-preparing-actions">
+              {onGoalHistory && <button type="button" className="learner-practice-secondary" onClick={onGoalHistory}>My learning progress</button>}
               {speech.supported && (
                 <button
                   type="button"

@@ -17,6 +17,7 @@ from portal.tests.test_ai_service import (
     _both_providers_configured,
     _FakeResponse,
     _gemini_payload,
+    _openrouter_responses_payload,
 )
 
 
@@ -59,6 +60,25 @@ class ExtractVisionBudgetTests(SimpleTestCase):
         self.assertIsNone(error)
         self.assertEqual(rows, [])
         self.assertLessEqual(post.call_args.kwargs['timeout'], 30.0)
+
+    def test_lesson_image_budget_caps_openrouter_timeout(self):
+        config = _both_providers_configured()
+        config['openrouter_api_key'] = 'openrouter-test-key'
+        with patch.object(AIService, 'get_provider_config', return_value=config), \
+                patch('portal.services.ai_service.requests.post') as post:
+            post.return_value = _FakeResponse(
+                200,
+                payload=_openrouter_responses_payload('{"text":"source"}'),
+            )
+            result, error, provider = AIService.extract_lesson_source_image_json(
+                'b64data', 'image/png', 'Read image', budget_seconds=5.0,
+            )
+        self.assertIsNone(error)
+        self.assertEqual(result, {'text': 'source'})
+        self.assertEqual(provider, AIService.PROVIDER_OPENROUTER)
+        timeout = post.call_args.kwargs['timeout']
+        self.assertLessEqual(timeout, 5.0)
+        self.assertGreater(timeout, 0)
 
     def test_exhausted_budget_skips_the_network_call(self):
         config = _both_providers_configured()

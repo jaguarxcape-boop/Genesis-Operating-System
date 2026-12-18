@@ -39,9 +39,9 @@ export default function LearnerPath({ current }) {
   );
 }
 
-export function LearnerProgress({ label, value, max, caption }) {
+export function LearnerProgress({ label, value, max, caption, className = '' }) {
   return (
-    <div className="learner-progress">
+    <div className={`learner-progress ${className}`.trim()}>
       <div className="learner-progress-heading">{caption && <span className="learner-progress-caption">{caption}</span>}<span>{label}</span></div>
       <progress aria-label={label} value={value} max={max} />
     </div>

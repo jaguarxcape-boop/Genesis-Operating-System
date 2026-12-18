@@ -3,7 +3,7 @@
  * Handles fetching curriculum trees, generating AI lesson plans, and retrieving saved plans.
  */
 
-import { apiGet, apiPatch, apiPost } from '../auth/client';
+import { apiDelete, apiGet, apiPatch, apiPost, apiPut } from '../auth/client';
 import { postWeeklyLessonPlanStep } from '../lessonPlanRequests';
 
 /**
@@ -184,6 +184,25 @@ export async function persistGeneratedLessonPlan(payload) {
  */
 export async function fetchSavedLessonPlans() {
   return await apiGet('/lessons/plans/');
+}
+
+export async function fetchLessonPlanDrafts() {
+  return await apiGet('/lessons/drafts/');
+}
+
+export async function fetchLessonPlanDraft(draftId) {
+  return await apiGet(`/lessons/drafts/${encodeURIComponent(draftId)}/`);
+}
+
+export async function saveLessonPlanDraft(draftId, draftData, expectedRevision = 0) {
+  return await apiPut(`/lessons/drafts/${encodeURIComponent(draftId)}/`, {
+    draft_data: draftData,
+    expected_revision: expectedRevision,
+  });
+}
+
+export async function deleteLessonPlanDraft(draftId) {
+  return await apiDelete(`/lessons/drafts/${encodeURIComponent(draftId)}/`);
 }
 
 /**

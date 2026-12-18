@@ -105,7 +105,7 @@ function Dashboard() {
       <div className="learn-audience-grid">
         <Link
           className="learn-audience-card learn-audience-card--student"
-          to={LEARN_PATHS.PRACTICE}
+          to={`${LEARN_PATHS.AI_COACH}?mode=single&stage=subject`}
           onClick={() => playSelect()}
         >
           <span className="learn-audience-icon"><BookOpen size={28} strokeWidth={1.8} aria-hidden="true" /></span>

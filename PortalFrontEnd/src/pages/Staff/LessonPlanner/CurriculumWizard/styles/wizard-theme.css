@@ -258,6 +258,25 @@
   margin-top: 4px;
 }
 
+.lesson-draft-save-status {
+  border-left: 3px solid var(--color-success);
+  color: var(--color-success);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  margin: 0 0 12px;
+  padding: 7px 10px;
+}
+
+.lesson-draft-save-status.is-saving {
+  border-color: var(--primary-accent);
+  color: var(--color-text-secondary);
+}
+
+.lesson-draft-save-status.is-error {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
 /* ──────────────────────────────────────────────────────────────────────────
    WIZARD STEP FOOTER ACTIONS
    ────────────────────────────────────────────────────────────────────────── */
@@ -279,6 +298,18 @@
   justify-content: space-between;
   gap: 12px;
   margin-bottom: -8px;
+}
+
+.wizard-utility-actions {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-bottom: 8px;
+  min-height: 44px;
+  position: sticky;
+  top: 0;
+  z-index: 40;
 }
 
 .btn-wizard-reset {

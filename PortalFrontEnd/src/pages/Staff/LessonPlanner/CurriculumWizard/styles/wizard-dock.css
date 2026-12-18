@@ -156,6 +156,10 @@
   display: none;
 }
 
+.nav-dock-drafts-trigger {
+  display: none;
+}
+
 .nav-dock-stepper {
   display: inline-flex;
   align-items: center;
