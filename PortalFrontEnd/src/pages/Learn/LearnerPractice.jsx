@@ -2,14 +2,14 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import * as Sentry from '@sentry/react';
 import { AnimatePresence, motion, useIsPresent, useReducedMotion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, Compass, FilePenLine, Lightbulb, Map, PencilLine, Search, Sparkles, TrendingUp, Volume2, VolumeX, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Award, BookOpen, Check, ChevronDown, Compass, Map, PencilLine, Rocket, Search, Sparkles, Target, Volume2, VolumeX, X } from 'lucide-react';
 import { API_BASE_URL } from '../../api/config';
 import { fetchCurriculumSearchIndex } from '../../api/staff/lessons';
 import practiceKeepGoing from '../../assets/learn/practice-keep-going.svg';
 import practiceMakingProgress from '../../assets/learn/practice-making-progress.svg';
 import practiceWellDone from '../../assets/learn/practice-well-done.svg';
 import { getPublicQuestionVisitorId, sendQuestionFeedback } from '../../utils/publicQuestionAnalytics';
-import { focusWithScroll, getScrollBehavior } from '../../utils/scrollUtils';
+import { focusWithScroll, getScrollBehavior, scrollComponentIntoView } from '../../utils/scrollUtils';
 import MathContent from './MathContent';
 import QuestionVisual from './QuestionVisual';
 import { questionVisualUnavailable } from './questionVisual';
@@ -21,7 +21,7 @@ import LearnerPracticeReview from './LearnerPracticeReview';
 import { clearLessonDraft, readLessonDraft, saveLesson, saveLessonDraft } from './learnerLessonStorage';
 import { LEARNER_FAMILIARITY as FAMILIARITY, LEARNER_GOALS as GOALS, lessonPayload, requestObjectiveLesson } from './learnerLessonApi';
 import { FAMILIARITY_EMOJIS, getSubjectMeta, LEARNER_STRINGS, LEVEL_OPTIONS, LEVELS } from './learnerStrings';
-import { getKidTopicTitle } from './kidTopicTitles';
+import { formatTopicDescription, getKidTopicTitle } from './kidTopicTitles';
 import { LEARN_PATHS } from './learnRoutes';
 import { isValidPracticeQuestion, readPracticeQuestions, saveFirstPracticeQuestions } from './learnerPracticeCache';
 import { practiceIllustrationTier, summarizePractice } from './learnerPracticeResults';
@@ -41,15 +41,17 @@ const PRACTICE_ILLUSTRATIONS = {
   'well-done': practiceWellDone,
 };
 const GOAL_PRESENTATION = {
-  understand: { Icon: Lightbulb, description: LEARNER_STRINGS.setup.goalDescriptions.understand },
-  practice: { Icon: PencilLine, description: LEARNER_STRINGS.setup.goalDescriptions.practice },
-  exam: { Icon: FilePenLine, description: LEARNER_STRINGS.setup.goalDescriptions.exam },
-  improve: { Icon: TrendingUp, description: LEARNER_STRINGS.setup.goalDescriptions.improve },
+  understand: { Icon: BookOpen, description: LEARNER_STRINGS.setup.goalDescriptions.understand },
+  practice: { Icon: Target, description: LEARNER_STRINGS.setup.goalDescriptions.practice },
+  exam: { Icon: Award, description: LEARNER_STRINGS.setup.goalDescriptions.exam },
+  improve: { Icon: Rocket, description: LEARNER_STRINGS.setup.goalDescriptions.improve },
 };
-const SETUP_STEPS = ['goal', 'topic', 'familiarity', 'ready'];
+const SETUP_STEPS = ['goal', 'class', 'subject', 'topic', 'familiarity', 'ready'];
 const SETUP_LABELS = {
-  goal: 'Choose your goal',
-  topic: 'What do you want to learn today?',
+  goal: 'What do you want to do?',
+  class: 'What class are you in?',
+  subject: 'Which subject do you want?',
+  topic: 'Pick a topic',
   familiarity: 'How familiar are you with this topic?',
   ready: 'Ready to learn',
 };
@@ -67,6 +69,40 @@ function readSavedLevel() {
   } catch {
     return '';
   }
+}
+
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function matchesTopicQuery(item, query) {
+  const fields = [
+    getKidTopicTitle(item),
+    formatTopicDescription(item.description),
+    item.subject,
+  ].filter(Boolean);
+  if (query.length <= 3) {
+    const wordStart = new RegExp(`(?:^|[\\s/(-])${escapeRegExp(query)}`, 'i');
+    return fields.some((field) => wordStart.test(String(field)));
+  }
+  const lowerQuery = query.toLowerCase();
+  return fields.some((field) => String(field).toLowerCase().includes(lowerQuery));
+}
+
+function waitMinimumPending(startedAt, signal, minMs = 600) {
+  const remaining = minMs - (Date.now() - startedAt);
+  if (remaining <= 0 || signal?.aborted) return Promise.resolve();
+  return new Promise((resolve) => {
+    const timer = window.setTimeout(() => {
+      signal?.removeEventListener('abort', onAbort);
+      resolve();
+    }, remaining);
+    function onAbort() {
+      window.clearTimeout(timer);
+      resolve();
+    }
+    signal?.addEventListener('abort', onAbort, { once: true });
+  });
 }
 
 function LearnerPathDrawer({ stepPosition = 0, totalSteps = SETUP_STEPS.length, compact = false }) {
@@ -298,7 +334,43 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
   const setupFocusTarget = useRef('');
   const topicInputRef = useRef(null);
   const levelGroupRef = useRef(null);
+  const subjectStepRef = useRef(null);
+  const topicStepRef = useRef(null);
+  const topicCustomRef = useRef(null);
+  const subjectScrollPendingRef = useRef(false);
+  const topicScrollPendingRef = useRef(false);
   const lastRequestArgs = useRef(null);
+
+  // Derived topic data. Keep this block above every effect that reads it.
+  const classTopics = useMemo(() => {
+    if (!level) return [];
+    return curriculumItems.filter((item) => item.level === level);
+  }, [curriculumItems, level]);
+
+  const classSubjects = useMemo(() => (
+    [...new Set(classTopics.map((item) => item.subject).filter(Boolean))].sort((a, b) => a.localeCompare(b))
+  ), [classTopics]);
+
+  const filteredClassTopics = useMemo(() => {
+    const query = topicFilter.trim();
+    return classTopics.filter((item) => {
+      if (selectedSubject && selectedSubject !== 'ALL' && item.subject !== selectedSubject) return false;
+      if (!query) return true;
+      return matchesTopicQuery(item, query);
+    });
+  }, [classTopics, selectedSubject, topicFilter]);
+
+  const showTopicList = Boolean(
+    level
+    && !curriculumLoading
+    && !curriculumError
+    && classTopics.length > 0,
+  );
+
+  const visibleClassTopics = useMemo(
+    () => (showTopicList ? filteredClassTopics.slice(0, visibleTopicLimit) : []),
+    [showTopicList, filteredClassTopics, visibleTopicLimit],
+  );
 
   useLayoutEffect(() => {
     if (searchParams.get('view') === 'lessons') cancel();
@@ -346,7 +418,7 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
 
   useLayoutEffect(() => {
     if (!pending && focusRequestFeedback.current && requestFeedbackRef.current) {
-      focusWithScroll(requestFeedbackRef.current, { block: 'start' });
+      focusWithScroll(requestFeedbackRef.current, { block: 'center' });
       focusRequestFeedback.current = false;
     }
   }, [pending, requestNotice, error, setupStep, objectiveReview]);
@@ -355,6 +427,35 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
     onUnsavedStateChange(Boolean(storageError || draftError || lessonStorageWarning));
     return () => onUnsavedStateChange(false);
   }, [storageError, draftError, lessonStorageWarning, onUnsavedStateChange]);
+
+  useEffect(() => {
+    if (setupStep !== 'subject' || curriculumLoading || curriculumError || classTopics.length === 0) return undefined;
+    if (!subjectScrollPendingRef.current) return undefined;
+    subjectScrollPendingRef.current = false;
+    const frame = window.requestAnimationFrame(() => {
+      scrollComponentIntoView(subjectStepRef.current);
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [setupStep, curriculumLoading, curriculumError, classTopics.length]);
+
+  useEffect(() => {
+    if (setupStep !== 'topic' || source !== 'curriculum' || curriculumLoading || curriculumError || classTopics.length === 0) {
+      return undefined;
+    }
+    if (!topicScrollPendingRef.current) return undefined;
+    topicScrollPendingRef.current = false;
+    const frame = window.requestAnimationFrame(() => {
+      scrollComponentIntoView(topicStepRef.current || topicListRef.current);
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [setupStep, source, curriculumLoading, curriculumError, classTopics.length]);
+
+  const topicSuggestions = useMemo(
+    () => (setupStep === 'topic' && source === 'student'
+      ? getTopicSuggestions(topic, { level, indicators: curriculumItems })
+      : { didYouMean: null, suggestions: [] }),
+    [setupStep, source, topic, level, curriculumItems],
+  );
 
   function persistLevel(nextLevel) {
     setLevel(nextLevel);
@@ -482,6 +583,7 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
       onTimeout: () => handleRequestFailure('practice', new Error('Learner practice request timed out after 30s.'), { choices }),
     });
     if (!controller) return;
+    const startedAt = Date.now();
     setError('');
     setErrorKind('calm');
     setHasRetryDelay(false);
@@ -514,6 +616,7 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: controller.signal,
       });
       const data = await readLearnerResponse(response, 'Could not prepare your practice. Please try again.');
+      await waitMinimumPending(startedAt, controller.signal);
       if (!request.isCurrent(controller)) return;
       if (!data.generation_id || !Array.isArray(data.questions) || !data.questions.length
         || !data.questions.every(isValidPracticeQuestion)) {
@@ -539,6 +642,7 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
       reportToken.current += 1;
       setLessonFocus('');
     } catch (requestError) {
+      await waitMinimumPending(startedAt, controller.signal);
       if (!request.isCurrent(controller)) return;
       handleRequestFailure('practice', requestError, { choices });
     } finally {
@@ -549,7 +653,9 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
   function goToSetupStep(step, focusTarget = '') {
     setupFocusPending.current = true;
     setupFocusTarget.current = focusTarget;
-    if (step === 'topic' && focusTarget === 'class') {
+    subjectScrollPendingRef.current = step === 'subject';
+    topicScrollPendingRef.current = step === 'topic';
+    if (step === 'class' && focusTarget === 'class') {
       setClassPickerOpen(true);
     }
     setSetupStep(step);
@@ -558,10 +664,24 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
     setSetupErrors({});
   }
 
+  function chooseClassAndAdvance(nextLevel) {
+    persistLevel(nextLevel);
+    setClassPickerOpen(false);
+    const nextTopics = curriculumItems.filter((item) => item.level === nextLevel);
+    const nextSubjects = [...new Set(nextTopics.map((item) => item.subject).filter(Boolean))];
+    if (!curriculumLoading && !curriculumError && nextSubjects.length === 1) {
+      setSelectedSubject(nextSubjects[0]);
+      setSource('curriculum');
+      goToSetupStep('topic');
+      return;
+    }
+    setSource('curriculum');
+    goToSetupStep('subject');
+  }
+
   function continueTopic() {
     if (!level) {
-      setSetupErrors({ level: LEARNER_STRINGS.setup.classMissingError });
-      focusWithScroll(levelGroupRef.current?.querySelector('button'));
+      goToSetupStep('class', 'class');
       return;
     }
     if (source === 'curriculum' && !indicator) {
@@ -588,8 +708,9 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
       return;
     }
     if (setupStep !== 'ready') return;
+    const resolvedGoal = goal || 'practice';
     const choices = {
-      goal, source, topic: source === 'student' ? topic.trim() : indicator.description,
+      goal: resolvedGoal, source, topic: source === 'student' ? topic.trim() : indicator.description,
       level: source === 'student' ? level : indicator.level, familiarity,
       indicatorId: source === 'curriculum' ? indicator.id : null,
     };
@@ -629,6 +750,7 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
       onTimeout: () => handleRequestFailure('objectives', new Error('Learner objectives request timed out after 30s.'), { choices, focusQuestion }),
     });
     if (!controller) return;
+    const startedAt = Date.now();
     setError('');
     setRequestNotice('');
     setErrorKind('calm');
@@ -638,6 +760,7 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(lessonPayload(choices, focusQuestion)), signal: controller.signal,
       });
       const data = await readLearnerResponse(response, 'Could not prepare objectives. Please try again.');
+      await waitMinimumPending(startedAt, controller.signal);
       if (!request.isCurrent(controller)) return;
       if (!Array.isArray(data.objectives) || data.objectives.length < 1 || data.objectives.length > 5
         || data.objectives.some((item) => typeof item !== 'string' || !item.trim() || item.length > 240)) {
@@ -646,6 +769,7 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
       focusAfterAction.current = 'objectives';
       persistDraft({ choices, focusQuestion, objectives: data.objectives });
     } catch (requestError) {
+      await waitMinimumPending(startedAt, controller.signal);
       if (!request.isCurrent(controller)) return;
       handleRequestFailure('objectives', requestError, { choices, focusQuestion });
     } finally {
@@ -672,12 +796,14 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
       onTimeout: () => handleRequestFailure('lesson', new Error('Learner lesson request timed out after 30s.'), { choices, focusQuestion, objectiveRetry: true }),
     });
     if (!controller) return;
+    const startedAt = Date.now();
     setError('');
     setRequestNotice('');
     setErrorKind('calm');
     setHasRetryDelay(false);
     try {
       const entry = await requestObjectiveLesson(choices, focusQuestion, objectives, 0, undefined, controller.signal);
+      await waitMinimumPending(startedAt, controller.signal);
       if (!request.isCurrent(controller)) return;
       let saveError = '';
       try {
@@ -696,6 +822,7 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
       setObjectiveReview(null);
       setLessonView({ entry, saveError });
     } catch (requestError) {
+      await waitMinimumPending(startedAt, controller.signal);
       if (!request.isCurrent(controller)) return;
       if (requestError instanceof LearnerRequestError && requestError.code === 'objective_validation') {
         console.error('Could not prepare learner lesson (objective validation).', requestError);
@@ -745,45 +872,6 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
   const retryReady = hasRetryDelay && !cooldown;
   const visibleError = retryReady ? 'You can try again now, or pick another topic.' : error;
 
-  const classTopics = useMemo(() => {
-    if (!level) return [];
-    return curriculumItems.filter((item) => item.level === level);
-  }, [curriculumItems, level]);
-
-  const classSubjects = useMemo(() => (
-    [...new Set(classTopics.map((item) => item.subject).filter(Boolean))].sort((a, b) => a.localeCompare(b))
-  ), [classTopics]);
-
-  const filteredClassTopics = useMemo(() => {
-    const query = topicFilter.trim().toLowerCase();
-    return classTopics.filter((item) => {
-      if (selectedSubject && selectedSubject !== 'ALL' && item.subject !== selectedSubject) return false;
-      if (!query) return true;
-      return [item.description, getKidTopicTitle(item), item.subject, item.strand, item.sub_strand, item.code]
-        .some((field) => String(field || '').toLowerCase().includes(query));
-    });
-  }, [classTopics, selectedSubject, topicFilter]);
-
-  const showTopicList = Boolean(
-    level
-    && !curriculumLoading
-    && !curriculumError
-    && classTopics.length > 0
-    && (selectedSubject || classSubjects.length <= 1 || topicFilter.trim().length > 0),
-  );
-
-  const visibleClassTopics = useMemo(
-    () => (showTopicList ? filteredClassTopics.slice(0, visibleTopicLimit) : []),
-    [showTopicList, filteredClassTopics, visibleTopicLimit],
-  );
-
-  const topicSuggestions = useMemo(
-    () => (setupStep === 'topic' && source === 'student'
-      ? getTopicSuggestions(topic, { level, indicators: curriculumItems })
-      : { didYouMean: null, suggestions: [] }),
-    [setupStep, source, topic, level, curriculumItems],
-  );
-
   function renderRecoveryNotice() {
     if (!error) return null;
     return (
@@ -812,24 +900,29 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
       const goalsText = GOALS.map(([value, label]) => `${label}: ${GOAL_PRESENTATION[value].description}`).join('. ');
       return `${LEARNER_STRINGS.setup.title}. ${LEARNER_STRINGS.setup.subtitle} ${LEARNER_STRINGS.setup.goalLegend} ${goalsText}.`;
     }
+    if (setupStep === 'class') {
+      return `${LEARNER_STRINGS.setup.classHeading} ${level ? `Your saved class is ${level}.` : LEARNER_STRINGS.setup.classHint}`;
+    }
+    if (setupStep === 'subject') {
+      const subjectsPart = classSubjects.length ? ` ${classSubjects.join('. ')}.` : '';
+      return `${LEARNER_STRINGS.setup.subjectHeading}${subjectsPart} Or tap ${LEARNER_STRINGS.setup.cantFindTypeOwn}`;
+    }
     if (setupStep === 'topic') {
-      const base = `${LEARNER_STRINGS.setup.topicHeading} ${level ? `Your class is ${level}.` : LEARNER_STRINGS.setup.classHint}`;
+      const subjectName = selectedSubject && selectedSubject !== 'ALL' ? selectedSubject : 'All subjects';
+      const base = `${LEARNER_STRINGS.setup.topicHeading} ${level}. ${subjectName}.`;
       if (source === 'student') {
         return `${base} ${LEARNER_STRINGS.setup.customTopicHelp}`;
       }
-      const subjectsPart = level && classSubjects.length
-        ? ` Subjects: ${classSubjects.join(', ')}.`
-        : '';
       const visibleTitles = visibleClassTopics.map((item) => getKidTopicTitle(item)).filter(Boolean);
       const topicsPart = visibleTitles.length
-        ? ` Topics: ${visibleTitles.join('. ')}.`
+        ? ` ${visibleTitles.join('. ')}.`
         : '';
-      return `${base}${subjectsPart}${topicsPart} Or tap ${LEARNER_STRINGS.setup.cantFindTypeOwn}`;
+      return `${base}${topicsPart} Or tap ${LEARNER_STRINGS.setup.cantFindTypeOwn}`;
     }
     if (setupStep === 'familiarity') {
       return `${LEARNER_STRINGS.setup.familiarityLegend} ${FAMILIARITY.map(([, label]) => label).join('. ')}.`;
     }
-    const chosenTopic = source === 'student' ? topic.trim() : indicator?.description || '';
+    const chosenTopic = source === 'student' ? topic.trim() : formatTopicDescription(indicator?.description || '');
     const chosenLevel = source === 'student' ? level : indicator?.level || '';
     return `${chosenTopic ? LEARNER_STRINGS.setup.readyHeading(chosenTopic) : LEARNER_STRINGS.setup.readyHeadingFallback} Class: ${chosenLevel}. You know: ${FAMILIARITY_SUMMARY[familiarity] || ''}.`;
   }
@@ -1014,7 +1107,7 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                 onClick={() => goToSetupStep(SETUP_STEPS[setupPosition - 1])}>
                 <ArrowLeft size={18} aria-hidden="true" /> {LEARNER_STRINGS.setup.back}
               </button>}
-              {speech.supported && (
+              {speech.supported && setupStep !== 'topic' && (
                 <>
                   <button
                     type="button"
@@ -1037,12 +1130,34 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                   setupFocusPending.current = false;
                   const target = setupFocusTarget.current;
                   setupFocusTarget.current = '';
-                  const input = target === 'class'
-                    ? levelGroupRef.current?.querySelector('button[aria-pressed="true"], button')
-                    : source === 'student'
-                      ? topicInputRef.current
-                      : topicListRef.current?.querySelector('button, input');
-                  focusWithScroll((target && input) || element);
+                  if (setupStep === 'class') {
+                    const input = target === 'class'
+                      ? levelGroupRef.current?.querySelector('button[aria-pressed="true"], button')
+                      : null;
+                    scrollComponentIntoView(levelGroupRef.current || element, {
+                      focusElement: input || levelGroupRef.current || element,
+                    });
+                    return;
+                  }
+                  if (setupStep === 'subject') {
+                    if (!curriculumLoading) subjectScrollPendingRef.current = false;
+                    scrollComponentIntoView(subjectStepRef.current || element);
+                    return;
+                  }
+                  if (setupStep === 'topic') {
+                    if (!curriculumLoading || source === 'student') topicScrollPendingRef.current = false;
+                    const topicContainer = source === 'student'
+                      ? (topicCustomRef.current || topicStepRef.current || element)
+                      : (topicStepRef.current || topicListRef.current || element);
+                    const topicFocus = target === 'topic'
+                      ? (source === 'student' ? topicInputRef.current : topicListRef.current?.querySelector('button, input'))
+                      : topicContainer;
+                    scrollComponentIntoView(topicContainer, {
+                      focusElement: topicFocus || topicContainer,
+                    });
+                    return;
+                  }
+                  scrollComponentIntoView(element);
                 }
               }}>
                 {setupStep === 'goal' && <fieldset>
@@ -1051,18 +1166,18 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                     {GOALS.map(([value, label]) => {
                       const { Icon, description } = GOAL_PRESENTATION[value];
                       return <button type="button" key={value} aria-pressed={goal === value}
-                        onClick={() => { setGoal(value); goToSetupStep('topic'); }}>
+                        onClick={() => { setGoal(value); goToSetupStep('class'); }}>
                         <span className="learner-goal-icon" aria-hidden="true"><Icon size={24} /></span>
                         <span className="learner-goal-copy"><strong>{label}</strong><small>{description}</small></span>
                       </button>;
                     })}
                   </div>
                 </fieldset>}
-                {setupStep === 'topic' && <>
-                  <h3>{LEARNER_STRINGS.setup.topicHeading}</h3>
-                  <fieldset className="learner-level-fieldset" ref={levelGroupRef}>
-                    <legend>{LEARNER_STRINGS.setup.classLabel}</legend>
-                    {level && !classPickerOpen ? (
+
+                {setupStep === 'class' && <fieldset className="learner-level-fieldset" ref={levelGroupRef} tabIndex={-1}>
+                  <legend>{LEARNER_STRINGS.setup.classHeading}</legend>
+                  {level && !classPickerOpen ? (
+                    <div className="learner-saved-class-step">
                       <div className="learner-class-summary">
                         <span>
                           {LEARNER_STRINGS.setup.classSelectedSummary(
@@ -1072,36 +1187,146 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                         <button
                           type="button"
                           className="learner-class-change-btn"
-                          onClick={() => setClassPickerOpen(true)}
+                          onClick={() => {
+                            setClassPickerOpen(true);
+                            window.requestAnimationFrame(() => scrollComponentIntoView(levelGroupRef.current));
+                          }}
                         >
-                          ({LEARNER_STRINGS.setup.changeClass})
+                          {LEARNER_STRINGS.setup.changeClass}
                         </button>
                       </div>
-                    ) : (
+                      <button
+                        type="button"
+                        className="learner-practice-primary learner-setup-full-btn"
+                        onClick={() => chooseClassAndAdvance(level)}
+                      >
+                        {LEARNER_STRINGS.setup.continueWithClass(
+                          LEVEL_OPTIONS.find((item) => item.value === level)?.shortLabel || level,
+                        )} <ArrowRight size={18} aria-hidden="true" />
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      <p className="learner-helper-text">{LEARNER_STRINGS.setup.classHint}</p>
+                      <div className="learner-level-chips" role="group" aria-label={LEARNER_STRINGS.setup.classLabel}>
+                        {LEVEL_OPTIONS.map((item) => {
+                          const selected = level === item.value;
+                          return (
+                            <button
+                              type="button"
+                              key={item.value}
+                              className="learner-level-chip"
+                              aria-pressed={selected}
+                              aria-label={item.value}
+                              onClick={() => chooseClassAndAdvance(item.value)}
+                            >
+                              {selected && <Check size={16} aria-hidden="true" />}
+                              <span>{item.shortLabel}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </>
+                  )}
+                  {setupErrors.level && <LearnerNotice id="learner-level-error" type="calm" title="" role="status">{setupErrors.level}</LearnerNotice>}
+                </fieldset>}
+
+                {setupStep === 'subject' && <div className="learner-subject-step" ref={subjectStepRef} tabIndex={-1}>
+                  <h3>{LEARNER_STRINGS.setup.subjectHeading}</h3>
+                  {curriculumLoading ? (
+                    <p className="learner-helper-text" role="status">{LEARNER_STRINGS.setup.curriculumLoading}</p>
+                  ) : curriculumError ? (
+                    <LearnerNotice type="calm" title="" role="status">{LEARNER_STRINGS.setup.curriculumUnavailable}</LearnerNotice>
+                  ) : classTopics.length === 0 ? (
+                    <p className="learner-helper-text">{LEARNER_STRINGS.setup.curriculumEmptyForClass(level)}</p>
+                  ) : (
+                    <div className="learner-subject-section">
+                      <div className="learner-subject-grid" role="group" aria-label={LEARNER_STRINGS.setup.subjectHeading}>
+                        {classSubjects.map((subject) => {
+                          const { fullLabel, shortLabel, emoji } = getSubjectMeta(subject);
+                          const isSelected = selectedSubject === subject;
+                          return (
+                            <button
+                              type="button"
+                              key={subject}
+                              className="learner-subject-tile"
+                              aria-pressed={isSelected}
+                              aria-label={fullLabel}
+                              onClick={() => {
+                                setSource('curriculum');
+                                setSelectedSubject(subject);
+                                setTopicFilter('');
+                                setVisibleTopicLimit(INITIAL_TOPIC_LIMIT);
+                                setExpandedTopicIds({});
+                                goToSetupStep('topic');
+                              }}
+                            >
+                              <span className="learner-subject-emoji" aria-hidden="true">{emoji}</span>
+                              <span className="learner-subject-name">{shortLabel}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <button
+                        type="button"
+                        className="learner-subject-all-btn"
+                        aria-pressed={selectedSubject === 'ALL'}
+                        onClick={() => {
+                          setSource('curriculum');
+                          setSelectedSubject('ALL');
+                          setTopicFilter('');
+                          setVisibleTopicLimit(INITIAL_TOPIC_LIMIT);
+                          setExpandedTopicIds({});
+                          goToSetupStep('topic');
+                        }}
+                      >
+                        {LEARNER_STRINGS.setup.subjectAll}
+                      </button>
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    className="learner-practice-secondary learner-type-own-btn"
+                    onClick={() => {
+                      setSource('student');
+                      setTopicError(false);
+                      goToSetupStep('topic', 'topic');
+                    }}
+                  >
+                    {LEARNER_STRINGS.setup.cantFindTypeOwn}
+                  </button>
+                </div>}
+
+                {setupStep === 'topic' && <div className="learner-topic-step" ref={topicStepRef} tabIndex={-1}>
+                  <div className="learner-topic-step-header">
+                    <div>
+                      <h3>{LEARNER_STRINGS.setup.topicHeading}</h3>
+                      {level && (
+                        <p className="learner-helper-text">
+                          {LEVEL_OPTIONS.find((item) => item.value === level)?.shortLabel || level}
+                          {source === 'curriculum' && selectedSubject && selectedSubject !== 'ALL'
+                            ? ` · ${getSubjectMeta(selectedSubject).shortLabel}`
+                            : ''}
+                        </p>
+                      )}
+                    </div>
+                    {speech.supported && (
                       <>
-                        <p className="learner-helper-text">{LEARNER_STRINGS.setup.classHint}</p>
-                        <div className="learner-level-chips" role="group" aria-label={LEARNER_STRINGS.setup.classLabel}>
-                          {LEVEL_OPTIONS.map((item) => {
-                            const selected = level === item.value;
-                            return (
-                              <button
-                                type="button"
-                                key={item.value}
-                                className="learner-level-chip"
-                                aria-pressed={selected}
-                                aria-label={item.value}
-                                onClick={() => persistLevel(item.value)}
-                              >
-                                {selected && <Check size={16} aria-hidden="true" />}
-                                <span>{item.shortLabel}</span>
-                              </button>
-                            );
-                          })}
-                        </div>
+                        <button
+                          type="button"
+                          className="learner-read-aloud-btn learner-topic-read-btn"
+                          aria-pressed={speech.speaking}
+                          onClick={() => (speech.speaking ? speech.stop() : speech.speak(getSetupSpeechText()))}
+                        >
+                          {speech.speaking ? <VolumeX size={18} aria-hidden="true" /> : <Volume2 size={18} aria-hidden="true" />}
+                          {speech.speaking ? LEARNER_STRINGS.setup.stopReading : LEARNER_STRINGS.setup.readItToMe}
+                        </button>
+                        <span className="learner-sr-only" aria-live="polite">
+                          {speech.speaking ? 'Reading aloud' : ''}
+                        </span>
                       </>
                     )}
-                    {setupErrors.level && <LearnerNotice id="learner-level-error" type="calm" title="" role="status">{setupErrors.level}</LearnerNotice>}
-                  </fieldset>
+                  </div>
 
                   {source === 'curriculum' ? (
                     <div className="learner-curriculum-field" ref={topicListRef}>
@@ -1115,46 +1340,6 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                         <p className="learner-helper-text">{LEARNER_STRINGS.setup.curriculumEmptyForClass(level)}</p>
                       ) : (
                         <>
-                          {classSubjects.length > 1 && (
-                            <div className="learner-subject-section">
-                              <span className="learner-subject-heading">{LEARNER_STRINGS.setup.subjectPrompt}</span>
-                              <div className="learner-subject-grid" role="group" aria-label={LEARNER_STRINGS.setup.subjectPrompt}>
-                                {classSubjects.map((subject) => {
-                                  const { fullLabel, shortLabel, emoji } = getSubjectMeta(subject);
-                                  const isSelected = selectedSubject === subject;
-                                  return (
-                                    <button
-                                      type="button"
-                                      key={subject}
-                                      className="learner-subject-tile"
-                                      aria-pressed={isSelected}
-                                      aria-label={fullLabel}
-                                      onClick={() => {
-                                        setSelectedSubject(subject);
-                                        setVisibleTopicLimit(INITIAL_TOPIC_LIMIT);
-                                        setExpandedTopicIds({});
-                                      }}
-                                    >
-                                      <span className="learner-subject-emoji" aria-hidden="true">{emoji}</span>
-                                      <span className="learner-subject-name">{shortLabel}</span>
-                                    </button>
-                                  );
-                                })}
-                              </div>
-                              <button
-                                type="button"
-                                className="learner-subject-all-btn"
-                                aria-pressed={selectedSubject === 'ALL'}
-                                onClick={() => {
-                                  setSelectedSubject('ALL');
-                                  setVisibleTopicLimit(INITIAL_TOPIC_LIMIT);
-                                  setExpandedTopicIds({});
-                                }}
-                              >
-                                {LEARNER_STRINGS.setup.subjectAll}
-                              </button>
-                            </div>
-                          )}
                           <div className="learner-topic-filter-box">
                             <Search size={18} aria-hidden="true" />
                             <input
@@ -1183,9 +1368,10 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                                 <>
                                   <div className="learner-topic-cards">
                                     {visibleClassTopics.map((item) => {
-                                      const shortTitle = getKidTopicTitle(item);
+                                      const fullTitle = getKidTopicTitle(item);
                                       const subjectShort = getSubjectMeta(item.subject).shortLabel;
-                                      const hasMore = shortTitle !== item.description;
+                                      const extraParts = [item.strand, item.sub_strand].filter(Boolean);
+                                      const hasMore = extraParts.length > 0;
                                       const isExpanded = Boolean(expandedTopicIds[item.id]);
                                       return (
                                         <div key={item.id} className="learner-topic-row">
@@ -1204,7 +1390,7 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                                           >
                                             <span className="learner-topic-card-copy">
                                               <span className="learner-topic-subject">{subjectShort}</span>
-                                              <strong className="learner-topic-title">{shortTitle}</strong>
+                                              <strong className="learner-topic-title">{fullTitle}</strong>
                                             </span>
                                             <ArrowRight size={18} aria-hidden="true" />
                                           </button>
@@ -1222,7 +1408,7 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                                                 {isExpanded ? LEARNER_STRINGS.setup.topicLessDetails : LEARNER_STRINGS.setup.topicMoreDetails}
                                               </button>
                                               {isExpanded && (
-                                                <p className="learner-topic-full-desc">{item.description}</p>
+                                                <p className="learner-topic-full-desc">{extraParts.join(' · ')}</p>
                                               )}
                                             </div>
                                           )}
@@ -1253,20 +1439,27 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                         onClick={() => {
                           setSource('student');
                           setTopicError(false);
-                          window.requestAnimationFrame(() => topicInputRef.current?.focus());
+                          window.requestAnimationFrame(() => {
+                            scrollComponentIntoView(topicCustomRef.current || topicInputRef.current, {
+                              focusElement: topicInputRef.current,
+                            });
+                          });
                         }}
                       >
                         {LEARNER_STRINGS.setup.cantFindTypeOwn}
                       </button>
                     </div>
                   ) : (
-                    <div className="learner-custom-topic">
+                    <div className="learner-custom-topic" ref={topicCustomRef} tabIndex={-1}>
                       <button
                         type="button"
                         className="learner-practice-secondary learner-type-own-btn"
                         onClick={() => {
                           setSource('curriculum');
                           setSetupErrors({});
+                          window.requestAnimationFrame(() => {
+                            scrollComponentIntoView(topicStepRef.current || topicListRef.current);
+                          });
                         }}
                       >
                         <ArrowLeft size={18} aria-hidden="true" /> {LEARNER_STRINGS.setup.backToClassTopics}
@@ -1370,7 +1563,7 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                       {LEARNER_STRINGS.setup.continueButton} <ArrowRight size={18} aria-hidden="true" />
                     </button>
                   )}
-                </>}
+                </div>}
                 {setupStep === 'familiarity' && <fieldset>
                   <legend>{LEARNER_STRINGS.setup.familiarityLegend}</legend>
                   <div className="learner-setup-choices">
@@ -1385,32 +1578,32 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                   </div>
                 </fieldset>}
                 {setupStep === 'ready' && <>
-                  {renderRecoveryNotice()}
                   <h3 className="learner-ready-heading">
                     {(source === 'student' ? topic.trim() : indicator?.description)
-                      ? LEARNER_STRINGS.setup.readyHeading(source === 'student' ? topic.trim() : indicator.description)
+                      ? LEARNER_STRINGS.setup.readyHeading(source === 'student' ? topic.trim() : formatTopicDescription(indicator.description))
                       : LEARNER_STRINGS.setup.readyHeadingFallback}
                   </h3>
                   <dl className="learner-ready-summary">
-                    <div><dt>{LEARNER_STRINGS.setup.summaryTopic}</dt><dd><span>{source === 'student' ? topic.trim() : indicator?.description}</span>
+                    <div className="learner-ready-row--topic"><dt>{LEARNER_STRINGS.setup.summaryTopic}</dt><dd><span>{source === 'student' ? topic.trim() : formatTopicDescription(indicator?.description)}</span>
                       <button type="button" className="learner-ready-edit" aria-label="Edit topic"
                         onClick={() => goToSetupStep('topic', 'topic')}><PencilLine size={16} aria-hidden="true" /> {LEARNER_STRINGS.setup.editButton}</button></dd></div>
                     <div><dt>{LEARNER_STRINGS.setup.summaryClass}</dt><dd><span>{source === 'student' ? level : indicator?.level}</span>
                       <button type="button" className="learner-ready-edit" aria-label="Edit class"
-                        onClick={() => goToSetupStep('topic', 'class')}><PencilLine size={16} aria-hidden="true" /> {LEARNER_STRINGS.setup.editButton}</button></dd></div>
+                        onClick={() => goToSetupStep('class', 'class')}><PencilLine size={16} aria-hidden="true" /> {LEARNER_STRINGS.setup.editButton}</button></dd></div>
                     <div><dt>{LEARNER_STRINGS.setup.summaryKnow}</dt><dd><span>{FAMILIARITY_SUMMARY[familiarity]}</span>
                       <button type="button" className="learner-ready-edit" aria-label="Edit how familiar you are"
                         onClick={() => goToSetupStep('familiarity')}><PencilLine size={16} aria-hidden="true" /> {LEARNER_STRINGS.setup.editButton}</button></dd></div>
                   </dl>
-                  {goal === 'understand' && <div className="learner-ready-action">
+                  {renderRecoveryNotice()}
+                  {(goal || 'practice') === 'understand' && <div className="learner-ready-action">
                     <button className="learner-practice-primary" type="submit" value="lesson" disabled={loading || cooldown} aria-describedby="learner-ready-lesson-help">
-                      {loading ? 'Making your lesson...' : LEARNER_STRINGS.setup.startLesson} <ArrowRight size={18} aria-hidden="true" />
+                      {loading ? LEARNER_STRINGS.preparing.titles.lesson : LEARNER_STRINGS.setup.startLesson} <ArrowRight size={18} aria-hidden="true" />
                     </button>
                     <p id="learner-ready-lesson-help">{LEARNER_STRINGS.setup.startLessonHelp}</p>
                   </div>}
-                  {goal !== 'understand' && <div className="learner-ready-action">
+                  {(goal || 'practice') !== 'understand' && <div className="learner-ready-action">
                     <button className="learner-practice-primary" type="submit" value="practice" disabled={loading || cooldown} aria-describedby="learner-ready-practice-help">
-                      {loading ? 'Preparing...' : LEARNER_STRINGS.setup.startPractice} <ArrowRight size={18} aria-hidden="true" />
+                      {loading ? LEARNER_STRINGS.preparing.titles.practice : LEARNER_STRINGS.setup.startPractice} <ArrowRight size={18} aria-hidden="true" />
                     </button>
                     <p id="learner-ready-practice-help">{LEARNER_STRINGS.setup.startPracticeHelp}</p>
                   </div>}
@@ -1427,9 +1620,8 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                 type="button"
                 className="learner-practice-secondary learner-setup-full-btn"
                 onClick={() => {
-                  if (!goal) setGoal('practice');
                   setSource('curriculum');
-                  goToSetupStep('topic');
+                  goToSetupStep('class');
                 }}
               >
                 {LEARNER_STRINGS.setup.seeTopicsForMyClass} <ArrowRight size={18} aria-hidden="true" />
@@ -1586,12 +1778,12 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
             <button className="learner-link-button learner-results-another-topic" type="button" disabled={loading} onClick={chooseAnotherTopic}>Choose another topic</button>
           </div>
         )}
-    
+
 
         {!session && storageError && <button className="learner-practice-secondary" type="button" onClick={clearSession}>Clear saved practice</button>}
       </div><div className={`learner-aside${complete ? ' learner-results-aside' : ''}`}>
           {session ? <LearnerPath current={complete ? 'review' : 'practice'} /> : <div className="learner-setup-desktop-path"><LearnerPath current="topic" /></div>}
-          {!session && <div className="learner-library-card">
+          {session && <div className="learner-library-card">
             <div className="learner-library-header">
               <span><BookOpen size={20} aria-hidden="true" /></span>
               <div>
