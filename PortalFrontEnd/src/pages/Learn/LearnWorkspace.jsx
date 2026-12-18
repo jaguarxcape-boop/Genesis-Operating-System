@@ -17,9 +17,11 @@ import {
   FileText,
   GraduationCap,
   History,
+  House,
   Layers,
   Menu,
   Moon,
+  Music2,
   Newspaper,
   NotebookPen,
   Printer,
@@ -29,6 +31,8 @@ import {
   Sun,
   Volume2,
   VolumeX,
+  Vibrate,
+  VibrateOff,
   UsersRound,
   X,
 } from 'lucide-react';
@@ -46,11 +50,15 @@ import PrivacyPolicy from '../Marketing/PrivacyPolicy';
 import BlogList from './BlogList';
 import BlogDetail from './BlogDetail';
 import PublicQuestionGenerator from './PublicQuestionGenerator';
+import LearnerPractice from './LearnerPractice';
+import useLearnerTapFeedback from './useLearnerTapFeedback';
+import useLearnerMusic from './useLearnerMusic';
 import { getLearnPageMetadata, LEARN_PATHS } from './learnRoutes';
 import './LearnWorkspace.css';
 
 const NAV_ICONS = {
   home: BookOpen,
+  practice: GraduationCap,
   assessment: ClipboardCheck,
   subjective: NotebookPen,
   learning: GraduationCap,
@@ -96,7 +104,7 @@ function Dashboard() {
       <div className="learn-audience-grid">
         <Link
           className="learn-audience-card learn-audience-card--student"
-          to={`${LEARN_PATHS.AI_COACH}?mode=single&stage=subject`}
+          to={LEARN_PATHS.PRACTICE}
           onClick={() => playSelect()}
         >
           <span className="learn-audience-icon"><BookOpen size={28} strokeWidth={1.8} aria-hidden="true" /></span>
@@ -730,7 +738,7 @@ function MaterialsLibrary() {
   );
 }
 
-function WorkspaceNav({ isCollapsed, isMobileOpen, isMobileViewport, onNavigate, onOpenNavigation, onExpandNavigation, sidebarRef }) {
+function WorkspaceNav({ isCollapsed, isMobileOpen, isMobileViewport, isLearnerPractice, onBeforeNavigate, onNavigate, onOpenNavigation, onExpandNavigation, sidebarRef }) {
   const { playNavigate, playClick } = useSound();
   const location = useLocation();
   const currentSearchParams = new URLSearchParams(location.search);
@@ -757,7 +765,13 @@ function WorkspaceNav({ isCollapsed, isMobileOpen, isMobileViewport, onNavigate,
   const isCreateSubnavExpanded = !isCollapsed && isCreateExpanded;
   const isSavedSubnavExpanded = !isCollapsed && isSavedExpanded;
   const isMoreSubnavExpanded = !isCollapsed && isMoreExpanded;
-  const playAndClose = () => { playNavigate(); setIsSavedPopupOpen(false); if (isMobileOpen) onNavigate({ focusMain: true }); };
+  const playAndClose = (event) => {
+    onBeforeNavigate?.(event);
+    if (event.defaultPrevented) return;
+    playNavigate();
+    setIsSavedPopupOpen(false);
+    if (isMobileOpen) onNavigate({ focusMain: true });
+  };
 
   useEffect(() => {
     if (isCreateActive) setIsCreateExpanded(true);
@@ -877,7 +891,7 @@ function WorkspaceNav({ isCollapsed, isMobileOpen, isMobileViewport, onNavigate,
           <Link to="/" className="learn-brand-link" aria-label="GenesisOs AI Coach home" onClick={playAndClose}>
             <span className="learn-brand-icon"><BookOpenCheck size={21} aria-hidden="true" /></span>
           </Link>
-          <span className="learn-sidebar-brand-copy"><strong>GenesisOs AI Coach</strong><small>TEACHER WORKSPACE</small></span>
+          <span className="learn-sidebar-brand-copy"><strong>GenesisOs AI Coach</strong><small>{isLearnerPractice ? 'LEARNING WORKSPACE' : 'TEACHER WORKSPACE'}</small></span>
           <button type="button" className="learn-sidebar-close" aria-label="Close navigation" onClick={() => onNavigate()}>
             <X size={19} aria-hidden="true" />
           </button>
@@ -885,6 +899,7 @@ function WorkspaceNav({ isCollapsed, isMobileOpen, isMobileViewport, onNavigate,
         <nav id="learn-sidebar-navigation" className="learn-sidebar-nav" aria-label="Main navigation">
           <span className="learn-nav-caption">WORKSPACE</span>
           {renderNavLink({ id: 'home', label: 'Home', path: LEARN_PATHS.HOME })}
+          {renderNavLink({ id: 'practice', label: 'Practice', path: LEARN_PATHS.PRACTICE })}
 
           <div className="learn-nav-group">
             <button
@@ -976,7 +991,7 @@ function WorkspaceNav({ isCollapsed, isMobileOpen, isMobileViewport, onNavigate,
         aria-hidden="true"
         onClick={() => onNavigate()}
       />
-      <nav className="learn-mobile-nav" aria-label="Mobile navigation">
+      {!isLearnerPractice && <nav className="learn-mobile-nav" aria-label="Mobile navigation">
         {renderNavLink({ id: 'home', label: 'Home', path: LEARN_PATHS.HOME, className: 'learn-mobile-nav-link' })}
         <button
           type="button"
@@ -1013,8 +1028,8 @@ function WorkspaceNav({ isCollapsed, isMobileOpen, isMobileViewport, onNavigate,
         >
           <Ellipsis size={18} aria-hidden="true" /><span>More</span>
         </button>
-      </nav>
-      {isSavedPopupOpen && (
+      </nav>}
+      {!isLearnerPractice && isSavedPopupOpen && (
         <>
           <div
             className="learn-saved-bottom-backdrop"
@@ -1101,6 +1116,9 @@ export default function LearnWorkspace() {
   const plans = useLocalPlans();
   const [questionCount, setQuestionCount] = useState(0);
   const location = useLocation();
+  const isLearnerPractice = (location.pathname.replace(/\/+$/, '') || '/') === LEARN_PATHS.PRACTICE;
+  const learnerFeedback = useLearnerTapFeedback(isLearnerPractice);
+  const learnerMusic = useLearnerMusic(isLearnerPractice);
 
   useEffect(() => {
     let active = true;
@@ -1126,6 +1144,7 @@ export default function LearnWorkspace() {
   const previousRouteRef = useRef(`${location.pathname}${location.search}`);
   const [hasActiveCreationDraft, setHasActiveCreationDraft] = useState(false);
   const [hasQuestionDraft, setHasQuestionDraft] = useState(false);
+  const [learnerUnsaved, setLearnerUnsaved] = useState(false);
 
   useEffect(() => {
     if (location.pathname === LEARN_PATHS.CREATE) setIsSidebarCollapsed(true);
@@ -1225,6 +1244,9 @@ export default function LearnWorkspace() {
 
   const isCreateWorkflow = (location.pathname.replace(/\/+$/, '') || '/') === LEARN_PATHS.CREATE;
   const isQuestionWorkflow = (location.pathname.replace(/\/+$/, '') || '/') === LEARN_PATHS.AI_COACH;
+  const confirmLearnerNavigation = (event) => {
+    if (learnerUnsaved && !window.confirm('Some learning progress could not be saved in this browser. Leave anyway?')) event.preventDefault();
+  };
   const shouldBlockNavigation = useCallback(({ currentLocation, nextLocation }) => (
     (hasActiveCreationDraft && currentLocation.pathname === LEARN_PATHS.CREATE && nextLocation.pathname !== LEARN_PATHS.CREATE) ||
     (hasQuestionDraft && currentLocation.pathname === LEARN_PATHS.AI_COACH && nextLocation.pathname !== LEARN_PATHS.AI_COACH)
@@ -1241,8 +1263,33 @@ export default function LearnWorkspace() {
     if (!isCreateWorkflow) setHasActiveCreationDraft(false);
   }, [isCreateWorkflow]);
 
+  const navigationToggle = <button
+    type="button"
+    ref={sidebarToggleRef}
+    className="learn-sidebar-toggle"
+    aria-label={(isMobileViewport ? isMobileNavOpen : !isSidebarCollapsed) ? 'Close navigation' : 'Open navigation'}
+    aria-expanded={isMobileViewport ? isMobileNavOpen : !isSidebarCollapsed}
+    aria-controls="learn-sidebar"
+    title={(isMobileViewport ? isMobileNavOpen : !isSidebarCollapsed) ? 'Close navigation' : 'Open navigation'}
+    onClick={(event) => {
+      playToggle();
+      if (isMobileViewport) {
+        if (isMobileNavOpen) {
+          closeMobileNavigation();
+        } else {
+          mobileNavReturnFocusRef.current = event.currentTarget;
+          setIsMobileNavOpen(true);
+        }
+      } else {
+        setIsSidebarCollapsed((collapsed) => !collapsed);
+      }
+    }}
+  >
+    {isMobileViewport && isMobileNavOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+  </button>;
+
   return (
-    <div className={`learn-app-root ${theme}${isCreateWorkflow ? ' is-create-workflow' : ''}`}>
+    <div className={`learn-app-root ${theme}${isCreateWorkflow ? ' is-create-workflow' : ''}${isLearnerPractice ? ' is-learner-practice' : ''}`}>
       <Helmet>
         <title>{pageMeta.title}</title>
         <meta name="description" content={pageMeta.description} />
@@ -1276,34 +1323,46 @@ export default function LearnWorkspace() {
       >
         Skip to main content
       </a>
-      <header
+      {isLearnerPractice ? (
+        <header className="learner-topbar" inert={isMobileNavOpen ? true : undefined}>
+          {navigationToggle}
+          <Link className="learner-brand" to={LEARN_PATHS.HOME} onClick={confirmLearnerNavigation}>
+            <span><Sparkles size={21} aria-hidden="true" /></span><strong>GenesisOs AI Coach</strong>
+          </Link>
+          <nav aria-label="Learner navigation">
+            <Link to={LEARN_PATHS.HOME} onClick={confirmLearnerNavigation}><House size={17} aria-hidden="true" /> Learn</Link>
+            <Link to={`${LEARN_PATHS.PRACTICE}?view=lessons`} onClick={confirmLearnerNavigation}><BookOpen size={17} aria-hidden="true" /> Saved lessons</Link>
+            <button type="button" className="learn-sound-toggle" aria-label="Sound effects across AI Coach" aria-pressed={!learnerFeedback.isMuted}
+              title={learnerFeedback.isMuted ? 'Turn sound effects on across AI Coach' : 'Turn sound effects off across AI Coach'}
+              onClick={() => learnerFeedback.setMuted(!learnerFeedback.isMuted)}>
+              {learnerFeedback.isMuted ? <VolumeX size={18} aria-hidden="true" /> : <Volume2 size={18} aria-hidden="true" />}
+            </button>
+            <button type="button" className="learn-sound-toggle" aria-label="Background music" aria-pressed={learnerMusic.enabled}
+              title={learnerMusic.enabled ? 'Turn background music off' : 'Turn background music on'} onClick={learnerMusic.toggle}>
+              <Music2 size={18} aria-hidden="true" />
+            </button>
+            <button type="button" className="learn-sound-toggle learner-vibration-toggle" aria-label={learnerFeedback.vibrationAvailable ? 'Tap vibration' : 'Tap vibration unavailable on this device'}
+              aria-pressed={learnerFeedback.vibrationAvailable && learnerFeedback.vibrationEnabled}
+              disabled={!learnerFeedback.vibrationAvailable}
+              title={!learnerFeedback.vibrationAvailable ? 'Vibration is not supported on this device' : learnerFeedback.vibrationEnabled ? 'Turn tap vibration off' : 'Turn tap vibration on'}
+              onClick={learnerFeedback.toggleVibration}>
+              {learnerFeedback.vibrationAvailable && learnerFeedback.vibrationEnabled ? <Vibrate size={18} aria-hidden="true" /> : <VibrateOff size={18} aria-hidden="true" />}
+            </button>
+            <button type="button" className="learn-theme-toggle" onClick={toggleTheme}
+              aria-label={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}>
+              {theme === 'light' ? <Moon size={18} aria-hidden="true" /> : <Sun size={18} aria-hidden="true" />}
+            </button>
+          </nav>
+          {learnerMusic.status === 'waiting' && <p className="learner-feedback-warning" role="status">Tap or press a key to start the background music.</p>}
+          {learnerMusic.status === 'unavailable' && <p className="learner-feedback-warning" role="status">Background music is unavailable. Try turning it off and on.</p>}
+          {learnerMusic.preferenceError && <p className="learner-feedback-warning" role="status">Music setting could not be saved on this device.</p>}
+          {learnerFeedback.vibrationError && <p className="learner-feedback-warning" role="status">Vibration setting could not be saved on this device.</p>}
+        </header>
+      ) : <header
         inert={isMobileNavOpen ? true : undefined}
         className={`learn-topbar${[LEARN_PATHS.HOME, LEARN_PATHS.ASSESSMENT, LEARN_PATHS.LEARNING].includes(location.pathname) ? ' has-page-heading' : ''}`}
       >
-        <button
-          type="button"
-          ref={sidebarToggleRef}
-          className="learn-sidebar-toggle"
-          aria-label={(isMobileViewport ? isMobileNavOpen : !isSidebarCollapsed) ? 'Close navigation' : 'Open navigation'}
-          aria-expanded={isMobileViewport ? isMobileNavOpen : !isSidebarCollapsed}
-          aria-controls="learn-sidebar"
-          title={(isMobileViewport ? isMobileNavOpen : !isSidebarCollapsed) ? 'Close navigation' : 'Open navigation'}
-          onClick={(event) => {
-            playToggle();
-            if (isMobileViewport) {
-              if (isMobileNavOpen) {
-                closeMobileNavigation();
-              } else {
-                mobileNavReturnFocusRef.current = event.currentTarget;
-                setIsMobileNavOpen(true);
-              }
-            } else {
-              setIsSidebarCollapsed((collapsed) => !collapsed);
-            }
-          }}
-        >
-          {isMobileViewport && isMobileNavOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
-        </button>
+        {navigationToggle}
         <Link className="learn-mobile-brand" to="/" aria-label="GenesisOs AI Coach home">
           <span className="learn-brand-icon"><BookOpenCheck size={20} aria-hidden="true" /></span><strong>GenesisOs AI Coach</strong>
         </Link>
@@ -1341,13 +1400,15 @@ export default function LearnWorkspace() {
             {theme === 'light' ? <Moon size={18} aria-hidden="true" /> : <Sun size={18} aria-hidden="true" />}
           </button>
         </div>
-      </header>
+      </header>}
 
       <div className={`learn-workspace-layout${isSidebarCollapsed && !isMobileNavOpen ? ' is-sidebar-collapsed' : ''}`}>
         <WorkspaceNav
           isCollapsed={isSidebarCollapsed && !isMobileNavOpen}
           isMobileOpen={isMobileNavOpen}
           isMobileViewport={isMobileViewport}
+          isLearnerPractice={isLearnerPractice}
+          onBeforeNavigate={isLearnerPractice ? confirmLearnerNavigation : undefined}
           sidebarRef={sidebarRef}
           onNavigate={({ focusMain = false } = {}) => {
             setIsSidebarCollapsed(true);
@@ -1376,15 +1437,20 @@ export default function LearnWorkspace() {
               <Route path={LEARN_PATHS.BLOG} element={<BlogList />} />
               <Route path={LEARN_PATHS.BLOG_POST} element={<BlogDetail />} />
               <Route path={LEARN_PATHS.AI_COACH} element={<PublicQuestionGenerator onWorkflowStateChange={setHasQuestionDraft} />} />
+              <Route path={LEARN_PATHS.PRACTICE} element={<LearnerPractice onUnsavedStateChange={setLearnerUnsaved} />} />
               <Route path={LEARN_PATHS.LEGACY_PLAN} element={<Navigate to={LEARN_PATHS.CREATE} replace />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </div>
-          <footer className="learn-footer">
-            <span>GenesisOs AI Coach · Ghana NaCCA curriculum</span>
-            <Link to="/privacy">Privacy</Link>
-            <span>{totalSavedCount} item{totalSavedCount === 1 ? '' : 's'} saved on this device</span>
-          </footer>
+          {isLearnerPractice ? (
+            <footer className="learner-footer"><strong>GenesisOs AI Coach</strong><Link to="/privacy">Privacy</Link><span>Made for curious minds in Ghana.</span></footer>
+          ) : (
+            <footer className="learn-footer">
+              <span>GenesisOs AI Coach · Ghana NaCCA curriculum</span>
+              <Link to="/privacy">Privacy</Link>
+              <span>{totalSavedCount} item{totalSavedCount === 1 ? '' : 's'} saved on this device</span>
+            </footer>
+          )}
         </main>
       </div>
       {blocker.state === 'blocked' && (

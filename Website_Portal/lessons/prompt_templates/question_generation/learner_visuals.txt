@@ -1,0 +1,18 @@
+For learner practice, a question may include a visual only when needed. Use a JSON
+object in its optional "visual" field, using exactly one of these formats:
+{"version":1,"type":"shaded_grid","rows":2,"columns":4,"shaded":3}
+{"version":1,"type":"table","headers":["Item","Value"],"rows":[["A","2"],["B","3"]]}
+{"version":1,"type":"bar_chart","title":"Plants","value_label":"Number","bars":[{"label":"A","value":2},{"label":"B","value":3}]}
+{"version":1,"type":"sequence","steps":["First stage","Second stage","Third stage"]}
+{"version":1,"type":"number_line","start":0,"end":10,"step":2,"points":[{"label":"A","value":4}]}
+Grid rows and columns are 1 to 8, shaded is the number of shaded cells, filled
+from left to right then top to bottom. Tables allow up to 5 columns and 8 rows;
+bar charts allow up to 8 bars with integer values from 0 to 1000; sequences
+allow 2 to 6 labelled stages. Number lines use integer endpoints from -1000 to 1000, a positive integer step,
+at most 11 ticks, and at most 6 differently labelled points on distinct ticks.
+Text labels must be short plain text. All facts needed to answer must be present
+in the visual and match the correct answer.
+For shaded-fraction questions, write the correct option as a fraction such as
+$\frac{3}{8}$. Never put the answer in a visual label. Do not output markup,
+image URLs, or other visual types. If the necessary figure cannot be represented
+using these types, choose a different, self-contained question instead.

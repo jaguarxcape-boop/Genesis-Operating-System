@@ -1,3 +1,13 @@
+export function getScrollBehavior() {
+  return window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ? 'auto' : 'smooth';
+}
+
+export function focusWithScroll(targetElement, { block = 'nearest' } = {}) {
+  if (!targetElement) return;
+  targetElement.focus({ preventScroll: true });
+  targetElement.scrollIntoView({ behavior: getScrollBehavior(), block, inline: 'nearest' });
+}
+
 export function smartScrollTo(targetElement, {
   offset = 88, // Default top navbar + breadcrumbs clearance
   align = 'start', // 'start' | 'center'

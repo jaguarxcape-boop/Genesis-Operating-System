@@ -77,6 +77,8 @@ ENVIRONMENT = os.environ.get("DJANGO_ENV", "development").strip().lower()
 TESTING = "test" in sys.argv
 DEBUG = env_bool("DJANGO_DEBUG", default=ENVIRONMENT != "production")
 IMPORT_CHUNK_SIZE = max(1, env_int("IMPORT_CHUNK_SIZE", 3))
+# Controls anonymous lesson-plan, learner lesson/objective, and public question-generation request throttles.
+# Question-generation system quotas remain in effect independently.
 PUBLIC_AI_LESSON_PLAN_THROTTLING_ENABLED = env_bool(
     "PUBLIC_AI_LESSON_PLAN_THROTTLING_ENABLED",
     default=True,
@@ -85,6 +87,8 @@ VOICE_TUTOR_STREAMING_DIAGNOSTIC_ENABLED = env_bool(
     "VOICE_TUTOR_STREAMING_DIAGNOSTIC_ENABLED",
     default=False,
 )
+LEARNER_TOPIC_PILOT_ENABLED = env_bool("LEARNER_TOPIC_PILOT_ENABLED", default=False)
+LEARNER_QUESTION_VISUALS_ENABLED = env_bool("LEARNER_QUESTION_VISUALS_ENABLED", default=True)
 
 SENTRY_DSN = os.environ.get("SENTRY_DSN", "").strip()
 if SENTRY_DSN and not TESTING:
@@ -451,6 +455,8 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "anon": "5/hour",
         "public_question_generation": "5/hour",
+        "public_learner_lesson": "5/hour",
+        "public_learner_objectives": "10/hour",
         "public_question_timing": "10/hour",
         "public_question_tutor": "60/hour",
         "public_question_transcription": "20/hour",
@@ -523,6 +529,7 @@ CORS_ALLOW_HEADERS = list(default_headers) + [
 
 CORS_EXPOSE_HEADERS = [
     "Content-Disposition",
+    "Retry-After",
     "X-Voice-Tutor-Request-ID",
 ]
 

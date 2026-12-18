@@ -10,6 +10,7 @@ Provides REST serialization for:
 from rest_framework import serializers
 from decimal import Decimal
 from django.utils.timezone import now
+import re
 
 from .models import (
     QuestionGeneratorConfig,
@@ -398,8 +399,103 @@ class CurriculumIndicatorSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
+class LearnerTopicGenerationSerializer(serializers.Serializer):
+    topic = serializers.CharField(min_length=3, max_length=120, trim_whitespace=True)
+    class_level = serializers.ChoiceField(choices=[
+        *(f'Basic {grade}' for grade in range(1, 7)),
+        *(f'JHS {grade}' for grade in range(1, 4)),
+    ])
+    goal = serializers.ChoiceField(choices=['understand', 'practice', 'exam', 'improve'])
+    familiarity = serializers.ChoiceField(choices=['new', 'some', 'comfortable', 'unsure'])
+    visitor_id = serializers.UUIDField(required=False, allow_null=True)
+
+    def validate_topic(self, value):
+        if (re.search(r'[\r\n]', value)
+                or re.search(r'(?i)https?://|www\.|[\w.+-]+@[\w.-]+\.[a-z]{2,}', value)
+                or re.search(r'\d{9,}', value)):
+            raise serializers.ValidationError(
+                'Enter a short learning topic without contact details or links.'
+            )
+        return value
+
+
+class LearnerLessonRequestSerializer(LearnerTopicGenerationSerializer):
+    source = serializers.ChoiceField(choices=['student', 'curriculum'])
+    topic = serializers.CharField(min_length=3, max_length=120, required=False, trim_whitespace=True)
+    class_level = serializers.ChoiceField(choices=[
+        *(f'Basic {grade}' for grade in range(1, 7)),
+        *(f'JHS {grade}' for grade in range(1, 4)),
+    ], required=False)
+    indicator = serializers.PrimaryKeyRelatedField(
+        queryset=CurriculumIndicator.objects.select_related(
+            'content_standard__sub_strand__strand__subject',
+            'content_standard__sub_strand__strand__level',
+        ), required=False,
+    )
+    focus_question = serializers.CharField(max_length=400, required=False, trim_whitespace=True)
+
+    def validate_focus_question(self, value):
+        return self.validate_topic(value)
+
+    def validate(self, attrs):
+        if attrs['source'] == 'student':
+            if not attrs.get('topic') or not attrs.get('class_level') or 'indicator' in attrs:
+                raise serializers.ValidationError('Choose a topic and class without a curriculum indicator.')
+        elif 'indicator' not in attrs or 'topic' in attrs or 'class_level' in attrs:
+            raise serializers.ValidationError('Choose one curriculum indicator without a separate topic or class.')
+        return attrs
+
+
+class LearnerObjectivesSerializer(serializers.Serializer):
+    objectives = serializers.ListField(
+        child=serializers.CharField(max_length=240, trim_whitespace=True),
+        min_length=1, max_length=5, allow_empty=False,
+    )
+
+    def validate_objectives(self, values):
+        validator = LearnerTopicGenerationSerializer()
+        try:
+            return [validator.validate_topic(value) for value in values]
+        except serializers.ValidationError as exc:
+            raise serializers.ValidationError('Objectives must not contain links or contact details.') from exc
+
+
+class LearnerLessonGenerationRequestSerializer(LearnerLessonRequestSerializer, LearnerObjectivesSerializer):
+    objectives = serializers.ListField(
+        child=serializers.CharField(max_length=240, trim_whitespace=True),
+        min_length=1, max_length=1, allow_empty=False,
+    )
+
+
+class LearnerLessonCheckSerializer(serializers.Serializer):
+    question = serializers.CharField(max_length=500)
+    options = serializers.DictField(child=serializers.CharField(max_length=250))
+    correct_answer = serializers.ChoiceField(choices=['A', 'B', 'C'])
+    explanation = serializers.CharField(max_length=700)
+
+    def validate_options(self, value):
+        if set(value) != {'A', 'B', 'C'} or len({v.strip().casefold() for v in value.values()}) != 3:
+            raise serializers.ValidationError('Provide three distinct options A, B and C.')
+        return value
+
+
+class LearnerLessonSectionSerializer(serializers.Serializer):
+    title = serializers.CharField(max_length=120)
+    content = serializers.CharField(max_length=1800)
+    example = serializers.CharField(max_length=1000)
+    check = LearnerLessonCheckSerializer()
+
+
+class LearnerLessonSerializer(serializers.Serializer):
+    title = serializers.CharField(max_length=150)
+    objective = serializers.CharField(max_length=500)
+    sections = LearnerLessonSectionSerializer(many=True, min_length=2, max_length=4)
+    summary = serializers.CharField(max_length=1000)
+
+
 class PublicQuestionGenerationSerializer(serializers.Serializer):
     visitor_id = serializers.UUIDField(required=False, allow_null=True)
+    learner_visuals = serializers.BooleanField(required=False, default=False)
     is_regeneration = serializers.BooleanField(required=False, default=False)
     question_format = serializers.ChoiceField(choices=['multiple_choice', 'subjective'], required=False, default='multiple_choice')
     part_layout = serializers.ChoiceField(choices=['lettered', 'nested'], required=False, default='nested')

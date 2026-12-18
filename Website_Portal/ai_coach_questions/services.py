@@ -8,6 +8,7 @@ import logging
 from decimal import Decimal
 from django.utils import timezone
 from django.contrib.auth.models import User
+from django.db import transaction
 
 from .models import (
     RateLimitTracker,
@@ -56,6 +57,23 @@ class RateLimitService:
             }
         )
         return tracker
+
+    @staticmethod
+    def reserve_system_quota(quantity: int) -> tuple[bool, str, int, bool]:
+        with transaction.atomic():
+            tracker = RateLimitService.get_or_create_system_tracker()
+            tracker = type(tracker).objects.select_for_update().get(pk=tracker.pk)
+            allowed, reason, retry = tracker.check_rate_limit()
+            if not allowed:
+                return False, reason or 'Rate limited', retry, False
+            if (tracker.questions_generated_hour + quantity > RateLimitService.HOURLY_LIMIT_SYSTEM
+                    or tracker.questions_generated_day + quantity > RateLimitService.DAILY_LIMIT_SYSTEM):
+                return False, (
+                    'System question generation limit reached. Please wait for the current window '
+                    'to reset before generating more questions.'
+                ), retry or 3600, True
+            tracker.increment_usage(quantity)
+        return True, '', 0, False
 
     @staticmethod
     def check_can_generate(user: User, quantity: int) -> tuple[bool, str, int]:

@@ -19,6 +19,7 @@ import {
 
 import { fetchCurriculumSearchIndex } from '../../api/staff/lessons';
 import useModalBackIntercept from '../../hooks/useModalBackIntercept';
+import { getScrollBehavior } from '../../utils/scrollUtils';
 import { choiceFlashStyle } from './QuestionGenerator/constants';
 import './CurriculumSearchEngine.css';
 
@@ -185,6 +186,7 @@ export default function CurriculumSearchEngine({
   compact = false,
   accented = false,
   placeholder = 'Search by topic (e.g. Basic 5 ecosystem) or code...',
+  validationDescriptionId,
 }) {
   const [inputValue, setInputValue] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
@@ -350,7 +352,7 @@ export default function CurriculumSearchEngine({
     if (highlightedIndex < 0) return;
     itemRefs.current[highlightedIndex]?.scrollIntoView({
       block: 'nearest',
-      behavior: 'smooth',
+      behavior: getScrollBehavior(),
     });
   }, [highlightedIndex]);
 
@@ -675,6 +677,7 @@ export default function CurriculumSearchEngine({
             onClick={() => setIsMobileSheetOpen(true)}
             aria-haspopup="dialog"
             aria-expanded={isMobileSheetOpen}
+            aria-describedby={validationDescriptionId}
           >
             <Search size={18} aria-hidden="true" />
             <span>{inputValue || placeholder}</span>
@@ -730,6 +733,7 @@ export default function CurriculumSearchEngine({
         onClick={() => setIsMobileSheetOpen(true)}
         aria-haspopup="dialog"
         aria-expanded={isMobileSheetOpen}
+        aria-describedby={validationDescriptionId}
       >
         <Search size={18} aria-hidden="true" />
         <span>{inputValue || placeholder}</span>

@@ -199,6 +199,7 @@
   max-height: 540px;
   min-width: 0;
   overflow: auto;
+  -webkit-overflow-scrolling: touch;
   padding: 1px 3px 3px 1px;
   overscroll-behavior: contain;
 }
@@ -782,6 +783,7 @@
 
   .curriculum-sheet-filters {
     overflow: auto;
+    -webkit-overflow-scrolling: touch;
     max-height: 112px;
   }
 
@@ -798,6 +800,7 @@
     flex: 1;
     min-height: 100px;
     overflow: auto;
+    -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
   }
 

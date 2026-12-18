@@ -36,6 +36,7 @@ from .services import (
 )
 from .serializers import PublicQuestionTutorSerializer
 from .validators import WAECValidationService
+from .question_visuals import usable_question_visual, valid_visual
 from lessons.models import (
     CurriculumSubject,
     CurriculumLevel,
@@ -48,6 +49,415 @@ from unittest.mock import Mock, patch
 from django.core.cache import cache
 from django.test import override_settings
 from rest_framework.test import APIClient
+
+
+class QuestionVisualValidationTests(TestCase):
+    def test_supported_visuals_and_invalid_visual_data(self):
+        supported = [
+            {'version': 1, 'type': 'shaded_grid', 'rows': 2, 'columns': 2, 'shaded': 2},
+            {'version': 1, 'type': 'table', 'headers': ['A'], 'rows': [['2']]},
+            {'version': 1, 'type': 'bar_chart', 'title': 'Plants', 'value_label': 'Count', 'bars': [{'label': 'Beans', 'value': 2}]},
+            {'version': 1, 'type': 'sequence', 'steps': ['Seed', 'Plant']},
+            {'version': 1, 'type': 'number_line', 'start': 0, 'end': 10, 'step': 2, 'points': [{'label': 'A', 'value': 4}]},
+        ]
+        for item in supported:
+            with self.subTest(item=item):
+                self.assertTrue(valid_visual(item))
+        invalid = [
+            {'version': 1, 'type': 'shaded_grid', 'rows': 2, 'columns': 2, 'shaded': 5},
+            {'version': 1, 'type': 'table', 'headers': ['A', 'B'], 'rows': [['2']]},
+            {'version': 1, 'type': 'bar_chart', 'title': 'Plants', 'value_label': 'Count', 'bars': [{'label': 'Beans', 'value': -1}]},
+            {'version': 1, 'type': 'number_line', 'start': 0, 'end': 10, 'step': 2, 'points': [{'label': 'A', 'value': 3}]},
+            {'version': 1, 'type': 'image', 'url': 'https://example.test'},
+        ]
+        for item in invalid:
+            with self.subTest(item=item):
+                self.assertFalse(valid_visual(item))
+
+    def test_fraction_answer_matches_shaded_or_unshaded_parts(self):
+        visual = {'version': 1, 'type': 'shaded_grid', 'rows': 2, 'columns': 2, 'shaded': 1}
+        question = {'question_text': 'What fraction of the shape below is not shaded?',
+                    'options': {'A': r'$\frac{3}{4}$'}, 'correct_answer': 'A', 'visual': visual}
+        self.assertTrue(usable_question_visual(question, True))
+        self.assertFalse(usable_question_visual({**question, 'options': {'A': '$1/4$'}}, True))
+
+
+@override_settings(
+    LEARNER_TOPIC_PILOT_ENABLED=True,
+    CACHES={'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache'}},
+)
+class PublicQuestionGenerationThrottleSettingTests(TestCase):
+    urls = (
+        '/api/ai-coach/question-generator/public/generate/',
+        '/api/ai-coach/question-generator/public/learner-topic/',
+    )
+
+    def tearDown(self):
+        cache.clear()
+
+    @override_settings(PUBLIC_AI_LESSON_PLAN_THROTTLING_ENABLED=True)
+    def test_enabled_limits_both_endpoints(self):
+        for url in self.urls:
+            with self.subTest(url=url):
+                cache.clear()
+                for _ in range(5):
+                    self.assertEqual(self.client.post(url, {}, content_type='application/json').status_code, 400)
+                self.assertEqual(self.client.post(url, {}, content_type='application/json').status_code, 429)
+
+    @override_settings(PUBLIC_AI_LESSON_PLAN_THROTTLING_ENABLED=False)
+    def test_disabled_allows_requests_past_limit_on_both_endpoints(self):
+        for url in self.urls:
+            with self.subTest(url=url):
+                cache.clear()
+                for _ in range(6):
+                    self.assertEqual(self.client.post(url, {}, content_type='application/json').status_code, 400)
+
+
+@override_settings(LEARNER_TOPIC_PILOT_ENABLED=True)
+class LearnerTopicGenerationTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.url = '/api/ai-coach/question-generator/public/learner-topic/'
+        self.payload = {
+            'topic': 'Fractions', 'class_level': 'Basic 5', 'goal': 'practice',
+            'familiarity': 'new',
+        }
+        self.question = {
+            'question_text': 'Which fraction represents one half of a whole?',
+            'options': {'A': '1/2', 'B': '1/3', 'C': '1/4', 'D': '1/5'},
+            'correct_answer': 'A', 'explanation': 'One half is one of two equal parts.',
+            'difficulty': 'foundation',
+        }
+
+    def tearDown(self):
+        cache.clear()
+
+    @override_settings(LEARNER_TOPIC_PILOT_ENABLED=False)
+    def test_feature_is_disabled_by_default_for_requests(self):
+        response = self.client.post(self.url, self.payload, content_type='application/json')
+        self.assertEqual(response.status_code, 404)
+
+    @patch('ai_coach_questions.views.AIService.generate_chat_json')
+    def test_topic_practice_preserves_context_and_reports_partial_batch(self, generate):
+        generate.return_value = ({'suitable': True, 'questions': [self.question]}, None, 'test')
+        response = self.client.post(self.url, self.payload, content_type='application/json')
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data['topic_source'], 'student')
+        self.assertEqual(response.data['generation_status'], 'partial')
+        self.assertEqual(response.data['delivered_count'], 1)
+        self.assertNotIn('indicator_code', response.data['questions'][0])
+        returned = response.data['questions'][0]
+        self.assertEqual(returned['options'][returned['correct_answer']], '1/2')
+        self.assertIn('"topic": "Fractions"', generate.call_args.kwargs['prompt'])
+        record = PublicQuestionGeneration.objects.get(pk=response.data['generation_id'])
+        self.assertEqual(record.subject, 'Student-chosen topic')
+        self.assertEqual(record.indicator_codes, [])
+        self.assertEqual(SystemRateLimitTracker.objects.get(pk=1).questions_generated_hour, 5)
+
+    @patch('ai_coach_questions.views.AIService.generate_chat_json')
+    def test_topic_practice_requests_renderable_math_and_preserves_it(self, generate):
+        question = {
+            **self.question,
+            'question_text': r'What is $\frac{1}{2}$ of 8?',
+            'options': {'A': '$4$', 'B': '$2$', 'C': '$6$', 'D': '$8$'},
+            'explanation': r'$\frac{1}{2} \times 8 = 4$.',
+        }
+        generate.return_value = ({'suitable': True, 'questions': [question]}, None, 'test')
+        response = self.client.post(self.url, self.payload, content_type='application/json')
+        self.assertEqual(response.status_code, 200, response.data)
+        returned = response.data['questions'][0]
+        self.assertEqual(returned['question_text'], question['question_text'])
+        self.assertEqual(returned['explanation'], question['explanation'])
+        self.assertEqual(returned['options'][returned['correct_answer']], '$4$')
+        self.assertIn('LaTeX inside single dollar signs', generate.call_args.kwargs['system_message'])
+
+    @patch('ai_coach_questions.views.AIService.generate_chat_json')
+    @override_settings(LEARNER_QUESTION_VISUALS_ENABLED=True)
+    def test_topic_visuals_survive_balancing_and_missing_or_wrong_figures_are_omitted(self, generate):
+        question = {
+            **self.question,
+            'question_text': 'What fraction of the shape below is shaded?',
+            'options': {'A': r'$\frac{1}{2}$', 'B': '$1/3$', 'C': '$1/4$', 'D': '$3/4$'},
+            'visual': {'version': 1, 'type': 'shaded_grid', 'rows': 2, 'columns': 2, 'shaded': 2},
+        }
+        missing = {key: value for key, value in question.items() if key != 'visual'}
+        wrong = {**question, 'visual': {**question['visual'], 'shaded': 1}}
+        generate.return_value = ({'suitable': True, 'questions': [missing, wrong, question]}, None, 'test')
+        response = self.client.post(self.url, self.payload, content_type='application/json')
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data['delivered_count'], 1)
+        saved = response.data['questions'][0]
+        self.assertEqual(saved['visual'], question['visual'])
+        self.assertEqual(saved['options'][saved['correct_answer']], r'$\frac{1}{2}$')
+        self.assertIn('shaded_grid', generate.call_args.kwargs['system_message'])
+
+    @patch('ai_coach_questions.views.AIService.generate_chat_json')
+    @override_settings(LEARNER_QUESTION_VISUALS_ENABLED=False)
+    def test_disabled_visuals_and_missing_figure_return_no_usable_questions(self, generate):
+        question = {**self.question, 'question_text': 'What fraction of the shape below is shaded?'}
+        generate.return_value = ({'suitable': True, 'questions': [question]}, None, 'test')
+        self.assertEqual(self.client.post(self.url, self.payload, content_type='application/json').status_code, 503)
+        self.assertIn('Do not refer to figures', generate.call_args.kwargs['system_message'])
+
+    @patch('ai_coach_questions.views.AIService.generate_chat_json')
+    def test_rejects_unsuitable_and_invalid_outputs(self, generate):
+        generate.return_value = ({'suitable': False, 'questions': []}, None, 'test')
+        response = self.client.post(self.url, self.payload, content_type='application/json')
+        self.assertEqual(response.status_code, 400)
+        generate.return_value = ({'suitable': True, 'questions': [{**self.question, 'correct_answer': 'Z'}]}, None, 'test')
+        response = self.client.post(self.url, self.payload, content_type='application/json')
+        self.assertEqual(response.status_code, 503)
+
+    @patch('ai_coach_questions.views.AIService.generate_chat_json')
+    @override_settings(PUBLIC_AI_LESSON_PLAN_THROTTLING_ENABLED=False)
+    def test_invalid_level_and_exhausted_quota_do_not_call_provider(self, generate):
+        response = self.client.post(self.url, {**self.payload, 'class_level': 'University'}, content_type='application/json')
+        self.assertEqual(response.status_code, 400)
+        response = self.client.post(self.url, {**self.payload, 'topic': 'test@example.com'}, content_type='application/json')
+        self.assertEqual(response.status_code, 400)
+        tracker = RateLimitService.get_or_create_system_tracker()
+        tracker.questions_generated_hour = RateLimitService.HOURLY_LIMIT_SYSTEM - 1
+        tracker.save()
+        response = self.client.post(self.url, self.payload, content_type='application/json')
+        self.assertEqual(response.status_code, 429)
+        generate.assert_not_called()
+
+    @patch('ai_coach_questions.views.AIService.generate_chat_json')
+    def test_duplicate_answers_and_provider_failure_are_not_delivered(self, generate):
+        repeated = {**self.question, 'options': {'A': '1/2', 'B': ' 1/2 ', 'C': '1/4', 'D': '1/5'}}
+        generate.return_value = ({'suitable': True, 'questions': [repeated]}, None, 'test')
+        self.assertEqual(self.client.post(self.url, self.payload, content_type='application/json').status_code, 503)
+        generate.return_value = (None, 'provider unavailable', None)
+        self.assertEqual(self.client.post(self.url, self.payload, content_type='application/json').status_code, 503)
+
+
+@override_settings(
+    LEARNER_TOPIC_PILOT_ENABLED=True,
+    CACHES={'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache'}},
+)
+class LearnerLessonGenerationTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.url = '/api/ai-coach/question-generator/public/learner-lesson/'
+        self.visitor = str(uuid.uuid4())
+        self.payload = {
+            'source': 'student', 'topic': 'Fractions', 'class_level': 'Basic 5',
+            'goal': 'understand', 'familiarity': 'new', 'visitor_id': self.visitor,
+            'objectives': ['Recognise one half.'],
+        }
+        section = {
+            'title': 'Equal parts', 'content': 'A fraction describes equal parts.',
+            'example': 'One out of two equal parts is one half.',
+            'check': {
+                'question': 'Which is one half?', 'options': {'A': '1/2', 'B': '1/3', 'C': '1/4'},
+                'correct_answer': 'A', 'explanation': 'One half is one of two equal parts.',
+            },
+        }
+        self.lesson = {
+            'title': 'Fractions', 'objective': 'Recognise one half.',
+            'sections': [section, section], 'summary': 'Fractions describe equal parts.',
+        }
+
+    def tearDown(self):
+        cache.clear()
+
+    @patch('ai_coach_questions.views.AIService.generate_chat_json')
+    def test_student_lesson_can_be_reported_without_storing_lesson_text(self, generate):
+        from lessons.models import PublicPlanFeedback, PublicPlanGeneration
+        generate.return_value = ({'suitable': True, 'lesson': self.lesson}, None, 'test')
+        response = self.client.post(self.url, {**self.payload, 'focus_question': 'What is one half?'}, content_type='application/json')
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data['lesson'], self.lesson)
+        record = PublicPlanGeneration.objects.get(pk=response.data['generation_id'])
+        self.assertEqual(record.doc_type, 'learner_lesson')
+        self.assertNotIn('Fractions', str(record.__dict__))
+        self.assertIn('What is one half?', generate.call_args.kwargs['prompt'])
+        feedback = self.client.post('/api/lessons/public/feedback/', {
+            'generation_id': record.pk, 'visitor_id': self.visitor, 'helpful': False,
+            'reason': 'incorrect', 'comment': 'The example is incorrect.',
+        }, content_type='application/json')
+        self.assertEqual(feedback.status_code, 201)
+        self.assertEqual(PublicPlanFeedback.objects.get(generation=record).reason, 'incorrect')
+
+    @patch('ai_coach_questions.views.AIService.generate_chat_json')
+    def test_lesson_requests_renderable_math_and_preserves_it(self, generate):
+        section = {
+            **self.lesson['sections'][0],
+            'example': r'One half is $\frac{1}{2}$.',
+            'check': {
+                **self.lesson['sections'][0]['check'],
+                'question': r'Which is equal to $\frac{1}{2}$?',
+                'options': {'A': r'$\frac{2}{4}$', 'B': r'$\frac{1}{3}$', 'C': r'$\frac{1}{4}$'},
+                'explanation': r'$\frac{2}{4} = \frac{1}{2}$.',
+            },
+        }
+        lesson = {**self.lesson, 'sections': [section, section]}
+        generate.return_value = ({'suitable': True, 'lesson': lesson}, None, 'test')
+        response = self.client.post(self.url, self.payload, content_type='application/json')
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data['lesson'], lesson)
+        self.assertIn('LaTeX inside single dollar signs', generate.call_args.kwargs['system_message'])
+
+    @patch('ai_coach_questions.views.AIService.generate_chat_json')
+    def test_curriculum_context_is_taken_from_the_indicator(self, generate):
+        subject = CurriculumSubject.objects.create(name='Science')
+        level = CurriculumLevel.objects.create(name='Basic 5')
+        strand = CurriculumStrand.objects.create(subject=subject, level=level, code='B5.1', name='Matter')
+        sub = CurriculumSubStrand.objects.create(strand=strand, code='B5.1.1', name='Materials')
+        standard = CurriculumContentStandard.objects.create(sub_strand=sub, code='B5.1.1.1', description='Properties')
+        indicator = CurriculumIndicator.objects.create(content_standard=standard, code='B5.1.1.1.1', description='Compare materials')
+        generate.return_value = ({'suitable': True, 'lesson': self.lesson}, None, 'test')
+        payload = {'source': 'curriculum', 'indicator': indicator.pk, 'goal': 'understand',
+                   'familiarity': 'new', 'objectives': ['Compare materials.']}
+        response = self.client.post(self.url, payload, content_type='application/json')
+        self.assertEqual(response.status_code, 200, response.data)
+        prompt = generate.call_args.kwargs['prompt']
+        self.assertIn('Compare materials', prompt)
+        self.assertIn('Basic 5', prompt)
+        self.assertIn('"objectives": ["Compare materials."]', prompt)
+        self.assertEqual(self.client.post(self.url, {**payload, 'topic': 'Other'}, content_type='application/json').status_code, 400)
+        generate.return_value = ({'suitable': True, 'objectives': ['Compare materials.']}, None, 'test')
+        response = self.client.post('/api/ai-coach/question-generator/public/learner-objectives/', {
+            key: value for key, value in payload.items() if key != 'objectives'
+        }, content_type='application/json')
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertIn('Compare materials', generate.call_args.kwargs['prompt'])
+
+    @patch('ai_coach_questions.views.AIService.generate_chat_json')
+    def test_unsuitable_invalid_and_provider_errors_are_rejected(self, generate):
+        generate.return_value = ({'suitable': False}, None, 'test')
+        self.assertEqual(self.client.post(self.url, self.payload, content_type='application/json').status_code, 400)
+        bad_section = {**self.lesson['sections'][0], 'check': {**self.lesson['sections'][0]['check'], 'correct_answer': 'Z'}}
+        generate.return_value = ({'suitable': True, 'lesson': {**self.lesson, 'sections': [bad_section, bad_section]}}, None, 'test')
+        self.assertEqual(self.client.post(self.url, self.payload, content_type='application/json').status_code, 503)
+        generate.return_value = (None, 'provider unavailable', None)
+        self.assertEqual(self.client.post(self.url, self.payload, content_type='application/json').status_code, 503)
+
+    @patch('ai_coach_questions.views.logger.warning')
+    @patch('ai_coach_questions.views.AIService.generate_chat_json')
+    def test_invalid_lesson_logs_field_codes_without_generated_text(self, generate, warning):
+        private_text = 'private learner content'
+        bad_section = {**self.lesson['sections'][0], 'content': private_text * 200}
+        generate.return_value = ({'suitable': True, 'lesson': {**self.lesson, 'sections': [bad_section, bad_section]}}, None, 'openrouter')
+        response = self.client.post(self.url, self.payload, content_type='application/json')
+        self.assertEqual(response.status_code, 503)
+        args = warning.call_args.args
+        self.assertEqual(args[2], 'invalid_lesson')
+        self.assertIn('lesson.sections.content:max_length', args[3])
+        self.assertNotIn(private_text, str(args))
+
+    @patch('ai_coach_questions.views.AIService.generate_chat_json')
+    def test_section_object_is_accepted_only_when_its_sections_are_valid(self, generate):
+        first = self.lesson['sections'][0]
+        second = {**first, 'title': 'A second section'}
+        generate.return_value = ({
+            'suitable': True,
+            'lesson': {**self.lesson, 'sections': {'first': first, 'second': second}},
+        }, None, 'openrouter')
+        response = self.client.post(self.url, self.payload, content_type='application/json')
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data['lesson']['sections'], [first, second])
+        self.assertIn('sections field must be a JSON array', generate.call_args.kwargs['system_message'])
+
+        invalid = {**second, 'check': {**second['check'], 'correct_answer': 'Z'}}
+        generate.return_value = ({
+            'suitable': True,
+            'lesson': {**self.lesson, 'sections': {'first': first, 'second': invalid}},
+        }, None, 'openrouter')
+        self.assertEqual(self.client.post(self.url, self.payload, content_type='application/json').status_code, 503)
+
+    @patch('ai_coach_questions.views.logger.warning')
+    @patch('ai_coach_questions.views.AIService.generate_chat_json')
+    def test_invalid_envelope_and_provider_errors_are_distinguished(self, generate, warning):
+        generate.return_value = ({'lesson': self.lesson}, None, 'openrouter')
+        self.assertEqual(self.client.post(self.url, self.payload, content_type='application/json').status_code, 503)
+        self.assertEqual(warning.call_args.args[2], 'invalid_envelope')
+        generate.return_value = (None, 'All AI providers failed -> openrouter: returned invalid or unparseable JSON', None)
+        self.assertEqual(self.client.post(self.url, self.payload, content_type='application/json').status_code, 503)
+        self.assertEqual(warning.call_args.args[2], 'provider_error')
+        self.assertEqual(warning.call_args.args[-2], 'invalid_json')
+
+    @patch('ai_coach_questions.views.logger.warning')
+    @patch('ai_coach_questions.views.AIService.generate_chat_json')
+    def test_invalid_options_log_only_structural_shape(self, generate, warning):
+        check = self.lesson['sections'][0]['check']
+        options = {'A': 'private answer', 'B': 'private answer', 'C': 'third'}
+        section = {**self.lesson['sections'][0], 'check': {**check, 'options': options}}
+        generate.return_value = ({'suitable': True, 'lesson': {**self.lesson, 'sections': [section, section]}}, None, 'openrouter')
+        self.assertEqual(self.client.post(self.url, self.payload, content_type='application/json').status_code, 503)
+        self.assertEqual(warning.call_args.args[-1], ['abc_duplicate', 'abc_duplicate'])
+        self.assertNotIn('private answer', str(warning.call_args))
+
+    @override_settings(LEARNER_TOPIC_PILOT_ENABLED=False)
+    @patch('ai_coach_questions.views.AIService.generate_chat_json')
+    def test_disabled_pilot_does_not_call_provider(self, generate):
+        self.assertEqual(self.client.post(self.url, self.payload, content_type='application/json').status_code, 404)
+        self.assertEqual(self.client.post('/api/ai-coach/question-generator/public/learner-objectives/', self.payload, content_type='application/json').status_code, 404)
+        generate.assert_not_called()
+
+    def test_openrouter_lesson_output_is_not_logged(self):
+        from portal.services.ai_service import AIService
+        response = Mock()
+        response.json.return_value = {'choices': [{'message': {'content': 'private lesson text'}}]}
+        with patch('builtins.print') as output, patch('portal.services.ai_service.logger.info') as log:
+            result = AIService._extract_openrouter_response(response)
+        self.assertEqual(result, 'private lesson text')
+        output.assert_not_called()
+        log.assert_not_called()
+
+    @override_settings(PUBLIC_AI_LESSON_PLAN_THROTTLING_ENABLED=True)
+    def test_learner_lesson_and_objectives_have_separate_enabled_limits(self):
+        for url, limit in (
+            (self.url, 5),
+            ('/api/ai-coach/question-generator/public/learner-objectives/', 10),
+        ):
+            with self.subTest(url=url):
+                for _ in range(limit):
+                    self.assertEqual(self.client.post(url, {}, content_type='application/json').status_code, 400)
+                self.assertEqual(self.client.post(url, {}, content_type='application/json').status_code, 429)
+
+    @override_settings(PUBLIC_AI_LESSON_PLAN_THROTTLING_ENABLED=False)
+    def test_learner_lesson_and_objectives_throttles_can_be_disabled(self):
+        for url in (self.url, '/api/ai-coach/question-generator/public/learner-objectives/'):
+            with self.subTest(url=url):
+                for _ in range(11):
+                    self.assertEqual(self.client.post(url, {}, content_type='application/json').status_code, 400)
+
+    @patch('ai_coach_questions.views.AIService.generate_chat_json')
+    def test_objectives_are_generated_without_preparing_a_lesson(self, generate):
+        generate.return_value = ({'suitable': True, 'objectives': ['Recognise one half.', 'Compare fractions.']}, None, 'test')
+        payload = {key: value for key, value in self.payload.items() if key != 'objectives'}
+        response = self.client.post('/api/ai-coach/question-generator/public/learner-objectives/', payload, content_type='application/json')
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data['objectives'], ['Recognise one half.', 'Compare fractions.'])
+        self.assertEqual(generate.call_count, 1)
+        self.assertNotIn('lesson', response.data)
+
+    @patch('ai_coach_questions.views.AIService.generate_chat_json')
+    def test_lesson_requires_valid_learner_objectives(self, generate):
+        without_objectives = {key: value for key, value in self.payload.items() if key != 'objectives'}
+        for value in (None, [], [''], ['Contact student@example.com'], ['First objective.', 'Second objective.'], ['x'] * 6):
+            cache.clear()
+            payload = dict(without_objectives)
+            if value is not None:
+                payload['objectives'] = value
+            self.assertEqual(self.client.post(self.url, payload, content_type='application/json').status_code, 400)
+        generate.assert_not_called()
+        cache.clear()
+        generate.return_value = ({'suitable': True, 'lesson': self.lesson}, None, 'test')
+        approved = ['Explain one half.']
+        response = self.client.post(self.url, {**self.payload, 'objectives': approved}, content_type='application/json')
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertIn('"objectives": ["Explain one half."]', generate.call_args.kwargs['prompt'])
+        self.assertNotIn('Compare two fractions.', generate.call_args.kwargs['prompt'])
+
+    @patch('ai_coach_questions.views.AIService.generate_chat_json')
+    def test_objective_generation_rejects_unsuitable_or_invalid_output(self, generate):
+        url = '/api/ai-coach/question-generator/public/learner-objectives/'
+        generate.return_value = ({'suitable': False}, None, 'test')
+        self.assertEqual(self.client.post(url, self.payload, content_type='application/json').status_code, 400)
+        generate.return_value = ({'suitable': True, 'objectives': []}, None, 'test')
+        self.assertEqual(self.client.post(url, self.payload, content_type='application/json').status_code, 503)
 
 
 class PublicQuestionTutorAnswerProtectionTests(TestCase):
@@ -663,6 +1073,19 @@ class PublicQuestionGenerationTests(TestCase):
         self.assertEqual(QuestionGeneratorConfig.objects.count(), 0)
         self.assertEqual(GeneratedQuestion.objects.count(), 0)
 
+    @patch('ai_coach_questions.views.AIService.generate_waec_questions')
+    @override_settings(LEARNER_QUESTION_VISUALS_ENABLED=True)
+    def test_curriculum_learner_visual_is_returned_and_missing_figure_is_filtered(self, generate):
+        visual = {'version': 1, 'type': 'table', 'headers': ['Material', 'Floats'], 'rows': [['Wood', 'Yes']]}
+        valid = {**self.question, 'question_text': 'Which material in the table below floats?', 'visual': visual}
+        missing = {**self.question, 'question_text': 'Which material in the table below floats?'}
+        generate.return_value = ([missing, valid], None, 'test')
+        response = self.client.post(self.url, {**self.payload, 'learner_visuals': True}, format='json')
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data['questions'][0]['visual'], visual)
+        self.assertEqual(response.data['delivered_count'], 1)
+        self.assertTrue(generate.call_args.kwargs['curriculum_context']['config']['learner_visuals'])
+
     def test_guest_can_record_bounded_browser_generation_timings_for_own_batch(self):
         visitor_id = uuid.uuid4()
         generation = PublicQuestionGeneration.objects.create(
@@ -740,6 +1163,7 @@ class PublicQuestionGenerationTests(TestCase):
         self.assertEqual(response.data['error'], 'Provider unavailable')
 
     @patch('ai_coach_questions.views.AIService.generate_waec_questions')
+    @override_settings(PUBLIC_AI_LESSON_PLAN_THROTTLING_ENABLED=True)
     def test_guest_generation_is_throttled(self, generate):
         generate.return_value = ([self.question], None, 'test')
         for _ in range(5):
@@ -748,6 +1172,7 @@ class PublicQuestionGenerationTests(TestCase):
         self.assertEqual(generate.call_count, 5)
 
     @patch('ai_coach_questions.views.AIService.generate_waec_questions')
+    @override_settings(PUBLIC_AI_LESSON_PLAN_THROTTLING_ENABLED=False)
     def test_guest_batch_cannot_exceed_remaining_system_quota(self, generate):
         tracker = RateLimitService.get_or_create_system_tracker()
         tracker.questions_generated_hour = 999
