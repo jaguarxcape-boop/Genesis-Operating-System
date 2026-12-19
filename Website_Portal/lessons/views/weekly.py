@@ -863,21 +863,28 @@ class WeeklyPlanMixin:
         )
         if not isinstance(raw_approved_indicators, list):
             raw_approved_indicators = []
-        try:
-            approved_indicators = normalize_lesson_performance_indicators(
-                raw_approved_indicators, minimum=1, maximum=5,
-            ) if raw_approved_indicators else []
-        except ValueError as exc:
-            return Response(
-                {'error': f'Invalid approved performance indicators: {exc}'},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+        approved_indicators = []
         if (
             len(codes) == 1
             and codes[0] not in approved_indicators_by_code
-            and approved_indicators
+            and raw_approved_indicators
         ):
+            try:
+                approved_indicators = normalize_lesson_performance_indicators(
+                    raw_approved_indicators, minimum=1, maximum=5,
+                )
+            except ValueError as exc:
+                return Response(
+                    {'error': f'Invalid approved performance indicators: {exc}'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
             approved_indicators_by_code[codes[0]] = approved_indicators
+        elif approved_indicators_by_code:
+            approved_indicators = [
+                outcome
+                for code in codes
+                for outcome in approved_indicators_by_code.get(code, [])
+            ]
         teacher_indicators_context = json.dumps(
             approved_indicators_by_code, ensure_ascii=False,
         )
