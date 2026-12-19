@@ -1166,6 +1166,10 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
         return Response(parsed_plan, status=status.HTTP_200_OK)
 
 
+class PublicLessonPlanThrottle(AnonRateThrottle):
+    scope = 'public_lesson_plan'
+
+
 class PublicWeeklyPlanStepThrottle(AnonRateThrottle):
     scope = 'public_weekly_plan_steps'
 
@@ -1176,13 +1180,15 @@ class PublicAILessonPlanView(AILessonPlanView):
 
     Allows anonymous users to generate Ghana Education Service (GES)
     lesson plans and study notes grounded in the official NaCCA taxonomy.
-    Generation starts are throttled at 5 requests per hour per IP when
-    throttling is enabled. Weekly continuation steps use a separate limit so
-    one plan is not counted once per API call. Plans are returned directly to
-    the client for local browser storage.
+    Generation starts use the ``public_lesson_plan`` throttle scope
+    (configurable via ``THROTTLE_PUBLIC_LESSON_PLAN``) when throttling is
+    enabled. Weekly continuation steps use a separate
+    ``public_weekly_plan_steps`` limit so one plan is not counted once per
+    API call. Plans are returned directly to the client for local browser
+    storage.
     """
     permission_classes = [permissions.AllowAny]
-    throttle_classes = [AnonRateThrottle]
+    throttle_classes = [PublicLessonPlanThrottle]
     persist = False
 
     def get_throttles(self):
@@ -1191,7 +1197,7 @@ class PublicAILessonPlanView(AILessonPlanView):
         if self.request.data.get('weekly_plan') is True:
             step_throttles = [PublicWeeklyPlanStepThrottle()]
             if self.request.data.get('weekly_plan_step') == 'outline':
-                step_throttles.append(AnonRateThrottle())
+                step_throttles.append(PublicLessonPlanThrottle())
             return step_throttles
         return super().get_throttles()
 

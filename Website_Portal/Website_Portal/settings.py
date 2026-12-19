@@ -73,6 +73,14 @@ def env_int(name, default):
         return default
 
 
+def env_str(name, default):
+    raw_value = os.environ.get(name)
+    if raw_value is None:
+        return default
+    stripped = raw_value.strip()
+    return stripped or default
+
+
 ENVIRONMENT = os.environ.get("DJANGO_ENV", "development").strip().lower()
 TESTING = "test" in sys.argv
 DEBUG = env_bool("DJANGO_DEBUG", default=ENVIRONMENT != "production")
@@ -470,18 +478,20 @@ REST_FRAMEWORK = {
     "PAGE_SIZE": 50,
     "EXCEPTION_HANDLER": "portal.exceptions.global_exception_handler",
     "DEFAULT_THROTTLE_RATES": {
-        "anon": "5/hour",
-        "public_question_generation": "5/hour",
-        "public_learner_lesson": "5/hour",
-        "public_learner_objectives": "10/hour",
+        "anon": env_str("THROTTLE_ANON", "5/hour"),
+        "public_lesson_plan": env_str("THROTTLE_PUBLIC_LESSON_PLAN", "30/hour"),
+        "public_source_extraction": env_str("THROTTLE_PUBLIC_SOURCE_EXTRACTION", "40/hour"),
+        "public_question_generation": env_str("THROTTLE_PUBLIC_QUESTION_GENERATION", "5/hour"),
+        "public_learner_lesson": env_str("THROTTLE_PUBLIC_LEARNER_LESSON", "25/hour"),
+        "public_learner_objectives": env_str("THROTTLE_PUBLIC_LEARNER_OBJECTIVES", "40/hour"),
         "public_question_timing": "10/hour",
         "public_question_tutor": "60/hour",
         "public_question_transcription": "20/hour",
         "public_question_speech": "30/hour",
         "voice_tutor_streaming_diagnostic": "5/hour",
-        "public_quick_help": "30/hour",
-        "public_weekly_plan_steps": "40/hour",
-        "public_plan_feedback": "30/hour",
+        "public_quick_help": env_str("THROTTLE_PUBLIC_QUICK_HELP", "60/hour"),
+        "public_weekly_plan_steps": env_str("THROTTLE_PUBLIC_WEEKLY_PLAN_STEPS", "120/hour"),
+        "public_plan_feedback": env_str("THROTTLE_PUBLIC_PLAN_FEEDBACK", "30/hour"),
         "user": "1000/day",
         "login": "10/hour",
         "token_refresh": "30/hour",
@@ -490,7 +500,7 @@ REST_FRAMEWORK = {
         "online_payment": "10/hour",  # Payment init and verification (FINDING-08)
         "finance_sensitive_action": "5/minute",  # Paystack key / sensitive finance settings changes
         "communications_send": "10/minute",  # Announcement creates + sends (supports progress polling)
-        "vision_extraction": "20/hour",  # Paid Gemini vision calls (cost-abuse guard)
+        "vision_extraction": env_str("THROTTLE_VISION_EXTRACTION", "60/hour"),  # Paid Gemini vision calls (cost-abuse guard)
     },
 }
 

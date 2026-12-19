@@ -986,7 +986,7 @@ export default function CurriculumSelector({
         <summary>
           <ImagePlus size={16} aria-hidden="true" />
           <span>
-            <strong>Sources for {indicator.code}</strong>
+            <strong>Upload a source material</strong>
             {(sourceEntry?.preview?.sources?.length || hasAssignedSource || hasLegacySourceMaterial) && (
               <small>
                 {sourceEntry?.preview?.sources?.length

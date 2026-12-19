@@ -14,7 +14,6 @@ from pypdf.generic import (
     NumberObject,
 )
 from rest_framework.test import APIRequestFactory, force_authenticate
-from rest_framework.throttling import AnonRateThrottle
 from portal.api.throttles import VisionExtractionThrottle
 
 from .document_source import (
@@ -25,6 +24,7 @@ from .document_source import (
 from .views.source_extraction import (
     LessonSourceMaterialExtractionView,
     PublicLessonSourceMaterialExtractionView,
+    PublicSourceExtractionThrottle,
 )
 
 
@@ -275,10 +275,7 @@ class DocumentSourceExtractionEndpointTests(SimpleTestCase):
             {'files': SimpleUploadedFile('notes.docx', _docx_bytes('Teacher source text'))},
             format='multipart',
         )
-        with (
-            patch.object(AnonRateThrottle, 'allow_request', return_value=True),
-            patch.object(VisionExtractionThrottle, 'allow_request', return_value=True),
-        ):
+        with patch.object(PublicSourceExtractionThrottle, 'allow_request', return_value=True):
             response = PublicLessonSourceMaterialExtractionView.as_view()(request)
 
         self.assertEqual(response.status_code, 200)
