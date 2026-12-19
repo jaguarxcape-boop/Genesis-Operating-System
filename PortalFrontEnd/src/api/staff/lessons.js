@@ -95,9 +95,9 @@ export async function fetchB5ScienceTree() {
  *   official exemplar of the selected indicator.
  * @returns {Promise<object>} - Structured document (includes artifact and document types) with plan_id
  */
-export async function generateLessonPlan(payload) {
+export async function generateLessonPlan(payload, options = {}) {
   if (payload?.weekly_plan_step) {
-    return await postWeeklyLessonPlanStep('/lessons/generate-plan/', payload);
+    return await postWeeklyLessonPlanStep('/lessons/generate-plan/', payload, options);
   }
   // Coverage mode writes one full lesson per exemplar, so its output is several
   // times larger than a single lesson: it needs a longer budget before the
