@@ -107,6 +107,15 @@ def _env_seconds(name, default):
         return float(default)
 
 
+def _env_int(name, default, minimum=1):
+    """Integer from the environment, or ``default`` when unset/unusable."""
+    try:
+        value = int(os.environ.get(name) or default)
+    except (TypeError, ValueError):
+        return int(default)
+    return max(int(minimum), value)
+
+
 # One AI call per exemplar means N calls could otherwise run N times the
 # single-call budget. They therefore share ONE wall-clock budget (kept under the
 # WSGI worker's own timeout) and each call gets an even slice of what is left;

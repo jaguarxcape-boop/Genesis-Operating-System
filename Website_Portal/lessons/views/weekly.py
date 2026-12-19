@@ -22,6 +22,7 @@ from ..source_materials import (
 from .constants import (
     enforce_nacca_core_competencies,
     normalise_nacca_core_competencies,
+    _env_int,
     _env_seconds,
 )
 
@@ -30,7 +31,7 @@ logger = logging.getLogger('portal')
 MAX_WEEKLY_INDICATORS = 8
 MAX_WEEKLY_LESSONS = 5
 MAX_WEEKLY_CONTEXT_CHARS = 24000
-MAX_WEEKLY_TEACHER_NOTES = 1000
+MAX_WEEKLY_TEACHER_NOTES = _env_int('MAX_WEEKLY_TEACHER_NOTES', 2000, minimum=1)
 WEEKLY_STEP_BUDGET_SECONDS = _env_seconds('WEEKLY_STEP_BUDGET_SECONDS', 50.0)
 WEEKLY_GENERATION_LOCK = threading.Lock()
 

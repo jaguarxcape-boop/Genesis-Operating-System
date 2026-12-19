@@ -2000,9 +2000,6 @@ export default function CurriculumSelector({
             date_range: dateRangeStart && dateRangeEnd
               ? { start: dateRangeStart, end: dateRangeEnd }
               : null,
-            approved_performance_indicators: selectedIndicatorCodes.flatMap((code) =>
-              getIndicatorPi(code).split('\n').map((item) => item.trim()).filter(Boolean)
-            ),
             approved_performance_indicators_by_code: Object.fromEntries(
               selectedIndicatorCodes.map((code) => [
                 code,
@@ -2034,13 +2031,7 @@ export default function CurriculumSelector({
           }),
       duration_minutes: Number(durationMinutes) || 60,
       class_size: Number(classSize) || 35,
-      teacher_notes: [
-        teacherNotes.trim(),
-        ...selectedIndicatorCodes.map((code) => {
-          const pi = getIndicatorPi(code).split('\n').map((item) => item.trim()).filter(Boolean);
-          return pi.length ? `Performance indicators for ${code}:\n${pi.map((p) => `- ${p}`).join('\n')}` : '';
-        }).filter(Boolean),
-      ].filter(Boolean).join('\n\n'),
+      teacher_notes: teacherNotes.trim(),
       teacher_source_material: teacherSourceMaterial,
     });
   };
