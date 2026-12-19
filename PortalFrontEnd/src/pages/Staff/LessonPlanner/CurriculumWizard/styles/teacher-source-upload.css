@@ -4,6 +4,22 @@
   border-radius: 12px;
   margin: 12px 0;
   min-width: 0;
+  overflow: hidden;
+  transition: border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.indicator-source-disclosure:not([open]):not([data-has-source="true"]) {
+  animation: source-disclosure-pulse 3.2s ease-in-out infinite;
+}
+
+.indicator-source-disclosure:not([open]):not([data-has-source="true"]) > summary > svg:first-child {
+  animation: source-disclosure-icon-bob 3.2s ease-in-out infinite;
+}
+
+.indicator-source-disclosure:hover,
+.indicator-source-disclosure[open] {
+  border-color: var(--primary-accent);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--primary-accent) 14%, transparent);
 }
 
 .indicator-source-disclosure > summary {
@@ -15,6 +31,7 @@
   list-style: none;
   min-height: 52px;
   padding: 8px 12px;
+  transition: background-color 180ms ease;
 }
 
 .indicator-source-disclosure > summary::-webkit-details-marker {
@@ -24,13 +41,18 @@
 .indicator-source-disclosure > summary > svg:first-child {
   color: var(--primary-accent);
   flex: 0 0 auto;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.indicator-source-disclosure > summary:hover > svg:first-child {
+  transform: scale(1.1);
 }
 
 .indicator-source-disclosure > summary > svg:last-child {
   color: var(--color-text-muted);
   flex: 0 0 auto;
   margin-left: auto;
-  transition: transform 180ms ease;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .indicator-source-disclosure[open] > summary > svg:last-child {
@@ -63,6 +85,10 @@
 .indicator-source-disclosure-content {
   border-top: 1px solid var(--glass-border);
   padding: 12px;
+}
+
+.indicator-source-disclosure[open] > .indicator-source-disclosure-content {
+  animation: source-disclosure-reveal 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .indicator-source-disclosure-content .source-upload-panel {
@@ -604,6 +630,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .indicator-source-disclosure,
+  .indicator-source-disclosure > summary,
+  .indicator-source-disclosure > summary > svg:first-child,
   .indicator-source-disclosure > summary > svg:last-child,
   .source-upload-picker,
   .source-upload-action,
@@ -613,6 +642,43 @@
   .source-upload-slide-tab,
   .source-upload-replace {
     transition-duration: 0.01ms;
+  }
+
+  .indicator-source-disclosure:not([open]):not([data-has-source="true"]),
+  .indicator-source-disclosure:not([open]):not([data-has-source="true"]) > summary > svg:first-child,
+  .indicator-source-disclosure[open] > .indicator-source-disclosure-content {
+    animation: none;
+  }
+}
+
+@keyframes source-disclosure-pulse {
+  0%, 100% {
+    border-color: var(--glass-border);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary-accent) 0%, transparent);
+  }
+  50% {
+    border-color: color-mix(in srgb, var(--primary-accent) 65%, var(--glass-border));
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary-accent) 14%, transparent);
+  }
+}
+
+@keyframes source-disclosure-icon-bob {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes source-disclosure-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 

@@ -107,7 +107,7 @@ export default function Step5Indicators(props) {
                 {props.hasUnassignedSourceMaterial && (
                   <div className="indicator-source-unassigned-notice" role="status">
                     Saved source material from an earlier draft is not assigned to an indicator and will not be sent to AI.
-                    Open the sources panel for the intended indicator to attach it.
+                    Open Upload a source material for the intended indicator to attach it.
                   </div>
                 )}
                 {props.showMissingPerformanceIndicatorError &&

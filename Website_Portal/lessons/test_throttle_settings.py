@@ -2,7 +2,11 @@ from types import SimpleNamespace
 
 from django.test import SimpleTestCase, override_settings
 
-from lessons.views.ai_plan import PublicAILessonPlanView
+from lessons.views.ai_plan import (
+    PublicAILessonPlanView,
+    PublicLessonPlanThrottle,
+    PublicWeeklyPlanStepThrottle,
+)
 
 
 class PublicAILessonPlanThrottleSettingTests(SimpleTestCase):
@@ -18,6 +22,8 @@ class PublicAILessonPlanThrottleSettingTests(SimpleTestCase):
         self.assertEqual(self.view.get_throttles(), [])
 
     @override_settings(PUBLIC_AI_LESSON_PLAN_THROTTLING_ENABLED=True)
-    def test_enabled_throttling_keeps_existing_weekly_plan_limits(self):
+    def test_enabled_throttling_uses_dedicated_weekly_and_plan_scopes(self):
         throttles = self.view.get_throttles()
         self.assertEqual(len(throttles), 2)
+        self.assertIsInstance(throttles[0], PublicWeeklyPlanStepThrottle)
+        self.assertIsInstance(throttles[1], PublicLessonPlanThrottle)

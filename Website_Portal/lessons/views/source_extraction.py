@@ -21,6 +21,10 @@ class LessonSourceMaterialExtractionView(APIView):
         return Response(result, status=status.HTTP_200_OK)
 
 
+class PublicSourceExtractionThrottle(AnonRateThrottle):
+    scope = 'public_source_extraction'
+
+
 class PublicLessonSourceMaterialExtractionView(LessonSourceMaterialExtractionView):
     permission_classes = [permissions.AllowAny]
-    throttle_classes = [AnonRateThrottle, VisionExtractionThrottle]
+    throttle_classes = [PublicSourceExtractionThrottle]
