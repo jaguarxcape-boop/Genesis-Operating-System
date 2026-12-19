@@ -413,6 +413,23 @@ WHITENOISE_KEEP_ONLY_HASHED_FILES = False
 WHITENOISE_MANIFEST_STRICT = False
 
 
+def _whitenoise_headers(headers, path, url):
+    filename = Path(path).name
+    if filename in {
+        "sw.js",
+        "registerSW.js",
+        "manifest.webmanifest",
+        "manifest.json",
+        "index.html",
+        "learn.html",
+    }:
+        headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+        headers["Pragma"] = "no-cache"
+
+
+WHITENOISE_ADD_HEADERS_FUNCTION = _whitenoise_headers
+
+
 # Media files (only used by the local disk fallback above)
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"

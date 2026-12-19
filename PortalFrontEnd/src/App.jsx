@@ -25,12 +25,50 @@ import './App.css'
 
 const learnRouters = new Map()
 
+function RouteLoadErrorFallback() {
+  return (
+    <div
+      role="alert"
+      style={{
+        minHeight: '100vh',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: '12px',
+        padding: '24px',
+        textAlign: 'center',
+      }}
+    >
+      <h1 style={{ fontSize: '1.25rem', fontWeight: 600 }}>Unable to load page assets</h1>
+      <p style={{ maxWidth: '420px', opacity: 0.8 }}>
+        A newer version may have been deployed or a stylesheet failed to download.
+        Please reload to get the latest files.
+      </p>
+      <button
+        type="button"
+        onClick={() => window.location.reload()}
+        style={{
+          padding: '10px 18px',
+          borderRadius: '8px',
+          border: '1px solid currentColor',
+          cursor: 'pointer',
+          fontWeight: 500,
+        }}
+      >
+        Reload Page
+      </button>
+    </div>
+  )
+}
+
 function getLearnRouter(basename) {
   if (!learnRouters.has(basename)) {
     learnRouters.set(basename, createBrowserRouter([
       {
         path: LEARN_PATHS.HOMEPAGE,
         element: <Navigate to={LEARN_PATHS.HOME} replace />,
+        errorElement: <RouteLoadErrorFallback />,
       },
       {
         path: '*',
@@ -39,6 +77,7 @@ function getLearnRouter(basename) {
             <LearnWorkspace />
           </Suspense>
         ),
+        errorElement: <RouteLoadErrorFallback />,
       },
     ], { basename }))
   }
