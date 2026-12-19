@@ -400,10 +400,13 @@ def frontend_app(request):
         if index_path.exists():
             content = index_path.read_text(encoding='utf-8')
             content = _inject_runtime_config(content, request)
-            return HttpResponse(
+            response = HttpResponse(
                 _inject_learn_page_metadata(content, request, metadata),
                 content_type='text/html; charset=utf-8',
             )
+            response['Cache-Control'] = 'no-cache, no-store, must-revalidate'
+            response['Pragma'] = 'no-cache'
+            return response
     elif template_name == 'index.html':
         metadata = _public_lesson_metadata(request.path)
         index_path = settings.FRONTEND_DIST / template_name
@@ -412,10 +415,13 @@ def frontend_app(request):
             content = _inject_runtime_config(content, request)
             if metadata:
                 content = _inject_public_lesson_metadata(content, request, metadata)
-            return HttpResponse(
+            response = HttpResponse(
                 content,
                 content_type='text/html; charset=utf-8',
             )
+            response['Cache-Control'] = 'no-cache, no-store, must-revalidate'
+            response['Pragma'] = 'no-cache'
+            return response
     return TemplateView.as_view(template_name=template_name)(request)
 
 urlpatterns = [

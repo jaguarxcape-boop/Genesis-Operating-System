@@ -8,6 +8,22 @@ import './css/neu.css'
 import './index.css'
 import App from './App.jsx'
 
+const PRELOAD_RETRY_KEY = 'genesis_preload_retry_at'
+
+window.addEventListener('vite:preloadError', (event) => {
+  event.preventDefault()
+  try {
+    const lastRetry = Number(window.sessionStorage.getItem(PRELOAD_RETRY_KEY) || 0)
+    const now = Date.now()
+    if (now - lastRetry > 30_000) {
+      window.sessionStorage.setItem(PRELOAD_RETRY_KEY, String(now))
+      window.location.reload()
+    }
+  } catch {
+    // Ignore storage errors (e.g. private mode restrictions)
+  }
+})
+
 const sentryDsn = import.meta.env.VITE_SENTRY_DSN
 
 if (sentryDsn) {
