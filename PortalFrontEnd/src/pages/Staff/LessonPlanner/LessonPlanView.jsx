@@ -18,6 +18,7 @@ import {
 } from './components/PlanDocumentControls';
 import { formatSheetDate, getConfiguredLessonDuration, normaliseKeyWords, toList, toTextList } from './planViewUtils';
 import { ConsolidatedWeeklyLearnerPlan, DetailedWeeklyLearnerPlan } from './WeeklyLearnerPlanViews';
+import WeeklyPlanReview from './components/WeeklyPlanReview';
 import { fetchLessonSupportNotes, generateLessonSupportNotes, suggestPerformanceIndicators } from '../../../api/staff/lessons';
 import { suggestPerformanceIndicatorsPublic } from '../../../api/public/lessons';
 import LessonPlanTemplateRenderer from './templates/TemplateRenderer';
@@ -2179,7 +2180,7 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
   const [copied, setCopied] = useState(false);
   const [copiedForWord, setCopiedForWord] = useState(false);
   const [showSmartboard, setShowSmartboard] = useState(false);
-  const [weeklyPlanView, setWeeklyPlanView] = useState('detailed');
+  const [weeklyPlanView, setWeeklyPlanView] = useState('review');
   const [isPublishedToPortal, setIsPublishedToPortal] = useState(planData?.is_published || false);
   const [docEditorSeedHtml, setDocEditorSeedHtml] = useState('');
   const editor = usePlanEditor({ planData, planId, onSaved });
@@ -2515,6 +2516,9 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
             <strong>Plan view</strong>
           </div>
           <div className="weekly-plan-format-options">
+            <button type="button" className={weeklyPlanView === 'review' ? 'is-active' : ''} aria-pressed={weeklyPlanView === 'review'} onClick={() => setWeeklyPlanView('review')}>
+              Review workspace
+            </button>
             <button type="button" className={weeklyPlanView === 'detailed' ? 'is-active' : ''} aria-pressed={weeklyPlanView === 'detailed'} onClick={() => setWeeklyPlanView('detailed')}>
               Detailed lessons
             </button>
@@ -2525,7 +2529,45 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
         </div>
       )}
 
-      <div className={`document-viewport${editor.editing ? ' document-viewport--editing' : ''}`} role="region" aria-label="Lesson plan document" tabIndex={0}>
+      {!editor.editing && !savedCustomHtml && weeklyPlanMode && weeklyPlanView === 'review' && (
+        <WeeklyPlanReview
+          title={overview.topic || meta.sub_strand_name || documentTitle}
+          metadata={meta}
+          overview={overview}
+          lessons={lessons}
+          pendingSet={pendingSet}
+          canRegenerate={canRegenerate}
+          isRegenerating={isRegenerating}
+          regeneratingIndex={regeneratingIndex}
+          rateLimitBlocked={rateLimitBlocked}
+          onRegenerateLesson={regenerateDay}
+          onBack={handleBack}
+          backLabel={backLabel || 'Back to Plans'}
+          onSaveDraft={editor.isDirty ? editor.save : undefined}
+          isSavingDraft={editor.saving}
+          hasUnsavedChanges={editor.isDirty}
+          saveStatusLabel={
+            editor.saving
+              ? 'Saving…'
+              : editor.isDirty
+                ? 'Unsaved changes'
+                : planId
+                  ? 'Saved'
+                  : ''
+          }
+          onExport={handleDownloadWord}
+          onFinalize={() => setWeeklyPlanView('detailed')}
+          exportsBlocked={downloadsBlocked}
+        />
+      )}
+
+      <div
+        className={`document-viewport${editor.editing ? ' document-viewport--editing' : ''}`}
+        role="region"
+        aria-label="Lesson plan document"
+        tabIndex={0}
+        hidden={!editor.editing && !savedCustomHtml && weeklyPlanMode && weeklyPlanView === 'review'}
+      >
       {editor.editing ? (
         <GoogleDocsPlanEditor
           initialHtml={savedCustomHtml || docEditorSeedHtml}
