@@ -309,8 +309,10 @@ export default function LessonPlanner({
     (hasRecoverableGeneration ? getProgressFromWeeklyJob(restoredWeeklyJob) : null),
   );
   const [phaseRetryState, setPhaseRetryState] = useState(null);
+  const [autoRetryState, setAutoRetryState] = useState(null);
   const [weeklyPhaseErrors, setWeeklyPhaseErrors] = useState({});
   const generationInFlightRef = useRef(false);
+  const generationAbortRef = useRef(null);
   const [generateErrorAction, setGenerateErrorAction] = useState(null);
 
   // Copilot Assistant State
@@ -1031,13 +1033,19 @@ export default function LessonPlanner({
     });
 
     try {
+      const abortController = new AbortController();
+      generationAbortRef.current = abortController;
+      const stepOptions = {
+        signal: abortController.signal,
+        onRetryStateChange: setAutoRetryState,
+      };
       let response;
       if (payload.weekly_plan) {
         const payloadKey = JSON.stringify({ isPublic, payload });
         const generateWeeklyStep = (stepPayload) => (
           isPublic
-            ? generateLessonPlanPublic(stepPayload)
-            : generateLessonPlan(stepPayload)
+            ? generateLessonPlanPublic(stepPayload, stepOptions)
+            : generateLessonPlan(stepPayload, stepOptions)
         );
         let job = resumeJobOverride?.payloadKey === payloadKey
           ? resumeJobOverride
@@ -1228,6 +1236,12 @@ export default function LessonPlanner({
       );
     } catch (err) {
       updatePublicGenerationStatus(generationHistoryId, 'failed');
+      if (err?.name === 'AbortError') {
+        setGenerateError(null);
+        setGenerateErrorAction(null);
+        setGenerateNotice(null);
+        return;
+      }
       console.error('Lesson plan generation failed:', err);
       const rateLimitErrorMessage = registerAiRateLimit(err);
       const technicalGenerationError = err?.status === 502 || err?.data?.error_code === 'ai_output_invalid';
@@ -1281,7 +1295,9 @@ export default function LessonPlanner({
         setActiveView('generating');
       }
     } finally {
+      generationAbortRef.current = null;
       generationInFlightRef.current = false;
+      setAutoRetryState(null);
       setIsGenerating(false);
     }
   };
@@ -1400,10 +1416,16 @@ export default function LessonPlanner({
     const job = activeWeeklyJob;
     const lesson = job.lessons[lessonIndex];
     if (!lesson?.missing_phases?.includes(phaseName)) return;
+    const abortController = new AbortController();
+    generationAbortRef.current = abortController;
+    const stepOptions = {
+      signal: abortController.signal,
+      onRetryStateChange: setAutoRetryState,
+    };
     const generateWeeklyStep = (stepPayload) => (
       isPublic
-        ? generateLessonPlanPublic(stepPayload)
-        : generateLessonPlan(stepPayload)
+        ? generateLessonPlanPublic(stepPayload, stepOptions)
+        : generateLessonPlan(stepPayload, stepOptions)
     );
 
     setPhaseRetryState({ lessonIndex, phaseName });
@@ -1490,6 +1512,10 @@ export default function LessonPlanner({
         });
       }
     } catch (err) {
+      if (err?.name === 'AbortError') {
+        setGenerateNotice(null);
+        return;
+      }
       console.error('Weekly lesson phase retry failed:', err);
       const rateLimitErrorMessage = registerAiRateLimit(err);
       setGenerateNotice(null);
@@ -1511,6 +1537,8 @@ export default function LessonPlanner({
         progress: nextProgress,
       });
     } finally {
+      generationAbortRef.current = null;
+      setAutoRetryState(null);
       setPhaseRetryState(null);
     }
   };
@@ -2496,11 +2524,64 @@ export default function LessonPlanner({
             )}
           </div>
 
+          {autoRetryState?.active && (
+            <div
+              className="auto-retry-status"
+              role="status"
+              aria-live="polite"
+              style={{
+                marginTop: '1rem',
+                padding: '0.85rem 1rem',
+                borderRadius: '10px',
+                border: '1px solid rgba(245, 158, 11, 0.35)',
+                background: 'rgba(245, 158, 11, 0.1)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '0.45rem',
+                textAlign: 'left',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', fontSize: '0.9rem', fontWeight: 600 }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
+                  <Clock size={15} />
+                  {autoRetryState.reason} — retrying automatically
+                </span>
+                <span>
+                  Retry {autoRetryState.attempt} of {autoRetryState.maxRetries}
+                </span>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.82rem', opacity: 0.9 }}>
+                <span>Step: {String(autoRetryState.step || 'step').replaceAll('_', ' ')}</span>
+                <span>Next attempt in {autoRetryState.secondsRemaining}s</span>
+              </div>
+              <div
+                style={{
+                  width: '100%',
+                  height: '4px',
+                  borderRadius: '999px',
+                  background: 'rgba(255, 255, 255, 0.15)',
+                  overflow: 'hidden',
+                }}
+              >
+                <div
+                  style={{
+                    height: '100%',
+                    width: `${Math.max(0, Math.min(100, ((autoRetryState.totalWaitSeconds - autoRetryState.secondsRemaining) / Math.max(1, autoRetryState.totalWaitSeconds)) * 100))}%`,
+                    background: '#f59e0b',
+                    transition: 'width 0.9s linear',
+                  }}
+                />
+              </div>
+            </div>
+          )}
+
           <div className="generating-cancel-wrap mt-4">
             <button
               type="button"
               className="btn-cancel-generating"
               onClick={() => {
+                generationAbortRef.current?.abort();
+                setAutoRetryState(null);
                 setIsGenerating(false);
                 setActiveView('selector');
               }}

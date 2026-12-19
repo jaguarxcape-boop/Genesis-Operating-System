@@ -51,12 +51,12 @@ export async function fetchCurriculumIndicator(code, { subject, level } = {}) {
  *   that are not being regenerated.
  * @returns {Promise<object>} - Structured document (includes doc_type)
  */
-export async function generateLessonPlanPublic(payload) {
+export async function generateLessonPlanPublic(payload, options = {}) {
   if (payload?.weekly_plan_step) {
     return await postWeeklyLessonPlanStep('/lessons/public/generate-plan/', {
       ...payload,
       visitor_id: getPublicLessonVisitorId(),
-    }, { skipAuth: true });
+    }, { ...options, skipAuth: true });
   }
   const isCoverage = payload?.exemplar_scope === 'all';
   return await apiPost('/lessons/public/generate-plan/', {
