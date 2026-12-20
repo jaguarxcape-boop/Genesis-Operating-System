@@ -30,8 +30,7 @@ export const LESSON_PLAN_STEPS = [
 
 export const LEARNER_NOTES_STEPS = [
   { id: 1, label: 'Material Type' },
-  { id: 2, label: 'Class & Subject' },
-  { id: 5, label: 'Topic' },
+  { id: 2, label: 'Class, Subject & Topic' },
   { id: 6, label: 'Indicators' },
-  { id: 9, label: 'Review & Generate' },
+  { id: 9, label: 'Upload & Generate' },
 ];

@@ -2,7 +2,6 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { usePremiumNotification } from '../../context/PremiumNotificationProvider';
 import { User, Mail, Phone, MapPin, Map, AlertCircle, ShieldCheck, BookOpen, Megaphone, Wallet, ArrowRight } from 'lucide-react';
-import Swal from 'sweetalert2';
 import { motion, AnimatePresence } from 'framer-motion';
 import GenesisLogo from '../../components/GenesisLogo';
 import { PATHS } from '../../routes/paths';
@@ -102,14 +101,6 @@ const AmbassadorApplication = () => {
             
         } catch (error) {
             setLocalError(error.message);
-            Swal.fire({
-                icon: 'error',
-                title: 'Application Error',
-                text: error.message,
-                confirmButtonColor: '#007BFF',
-                background: '#111827',
-                color: '#fff',
-            });
             notify(error.message, 'error');
         } finally {
             setIsLoading(false);

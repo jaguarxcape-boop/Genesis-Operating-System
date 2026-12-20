@@ -30,8 +30,10 @@ from ..pedagogy import build_pedagogy_directive, resolve_subject_domain
 from ..richtext import normalise_note_blocks
 from ..prompting import render_prompt
 from ..source_materials import (
+    MAX_SOURCE_CONTENT_LENGTH,
     apply_teacher_source_material_to_plan,
     build_indicator_source_context,
+    build_learner_notes_source_directive,
     build_teacher_source_directive,
     normalize_indicator_source_material,
     normalize_teacher_source_material,
@@ -824,8 +826,29 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                 practices_formatted=practices_formatted,
                 approved_performance_indicators=approved_performance_indicators,
             )
-
-        system_prompt = f'{system_prompt}\n\n{teacher_source_directive}'
+            study_notes_sources = []
+            raw_by_code = request.data.get('indicator_source_materials_by_code')
+            if isinstance(raw_by_code, dict):
+                for entry in raw_by_code.values():
+                    if not isinstance(entry, dict):
+                        continue
+                    content = str(entry.get('content') or '').strip()
+                    if not content:
+                        continue
+                    if len(content) > MAX_SOURCE_CONTENT_LENGTH:
+                        return Response(
+                            {'error': f'Uploaded source content cannot exceed {MAX_SOURCE_CONTENT_LENGTH:,} characters.'},
+                            status=status.HTTP_400_BAD_REQUEST,
+                        )
+                    files = entry.get('files') if isinstance(entry.get('files'), list) else []
+                    study_notes_sources.append({'files': files, 'content': content})
+            notes_source_directive = build_learner_notes_source_directive(
+                teacher_source_material,
+                extra_sources=study_notes_sources,
+            )
+            system_prompt = f'{system_prompt}\n\n{notes_source_directive}'
+        else:
+            system_prompt = f'{system_prompt}\n\n{teacher_source_directive}'
 
         # 4. Generate AI lesson plan
         parsed_plan = None
@@ -873,6 +896,7 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                     prompt=user_prompt,
                     system_message=system_prompt,
                     temperature=0.2,
+                    max_tokens=8192 if doc_type == GeneratedLessonPlan.DOC_TYPE_LEARNER_NOTES else None,
                     provider_override=AIService.PROVIDER_OPENROUTER,
                 )
             except Exception as exc:

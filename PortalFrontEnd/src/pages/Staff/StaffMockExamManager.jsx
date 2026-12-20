@@ -1,61 +1,59 @@
 import React, { useState } from 'react';
-import { 
-  BarChart3, 
-  BookOpen, 
+import { motion } from 'framer-motion';
+import {
+  BarChart3,
+  BookOpen,
   LineChart,
   Users
 } from 'lucide-react';
+import { PageHeader, Tabs, TabsList, TabsTrigger, TabsContent } from '../../components/ui';
+import { fadeSlideUp, pageTransition } from '../../motion/presets';
 import MockSessions from '../Admin/MockSessions';
 import MockAnalytics from '../Admin/MockAnalytics';
 import MockStudentProgress from '../Admin/MockStudentProgress';
-import '../Admin/MockExamManager.css';
-  
+
 export default function StaffMockExamManager() {
-  const [activeTab, setActiveTab] = useState('sessions'); // Default to sessions
+  const [activeTab, setActiveTab] = useState('sessions');
 
   return (
-    <div className="mock-manager-container">
-      <header className="mock-header-premium">
-        <div className="header-info">
-          <div className="icon-wrapper">
-            <BarChart3 size={28} />
-          </div>
-          <div className="text-wrapper">
-            <h1>Mock Examination Dashboard</h1>
-            <p>Analyze performance patterns and track student readiness within your department and assigned classes.</p>
-          </div>
-        </div>
-      </header>
+    <motion.div
+      {...pageTransition}
+      className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8"
+    >
+      <PageHeader
+        title="Mock Examination Dashboard"
+        description="Analyze performance patterns and track student readiness within your department and assigned classes."
+        icon={BarChart3}
+      />
 
-      <div className="mock-tabs">
-        <div 
-          className={`mock-tab ${activeTab === 'sessions' ? 'active' : ''}`}
-          onClick={() => setActiveTab('sessions')}
-        >
-          <BookOpen size={18} />
-          Mock Sessions
-        </div>
-        <div 
-          className={`mock-tab ${activeTab === 'analytics' ? 'active' : ''}`}
-          onClick={() => setActiveTab('analytics')}
-        >
-          <LineChart size={18} />
-          Performance Insights
-        </div>
-        <div 
-          className={`mock-tab ${activeTab === 'student-progress' ? 'active' : ''}`}
-          onClick={() => setActiveTab('student-progress')}
-        >
-          <Users size={18} />
-          Student Progress
-        </div>
-      </div>
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <TabsList className="w-full justify-start overflow-x-auto sm:w-auto">
+          <TabsTrigger value="sessions" className="gap-2">
+            <BookOpen size={16} />
+            <span>Mock Sessions</span>
+          </TabsTrigger>
+          <TabsTrigger value="analytics" className="gap-2">
+            <LineChart size={16} />
+            <span>Performance Insights</span>
+          </TabsTrigger>
+          <TabsTrigger value="student-progress" className="gap-2">
+            <Users size={16} />
+            <span>Student Progress</span>
+          </TabsTrigger>
+        </TabsList>
 
-      <div className="mock-content">
-        {activeTab === 'sessions' && <MockSessions readOnly={true} />}
-        {activeTab === 'analytics' && <MockAnalytics />}
-        {activeTab === 'student-progress' && <MockStudentProgress />}
-      </div>
-    </div>
+        <motion.div key={activeTab} {...fadeSlideUp} className="mt-4">
+          <TabsContent value="sessions" className="mt-0">
+            <MockSessions readOnly={true} />
+          </TabsContent>
+          <TabsContent value="analytics" className="mt-0">
+            <MockAnalytics />
+          </TabsContent>
+          <TabsContent value="student-progress" className="mt-0">
+            <MockStudentProgress />
+          </TabsContent>
+        </motion.div>
+      </Tabs>
+    </motion.div>
   );
 }

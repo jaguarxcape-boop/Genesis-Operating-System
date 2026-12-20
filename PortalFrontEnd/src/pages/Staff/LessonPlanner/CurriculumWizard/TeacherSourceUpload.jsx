@@ -1,13 +1,20 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ChevronLeft,
   ChevronRight,
+  Download,
   FileImage,
   FileText,
   LoaderCircle,
+  Maximize2,
   RefreshCw,
+  RotateCcw,
   Trash2,
   Upload,
+  X,
+  ZoomIn,
+  ZoomOut,
 } from 'lucide-react';
 import NetlifyErrorBar from '../components/NetlifyErrorBar';
 import { extractLessonSourceMaterial } from '../../../../api/lessonPlanRequests';
@@ -31,17 +38,132 @@ function createSourceId() {
     : `source-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
-function SourceImagePreview({ file, filename }) {
-  const imageRef = useRef(null);
+function SourceImagePreview({ file, filename, enableMagnifier = false, enableTouchZoom = false }) {
+  const [objectUrl, setObjectUrl] = useState('');
+  const [loupe, setLoupe] = useState(null);
+  const [zoomLevel, setZoomLevel] = useState(1);
+  const imgRef = useRef(null);
+  const lastTapRef = useRef(0);
 
   useEffect(() => {
-    if (!file || !imageRef.current) return undefined;
-    const objectUrl = URL.createObjectURL(file);
-    imageRef.current.src = objectUrl;
-    return () => URL.revokeObjectURL(objectUrl);
+    if (!(file instanceof Blob)) {
+      setObjectUrl('');
+      return undefined;
+    }
+    const url = URL.createObjectURL(file);
+    setObjectUrl(url);
+    return () => URL.revokeObjectURL(url);
   }, [file]);
 
-  return <img ref={imageRef} alt={`Uploaded source: ${filename}`} loading="lazy" />;
+  useEffect(() => {
+    setZoomLevel(1);
+  }, [objectUrl]);
+
+  if (!objectUrl) return null;
+
+  const zoom = 2.5;
+  const lensSize = 156;
+
+  const handleMouseMove = (event) => {
+    if (!enableMagnifier || zoomLevel > 1 || !imgRef.current) return;
+    const rect = imgRef.current.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const x = Math.min(Math.max(0, event.clientX - rect.left), rect.width);
+    const y = Math.min(Math.max(0, event.clientY - rect.top), rect.height);
+    setLoupe({
+      x,
+      y,
+      width: rect.width,
+      height: rect.height,
+    });
+  };
+
+  const handleTouchEnd = (event) => {
+    if (!enableTouchZoom || event.changedTouches?.length !== 1) return;
+    const now = Date.now();
+    if (now - lastTapRef.current < 300) {
+      setZoomLevel((current) => (current > 1 ? 1 : 2.5));
+      lastTapRef.current = 0;
+    } else {
+      lastTapRef.current = now;
+    }
+  };
+
+  return (
+    <>
+      <div
+        className={`source-upload-image-stage${enableMagnifier && zoomLevel === 1 ? ' has-magnifier' : ''}${zoomLevel > 1 ? ' is-zoomed' : ''}`}
+        onMouseMove={handleMouseMove}
+        onMouseLeave={() => setLoupe(null)}
+        onTouchEnd={handleTouchEnd}
+      >
+        <img
+          ref={imgRef}
+          src={objectUrl}
+          alt={`Uploaded source: ${filename}`}
+          style={zoomLevel > 1 ? { transform: `scale(${zoomLevel})`, transformOrigin: 'top center' } : undefined}
+        />
+        {enableMagnifier && zoomLevel === 1 && loupe && (
+          <div
+            className="source-upload-magnifier-lens"
+            aria-hidden="true"
+            style={{
+              width: `${lensSize}px`,
+              height: `${lensSize}px`,
+              left: `${loupe.x - lensSize / 2}px`,
+              top: `${loupe.y - lensSize / 2}px`,
+              backgroundImage: `url("${objectUrl}")`,
+              backgroundSize: `${loupe.width * zoom}px ${loupe.height * zoom}px`,
+              backgroundPosition: `${-(loupe.x * zoom - lensSize / 2)}px ${-(loupe.y * zoom - lensSize / 2)}px`,
+            }}
+          />
+        )}
+      </div>
+      {enableTouchZoom && (
+        <div className="source-upload-zoom-bar" role="group" aria-label="Image zoom controls">
+          <button
+            type="button"
+            className="source-upload-zoom-btn"
+            onClick={() => setZoomLevel((z) => Math.max(1, Number((z - 0.5).toFixed(1))))}
+            disabled={zoomLevel <= 1}
+            aria-label="Zoom out"
+          >
+            <ZoomOut size={16} aria-hidden="true" />
+          </button>
+          <span className="source-upload-zoom-level" aria-live="polite">{Math.round(zoomLevel * 100)}%</span>
+          <button
+            type="button"
+            className="source-upload-zoom-btn"
+            onClick={() => setZoomLevel((z) => Math.min(3, Number((z + 0.5).toFixed(1))))}
+            disabled={zoomLevel >= 3}
+            aria-label="Zoom in"
+          >
+            <ZoomIn size={16} aria-hidden="true" />
+          </button>
+          {zoomLevel > 1 && (
+            <button
+              type="button"
+              className="source-upload-zoom-btn"
+              onClick={() => setZoomLevel(1)}
+              aria-label="Reset zoom"
+            >
+              <RotateCcw size={15} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      )}
+      <a
+        href={objectUrl}
+        download={filename || 'uploaded-image'}
+        className="source-upload-image-download"
+        aria-label={`Download ${filename || 'image'}`}
+        title={`Download ${filename || 'image'}`}
+      >
+        <Download size={16} aria-hidden="true" />
+        <span>Download</span>
+      </a>
+    </>
+  );
 }
 
 function buildCombinedContent(sources, contentKey = 'content') {
@@ -104,6 +226,12 @@ export default function TeacherSourceUpload({
   const [isRemovingSource, setIsRemovingSource] = useState(false);
   const [replacementTargetIndex, setReplacementTargetIndex] = useState(null);
   const [activeSourceIndex, setActiveSourceIndex] = useState(0);
+  const [isDraggingOver, setIsDraggingOver] = useState(false);
+  const [lightboxImage, setLightboxImage] = useState(null);
+  const dragDepthRef = useRef(0);
+  const lightboxCloseRef = useRef(null);
+  const lastFocusedBeforeLightboxRef = useRef(null);
+  const touchSwipeRef = useRef(null);
   const [error, setError] = useState('');
   const [errorAction, setErrorAction] = useState(null);
   const [statusMessage, setStatusMessage] = useState('');
@@ -116,23 +244,80 @@ export default function TeacherSourceUpload({
   const onPreviewChangeRef = useRef(onPreviewChange);
   onPreviewChangeRef.current = onPreviewChange;
   const savedImageFilesRef = useRef(new Map());
+  const storageDraftId = draftId || 'public-lesson-source';
   const removingSourceRef = useRef(false);
   const isBusy = isExtracting || retryingIndex !== null || isRemovingSource;
   const activeSource = sourceItems[activeSourceIndex];
+  const activeSourceFile = activeSource
+    ? (activeSource.file || (activeSource.sourceId ? savedImageFilesRef.current.get(activeSource.sourceId) : null))
+    : null;
   const selectedImages = selectedFiles.filter((file) => IMAGE_EXTENSIONS.test(file.name));
   const selectedImage = selectedImages[selectedImageIndex];
 
   useEffect(() => {
+    if (!lightboxImage) {
+      if (lastFocusedBeforeLightboxRef.current instanceof HTMLElement) {
+        lastFocusedBeforeLightboxRef.current.focus();
+        lastFocusedBeforeLightboxRef.current = null;
+      }
+      return undefined;
+    }
+    if (!lastFocusedBeforeLightboxRef.current) {
+      lastFocusedBeforeLightboxRef.current = document.activeElement;
+    }
+    const focusTimer = window.requestAnimationFrame(() => {
+      lightboxCloseRef.current?.focus();
+    });
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setLightboxImage(null);
+      } else if (event.key === 'ArrowLeft' && lightboxImage.images?.length > 1) {
+        setLightboxImage((current) => (current ? { ...current, index: Math.max(0, current.index - 1) } : null));
+      } else if (event.key === 'ArrowRight' && lightboxImage.images?.length > 1) {
+        setLightboxImage((current) => (current
+          ? { ...current, index: Math.min(current.images.length - 1, current.index + 1) }
+          : null));
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.cancelAnimationFrame(focusTimer);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [lightboxImage]);
+
+  const handleSwipeTouchStart = (event) => {
+    if (event.touches?.length !== 1) return;
+    touchSwipeRef.current = {
+      x: event.touches[0].clientX,
+      y: event.touches[0].clientY,
+    };
+  };
+
+  const handleSwipeTouchEnd = (event, onPrev, onNext) => {
+    const start = touchSwipeRef.current;
+    touchSwipeRef.current = null;
+    if (!start || event.changedTouches?.length !== 1) return;
+    const dx = event.changedTouches[0].clientX - start.x;
+    const dy = event.changedTouches[0].clientY - start.y;
+    if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      if (dx > 0) onPrev?.();
+      else onNext?.();
+    }
+  };
+
+  useEffect(() => {
     let cancelled = false;
-    if (!draftId || !sourceItems.some((source) => (
+    if (!sourceItems.some((source) => (
       source.sourceId &&
       !source.file &&
+      !savedImageFilesRef.current.has(source.sourceId) &&
       IMAGE_EXTENSIONS.test(source.filename || '')
     ))) {
       return undefined;
     }
 
-    getLessonPlanDraftImages(draftId)
+    getLessonPlanDraftImages(storageDraftId)
       .then((images) => {
         if (cancelled) return;
         const filesBySourceId = new Map(
@@ -160,47 +345,99 @@ export default function TeacherSourceUpload({
       });
 
     return () => { cancelled = true; };
-  }, [draftId, sourceItems]);
+  }, [storageDraftId, sourceItems]);
 
-  const handleFileSelection = (event) => {
-    const files = Array.from(event.target.files || []);
-    setSelectedFiles(files);
-    setSelectedImageIndex(0);
+  const processIncomingFiles = (incomingFiles, { append = false } = {}) => {
+    const validIncoming = Array.from(incomingFiles || []);
+    if (!validIncoming.length) return;
+
     setError('');
     setErrorAction(null);
     setStatusMessage('');
 
-    const invalidFile = files.find((file) => !ACCEPTED_EXTENSIONS.test(file.name));
+    const invalidFile = validIncoming.find((file) => !ACCEPTED_EXTENSIONS.test(file.name));
     if (invalidFile) {
       setError(`${invalidFile.name} is not a supported file. Choose PDF, DOCX, JPG, or PNG.`);
       setErrorAction({ label: 'Choose files', onClick: () => fileInputRef.current?.click() });
-      setSelectedFiles([]);
-      event.target.value = '';
       return;
     }
-    const documentCount = files.filter((file) => !IMAGE_EXTENSIONS.test(file.name)).length;
-    if (documentCount > MAX_DOCUMENTS) {
-      setError(`Choose no more than ${MAX_DOCUMENTS} PDF or DOCX documents.`);
-      setErrorAction({ label: 'Choose files', onClick: () => fileInputRef.current?.click() });
-      setSelectedFiles([]);
-      event.target.value = '';
-      return;
-    }
-    const imageCount = files.filter((file) => IMAGE_EXTENSIONS.test(file.name)).length;
-    if (imageCount > MAX_IMAGES) {
-      setError(`Choose no more than ${MAX_IMAGES} JPG or PNG images.`);
-      setErrorAction({ label: 'Choose files', onClick: () => fileInputRef.current?.click() });
-      setSelectedFiles([]);
-      event.target.value = '';
-      return;
-    }
-    const oversizedFile = files.find((file) => file.size > MAX_FILE_BYTES);
+    const oversizedFile = validIncoming.find((file) => file.size > MAX_FILE_BYTES);
     if (oversizedFile) {
       setError(`${oversizedFile.name} is larger than the 10 MB limit.`);
       setErrorAction({ label: 'Choose files', onClick: () => fileInputRef.current?.click() });
-      setSelectedFiles([]);
-      event.target.value = '';
+      return;
     }
+
+    const baseFiles = append ? selectedFiles : [];
+    const seen = new Set(baseFiles.map((f) => `${f.name}:${f.size}:${f.lastModified}`));
+    const merged = [...baseFiles];
+    validIncoming.forEach((f) => {
+      const key = `${f.name}:${f.size}:${f.lastModified}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        merged.push(f);
+      }
+    });
+
+    const documentCount = merged.filter((file) => !IMAGE_EXTENSIONS.test(file.name)).length;
+    if (documentCount > MAX_DOCUMENTS) {
+      setError(`Choose no more than ${MAX_DOCUMENTS} PDF or DOCX documents.`);
+      setErrorAction({ label: 'Choose files', onClick: () => fileInputRef.current?.click() });
+      return;
+    }
+    const imageCount = merged.filter((file) => IMAGE_EXTENSIONS.test(file.name)).length;
+    if (imageCount > MAX_IMAGES) {
+      setError(`Choose no more than ${MAX_IMAGES} JPG or PNG images.`);
+      setErrorAction({ label: 'Choose files', onClick: () => fileInputRef.current?.click() });
+      return;
+    }
+
+    setSelectedFiles(merged);
+    const firstNewImageIdx = merged.findIndex((f) => IMAGE_EXTENSIONS.test(f.name));
+    setSelectedImageIndex(firstNewImageIdx >= 0 ? 0 : 0);
+  };
+
+  const handleFileSelection = (event) => {
+    const files = Array.from(event.target.files || []);
+    processIncomingFiles(files, { append: selectedFiles.length > 0 });
+    event.target.value = '';
+  };
+
+  const handleDragEnter = (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (isBusy) return;
+    dragDepthRef.current += 1;
+    setIsDraggingOver(true);
+  };
+
+  const handleDragOver = (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (isBusy) return;
+    if (event.dataTransfer) {
+      event.dataTransfer.dropEffect = 'copy';
+    }
+    if (!isDraggingOver) setIsDraggingOver(true);
+  };
+
+  const handleDragLeave = (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
+    if (dragDepthRef.current === 0) {
+      setIsDraggingOver(false);
+    }
+  };
+
+  const handleDrop = (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    dragDepthRef.current = 0;
+    setIsDraggingOver(false);
+    if (isBusy) return;
+    const droppedFiles = Array.from(event.dataTransfer?.files || []);
+    processIncomingFiles(droppedFiles, { append: selectedFiles.length > 0 });
   };
 
   const handleRemoveSelectedFile = (fileIndex) => {
@@ -234,10 +471,12 @@ export default function TeacherSourceUpload({
         savedImageFilesRef.current.get(source.sourceId) !== source.file
       ),
     );
+    imageSources.forEach((source) => {
+      savedImageFilesRef.current.set(source.sourceId, source.file);
+    });
     try {
       await Promise.all(imageSources.map(async (source) => {
-        await saveLessonPlanDraftImage(draftId, source.sourceId, source.file);
-        savedImageFilesRef.current.set(source.sourceId, source.file);
+        await saveLessonPlanDraftImage(storageDraftId, source.sourceId, source.file);
       }));
     } catch (storageError) {
       setError(
@@ -442,8 +681,8 @@ export default function TeacherSourceUpload({
     setStatusMessage(`Removing ${sourceToRemove.filename}...`);
 
     try {
-      if (draftId && sourceToRemove.sourceId && IMAGE_EXTENSIONS.test(sourceToRemove.filename || '')) {
-        await deleteLessonPlanDraftImages(draftId, [sourceToRemove.sourceId]);
+      if (sourceToRemove.sourceId && IMAGE_EXTENSIONS.test(sourceToRemove.filename || '')) {
+        await deleteLessonPlanDraftImages(storageDraftId, [sourceToRemove.sourceId]);
       }
 
       const currentSources = sourceItemsRef.current;
@@ -483,8 +722,8 @@ export default function TeacherSourceUpload({
       .filter(Boolean);
     onPreviewChange(null);
     savedImageFilesRef.current.clear();
-    if (draftId && sourceIds.length) {
-      deleteLessonPlanDraftImages(draftId, sourceIds).catch((storageError) => {
+    if (sourceIds.length) {
+      deleteLessonPlanDraftImages(storageDraftId, sourceIds).catch((storageError) => {
         setError(
           storageError?.message ||
           'Could not remove uploaded images from this browser.',
@@ -492,7 +731,7 @@ export default function TeacherSourceUpload({
         setErrorAction({
           label: 'Retry cleanup',
           onClick: () => {
-            deleteLessonPlanDraftImages(draftId, sourceIds)
+            deleteLessonPlanDraftImages(storageDraftId, sourceIds)
               .then(() => setError(''))
               .catch((retryError) => {
                 setError(
@@ -514,8 +753,22 @@ export default function TeacherSourceUpload({
   };
 
   return (
-    <section className="source-upload-panel" aria-label="Upload source files">
-      <div className="source-upload-controls">
+    <section
+      className={`source-upload-panel${isDraggingOver ? ' is-drag-over' : ''}`}
+      aria-label="Upload source files"
+      onDragEnter={handleDragEnter}
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+    >
+      <div
+        className={`source-upload-dropzone${isDraggingOver ? ' is-drag-over' : ''}`}
+        onClick={(event) => {
+          if (isBusy) return;
+          if (event.target.closest('label, button')) return;
+          fileInputRef.current?.click();
+        }}
+      >
         <input
           ref={fileInputRef}
           id={`${inputPrefix}-files`}
@@ -527,66 +780,81 @@ export default function TeacherSourceUpload({
           disabled={isBusy}
           aria-describedby={`${inputPrefix}-help`}
         />
+        <div className="source-upload-dropzone-icon" aria-hidden="true">
+          <Upload size={22} />
+        </div>
+        <div className="source-upload-dropzone-copy">
+          <strong>{isDraggingOver ? 'Drop files here to upload' : 'Drag & drop files here, or browse'}</strong>
+          <p id={`${inputPrefix}-help`} className="source-upload-help">
+            Up to {MAX_DOCUMENTS} PDF/DOCX and {MAX_IMAGES} JPG/PNG images · 10 MB max each
+          </p>
+        </div>
         <label className="source-upload-picker" htmlFor={`${inputPrefix}-files`}>
-          <Upload size={17} aria-hidden="true" />
+          <Upload size={16} aria-hidden="true" />
           <span>Choose files</span>
         </label>
-        <p id={`${inputPrefix}-help`} className="source-upload-help">
-          {MAX_DOCUMENTS} PDF/DOCX · {MAX_IMAGES} JPG/PNG · 10 MB max each
-        </p>
       </div>
 
       {selectedFiles.length > 0 && (
         <div className="source-upload-selection-preview">
-          {selectedImage && (
-            <>
-              <div className="source-upload-image-frame">
-                <SourceImagePreview file={selectedImage} filename={selectedImage.name} />
-              </div>
-              {selectedImages.length > 1 && (
-                <div className="source-upload-slide-nav">
+          <div className="source-upload-thumb-grid" aria-label="Selected files preview">
+            {selectedFiles.map((file, index) => {
+              const isImg = IMAGE_EXTENSIONS.test(file.name);
+              const imgIndex = isImg
+                ? selectedFiles.slice(0, index).filter((f) => IMAGE_EXTENSIONS.test(f.name)).length
+                : -1;
+              return (
+                <div
+                  key={`${file.name}-${file.lastModified}-${file.size}-${index}`}
+                  className={`source-upload-thumb-card${isImg && imgIndex === selectedImageIndex ? ' is-active' : ''}`}
+                  onClick={() => {
+                    if (isImg) {
+                      const targetIdx = imgIndex >= 0 ? imgIndex : 0;
+                      setSelectedImageIndex(targetIdx);
+                      setLightboxImage({ images: selectedImages, index: targetIdx });
+                    }
+                  }}
+                >
+                  {isImg ? (
+                    <div className="source-upload-thumb-img">
+                      <SourceImagePreview file={file} filename={file.name} />
+                      <button
+                        type="button"
+                        className="source-upload-thumb-expand"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          const targetIdx = imgIndex >= 0 ? imgIndex : 0;
+                          setSelectedImageIndex(targetIdx);
+                          setLightboxImage({ images: selectedImages, index: targetIdx });
+                        }}
+                        title="Pop up image"
+                        aria-label={`Pop up ${file.name}`}
+                      >
+                        <Maximize2 size={12} aria-hidden="true" />
+                        <span>Pop up</span>
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="source-upload-thumb-doc">
+                      <FileText size={24} aria-hidden="true" />
+                    </div>
+                  )}
+                  <span className="source-upload-thumb-name" title={file.name}>{file.name}</span>
                   <button
                     type="button"
-                    className="source-upload-slide-arrow"
-                    onClick={() => setSelectedImageIndex((index) => Math.max(0, index - 1))}
-                    disabled={selectedImageIndex === 0 || isBusy}
-                    aria-label="Previous image"
-                  >
-                    <ChevronLeft size={18} aria-hidden="true" />
-                  </button>
-                  <span aria-live="polite">{selectedImageIndex + 1} of {selectedImages.length}</span>
-                  <button
-                    type="button"
-                    className="source-upload-slide-arrow"
-                    onClick={() => setSelectedImageIndex((index) => Math.min(selectedImages.length - 1, index + 1))}
-                    disabled={selectedImageIndex >= selectedImages.length - 1 || isBusy}
-                    aria-label="Next image"
-                  >
-                    <ChevronRight size={18} aria-hidden="true" />
-                  </button>
-                </div>
-              )}
-            </>
-          )}
-          <div className="source-upload-selected-files">
-            <strong>Selected files</strong>
-            <ul>
-              {selectedFiles.map((file, index) => (
-                <li key={`${file.name}-${file.lastModified}-${file.size}-${index}`}>
-                  <span>{file.name}</span>
-                  <button
-                    type="button"
-                    className="source-upload-remove"
-                    onClick={() => handleRemoveSelectedFile(index)}
+                    className="source-upload-thumb-remove"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      handleRemoveSelectedFile(index);
+                    }}
                     disabled={isBusy}
                     aria-label={`Remove ${file.name} from selected files`}
                   >
-                    <Trash2 size={16} aria-hidden="true" />
-                    <span>Remove</span>
+                    <Trash2 size={14} aria-hidden="true" />
                   </button>
-                </li>
-              ))}
-            </ul>
+                </div>
+              );
+            })}
           </div>
           <button
             type="button"
@@ -623,44 +891,6 @@ export default function TeacherSourceUpload({
 
           {sourceItems.length > 0 ? (
             <>
-              <div className="source-upload-slide-nav">
-                <button
-                  type="button"
-                  className="source-upload-slide-arrow"
-                  onClick={() => setActiveSourceIndex((index) => Math.max(0, index - 1))}
-                  disabled={activeSourceIndex === 0 || isBusy}
-                  aria-label="Previous source"
-                >
-                  <ChevronLeft size={18} aria-hidden="true" />
-                </button>
-                <span aria-live="polite">Source {activeSourceIndex + 1} of {sourceItems.length}</span>
-                <button
-                  type="button"
-                  className="source-upload-slide-arrow"
-                  onClick={() => setActiveSourceIndex((index) => Math.min(sourceItems.length - 1, index + 1))}
-                  disabled={activeSourceIndex >= sourceItems.length - 1 || isBusy}
-                  aria-label="Next source"
-                >
-                  <ChevronRight size={18} aria-hidden="true" />
-                </button>
-              </div>
-
-              <div className="source-upload-slide-tabs" aria-label="Choose a source to preview">
-                {sourceItems.map((source, index) => (
-                  <button
-                    key={`${source.index}-${source.filename}`}
-                    type="button"
-                    className={`source-upload-slide-tab${index === activeSourceIndex ? ' is-active' : ''}${source.status === 'failed' ? ' is-failed' : ''}`}
-                    onClick={() => setActiveSourceIndex(index)}
-                    aria-label={`Source ${index + 1}: ${source.filename}, ${source.status}`}
-                    aria-current={index === activeSourceIndex ? 'step' : undefined}
-                    disabled={isBusy}
-                  >
-                    {index + 1}
-                  </button>
-                ))}
-              </div>
-
               {activeSource && (
                 <article className="source-upload-slide" aria-label={`Preview of ${activeSource.filename}`}>
                   <div className="source-upload-slide-heading">
@@ -687,14 +917,44 @@ export default function TeacherSourceUpload({
                     </div>
                   </div>
 
-                  <div className={`source-upload-slide-content${activeSource.kind === 'image' ? ' has-image' : ''}`}>
-                    {activeSource.kind === 'image' && (
-                      <div className="source-upload-image-frame">
-                        {activeSource.file
-                          ? <SourceImagePreview file={activeSource.file} filename={activeSource.filename} />
+                  <div className={`source-upload-slide-content${(activeSource.kind === 'image' || IMAGE_EXTENSIONS.test(activeSource.filename || '')) ? ' has-image' : ''}`}>
+                    {(activeSource.kind === 'image' || IMAGE_EXTENSIONS.test(activeSource.filename || '')) && (
+                      <div
+                        className="source-upload-image-frame"
+                        onTouchStart={handleSwipeTouchStart}
+                        onTouchEnd={(event) => handleSwipeTouchEnd(
+                          event,
+                          () => setActiveSourceIndex((index) => Math.max(0, index - 1)),
+                          () => setActiveSourceIndex((index) => Math.min(sourceItems.length - 1, index + 1)),
+                        )}
+                      >
+                        {sourceItems.length > 1 && (
+                          <button
+                            type="button"
+                            className="source-upload-carousel-btn is-prev"
+                            onClick={() => setActiveSourceIndex((index) => Math.max(0, index - 1))}
+                            disabled={activeSourceIndex === 0 || isBusy}
+                            aria-label="Previous source"
+                          >
+                            <ChevronLeft size={20} aria-hidden="true" />
+                          </button>
+                        )}
+                        {activeSourceFile
+                          ? <SourceImagePreview file={activeSourceFile} filename={activeSource.filename} enableMagnifier />
                           : <div className="source-upload-image-missing">
                             The image file is not saved with this draft. Your extracted text is saved; re-upload the image to view or retry it.
                           </div>}
+                        {sourceItems.length > 1 && (
+                          <button
+                            type="button"
+                            className="source-upload-carousel-btn is-next"
+                            onClick={() => setActiveSourceIndex((index) => Math.min(sourceItems.length - 1, index + 1))}
+                            disabled={activeSourceIndex >= sourceItems.length - 1 || isBusy}
+                            aria-label="Next source"
+                          >
+                            <ChevronRight size={20} aria-hidden="true" />
+                          </button>
+                        )}
                       </div>
                     )}
                     <div className="source-upload-extracted-content">
@@ -747,6 +1007,44 @@ export default function TeacherSourceUpload({
                   </div>
                 </article>
               )}
+
+              <div className="source-upload-slide-nav">
+                <button
+                  type="button"
+                  className="source-upload-slide-arrow"
+                  onClick={() => setActiveSourceIndex((index) => Math.max(0, index - 1))}
+                  disabled={activeSourceIndex === 0 || isBusy}
+                  aria-label="Previous source"
+                >
+                  <ChevronLeft size={18} aria-hidden="true" />
+                </button>
+                <span aria-live="polite">Source {activeSourceIndex + 1} of {sourceItems.length}</span>
+                <button
+                  type="button"
+                  className="source-upload-slide-arrow"
+                  onClick={() => setActiveSourceIndex((index) => Math.min(sourceItems.length - 1, index + 1))}
+                  disabled={activeSourceIndex >= sourceItems.length - 1 || isBusy}
+                  aria-label="Next source"
+                >
+                  <ChevronRight size={18} aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className="source-upload-slide-tabs" aria-label="Choose a source to preview">
+                {sourceItems.map((source, index) => (
+                  <button
+                    key={`${source.index}-${source.filename}`}
+                    type="button"
+                    className={`source-upload-slide-tab${index === activeSourceIndex ? ' is-active' : ''}${source.status === 'failed' ? ' is-failed' : ''}`}
+                    onClick={() => setActiveSourceIndex(index)}
+                    aria-label={`Source ${index + 1}: ${source.filename}, ${source.status}`}
+                    aria-current={index === activeSourceIndex ? 'step' : undefined}
+                    disabled={isBusy}
+                  >
+                    {index + 1}
+                  </button>
+                ))}
+              </div>
             </>
           ) : (
             <div className="source-upload-preview-legacy">
@@ -778,6 +1076,81 @@ export default function TeacherSourceUpload({
         onChange={handleReplacementSelection}
         aria-label="Choose a replacement image"
       />
+      {lightboxImage && (() => {
+        const activeList = lightboxImage.images?.length ? lightboxImage.images : [];
+        const activeIdx = Math.min(Math.max(0, lightboxImage.index || 0), Math.max(0, activeList.length - 1));
+        const activeFile = activeList[activeIdx] || lightboxImage.file;
+        const activeName = activeFile?.name || lightboxImage.filename || 'Image preview';
+        const hasMultiple = activeList.length > 1;
+        return createPortal(
+          <div
+            className="source-upload-lightbox-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Image preview: ${activeName}`}
+            onClick={() => setLightboxImage(null)}
+          >
+            <div className="source-upload-lightbox-dialog" onClick={(event) => event.stopPropagation()}>
+              <header className="source-upload-lightbox-header">
+                <div className="source-upload-lightbox-title">
+                  <strong>{activeName}</strong>
+                  {activeList.length > 0 && (
+                    <span className="source-upload-lightbox-count" aria-live="polite">
+                      {activeIdx + 1} of {activeList.length}
+                    </span>
+                  )}
+                </div>
+                <button
+                  ref={lightboxCloseRef}
+                  type="button"
+                  className="source-upload-lightbox-close"
+                  onClick={() => setLightboxImage(null)}
+                  aria-label="Close image preview"
+                >
+                  <X size={18} aria-hidden="true" />
+                </button>
+              </header>
+              <div
+                className="source-upload-lightbox-body"
+                onTouchStart={handleSwipeTouchStart}
+                onTouchEnd={(event) => {
+                  if (!hasMultiple) return;
+                  handleSwipeTouchEnd(
+                    event,
+                    () => setLightboxImage((current) => (current ? { ...current, index: Math.max(0, current.index - 1) } : null)),
+                    () => setLightboxImage((current) => (current ? { ...current, index: Math.min(current.images.length - 1, current.index + 1) } : null)),
+                  );
+                }}
+              >
+                {hasMultiple && (
+                  <button
+                    type="button"
+                    className="source-upload-lightbox-nav source-upload-lightbox-prev"
+                    onClick={() => setLightboxImage((current) => (current ? { ...current, index: Math.max(0, current.index - 1) } : null))}
+                    disabled={activeIdx === 0}
+                    aria-label="Previous image"
+                  >
+                    <ChevronLeft size={22} aria-hidden="true" />
+                  </button>
+                )}
+                <SourceImagePreview file={activeFile} filename={activeName} enableMagnifier enableTouchZoom />
+                {hasMultiple && (
+                  <button
+                    type="button"
+                    className="source-upload-lightbox-nav source-upload-lightbox-next"
+                    onClick={() => setLightboxImage((current) => (current ? { ...current, index: Math.min(current.images.length - 1, current.index + 1) } : null))}
+                    disabled={activeIdx >= activeList.length - 1}
+                    aria-label="Next image"
+                  >
+                    <ChevronRight size={22} aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>,
+          document.body,
+        );
+      })()}
     </section>
   );
 }

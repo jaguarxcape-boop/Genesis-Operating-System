@@ -241,7 +241,7 @@ export default function Step5Indicators(props) {
                                 </span>
                                 <span className="mobile-indicator-check" aria-hidden="true">{selected && <Check size={15} strokeWidth={3} />}</span>
                               </label>
-                              {selected && (
+                              {selected && !props.isLearnerNotes && (
                                 <div className="mobile-performance-indicators">
                                   <div className="mobile-performance-heading">
                                     <strong>Lesson performance indicators {props.requiresPerformanceIndicators ? '(Required)' : '(Optional)'}</strong>
@@ -430,7 +430,7 @@ export default function Step5Indicators(props) {
                     inline
                     error={props.docType === 'coverage_plan'
                       ? 'Indicator-based lessons and full exemplar coverage plans cover one indicator. Select exactly one indicator to continue.'
-                      : 'Learner Notes cover one indicator. Select exactly one indicator to continue.'}
+                      : 'Study Notes cover one indicator. Select exactly one indicator to continue.'}
                     primaryAction={{ label: 'Review indicators', onClick: focusIndicatorSelection }}
                   />
                 )}
@@ -451,7 +451,7 @@ export default function Step5Indicators(props) {
 
             {/* Step 5 Footer */}
             <div className="wizard-step-footer step-footer-split mt-4">
-              <button type="button" className="btn-wizard-back" onClick={() => props.goToStep(5)}>
+              <button type="button" className="btn-wizard-back" onClick={() => props.goToStep(props.isLearnerNotes ? 2 : 5)}>
                 <ArrowLeft size={16} />
                 <span>Back</span>
               </button>
@@ -471,7 +471,7 @@ export default function Step5Indicators(props) {
                 <span>
                   {props.requiresPerformanceIndicators && props.selectedIndicatorCodes.length > 0 && !props.hasEnteredPerformanceIndicators
                     ? 'Add performance indicators to continue'
-                    : props.isLearnerNotes ? 'Review Learner Notes' : 'Next: Teaching Time'}
+                    : props.isLearnerNotes ? 'Proceed' : 'Next: Teaching Time'}
                 </span>
                 <ArrowRight size={17} />
               </button>

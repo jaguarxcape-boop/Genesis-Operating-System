@@ -1,18 +1,19 @@
 import React from 'react';
 import { FileQuestion, AlertTriangle, RefreshCw } from 'lucide-react';
-import './SalesStatusStates.css';
+import { Button, Card, CardContent, EmptyState, Skeleton } from '../../components/ui';
 
 export const SalesSkeleton = () => {
     return (
-        <div className="sales-skeleton-container">
-            {/* Creates 4 shimmering column placeholders */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[...Array(4)].map((_, index) => (
-                <div key={index} className="skeleton-column glass-panel">
-                    <div className="skeleton-header shimmer"></div>
-                    <div className="skeleton-card shimmer"></div>
-                    <div className="skeleton-card shimmer" style={{ height: '80px' }}></div>
-                    <div className="skeleton-card shimmer"></div>
-                </div>
+                <Card key={index}>
+                    <CardContent className="flex flex-col gap-3 p-4">
+                        <Skeleton className="h-6 w-28 rounded-md" />
+                        <Skeleton className="h-24 w-full rounded-xl" />
+                        <Skeleton className="h-20 w-full rounded-xl" />
+                        <Skeleton className="h-24 w-full rounded-xl" />
+                    </CardContent>
+                </Card>
             ))}
         </div>
     );
@@ -20,13 +21,15 @@ export const SalesSkeleton = () => {
 
 export const SalesEmptyState = () => {
     return (
-        <div className="sales-empty-state glass-panel">
-            <div className="empty-state-icon">
-                <FileQuestion size={64} strokeWidth={1} />
-            </div>
-            <h2>Your pipeline is empty</h2>
-            <p>Leads captured from the marketing site will automatically appear here. Time to get out there!</p>
-        </div>
+        <Card>
+            <CardContent className="p-8">
+                <EmptyState
+                    icon={FileQuestion}
+                    title="Your pipeline is empty"
+                    description="Leads captured from the marketing site will automatically appear here. Time to get out there!"
+                />
+            </CardContent>
+        </Card>
     );
 };
 
@@ -37,30 +40,40 @@ export const SalesEmptyState = () => {
  */
 export const SalesNoResultsState = ({ onClearFilters }) => {
     return (
-        <div className="sales-empty-state glass-panel">
-            <div className="empty-state-icon">
-                <FileQuestion size={64} strokeWidth={1} />
-            </div>
-            <h2>No leads match these filters</h2>
-            <p>Try widening your search, or clear the active filters to see the whole pipeline.</p>
-            <button type="button" className="btn-sales-retry" onClick={onClearFilters}>
-                <RefreshCw size={18} /> Clear all
-            </button>
-        </div>
+        <Card>
+            <CardContent className="p-8">
+                <EmptyState
+                    icon={FileQuestion}
+                    title="No leads match these filters"
+                    description="Try widening your search, or clear the active filters to see the whole pipeline."
+                    action={
+                        <Button type="button" variant="outline" onClick={onClearFilters} className="gap-2">
+                            <RefreshCw size={16} />
+                            <span>Clear all</span>
+                        </Button>
+                    }
+                />
+            </CardContent>
+        </Card>
     );
 };
 
 export const SalesErrorState = ({ error, onRetry }) => {
     return (
-        <div className="sales-error-state glass-panel">
-            <div className="error-state-icon">
-                <AlertTriangle size={48} strokeWidth={1.5} />
-            </div>
-            <h2>Unable to load pipeline</h2>
-            <p>{error || "We encountered a network issue while fetching your leads."}</p>
-            <button className="btn-sales-retry" onClick={onRetry}>
-                <RefreshCw size={18} /> Try Again
-            </button>
-        </div>
+        <Card className="border-rose-500/30">
+            <CardContent className="p-8">
+                <EmptyState
+                    icon={AlertTriangle}
+                    title="Unable to load pipeline"
+                    description={error || 'We encountered a network issue while fetching your leads.'}
+                    action={
+                        <Button type="button" variant="primary" onClick={onRetry} className="gap-2">
+                            <RefreshCw size={16} />
+                            <span>Try Again</span>
+                        </Button>
+                    }
+                />
+            </CardContent>
+        </Card>
     );
 };

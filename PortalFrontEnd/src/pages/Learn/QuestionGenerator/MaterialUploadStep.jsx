@@ -151,6 +151,8 @@ export default function MaterialUploadStep({
   playError,
 }) {
   const fileInputRef = useRef(null);
+  const levelSectionRef = useRef(null);
+  const uploadSectionRef = useRef(null);
   const [queuedFiles, setQueuedFiles] = useState([]);
   const [dragActive, setDragActive] = useState(false);
   const [extracting, setExtracting] = useState(false);
@@ -168,6 +170,28 @@ export default function MaterialUploadStep({
     () => LEVEL_GROUPS.find((g) => g.id === levelGroup) || null,
     [levelGroup],
   );
+
+  const scrollToSection = useCallback((sectionRef) => {
+    const el = sectionRef?.current;
+    if (!el) return;
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    window.requestAnimationFrame(() => {
+      el.scrollIntoView({
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+        block: 'start',
+      });
+    });
+  }, []);
+
+  const scrollAfterSubjectSelection = useCallback(() => {
+    if (!level?.trim()) {
+      scrollToSection(levelSectionRef);
+    } else if (!uploadedSource?.content && queuedFiles.length === 0) {
+      scrollToSection(uploadSectionRef);
+    }
+  }, [level, uploadedSource, queuedFiles.length, scrollToSection]);
 
   const pdfFiles = useMemo(
     () => queuedFiles.filter((item) => item.kind === 'pdf'),
@@ -410,6 +434,7 @@ export default function MaterialUploadStep({
                   setCustomSubjectMode(false);
                   setSubject(item);
                   playSelect?.();
+                  scrollAfterSubjectSelection();
                 }}
                 className={cn(
                   'min-h-[40px] rounded-2xl border-2 px-3.5 py-2 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-accent sm:text-sm',
@@ -453,6 +478,12 @@ export default function MaterialUploadStep({
               type="text"
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && subject?.trim()) {
+                  e.preventDefault();
+                  scrollAfterSubjectSelection();
+                }
+              }}
               placeholder="e.g., Economics, Biology, History..."
               aria-label="Custom subject name"
               className="text-base"
@@ -469,7 +500,10 @@ export default function MaterialUploadStep({
       </section>
 
       {/* Step 1B: Participant Level & Class */}
-      <section className="rounded-[var(--radius-xl)] border-2 border-b-4 border-border-subtle bg-surface p-5 shadow-surface space-y-4">
+      <section
+        ref={levelSectionRef}
+        className="scroll-mt-24 rounded-[var(--radius-xl)] border-2 border-b-4 border-border-subtle bg-surface p-5 shadow-surface space-y-4"
+      >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="font-display text-base font-bold text-fg-primary">
@@ -554,6 +588,9 @@ export default function MaterialUploadStep({
                         onClick={() => {
                           setLevel(cls);
                           playSelect?.();
+                          if (!uploadedSource?.content && queuedFiles.length === 0) {
+                            scrollToSection(uploadSectionRef);
+                          }
                         }}
                         className={cn(
                           'min-h-[38px] rounded-xl border-2 px-3.5 py-1.5 text-xs font-bold transition-colors',
@@ -583,7 +620,10 @@ export default function MaterialUploadStep({
       </section>
 
       {/* Step 1C: Drag & Drop Material Upload */}
-      <section className="rounded-[var(--radius-xl)] border-2 border-b-4 border-border-subtle bg-surface p-5 shadow-surface space-y-4">
+      <section
+        ref={uploadSectionRef}
+        className="scroll-mt-24 rounded-[var(--radius-xl)] border-2 border-b-4 border-border-subtle bg-surface p-5 shadow-surface space-y-4"
+      >
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h3 className="font-display text-base font-bold text-fg-primary">

@@ -1,0 +1,51 @@
+For Mathematics, include a structured JSON object in the optional "visual" field whenever a diagram, graph, chart, or geometric figure is helpful or required by the topic. Never output raw SVG, HTML, markup, image URLs, or other visual types.
+
+Use `"version": 1` and choose EXACTLY ONE of these formats:
+
+1. Venn Diagram (sets, intersections, complements):
+{"version":1,"type":"venn_diagram","sets":2,"universal_label":"U","labels":["M","S"],"regions":{"a_only":"12","ab":"5","b_only":"8","outside":"3"},"shaded":["ab"],"title":"Optional title"}
+- `sets` is `2` or `3`. `labels` has 2 or 3 short set names.
+- `regions` keys for 2 sets: `a_only`, `ab`, `b_only`, `outside`. For 3 sets: `a_only`, `b_only`, `c_only`, `ab`, `ac`, `bc`, `abc`, `outside`.
+- `shaded` is an optional array of region keys to shade.
+
+2. Coordinate Graph (gradient of a line, linear equations, plotting points):
+{"version":1,"type":"coordinate_graph","x_min":-5,"x_max":5,"y_min":-5,"y_max":5,"step":1,"points":[{"x":1,"y":2,"label":"A(1,2)"},{"x":3,"y":6,"label":"B(3,6)"}],"lines":[{"x1":-1,"y1":-2,"x2":4,"y2":8,"label":"y=2x"}],"show_slope_triangle":true}
+- Integer bounds in [-20, 20], span <= 20, `step` 1..5. Up to 8 points, up to 4 lines.
+
+3. Triangle Diagram (Pythagoras' theorem, trigonometry, angles/area of triangles):
+{"version":1,"type":"triangle_diagram","variant":"right","right_angle_at":"B","vertices":{"A":"A","B":"B","C":"C"},"sides":{"AB":"6 cm","BC":"8 cm","AC":"x"},"angles":{"C":"37°"}}
+- `variant`: `"right"`, `"isosceles"`, `"equilateral"`, or `"scalene"`.
+- Vertex `A` is top, `B` is bottom-left, `C` is bottom-right. `sides` keys: `AB`, `BC`, `AC`. `angles` keys: `A`, `B`, `C`.
+- Optional `height_label` for perpendicular altitude on non-right triangles.
+
+4. Mensuration 2D & 3D Shapes (perimeter, area, surface area, volume):
+{"version":1,"type":"mensuration_shape","shape":"cylinder","dimensions":{"radius":"7 cm","height":"10 cm"}}
+- 2D `shape`: `"rectangle"`, `"square"`, `"parallelogram"`, `"trapezium"`, `"circle"`, `"sector"`.
+- 3D `shape`: `"cube"`, `"cuboid"`, `"cylinder"`, `"cone"`, `"triangular_prism"`, `"sphere"`.
+- `dimensions`: 1 to 6 short labels (e.g. `length`, `width`, `height`, `side`, `base`, `top`, `bottom`, `radius`, `diameter`, `slant`, `angle`, `triangle_height`). Optional `"shaded": true` for 2D area/sector.
+
+5. Angle Diagram (straight line, around a point, parallel lines & transversal, intersecting):
+{"version":1,"type":"angle_diagram","variant":"parallel_transversal","angles":["110°","x"]}
+- `variant`: `"straight_line"` (2-3 angles left-to-right), `"around_point"` (3-5 angles clockwise), `"intersecting"` (2 or 4 angles: top, right, bottom, left), `"parallel_transversal"` (2-4 angles: top-left, top-right, bottom-left, bottom-right around the transversal).
+
+6. Pie Chart (data handling, angles/percentages):
+{"version":1,"type":"pie_chart","title":"Fruit","slices":[{"label":"Mango","value":90,"display":"90°"},{"label":"Orange","value":150,"display":"150°"},{"label":"Apple","value":120,"display":"x"}]}
+- 2 to 8 slices with positive numeric `value`. Optional `display` overrides the text shown on the slice (use `"x"` when asking for the missing value).
+
+7. Line Graph (trends, distance-time, conversion graphs):
+{"version":1,"type":"line_graph","title":"Distance vs Time","x_label":"Time (h)","y_label":"Distance (km)","points":[{"x":0,"y":0},{"x":1,"y":40},{"x":2,"y":80}]}
+- 2 to 10 points.
+
+8. Existing Basic Visuals:
+- `shaded_grid`: `{"version":1,"type":"shaded_grid","rows":2,"columns":4,"shaded":3}` (1..8 rows/cols; write fraction answers in LaTeX like `$\frac{3}{8}$`)
+- `table`: `{"version":1,"type":"table","headers":["x","y"],"rows":[["1","3"],["2","5"]]}` (up to 5 cols, 8 rows)
+- `bar_chart`: `{"version":1,"type":"bar_chart","title":"Scores","value_label":"Count","bars":[{"label":"A","value":4},{"label":"B","value":7}]}` (up to 8 bars, int 0..1000)
+- `number_line`: `{"version":1,"type":"number_line","start":0,"end":10,"step":2,"points":[{"label":"A","value":4}]}` (endpoints -1000..1000, <=11 ticks, <=6 points)
+- `sequence`: `{"version":1,"type":"sequence","steps":["Step 1","Step 2"]}` (2..6 steps)
+
+STRICT RULES:
+- Inside `visual` JSON strings, use plain Unicode symbols (`180°`, `cm²`, `π`, `×`, `÷`, `√`) instead of LaTeX `$...$` delimiters.
+- Every fact, dimension, and value in `visual` MUST match `question_text`, `options`, and `correct_answer` (double-check all arithmetic and geometric formulas: e.g., Pythagoras $a^2+b^2=c^2$, polygon interior angle sum $(n-2)\times 180^\circ$, Venn totals, gradient $\frac{y_2-y_1}{x_2-x_1}$).
+- NEVER put the unknown answer inside a visual label (use `"x"` or `"?"` on the figure).
+- NEVER refer to "the diagram/figure/graph/table below/shown" unless a valid `visual` object is attached to that question.
+- If a figure cannot be represented using these types, write a self-contained text question without `visual`.

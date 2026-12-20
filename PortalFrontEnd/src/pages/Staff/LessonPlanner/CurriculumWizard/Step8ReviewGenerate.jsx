@@ -30,6 +30,10 @@ export default function Step8ReviewGenerate({
   setTeacherNotes,
   teacherSourceMaterial,
   updateTeacherSourceMaterial,
+  studyNotesSourceChoice,
+  setStudyNotesSourceChoice,
+  renderStudyNotesSourceUpload,
+  hasStudyNotesUploadedContent,
   poetrySourceContext,
   isSourceMaterialValid,
   goToStep,
@@ -50,8 +54,12 @@ export default function Step8ReviewGenerate({
   return (
     <div className="wizard-step-container">
       <div className="step-section-heading">
-        <h2 className="step-section-title">Review and generate</h2>
-        <p className="step-section-desc">Check the setup below before creating your material.</p>
+        <h2 className="step-section-title">{isLearnerNotes ? 'Upload materials & generate' : 'Review and generate'}</h2>
+        <p className="step-section-desc">
+          {isLearnerNotes
+            ? 'Let us know if you have source materials to upload, add optional guidance, and generate your study notes.'
+            : 'Check the setup below before creating your material.'}
+        </p>
       </div>
 
       {isGenerating && generationProgress && (
@@ -65,7 +73,7 @@ export default function Step8ReviewGenerate({
 
       <div className="compact-field-card weekly-final-review-card">
         <dl className="weekly-final-review-list">
-          <div><dt>Material</dt><dd>{docType === 'learner_notes' ? 'Learner notes' : docType === 'coverage_plan' ? (isExemplarCoveragePlan ? 'Full exemplar coverage' : 'Indicator-based lesson sequence') : 'Weekly lesson plan'}</dd></div>
+          <div><dt>Material</dt><dd>{docType === 'learner_notes' ? 'Study notes' : docType === 'coverage_plan' ? (isExemplarCoveragePlan ? 'Full exemplar coverage' : 'Indicator-based lesson sequence') : 'Weekly lesson plan'}</dd></div>
           <div><dt>Class and subject</dt><dd>{selectedLevel}, {selectedSubject}<button type="button" className="weekly-final-review-edit" onClick={() => goToStep(2)}>Edit class &amp; subject</button></dd></div>
           {!isLearnerNotes && <div><dt>Week</dt><dd>Week {weekNumber}{dateRangeStart && dateRangeEnd ? ` (${dateRangeStart} to ${dateRangeEnd})` : ''}<button type="button" className="weekly-final-review-edit" onClick={() => goToStep(3)}>Edit academic week</button></dd></div>}
           {!isLearnerNotes && <div><dt>Academic term</dt><dd>{term || 'Not specified'}<button type="button" className="weekly-final-review-edit" onClick={() => goToStep(4)}>Edit term</button></dd></div>}
@@ -124,31 +132,82 @@ export default function Step8ReviewGenerate({
         </dl>
       </div>
 
-      {isLearnerNotes && (
-        <div className="compact-field-card weekly-class-guidance-card">
-          <div className="field-card-label-row">
-            <span className="field-card-title">Optional focus for the notes</span>
-          </div>
-          <p className="selector-hint">
-            Add an optional local example, emphasis, or vocabulary preference. The indicator and
-            complete curriculum scope will still determine the notes.
-          </p>
-          <textarea
-            className="logistics-input learner-notes-focus-input"
-            value={teacherNotes}
-            onChange={(event) => setTeacherNotes(event.target.value)}
-            rows={3}
-            maxLength={1200}
-            placeholder="For example, use familiar examples from our community."
-            aria-label="Optional focus for learner notes"
-          />
-        </div>
-      )}
+      {isLearnerNotes ? (
+        <>
+          <section
+            className="compact-field-card teacher-source-material-card"
+            aria-labelledby="study-notes-upload-title"
+          >
+            <div className="field-card-label-row">
+              <h3 id="study-notes-upload-title" className="field-card-title">
+                Upload Materials
+              </h3>
+              <span className="source-material-optional">Required choice</span>
+            </div>
+            <p className="selector-hint">
+              Choose whether you have source material (PDFs, Word documents, or images) to include in these study notes before generating.
+            </p>
+            <div className="source-material-mode-list" role="group" aria-label="Study notes material choice">
+              <label className={`source-material-mode${studyNotesSourceChoice === 'has_material' ? ' is-selected' : ''}`}>
+                <input
+                  type="checkbox"
+                  checked={studyNotesSourceChoice === 'has_material'}
+                  onChange={(event) => setStudyNotesSourceChoice?.(event.target.checked ? 'has_material' : null)}
+                />
+                <span>
+                  <strong>I have material to upload</strong>
+                  <small>Upload notes, textbook pages, or diagrams so the study notes explain them in detail.</small>
+                </span>
+              </label>
+              <label className={`source-material-mode${studyNotesSourceChoice === 'no_material' ? ' is-selected' : ''}`}>
+                <input
+                  type="checkbox"
+                  checked={studyNotesSourceChoice === 'no_material'}
+                  onChange={(event) => setStudyNotesSourceChoice?.(event.target.checked ? 'no_material' : null)}
+                />
+                <span>
+                  <strong>I have no material</strong>
+                  <small>Generate detailed study notes directly from the selected NaCCA indicator.</small>
+                </span>
+              </label>
+            </div>
 
-      <section
-        className="compact-field-card teacher-source-material-card"
-        aria-labelledby="teacher-source-material-title"
-      >
+            {studyNotesSourceChoice === 'has_material' && (
+              <div className="source-material-fields">
+                {renderStudyNotesSourceUpload?.()}
+                {!hasStudyNotesUploadedContent && (
+                  <p className="selector-hint" role="status">
+                    Upload at least one file above before generating, or check &ldquo;I have no material&rdquo;.
+                  </p>
+                )}
+              </div>
+            )}
+          </section>
+
+          <div className="compact-field-card weekly-class-guidance-card">
+            <div className="field-card-label-row">
+              <span className="field-card-title">Optional guidance</span>
+              <span className="source-material-optional">Optional</span>
+            </div>
+            <p className="selector-hint">
+              Add an optional local example, emphasis, or specific points you want the study notes to highlight.
+            </p>
+            <textarea
+              className="logistics-input learner-notes-focus-input"
+              value={teacherNotes}
+              onChange={(event) => setTeacherNotes(event.target.value)}
+              rows={3}
+              maxLength={1200}
+              placeholder="For example, include worked examples relevant to Ghanaian everyday life."
+              aria-label="Optional guidance for study notes"
+            />
+          </div>
+        </>
+      ) : (
+        <section
+          className="compact-field-card teacher-source-material-card"
+          aria-labelledby="teacher-source-material-title"
+        >
         <div className="field-card-label-row">
           <h3 id="teacher-source-material-title" className="field-card-title">
             Source material
@@ -272,6 +331,7 @@ export default function Step8ReviewGenerate({
           />
         )}
       </section>
+      )}
 
     </div>
   );

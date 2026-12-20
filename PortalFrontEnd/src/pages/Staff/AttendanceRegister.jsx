@@ -6,13 +6,24 @@ import {
   teacherSubmitAttendanceChunked,
 } from '../../api/staff/teacher';
 import {
-  CheckCircle2, MoreVertical,
+  CheckCircle2,
   ChevronLeft, ChevronRight,
-  Users, Check, X, Cloud, ArrowLeft, Loader2, Clock3, AlertCircle, Minus
+  Users, Check, X, Cloud, ArrowLeft, Loader2, Clock3, AlertCircle, Minus, Search
 } from 'lucide-react';
 import { usePremiumNotification } from '../../context/PremiumNotificationProvider';
 import { useAuthStore } from '../../store/authStore';
-import './AttendanceRegister.css';
+import { useSound } from '../../hooks/useSound';
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  EmptyState,
+  Input,
+  Skeleton,
+  Textarea,
+} from '../../components/ui';
+import { pageTransition } from '../../motion/presets';
 
 const ATTENDANCE_STATES = [
   { value: 'PRESENT', code: '/', label: 'Present', tone: 'success' },
@@ -25,6 +36,7 @@ export default function AttendanceRegister() {
   const navigate = useNavigate();
   const { notify } = usePremiumNotification();
   const { user } = useAuthStore();
+  const { play } = useSound();
 
   // Data state
   const [data, setData] = useState(null);
@@ -39,7 +51,6 @@ export default function AttendanceRegister() {
 
   // Interaction state
   const [selectedDayId, setSelectedDayId] = useState(null);
-  const [showOverflowMenu, setShowOverflowMenu] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   // Detail View State (Mobile)
   const [editingStudentId, setEditingStudentId] = useState(null);
@@ -441,19 +452,27 @@ export default function AttendanceRegister() {
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[50vh] text-slate-500">
-        <Loader2 className="w-8 h-8 animate-spin mb-4 text-blue-500" />
-        <p>Loading Register...</p>
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-6 sm:px-6">
+        <Skeleton className="h-10 w-64" />
+        <Skeleton className="h-28 w-full rounded-xl" />
+        <Skeleton className="h-96 w-full rounded-xl" />
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="p-8 text-center text-red-600 bg-red-50 rounded-lg m-6 border border-red-200">
-        <h3 className="font-bold text-lg mb-2">Failed to load register</h3>
-        <p>{error}</p>
-        <button className="mt-4 px-4 py-2 bg-red-600 text-white rounded shadow" onClick={fetchData}>Retry</button>
+      <div className="mx-auto max-w-xl px-4 py-12">
+        <EmptyState
+          icon={AlertCircle}
+          title="Failed to load register"
+          description={error}
+          action={
+            <Button onClick={fetchData} variant="primary">
+              Retry
+            </Button>
+          }
+        />
       </div>
     );
   }
@@ -494,7 +513,6 @@ export default function AttendanceRegister() {
       } else {
         // Desktop view: check the entire week
         hasUnmarked = row.day_cells.some(c => c.is_editable && (!c.status || c.status === ''));
-        hasUnmarked = row.day_cells.some(c => c.is_editable && (!c.status || c.status === ''));
       }
       return matchesSearch && hasUnmarked;
     }
@@ -507,197 +525,267 @@ export default function AttendanceRegister() {
     : '';
 
   return (
-    <div className="attendance-register-container">
-
+    <motion.div
+      {...pageTransition}
+      className="mx-auto w-full max-w-7xl pb-24 lg:px-6 lg:py-6"
+    >
       {/* ================================================================= */}
       {/* MOBILE EXPERIENCE (Native App Feel)                               */}
       {/* ================================================================= */}
-      <div className="mobile-layout">
-
-        {/* MASTER LIST */}
+      <div className="lg:hidden">
         {!editingStudentId && (
           <>
-            <header className="mobile-app-header">
-              <button className="icon-btn" onClick={() => navigate(-1)} aria-label="Back"><ArrowLeft size={20} /></button>
-              <div className="header-titles">
-                <h1>Attendance</h1>
-                <span>{data.form_name}</span>
+            <header className="sticky top-0 z-20 flex items-center justify-between border-b border-[var(--color-border)] bg-[var(--color-surface)]/95 px-4 py-3 backdrop-blur">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => navigate(-1)}
+                aria-label="Back"
+              >
+                <ArrowLeft size={20} />
+              </Button>
+              <div className="flex flex-col items-center text-center">
+                <h1 className="text-base font-semibold text-[var(--color-text)]">Attendance</h1>
+                <span className="text-xs text-[var(--color-text-muted)]">{data.form_name}</span>
               </div>
-              <button className="icon-btn" onClick={() => setShowOverflowMenu(!showOverflowMenu)} aria-label="Menu"><MoreVertical size={20} /></button>
-
+              <div className="w-10" aria-hidden="true" />
             </header>
 
-            <div className="mobile-content-padded">
+            <div className="flex flex-col gap-4 px-4 py-4">
+              {/* Week Navigation Strip */}
+              <Card>
+                <CardContent className="flex items-center justify-between p-3">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    disabled={!hasWeekPanels || safeWeekIndex === 0}
+                    onClick={() => {
+                      play('tap');
+                      setActiveWeekIndex(prev => prev - 1);
+                    }}
+                    aria-label="Previous week"
+                  >
+                    <ChevronLeft size={20} />
+                  </Button>
+                  <div className="text-center">
+                    <div className="text-xs font-bold tracking-wider text-[var(--color-text)]">
+                      {activePanel.label.toUpperCase()}
+                    </div>
+                    <div className="text-xs text-[var(--color-text-muted)]">
+                      {activePanel.range_label}
+                    </div>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    disabled={!hasWeekPanels || safeWeekIndex === weekPanels.length - 1}
+                    onClick={() => {
+                      play('tap');
+                      setActiveWeekIndex(prev => prev + 1);
+                    }}
+                    aria-label="Next week"
+                  >
+                    <ChevronRight size={20} />
+                  </Button>
+                </CardContent>
+              </Card>
 
-              <div className="nav-strip">
-                <button disabled={!hasWeekPanels || safeWeekIndex === 0} onClick={() => setActiveWeekIndex(prev => prev - 1)}>
-                  <ChevronLeft size={20} />
-                </button>
-                <div className="nav-strip-info">
-                  <div className="w-title">{activePanel.label.toUpperCase()}</div>
-                  <div className="w-dates">{activePanel.range_label}</div>
-                </div>
-                <button disabled={!hasWeekPanels || safeWeekIndex === weekPanels.length - 1} onClick={() => setActiveWeekIndex(prev => prev + 1)}>
-                  <ChevronRight size={20} />
-                </button>
-              </div>
-
+              {/* Day Strip */}
               {hasWeekPanels && (
-                <div className="day-strip">
+                <div className="grid grid-cols-5 gap-2">
                   {activePanel.days.map(day => {
                     const isSelected = day.id === selectedDayId;
                     return (
                       <button
                         key={day.id}
-                        className={`day-cell ${isSelected ? 'selected' : ''}`}
-                        onClick={() => setSelectedDayId(day.id)}
+                        type="button"
+                        onClick={() => {
+                          play('tap');
+                          setSelectedDayId(day.id);
+                        }}
+                        className={`flex min-h-[56px] flex-col items-center justify-center rounded-xl border text-center transition-colors ${
+                          isSelected
+                            ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-white shadow-sm'
+                            : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] hover:bg-[var(--color-surface-subtle)]'
+                        }`}
                       >
-                        <span className="d-name">{day.weekday_code}</span>
-                        <span className="d-num">{new Date(day.date).getDate()}</span>
+                        <span className={`text-[11px] font-medium ${isSelected ? 'text-white/80' : 'text-[var(--color-text-muted)]'}`}>
+                          {day.weekday_code}
+                        </span>
+                        <span className="text-sm font-bold">{new Date(day.date).getDate()}</span>
                       </button>
                     );
                   })}
                 </div>
               )}
 
-              <div className="progress-section">
-                <div className="progress-labels">
-                  <span>Today's Attendance</span>
-                  <span className="marked-lbl">
-                    <span style={{ color: 'var(--state-present)' }}>✓ {presentCount}</span>
-                    {' · '}
-                    <span style={{ color: 'var(--state-absent)' }}>A {absentCount}</span>
-                    {' · '}
-                    <span style={{ color: 'var(--state-late)' }}>L {lateCount}</span>
-                  </span>
-                </div>
-                <div className="progress-bar-container">
-                  <div className="progress-bar-fill" style={{ width: `${progressPercent}%` }}></div>
-                  <span className="progress-pct">{markedCount}/{totalStudents}</span>
-                </div>
-              </div>
-
-              <div className="search-filter-row">
-
-                <button
-                  className={`filter-toggle-btn ${showUnmarkedOnly ? 'active' : ''}`}
-                  onClick={() => setShowUnmarkedOnly(!showUnmarkedOnly)}
-                  title="Show Unmarked Only"
-                >
-                  <div style={{ position: 'relative' }}>
-                    <Users size={20} className={showUnmarkedOnly ? 'text-primary' : 'text-gray'} />
-                    {showUnmarkedOnly && (
-                      <div
-                        style={{
-                          position: 'absolute',
-                          top: -6,
-                          right: -8,
-                          background: 'var(--state-danger, #ef4444)',
-                          color: 'white',
-                          borderRadius: '50%',
-                          width: 14,
-                          height: 14,
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          border: '2px solid var(--neu-surface, #0f172a)'
-                        }}
-                      >
-                        <Check size={8} strokeWidth={4} />
-                      </div>
-                    )}
+              {/* Progress Section */}
+              <Card>
+                <CardContent className="flex flex-col gap-2.5 p-4">
+                  <div className="flex items-center justify-between text-xs font-medium">
+                    <span className="text-[var(--color-text-muted)]">Today&apos;s Attendance</span>
+                    <span className="flex items-center gap-2 font-semibold">
+                      <span className="text-emerald-600 dark:text-emerald-400">✓ {presentCount}</span>
+                      <span className="text-[var(--color-text-muted)]">·</span>
+                      <span className="text-rose-600 dark:text-rose-400">A {absentCount}</span>
+                      <span className="text-[var(--color-text-muted)]">·</span>
+                      <span className="text-amber-600 dark:text-amber-400">L {lateCount}</span>
+                    </span>
                   </div>
-                </button>
+                  <div className="flex items-center gap-3">
+                    <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-[var(--color-surface-subtle)]">
+                      <div
+                        className="h-full rounded-full bg-emerald-500 transition-all duration-300"
+                        style={{ width: `${progressPercent}%` }}
+                      />
+                    </div>
+                    <span className="text-xs font-semibold text-[var(--color-text-muted)]">
+                      {markedCount}/{totalStudents}
+                    </span>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Search + Unmarked Filter */}
+              <div className="flex items-center gap-2">
+                <div className="relative flex-1">
+                  <Search
+                    size={16}
+                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)]"
+                  />
+                  <Input
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search student or admission no..."
+                    className="pl-9"
+                  />
+                </div>
+                <Button
+                  variant={showUnmarkedOnly ? 'primary' : 'outline'}
+                  size="icon"
+                  onClick={() => {
+                    play('tap');
+                    setShowUnmarkedOnly(!showUnmarkedOnly);
+                  }}
+                  title="Show Unmarked Only"
+                  aria-label="Show Unmarked Only"
+                  className="relative shrink-0"
+                >
+                  <Users size={18} />
+                  {showUnmarkedOnly && (
+                    <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 text-white">
+                      <Check size={10} strokeWidth={3} />
+                    </span>
+                  )}
+                </Button>
               </div>
 
-
-
-              <div className="students-list-section">
-                <div className="students-grid">
-                  {filteredStudents.map(row => {
+              {/* Swipeable Student List */}
+              <div className="overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]">
+                {filteredStudents.length === 0 ? (
+                  <div className="p-6 text-center text-sm text-[var(--color-text-muted)]">
+                    No matching students found.
+                  </div>
+                ) : (
+                  filteredStudents.map(row => {
                     const cell = row.day_cells.find(c => c.calendar_day_id === selectedDayId);
                     if (!cell) return null;
 
                     const isPresent = cell.status === 'PRESENT';
                     const isAbsent = cell.status === 'ABSENT';
+                    const isLate = cell.status === 'LATE';
                     const isNotMarked = cell.status === '';
 
                     return (
-                      <div key={row.student_id} className="swipeable-student-card-wrapper" style={{ position: 'relative', overflow: 'hidden', borderBottom: '1px solid var(--border-color, #334155)' }}>
-                        <div className="swipe-bg swipe-bg-left" style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: '50%', background: 'var(--state-present)', display: 'flex', alignItems: 'center', paddingLeft: 16, zIndex: 1 }}>
-                          <Check color="white" />
+                      <div
+                        key={row.student_id}
+                        className="relative overflow-hidden border-b border-[var(--color-border)] last:border-b-0"
+                      >
+                        <div className="absolute inset-y-0 left-0 z-0 flex w-1/2 items-center bg-emerald-500 pl-4 text-white">
+                          <Check size={18} />
                         </div>
-                        <div className="swipe-bg swipe-bg-right" style={{ position: 'absolute', top: 0, bottom: 0, right: 0, width: '50%', background: 'var(--state-absent)', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', paddingRight: 16, zIndex: 1 }}>
-                          <X color="white" />
+                        <div className="absolute inset-y-0 right-0 z-0 flex w-1/2 items-center justify-end bg-rose-500 pr-4 text-white">
+                          <X size={18} />
                         </div>
                         <motion.div
-                          className="student-card"
-                          style={{ position: 'relative', zIndex: 2, background: 'var(--color-surface, #1e293b)', borderBottom: 'none' }}
+                          className="relative z-10 flex cursor-pointer items-center justify-between gap-3 bg-[var(--color-surface)] px-4 py-3"
                           drag="x"
                           dragConstraints={{ left: 0, right: 0 }}
                           dragElastic={0.5}
                           onDragEnd={(e, { offset }) => {
                             if (offset.x > 80) {
+                              play('success');
                               handleMobileState(row.student_id, selectedDayId, 'PRESENT');
                               quickSaveSingleRecord(row.student_id, selectedDayId, 'PRESENT', cell.remark);
                             } else if (offset.x < -80) {
+                              play('tap');
                               handleMobileState(row.student_id, selectedDayId, 'ABSENT');
                               quickSaveSingleRecord(row.student_id, selectedDayId, 'ABSENT', cell.remark);
                             }
                           }}
                           onClick={(e) => {
-                            // Only open detail view if it was a click, not a drag
                             if (e.defaultPrevented) return;
                             openDetailView(row.student_id, cell.status, cell.remark);
                           }}
                         >
-                          <div className="student-card-left">
-                            <div className="stu-avatar">{row.student_initials}</div>
-                            <div className="stu-info">
-                              <span className="stu-name">{row.student_name}</span>
-                              <span className="stu-id">{row.admission_number || `STU-${row.student_id.toString().padStart(3, '0')}`}</span>
+                          <div className="flex min-w-0 items-center gap-3">
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary-soft)] text-xs font-bold text-[var(--color-primary)]">
+                              {row.student_initials}
+                            </div>
+                            <div className="flex min-w-0 flex-col">
+                              <span className="truncate text-sm font-semibold text-[var(--color-text)]">
+                                {row.student_name}
+                              </span>
+                              <span className="truncate text-xs text-[var(--color-text-muted)]">
+                                {row.admission_number || `STU-${row.student_id.toString().padStart(3, '0')}`}
+                              </span>
                             </div>
                           </div>
-                          <div className="student-card-right">
+
+                          <div className="shrink-0">
                             {(() => {
                               const saveState = savingStudents[row.student_id];
                               if (saveState === 'saving') {
-                                return (
-                                  <div className="inline-save-indicator saving">
-                                    <Loader2 size={16} className="animate-spin" />
-                                  </div>
-                                );
+                                return <Loader2 size={18} className="animate-spin text-[var(--color-primary)]" />;
                               }
                               if (saveState === 'saved') {
-                                return (
-                                  <div className="inline-save-indicator saved">
-                                    <CheckCircle2 size={18} />
-                                  </div>
-                                );
+                                return <CheckCircle2 size={18} className="text-emerald-500" />;
                               }
                               if (saveState === 'error') {
-                                return (
-                                  <div className="inline-save-indicator error">
-                                    <AlertCircle size={18} />
-                                  </div>
-                                );
+                                return <AlertCircle size={18} className="text-rose-500" />;
                               }
-                              // Default: show status badges
                               if (isNotMarked) {
                                 return (
-                                  <div className="btn-not-marked-badge">
-                                    <Minus size={14} /> Not marked
-                                  </div>
+                                  <Badge variant="neutral" className="gap-1">
+                                    <Minus size={12} /> Not marked
+                                  </Badge>
                                 );
                               }
+                              if (isLate) {
+                                return <Badge variant="warning">L · Late</Badge>;
+                              }
                               return (
-                                <div className="btn-group-inline">
-                                  <div className={`btn-inline-present ${isPresent ? 'active' : ''}`}>
-                                    <Check size={14} /> {isPresent ? 'P' : ''}
-                                  </div>
-                                  <div className={`btn-inline-absent ${isAbsent ? 'active' : ''}`}>
-                                    <X size={14} /> {isAbsent ? 'A' : ''}
-                                  </div>
+                                <div className="flex items-center gap-1">
+                                  <span
+                                    className={`inline-flex h-7 min-w-[28px] items-center justify-center rounded-md px-1.5 text-xs font-semibold ${
+                                      isPresent
+                                        ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                                        : 'bg-[var(--color-surface-subtle)] text-[var(--color-text-muted)]'
+                                    }`}
+                                  >
+                                    <Check size={13} />
+                                    {isPresent ? <span className="ml-0.5">P</span> : null}
+                                  </span>
+                                  <span
+                                    className={`inline-flex h-7 min-w-[28px] items-center justify-center rounded-md px-1.5 text-xs font-semibold ${
+                                      isAbsent
+                                        ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
+                                        : 'bg-[var(--color-surface-subtle)] text-[var(--color-text-muted)]'
+                                    }`}
+                                  >
+                                    <X size={13} />
+                                    {isAbsent ? <span className="ml-0.5">A</span> : null}
+                                  </span>
                                 </div>
                               );
                             })()}
@@ -705,133 +793,179 @@ export default function AttendanceRegister() {
                         </motion.div>
                       </div>
                     );
-                  })}
-                </div>
+                  })
+                )}
               </div>
 
-              <div className="master-save-footer">
-                <div className="save-status">
+              {/* Sticky Save Footer */}
+              <div className="sticky bottom-3 z-20 flex items-center justify-between rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]/95 px-4 py-3 shadow-lg backdrop-blur">
+                <div className="flex items-center gap-2 text-xs font-medium text-[var(--color-text-muted)]">
                   {(() => {
                     const savingCount = Object.values(savingStudents).filter(s => s === 'saving').length;
                     const savedCount = Object.values(savingStudents).filter(s => s === 'saved').length;
                     const errorCount = Object.values(savingStudents).filter(s => s === 'error').length;
 
                     if (saving) {
-                      return <><Loader2 size={16} className="animate-spin text-blue" /> Saving attendance...</>;
+                      return (
+                        <>
+                          <Loader2 size={16} className="animate-spin text-[var(--color-primary)]" />
+                          <span>Saving attendance... {progress || ''}</span>
+                        </>
+                      );
                     }
                     if (savingCount > 0) {
-                      return <><Loader2 size={16} className="animate-spin text-blue" /> Saving {savingCount === 1 ? '1 record' : `${savingCount} records`}...</>;
+                      return (
+                        <>
+                          <Loader2 size={16} className="animate-spin text-[var(--color-primary)]" />
+                          <span>Saving {savingCount === 1 ? '1 record' : `${savingCount} records`}...</span>
+                        </>
+                      );
                     }
                     if (hasUnsavedChanges) {
-                      return <><Cloud size={16} className="text-warning" /> Unsaved {errorCount > 0 ? (errorCount === 1 ? 'change' : 'changes') : 'changes'}</>;
+                      return (
+                        <>
+                          <Cloud size={16} className="text-amber-500" />
+                          <span>Unsaved {errorCount > 0 ? (errorCount === 1 ? 'change' : 'changes') : 'changes'}</span>
+                        </>
+                      );
                     }
                     if (savedCount > 0) {
-                      return <><CheckCircle2 size={16} className="text-green" /> {savedCount === 1 ? 'Saved' : 'All saved'}</>;
+                      return (
+                        <>
+                          <CheckCircle2 size={16} className="text-emerald-500" />
+                          <span>{savedCount === 1 ? 'Saved' : 'All saved'}</span>
+                        </>
+                      );
                     }
-                    return <><CheckCircle2 size={16} className="text-green" /> Up to date</>;
+                    return (
+                      <>
+                        <CheckCircle2 size={16} className="text-emerald-500" />
+                        <span>Up to date</span>
+                      </>
+                    );
                   })()}
                 </div>
-                <button className={`master-save-btn ${hasUnsavedChanges ? 'active' : ''}`} onClick={handleSaveWeek} disabled={saving || !attendanceOpen}>
-                  Save All
-                </button>
+                <Button
+                  variant={hasUnsavedChanges ? 'primary' : 'secondary'}
+                  size="sm"
+                  onClick={handleSaveWeek}
+                  disabled={saving || !attendanceOpen}
+                >
+                  {saving ? 'Saving...' : 'Save All'}
+                </Button>
               </div>
             </div>
           </>
         )}
 
-        {/* DETAIL / ACTION VIEW */}
+        {/* MOBILE DETAIL / ACTION VIEW */}
         {editingStudentId && (
-          <div className="mobile-detail-view">
-            <header className="mobile-app-header">
-              <button className="icon-btn borderless" onClick={() => setEditingStudentId(null)}>
-                <ChevronLeft size={24} /> Back
-              </button>
+          <div className="min-h-screen bg-[var(--color-bg)]">
+            <header className="sticky top-0 z-20 flex items-center border-b border-[var(--color-border)] bg-[var(--color-surface)]/95 px-4 py-3 backdrop-blur">
+              <Button variant="ghost" size="sm" onClick={() => setEditingStudentId(null)} className="gap-1">
+                <ChevronLeft size={18} />
+                <span>Back</span>
+              </Button>
             </header>
 
-            <div className="mobile-content-padded">
+            <div className="flex flex-col gap-4 px-4 py-5">
               {(() => {
                 const row = activePanel.student_rows.find(r => r.student_id === editingStudentId);
                 if (!row) return null;
 
                 return (
                   <>
-                    <div className="detail-student-card">
-                      <div className="stu-avatar lrg">{row.student_initials}</div>
-                      <div className="stu-info">
-                        <span className="stu-name lrg">{row.student_name}</span>
-                        <span className="stu-id">{row.admission_number || `STU-${row.student_id}`}</span>
-                      </div>
+                    <Card>
+                      <CardContent className="flex items-center gap-4 p-4">
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary-soft)] text-base font-bold text-[var(--color-primary)]">
+                          {row.student_initials}
+                        </div>
+                        <div className="flex flex-col">
+                          <span className="text-base font-semibold text-[var(--color-text)]">{row.student_name}</span>
+                          <span className="text-xs text-[var(--color-text-muted)]">
+                            {row.admission_number || `STU-${row.student_id}`}
+                          </span>
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    <Card>
+                      <CardContent className="flex items-center justify-between p-4">
+                        <span className="text-xs font-medium text-[var(--color-text-muted)]">{formattedDayText}</span>
+                        <Badge
+                          variant={
+                            detailLocalState === 'ABSENT'
+                              ? 'danger'
+                              : detailLocalState === 'LATE'
+                                ? 'warning'
+                                : 'success'
+                          }
+                        >
+                          {detailLocalState === 'PRESENT'
+                            ? 'Present'
+                            : detailLocalState === 'ABSENT'
+                              ? 'Absent'
+                              : detailLocalState === 'LATE'
+                                ? 'Late'
+                                : 'Present'}
+                        </Badge>
+                      </CardContent>
+                    </Card>
+
+                    <div className="flex flex-col gap-2">
+                      {[
+                        { value: 'PRESENT', label: 'Present', icon: Check, activeClass: 'border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400', dotClass: 'bg-emerald-500' },
+                        { value: 'ABSENT', label: 'Absent', icon: X, activeClass: 'border-rose-500 bg-rose-500/10 text-rose-600 dark:text-rose-400', dotClass: 'bg-rose-500' },
+                        { value: 'LATE', label: 'Late', icon: Clock3, activeClass: 'border-amber-500 bg-amber-500/10 text-amber-600 dark:text-amber-400', dotClass: 'bg-amber-500' },
+                      ].map(opt => {
+                        const Icon = opt.icon;
+                        const selected = detailLocalState === opt.value;
+                        return (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            onClick={() => {
+                              play('tap');
+                              setDetailLocalState(opt.value);
+                            }}
+                            className={`flex min-h-[52px] items-center justify-between rounded-xl border px-4 py-3 text-left transition-colors ${
+                              selected
+                                ? opt.activeClass
+                                : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)]'
+                            }`}
+                          >
+                            <div className="flex items-center gap-3">
+                              <Icon size={18} />
+                              <span className="text-sm font-semibold">{opt.label}</span>
+                            </div>
+                            <span
+                              className={`h-4 w-4 rounded-full border-2 ${
+                                selected
+                                  ? `${opt.dotClass} border-transparent`
+                                  : 'border-[var(--color-border)]'
+                              }`}
+                            />
+                          </button>
+                        );
+                      })}
                     </div>
 
-                    <div className="current-status-card">
-                      <div className="status-info">
-                        <span className="status-date">{formattedDayText}</span>
-                        <span className="status-name">
-                          {detailLocalState === 'PRESENT' ? 'Present' :
-                            detailLocalState === 'ABSENT' ? 'Absent' :
-                              detailLocalState === 'LATE' ? 'Late' : 'Present'}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="mark-options-stack mt-4">
-                      <div
-                        className={`mark-option-row present ${detailLocalState === 'PRESENT' ? 'selected' : ''}`}
-                        onClick={() => setDetailLocalState('PRESENT')}
-                      >
-                        <div className="option-left">
-                          <Check size={20} className={detailLocalState === 'PRESENT' ? 'text-green' : 'text-gray'} />
-                          <div className="option-text">
-                            <span className="o-title">Present</span>
-                          </div>
-                        </div>
-                        <div className={`radio-circle ${detailLocalState === 'PRESENT' ? 'checked bg-green' : ''}`}></div>
-                      </div>
-
-                      <div
-                        className={`mark-option-row absent ${detailLocalState === 'ABSENT' ? 'selected' : ''}`}
-                        onClick={() => setDetailLocalState('ABSENT')}
-                      >
-                        <div className="option-left">
-                          <X size={20} className={detailLocalState === 'ABSENT' ? 'text-red' : 'text-gray'} />
-                          <div className="option-text">
-                            <span className="o-title">Absent</span>
-                          </div>
-                        </div>
-                        <div className={`radio-circle ${detailLocalState === 'ABSENT' ? 'checked bg-red' : ''}`}></div>
-                      </div>
-
-                      <div
-                        className={`mark-option-row late ${detailLocalState === 'LATE' ? 'selected' : ''}`}
-                        onClick={() => setDetailLocalState('LATE')}
-                      >
-                        <div className="option-left">
-                          <Clock3 size={20} className={detailLocalState === 'LATE' ? 'text-warning' : 'text-gray'} />
-                          <div className="option-text">
-                            <span className="o-title">Late</span>
-                          </div>
-                        </div>
-                        <div className={`radio-circle ${detailLocalState === 'LATE' ? 'checked bg-warning' : ''}`} style={{ backgroundColor: detailLocalState === 'LATE' ? '#f59e0b' : '' }}></div>
-                      </div>
-
-
-                    </div>
-
-                    <div className="notes-textarea-wrap mt-4">
-                      <textarea
+                    <div className="flex flex-col gap-1.5">
+                      <Textarea
                         placeholder="Optional note..."
                         value={detailNotes}
                         onChange={(e) => setDetailNotes(e.target.value)}
                         maxLength={200}
-                      ></textarea>
-                      <span className="char-count">{detailNotes.length}/200</span>
+                        rows={3}
+                      />
+                      <span className="text-right text-xs text-[var(--color-text-muted)]">
+                        {detailNotes.length}/200
+                      </span>
                     </div>
 
-                    <div className="detail-bottom-actions">
-                      <button className="btn-primary-large" onClick={handleSaveDetailAndClose}>
-                        Save Attendance
-                      </button>
-                    </div>
+                    <Button variant="primary" size="lg" onClick={handleSaveDetailAndClose} className="w-full">
+                      Save Attendance
+                    </Button>
                   </>
                 );
               })()}
@@ -843,137 +977,251 @@ export default function AttendanceRegister() {
       {/* ================================================================= */}
       {/* DESKTOP EXPERIENCE (Digital School Register)                      */}
       {/* ================================================================= */}
-      <div className="desktop-layout">
-
-        {/* 1. REGISTER HEADER & SUMMARY */}
-        <div className="register-controls-area mt-4">
-          <div className="controls-header items-start" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            <div className="context-title">
-              <h2 className="text-2xl font-bold text-slate-800 m-0">{data.form_name} Attendance</h2>
-              <div className="text-sm font-medium text-slate-500 mt-1 tracking-wide flex items-center gap-2">
-                <span>{data.term_label}</span>
-                <span>•</span>
-                <span>{data.academic_year_label}</span>
-              </div>
-            </div>
-            <div className="date-display text-right flex flex-col items-end gap-2">
-              <span className="text-lg font-bold text-slate-700">{formattedDayText}</span>
+      <div className="hidden lg:flex lg:flex-col lg:gap-6">
+        {/* Header & Context */}
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-[var(--color-text)]">
+              {data.form_name} Attendance
+            </h1>
+            <div className="mt-1 flex items-center gap-2 text-sm font-medium text-[var(--color-text-muted)]">
+              <span>{data.term_label}</span>
+              <span>•</span>
+              <span>{data.academic_year_label}</span>
             </div>
           </div>
-
-          <div className="today-summary-card" style={{ border: '1px solid var(--neu-surface-inset)', borderRadius: '12px', padding: '20px', marginTop: '24px', backgroundColor: 'var(--neu-surface)', boxShadow: 'var(--neu-shadow-sm)' }}>
-            <h3 style={{ margin: 0, fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', marginBottom: '16px' }}>Today's Attendance</h3>
-            <div style={{ display: 'flex', gap: '32px', fontSize: '1.1rem', fontWeight: 600 }}>
-              <span style={{ color: 'var(--state-present, #10b981)' }}>✓ <span style={{ margin: '0 4px' }}>{presentCount}</span> Present</span>
-              <span style={{ color: 'var(--state-absent, #ef4444)' }}>A <span style={{ margin: '0 4px' }}>{absentCount}</span> Absent</span>
-              <span style={{ color: 'var(--state-late, #f59e0b)' }}>L <span style={{ margin: '0 4px' }}>{lateCount}</span> Late</span>
-            </div>
-            <div style={{ marginTop: '16px', borderTop: '1px solid var(--neu-surface-inset)', paddingTop: '12px', fontSize: '0.9rem', color: 'var(--text-muted)' }}>
-              {totalStudents} Students Enrolled
-            </div>
-          </div>
-
-          {/* 4. WEEK NAVIGATION */}
-          <div className="week-nav-bar">
-            <button
-              className="week-nav-btn"
-              disabled={!hasWeekPanels || safeWeekIndex === 0}
-              onClick={() => setActiveWeekIndex(prev => prev - 1)}
-            >
-              <ChevronLeft size={20} />
-            </button>
-            <div className="week-nav-info">
-              <span className="week-title">{activePanel.label.toUpperCase()}</span>
-              <span className="week-dates">{activePanel.range_label}</span>
-            </div>
-            <button
-              className="week-nav-btn"
-              disabled={!hasWeekPanels || safeWeekIndex === weekPanels.length - 1}
-              onClick={() => setActiveWeekIndex(prev => prev + 1)}
-            >
-              <ChevronRight size={20} />
-            </button>
+          <div className="text-right">
+            <span className="text-base font-semibold text-[var(--color-text)]">{formattedDayText}</span>
           </div>
         </div>
 
-        {!hasWeekPanels ? (
-          <div className="empty-state-message">
-            No attendance weeks generated for this class yet.
-          </div>
-        ) : (
-          <div className="register-table-wrapper">
-
-            {/* 5. REGISTER TABLE */}
-            <table className="register-table desktop">
-              <thead>
-                <tr>
-                  <th className="th-sticky th-index">#</th>
-                  <th className="th-sticky th-student">Student Name</th>
-                  <th className="th-adm" style={{ opacity: 0.7, fontWeight: 500 }}>Adm No</th>
-
-                  {activePanel.days.map(day => (
-                    <th key={day.id} className={`th-day ${day.id === selectedDayId ? 'active-day-col' : 'inactive-day-col'}`}>
-                      <div className="day-col-header" onClick={() => setSelectedDayId(day.id)} style={{ cursor: 'pointer', position: 'relative' }}>
-                        {day.id === selectedDayId && <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-1.5 h-1.5 bg-indigo-500 rounded-full"></div>}
-                        <span className="d-code">{day.weekday_code}</span>
-                        <span className="d-date">{new Date(day.date).getDate()}</span>
-                      </div>
-                    </th>
-                  ))}
-
-                </tr>
-              </thead>
-              <tbody>
-                {filteredStudents.map((row, index) => (
-                  <tr key={row.student_id} className={focusedStudentId === row.student_id ? 'row-focused' : ''}>
-                    <td className="td-sticky td-index">{index + 1}</td>
-                    <td className="td-sticky td-student">
-                      <span className="student-name-text">{row.student_name}</span>
-                    </td>
-                    <td className="td-adm" style={{ opacity: 0.7 }}>{row.admission_number || '-'}</td>
-
-                    {row.day_cells.map((cell, idx) => (
-                      <td key={idx} className={`td-mark ${!cell.is_open ? 'is-closed' : ''} ${cell.calendar_day_id === selectedDayId ? 'active-day-td' : 'inactive-day-td'}`}>
-                        {!cell.is_open ? (
-                          <div className="closed-label" title={cell.status_label}>
-                            {cell.status_label.substring(0, 3)}
-                          </div>
-                        ) : (
-                          <button
-                            className={`mark-cell-btn state-${cell.status_code === '/' ? 'present' : cell.status_code === '-' ? 'empty' : 'other'} ${(!cell.is_editable || cell.calendar_day_id !== selectedDayId) ? 'readonly' : ''}`}
-                            onClick={() => handleCycleState(row.student_id, cell.calendar_day_id, cell.status)}
-                            disabled={!cell.is_editable || data.term_locked || cell.calendar_day_id !== selectedDayId}
-                            title={cell.status_label}
-                          >
-                            <div className="inner-mark">{cell.status_code === '/' ? '✓' : cell.status_code === '-' ? '' : cell.status_code}</div>
-                          </button>
-                        )}
-                      </td>
-                    ))}
-
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-
-            {/* STICKY BOTTOM ACTION BAR */}
-            <div className="sticky-action-bar">
-              <div className="action-bar-content">
-                <div className="action-summary" style={{ display: 'flex', gap: '24px', fontSize: '1.05rem', fontWeight: 600 }}>
-                  <span style={{ color: 'var(--state-present, #10b981)' }}>✓ <span style={{ margin: '0 4px' }}>{presentCount}</span> Present</span>
-                  <span style={{ color: 'var(--state-absent, #ef4444)' }}>A <span style={{ margin: '0 4px' }}>{absentCount}</span> Absent</span>
-                  <span style={{ color: 'var(--state-late, #f59e0b)' }}>L <span style={{ margin: '0 4px' }}>{lateCount}</span> Late</span>
+        {/* Today Summary Card */}
+        <Card>
+          <CardContent className="flex flex-col gap-4 p-5">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+                  Today&apos;s Attendance
+                </h2>
+                <div className="mt-3 flex flex-wrap items-center gap-8 text-base font-semibold">
+                  <span className="text-emerald-600 dark:text-emerald-400">✓ {presentCount} Present</span>
+                  <span className="text-rose-600 dark:text-rose-400">A {absentCount} Absent</span>
+                  <span className="text-amber-600 dark:text-amber-400">L {lateCount} Late</span>
                 </div>
-                <button className={`btn-primary-large ${hasUnsavedChanges ? 'active pulse' : ''}`} onClick={handleSaveWeek} disabled={saving || !hasUnsavedChanges}>
-                  {saving ? <Loader2 className="animate-spin" size={20} /> : 'Submit Attendance'}
-                </button>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="relative w-64">
+                  <Search
+                    size={16}
+                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)]"
+                  />
+                  <Input
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Filter students..."
+                    className="pl-9"
+                  />
+                </div>
+                <Button
+                  variant={showUnmarkedOnly ? 'primary' : 'outline'}
+                  size="sm"
+                  onClick={() => {
+                    play('tap');
+                    setShowUnmarkedOnly(!showUnmarkedOnly);
+                  }}
+                >
+                  <Users size={15} />
+                  <span>Unmarked Only</span>
+                </Button>
               </div>
             </div>
-          </div>
+            <div className="border-t border-[var(--color-border)] pt-3 text-sm text-[var(--color-text-muted)]">
+              {totalStudents} Students Enrolled · Click a day header to switch active marking day · Keyboard shortcuts: ↑/↓ + P/A/L
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Week Navigation */}
+        <Card>
+          <CardContent className="flex items-center justify-between p-3">
+            <Button
+              variant="outline"
+              size="icon"
+              disabled={!hasWeekPanels || safeWeekIndex === 0}
+              onClick={() => {
+                play('tap');
+                setActiveWeekIndex(prev => prev - 1);
+              }}
+              aria-label="Previous week"
+            >
+              <ChevronLeft size={18} />
+            </Button>
+            <div className="flex flex-col items-center text-center">
+              <span className="text-xs font-bold tracking-wider text-[var(--color-text)]">
+                {activePanel.label.toUpperCase()}
+              </span>
+              <span className="text-xs text-[var(--color-text-muted)]">{activePanel.range_label}</span>
+            </div>
+            <Button
+              variant="outline"
+              size="icon"
+              disabled={!hasWeekPanels || safeWeekIndex === weekPanels.length - 1}
+              onClick={() => {
+                play('tap');
+                setActiveWeekIndex(prev => prev + 1);
+              }}
+              aria-label="Next week"
+            >
+              <ChevronRight size={18} />
+            </Button>
+          </CardContent>
+        </Card>
+
+        {!hasWeekPanels ? (
+          <EmptyState
+            icon={Users}
+            title="No attendance weeks available"
+            description="No attendance weeks generated for this class yet."
+          />
+        ) : (
+          <Card className="overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-sm">
+                <thead>
+                  <tr className="border-b border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-left text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+                    <th className="w-12 px-4 py-3">#</th>
+                    <th className="min-w-[220px] px-4 py-3">Student Name</th>
+                    <th className="min-w-[120px] px-4 py-3">Adm No</th>
+                    {activePanel.days.map(day => {
+                      const isActiveDay = day.id === selectedDayId;
+                      return (
+                        <th key={day.id} className="px-3 py-3 text-center">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              play('tap');
+                              setSelectedDayId(day.id);
+                            }}
+                            className={`relative mx-auto flex min-w-[52px] flex-col items-center rounded-lg px-2 py-1.5 transition-colors ${
+                              isActiveDay
+                                ? 'bg-[var(--color-primary-soft)] text-[var(--color-primary)] ring-1 ring-[var(--color-primary)]/40'
+                                : 'text-[var(--color-text-muted)] hover:bg-[var(--color-surface)]'
+                            }`}
+                          >
+                            {isActiveDay && (
+                              <span className="mb-0.5 h-1.5 w-1.5 rounded-full bg-[var(--color-primary)]" />
+                            )}
+                            <span className="text-[11px] font-semibold">{day.weekday_code}</span>
+                            <span className="text-sm font-bold">{new Date(day.date).getDate()}</span>
+                          </button>
+                        </th>
+                      );
+                    })}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--color-border)]">
+                  {filteredStudents.map((row, index) => (
+                    <tr
+                      key={row.student_id}
+                      onClick={() => setFocusedStudentId(row.student_id)}
+                      className={`transition-colors ${
+                        focusedStudentId === row.student_id
+                          ? 'bg-[var(--color-primary-soft)]/40'
+                          : 'hover:bg-[var(--color-surface-subtle)]/60'
+                      }`}
+                    >
+                      <td className="px-4 py-3 text-xs text-[var(--color-text-muted)]">{index + 1}</td>
+                      <td className="px-4 py-3 font-medium text-[var(--color-text)]">{row.student_name}</td>
+                      <td className="px-4 py-3 text-xs text-[var(--color-text-muted)]">
+                        {row.admission_number || '-'}
+                      </td>
+
+                      {row.day_cells.map((cell, idx) => {
+                        const isActiveDay = cell.calendar_day_id === selectedDayId;
+                        const isReadonly = !cell.is_editable || data.term_locked || !isActiveDay;
+                        const isPresent = cell.status_code === '/';
+                        const isEmpty = cell.status_code === '-' || !cell.status_code;
+                        const isAbsent = cell.status === 'ABSENT';
+                        const isLate = cell.status === 'LATE';
+
+                        return (
+                          <td
+                            key={idx}
+                            className={`px-3 py-2 text-center ${
+                              isActiveDay ? 'bg-[var(--color-primary-soft)]/15' : ''
+                            }`}
+                          >
+                            {!cell.is_open ? (
+                              <span
+                                className="inline-block rounded bg-[var(--color-surface-subtle)] px-2 py-1 text-[11px] font-medium text-[var(--color-text-muted)]"
+                                title={cell.status_label}
+                              >
+                                {cell.status_label.substring(0, 3)}
+                              </span>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  play('tap');
+                                  handleCycleState(row.student_id, cell.calendar_day_id, cell.status);
+                                }}
+                                disabled={isReadonly}
+                                title={cell.status_label}
+                                className={`inline-flex h-9 w-10 items-center justify-center rounded-lg border text-sm font-bold transition-all ${
+                                  isPresent
+                                    ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                                    : isAbsent
+                                      ? 'border-rose-500/40 bg-rose-500/15 text-rose-600 dark:text-rose-400'
+                                      : isLate
+                                        ? 'border-amber-500/40 bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                                        : isEmpty
+                                          ? 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-muted)]'
+                                          : 'border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[var(--color-text)]'
+                                } ${
+                                  isReadonly
+                                    ? 'cursor-not-allowed opacity-60'
+                                    : 'cursor-pointer hover:scale-105'
+                                }`}
+                              >
+                                {isPresent ? '✓' : isEmpty ? '' : cell.status_code}
+                              </button>
+                            )}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Sticky Bottom Action Bar */}
+            <div className="sticky bottom-0 flex items-center justify-between border-t border-[var(--color-border)] bg-[var(--color-surface)]/95 px-6 py-4 backdrop-blur">
+              <div className="flex items-center gap-6 text-sm font-semibold">
+                <span className="text-emerald-600 dark:text-emerald-400">✓ {presentCount} Present</span>
+                <span className="text-rose-600 dark:text-rose-400">A {absentCount} Absent</span>
+                <span className="text-amber-600 dark:text-amber-400">L {lateCount} Late</span>
+              </div>
+              <Button
+                variant="primary"
+                size="lg"
+                onClick={handleSaveWeek}
+                disabled={saving || !hasUnsavedChanges}
+              >
+                {saving ? (
+                  <>
+                    <Loader2 className="animate-spin" size={18} />
+                    <span>Submitting {progress || ''}</span>
+                  </>
+                ) : (
+                  'Submit Attendance'
+                )}
+              </Button>
+            </div>
+          </Card>
         )}
-
       </div>
-
-    </div>
+    </motion.div>
   );
 }

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
+import { motion } from 'framer-motion'
 import {
   teacherGetClassStudents,
   teacherSubmitGrades,
@@ -8,6 +9,7 @@ import {
 } from '../../api/staff/teacher'
 import { PATHS } from '../../routes/paths'
 import { usePremiumNotification } from '../../context/PremiumNotificationProvider'
+import { useSound } from '../../hooks/useSound'
 import {
   ChevronLeft,
   ChevronDown,
@@ -24,16 +26,32 @@ import {
   Table as TableIcon,
   Camera,
   Wand2,
-  Zap
+  Zap,
+  Lock
 } from 'lucide-react'
-import './StaffGradeEntry.css'
 import ClassAnalyticsTab from './components/ClassAnalyticsTab'
 import DailyAssessmentManager from './DailyAssessments/DailyAssessmentManager'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import SmartCaptureModal from '../../components/SmartCapture/SmartCaptureModal'
-import PremiumModal from '../../components/Common/PremiumModal'
 import { useAuthStore } from '../../store/authStore'
-import Swal from 'sweetalert2'
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  EmptyState,
+  Input,
+  Skeleton,
+  Tabs,
+  TabsList,
+  TabsTrigger,
+} from '../../components/ui'
+import { pageTransition } from '../../motion/presets'
 
 const SCORE_FIELDS = ['test_1', 'group_work', 'test_2', 'project_work', 'exam_score']
 
@@ -62,6 +80,7 @@ export default function StaffGradeEntry() {
   const [saving, setSaving] = useState(false)
   const isMobile = useMediaQuery('(max-width: 768px)')
   const { notify } = usePremiumNotification()
+  const { play } = useSound()
 
   const [isExporting, setIsExporting] = useState(false)
   const [isImporting, setIsImporting] = useState(false)
@@ -387,23 +406,17 @@ export default function StaffGradeEntry() {
       }
 
       if (totalErrors === 0) {
-        Swal.fire({
-          title: 'Success!',
-          text: `Successfully saved grades for ${totalUpdated} students.`,
-          icon: 'success',
-          confirmButtonColor: '#10b981',
-          background: '#1e293b',
-          color: '#fff'
-        });
+        play('success')
+        notify({
+          type: 'success',
+          message: `Successfully saved grades for ${totalUpdated} students.`,
+        })
       } else {
-        Swal.fire({
-          title: 'Partial Success',
-          text: `Saved ${totalUpdated} students, but ${totalErrors} failed. Please check for red marks.`,
-          icon: 'warning',
-          confirmButtonColor: '#fbbf24',
-          background: '#1e293b',
-          color: '#fff'
-        });
+        play('warning')
+        notify({
+          type: 'warning',
+          message: `Saved ${totalUpdated} students, but ${totalErrors} failed. Please check for highlighted rows.`,
+        })
       }
 
       // CRITICAL: Refetch to get fresh status ('COMPLETE', 'IN_PROGRESS') and server-calc totals
@@ -432,14 +445,11 @@ export default function StaffGradeEntry() {
       setCriteria(freshData.criteria || null)
 
     } catch (err) {
-      Swal.fire({
-        title: 'Error',
-        text: 'Save failed. Please check your connection.',
-        icon: 'error',
-        confirmButtonColor: '#ef4444',
-        background: '#1e293b',
-        color: '#fff'
-      });
+      play('error')
+      notify({
+        type: 'error',
+        message: 'Save failed. Please check your connection.',
+      })
     } finally {
       setSaving(false)
     }
@@ -491,179 +501,200 @@ export default function StaffGradeEntry() {
 
   if (loading) {
     return (
-      <div className="remarks-loading">
-        <Loader2 className="spinner" size={48} />
-        <p>Opening official grade sheet...</p>
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-6 sm:px-6 lg:px-8">
+        <Skeleton className="h-12 w-full rounded-xl" />
+        <Skeleton className="h-16 w-full rounded-xl" />
+        <Skeleton className="h-96 w-full rounded-xl" />
       </div>
     )
   }
 
   return (
-    <div className="premium-grade-entry">
-      {/* Removed old notification banner - now using usePremiumNotification */}
-
+    <motion.div
+      {...pageTransition}
+      className="mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 py-6 pb-24 sm:px-6 lg:px-8"
+    >
       {isWindowClosed && (
-        <div className="alert-banner window-closed-banner" style={{ backgroundColor: '#fee2e2', color: '#991b1b', padding: '12px 16px', display: 'flex', alignItems: 'center', gap: '8px', borderBottom: '1px solid #fecaca' }}>
-          <AlertCircle size={20} />
+        <div className="flex items-center gap-3 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-700 dark:text-rose-300">
+          <AlertCircle size={18} className="shrink-0 text-rose-500" />
           <span>
             <strong>Grading Window Closed:</strong> You cannot edit or submit grades at this time. Please contact the administrator to request an extension.
           </span>
         </div>
       )}
 
-      <header className="grade-header">
-        <div className="header-zone-nav">
-          <button className="btn-back-circle" onClick={() => navigate(PATHS.STAFF.ASSIGNMENTS)} title="Back">
-            <ChevronLeft size={20} />
-          </button>
+      {/* Header */}
+      <header className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-sm">
+        <div className="flex items-center gap-3">
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => navigate(PATHS.STAFF.ASSIGNMENTS)}
+            title="Back"
+            aria-label="Back to assignments"
+          >
+            <ChevronLeft size={18} />
+          </Button>
+          <Tabs value={activeTab} onValueChange={setActiveTab}>
+            <TabsList>
+              <TabsTrigger value="ENTRY" className="gap-1.5">
+                <TableIcon size={15} />
+                <span>Official SBA</span>
+              </TabsTrigger>
+              <TabsTrigger value="DAILY" className="gap-1.5">
+                <Zap size={15} />
+                <span>Daily Tests</span>
+              </TabsTrigger>
+              <TabsTrigger value="ANALYTICS" className="gap-1.5">
+                <ChartIcon size={15} />
+                <span>Analytics</span>
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
         </div>
 
-        <div className="header-zone-tabs">
-          <div className="tab-switcher-premium">
-            <button
-              className={`tab-btn ${activeTab === 'ENTRY' ? 'active' : ''}`}
-              onClick={() => setActiveTab('ENTRY')}
+        {activeTab === 'ENTRY' && (
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleDownloadTemplate}
+              disabled={isExporting}
+              title="Export Excel Template"
             >
-              <TableIcon size={16} />
-              <span>Official SBA</span>
-            </button>
-            <button
-              className={`tab-btn ${activeTab === 'DAILY' ? 'active' : ''}`}
-              onClick={() => setActiveTab('DAILY')}
-            >
-              <Zap size={16} />
-              <span>Daily Tests</span>
-            </button>
-            <button
-              className={`tab-btn ${activeTab === 'ANALYTICS' ? 'active' : ''}`}
-              onClick={() => setActiveTab('ANALYTICS')}
-            >
-              <ChartIcon size={16} />
-              <span>Analytics</span>
-            </button>
-          </div>
-        </div>
+              <FileDown size={15} />
+              <span className="hidden sm:inline">Template</span>
+            </Button>
 
-        <div className="header-zone-actions">
-          {activeTab === 'ENTRY' && (
-            <div className="action-group">
-              <div className="action-group-sub">
-                <button
-                  className="btn-item-action"
-                  onClick={handleDownloadTemplate}
-                  disabled={isExporting}
-                  title="Export Excel Template"
-                >
-                  <FileDown size={16} />
-                  <span className="btn-text-desktop">Template</span>
-                </button>
-                <button
-                  className="btn-item-action"
-                  onClick={() => {
-                    if (!hasSubscriptionFeature('grade_entry_ai')) {
-                      setUpsellFeature('grade_entry_ai');
-                      setPremiumUpsellModalOpen(true);
-                    } else {
-                      setIsSmartCaptureOpen(true);
-                    }
-                  }}
-                  title={hasSubscriptionFeature('grade_entry_ai') ? "Smart Capture" : "Smart Capture (Premium Required)"}
-                  style={!hasSubscriptionFeature('grade_entry_ai') ? { filter: 'grayscale(0.8)', opacity: 0.8 } : {}}
-                >
-                  <Wand2 size={16} />
-                  {!hasSubscriptionFeature('grade_entry_ai') && <span style={{ fontSize: '10px', marginLeft: '4px' }}>🔒</span>}
-                  <span className="btn-text-desktop">Smart Capture</span>
-                </button>
-                <div className="upload-wrapper">
-                  <input
-                    type="file"
-                    id="header-upload"
-                    accept=".xlsx"
-                    onChange={handleImportExcel}
-                    hidden
-                    disabled={isImporting || isWindowClosed || !hasSubscriptionFeature('grade_entry_excel')}
-                  />
-                  <label 
-                    htmlFor={hasSubscriptionFeature('grade_entry_excel') ? "header-upload" : undefined}
-                    className={`btn-item-action ${(isImporting || isWindowClosed) ? 'importing disabled' : ''} ${importSuccess ? 'import-success' : ''}`}
-                    onClick={() => {
-                      if (!hasSubscriptionFeature('grade_entry_excel')) {
-                        setUpsellFeature('grade_entry_excel');
-                        setPremiumUpsellModalOpen(true);
-                      }
-                    }}
-                    style={!hasSubscriptionFeature('grade_entry_excel') ? { filter: 'grayscale(0.8)', opacity: 0.8, cursor: 'pointer' } : {}}
-                    title={hasSubscriptionFeature('grade_entry_excel') ? "Import Excel" : "Import Excel (Premium Required)"}
-                  >
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                if (!hasSubscriptionFeature('grade_entry_ai')) {
+                  setUpsellFeature('grade_entry_ai');
+                  setPremiumUpsellModalOpen(true);
+                } else {
+                  setIsSmartCaptureOpen(true);
+                }
+              }}
+              title={hasSubscriptionFeature('grade_entry_ai') ? "Smart Capture" : "Smart Capture (Premium Required)"}
+              className={!hasSubscriptionFeature('grade_entry_ai') ? 'opacity-75' : ''}
+            >
+              <Wand2 size={15} />
+              <span className="hidden sm:inline">Smart Capture</span>
+              {!hasSubscriptionFeature('grade_entry_ai') && <Lock size={12} className="text-[var(--color-text-muted)]" />}
+            </Button>
+
+            <div>
+              <input
+                type="file"
+                id="header-upload"
+                accept=".xlsx"
+                onChange={handleImportExcel}
+                hidden
+                disabled={isImporting || isWindowClosed || !hasSubscriptionFeature('grade_entry_excel')}
+              />
+              <Button
+                asChild={hasSubscriptionFeature('grade_entry_excel')}
+                variant={importSuccess ? 'primary' : 'outline'}
+                size="sm"
+                disabled={isImporting || isWindowClosed}
+                onClick={() => {
+                  if (!hasSubscriptionFeature('grade_entry_excel')) {
+                    setUpsellFeature('grade_entry_excel');
+                    setPremiumUpsellModalOpen(true);
+                  }
+                }}
+                title={hasSubscriptionFeature('grade_entry_excel') ? "Import Excel" : "Import Excel (Premium Required)"}
+                className={!hasSubscriptionFeature('grade_entry_excel') ? 'opacity-75' : ''}
+              >
+                {hasSubscriptionFeature('grade_entry_excel') ? (
+                  <label htmlFor="header-upload" className="cursor-pointer">
                     {isImporting ? (
-                      <Loader2 className="spinner" size={16} />
+                      <Loader2 className="animate-spin" size={15} />
                     ) : importSuccess ? (
-                      <CheckCircle2 size={16} />
+                      <CheckCircle2 size={15} />
                     ) : (
-                      <Upload size={16} />
+                      <Upload size={15} />
                     )}
-                    <span className="btn-text-desktop">
+                    <span className="hidden sm:inline">
                       {isImporting ? 'Importing...' : importSuccess ? 'Done!' : 'Import'}
                     </span>
-                    {!hasSubscriptionFeature('grade_entry_excel') && <span style={{ fontSize: '10px', marginLeft: '4px' }}>🔒</span>}
                   </label>
-                </div>
-              </div>
-
-              <div className="divider-v"></div>
-
-              <div className="action-group-sub">
-                <button
-                  className="btn-magic-fill"
-                  onClick={handleMagicFill}
-                  disabled={saving || isLocked}
-                  title="Magic Fill - Auto-populate random scores"
-                >
-                  <ShieldCheck size={16} />
-                  <span className="btn-text-desktop">Fill</span>
-                </button>
-                <button
-                  className="btn-save-premium"
-                  onClick={handleSave}
-                  disabled={saving || dirtyCount === 0 || isLocked || isWindowClosed}
-                >
-                  {saving ? <Loader2 className="spinner" size={16} /> : <Save size={16} />}
-                  <span>{saving ? 'Saving...' : 'Commit'}</span>
-                </button>
-              </div>
+                ) : (
+                  <>
+                    <Upload size={15} />
+                    <span className="hidden sm:inline">Import</span>
+                    <Lock size={12} className="text-[var(--color-text-muted)]" />
+                  </>
+                )}
+              </Button>
             </div>
-          )}
-        </div>
+
+            <div className="mx-1 hidden h-6 w-px bg-[var(--color-border)] sm:block" />
+
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={handleMagicFill}
+              disabled={saving || isLocked}
+              title="Magic Fill - Auto-populate random scores"
+            >
+              <ShieldCheck size={15} />
+              <span className="hidden sm:inline">Fill</span>
+            </Button>
+
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={handleSave}
+              disabled={saving || dirtyCount === 0 || isLocked || isWindowClosed}
+            >
+              {saving ? <Loader2 className="animate-spin" size={15} /> : <Save size={15} />}
+              <span>{saving ? 'Saving...' : 'Commit'}</span>
+            </Button>
+          </div>
+        )}
       </header>
-
-
 
       {/* Import Loading Overlay */}
       {isImporting && (
-        <div className="import-overlay">
-          <div className="import-overlay-content">
-            <Loader2 className="spinner" size={32} />
-            <p>Processing {importProgress.current}/{importProgress.total} students...</p>
-            <div className="progress-bar-container">
-              <div
-                className="progress-bar-fill"
-                style={{ width: `${importProgressPercent}%` }}
-              ></div>
-            </div>
-            <span>Please wait while scores are being imported</span>
-          </div>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+          <Card className="w-full max-w-md">
+            <CardContent className="flex flex-col items-center gap-3 p-6 text-center">
+              <Loader2 className="animate-spin text-[var(--color-primary)]" size={32} />
+              <p className="text-sm font-semibold text-[var(--color-text)]">
+                Processing {importProgress.current}/{importProgress.total} students...
+              </p>
+              <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--color-surface-subtle)]">
+                <div
+                  className="h-full rounded-full bg-[var(--color-primary)] transition-all duration-300"
+                  style={{ width: `${importProgressPercent}%` }}
+                />
+              </div>
+              <span className="text-xs text-[var(--color-text-muted)]">
+                Please wait while scores are being imported
+              </span>
+            </CardContent>
+          </Card>
         </div>
       )}
 
       {importResult && (
-        <div className={`import-feedback-banner ${importResult.success ? 'success' : 'error'}`}>
-          <div className="feedback-content">
+        <div
+          className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm ${
+            importResult.success
+              ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+              : 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300'
+          }`}
+        >
+          <div className="flex items-center gap-2">
             {importResult.success ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
-            <p>{importResult.message}</p>
+            <p className="m-0">{importResult.message}</p>
           </div>
-          <button className="close-feedback" onClick={() => setImportResult(null)}>
+          <Button variant="ghost" size="icon" onClick={() => setImportResult(null)} aria-label="Dismiss">
             <X size={14} />
-          </button>
+          </Button>
         </div>
       )}
 
@@ -673,17 +704,17 @@ export default function StaffGradeEntry() {
           {(() => {
             if (isLocked) {
               return (
-                <div className="import-feedback-banner error" style={{ marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <span style={{ fontSize: '1.1rem' }}>🔒</span>
+                <div className="flex items-center gap-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-700 dark:text-rose-300">
+                  <Lock size={16} className="shrink-0" />
                   <span>This term is <strong>sealed</strong>. Grade entry is disabled.</span>
                 </div>
               );
             }
             if (!gradingStatus || (!gradingStatus.ca_open && !gradingStatus.exam_open)) {
               return (
-                <div className="import-feedback-banner error" style={{ marginBottom: '12px', background: 'rgba(245,158,11,0.12)', borderColor: 'rgba(251,191,36,0.4)', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <span style={{ fontSize: '1.1rem' }}>⚠️</span>
-                  <span style={{ color: '#fbbf24' }}>No grading window is currently open. Grades cannot be submitted until the admin opens a window.</span>
+                <div className="flex items-center gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-700 dark:text-amber-300">
+                  <AlertCircle size={16} className="shrink-0" />
+                  <span>No grading window is currently open. Grades cannot be submitted until the admin opens a window.</span>
                 </div>
               );
             }
@@ -694,117 +725,117 @@ export default function StaffGradeEntry() {
               ? new Date(gradingStatus.window_ends_at).toLocaleString()
               : null;
             return (
-              <div className="import-feedback-banner success" style={{ marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <span style={{ fontSize: '1.1rem' }}>✅</span>
+              <div className="flex items-center gap-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">
+                <CheckCircle2 size={16} className="shrink-0" />
                 <span>
                   <strong>{parts.join(' & ')} entry</strong> is open
                   {gradingStatus.window_name ? ` — ${gradingStatus.window_name}` : ''}
-                  {closesAt ? <span style={{ opacity: 0.75 }}> · Closes {closesAt}</span> : null}
+                  {closesAt ? <span className="opacity-75"> · Closes {closesAt}</span> : null}
                 </span>
               </div>
             );
           })()}
 
-          <section className="grade-tools">
-            <div className="search-box-premium">
-              <Search size={18} />
-              <input
-                type="text"
-                placeholder="Search students..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-            </div>
-            <div className="tool-stats">
-              <span>Class Size: <strong>{students.length}</strong></span>
-              <span>Incomplete: <strong>{incompleteCount}</strong></span>
-            </div>
-          </section>
+          {/* Search & Stats */}
+          <Card>
+            <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="relative w-full sm:max-w-sm">
+                <Search
+                  size={16}
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)]"
+                />
+                <Input
+                  type="text"
+                  placeholder="Search students..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-9"
+                />
+              </div>
+              <div className="flex items-center gap-4 text-sm text-[var(--color-text-muted)]">
+                <span>
+                  Class Size: <strong className="text-[var(--color-text)]">{students.length}</strong>
+                </span>
+                <span>
+                  Incomplete: <strong className="text-[var(--color-text)]">{incompleteCount}</strong>
+                </span>
+                {dirtyCount > 0 && (
+                  <Badge variant="warning">{dirtyCount} unsaved</Badge>
+                )}
+              </div>
+            </CardContent>
+          </Card>
 
-          <div className="spreadsheet-wrapper">
+          {/* Grade Table / Mobile Cards */}
+          <div>
             {isMobile ? (
-              <div className="mobile-grade-list">
+              <div className="flex flex-col gap-3">
                 {paginatedStudents.length > 0 ? paginatedStudents.map((s) => {
-                  const currentCA = s.isDirty ? (s.caSubtotal || 0) : (toNumber(s.scores.test_1) + toNumber(s.scores.test_2) + toNumber(s.scores.group_work) + toNumber(s.scores.project_work))
-                  const statusClass = s.status === 'COMPLETE' ? 'complete' : s.status === 'IN_PROGRESS' ? 'draft' : 'pending'
+                  const currentCA = s.isDirty
+                    ? (s.caSubtotal || 0)
+                    : (toNumber(s.scores.test_1) + toNumber(s.scores.test_2) + toNumber(s.scores.group_work) + toNumber(s.scores.project_work))
+                  const statusVariant = s.status === 'COMPLETE' ? 'success' : s.status === 'IN_PROGRESS' ? 'warning' : 'neutral'
+                  const isExpanded = expandedStudents.has(s.id)
 
                   return (
-                    <div key={s.id} className={`student-grade-card ${s.isDirty ? 'is-dirty' : ''} ${expandedStudents.has(s.id) ? 'expanded' : 'collapsed'}`}>
-                      <div className="card-header" onClick={() => toggleExpand(s.id)}>
-                        <div className="student-main">
-                          <div className="avatar-mini">{s.name.charAt(0)}</div>
-                          <div className="name-meta">
-                            <h4>{s.name}</h4>
-                            <code>{s.admission_number}</code>
+                    <Card
+                      key={s.id}
+                      className={s.isDirty ? 'border-[var(--color-primary)]/50' : ''}
+                    >
+                      <div
+                        className="flex cursor-pointer items-center justify-between gap-3 p-4"
+                        onClick={() => toggleExpand(s.id)}
+                      >
+                        <div className="flex min-w-0 items-center gap-3">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary-soft)] text-xs font-bold text-[var(--color-primary)]">
+                            {s.name.charAt(0)}
+                          </div>
+                          <div className="min-w-0">
+                            <h4 className="truncate text-sm font-semibold text-[var(--color-text)]">{s.name}</h4>
+                            <code className="text-xs text-[var(--color-text-muted)]">{s.admission_number}</code>
                           </div>
                         </div>
 
-                        <div className="header-right-meta">
-                          {!expandedStudents.has(s.id) && (
-                            <div className="collapsed-stats">
-                              <span className="mini-total">{displayScore(s.total)}</span>
-                              <span className={`badge ${statusClass}`}>
+                        <div className="flex shrink-0 items-center gap-2">
+                          {!isExpanded && (
+                            <div className="flex items-center gap-2">
+                              <span className="text-sm font-bold text-[var(--color-text)]">{displayScore(s.total)}</span>
+                              <Badge variant={statusVariant}>
                                 {s.status === 'COMPLETE' ? 'Done' : 'Draft'}
-                              </span>
+                              </Badge>
                             </div>
                           )}
-                          <div className={`expand-chevron ${expandedStudents.has(s.id) ? 'up' : ''}`}>
-                            <ChevronDown size={18} />
-                          </div>
+                          <ChevronDown
+                            size={18}
+                            className={`text-[var(--color-text-muted)] transition-transform ${isExpanded ? 'rotate-180' : ''}`}
+                          />
                         </div>
                       </div>
 
-                      {expandedStudents.has(s.id) && (
-                        <>
-                          <div className="card-inputs-grid">
-                            <div className="input-group">
-                              <label>{criteriaLabels.test_1}</label>
-                              <input
-                                type="number"
-                                value={s.scores.test_1 ?? ''}
-                                onChange={(e) => handleScoreChange(s.id, 'test_1', e.target.value)}
-                                onClick={(e) => e.stopPropagation()}
-                                disabled={isLocked || saving || (gradingStatus && !gradingStatus.ca_open)}
-                                placeholder="0"
-                              />
-                            </div>
-                            <div className="input-group">
-                              <label>{criteriaLabels.test_2}</label>
-                              <input
-                                type="number"
-                                value={s.scores.test_2 ?? ''}
-                                onChange={(e) => handleScoreChange(s.id, 'test_2', e.target.value)}
-                                onClick={(e) => e.stopPropagation()}
-                                disabled={isLocked || saving || (gradingStatus && !gradingStatus.ca_open)}
-                                placeholder="0"
-                              />
-                            </div>
-                            <div className="input-group">
-                              <label>{criteriaLabels.group_work}</label>
-                              <input
-                                type="number"
-                                value={s.scores.group_work ?? ''}
-                                onChange={(e) => handleScoreChange(s.id, 'group_work', e.target.value)}
-                                onClick={(e) => e.stopPropagation()}
-                                disabled={isLocked || saving || (gradingStatus && !gradingStatus.ca_open)}
-                                placeholder="0"
-                              />
-                            </div>
-                            <div className="input-group">
-                              <label>{criteriaLabels.project_work}</label>
-                              <input
-                                type="number"
-                                value={s.scores.project_work ?? ''}
-                                onChange={(e) => handleScoreChange(s.id, 'project_work', e.target.value)}
-                                onClick={(e) => e.stopPropagation()}
-                                disabled={isLocked || saving || (gradingStatus && !gradingStatus.ca_open)}
-                                placeholder="0"
-                              />
-                            </div>
-                            <div className="input-group full">
-                              <label>{criteriaLabels.exam_score}</label>
-                              <input
-                                className="exam-input-mobile"
+                      {isExpanded && (
+                        <CardContent className="border-t border-[var(--color-border)] pt-4">
+                          <div className="grid grid-cols-2 gap-3">
+                            {[
+                              { key: 'test_1', label: criteriaLabels.test_1, disabled: isLocked || saving || (gradingStatus && !gradingStatus.ca_open) },
+                              { key: 'test_2', label: criteriaLabels.test_2, disabled: isLocked || saving || (gradingStatus && !gradingStatus.ca_open) },
+                              { key: 'group_work', label: criteriaLabels.group_work, disabled: isLocked || saving || (gradingStatus && !gradingStatus.ca_open) },
+                              { key: 'project_work', label: criteriaLabels.project_work, disabled: isLocked || saving || (gradingStatus && !gradingStatus.ca_open) },
+                            ].map(field => (
+                              <div key={field.key} className="flex flex-col gap-1">
+                                <label className="text-xs font-medium text-[var(--color-text-muted)]">{field.label}</label>
+                                <Input
+                                  type="number"
+                                  value={s.scores[field.key] ?? ''}
+                                  onChange={(e) => handleScoreChange(s.id, field.key, e.target.value)}
+                                  onClick={(e) => e.stopPropagation()}
+                                  disabled={field.disabled}
+                                  placeholder="0"
+                                />
+                              </div>
+                            ))}
+                            <div className="col-span-2 flex flex-col gap-1">
+                              <label className="text-xs font-medium text-[var(--color-text-muted)]">{criteriaLabels.exam_score}</label>
+                              <Input
                                 type="number"
                                 value={s.scores.exam_score ?? ''}
                                 onChange={(e) => handleScoreChange(s.id, 'exam_score', e.target.value)}
@@ -815,175 +846,161 @@ export default function StaffGradeEntry() {
                             </div>
                           </div>
 
-                          <div className="card-footer-metrics">
-                            <div className="metric">
-                              <span className="label">CA Total</span>
-                              <span className="value">{currentCA.toFixed(1)}</span>
+                          <div className="mt-4 flex items-center justify-between rounded-lg bg-[var(--color-surface-subtle)] px-4 py-2.5 text-sm">
+                            <div>
+                              <span className="text-xs text-[var(--color-text-muted)]">CA Total: </span>
+                              <span className="font-semibold text-[var(--color-text)]">{currentCA.toFixed(1)}</span>
                             </div>
-                            <div className="metric highlight">
-                              <span className="label">Grand Total</span>
-                              <span className="value">{displayScore(s.total)}</span>
+                            <div>
+                              <span className="text-xs text-[var(--color-text-muted)]">Grand Total: </span>
+                              <span className="font-bold text-[var(--color-primary)]">{displayScore(s.total)}</span>
                             </div>
                           </div>
-                        </>
+                        </CardContent>
                       )}
-                    </div>
+                    </Card>
                   )
                 }) : (
-                  <div className="empty-results-mobile">No students found.</div>
+                  <EmptyState
+                    icon={Search}
+                    title="No students found"
+                    description="Try adjusting your search query."
+                  />
                 )}
               </div>
             ) : (
-              <div className="table-scroll">
-                <table className="grade-table-premium">
-                  <thead>
-                    <tr>
-                      <th className="sticky-col">Student Identity</th>
-                      <th>{criteriaLabels.test_1} ({criteria?.test_1_max || 15})</th>
-                      <th>{criteriaLabels.group_work} ({criteria?.group_work_max || 15})</th>
-                      <th>{criteriaLabels.test_2} ({criteria?.test_2_max || 15})</th>
-                      <th>{criteriaLabels.project_work} ({criteria?.project_work_max || 15})</th>
-                      <th className="ca-total-cell">CA ({caTotalMax})</th>
-                      <th>{criteriaLabels.exam_score} ({criteria?.exam_max || 100})</th>
-                      <th className="grand-total-cell">Total ({criteria?.total_weight || 100})</th>
-                      <th>Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {paginatedStudents.length > 0 ? paginatedStudents.map((s) => {
-                      // Determine current CA subtotal
-                      const currentCA = s.isDirty ? (s.caSubtotal || 0) : (toNumber(s.scores.test_1) + toNumber(s.scores.test_2) + toNumber(s.scores.group_work) + toNumber(s.scores.project_work))
-                      const statusClass = s.status === 'COMPLETE' ? 'complete' : s.status === 'IN_PROGRESS' ? 'draft' : 'pending'
-                      const statusLabel = s.status === 'COMPLETE' ? 'Complete' : s.status === 'IN_PROGRESS' ? 'In Progress' : 'Empty'
+              <Card className="overflow-hidden">
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse text-sm">
+                    <thead>
+                      <tr className="border-b border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-left text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+                        <th className="min-w-[220px] px-4 py-3">Student Identity</th>
+                        <th className="px-3 py-3 text-center">{criteriaLabels.test_1} ({criteria?.test_1_max || 15})</th>
+                        <th className="px-3 py-3 text-center">{criteriaLabels.group_work} ({criteria?.group_work_max || 15})</th>
+                        <th className="px-3 py-3 text-center">{criteriaLabels.test_2} ({criteria?.test_2_max || 15})</th>
+                        <th className="px-3 py-3 text-center">{criteriaLabels.project_work} ({criteria?.project_work_max || 15})</th>
+                        <th className="px-3 py-3 text-center">CA ({caTotalMax})</th>
+                        <th className="px-3 py-3 text-center">{criteriaLabels.exam_score} ({criteria?.exam_max || 100})</th>
+                        <th className="px-3 py-3 text-center">Total ({criteria?.total_weight || 100})</th>
+                        <th className="px-4 py-3 text-center">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[var(--color-border)]">
+                      {paginatedStudents.length > 0 ? paginatedStudents.map((s) => {
+                        const currentCA = s.isDirty
+                          ? (s.caSubtotal || 0)
+                          : (toNumber(s.scores.test_1) + toNumber(s.scores.test_2) + toNumber(s.scores.group_work) + toNumber(s.scores.project_work))
+                        const statusVariant = s.status === 'COMPLETE' ? 'success' : s.status === 'IN_PROGRESS' ? 'warning' : 'neutral'
+                        const statusLabel = s.status === 'COMPLETE' ? 'Complete' : s.status === 'IN_PROGRESS' ? 'In Progress' : 'Empty'
 
-                      return (
-                        <tr key={s.id} className={`row-entry ${s.isDirty ? 'is-dirty' : ''} ${s.hasError ? 'has-error' : ''}`}>
-                          <td className="sticky-col">
-                            <div className="student-info-mini">
-                              <div className="avatar-mini">{s.name.charAt(0)}</div>
-                              <div className="name-group">
-                                <h4>{s.name}</h4>
-                                <code>{s.admission_number}</code>
-                                {s.hasError && s.errorMessage && (
-                                  <div style={{ color: '#ef4444', fontSize: '11px', marginTop: '4px', maxWidth: '200px', lineHeight: '1.2' }}>
-                                    {s.errorMessage}
-                                  </div>
-                                )}
+                        return (
+                          <tr
+                            key={s.id}
+                            className={`transition-colors ${
+                              s.hasError
+                                ? 'bg-rose-500/10'
+                                : s.isDirty
+                                  ? 'bg-[var(--color-primary-soft)]/30'
+                                  : 'hover:bg-[var(--color-surface-subtle)]/50'
+                            }`}
+                          >
+                            <td className="px-4 py-3">
+                              <div className="flex items-center gap-3">
+                                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary-soft)] text-xs font-bold text-[var(--color-primary)]">
+                                  {s.name.charAt(0)}
+                                </div>
+                                <div className="min-w-0">
+                                  <div className="font-medium text-[var(--color-text)]">{s.name}</div>
+                                  <code className="text-xs text-[var(--color-text-muted)]">{s.admission_number}</code>
+                                  {s.hasError && s.errorMessage && (
+                                    <div className="mt-1 max-w-[200px] text-[11px] leading-tight text-rose-500">
+                                      {s.errorMessage}
+                                    </div>
+                                  )}
+                                </div>
                               </div>
-                            </div>
-                          </td>
-                          <td className="input-cell">
-                            <div className="score-input-container">
-                              <input
-                                className={`score-field ${s.isDirty ? 'dirty' : ''}`}
-                                type="number"
-                                value={s.scores.test_1 ?? ''}
-                                onChange={(e) => handleScoreChange(s.id, 'test_1', e.target.value)}
-                                disabled={isLocked || saving || (gradingStatus && !gradingStatus.ca_open)}
-                              />
-                            </div>
-                          </td>
-                          <td className="input-cell">
-                            <div className="score-input-container">
-                              <input
-                                className={`score-field ${s.isDirty ? 'dirty' : ''}`}
-                                type="number"
-                                value={s.scores.group_work ?? ''}
-                                onChange={(e) => handleScoreChange(s.id, 'group_work', e.target.value)}
-                                disabled={isLocked || saving || (gradingStatus && !gradingStatus.ca_open)}
-                              />
-                            </div>
-                          </td>
-                          <td className="input-cell">
-                            <div className="score-input-container">
-                              <input
-                                className={`score-field ${s.isDirty ? 'dirty' : ''}`}
-                                type="number"
-                                value={s.scores.test_2 ?? ''}
-                                onChange={(e) => handleScoreChange(s.id, 'test_2', e.target.value)}
-                                disabled={isLocked || saving || (gradingStatus && !gradingStatus.ca_open)}
-                              />
-                            </div>
-                          </td>
-                          <td className="input-cell">
-                            <div className="score-input-container">
-                              <input
-                                className={`score-field ${s.isDirty ? 'dirty' : ''}`}
-                                type="number"
-                                value={s.scores.project_work ?? ''}
-                                onChange={(e) => handleScoreChange(s.id, 'project_work', e.target.value)}
-                                disabled={isLocked || saving || (gradingStatus && !gradingStatus.ca_open)}
-                              />
-                            </div>
-                          </td>
-                          <td className="ca-total-cell">
-                            {currentCA.toFixed(1)}
-                          </td>
-                          <td className="input-cell">
-                            <div className="score-input-container">
-                              <input
-                                className={`score-field ${s.isDirty ? 'dirty' : ''}`}
+                            </td>
+                            {['test_1', 'group_work', 'test_2', 'project_work'].map(field => (
+                              <td key={field} className="px-2 py-2 text-center">
+                                <Input
+                                  className={`mx-auto h-9 w-20 text-center ${s.isDirty ? 'border-[var(--color-primary)]/60' : ''}`}
+                                  type="number"
+                                  value={s.scores[field] ?? ''}
+                                  onChange={(e) => handleScoreChange(s.id, field, e.target.value)}
+                                  disabled={isLocked || saving || (gradingStatus && !gradingStatus.ca_open)}
+                                />
+                              </td>
+                            ))}
+                            <td className="px-3 py-2 text-center font-semibold text-[var(--color-text)]">
+                              {currentCA.toFixed(1)}
+                            </td>
+                            <td className="px-2 py-2 text-center">
+                              <Input
+                                className={`mx-auto h-9 w-24 text-center ${s.isDirty ? 'border-[var(--color-primary)]/60' : ''}`}
                                 type="number"
                                 value={s.scores.exam_score ?? ''}
                                 onChange={(e) => handleScoreChange(s.id, 'exam_score', e.target.value)}
                                 disabled={isLocked || saving || (gradingStatus && !gradingStatus.exam_open)}
                               />
-                            </div>
-                          </td>
-                          <td className="grand-total-cell">
-                            {displayScore(s.total)}
-                          </td>
-                          <td>
-                            <span className={`badge ${statusClass}`}>
-                              {statusLabel}
-                            </span>
+                            </td>
+                            <td className="px-3 py-2 text-center font-bold text-[var(--color-primary)]">
+                              {displayScore(s.total)}
+                            </td>
+                            <td className="px-4 py-2 text-center">
+                              <Badge variant={statusVariant}>{statusLabel}</Badge>
+                            </td>
+                          </tr>
+                        )
+                      }) : (
+                        <tr>
+                          <td colSpan="9" className="px-4 py-12 text-center text-sm text-[var(--color-text-muted)]">
+                            No students found matching your search.
                           </td>
                         </tr>
-                      )
-                    }) : (
-                      <tr>
-                        <td colSpan="9" style={{ textAlign: 'center', padding: '40px', color: '#64748b' }}>
-                          No students found matching your search.
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </Card>
             )}
           </div>
 
           {totalPages > 1 && (
-            <div className="pagination-premium">
-              <div className="pagination-info">
-                Showing <strong>{Math.min(filteredStudents.length, (currentPage - 1) * itemsPerPage + 1)}</strong> - <strong>{Math.min(filteredStudents.length, currentPage * itemsPerPage)}</strong> of <strong>{filteredStudents.length}</strong> students
+            <div className="flex flex-col items-center justify-between gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 sm:flex-row">
+              <div className="text-xs text-[var(--color-text-muted)]">
+                Showing <strong className="text-[var(--color-text)]">{Math.min(filteredStudents.length, (currentPage - 1) * itemsPerPage + 1)}</strong> -{' '}
+                <strong className="text-[var(--color-text)]">{Math.min(filteredStudents.length, currentPage * itemsPerPage)}</strong> of{' '}
+                <strong className="text-[var(--color-text)]">{filteredStudents.length}</strong> students
               </div>
-              <div className="pagination-controls">
-                <button
-                  className="p-btn"
+              <div className="flex items-center gap-1.5">
+                <Button
+                  variant="outline"
+                  size="sm"
                   disabled={currentPage === 1}
                   onClick={() => setCurrentPage(prev => prev - 1)}
                 >
                   Previous
-                </button>
-                <div className="p-numbers">
+                </Button>
+                <div className="flex items-center gap-1">
                   {[...Array(totalPages)].map((_, i) => (
-                    <button
+                    <Button
                       key={i + 1}
-                      className={`p-num ${currentPage === i + 1 ? 'active' : ''}`}
+                      variant={currentPage === i + 1 ? 'primary' : 'ghost'}
+                      size="sm"
                       onClick={() => setCurrentPage(i + 1)}
                     >
                       {i + 1}
-                    </button>
+                    </Button>
                   ))}
                 </div>
-                <button
-                  className="p-btn"
+                <Button
+                  variant="outline"
+                  size="sm"
                   disabled={currentPage === totalPages}
                   onClick={() => setCurrentPage(prev => prev + 1)}
                 >
                   Next
-                </button>
+                </Button>
               </div>
             </div>
           )}
@@ -998,18 +1015,20 @@ export default function StaffGradeEntry() {
       ) : (
         <ClassAnalyticsTab assignmentId={activeAssignmentId} type="SUBJECT" />
       )}
+
       {activeTab === 'ENTRY' && isMobile && (
-        <div className="sticky-action-bar-mobile">
-          <div className="bar-info">
+        <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between border-t border-[var(--color-border)] bg-[var(--color-surface)]/95 px-4 py-3 shadow-lg backdrop-blur">
+          <div className="text-xs font-medium">
             {dirtyCount > 0 ? (
-              <span className="unsaved-badge-bar">{dirtyCount} change{dirtyCount !== 1 ? 's' : ''}</span>
+              <Badge variant="warning">{dirtyCount} change{dirtyCount !== 1 ? 's' : ''}</Badge>
             ) : (
-              <span className="safe-badge">All synced</span>
+              <Badge variant="success">All synced</Badge>
             )}
           </div>
-          <div className="bar-actions">
-            <button
-              className="btn-magic-bar"
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="icon"
               onClick={() => {
                 if (!hasSubscriptionFeature('grade_entry_ai')) {
                   setUpsellFeature('grade_entry_ai');
@@ -1020,78 +1039,67 @@ export default function StaffGradeEntry() {
               }}
               disabled={isLocked || saving}
               title={hasSubscriptionFeature('grade_entry_ai') ? "Smart Capture" : "Smart Capture (Premium Required)"}
-              style={!hasSubscriptionFeature('grade_entry_ai') ? { filter: 'grayscale(0.8)', opacity: 0.8 } : {}}
+              className={!hasSubscriptionFeature('grade_entry_ai') ? 'opacity-75' : ''}
             >
-              <Camera size={18} />
-              {!hasSubscriptionFeature('grade_entry_ai') && <span style={{ fontSize: '10px', marginLeft: '2px' }}>🔒</span>}
-            </button>
-            <button className="btn-magic-bar" onClick={handleMagicFill} disabled={isLocked || saving}>
-              <ShieldCheck size={18} />
-            </button>
-            <button
-              className="btn-save-bar"
+              <Camera size={17} />
+            </Button>
+            <Button variant="outline" size="icon" onClick={handleMagicFill} disabled={isLocked || saving}>
+              <ShieldCheck size={17} />
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
               onClick={handleSave}
               disabled={saving || dirtyCount === 0 || isLocked}
             >
-              {saving ? <Loader2 className="spinner" size={18} /> : <Save size={18} />}
+              {saving ? <Loader2 className="animate-spin" size={16} /> : <Save size={16} />}
               <span>Commit</span>
-            </button>
+            </Button>
           </div>
         </div>
       )}
 
-      <PremiumModal
-        isOpen={premiumUpsellModalOpen}
-        onClose={() => setPremiumUpsellModalOpen(false)}
-        title={upsellFeature === 'grade_entry_ai' ? "Upgrade to Super Intelligence" : "Upgrade to Convenience Plan"}
-        size="medium"
-        closeOnOverlayClick={true}
-        footer={(
-          <div className="u-flex u-justify-end u-gap-2">
-            <button
-              className="btn-premium"
-              onClick={() => {
-                setPremiumUpsellModalOpen(false)
-              }}
-              type="button"
-            >
-              Close
-            </button>
+      <Dialog open={premiumUpsellModalOpen} onOpenChange={setPremiumUpsellModalOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {upsellFeature === 'grade_entry_ai' ? 'Upgrade to Super Intelligence' : 'Upgrade to Convenience Plan'}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="flex flex-col gap-3 text-sm text-[var(--color-text-muted)]">
+            {upsellFeature === 'grade_entry_ai' ? (
+              <>
+                <p>
+                  The <strong className="text-[var(--color-text)]">AI Grade Capture</strong> feature is not included in your current subscription plan.
+                </p>
+                <div className="rounded-lg border-l-4 border-emerald-500 bg-[var(--color-surface-subtle)] p-3 text-xs">
+                  💡 With AI Grade Capture, you can simply snap a picture of your physical grade sheets, and the AI will instantly extract the handwritten scores and populate this entire grid automatically.
+                </div>
+                <p>
+                  Please contact your school administrator to upgrade to the <strong className="text-[var(--color-text)]">Super Intelligence</strong> package to unlock instant vision grading.
+                </p>
+              </>
+            ) : (
+              <>
+                <p>
+                  The <strong className="text-[var(--color-text)]">Excel Grade Upload</strong> feature is not included in your current subscription plan.
+                </p>
+                <div className="rounded-lg border-l-4 border-blue-500 bg-[var(--color-surface-subtle)] p-3 text-xs">
+                  💡 With Excel Grade Upload, you can download a pre-formatted template, fill it in offline, and upload it to instantly populate grades for the entire class.
+                </div>
+                <p>
+                  Please contact your school administrator to upgrade to the <strong className="text-[var(--color-text)]">Convenience</strong> or <strong className="text-[var(--color-text)]">Super Intelligence</strong> package to unlock bulk offline grading.
+                </p>
+              </>
+            )}
           </div>
-        )}
-      >
-        <div className="u-flex u-flex-col u-gap-2">
-          {upsellFeature === 'grade_entry_ai' ? (
-            <>
-              <p>
-                The <strong>AI Grade Capture</strong> feature is not included in your current subscription plan.
-              </p>
-              <div style={{ padding: '12px', backgroundColor: 'var(--surface-2)', borderRadius: '8px', borderLeft: '3px solid #10b981', margin: '8px 0' }}>
-                <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-                  <em>💡 Sneak Peek: With AI Grade Capture, you can simply snap a picture of your physical grade sheets, and the AI will instantly extract the handwritten scores and populate this entire grid automatically. No more manual data entry!</em>
-                </p>
-              </div>
-              <p>
-                Please contact your school administrator to upgrade to the <strong>Super Intelligence</strong> package to unlock instant vision grading.
-              </p>
-            </>
-          ) : (
-            <>
-              <p>
-                The <strong>Excel Grade Upload</strong> feature is not included in your current subscription plan.
-              </p>
-              <div style={{ padding: '12px', backgroundColor: 'var(--surface-2)', borderRadius: '8px', borderLeft: '3px solid #3b82f6', margin: '8px 0' }}>
-                <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-                  <em>💡 Sneak Peek: With Excel Grade Upload, you can download a pre-formatted template, fill it in offline, and upload it to instantly populate grades for the entire class.</em>
-                </p>
-              </div>
-              <p>
-                Please contact your school administrator to upgrade to the <strong>Convenience</strong> or <strong>Super Intelligence</strong> package to unlock bulk offline grading.
-              </p>
-            </>
-          )}
-        </div>
-      </PremiumModal>
+          <DialogFooter>
+            <Button variant="primary" onClick={() => setPremiumUpsellModalOpen(false)}>
+              Close
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <SmartCaptureModal
         isOpen={isSmartCaptureOpen}
@@ -1101,6 +1109,6 @@ export default function StaffGradeEntry() {
         criteria={criteria}
         expectedStudents={students.map(r => ({ student_id: r.id, name: r.name, admission_number: r.admission_number }))}
       />
-    </div>
+    </motion.div>
   )
 }

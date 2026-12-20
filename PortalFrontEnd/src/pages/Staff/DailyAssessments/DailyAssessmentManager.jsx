@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react'
+import { motion } from 'framer-motion'
 import {
   Plus,
   Save,
   BarChart2,
   Calendar,
-  Award,
   TrendingUp,
   X,
   Zap,
@@ -12,19 +12,18 @@ import {
   AlertTriangle,
   FileSpreadsheet,
   Trash2,
-  ChevronRight,
   ChevronUp,
   ChevronDown,
   BookOpen,
   Loader2,
   AlertCircle,
-  Check,
   Search,
   UserX,
   Target,
   Clock,
   Wand2,
-  TrendingDown
+  TrendingDown,
+  Lock
 } from 'lucide-react'
 import {
   teacherGetDailyAssessments,
@@ -36,10 +35,27 @@ import {
   teacherRollupDailyScoresToSBA
 } from '../../../api/staff/teacher'
 import { usePremiumNotification } from '../../../context/PremiumNotificationProvider'
+import { useSound } from '../../../hooks/useSound'
 import SmartCaptureModal from '../../../components/SmartCapture/SmartCaptureModal'
-import PremiumModal from '../../../components/Common/PremiumModal'
 import { useAuthStore } from '../../../store/authStore'
-import './DailyAssessmentManager.css'
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  EmptyState,
+  Input,
+  Skeleton,
+  Tabs,
+  TabsList,
+  TabsTrigger,
+} from '../../../components/ui'
+import { pageTransition } from '../../../motion/presets'
 
 // Used when rendering the printable mark sheet into a new document.
 const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, ch => ({
@@ -53,6 +69,7 @@ const MARK_SHEET_COLUMNS = ['Admission #', 'Full Name', 'Score']
 
 export default function DailyAssessmentManager({ assignmentId, formId, criteria, isLocked = false }) {
   const { notify } = usePremiumNotification()
+  const { play } = useSound()
   const hasSubscriptionFeature = useAuthStore(state => state.hasSubscriptionFeature)
   const activeAssignmentId = assignmentId || formId
 
@@ -793,19 +810,18 @@ export default function DailyAssessmentManager({ assignmentId, formId, criteria,
 
   if (loading) {
     return (
-      <div className="daily-assessment-container">
-        <div className="daily-loading-card">
-          <Loader2 className="spinner" size={32} />
-          <span>Loading classroom assessments and student roster...</span>
-        </div>
+      <div className="flex flex-col gap-4 py-4">
+        <Skeleton className="h-24 w-full rounded-xl" />
+        <Skeleton className="h-32 w-full rounded-xl" />
+        <Skeleton className="h-80 w-full rounded-xl" />
       </div>
     )
   }
 
-  const getPacingClass = (status) => {
-    if (status === 'ADVANCE') return 'advance'
-    if (status === 'REVIEW_STARTER') return 'review'
-    return 'reteach'
+  const getPacingTone = (status) => {
+    if (status === 'ADVANCE') return 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+    if (status === 'REVIEW_STARTER') return 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300'
+    return 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300'
   }
 
   const getPacingEmoji = (status) => {
@@ -814,122 +830,162 @@ export default function DailyAssessmentManager({ assignmentId, formId, criteria,
     return '🔴'
   }
 
+  const selectClass =
+    'flex h-10 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-sm text-[var(--color-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 disabled:cursor-not-allowed disabled:opacity-50'
+
   return (
-    <div className="daily-assessment-container">
-      {/* ── Top Header Bar (Vercel Spatial Rhythm) ── */}
-      <div className="daily-header-card">
-        <div className="daily-header-left">
-          <div className="daily-header-icon">
-            <Zap size={22} />
+    <motion.div {...pageTransition} className="flex flex-col gap-5">
+      {/* ── Top Header Bar ── */}
+      <Card>
+        <CardContent className="flex flex-col gap-4 p-5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex items-start gap-3.5">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
+              <Zap size={22} />
+            </div>
+            <div>
+              <h2 className="text-lg font-bold tracking-tight text-[var(--color-text)]">
+                Daily Classroom Assessments
+              </h2>
+              <p className="mt-0.5 text-sm text-[var(--color-text-muted)]">
+                Administer rapid quizzes, track immediate topic mastery, and push aggregates directly into official SBA.
+              </p>
+            </div>
           </div>
-          <div className="daily-header-titles">
-            <h2>Daily Classroom Assessments</h2>
-            <p>Administer rapid quizzes, track immediate topic mastery, and push aggregates directly into official SBA.</p>
-          </div>
-        </div>
 
-        <div className="daily-header-actions">
-          <button
-            className="btn-daily btn-daily-capture"
-            onClick={() => (hasCaptureAccess ? setShowSmartCapture(true) : setShowCaptureUpsell(true))}
-            disabled={isLocked || !activeAssessment || scoresLoading}
-            title={
-              !activeAssessment ? 'Select a daily test first'
-                : isLocked ? 'The grading window is closed'
-                  : hasCaptureAccess
-                    ? 'Photograph the mark sheet — AI fills in the scores'
-                    : 'Smart Capture (Premium Required)'
-            }
-          >
-            <Wand2 size={16} />
-            Smart Capture
-            {!hasCaptureAccess && <span className="capture-lock">🔒</span>}
-          </button>
-
-          {assessments.length > 0 && (
-            <button
-              className="btn-daily btn-daily-accent"
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => {
-                setSelectedForRollup(assessments.map(a => a.id))
-                setShowRollupModal(true)
+                play('tap')
+                if (hasCaptureAccess) setShowSmartCapture(true)
+                else setShowCaptureUpsell(true)
               }}
+              disabled={isLocked || !activeAssessment || scoresLoading}
+              title={
+                !activeAssessment
+                  ? 'Select a daily test first'
+                  : isLocked
+                    ? 'The grading window is closed'
+                    : hasCaptureAccess
+                      ? 'Photograph the mark sheet — AI fills in the scores'
+                      : 'Smart Capture (Premium Required)'
+              }
             >
-              <FileSpreadsheet size={16} />
-              Push to Official SBA
-            </button>
-          )}
+              <Wand2 size={15} />
+              <span>Smart Capture</span>
+              {!hasCaptureAccess && <Lock size={12} className="text-[var(--color-text-muted)]" />}
+            </Button>
 
-          <button
-            className="btn-daily btn-daily-primary"
-            onClick={() => setShowCreateModal(true)}
-            disabled={isLocked}
-          >
-            <Plus size={16} />
-            New Daily Test
-          </button>
-        </div>
-      </div>
+            {assessments.length > 0 && (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  play('tap')
+                  setSelectedForRollup(assessments.map(a => a.id))
+                  setShowRollupModal(true)
+                }}
+              >
+                <FileSpreadsheet size={15} />
+                <span>Push to Official SBA</span>
+              </Button>
+            )}
 
-      {/* ── Term Pulse: at-a-glance statistics for this subject's daily tests ── */}
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => {
+                play('tap')
+                setShowCreateModal(true)
+              }}
+              disabled={isLocked}
+            >
+              <Plus size={15} />
+              <span>New Daily Test</span>
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* ── Term Pulse ── */}
       {assessments.length > 0 && (
-        <>
-          <div className="daily-stat-strip">
-            <div className="stat-tile">
-              <span className="st-value">{termStats.tests}</span>
-              <span className="st-label">Tests Recorded</span>
-              <span className="st-sub">{termStats.thisWeek} in the last 7 days</span>
-            </div>
+        <div className="flex flex-col gap-2">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+            <Card>
+              <CardContent className="flex flex-col gap-1 p-4">
+                <span className="text-2xl font-bold text-[var(--color-text)]">{termStats.tests}</span>
+                <span className="text-xs font-semibold text-[var(--color-text)]">Tests Recorded</span>
+                <span className="text-[11px] text-[var(--color-text-muted)]">{termStats.thisWeek} in the last 7 days</span>
+              </CardContent>
+            </Card>
 
-            <div className="stat-tile">
-              <span className="st-value">{termStats.marksRecorded}</span>
-              <span className="st-label">Marks Captured</span>
-              <span className="st-sub">of {termStats.tests * roster.length} possible</span>
-            </div>
+            <Card>
+              <CardContent className="flex flex-col gap-1 p-4">
+                <span className="text-2xl font-bold text-[var(--color-text)]">{termStats.marksRecorded}</span>
+                <span className="text-xs font-semibold text-[var(--color-text)]">Marks Captured</span>
+                <span className="text-[11px] text-[var(--color-text-muted)]">of {termStats.tests * roster.length} possible</span>
+              </CardContent>
+            </Card>
 
-            <div className="stat-tile">
-              <span className="st-value">
-                {formatPct(termStats.classAverage)}
-                {termStats.trend && (
-                  <span className={`st-trend ${termStats.trend.delta >= 0 ? 'up' : 'down'}`}>
-                    {termStats.trend.delta >= 0 ? <TrendingUp size={13} /> : <TrendingDown size={13} />}
-                    {Math.abs(Math.round(termStats.trend.delta))}%
-                  </span>
-                )}
-              </span>
-              <span className="st-label">Class Average</span>
-              <span className="st-sub">
-                weighted across {termStats.perTest.length} scored test{termStats.perTest.length === 1 ? '' : 's'}
-              </span>
-            </div>
+            <Card>
+              <CardContent className="flex flex-col gap-1 p-4">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-2xl font-bold text-[var(--color-text)]">{formatPct(termStats.classAverage)}</span>
+                  {termStats.trend && (
+                    <Badge variant={termStats.trend.delta >= 0 ? 'success' : 'danger'} className="gap-0.5 text-[10px]">
+                      {termStats.trend.delta >= 0 ? <TrendingUp size={11} /> : <TrendingDown size={11} />}
+                      {Math.abs(Math.round(termStats.trend.delta))}%
+                    </Badge>
+                  )}
+                </div>
+                <span className="text-xs font-semibold text-[var(--color-text)]">Class Average</span>
+                <span className="text-[11px] text-[var(--color-text-muted)]">
+                  across {termStats.perTest.length} scored test{termStats.perTest.length === 1 ? '' : 's'}
+                </span>
+              </CardContent>
+            </Card>
 
             <button
               type="button"
-              className={`stat-tile ${termStats.awaiting.length ? 'st-alert' : ''}`}
               onClick={() => { if (termStats.awaiting.length) setActiveAssessmentId(termStats.awaiting[0].id) }}
               disabled={termStats.awaiting.length === 0}
               title={termStats.awaiting.length ? `Open "${termStats.awaiting[0].title}"` : 'Every test has marks'}
+              className={`rounded-xl border p-4 text-left transition-colors ${
+                termStats.awaiting.length
+                  ? 'cursor-pointer border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/15'
+                  : 'border-[var(--color-border)] bg-[var(--color-surface)]'
+              }`}
             >
-              <span className="st-value">{termStats.awaiting.length}</span>
-              <span className="st-label">Awaiting Marks</span>
-              <span className="st-sub">
+              <div className="text-2xl font-bold text-[var(--color-text)]">{termStats.awaiting.length}</div>
+              <div className="mt-1 text-xs font-semibold text-[var(--color-text)]">Awaiting Marks</div>
+              <div className="mt-0.5 text-[11px] text-[var(--color-text-muted)]">
                 {termStats.awaiting.length ? 'click to open the first' : 'all tests marked'}
-              </span>
+              </div>
             </button>
 
-            <div className="stat-tile">
-              <span className="st-value st-strong">{formatPct(termStats.best?.pct)}</span>
-              <span className="st-label">Strongest Test</span>
-              <span className="st-sub" title={termStats.best?.title || ''}>{termStats.best?.title || '—'}</span>
-            </div>
+            <Card>
+              <CardContent className="flex flex-col gap-1 p-4">
+                <span className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">{formatPct(termStats.best?.pct)}</span>
+                <span className="text-xs font-semibold text-[var(--color-text)]">Strongest Test</span>
+                <span className="truncate text-[11px] text-[var(--color-text-muted)]" title={termStats.best?.title || ''}>
+                  {termStats.best?.title || '—'}
+                </span>
+              </CardContent>
+            </Card>
 
-            <div className="stat-tile">
-              <span className="st-value st-weak">{formatPct(termStats.focus?.pct)}</span>
-              <span className="st-label">Needs Attention</span>
-              <span className="st-sub" title={termStats.focus?.title || ''}>{termStats.focus?.title || '—'}</span>
-            </div>
+            <Card>
+              <CardContent className="flex flex-col gap-1 p-4">
+                <span className="text-2xl font-bold text-rose-600 dark:text-rose-400">{formatPct(termStats.focus?.pct)}</span>
+                <span className="text-xs font-semibold text-[var(--color-text)]">Needs Attention</span>
+                <span className="truncate text-[11px] text-[var(--color-text-muted)]" title={termStats.focus?.title || ''}>
+                  {termStats.focus?.title || '—'}
+                </span>
+              </CardContent>
+            </Card>
           </div>
 
-          <div className="daily-stat-footnote">
+          <div className="flex flex-wrap items-center gap-2 px-1 text-xs text-[var(--color-text-muted)]">
             <span>
               {termStats.daysSinceLast === null
                 ? 'No tests recorded yet'
@@ -937,455 +993,498 @@ export default function DailyAssessmentManager({ assignmentId, formId, criteria,
                   ? 'Last test: today'
                   : `Last test: ${termStats.daysSinceLast} day${termStats.daysSinceLast === 1 ? '' : 's'} ago`}
             </span>
-            <span className="stf-divider" />
+            <span>·</span>
             <span>{termStats.mappedToSba} of {termStats.tests} mapped to official SBA</span>
-            <span className="stf-divider" />
+            <span>·</span>
             {Object.entries(termStats.typeMix).map(([type, count]) => (
-              <span key={type} className="stf-chip">
+              <Badge key={type} variant="neutral" className="text-[11px] capitalize">
                 {type.replace(/_/g, ' ').toLowerCase()} · {count}
-              </span>
+              </Badge>
             ))}
           </div>
-        </>
+        </div>
       )}
 
-      {/* ── Test Selector Strip (Streamlined Reflect Cards) ── */}
+      {/* ── Test Selector Strip ── */}
       {assessments.length > 0 ? (
-        <div className="daily-test-selector-card">
+        <div className="flex gap-3 overflow-x-auto pb-1">
           {assessments.map(a => {
             const isActive = a.id === activeAssessmentId
             return (
-              <div
+              <button
                 key={a.id}
-                className={`daily-test-chip ${isActive ? 'active' : ''}`}
-                onClick={() => setActiveAssessmentId(a.id)}
+                type="button"
+                onClick={() => {
+                  play('tap')
+                  setActiveAssessmentId(a.id)
+                }}
+                className={`flex min-w-[220px] shrink-0 flex-col gap-2 rounded-xl border p-3.5 text-left transition-all ${
+                  isActive
+                    ? 'border-[var(--color-primary)] bg-[var(--color-primary-soft)]/50 shadow-sm'
+                    : 'border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-primary)]/40'
+                }`}
               >
-                <div className="chip-header-line">
-                  <span className="chip-title">{a.title}</span>
-                  <span className="chip-type-badge">{a.assessment_type?.replace('_', ' ') || 'TEST'}</span>
+                <div className="flex items-start justify-between gap-2">
+                  <span className="line-clamp-1 text-sm font-semibold text-[var(--color-text)]">{a.title}</span>
+                  <Badge variant={isActive ? 'primary' : 'neutral'} className="shrink-0 text-[10px]">
+                    {a.assessment_type?.replace('_', ' ') || 'TEST'}
+                  </Badge>
                 </div>
                 {a.topic ? (
-                  <div className="chip-topic" title={a.topic}>
-                    <span>Topic: {a.topic}</span>
+                  <div className="truncate text-xs text-[var(--color-text-muted)]" title={a.topic}>
+                    Topic: {a.topic}
                   </div>
                 ) : (
-                  <div className="chip-date-sub">
+                  <div className="flex items-center gap-1.5 text-xs text-[var(--color-text-muted)]">
                     <Calendar size={12} />
                     <span>{a.date_administered}</span>
                   </div>
                 )}
-                <div className="chip-footer-line">
-                  <span className="chip-metric">Max: {a.max_score}</span>
+                <div className="flex items-center justify-between text-xs text-[var(--color-text-muted)]">
+                  <span>Max: {a.max_score}</span>
                   {a.average_score !== null && (
-                    <span className="chip-avg-badge">
-                      Avg: <strong>{a.average_score}</strong>
+                    <span>
+                      Avg: <strong className="text-[var(--color-text)]">{a.average_score}</strong>
                     </span>
                   )}
                 </div>
-              </div>
+              </button>
             )
           })}
         </div>
       ) : (
-        <div className="daily-table-card empty-tests-state">
-          <BookOpen size={48} className="empty-icon" />
-          <h3>No Daily Tests Recorded Yet</h3>
-          <p>
-            Administer quick quizzes or daily exercises and record them here in seconds.
-          </p>
-          <button className="btn-daily btn-daily-primary" onClick={() => setShowCreateModal(true)}>
-            <Plus size={16} /> Create Your First Test
-          </button>
-        </div>
+        <Card>
+          <CardContent className="p-8">
+            <EmptyState
+              icon={BookOpen}
+              title="No Daily Tests Recorded Yet"
+              description="Administer quick quizzes or daily exercises and record them here in seconds."
+              action={
+                <Button variant="primary" onClick={() => setShowCreateModal(true)} disabled={isLocked}>
+                  <Plus size={16} />
+                  <span>Create Your First Test</span>
+                </Button>
+              }
+            />
+          </CardContent>
+        </Card>
       )}
 
       {/* ── Workspace Grid: Marks Entry + Action Deck ── */}
       {activeAssessment && (
-        <div className="daily-workspace-grid">
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
           {/* Left Side: Rapid Marks Table + Sticky Quick-Tap Rail */}
-          <div className={`daily-table-card ${showQuickTapRail ? 'daily-table-card-workspace' : ''}`}>
-            
-            {/* ── Raycast Command Filter & Quick Action Bar ── */}
-            <div className="marking-flow-header">
-              <div className="search-filter-bar">
-                <Search size={16} className="search-icon" />
-                <input
-                  ref={searchRef}
-                  type="text"
-                  placeholder="Type student name or ID to jump directly..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                />
-                {searchTerm ? (
-                  <button className="search-clear-btn" onClick={() => setSearchTerm('')} title="Clear search">
-                    <X size={14} />
-                  </button>
-                ) : (
-                  <span className="search-hint-badge">{roster.length} Students</span>
-                )}
-              </div>
-
-              <div className="toolbar-quick-buttons">
-                <button className="btn-mini-quick" onClick={handleSetAllMedian} disabled={scoresLoading || isLocked} title="Set 70% baseline for all">
-                  Set All {Math.round(maxScore * 0.7)}
-                </button>
-                <button className="btn-mini-quick" onClick={handleSetAllMax} disabled={scoresLoading || isLocked} title="Set max marks for all">
-                  Set All {maxScore}
-                </button>
-                <button className="btn-mini-quick" onClick={handleClearAll} disabled={scoresLoading || isLocked}>
-                  Clear
-                </button>
-                <button
-                  className={`btn-daily btn-daily-primary ${isDirty ? 'btn-has-unsaved' : ''}`}
-                  onClick={handleSaveScores}
-                  disabled={saving || isLocked || scoresLoading}
-                  title={isDirty ? `${unsavedCount} unsaved change(s)` : 'All changes saved'}
-                >
-                  {saving ? <Loader2 className="spinner" size={14} /> : <Save size={14} />}
-                  {saving ? 'Saving...' : isDirty ? `Save Marks (${unsavedCount})` : 'Save Marks'}
-                </button>
-              </div>
-            </div>
-
-            {scoresLoading ? (
-              <div className="table-loading-overlay">
-                <Loader2 className="spinner" size={28} />
-                <span>Loading marksheet...</span>
-              </div>
-            ) : roster.length === 0 ? (
-              <div className="table-loading-overlay">
-                <AlertCircle size={28} className="empty-alert-icon" />
-                <span>No active students found in this class.</span>
-              </div>
-            ) : (
-              <div className="daily-table-wrapper">
-                <table className="daily-marks-table">
-                  <thead>
-                    <tr>
-                      <th style={{ width: '48px' }}>#</th>
-                      <th>Student Name</th>
-                      <th style={{ width: '120px' }}>Score</th>
-                      <th style={{ width: '80px' }}>Abs</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filteredRoster.map((st, filteredIdx) => {
-                      const originalIdx = st._originalIndex
-                      const isExceeded = st.score !== null && st.score > maxScore
-                      const isFocused = filteredIdx === focusedIndex
-
-                      return (
-                        <tr key={st.student_id} className={isFocused ? 'keypad-focused' : ''}>
-                          <td className="row-index">{originalIdx + 1}</td>
-                          <td>
-                            <div className="student-name-text">
-                              {st.student_name}
-                            </div>
-                            <div className="student-id-text">
-                              {st.admission_number}
-                            </div>
-                          </td>
-                          <td>
-                            <input
-                              ref={el => inputRefs.current[filteredIdx] = el}
-                              type="number"
-                              step="0.5"
-                              min="0"
-                              max={maxScore}
-                              className={`daily-score-input ${isExceeded ? 'error' : ''}`}
-                              value={st.score ?? ''}
-                              disabled={st.is_absent || isLocked}
-                              onChange={(e) => handleScoreChange(originalIdx, e.target.value)}
-                              onKeyDown={(e) => handleKeyDown(e, filteredIdx)}
-                              onFocus={() => setFocusedIndex(filteredIdx)}
-                              placeholder="-"
-                            />
-                          </td>
-                          <td>
-                            <label className="absent-toggle">
-                              <input
-                                type="checkbox"
-                                checked={st.is_absent}
-                                disabled={isLocked}
-                                onChange={() => handleAbsentToggle(originalIdx)}
-                              />
-                              Abs
-                            </label>
-                          </td>
-                        </tr>
-                      )
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )}
-
-            {/* ── Sticky Quick-Tap Side Rail (Linear/Raycast Ergonomics) ──
-                Pinned beside the roster: the keypad stays in reach while the
-                class is being graded and only scrolls once the last student
-                row has been reached. ── */}
-            {showQuickTapRail && (
-              <aside className="quick-keypad-panel daily-quicktap-rail" aria-label="Quick-tap score keypad">
-                <div className="keypad-student-target">
-                  <div className="target-badge">
-                    <Target size={14} className="target-icon" />
-                    <span className="target-label">Grading:</span>
-                    <strong className="target-name">
-                      {filteredRoster[focusedIndex]?.student_name || 'Select a student'}
-                    </strong>
-                    {filteredRoster.length > 0 && (
-                      <span className="target-counter">
-                        ({focusedIndex + 1}/{filteredRoster.length})
-                      </span>
-                    )}
-                  </div>
-                  <div className="target-nav-arrows">
+          <Card className="xl:col-span-8">
+            <CardContent className="flex flex-col gap-4 p-4 sm:p-5">
+              {/* Filter & Quick Action Bar */}
+              <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                <div className="relative flex-1">
+                  <Search
+                    size={15}
+                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)]"
+                  />
+                  <Input
+                    ref={searchRef}
+                    type="text"
+                    placeholder="Type student name or ID to jump directly..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="pl-9 pr-20"
+                  />
+                  {searchTerm ? (
                     <button
                       type="button"
-                      className="btn-target-nav"
-                      onClick={() => handleNavigateFocus(-1)}
-                      disabled={focusedIndex === 0}
-                      title="Previous Student (↑)"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                      onClick={() => setSearchTerm('')}
+                      title="Clear search"
                     >
-                      <ChevronUp size={14} />
+                      <X size={14} />
                     </button>
-                    <button
-                      type="button"
-                      className="btn-target-nav"
-                      onClick={() => handleNavigateFocus(1)}
-                      disabled={focusedIndex >= filteredRoster.length - 1}
-                      title="Next Student (↓)"
-                    >
-                      <ChevronDown size={14} />
-                    </button>
-                  </div>
-                </div>
-
-                <div className="quick-keypad-strip">
-                  <span className="keypad-label">Tap:</span>
-                  <div className="keypad-buttons-scroll">
-                    {keypadButtons.map(n => (
-                      <button
-                        key={n}
-                        type="button"
-                        className="keypad-btn"
-                        onClick={() => handleKeypadTap(n)}
-                      >
-                        {n}
-                      </button>
-                    ))}
-
-                    {isHighMaxScore && (
-                      <>
-                        <button type="button" className="keypad-btn keypad-bump" onClick={() => handleScoreBump(1)} title="+1 mark">+1</button>
-                        <button type="button" className="keypad-btn keypad-bump" onClick={() => handleScoreBump(5)} title="+5 marks">+5</button>
-                      </>
-                    )}
-
-                    <button type="button" className="keypad-btn keypad-absent" onClick={() => handleKeypadTap('ABS')} title="Mark Absent">
-                      Abs
-                    </button>
-                    <button type="button" className="keypad-btn keypad-clear" onClick={() => handleKeypadTap('CLR')} title="Clear score">
-                      Clr
-                    </button>
-                  </div>
-                </div>
-
-                <div className="target-keyboard-hint">
-                  <span><kbd>Enter</kbd> / <kbd>↓</kbd> next</span>
-                </div>
-              </aside>
-            )}
-
-            <div className="table-footer-actions">
-              <button
-                className="btn-mini-quick btn-delete-test"
-                onClick={() => handleDeleteAssessment(activeAssessment.id, activeAssessment.title)}
-                disabled={deleting || isLocked}
-              >
-                {deleting ? (
-                  <Loader2 className="spinner" size={14} />
-                ) : (
-                  <Trash2 size={14} />
-                )}
-                {deleting ? 'Deleting...' : 'Delete Test'}
-              </button>
-
-              <button
-                className={`btn-daily btn-daily-primary ${isDirty ? 'btn-has-unsaved' : ''}`}
-                onClick={handleSaveScores}
-                disabled={saving || isLocked || scoresLoading}
-              >
-                {saving ? <Loader2 className="spinner" size={16} /> : <Save size={16} />}
-                {saving ? 'Recording Scores...' : isDirty ? `Save All Scores (${unsavedCount} Unsaved)` : 'Save All Scores'}
-              </button>
-            </div>
-          </div>
-
-          {/* ══════ Right Side: 2-Tab Analytics Sidebar ══════ */}
-          <div className="daily-analytics-sidebar">
-            <div className="analytics-card">
-              <h3>
-                <div className="card-title-group">
-                  <BarChart2 size={18} className="primary-icon" />
-                  <span>Classroom Intelligence</span>
-                </div>
-                
-                {/* Telemetry Status Indicator (Stripe Style) */}
-                <div className="intelligence-sync-indicator">
-                  {isDirty ? (
-                    <span className="status-pill status-draft" title="Diagnostics reflect unsaved local entries in real-time. Click 'Save Marks' to save.">
-                      <span className="pulse-dot orange"></span>
-                      Draft Preview ({unsavedCount})
-                    </span>
                   ) : (
-                    <span className="status-pill status-synced" title="All analytics are saved and synced with database.">
-                      <span className="pulse-dot green"></span>
-                      Saved & Synced
+                    <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-medium text-[var(--color-text-muted)]">
+                      {roster.length} Students
                     </span>
                   )}
                 </div>
-              </h3>
 
-              {/* Tab Switcher */}
-              <div className="sidebar-tab-bar">
-                <button
-                  className={`sidebar-tab ${sidebarTab === 'action' ? 'active' : ''}`}
-                  onClick={() => setSidebarTab('action')}
-                >
-                  <Zap size={14} /> Next-Day Actions
-                </button>
-                <button
-                  className={`sidebar-tab ${sidebarTab === 'mastery' ? 'active' : ''}`}
-                  onClick={() => setSidebarTab('mastery')}
-                >
-                  <BarChart2 size={14} /> Mastery & Distribution
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button variant="outline" size="sm" onClick={handleSetAllMedian} disabled={scoresLoading || isLocked} title="Set 70% baseline for all">
+                    Set All {Math.round(maxScore * 0.7)}
+                  </Button>
+                  <Button variant="outline" size="sm" onClick={handleSetAllMax} disabled={scoresLoading || isLocked} title="Set max marks for all">
+                    Set All {maxScore}
+                  </Button>
+                  <Button variant="outline" size="sm" onClick={handleClearAll} disabled={scoresLoading || isLocked}>
+                    Clear
+                  </Button>
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={handleSaveScores}
+                    disabled={saving || isLocked || scoresLoading}
+                    title={isDirty ? `${unsavedCount} unsaved change(s)` : 'All changes saved'}
+                  >
+                    {saving ? <Loader2 className="animate-spin" size={14} /> : <Save size={14} />}
+                    <span>{saving ? 'Saving...' : isDirty ? `Save Marks (${unsavedCount})` : 'Save Marks'}</span>
+                  </Button>
+                </div>
               </div>
+
+              <div className={showQuickTapRail ? 'grid grid-cols-1 gap-4 lg:grid-cols-12' : ''}>
+                <div className={showQuickTapRail ? 'lg:col-span-8' : ''}>
+                  {scoresLoading ? (
+                    <div className="flex flex-col items-center justify-center gap-3 py-12 text-sm text-[var(--color-text-muted)]">
+                      <Loader2 className="animate-spin text-[var(--color-primary)]" size={26} />
+                      <span>Loading marksheet...</span>
+                    </div>
+                  ) : roster.length === 0 ? (
+                    <EmptyState
+                      icon={AlertCircle}
+                      title="No active students found"
+                      description="No active students found in this class."
+                    />
+                  ) : (
+                    <div className="overflow-x-auto rounded-xl border border-[var(--color-border)]">
+                      <table className="w-full border-collapse text-sm">
+                        <thead>
+                          <tr className="border-b border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-left text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+                            <th className="w-12 px-3 py-2.5">#</th>
+                            <th className="px-3 py-2.5">Student Name</th>
+                            <th className="w-28 px-3 py-2.5">Score</th>
+                            <th className="w-20 px-3 py-2.5 text-center">Abs</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[var(--color-border)]">
+                          {filteredRoster.map((st, filteredIdx) => {
+                            const originalIdx = st._originalIndex
+                            const isExceeded = st.score !== null && st.score > maxScore
+                            const isFocused = filteredIdx === focusedIndex
+
+                            return (
+                              <tr
+                                key={st.student_id}
+                                className={
+                                  isFocused
+                                    ? 'bg-[var(--color-primary-soft)]/35'
+                                    : 'hover:bg-[var(--color-surface-subtle)]/50'
+                                }
+                              >
+                                <td className="px-3 py-2.5 text-xs text-[var(--color-text-muted)]">{originalIdx + 1}</td>
+                                <td className="px-3 py-2.5">
+                                  <div className="font-medium text-[var(--color-text)]">{st.student_name}</div>
+                                  <div className="text-xs text-[var(--color-text-muted)]">{st.admission_number}</div>
+                                </td>
+                                <td className="px-3 py-2">
+                                  <Input
+                                    ref={el => { inputRefs.current[filteredIdx] = el }}
+                                    type="number"
+                                    step="0.5"
+                                    min="0"
+                                    max={maxScore}
+                                    className={`h-9 w-24 text-center ${isExceeded ? 'border-rose-500 text-rose-500' : ''}`}
+                                    value={st.score ?? ''}
+                                    disabled={st.is_absent || isLocked}
+                                    onChange={(e) => handleScoreChange(originalIdx, e.target.value)}
+                                    onKeyDown={(e) => handleKeyDown(e, filteredIdx)}
+                                    onFocus={() => setFocusedIndex(filteredIdx)}
+                                    placeholder="-"
+                                  />
+                                </td>
+                                <td className="px-3 py-2 text-center">
+                                  <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-[var(--color-text-muted)]">
+                                    <input
+                                      type="checkbox"
+                                      checked={st.is_absent}
+                                      disabled={isLocked}
+                                      onChange={() => handleAbsentToggle(originalIdx)}
+                                      className="h-4 w-4 rounded border-[var(--color-border)] accent-[var(--color-primary)]"
+                                    />
+                                    <span>Abs</span>
+                                  </label>
+                                </td>
+                              </tr>
+                            )
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+
+                {/* Sticky Quick-Tap Side Rail */}
+                {showQuickTapRail && (
+                  <aside
+                    className="flex flex-col gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-subtle)]/60 p-3.5 lg:sticky lg:top-4 lg:col-span-4 lg:self-start"
+                    aria-label="Quick-tap score keypad"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex min-w-0 items-center gap-1.5 text-xs">
+                        <Target size={14} className="shrink-0 text-[var(--color-primary)]" />
+                        <span className="text-[var(--color-text-muted)]">Grading:</span>
+                        <strong className="truncate text-[var(--color-text)]">
+                          {filteredRoster[focusedIndex]?.student_name || 'Select a student'}
+                        </strong>
+                        {filteredRoster.length > 0 && (
+                          <span className="shrink-0 text-[var(--color-text-muted)]">
+                            ({focusedIndex + 1}/{filteredRoster.length})
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          className="h-7 w-7"
+                          onClick={() => handleNavigateFocus(-1)}
+                          disabled={focusedIndex === 0}
+                          title="Previous Student (↑)"
+                        >
+                          <ChevronUp size={14} />
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          className="h-7 w-7"
+                          onClick={() => handleNavigateFocus(1)}
+                          disabled={focusedIndex >= filteredRoster.length - 1}
+                          title="Next Student (↓)"
+                        >
+                          <ChevronDown size={14} />
+                        </Button>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col gap-2">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+                        Tap score
+                      </span>
+                      <div className="grid grid-cols-4 gap-1.5">
+                        {keypadButtons.map(n => (
+                          <Button
+                            key={n}
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              play('tap')
+                              handleKeypadTap(n)
+                            }}
+                          >
+                            {n}
+                          </Button>
+                        ))}
+                        {isHighMaxScore && (
+                          <>
+                            <Button variant="secondary" size="sm" onClick={() => handleScoreBump(1)} title="+1 mark">
+                              +1
+                            </Button>
+                            <Button variant="secondary" size="sm" onClick={() => handleScoreBump(5)} title="+5 marks">
+                              +5
+                            </Button>
+                          </>
+                        )}
+                        <Button variant="outline" size="sm" onClick={() => handleKeypadTap('ABS')} title="Mark Absent">
+                          Abs
+                        </Button>
+                        <Button variant="ghost" size="sm" onClick={() => handleKeypadTap('CLR')} title="Clear score">
+                          Clr
+                        </Button>
+                      </div>
+                    </div>
+
+                    <div className="text-[11px] text-[var(--color-text-muted)]">
+                      <kbd className="rounded border border-[var(--color-border)] bg-[var(--color-surface)] px-1.5 py-0.5 text-[10px]">Enter</kbd> /{' '}
+                      <kbd className="rounded border border-[var(--color-border)] bg-[var(--color-surface)] px-1.5 py-0.5 text-[10px]">↓</kbd> next
+                    </div>
+                  </aside>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border)] pt-4">
+                <Button
+                  variant="danger"
+                  size="sm"
+                  onClick={() => handleDeleteAssessment(activeAssessment.id, activeAssessment.title)}
+                  disabled={deleting || isLocked}
+                >
+                  {deleting ? <Loader2 className="animate-spin" size={14} /> : <Trash2 size={14} />}
+                  <span>{deleting ? 'Deleting...' : 'Delete Test'}</span>
+                </Button>
+
+                <Button
+                  variant="primary"
+                  size="md"
+                  onClick={handleSaveScores}
+                  disabled={saving || isLocked || scoresLoading}
+                >
+                  {saving ? <Loader2 className="animate-spin" size={15} /> : <Save size={15} />}
+                  <span>
+                    {saving ? 'Recording Scores...' : isDirty ? `Save All Scores (${unsavedCount} Unsaved)` : 'Save All Scores'}
+                  </span>
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* ══════ Right Side: 2-Tab Analytics Sidebar ══════ */}
+          <Card className="xl:col-span-4 xl:self-start">
+            <CardContent className="flex flex-col gap-4 p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <BarChart2 size={18} className="text-[var(--color-primary)]" />
+                  <h3 className="text-sm font-bold text-[var(--color-text)]">Classroom Intelligence</h3>
+                </div>
+                {isDirty ? (
+                  <Badge variant="warning" title="Diagnostics reflect unsaved local entries in real-time.">
+                    Draft Preview ({unsavedCount})
+                  </Badge>
+                ) : (
+                  <Badge variant="success" title="All analytics are saved and synced with database.">
+                    Saved & Synced
+                  </Badge>
+                )}
+              </div>
+
+              <Tabs value={sidebarTab} onValueChange={setSidebarTab}>
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger value="action" className="gap-1.5 text-xs">
+                    <Zap size={13} />
+                    <span>Next-Day Actions</span>
+                  </TabsTrigger>
+                  <TabsTrigger value="mastery" className="gap-1.5 text-xs">
+                    <BarChart2 size={13} />
+                    <span>Mastery</span>
+                  </TabsTrigger>
+                </TabsList>
+              </Tabs>
 
               {displayAnalytics && displayAnalytics.total_assessed > 0 ? (
                 <>
-                  {/* ── TAB 1: Next-Day Action Deck ── */}
                   {sidebarTab === 'action' && (
-                    <>
-                      {/* Pacing Thermometer */}
+                    <div className="flex flex-col gap-4">
                       {displayAnalytics.pacing_recommendation && (
-                        <div className={`pacing-cue-card ${getPacingClass(displayAnalytics.pacing_recommendation.status)}`}>
-                          <div className="pacing-icon">
-                            {getPacingEmoji(displayAnalytics.pacing_recommendation.status)}
-                          </div>
-                          <div>
-                            <div className="pacing-label">{displayAnalytics.pacing_recommendation.label}</div>
-                            <div className="pacing-message">{displayAnalytics.pacing_recommendation.action_message}</div>
-                            <div className="pacing-minutes">
+                        <div className={`flex items-start gap-3 rounded-xl border p-3.5 ${getPacingTone(displayAnalytics.pacing_recommendation.status)}`}>
+                          <span className="text-lg">{getPacingEmoji(displayAnalytics.pacing_recommendation.status)}</span>
+                          <div className="text-xs">
+                            <div className="font-bold">{displayAnalytics.pacing_recommendation.label}</div>
+                            <div className="mt-0.5 opacity-90">{displayAnalytics.pacing_recommendation.action_message}</div>
+                            <div className="mt-1.5 flex items-center gap-1 font-medium opacity-80">
                               <Clock size={12} /> {displayAnalytics.pacing_recommendation.review_minutes} min review suggested
                             </div>
                           </div>
                         </div>
                       )}
 
-                      {/* "Call to My Table" List */}
-                      <div className="call-to-table-section">
-                        <div className="section-title">
-                          <AlertTriangle size={14} className="danger-icon" />
-                          Call to My Table ({displayAnalytics.struggling_students?.length || 0})
+                      <div>
+                        <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-[var(--color-text)]">
+                          <AlertTriangle size={14} className="text-rose-500" />
+                          <span>Call to My Table ({displayAnalytics.struggling_students?.length || 0})</span>
                         </div>
 
                         {displayAnalytics.struggling_students && displayAnalytics.struggling_students.length > 0 ? (
-                          <div className="call-to-table-list">
+                          <div className="flex flex-col gap-1.5">
                             {displayAnalytics.struggling_students.slice(0, 8).map(s => (
-                              <div key={s.id} className="call-to-table-item">
-                                <div className="student-info">
-                                  <div className="student-name">
-                                    {s.name}
-                                    {s.is_repeat_struggler && (
-                                      <span className="repeat-struggler-badge">
-                                        ⚠️ 2nd low
-                                      </span>
-                                    )}
-                                  </div>
+                              <div
+                                key={s.id}
+                                className="flex items-center justify-between rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)]/50 px-3 py-2 text-xs"
+                              >
+                                <div className="flex items-center gap-2 font-medium text-[var(--color-text)]">
+                                  <span>{s.name}</span>
+                                  {s.is_repeat_struggler && (
+                                    <Badge variant="warning" className="text-[10px]">2nd low</Badge>
+                                  )}
                                 </div>
-                                <div className="student-score-badge">{s.score}/{maxScore}</div>
+                                <Badge variant="danger">{s.score}/{maxScore}</Badge>
                               </div>
                             ))}
                           </div>
                         ) : (
-                          <div className="empty-struggling-badge">
-                            <CheckCircle2 size={16} />
+                          <div className="flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2.5 text-xs text-emerald-700 dark:text-emerald-300">
+                            <CheckCircle2 size={15} />
                             <span>All assessed students above 50%!</span>
                           </div>
                         )}
                       </div>
 
-                      {/* Absentee Catch-Up Queue */}
                       {displayAnalytics.absentees && displayAnalytics.absentees.length > 0 && (
-                        <div className="absentee-queue-section">
-                          <div className="section-title">
-                            <UserX size={14} className="warning-icon" />
-                            Absentee Catch-Up ({displayAnalytics.absentees.length})
+                        <div>
+                          <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-[var(--color-text)]">
+                            <UserX size={14} className="text-amber-500" />
+                            <span>Absentee Catch-Up ({displayAnalytics.absentees.length})</span>
                           </div>
-                          <div className="absentee-list">
+                          <div className="flex flex-col gap-1.5">
                             {displayAnalytics.absentees.map(a => (
-                              <div key={a.id} className="absentee-item">
-                                <div className="absentee-icon">?</div>
-                                <span className="absentee-name">{a.name}</span>
-                                <span className="absentee-id">{a.admission_number}</span>
+                              <div
+                                key={a.id}
+                                className="flex items-center justify-between rounded-lg border border-[var(--color-border)] px-3 py-2 text-xs"
+                              >
+                                <span className="font-medium text-[var(--color-text)]">{a.name}</span>
+                                <span className="text-[var(--color-text-muted)]">{a.admission_number}</span>
                               </div>
                             ))}
                           </div>
                         </div>
                       )}
-                    </>
+                    </div>
                   )}
 
-                  {/* ── TAB 2: Mastery & Distribution ── */}
                   {sidebarTab === 'mastery' && (
-                    <>
-                      <div className="stat-grid-duo">
-                        <div className="stat-box">
-                          <div className="stat-val">{displayAnalytics.average_score ?? '-'}</div>
-                          <div className="stat-lbl">Class Avg ({displayAnalytics.average_percentage}%)</div>
+                    <div className="flex flex-col gap-4">
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-subtle)]/50 p-3 text-center">
+                          <div className="text-xl font-bold text-[var(--color-text)]">{displayAnalytics.average_score ?? '-'}</div>
+                          <div className="text-[11px] text-[var(--color-text-muted)]">
+                            Class Avg ({displayAnalytics.average_percentage}%)
+                          </div>
                         </div>
-                        <div className="stat-box">
-                          <div className="stat-val">{displayAnalytics.highest_score ?? '-'}</div>
-                          <div className="stat-lbl">Top Score (/ {maxScore})</div>
+                        <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-subtle)]/50 p-3 text-center">
+                          <div className="text-xl font-bold text-[var(--color-text)]">{displayAnalytics.highest_score ?? '-'}</div>
+                          <div className="text-[11px] text-[var(--color-text-muted)]">Top Score (/ {maxScore})</div>
                         </div>
                       </div>
 
-                      {/* Mastery Badge */}
-                      <div className={`mastery-badge ${displayAnalytics.mastery_level.toLowerCase()}`}>
-                        {displayAnalytics.mastery_level === 'MASTERED' && <CheckCircle2 size={18} />}
-                        {displayAnalytics.mastery_level === 'DEVELOPING' && <TrendingUp size={18} />}
-                        {displayAnalytics.mastery_level === 'CRITICAL' && <AlertTriangle size={18} />}
+                      <div
+                        className={`flex items-start gap-2.5 rounded-xl border p-3.5 text-xs ${
+                          displayAnalytics.mastery_level === 'MASTERED'
+                            ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                            : displayAnalytics.mastery_level === 'DEVELOPING'
+                              ? 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300'
+                              : 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300'
+                        }`}
+                      >
+                        {displayAnalytics.mastery_level === 'MASTERED' && <CheckCircle2 size={16} className="shrink-0" />}
+                        {displayAnalytics.mastery_level === 'DEVELOPING' && <TrendingUp size={16} className="shrink-0" />}
+                        {displayAnalytics.mastery_level === 'CRITICAL' && <AlertTriangle size={16} className="shrink-0" />}
                         <div>
-                          <strong>
+                          <strong className="block">
                             {displayAnalytics.mastery_level === 'MASTERED' && 'Topic Mastered (70%+)'}
                             {displayAnalytics.mastery_level === 'DEVELOPING' && 'Developing (40% - 69%)'}
                             {displayAnalytics.mastery_level === 'CRITICAL' && 'Needs Reteaching (<40%)'}
                           </strong>
-                          <div className="mastery-sub-stat">
+                          <span className="opacity-80">
                             {displayAnalytics.total_assessed} students marked • {displayAnalytics.absent_count} absent
-                          </div>
+                          </span>
                         </div>
                       </div>
 
-                      {/* Score Distribution Bar Chart */}
                       {displayAnalytics.distribution && (
-                        <div className="distribution-section">
-                          <div className="distribution-title">Score Distribution</div>
-                          <div className="dist-bar-list">
+                        <div className="flex flex-col gap-2">
+                          <div className="text-xs font-semibold text-[var(--color-text)]">Score Distribution</div>
+                          <div className="flex flex-col gap-2">
                             {Object.entries(displayAnalytics.distribution).map(([label, count]) => {
                               const pct = displayAnalytics.total_assessed > 0
                                 ? Math.round((count / displayAnalytics.total_assessed) * 100)
                                 : 0
                               return (
-                                <div key={label} className="dist-row">
-                                  <div className="dist-row-label">
+                                <div key={label} className="flex flex-col gap-1 text-xs">
+                                  <div className="flex justify-between text-[var(--color-text-muted)]">
                                     <span>{label.split(' ')[0]}</span>
                                     <span>{count} ({pct}%)</span>
                                   </div>
-                                  <div className="dist-bar-bg">
-                                    <div className="dist-bar-fill" style={{ width: `${pct}%` }} />
+                                  <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--color-surface-subtle)]">
+                                    <div
+                                      className="h-full rounded-full bg-[var(--color-primary)] transition-all duration-300"
+                                      style={{ width: `${pct}%` }}
+                                    />
                                   </div>
                                 </div>
                               )
@@ -1393,236 +1492,239 @@ export default function DailyAssessmentManager({ assignmentId, formId, criteria,
                           </div>
                         </div>
                       )}
-                    </>
+                    </div>
                   )}
                 </>
               ) : (
-                <div className="empty-section-badge">
-                  <span>Enter and save student scores to view real-time class mastery diagnostics.</span>
+                <div className="rounded-xl border border-dashed border-[var(--color-border)] p-4 text-center text-xs text-[var(--color-text-muted)]">
+                  Enter and save student scores to view real-time class mastery diagnostics.
                 </div>
               )}
-            </div>
-          </div>
+            </CardContent>
+          </Card>
         </div>
       )}
 
       {/* ── Modal: Create Daily Test ── */}
-      {showCreateModal && (
-        <div className="modal-overlay">
-          <div className="modal-content-card">
-            <div className="modal-header">
-              <h3>Create Daily Assessment</h3>
-              <button className="btn-mini-quick" onClick={() => setShowCreateModal(false)} disabled={creating}><X size={16} /></button>
+      <Dialog open={showCreateModal} onOpenChange={(open) => !creating && setShowCreateModal(open)}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Create Daily Assessment</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleCreateAssessment} className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-semibold text-[var(--color-text)]">Test Title *</label>
+              <Input
+                type="text"
+                placeholder="e.g. Indices & Surds Drill 1"
+                value={newTitle}
+                onChange={(e) => setNewTitle(e.target.value)}
+                required
+                disabled={creating}
+              />
             </div>
-            <form onSubmit={handleCreateAssessment} className="modal-body">
-              <div className="form-group-daily">
-                <label>Test Title *</label>
-                <input
-                  type="text"
-                  placeholder="e.g. Indices & Surds Drill 1"
-                  value={newTitle}
-                  onChange={(e) => setNewTitle(e.target.value)}
-                  required
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs font-semibold text-[var(--color-text)]">Type</label>
+                <select className={selectClass} value={newType} onChange={(e) => setNewType(e.target.value)} disabled={creating}>
+                  <option value="CLASS_TEST">Class Test / Quiz</option>
+                  <option value="HOMEWORK">Homework / Assignment</option>
+                  <option value="POP_QUIZ">Pop Quiz / Mental Drill</option>
+                  <option value="CLASSWORK">Classwork / Exercise</option>
+                  <option value="LAB_PRACTICAL">Practical / Project</option>
+                </select>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs font-semibold text-[var(--color-text)]">Max Score (Points)</label>
+                <Input
+                  type="number"
+                  min="1"
+                  max="100"
+                  value={newMaxScore}
+                  onChange={(e) => setNewMaxScore(e.target.value)}
+                  disabled={creating}
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-semibold text-[var(--color-text)]">Curriculum Topic / GES Strand (Optional)</label>
+              <Input
+                type="text"
+                placeholder="e.g. B8.1.1.2 Laws of Indices"
+                value={newTopic}
+                onChange={(e) => setNewTopic(e.target.value)}
+                disabled={creating}
+              />
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs font-semibold text-[var(--color-text)]">Date Administered</label>
+                <Input
+                  type="date"
+                  value={newDate}
+                  onChange={(e) => setNewDate(e.target.value)}
                   disabled={creating}
                 />
               </div>
 
-              <div className="form-row-duo">
-                <div className="form-group-daily">
-                  <label>Type</label>
-                  <select value={newType} onChange={(e) => setNewType(e.target.value)} disabled={creating}>
-                    <option value="CLASS_TEST">Class Test / Quiz</option>
-                    <option value="HOMEWORK">Homework / Assignment</option>
-                    <option value="POP_QUIZ">Pop Quiz / Mental Drill</option>
-                    <option value="CLASSWORK">Classwork / Exercise</option>
-                    <option value="LAB_PRACTICAL">Practical / Project</option>
-                  </select>
-                </div>
-
-                <div className="form-group-daily">
-                  <label>Max Score (Points)</label>
-                  <input
-                    type="number"
-                    min="1"
-                    max="100"
-                    value={newMaxScore}
-                    onChange={(e) => setNewMaxScore(e.target.value)}
-                    disabled={creating}
-                  />
-                </div>
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs font-semibold text-[var(--color-text)]">Default SBA Target</label>
+                <select className={selectClass} value={newTargetSba} onChange={(e) => setNewTargetSba(e.target.value)} disabled={creating}>
+                  <option value="test_1">Test 1 (Continuous Assessment)</option>
+                  <option value="test_2">Test 2 (Continuous Assessment)</option>
+                  <option value="group_work">Group Work</option>
+                  <option value="project_work">Project Work</option>
+                </select>
               </div>
+            </div>
 
-              <div className="form-group-daily">
-                <label>Curriculum Topic / GES Strand (Optional)</label>
-                <input
-                  type="text"
-                  placeholder="e.g. B8.1.1.2 Laws of Indices"
-                  value={newTopic}
-                  onChange={(e) => setNewTopic(e.target.value)}
-                  disabled={creating}
-                />
-              </div>
-
-              <div className="form-row-duo">
-                <div className="form-group-daily">
-                  <label>Date Administered</label>
-                  <input
-                    type="date"
-                    value={newDate}
-                    onChange={(e) => setNewDate(e.target.value)}
-                    disabled={creating}
-                  />
-                </div>
-
-                <div className="form-group-daily">
-                  <label>Default SBA Target</label>
-                  <select value={newTargetSba} onChange={(e) => setNewTargetSba(e.target.value)} disabled={creating}>
-                    <option value="test_1">Test 1 (Continuous Assessment)</option>
-                    <option value="test_2">Test 2 (Continuous Assessment)</option>
-                    <option value="group_work">Group Work</option>
-                    <option value="project_work">Project Work</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="modal-footer-actions">
-                <button type="button" className="btn-daily btn-daily-secondary" onClick={() => setShowCreateModal(false)} disabled={creating}>
-                  Cancel
-                </button>
-                <button type="submit" className="btn-daily btn-daily-primary" disabled={creating}>
-                  {creating && <Loader2 className="spinner" size={14} />}
-                  {creating ? 'Creating...' : 'Create Test'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setShowCreateModal(false)} disabled={creating}>
+                Cancel
+              </Button>
+              <Button type="submit" variant="primary" disabled={creating}>
+                {creating && <Loader2 className="animate-spin" size={14} />}
+                <span>{creating ? 'Creating...' : 'Create Test'}</span>
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       {/* ── Modal: Roll Up to Official SBA ── */}
-      {showRollupModal && (
-        <div className="modal-overlay">
-          <div className="modal-content-card">
-            <div className="modal-header">
-              <h3>Push Daily Tests to Official SBA</h3>
-              <button className="btn-mini-quick" onClick={() => setShowRollupModal(false)} disabled={rollingUp}><X size={16} /></button>
-            </div>
-            <div className="modal-body">
-              <p className="modal-intro-text">
-                Automatically calculate and populate terminal continuous assessment scores from recorded daily quizzes.
-              </p>
+      <Dialog open={showRollupModal} onOpenChange={(open) => !rollingUp && setShowRollupModal(open)}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Push Daily Tests to Official SBA</DialogTitle>
+          </DialogHeader>
+          <div className="flex flex-col gap-4">
+            <p className="text-sm text-[var(--color-text-muted)]">
+              Automatically calculate and populate terminal continuous assessment scores from recorded daily quizzes.
+            </p>
 
-              <div className="form-group-daily">
-                <div className="multiselect-header">
-                  <label>Select Daily Assessments ({selectedForRollup.length} chosen)</label>
-                  <div className="quick-select-actions">
-                    <button
-                      type="button"
-                      className="btn-mini-quick"
-                      onClick={() => setSelectedForRollup(assessments.map(a => a.id))}
-                      disabled={rollingUp}
-                    >
-                      Select All
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-mini-quick"
-                      onClick={() => setSelectedForRollup([])}
-                      disabled={rollingUp}
-                    >
-                      Clear
-                    </button>
-                  </div>
-                </div>
-                <div className="test-multiselect-list">
-                  {assessments.map(a => {
-                    const isChecked = selectedForRollup.includes(a.id)
-                    return (
-                      <label key={a.id} className="test-checkbox-row">
-                        <input
-                          type="checkbox"
-                          checked={isChecked}
-                          disabled={rollingUp}
-                          onChange={(e) => {
-                            if (e.target.checked) {
-                              setSelectedForRollup(prev => [...prev, a.id])
-                            } else {
-                              setSelectedForRollup(prev => prev.filter(id => id !== a.id))
-                            }
-                          }}
-                        />
-                        <span>{a.title} ({a.date_administered}) — Max: {a.max_score}</span>
-                      </label>
-                    )
-                  })}
-                </div>
-              </div>
-
-              <div className="form-row-duo">
-                <div className="form-group-daily">
-                  <label>Calculation Method</label>
-                  <select value={rollupMethod} onChange={(e) => setRollupMethod(e.target.value)} disabled={rollingUp}>
-                    <option value="AVERAGE">Straight Average</option>
-                    <option value="BEST_N">Best N Scores (Reward Top Effort)</option>
-                  </select>
-                </div>
-
-                <div className="form-group-daily">
-                  <label>Target SBA Column</label>
-                  <select value={rollupTargetCol} onChange={(e) => setRollupTargetCol(e.target.value)} disabled={rollingUp}>
-                    <option value="test_1">Test 1</option>
-                    <option value="test_2">Test 2</option>
-                    <option value="group_work">Group Work</option>
-                    <option value="project_work">Project Work</option>
-                  </select>
-                </div>
-              </div>
-
-              {rollupMethod === 'BEST_N' && (
-                <div className="form-group-daily">
-                  <label>Best N Count (Top scores to take)</label>
-                  <input
-                    type="number"
-                    min="1"
-                    max={selectedForRollup.length || 5}
-                    value={rollupBestN}
-                    onChange={(e) => setRollupBestN(e.target.value)}
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center justify-between gap-2">
+                <label className="text-xs font-semibold text-[var(--color-text)]">
+                  Select Daily Assessments ({selectedForRollup.length} chosen)
+                </label>
+                <div className="flex items-center gap-1.5">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setSelectedForRollup(assessments.map(a => a.id))}
                     disabled={rollingUp}
-                  />
+                  >
+                    Select All
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setSelectedForRollup([])}
+                    disabled={rollingUp}
+                  >
+                    Clear
+                  </Button>
                 </div>
-              )}
+              </div>
+              <div className="flex max-h-44 flex-col gap-1.5 overflow-y-auto rounded-xl border border-[var(--color-border)] p-2.5">
+                {assessments.map(a => {
+                  const isChecked = selectedForRollup.includes(a.id)
+                  return (
+                    <label
+                      key={a.id}
+                      className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-xs hover:bg-[var(--color-surface-subtle)]"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={isChecked}
+                        disabled={rollingUp}
+                        className="h-4 w-4 rounded accent-[var(--color-primary)]"
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setSelectedForRollup(prev => [...prev, a.id])
+                          } else {
+                            setSelectedForRollup(prev => prev.filter(id => id !== a.id))
+                          }
+                        }}
+                      />
+                      <span className="text-[var(--color-text)]">
+                        {a.title} ({a.date_administered}) — Max: {a.max_score}
+                      </span>
+                    </label>
+                  )
+                })}
+              </div>
+            </div>
 
-              <div className="form-group-daily">
-                <label>Scaled Maximum Weight (Points)</label>
-                <input
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs font-semibold text-[var(--color-text)]">Calculation Method</label>
+                <select className={selectClass} value={rollupMethod} onChange={(e) => setRollupMethod(e.target.value)} disabled={rollingUp}>
+                  <option value="AVERAGE">Straight Average</option>
+                  <option value="BEST_N">Best N Scores (Reward Top Effort)</option>
+                </select>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs font-semibold text-[var(--color-text)]">Target SBA Column</label>
+                <select className={selectClass} value={rollupTargetCol} onChange={(e) => setRollupTargetCol(e.target.value)} disabled={rollingUp}>
+                  <option value="test_1">Test 1</option>
+                  <option value="test_2">Test 2</option>
+                  <option value="group_work">Group Work</option>
+                  <option value="project_work">Project Work</option>
+                </select>
+              </div>
+            </div>
+
+            {rollupMethod === 'BEST_N' && (
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs font-semibold text-[var(--color-text)]">Best N Count (Top scores to take)</label>
+                <Input
                   type="number"
-                  min="5"
-                  max="100"
-                  value={rollupTargetWeight}
-                  onChange={(e) => setRollupTargetWeight(e.target.value)}
-                  placeholder="e.g. 20 (scales to out of 20)"
+                  min="1"
+                  max={selectedForRollup.length || 5}
+                  value={rollupBestN}
+                  onChange={(e) => setRollupBestN(e.target.value)}
                   disabled={rollingUp}
                 />
               </div>
+            )}
 
-              <div className="modal-footer-actions">
-                <button type="button" className="btn-daily btn-daily-secondary" onClick={() => setShowRollupModal(false)} disabled={rollingUp}>
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  className="btn-daily btn-daily-accent"
-                  onClick={handleRollup}
-                  disabled={rollingUp || selectedForRollup.length === 0}
-                >
-                  {rollingUp ? <Loader2 className="spinner" size={16} /> : <Zap size={16} />}
-                  {rollingUp ? 'Calculating & Pushing...' : 'Push to SBA'}
-                </button>
-              </div>
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-semibold text-[var(--color-text)]">Scaled Maximum Weight (Points)</label>
+              <Input
+                type="number"
+                min="5"
+                max="100"
+                value={rollupTargetWeight}
+                onChange={(e) => setRollupTargetWeight(e.target.value)}
+                placeholder="e.g. 20 (scales to out of 20)"
+                disabled={rollingUp}
+              />
             </div>
           </div>
-        </div>
-      )}
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setShowRollupModal(false)} disabled={rollingUp}>
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              onClick={handleRollup}
+              disabled={rollingUp || selectedForRollup.length === 0}
+            >
+              {rollingUp ? <Loader2 className="animate-spin" size={15} /> : <Zap size={15} />}
+              <span>{rollingUp ? 'Calculating & Pushing...' : 'Push to SBA'}</span>
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* ── Modal: Smart Capture (AI mark-sheet extraction) ── */}
       {activeAssessment && (
@@ -1635,89 +1737,86 @@ export default function DailyAssessmentManager({ assignmentId, formId, criteria,
           expectedStudents={captureExpectedStudents}
           templateHint={captureTemplateHint}
           formatGuide={
-            <div className="capture-format-card">
-              <div className="cfg-head">
-                <strong>Required format — {MARK_SHEET_COLUMNS.length} columns</strong>
-                <span className="cfg-note">one student per row, in class-list order</span>
+            <div className="flex flex-col gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-4 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <strong className="text-[var(--color-text)]">Required format — {MARK_SHEET_COLUMNS.length} columns</strong>
+                <span className="text-[var(--color-text-muted)]">one student per row, in class-list order</span>
               </div>
 
-              <table className="cfg-table">
-                <thead>
-                  <tr>
-                    <th>{MARK_SHEET_COLUMNS[0]}</th>
-                    <th>{MARK_SHEET_COLUMNS[1]}</th>
-                    <th className="cfg-score-col">{MARK_SHEET_COLUMNS[2]} (/{maxScore})</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {(markSheetRows.slice(0, 2)).map(r => (
-                    <tr key={r.index}>
-                      <td>{r.admission || 'ADM-0001'}</td>
-                      <td>{r.name || 'Student Name'}</td>
-                      <td className="cfg-score-col">{r.index === 1 ? Math.round(maxScore * 0.75 * 10) / 10 : maxScore}</td>
+              <div className="overflow-x-auto rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)]">
+                <table className="w-full border-collapse text-xs">
+                  <thead>
+                    <tr className="border-b border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-left">
+                      <th className="px-3 py-2">{MARK_SHEET_COLUMNS[0]}</th>
+                      <th className="px-3 py-2">{MARK_SHEET_COLUMNS[1]}</th>
+                      <th className="px-3 py-2 text-right">{MARK_SHEET_COLUMNS[2]} (/{maxScore})</th>
                     </tr>
-                  ))}
-                  <tr>
-                    <td>{markSheetRows[2]?.admission || 'ADM-0003'}</td>
-                    <td>{markSheetRows[2]?.name || 'Student Name'}</td>
-                    <td className="cfg-score-col cfg-blank">leave blank</td>
-                  </tr>
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--color-border)]">
+                    {(markSheetRows.slice(0, 2)).map(r => (
+                      <tr key={r.index}>
+                        <td className="px-3 py-2">{r.admission || 'ADM-0001'}</td>
+                        <td className="px-3 py-2">{r.name || 'Student Name'}</td>
+                        <td className="px-3 py-2 text-right font-semibold">
+                          {r.index === 1 ? Math.round(maxScore * 0.75 * 10) / 10 : maxScore}
+                        </td>
+                      </tr>
+                    ))}
+                    <tr>
+                      <td className="px-3 py-2">{markSheetRows[2]?.admission || 'ADM-0003'}</td>
+                      <td className="px-3 py-2">{markSheetRows[2]?.name || 'Student Name'}</td>
+                      <td className="px-3 py-2 text-right italic text-[var(--color-text-muted)]">leave blank</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
 
-              <ul className="cfg-rules">
+              <ul className="list-disc space-y-1 pl-4 text-[var(--color-text-muted)]">
                 <li>Scores run from <strong>0</strong> to <strong>{maxScore}</strong>; decimals are fine.</li>
                 <li>A <strong>blank</strong> score cell means absent or not marked — never write 0.</li>
                 <li>Write the admission number exactly as shown so students match correctly.</li>
               </ul>
 
-              <div className="cfg-actions">
-                <button type="button" className="btn-mini-quick" onClick={handlePrintMarkSheet} disabled={sheetBusy}>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button type="button" variant="outline" size="sm" onClick={handlePrintMarkSheet} disabled={sheetBusy}>
                   Print blank sheet
-                </button>
-                <button type="button" className="btn-mini-quick" onClick={handleDownloadMarkSheet} disabled={sheetBusy}>
-                  {sheetBusy ? <Loader2 className="spinner" size={13} /> : null}
-                  {sheetBusy ? 'Building…' : 'Download Excel'}
-                </button>
+                </Button>
+                <Button type="button" variant="outline" size="sm" onClick={handleDownloadMarkSheet} disabled={sheetBusy}>
+                  {sheetBusy ? <Loader2 className="animate-spin" size={13} /> : null}
+                  <span>{sheetBusy ? 'Building…' : 'Download Excel'}</span>
+                </Button>
               </div>
             </div>
           }
         />
       )}
 
-      {/* ── Modal: Smart Capture paywall (same entitlement as the grade grid) ── */}
+      {/* ── Modal: Smart Capture paywall ── */}
       {!hasCaptureAccess && (
-        <PremiumModal
-          isOpen={showCaptureUpsell}
-          onClose={() => setShowCaptureUpsell(false)}
-          title="Upgrade to Super Intelligence"
-          size="medium"
-          closeOnOverlayClick
-          footer={(
-            <div className="u-flex u-justify-end u-gap-2">
-              <button className="btn-daily btn-daily-secondary" onClick={() => setShowCaptureUpsell(false)}>
+        <Dialog open={showCaptureUpsell} onOpenChange={setShowCaptureUpsell}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Upgrade to Super Intelligence</DialogTitle>
+            </DialogHeader>
+            <div className="flex flex-col gap-3 text-sm text-[var(--color-text-muted)]">
+              <p>
+                The <strong className="text-[var(--color-text)]">AI Grade Capture</strong> feature is not included in your current subscription plan.
+              </p>
+              <div className="rounded-lg border-l-4 border-emerald-500 bg-[var(--color-surface-subtle)] p-3 text-xs">
+                💡 Sneak Peek: photograph your handwritten daily-test mark sheet and the AI will extract every score and map it straight onto this class list — no typing.
+              </div>
+              <p>
+                Please contact your school administrator to upgrade to the <strong className="text-[var(--color-text)]">Super Intelligence</strong> package to unlock instant vision marking.
+              </p>
+            </div>
+            <DialogFooter>
+              <Button variant="primary" onClick={() => setShowCaptureUpsell(false)}>
                 Close
-              </button>
-            </div>
-          )}
-        >
-          <div className="u-flex u-flex-col u-gap-2">
-            <p>
-              The <strong>AI Grade Capture</strong> feature is not included in your current subscription plan.
-            </p>
-            <div className="capture-upsell-peek">
-              <em>
-                💡 Sneak Peek: photograph your handwritten daily-test mark sheet and the AI will
-                extract every score and map it straight onto this class list — no typing.
-              </em>
-            </div>
-            <p>
-              Please contact your school administrator to upgrade to the{' '}
-              <strong>Super Intelligence</strong> package to unlock instant vision marking.
-            </p>
-          </div>
-        </PremiumModal>
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       )}
-    </div>
+    </motion.div>
   )
 }

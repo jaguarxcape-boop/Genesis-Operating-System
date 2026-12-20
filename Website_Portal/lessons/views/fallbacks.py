@@ -46,13 +46,7 @@ class DeterministicPlanMixin:
                 'INDICATOR_DESCRIPTION': indicator.description,
                 'CONTENT_STANDARD_CODE': content_standard.code,
                 'CONTENT_STANDARD_DESCRIPTION': content_standard.description,
-                'WEEK_NUMBER': week_number,
-                'DURATION_MINUTES': duration_minutes,
-                'CLASS_SIZE': class_size,
                 'TEACHER_GUIDANCE': teacher_notes or 'Standard GES curriculum coverage',
-                'APPROVED_PERFORMANCE_INDICATORS': '\n'.join(
-                    f'- {item}' for item in (approved_performance_indicators or [])
-                ) or 'No teacher-approved performance indicators supplied.',
                 'STRAND_CODE': strand.code,
                 'STRAND_NAME': strand.name,
                 'SUB_STRAND_CODE': sub_strand.code,

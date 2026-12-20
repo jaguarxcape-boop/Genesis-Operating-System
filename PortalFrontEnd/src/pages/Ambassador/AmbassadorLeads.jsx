@@ -1,6 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { Briefcase, Building, Layers, ShieldCheck, Clock, Users, ShieldAlert, Search, Filter } from 'lucide-react';
-import './Ambassador.css';
+import { motion } from 'framer-motion';
+import { Briefcase, Building, Layers, ShieldCheck, Clock, Users, ShieldAlert, Search, Filter, AlertCircle } from 'lucide-react';
+import {
+    Badge,
+    Card,
+    CardContent,
+    EmptyState,
+    Input,
+    PageHeader,
+    Skeleton,
+} from '../../components/ui';
+import { pageTransition } from '../../motion/presets';
 
 const AmbassadorLeads = () => {
     const [leads, setLeads] = useState([]);
@@ -23,7 +33,7 @@ const AmbassadorLeads = () => {
                 });
                 if (!res.ok) throw new Error('Failed to fetch leads');
                 const data = await res.json();
-                
+
                 if (data.results) {
                     setLeads(data.results);
                 } else if (Array.isArray(data)) {
@@ -42,17 +52,17 @@ const AmbassadorLeads = () => {
     const getStatusDetails = (status) => {
         switch (status) {
             case 'PENDING':
-                return { label: 'Pending Review', class: 'amber-pill', icon: <Clock size={14} /> };
+                return { label: 'Pending Review', variant: 'warning', icon: <Clock size={12} /> };
             case 'CONTACTED':
-                return { label: 'Contacted', class: 'blue-pill', icon: <Briefcase size={14} /> };
+                return { label: 'Contacted', variant: 'primary', icon: <Briefcase size={12} /> };
             case 'READY_FOR_APPROVAL':
-                return { label: 'Ready for Approval', class: 'indigo-pill', icon: <ShieldCheck size={14} /> };
+                return { label: 'Ready for Approval', variant: 'primary', icon: <ShieldCheck size={12} /> };
             case 'APPROVED':
-                return { label: 'Won', class: 'emerald-pill', icon: <ShieldCheck size={14} /> };
+                return { label: 'Won', variant: 'success', icon: <ShieldCheck size={12} /> };
             case 'REJECTED':
-                return { label: 'Lost', class: 'red-pill', icon: <ShieldAlert size={14} /> };
+                return { label: 'Lost', variant: 'danger', icon: <ShieldAlert size={12} /> };
             default:
-                return { label: status, class: 'slate-pill', icon: null };
+                return { label: status, variant: 'neutral', icon: null };
         }
     };
 
@@ -66,13 +76,28 @@ const AmbassadorLeads = () => {
         return levels[level] || level;
     };
 
-    if (loading) return (
-        <div className="ambassador-loading-container">
-            <div className="ambassador-spinner-large"></div>
-        </div>
-    );
-    
-    if (error) return <div className="ambassador-error-msg">Error: {error}</div>;
+    if (loading) {
+        return (
+            <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
+                <Skeleton className="h-16 w-64 rounded-xl" />
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    <Skeleton className="h-20 rounded-xl" />
+                    <Skeleton className="h-20 rounded-xl" />
+                    <Skeleton className="h-20 rounded-xl" />
+                    <Skeleton className="h-20 rounded-xl" />
+                </div>
+                <Skeleton className="h-72 w-full rounded-xl" />
+            </div>
+        );
+    }
+
+    if (error) {
+        return (
+            <div className="mx-auto max-w-xl px-4 py-12">
+                <EmptyState icon={AlertCircle} title="Unable to load leads" description={error} />
+            </div>
+        );
+    }
 
     // Derived Analytics
     const totalLeads = leads.length;
@@ -96,158 +121,174 @@ const AmbassadorLeads = () => {
         return 0;
     });
 
+    const selectClass =
+        'h-10 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-sm text-[var(--color-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40';
+
     return (
-        <div className="ambassador-page-container">
-            <div className="ambassador-page-header">
-                <div>
-                    <h1 className="ambassador-page-title">My Referred Leads</h1>
-                    <p className="ambassador-page-subtitle">Track the status of schools that signed up using your link.</p>
-                </div>
-            </div>
+        <motion.div
+            {...pageTransition}
+            className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8"
+        >
+            <PageHeader
+                title="My Referred Leads"
+                description="Track the status of schools that signed up using your link."
+                icon={Users}
+            />
 
             {/* Analytics Overview */}
-            <div className="ambassador-leads-analytics">
-                <div className="analytics-chip chip-all">
-                    <span className="chip-value">{totalLeads}</span>
-                    <span className="chip-label">Total Leads</span>
-                </div>
-                <div className="analytics-chip chip-pending">
-                    <span className="chip-value">{pendingLeads}</span>
-                    <span className="chip-label">Pending</span>
-                </div>
-                <div className="analytics-chip chip-won">
-                    <span className="chip-value">{wonLeads}</span>
-                    <span className="chip-label">Won</span>
-                </div>
-                <div className="analytics-chip chip-lost">
-                    <span className="chip-value">{lostLeads}</span>
-                    <span className="chip-label">Lost</span>
-                </div>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <Card>
+                    <CardContent className="flex flex-col gap-1 p-4">
+                        <span className="text-2xl font-bold text-[var(--color-text)]">{totalLeads}</span>
+                        <span className="text-xs text-[var(--color-text-muted)]">Total Leads</span>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardContent className="flex flex-col gap-1 p-4">
+                        <span className="text-2xl font-bold text-amber-600 dark:text-amber-400">{pendingLeads}</span>
+                        <span className="text-xs text-[var(--color-text-muted)]">Pending</span>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardContent className="flex flex-col gap-1 p-4">
+                        <span className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">{wonLeads}</span>
+                        <span className="text-xs text-[var(--color-text-muted)]">Won</span>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardContent className="flex flex-col gap-1 p-4">
+                        <span className="text-2xl font-bold text-rose-600 dark:text-rose-400">{lostLeads}</span>
+                        <span className="text-xs text-[var(--color-text-muted)]">Lost</span>
+                    </CardContent>
+                </Card>
             </div>
 
             {/* Controls Row */}
-            <div className="ambassador-leads-controls">
-                <div className="ambassador-search-wrapper">
-                    <Search size={18} className="ambassador-search-icon" />
-                    <input 
-                        type="text" 
-                        placeholder="Search schools..." 
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        className="ambassador-search-input"
-                    />
-                </div>
-                <div className="ambassador-filters">
-                    <div className="ambassador-filter-item">
-                        <Filter size={16} className="text-slate-400" />
-                        <select 
-                            value={statusFilter}
-                            onChange={(e) => setStatusFilter(e.target.value)}
-                            className="ambassador-select-input"
-                        >
-                            <option value="ALL">All Statuses</option>
-                            <option value="PENDING">Pending Review</option>
-                            <option value="CONTACTED">Contacted</option>
-                            <option value="READY_FOR_APPROVAL">Ready for Approval</option>
-                            <option value="APPROVED">Won</option>
-                            <option value="REJECTED">Lost</option>
-                        </select>
+            <Card>
+                <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="relative flex-1">
+                        <Search
+                            size={16}
+                            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)]"
+                        />
+                        <Input
+                            type="text"
+                            placeholder="Search schools..."
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            className="pl-9"
+                        />
                     </div>
-                    <div className="ambassador-filter-item">
-                        <span className="text-slate-400" style={{ fontSize: '0.875rem' }}>Sort:</span>
-                        <select 
-                            value={sortOption}
-                            onChange={(e) => setSortOption(e.target.value)}
-                            className="ambassador-select-input"
-                        >
-                            <option value="NAME_ASC">Name (A-Z)</option>
-                            <option value="NAME_DESC">Name (Z-A)</option>
-                            <option value="STATUS">Status</option>
-                        </select>
-                    </div>
-                </div>
-            </div>
-
-            <div className="ambassador-table-wrapper">
-                {filteredAndSortedLeads.length === 0 ? (
-                    <div className="ambassador-empty-state">
-                        <div className="ambassador-empty-icon-wrapper">
-                            <Users size={48} className="text-slate-400" />
+                    <div className="flex flex-wrap items-center gap-2">
+                        <div className="flex items-center gap-1.5">
+                            <Filter size={15} className="text-[var(--color-text-muted)]" />
+                            <select
+                                value={statusFilter}
+                                onChange={(e) => setStatusFilter(e.target.value)}
+                                className={selectClass}
+                            >
+                                <option value="ALL">All Statuses</option>
+                                <option value="PENDING">Pending Review</option>
+                                <option value="CONTACTED">Contacted</option>
+                                <option value="READY_FOR_APPROVAL">Ready for Approval</option>
+                                <option value="APPROVED">Won</option>
+                                <option value="REJECTED">Lost</option>
+                            </select>
                         </div>
-                        <h3 className="ambassador-empty-title">No leads found</h3>
-                        <p className="ambassador-empty-desc">
-                            {leads.length === 0 
-                                ? "Share your referral link from the dashboard to start earning commissions when schools sign up."
-                                : "Try adjusting your search or filter criteria."}
-                        </p>
+                        <div className="flex items-center gap-1.5">
+                            <span className="text-xs text-[var(--color-text-muted)]">Sort:</span>
+                            <select
+                                value={sortOption}
+                                onChange={(e) => setSortOption(e.target.value)}
+                                className={selectClass}
+                            >
+                                <option value="NAME_ASC">Name (A-Z)</option>
+                                <option value="NAME_DESC">Name (Z-A)</option>
+                                <option value="STATUS">Status</option>
+                            </select>
+                        </div>
                     </div>
+                </CardContent>
+            </Card>
+
+            <Card className="overflow-hidden">
+                {filteredAndSortedLeads.length === 0 ? (
+                    <CardContent className="p-8">
+                        <EmptyState
+                            icon={Users}
+                            title="No leads found"
+                            description={
+                                leads.length === 0
+                                    ? 'Share your referral link from the dashboard to start earning commissions when schools sign up.'
+                                    : 'Try adjusting your search or filter criteria.'
+                            }
+                        />
+                    </CardContent>
                 ) : (
                     <>
                         {/* Desktop Table View */}
-                        <table className="ambassador-table">
-                            <thead>
-                                <tr>
-                                    <th>School Information</th>
-                                    <th>Institution Level</th>
-                                    <th>Current Status</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {filteredAndSortedLeads.map((lead) => {
-                                    const statusDetails = getStatusDetails(lead.status);
-                                    return (
-                                        <tr key={lead.uuid}>
-                                            <td>
-                                                <div className="ambassador-td-primary">
-                                                    <div className="ambassador-td-icon">
-                                                        <Building size={16} />
+                        <div className="hidden overflow-x-auto sm:block">
+                            <table className="w-full border-collapse text-sm">
+                                <thead>
+                                    <tr className="border-b border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-left text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+                                        <th className="px-6 py-3">School Information</th>
+                                        <th className="px-6 py-3">Institution Level</th>
+                                        <th className="px-6 py-3">Current Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-[var(--color-border)]">
+                                    {filteredAndSortedLeads.map((lead) => {
+                                        const statusDetails = getStatusDetails(lead.status);
+                                        return (
+                                            <tr key={lead.uuid} className="hover:bg-[var(--color-surface-subtle)]/50">
+                                                <td className="px-6 py-3.5">
+                                                    <div className="flex items-center gap-3">
+                                                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
+                                                            <Building size={15} />
+                                                        </div>
+                                                        <span className="font-semibold text-[var(--color-text)]">{lead.school_name}</span>
                                                     </div>
-                                                    <span className="u-font-semibold">{lead.school_name}</span>
-                                                </div>
-                                            </td>
-                                            <td>
-                                                <div className="ambassador-td-secondary">
-                                                    <Layers size={14} className="u-mr-1" style={{ opacity: 0.6 }} />
-                                                    {getLevelDisplay(lead.institution_level)}
-                                                </div>
-                                            </td>
-                                            <td>
-                                                <span className={`ambassador-status-pill ${statusDetails.class}`}>
-                                                    {statusDetails.icon}
-                                                    <span style={{ marginLeft: '4px' }}>{statusDetails.label}</span>
-                                                </span>
-                                            </td>
-                                        </tr>
-                                    );
-                                })}
-                            </tbody>
-                        </table>
+                                                </td>
+                                                <td className="px-6 py-3.5">
+                                                    <div className="flex items-center gap-1.5 text-[var(--color-text-muted)]">
+                                                        <Layers size={14} className="opacity-60" />
+                                                        <span>{getLevelDisplay(lead.institution_level)}</span>
+                                                    </div>
+                                                </td>
+                                                <td className="px-6 py-3.5">
+                                                    <Badge variant={statusDetails.variant} className="gap-1">
+                                                        {statusDetails.icon}
+                                                        <span>{statusDetails.label}</span>
+                                                    </Badge>
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
+                        </div>
 
                         {/* Mobile List View */}
-                        <div className="ambassador-mobile-list">
+                        <div className="divide-y divide-[var(--color-border)] sm:hidden">
                             {filteredAndSortedLeads.map((lead) => {
                                 const statusDetails = getStatusDetails(lead.status);
                                 return (
-                                    <div key={lead.uuid} className="ambassador-mobile-item">
-                                        <div className="item-row">
-                                            <div className="ambassador-td-primary">
-                                                <div className="ambassador-td-icon">
-                                                    <Building size={16} />
-                                                </div>
-                                                <span className="item-title">{lead.school_name}</span>
+                                    <div key={lead.uuid} className="flex flex-col gap-2 p-4">
+                                        <div className="flex items-center gap-2.5">
+                                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
+                                                <Building size={15} />
                                             </div>
+                                            <span className="font-semibold text-[var(--color-text)]">{lead.school_name}</span>
                                         </div>
-                                        <div className="item-row">
-                                            <div className="ambassador-td-secondary">
-                                                <Layers size={14} className="u-mr-1" style={{ opacity: 0.6 }} />
-                                                {getLevelDisplay(lead.institution_level)}
+                                        <div className="flex items-center justify-between gap-2 text-xs text-[var(--color-text-muted)]">
+                                            <div className="flex items-center gap-1.5">
+                                                <Layers size={13} className="opacity-60" />
+                                                <span>{getLevelDisplay(lead.institution_level)}</span>
                                             </div>
-                                        </div>
-                                        <div className="item-footer">
-                                            <span className={`ambassador-status-pill ${statusDetails.class}`}>
+                                            <Badge variant={statusDetails.variant} className="gap-1">
                                                 {statusDetails.icon}
-                                                <span style={{ marginLeft: '4px' }}>{statusDetails.label}</span>
-                                            </span>
+                                                <span>{statusDetails.label}</span>
+                                            </Badge>
                                         </div>
                                     </div>
                                 );
@@ -255,8 +296,8 @@ const AmbassadorLeads = () => {
                         </div>
                     </>
                 )}
-            </div>
-        </div>
+            </Card>
+        </motion.div>
     );
 };
 

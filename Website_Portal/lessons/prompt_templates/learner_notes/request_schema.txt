@@ -1,38 +1,22 @@
-Write learner study notes for:
+Write comprehensive, detailed study notes for teacher preparation on:
 - Subject: [[SUBJECT_NAME]]
 - Level: [[LEVEL_NAME]]
-- Indicator Code: [[INDICATOR_CODE]] ([[INDICATOR_DESCRIPTION]])
+- Strand: [[STRAND_CODE]] - [[STRAND_NAME]]
+- Sub-Strand: [[SUB_STRAND_CODE]] - [[SUB_STRAND_NAME]]
 - Content Standard: [[CONTENT_STANDARD_CODE]] ([[CONTENT_STANDARD_DESCRIPTION]])
-- Week: [[WEEK_NUMBER]]
-- Duration: [[DURATION_MINUTES]] minutes
-- Class Size: [[CLASS_SIZE]]
-- Optional emphasis / context supplied by the teacher (must not replace indicator coverage):
+- Official Indicator: [[INDICATOR_CODE]] ([[INDICATOR_DESCRIPTION]])
+- Optional emphasis / context supplied by the teacher (must not replace full topic coverage):
   [[TEACHER_GUIDANCE]]
-- Teacher-approved lesson performance indicators (cover each one in the notes and review questions):
-[[APPROVED_PERFORMANCE_INDICATORS]]
-- The notes must also fully teach the broader official NaCCA indicator above. Treat these lesson
-  indicators as measurable steps toward that broader indicator, not as replacements for it.
 
 Depth requirements:
-- Write a complete explanation, not a brief outline or set of reminder notes.
-- Include enough sections and points to explain the concept thoroughly for independent study.
-- Define unfamiliar terms in context and explain how the ideas relate.
-- Include relevant causes, effects, processes, examples, distinctions, comparisons and applications
-  where these are needed to understand the indicator.
-- Use enough substantive sections to explain the indicator completely. A conceptually complex
-  indicator usually needs more sections than a simple recall indicator. Use fewer sections
-  only where the official indicator is genuinely simple; do not split one idea into empty sections
-  to satisfy a number. A simple topic should remain concise rather than padded.
-- Include 4-6 examples when these are needed, including at least one fully worked or step-by-step
-  example for a process, calculation or decision. If an example would not improve understanding,
-  omit it.
-- Include common misconceptions where learners are likely to confuse terms, procedures or causes.
-- Include multi-level review questions: recall, understanding, comparison, application and
-  transfer. Questions must be genuinely answerable from the notes and should test different parts
-  of the learner's understanding.
-- Include one no-special-equipment learner activity that practises the indicator, such as sketching,
-  sorting, matching, observing, a short practical, discussion or a home task.
-- Do not pad the notes with unrelated enrichment or unsupported general knowledge.
+- Write a complete, textbook-grade subject-matter guide, NOT a brief outline or summary bullet list.
+- Go beyond narrow performance indicators: cover the full conceptual scope of the official indicator, content standard, and any uploaded source material so a teacher is fully prepared to teach and answer learner questions.
+- Include 4 to 7+ substantive sections (scaled to topic complexity), each with multiple thorough, multi-sentence points explaining definitions, mechanisms, processes, causes and effects, comparisons, exceptions, and common learner misconceptions.
+- Include 8 to 12+ key words with clear, accurate definitions explained in context.
+- Include 4 to 6+ concrete, fully worked or step-by-step examples (showing the situation, reasoning, steps, and conclusion).
+- Include one practical, no-special-equipment activity or demonstration idea.
+- Write a rich 8 to 10+ sentence summary synthesizing the core ideas, relationships, and applications.
+- Include 6 to 10+ multi-level review questions (recall, explanation, comparison, worked application, and transfer), each paired with a concise answer or key point (e.g., "Question text (Answer: ...)").
 
 Return ONLY a valid JSON object matching this schema:
 {
@@ -50,34 +34,33 @@ Return ONLY a valid JSON object matching this schema:
   },
   "study_notes": {
     "topic": "[[SUB_STRAND_NAME]]",
-    "week": [[WEEK_NUMBER]],
-    "introduction": "5-8 complete sentences that orient the learner, activate the essential prior knowledge, explain why the topic matters, and establish its connection to the indicator",
+    "week": 1,
+    "introduction": "5-8 complete sentences orienting the topic, activating prior knowledge, explaining why it matters, and connecting it to the content standard and indicator.",
     "sections": [
       {
-        "heading": "short section heading",
+        "heading": "clear section heading",
         "points": [
-          "a complete explanation containing the relevant definition, meaning or process",
-          "2-4 linked sentences explaining the facts, relationships, sequence, cause and effect, evidence, use, comparison or exception in this section",
-          "where applicable, a fully explained example, common misconception, contrast or transfer application"
+          "thorough multi-sentence explanation covering the core concept, precise definition, or principle",
+          "2-4 linked sentences explaining mechanisms, sequence, cause and effect, evidence, or comparisons",
+          "common misconception or pitfall learners face here and how to clarify it, plus real-world Ghanaian context where relevant"
         ]
       }
     ],
     "key_words": [
-      { "term": "important word", "meaning": "simple meaning a learner at this level understands" }
+      { "term": "important term", "meaning": "clear, accurate definition explained in context" }
     ],
     "examples": [
-      "a complete concrete example with the relevant steps, details or evidence explained",
-      "another closely related real-world or curriculum example where useful",
-      "an optional short story or scenario where a story would make the concept easier to understand"
+      "a complete worked example or explained case with all steps, reasoning, and conclusion",
+      "another concrete real-world or curriculum example with detailed explanation"
     ],
-    "activity": "one concise learner activity needing no special equipment",
-    "summary": "8-10 sentence recap that synthesises the main ideas, relationships, process, distinctions and applications",
+    "activity": "one concise practical or reflection activity needing no special equipment",
+    "summary": "8-10 sentence synthesis of the main ideas, relationships, distinctions, and applications",
     "review_questions": [
-      "a recall question that checks an essential fact or definition",
-      "an explanation question that requires the learner to show understanding of a relationship or process",
-      "a comparison or distinction question that checks a likely source of confusion",
-      "a worked application or problem-solving question drawn from the notes",
-      "a transfer question that asks the learner to apply the concept to a new, relevant situation"
+      "Recall question checking an essential fact or definition (Answer: concise key point)",
+      "Explanation question checking understanding of a mechanism or relationship (Answer: concise explanation)",
+      "Comparison question addressing a common misconception (Answer: key distinction)",
+      "Worked application or problem-solving question (Answer: step-by-step result)",
+      "Transfer question applying the concept to a real-world situation (Answer: expected reasoning)"
     ]
   }
 }

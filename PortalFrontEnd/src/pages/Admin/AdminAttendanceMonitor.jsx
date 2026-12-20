@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import Swal from 'sweetalert2';
+import { usePremiumNotification } from '../../context/PremiumNotificationProvider';
+import { useSound } from '../../hooks/useSound';
 import { 
   Users, 
   Calendar, 
@@ -43,6 +44,8 @@ const ALL_STATUSES = ['ABSENT', 'LATE', 'PRESENT', 'EXCUSED'];
 
 export default function AdminAttendanceMonitor() {
   const navigate = useNavigate();
+  const { notify, confirm } = usePremiumNotification();
+  const { play } = useSound();
   const [selectedDate, setSelectedDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [records, setRecords] = useState([]);
   const [forms, setForms] = useState([]);
@@ -169,22 +172,13 @@ export default function AdminAttendanceMonitor() {
         return r;
       }));
 
-      Swal.fire({
-        icon: 'success',
-        title: 'Status Updated',
-        text: `Attendance for ${targetRecord.student_name} updated to ${overrideStatus}.`,
-        confirmButtonColor: '#0284c7',
-        timer: 1800
-      });
+      play('success');
+      notify(`Attendance for ${targetRecord.student_name} updated to ${overrideStatus}.`, 'success');
 
       setOverrideModalOpen(false);
     } catch (err) {
-      Swal.fire({
-        icon: 'error',
-        title: 'Override Failed',
-        text: err?.data?.detail || err?.message || 'Failed to override attendance status.',
-        confirmButtonColor: '#ef4444'
-      });
+      play('error');
+      notify(err?.data?.detail || err?.message || 'Failed to override attendance status.', 'error');
     } finally {
       setOverrideSubmitting(false);
     }
@@ -192,16 +186,14 @@ export default function AdminAttendanceMonitor() {
 
   const handleSingleStudentDispatch = async (rec) => {
     if (!isSmsSupported && !isEmailSupported) {
-      Swal.fire({
-        icon: 'warning',
+      const goBilling = await confirm({
         title: 'Communication Plan Required',
-        html: 'Automated parent notifications (SMS & Email) are not enabled in your current subscription plan.<br/><br/>Please upgrade your school subscription to unlock automated attendance alerts.',
-        confirmButtonText: 'View Billing Plans',
-        confirmButtonColor: '#0284c7',
-        showCancelButton: true
-      }).then(res => {
-        if (res.isConfirmed) navigate(PATHS.ADMIN.BILLING);
+        message: 'Automated parent notifications (SMS & Email) are not enabled in your current subscription plan. Upgrade your school subscription to unlock automated attendance alerts.',
+        confirmText: 'View Billing Plans',
+        cancelText: 'Close',
+        variant: 'warning',
       });
+      if (goBilling) navigate(PATHS.ADMIN.BILLING);
       return;
     }
 
@@ -210,28 +202,20 @@ export default function AdminAttendanceMonitor() {
     const contactInfo = channel === 'SMS' ? rec.guardian_phone : rec.guardian_email;
 
     if (!contactInfo) {
-      Swal.fire({
-        icon: 'info',
-        title: `No ${channelLabel} Contact`,
-        text: `No guardian ${channelLabel.toLowerCase()} is recorded for ${rec.student_name}.`,
-        confirmButtonColor: '#0284c7'
-      });
+      notify(`No guardian ${channelLabel.toLowerCase()} is recorded for ${rec.student_name}.`, 'info');
       return;
     }
 
     const isResend = Boolean(rec.sms_sent);
 
-    const result = await Swal.fire({
+    const confirmed = await confirm({
       title: isResend ? 'Resend Attendance Alert?' : 'Send Attendance Alert?',
-      html: `Dispatch <strong>${channelLabel}</strong> notice for <strong>${rec.student_name}</strong> to <code>${contactInfo}</code>?`,
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonText: isResend ? 'Yes, Resend Alert' : 'Yes, Send Alert',
-      confirmButtonColor: '#0284c7',
-      cancelButtonColor: '#64748b'
+      message: `Dispatch ${channelLabel} notice for ${rec.student_name} to ${contactInfo}?`,
+      confirmText: isResend ? 'Yes, Resend Alert' : 'Yes, Send Alert',
+      cancelText: 'Cancel',
     });
 
-    if (!result.isConfirmed) return;
+    if (!confirmed) return;
 
     try {
       setSingleDispatchingId(rec.id);
@@ -244,28 +228,14 @@ export default function AdminAttendanceMonitor() {
 
       if (res?.dispatched_count > 0 || res?.message?.includes('dispatched')) {
         setRecords(prev => prev.map(r => r.id === rec.id ? { ...r, sms_sent: true } : r));
-        Swal.fire({
-          icon: 'success',
-          title: 'Alert Dispatched',
-          text: `Notification dispatched successfully to ${contactInfo}.`,
-          confirmButtonColor: '#0284c7',
-          timer: 2000
-        });
+        play('success');
+        notify(`Notification dispatched successfully to ${contactInfo}.`, 'success');
       } else {
-        Swal.fire({
-          icon: 'warning',
-          title: 'Dispatch Result',
-          text: res?.message || 'Message could not be dispatched.',
-          confirmButtonColor: '#0284c7'
-        });
+        notify(res?.message || 'Message could not be dispatched.', 'warning');
       }
     } catch (err) {
-      Swal.fire({
-        icon: 'error',
-        title: 'Dispatch Failed',
-        text: err?.data?.detail || err?.message || 'Failed to dispatch alert.',
-        confirmButtonColor: '#ef4444'
-      });
+      play('error');
+      notify(err?.data?.detail || err?.message || 'Failed to dispatch alert.', 'error');
     } finally {
       setSingleDispatchingId(null);
     }
@@ -383,19 +353,17 @@ export default function AdminAttendanceMonitor() {
   }, [records, modalStatuses, selectedForm, dispatchMode]);
 
   // Initialize selectedStudentIds when opening modal or changing statuses/channel
-  const handleOpenNotifyModal = (mode = 'PENDING_ONLY') => {
+  const handleOpenNotifyModal = async (mode = 'PENDING_ONLY') => {
     setDispatchMode(mode);
     if (!isSmsSupported && !isEmailSupported) {
-      Swal.fire({
-        icon: 'warning',
+      const goBilling = await confirm({
         title: 'Communication Plan Required',
-        html: 'Automated parent notifications (SMS & Email) are not enabled in your current subscription plan.<br/><br/>Please upgrade your school subscription to unlock automated attendance alerts.',
-        confirmButtonText: 'View Billing Plans',
-        confirmButtonColor: '#0284c7',
-        showCancelButton: true
-      }).then(res => {
-        if (res.isConfirmed) navigate(PATHS.ADMIN.BILLING);
+        message: 'Automated parent notifications (SMS & Email) are not enabled in your current subscription plan. Upgrade your school subscription to unlock automated attendance alerts.',
+        confirmText: 'View Billing Plans',
+        cancelText: 'Close',
+        variant: 'warning',
       });
+      if (goBilling) navigate(PATHS.ADMIN.BILLING);
       return;
     }
 
@@ -544,34 +512,23 @@ export default function AdminAttendanceMonitor() {
     if (selectedStudentIds.size === 0) return;
 
     if (selectedResendCount > 0) {
-      const resendDecision = await Swal.fire({
-        icon: 'warning',
+      const confirmedResend = await confirm({
         title: 'Confirm resend',
-        html: `You selected <b>${selectedResendCount}</b> parent${selectedResendCount === 1 ? '' : 's'} who already received an alert. This may create duplicate messages and additional SMS cost.`,
-        showCancelButton: true,
-        confirmButtonText: `Resend ${selectedResendCount} alert${selectedResendCount === 1 ? '' : 's'}`,
-        cancelButtonText: 'Review selection',
-        confirmButtonColor: '#0284c7',
-        focusCancel: true,
+        message: `You selected ${selectedResendCount} parent${selectedResendCount === 1 ? '' : 's'} who already received an alert. This may create duplicate messages and additional SMS cost.`,
+        confirmText: `Resend ${selectedResendCount} alert${selectedResendCount === 1 ? '' : 's'}`,
+        cancelText: 'Review selection',
+        variant: 'warning',
       });
-      if (!resendDecision.isConfirmed) return;
+      if (!confirmedResend) return;
     }
 
     if (selectedChannel === 'SMS' && !isSmsSupported) {
-      Swal.fire({
-        icon: 'error',
-        title: 'Subscription Required',
-        text: 'Attendance SMS is not enabled in your school\'s current subscription plan.'
-      });
+      notify("Attendance SMS is not enabled in your school's current subscription plan.", 'error');
       return;
     }
 
     if (selectedChannel === 'EMAIL' && !isEmailSupported) {
-      Swal.fire({
-        icon: 'error',
-        title: 'Subscription Required',
-        text: 'Attendance Email is not enabled in your school\'s current subscription plan.'
-      });
+      notify("Attendance Email is not enabled in your school's current subscription plan.", 'error');
       return;
     }
 
@@ -580,15 +537,7 @@ export default function AdminAttendanceMonitor() {
     let totalSkipped = 0;
     let totalFailed = 0;
 
-    Swal.fire({
-      title: `Dispatching ${selectedChannel} Alerts...`,
-      html: `Please wait. Sending to <b>${selectedStudentIds.size}</b> verified addresses.<br/><br/><small>Do not close this page.</small>`,
-      allowOutsideClick: false,
-      allowEscapeKey: false,
-      didOpen: () => {
-        Swal.showLoading();
-      }
-    });
+    notify(`Dispatching ${selectedChannel} alerts to ${selectedStudentIds.size} verified addresses...`, 'info');
 
     try {
       const payloadBase = {
@@ -609,11 +558,6 @@ export default function AdminAttendanceMonitor() {
         totalFailed += (response.failed_api || 0);
         remaining = response.remaining_count ?? 0;
 
-        const swalHtml = Swal.getHtmlContainer();
-        if (swalHtml) {
-          swalHtml.innerHTML = `Please wait. Sent <b>${totalDispatched}</b> messages via ${selectedChannel}.<br/>${remaining > 0 ? `Remaining: ${remaining}` : 'Finalizing...'}<br/><br/><small>Do not close this page.</small>`;
-        }
-
         if (remaining > 0 && (response.dispatched_count + (response.skipped_no_phone || 0) + (response.skipped_no_email || 0) + response.failed_api === 0)) {
           break;
         }
@@ -622,23 +566,15 @@ export default function AdminAttendanceMonitor() {
       setNotifyModalOpen(false);
       let msg = `Successfully sent ${totalDispatched} attendance ${selectedChannel} alerts to parents.`;
       if (totalSkipped > 0 || totalFailed > 0) {
-        msg += `<br/><br/><small style="color: #ef4444;">Note: ${totalSkipped} skipped (invalid/missing contact), ${totalFailed} failed API delivery.</small>`;
+        msg += ` (${totalSkipped} skipped for missing contact, ${totalFailed} failed delivery.)`;
       }
 
-      await Swal.fire({
-        icon: 'success',
-        title: 'Dispatch Completed',
-        html: msg,
-        confirmButtonColor: '#0284c7'
-      });
+      play('success');
+      notify(msg, totalFailed > 0 ? 'warning' : 'success');
       fetchRecords(selectedDate);
     } catch (err) {
-      Swal.fire({
-        icon: 'error',
-        title: 'Dispatch Failed',
-        text: err?.data?.detail || err?.message || 'An error occurred during notification dispatch.',
-        confirmButtonColor: '#ef4444'
-      });
+      play('error');
+      notify(err?.data?.detail || err?.message || 'An error occurred during notification dispatch.', 'error');
     } finally {
       setDispatching(false);
     }
@@ -1249,12 +1185,7 @@ export default function AdminAttendanceMonitor() {
                             onClick={(e) => {
                               if (!whatsappUrl) {
                                 e.preventDefault();
-                                Swal.fire({
-                                  icon: 'info',
-                                  title: 'No Phone Number',
-                                  text: `No phone number is recorded for ${rec.student_name}'s guardian.`,
-                                  confirmButtonColor: '#0284c7'
-                                });
+                                notify(`No phone number is recorded for ${rec.student_name}'s guardian.`, 'info');
                               }
                             }}
                             title={whatsappUrl ? `Chat with guardian on WhatsApp (${rec.guardian_phone})` : 'No phone recorded'}
@@ -1269,12 +1200,7 @@ export default function AdminAttendanceMonitor() {
                             onClick={(e) => {
                               if (!cleanPhone) {
                                 e.preventDefault();
-                                Swal.fire({
-                                  icon: 'info',
-                                  title: 'No Phone Number',
-                                  text: `No phone number is recorded for ${rec.student_name}'s guardian.`,
-                                  confirmButtonColor: '#0284c7'
-                                });
+                                notify(`No phone number is recorded for ${rec.student_name}'s guardian.`, 'info');
                               }
                             }}
                             title={cleanPhone ? `Call Guardian (${rec.guardian_phone})` : 'No phone recorded'}
@@ -1423,12 +1349,7 @@ export default function AdminAttendanceMonitor() {
                           onClick={(e) => {
                             if (!whatsappUrl) {
                               e.preventDefault();
-                              Swal.fire({
-                                icon: 'info',
-                                title: 'No Phone Number',
-                                text: `No phone recorded for ${rec.student_name}'s guardian.`,
-                                confirmButtonColor: '#0284c7'
-                              });
+                              notify(`No phone recorded for ${rec.student_name}'s guardian.`, 'info');
                             }
                           }}
                         >
@@ -1442,12 +1363,7 @@ export default function AdminAttendanceMonitor() {
                           onClick={(e) => {
                             if (!cleanPhone) {
                               e.preventDefault();
-                              Swal.fire({
-                                icon: 'info',
-                                title: 'No Phone Number',
-                                text: `No phone recorded for ${rec.student_name}'s guardian.`,
-                                confirmButtonColor: '#0284c7'
-                              });
+                              notify(`No phone recorded for ${rec.student_name}'s guardian.`, 'info');
                             }
                           }}
                         >
@@ -1540,18 +1456,16 @@ export default function AdminAttendanceMonitor() {
                   <div className="channel-selector-grid">
                     <div 
                       className={`channel-card ${selectedChannel === 'SMS' ? 'active' : ''}`}
-                      onClick={() => {
+                      onClick={async () => {
                         if (!isSmsSupported) {
-                          Swal.fire({
-                            icon: 'info',
+                          const goBilling = await confirm({
                             title: 'SMS Package Required',
-                            html: 'Automated SMS attendance alerts are not enabled on your current subscription plan.<br/><br/>Please upgrade your plan to unlock SMS notifications.',
-                            confirmButtonText: 'View Billing Plans',
-                            confirmButtonColor: '#0284c7',
-                            showCancelButton: true
-                          }).then(r => {
-                            if (r.isConfirmed) navigate(PATHS.ADMIN.BILLING);
+                            message: 'Automated SMS attendance alerts are not enabled on your current subscription plan. Upgrade your plan to unlock SMS notifications.',
+                            confirmText: 'View Billing Plans',
+                            cancelText: 'Close',
+                            variant: 'info',
                           });
+                          if (goBilling) navigate(PATHS.ADMIN.BILLING);
                           return;
                         }
                         setSelectedChannel('SMS');
@@ -1579,18 +1493,16 @@ export default function AdminAttendanceMonitor() {
 
                     <div 
                       className={`channel-card ${selectedChannel === 'EMAIL' ? 'active' : ''}`}
-                      onClick={() => {
+                      onClick={async () => {
                         if (!isEmailSupported) {
-                          Swal.fire({
-                            icon: 'info',
+                          const goBilling = await confirm({
                             title: 'Email Package Required',
-                            html: 'Automated Email attendance alerts are not enabled on your current subscription plan.<br/><br/>Please upgrade your plan to unlock Email notifications.',
-                            confirmButtonText: 'View Billing Plans',
-                            confirmButtonColor: '#0284c7',
-                            showCancelButton: true
-                          }).then(r => {
-                            if (r.isConfirmed) navigate(PATHS.ADMIN.BILLING);
+                            message: 'Automated Email attendance alerts are not enabled on your current subscription plan. Upgrade your plan to unlock Email notifications.',
+                            confirmText: 'View Billing Plans',
+                            cancelText: 'Close',
+                            variant: 'info',
                           });
+                          if (goBilling) navigate(PATHS.ADMIN.BILLING);
                           return;
                         }
                         setSelectedChannel('EMAIL');

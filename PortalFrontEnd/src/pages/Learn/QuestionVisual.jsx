@@ -1,8 +1,25 @@
 import { isValidQuestionVisual } from './questionVisual';
+import MathContent from './MathContent';
+import { formatSvgText } from './visuals/svgText';
+import VennDiagramVisual from './visuals/VennDiagramVisual';
+import CoordinateGraphVisual from './visuals/CoordinateGraphVisual';
+import TriangleDiagramVisual from './visuals/TriangleDiagramVisual';
+import MensurationShapeVisual from './visuals/MensurationShapeVisual';
+import AngleDiagramVisual from './visuals/AngleDiagramVisual';
+import PieChartVisual from './visuals/PieChartVisual';
+import LineGraphVisual from './visuals/LineGraphVisual';
 import './QuestionVisual.css';
 
 export default function QuestionVisual({ visual }) {
   if (!isValidQuestionVisual(visual)) return null;
+
+  if (visual.type === 'venn_diagram') return <VennDiagramVisual visual={visual} />;
+  if (visual.type === 'coordinate_graph') return <CoordinateGraphVisual visual={visual} />;
+  if (visual.type === 'triangle_diagram') return <TriangleDiagramVisual visual={visual} />;
+  if (visual.type === 'mensuration_shape') return <MensurationShapeVisual visual={visual} />;
+  if (visual.type === 'angle_diagram') return <AngleDiagramVisual visual={visual} />;
+  if (visual.type === 'pie_chart') return <PieChartVisual visual={visual} />;
+  if (visual.type === 'line_graph') return <LineGraphVisual visual={visual} />;
 
   if (visual.type === 'shaded_grid') {
     const total = visual.rows * visual.columns;
@@ -22,8 +39,8 @@ export default function QuestionVisual({ visual }) {
     return (
       <figure className="question-visual">
         <div className="question-visual-table-wrap">
-          <table><thead><tr>{visual.headers.map((header, index) => <th scope="col" key={index}>{header}</th>)}</tr></thead>
-            <tbody>{visual.rows.map((row, index) => <tr key={index}>{row.map((cell, cellIndex) => <td key={cellIndex}>{cell}</td>)}</tr>)}</tbody>
+          <table><thead><tr>{visual.headers.map((header, index) => <th scope="col" key={index}><MathContent>{header}</MathContent></th>)}</tr></thead>
+            <tbody>{visual.rows.map((row, index) => <tr key={index}>{row.map((cell, cellIndex) => <td key={cellIndex}><MathContent>{cell}</MathContent></td>)}</tr>)}</tbody>
           </table>
         </div>
       </figure>
@@ -33,10 +50,10 @@ export default function QuestionVisual({ visual }) {
     const max = Math.max(1, ...visual.bars.map((bar) => bar.value));
     return (
       <figure className="question-visual">
-        <figcaption>{visual.title} · {visual.value_label}</figcaption>
+        <figcaption><MathContent>{visual.title}</MathContent> · <MathContent>{visual.value_label}</MathContent></figcaption>
         <ul className="question-visual-bars">
           {visual.bars.map((bar) => <li key={bar.label}>
-            <span>{bar.label}</span><span className="question-visual-bar-track" aria-hidden="true"><span style={{ width: `${bar.value / max * 100}%` }} /></span><strong>{bar.value}</strong>
+            <span><MathContent>{bar.label}</MathContent></span><span className="question-visual-bar-track" aria-hidden="true"><span style={{ width: `${bar.value / max * 100}%` }} /></span><strong>{bar.value}</strong>
           </li>)}
         </ul>
       </figure>
@@ -56,14 +73,14 @@ export default function QuestionVisual({ visual }) {
         <figcaption className="question-visual-sr-only">Number line from {visual.start} to {visual.end}, in steps of {visual.step}.
           {visual.points.length > 0 && ` Points: ${visual.points.map((point) => `${point.label} at ${point.value}`).join('; ')}.`}
         </figcaption>
-        {visual.points.length > 0 && <ol className="question-visual-points" aria-hidden="true">{visual.points.map((point) => <li key={point.value}>{point.label}</li>)}</ol>}
+        {visual.points.length > 0 && <ol className="question-visual-points" aria-hidden="true">{visual.points.map((point) => <li key={point.value}>{formatSvgText(point.label)}</li>)}</ol>}
       </figure>
     );
   }
   return (
     <figure className="question-visual">
       <figcaption>Sequence</figcaption>
-      <ol className="question-visual-sequence">{visual.steps.map((step, index) => <li key={index}>{step}</li>)}</ol>
+      <ol className="question-visual-sequence">{visual.steps.map((step, index) => <li key={index}><MathContent>{step}</MathContent></li>)}</ol>
     </figure>
   );
 }

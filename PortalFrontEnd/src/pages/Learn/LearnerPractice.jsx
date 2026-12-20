@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import * as Sentry from '@sentry/react';
 import { AnimatePresence, motion, useIsPresent, useReducedMotion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, Award, BookOpen, Check, ChevronDown, Clock, Compass, Flag, Flame, Map, Maximize2, PencilLine, Rocket, Search, Sparkles, Target, Trophy, Volume2, VolumeX, X, Zap } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Award, BookOpen, Check, ChevronDown, Clock, Compass, Flag, Flame, Lightbulb, Map, Maximize2, PencilLine, Rocket, Search, ShieldCheck, Sparkles, Target, Trophy, Volume2, VolumeX, X, Zap } from 'lucide-react';
 import { API_BASE_URL } from '../../api/config';
 import { fetchCurriculumSearchIndex } from '../../api/staff/lessons';
 import practiceKeepGoing from '../../assets/learn/practice-keep-going.svg';
@@ -22,7 +22,7 @@ import LearnerPracticeReview from './LearnerPracticeReview';
 import LearnerGoalHistory from './LearnerGoalHistory';
 import { clearLessonDraft, readLessonDraft, saveLesson, saveLessonDraft } from './learnerLessonStorage';
 import { LEARNER_FAMILIARITY as FAMILIARITY, LEARNER_GOALS as GOALS, lessonPayload, requestObjectiveLesson } from './learnerLessonApi';
-import { createGoalAttemptId, saveGoalAttempt, updateQuizAttempt } from './learnerGoalHistory';
+import { collectTrickyQuestions, createGoalAttemptId, saveGoalAttempt, updateQuizAttempt } from './learnerGoalHistory';
 import { FAMILIARITY_EMOJIS, getSubjectMeta, LEARNER_STRINGS, LEVEL_OPTIONS, LEVELS } from './learnerStrings';
 import { formatTopicDescription, getKidTopicTitle } from './kidTopicTitles';
 import { LEARN_PATHS } from './learnRoutes';
@@ -658,7 +658,7 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
               index: 0,
               ...(attemptChoices.goal === 'exam' ? { examDeadline: Date.now() + cached.questions.length * 48 * 1000 } : {}),
             });
-            if (attemptChoices.goal !== 'practice' && attemptChoices.goal !== 'exam') setPracticeReady(true);
+            if (attemptChoices.goal !== 'practice' && attemptChoices.goal !== 'exam' && attemptChoices.goal !== 'improve') setPracticeReady(true);
             reportToken.current += 1;
             setReportStatus('');
             setLessonFocus('');
@@ -931,6 +931,16 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
   const complete = session && session.index >= session.questions.length;
   const question = !complete && session ? session.questions[session.index] : null;
   const isExamMode = Boolean(question && session?.goal === 'exam');
+  const isImproveMode = Boolean(question && session?.goal === 'improve');
+  const pointValue = session?.goal === 'improve' ? 15 : 10;
+  const trickyQueue = useMemo(() => {
+    if (session) return { questions: [], topics: [], subject: '', level: '' };
+    try {
+      return collectTrickyQuestions(window.localStorage);
+    } catch {
+      return { questions: [], topics: [], subject: '', level: '' };
+    }
+  }, [session, setupStep]);
   const answer = question ? session.answers[session.index] : null;
   const visualUnavailable = question && questionVisualUnavailable(question);
   const results = complete ? summarizePractice(session) : null;
@@ -956,11 +966,11 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
     const id = window.setInterval(tick, 1000);
     return () => window.clearInterval(id);
   }, [isExamMode, session?.examDeadline]);
-  const earnedPoints = results?.correctCount * 10 || 0;
+  const earnedPoints = results?.correctCount * pointValue || 0;
   const currentPoints = session
     ? session.answers.slice(0, session.index + 1).reduce((total, savedAnswer, index) => (
       savedAnswer?.revealed && savedAnswer.choice === session.questions[index]?.correct_answer
-        ? total + 10
+        ? total + pointValue
         : total
     ), 0)
     : 0;
@@ -1392,7 +1402,14 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                             <Icon size={22} />
                           </span>
                           <span className="min-w-0 space-y-0.5">
-                            <strong className="block font-display text-sm font-bold text-fg-primary sm:text-base">{label}</strong>
+                            <span className="flex flex-wrap items-center gap-2">
+                              <strong className="font-display text-sm font-bold text-fg-primary sm:text-base">{label}</strong>
+                              {value === 'improve' && trickyQueue.questions.length > 0 && (
+                                <span className="rounded-full border border-danger/40 bg-danger/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-danger">
+                                  {trickyQueue.questions.length} to fix
+                                </span>
+                              )}
+                            </span>
                             <small className="block text-xs text-fg-muted">{description}</small>
                           </span>
                         </button>
@@ -1403,6 +1420,46 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
 
                 {setupStep === 'class' && <fieldset className="learner-level-fieldset" ref={levelGroupRef} tabIndex={-1}>
                   <legend>{LEARNER_STRINGS.setup.classHeading}</legend>
+                  {goal === 'improve' && trickyQueue.questions.length > 0 && (
+                    <div className="mb-4 space-y-3 rounded-2xl border-2 border-danger/30 bg-danger/10 p-4">
+                      <div className="flex items-start gap-3">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-danger text-fg-inverse">
+                          <Lightbulb size={18} aria-hidden="true" />
+                        </span>
+                        <div className="space-y-1">
+                          <strong className="block font-display text-sm font-bold text-fg-primary">
+                            You have {trickyQueue.questions.length} tricky spot{trickyQueue.questions.length === 1 ? '' : 's'} ready to fix
+                          </strong>
+                          <p className="text-xs text-fg-secondary">
+                            Pulled from your recent mistakes{trickyQueue.topics.length ? ` (${trickyQueue.topics.slice(0, 2).join(', ')})` : ''}. Includes a 50/50 Hint lifeline and +15 Comeback pts per question.
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const attemptChoices = ensureGoalAttempt({
+                            goal: 'improve',
+                            source: 'curriculum',
+                            subject: trickyQueue.subject || 'Review',
+                            topic: trickyQueue.topics[0] || 'Tricky spots clinic',
+                            level: trickyQueue.level || level || 'My class',
+                            familiarity: 'some',
+                          }, true, 'practice');
+                          saveSession({
+                            ...attemptChoices,
+                            questions: trickyQueue.questions,
+                            answers: [],
+                            index: 0,
+                            requestedCount: trickyQueue.questions.length,
+                          });
+                        }}
+                        className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-b-4 border-accent bg-accent px-4 py-2.5 font-display text-sm font-bold text-fg-inverse transition-all hover:brightness-105 active:translate-y-0.5"
+                      >
+                        Fix my {trickyQueue.questions.length} tricky spot{trickyQueue.questions.length === 1 ? '' : 's'} now <ArrowRight size={17} aria-hidden="true" />
+                      </button>
+                    </div>
+                  )}
                   {level && !classPickerOpen ? (
                     <div className="learner-saved-class-step">
                       <div className="learner-class-summary">
@@ -2036,6 +2093,11 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                   </>
                 ) : (
                   <>
+                    {isImproveMode && !question._isRetry && (
+                      <span className="inline-flex items-center rounded-full border border-danger/40 bg-danger/15 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-danger">
+                        Tricky spot
+                      </span>
+                    )}
                     {question._isRetry && (
                       <span className="inline-flex items-center rounded-full border border-warning/40 bg-warning/15 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-warning">
                         Retry round
@@ -2069,24 +2131,27 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                   {!visualUnavailable && question.visual && <QuestionVisual visual={question.visual} />}
                   <div className="space-y-2">
                     {!visualUnavailable && Object.entries(question.options).map(([key, text]) => {
-                      const isChecked = answer?.choice === key;
+                      const isEliminated = isImproveMode && answer?.eliminatedKey === key;
+                      const isChecked = !isEliminated && answer?.choice === key;
                       const isCorrectRevealed = !isExamMode && answer?.revealed && key === question.correct_answer;
                       const isIncorrectRevealed = !isExamMode && answer?.revealed && key === answer.choice && key !== question.correct_answer;
                       return (
                         <label
                           key={key}
-                          className={`flex cursor-pointer items-center justify-between gap-3 rounded-2xl border-2 border-b-4 p-3 transition-all active:translate-y-0.5 sm:p-3.5 ${
-                            isCorrectRevealed
-                              ? 'border-success bg-success/15 text-fg-primary'
+                          className={`flex items-center justify-between gap-3 rounded-2xl border-2 border-b-4 p-3 transition-all sm:p-3.5 ${
+                            isEliminated
+                              ? 'cursor-not-allowed border-border-subtle bg-surface-sunken/50 text-fg-muted opacity-45 line-through'
+                              : isCorrectRevealed
+                              ? 'cursor-pointer border-success bg-success/15 text-fg-primary'
                               : isIncorrectRevealed
-                              ? 'border-danger bg-danger/15 text-fg-primary'
+                              ? 'cursor-pointer border-danger bg-danger/15 text-fg-primary'
                               : isChecked
-                              ? 'border-accent bg-accent-soft text-fg-primary'
-                              : 'border-border-subtle bg-surface-raised text-fg-primary hover:border-accent/50'
+                              ? 'cursor-pointer border-accent bg-accent-soft text-fg-primary active:translate-y-0.5'
+                              : 'cursor-pointer border-border-subtle bg-surface-raised text-fg-primary hover:border-accent/50 active:translate-y-0.5'
                           }`}
                         >
                           <input type="radio" className="sr-only" name={`answer-${session.index}`} value={key} checked={isChecked}
-                            disabled={!isExamMode && Boolean(answer?.revealed)}
+                            disabled={isEliminated || (!isExamMode && Boolean(answer?.revealed))}
                             onChange={() => {
                               playSelect();
                               const answers = [...session.answers];
@@ -2200,8 +2265,10 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                   <div className="min-w-0 space-y-1 text-sm">
                     <strong className="block font-display text-base font-bold">
                       {answer.choice === question.correct_answer
-                        ? (currentCombo >= 2 ? `Correct! +10 pts · ${currentCombo}x Combo!` : 'Correct! +10 points.')
-                        : (session.goal === 'practice' && !question._isRetry
+                        ? (isImproveMode
+                          ? `Mastered! +${pointValue} Comeback pts!`
+                          : currentCombo >= 2 ? `Correct! +${pointValue} pts · ${currentCombo}x Combo!` : `Correct! +${pointValue} points.`)
+                        : ((session.goal === 'practice' || session.goal === 'improve') && !question._isRetry
                           ? 'Not quite — we’ll retry this one at the end!'
                           : 'Good try — let’s learn from it.')}
                     </strong>
@@ -2228,29 +2295,50 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                 </button>
               </>
             ) : (
-              <button
-                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-b-4 border-accent bg-accent px-5 py-3 font-display text-base font-bold text-fg-inverse shadow-sm transition-all hover:brightness-105 active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
-                type="button"
-                disabled={!answer?.choice}
-                onClick={() => {
-                  const isCorrect = answer.choice === question.correct_answer;
-                  playAnswerFeedback(isCorrect);
-                  const answers = [...session.answers];
-                  answers[session.index] = { ...answer, revealed: true };
-                  const shouldQueueRetry =
-                    !isCorrect
-                    && session.goal === 'practice'
-                    && !question._isRetry
-                    && !session.questions.some((q) => q._retryFromIndex === session.index);
-                  const nextQuestions = shouldQueueRetry
-                    ? [...session.questions, { ...question, _isRetry: true, _retryFromIndex: session.index }]
-                    : session.questions;
-                  focusAfterAction.current = 'feedback';
-                  saveSession({ ...session, questions: nextQuestions, answers });
-                }}
-              >
-                Check answer
-              </button>
+              <div className="flex flex-wrap items-center gap-2.5">
+                {isImproveMode && !answer?.eliminatedKey && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playClick();
+                      const wrongKeys = Object.keys(question.options || {}).filter(
+                        (k) => k !== question.correct_answer && k !== answer?.choice,
+                      );
+                      if (!wrongKeys.length) return;
+                      const eliminatedKey = wrongKeys[0];
+                      const answers = [...session.answers];
+                      answers[session.index] = { ...(answers[session.index] || {}), eliminatedKey };
+                      saveSession({ ...session, answers });
+                    }}
+                    className="inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-2xl border-2 border-b-4 border-warning/40 bg-warning/15 px-4 py-3 font-display text-sm font-bold text-warning transition-all hover:border-warning active:translate-y-0.5"
+                  >
+                    <Lightbulb size={17} aria-hidden="true" /> Hint (50/50)
+                  </button>
+                )}
+                <button
+                  className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-2xl border-2 border-b-4 border-accent bg-accent px-5 py-3 font-display text-base font-bold text-fg-inverse shadow-sm transition-all hover:brightness-105 active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
+                  type="button"
+                  disabled={!answer?.choice}
+                  onClick={() => {
+                    const isCorrect = answer.choice === question.correct_answer;
+                    playAnswerFeedback(isCorrect);
+                    const answers = [...session.answers];
+                    answers[session.index] = { ...answer, revealed: true };
+                    const shouldQueueRetry =
+                      !isCorrect
+                      && (session.goal === 'practice' || session.goal === 'improve')
+                      && !question._isRetry
+                      && !session.questions.some((q) => q._retryFromIndex === session.index);
+                    const nextQuestions = shouldQueueRetry
+                      ? [...session.questions, { ...question, _isRetry: true, _retryFromIndex: session.index }]
+                      : session.questions;
+                    focusAfterAction.current = 'feedback';
+                    saveSession({ ...session, questions: nextQuestions, answers });
+                  }}
+                >
+                  Check answer
+                </button>
+              </div>
             )}
             <details className="learner-more-options"><summary>More options</summary>
               <button className="learner-practice-secondary" type="button" disabled={reportStatus === 'Sending report...' || reportStatus === 'Thank you. This question was reported for review.'} onClick={reportQuestions}>
@@ -2284,6 +2372,19 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                 alt="" width="220" height="160" />}
             </div>
             <p className="learner-practice-kicker">{session.topic} · {session.level}</p>
+            {session.goal === 'improve' && session.questions.length > 0 && (
+              <div className="flex items-center gap-3 rounded-2xl border-2 border-success/40 bg-success/15 p-4 text-success">
+                <ShieldCheck size={24} className="shrink-0" aria-hidden="true" />
+                <div>
+                  <strong className="block font-display text-base font-extrabold">
+                    {results.correctCount} Tricky Spot{results.correctCount === 1 ? '' : 's'} Mastered!
+                  </strong>
+                  <span className="text-xs opacity-90">
+                    Earned +{earnedPoints} Comeback pts. Mastered questions are cleared from your tricky spots queue.
+                  </span>
+                </div>
+              </div>
+            )}
             {session.goal === 'exam' && session.questions.length > 0 && (() => {
               const pct = Math.round((results.correctCount / session.questions.length) * 100);
               const badge = pct >= 80

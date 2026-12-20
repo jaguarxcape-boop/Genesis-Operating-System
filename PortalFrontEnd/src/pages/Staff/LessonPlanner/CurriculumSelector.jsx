@@ -239,6 +239,8 @@ const loadWeekPreferences = () => {
 };
 
 // Step metadata for the progress bar
+import { LEARNER_NOTES_STEPS } from './CurriculumWizard/constants';
+
 const LESSON_PLAN_STEPS = [
   { id: 1, label: 'Material Type' },
   { id: 2, label: 'Class & Subject' },
@@ -251,13 +253,162 @@ const LESSON_PLAN_STEPS = [
   { id: 9, label: 'Review & Generate' },
 ];
 
-const LEARNER_NOTES_STEPS = [
-  { id: 1, label: 'Material Type' },
-  { id: 2, label: 'Class & Subject' },
-  { id: 5, label: 'Topic' },
-  { id: 6, label: 'Indicators' },
-  { id: 9, label: 'Review & Generate' },
-];
+function PerformanceIndicatorItemInput({
+  indicatorCode,
+  index,
+  value,
+  isReviewTarget,
+  reviewMessage,
+  onClearReviewSetupTarget,
+  onCommit,
+  inputRefCallback,
+  verbPickerInputRef,
+}) {
+  const [localValue, setLocalValue] = useState(value);
+  const timerRef = useRef(null);
+
+  useEffect(() => {
+    setLocalValue(value);
+  }, [value]);
+
+  useEffect(() => () => {
+    if (timerRef.current) window.clearTimeout(timerRef.current);
+  }, []);
+
+  const scheduleCommit = (nextVal) => {
+    if (timerRef.current) window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => {
+      onCommit(indicatorCode, index, nextVal);
+    }, 180);
+  };
+
+  return (
+    <>
+      <input
+        type="text"
+        className={`pi-item-input${isReviewTarget ? ' pi-item-input--review-target' : ''}`}
+        value={localValue}
+        onChange={(e) => {
+          const nextVal = e.target.value;
+          setLocalValue(nextVal);
+          if (isReviewTarget) onClearReviewSetupTarget?.();
+          scheduleCommit(nextVal);
+        }}
+        onBlur={() => {
+          if (timerRef.current) {
+            window.clearTimeout(timerRef.current);
+            timerRef.current = null;
+          }
+          if (localValue !== value) {
+            onCommit(indicatorCode, index, localValue);
+          }
+        }}
+        placeholder="e.g. Learners can..."
+        aria-label={`Performance indicator ${index + 1} for ${indicatorCode}`}
+        ref={inputRefCallback}
+      />
+      {isReviewTarget && reviewMessage && (
+        <p className="pi-review-target-message" role="alert">{reviewMessage}</p>
+      )}
+      <ActionVerbPicker
+        id={`${indicatorCode}-item-${index}`}
+        value={localValue}
+        onChange={(nextVal) => {
+          if (timerRef.current) {
+            window.clearTimeout(timerRef.current);
+            timerRef.current = null;
+          }
+          setLocalValue(nextVal);
+          onCommit(indicatorCode, index, nextVal);
+        }}
+        inputRef={verbPickerInputRef}
+      />
+    </>
+  );
+}
+
+function PerformanceIndicatorAddRow({
+  indicatorCode,
+  atLimit,
+  initialValue,
+  pendingRef,
+  onAdd,
+  onCancel,
+  inputRefCallback,
+  verbPickerInputRef,
+}) {
+  const [draftText, setDraftText] = useState(initialValue || '');
+
+  useEffect(() => {
+    setDraftText(initialValue || '');
+    if (pendingRef) pendingRef.current = initialValue || '';
+  }, [indicatorCode, initialValue, pendingRef]);
+
+  const updateText = (nextVal) => {
+    setDraftText(nextVal);
+    if (pendingRef) pendingRef.current = nextVal;
+  };
+
+  return (
+    <div className="pi-add-row">
+      <div className="pi-add-editor">
+        <input
+          type="text"
+          className="pi-add-input"
+          value={draftText}
+          disabled={atLimit}
+          onChange={(e) => updateText(e.target.value)}
+          placeholder="e.g. Learners can describe..."
+          aria-label={`Add performance indicator for ${indicatorCode}`}
+          autoFocus
+          ref={inputRefCallback}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              if (draftText.trim() && !atLimit) {
+                onAdd(indicatorCode, draftText);
+                updateText('');
+              }
+            } else if (e.key === 'Escape') {
+              updateText('');
+              onCancel();
+            }
+          }}
+        />
+        <ActionVerbPicker
+          id={`${indicatorCode}-new`}
+          value={draftText}
+          onChange={updateText}
+          inputRef={verbPickerInputRef}
+        />
+      </div>
+      <button
+        type="button"
+        className="btn-pi-confirm-add"
+        disabled={!draftText.trim() || atLimit}
+        onClick={() => {
+          if (draftText.trim()) {
+            onAdd(indicatorCode, draftText);
+            updateText('');
+          }
+        }}
+      >
+        <Plus size={14} />
+        <span>Add</span>
+      </button>
+      <button
+        type="button"
+        className="btn-pi-cancel-add"
+        onClick={() => {
+          updateText('');
+          onCancel();
+        }}
+      >
+        Cancel
+      </button>
+    </div>
+  );
+}
 
 export default function CurriculumSelector({
   initialDocType = null,
@@ -453,6 +604,13 @@ export default function CurriculumSelector({
   const [legacySourcePreview, setLegacySourcePreview] = useState(() => (
     normalizeSourcePreview(initialDraft?.sourcePreview)
   ));
+  const [studyNotesSourcePreview, setStudyNotesSourcePreview] = useState(() => (
+    normalizeSourcePreview(initialDraft?.sourcePreview)
+  ));
+  const [studyNotesSourceChoice, setStudyNotesSourceChoice] = useState(() => {
+    const initialSource = normalizeSourcePreview(initialDraft?.sourcePreview);
+    return initialSource?.content?.trim() ? 'has_material' : null;
+  });
   const [indicatorSourceMaterials, setIndicatorSourceMaterials] = useState(() => (
     normalizeIndicatorSourceMaterials(initialDraft?.indicatorSourceMaterials)
   ));
@@ -473,6 +631,7 @@ export default function CurriculumSelector({
   const [aiSuggestingForCode, setAiSuggestingForCode] = useState(null);
   const [isAddingForCode, setIsAddingForCode] = useState(null);
   const [newPiText, setNewPiText] = useState('');
+  const pendingNewPiTextRef = useRef('');
   const [editingIndicatorCode, setEditingIndicatorCode] = useState('');
   const [savedEditorIndicatorCode, setSavedEditorIndicatorCode] = useState('');
   const [pendingIndicatorSwitch, setPendingIndicatorSwitch] = useState(null);
@@ -592,7 +751,7 @@ export default function CurriculumSelector({
   // Navigate to a step. The active-step effect below handles scrolling after render.
   const goToStep = useCallback((step, { replace = false } = {}) => {
     const targetStep = isLearnerNotes
-      ? ({ 3: 5, 4: 5, 7: 9, 8: 9 }[step] || step)
+      ? ({ 3: 2, 4: 2, 5: 2, 7: 9, 8: 9 }[step] || step)
       : step;
     setStepDirection(targetStep < activeStepRef.current ? 'backward' : 'forward');
     activeStepRef.current = targetStep;
@@ -628,8 +787,8 @@ export default function CurriculumSelector({
     const raw = searchParams.get('step');
     const paramStep = raw ? Number(raw) : 1;
     const clampedStep = paramStep >= 1 && paramStep <= 9 ? paramStep : 1;
-    const safeStep = isLearnerNotes && [3, 4, 7, 8].includes(clampedStep)
-      ? ([3, 4].includes(clampedStep) ? 5 : 9)
+    const safeStep = isLearnerNotes && [3, 4, 5, 7, 8].includes(clampedStep)
+      ? ([3, 4, 5].includes(clampedStep) ? 2 : 9)
       : clampedStep;
 
     if (safeStep !== activeStepRef.current) {
@@ -890,7 +1049,7 @@ export default function CurriculumSelector({
     setObjectiveApplied(false);
     setPerformanceIndicatorError('');
     if (onClearError) onClearError();
-    if (activeStep === 2) goToStep(isLearnerNotes ? 5 : 3);
+    if (activeStep === 2 && !isLearnerNotes) goToStep(3);
   };
 
   const handleWeekStartChange = (value) => {
@@ -1544,7 +1703,8 @@ export default function CurriculumSelector({
   };
 
   const saveIndicatorEditor = (code) => {
-    if (isAddingForCode === code && newPiText.trim()) {
+    const pendingText = pendingNewPiTextRef.current || newPiText;
+    if (isAddingForCode === code && pendingText.trim()) {
       if (getIndicatorPiList(code).filter((item) => item.trim()).length >= 5) {
         setPerformanceIndicatorNotice({
           code,
@@ -1552,7 +1712,8 @@ export default function CurriculumSelector({
         });
         return;
       }
-      addIndicatorPiItem(code, newPiText);
+      addIndicatorPiItem(code, pendingText);
+      pendingNewPiTextRef.current = '';
       setNewPiText('');
       setIsAddingForCode(null);
     }
@@ -1633,8 +1794,8 @@ export default function CurriculumSelector({
                       <span>{indicator.description}</span>
                     </span>
                     {isChecked ? (
-                      hasPi ? (
-                        <span className="weekly-indicator-check-badge" aria-label="Completed" title="Performance indicators entered">
+                      hasPi || isLearnerNotes ? (
+                        <span className="weekly-indicator-check-badge" aria-label="Completed" title={isLearnerNotes ? 'Selected indicator' : 'Performance indicators entered'}>
                           <Check size={15} strokeWidth={2.8} />
                         </span>
                       ) : (
@@ -1644,7 +1805,7 @@ export default function CurriculumSelector({
                       )
                     ) : null}
                   </label>
-                  {isChecked && (
+                  {isChecked && !isLearnerNotes && (
                     <>
                       <button
                         type="button"
@@ -1757,26 +1918,16 @@ export default function CurriculumSelector({
                 {isExemplarCoveragePlan && piCount > 1 && currentExemplars[index] && (
                   <small className="pi-item-exemplar">For exemplar {index + 1}: {currentExemplars[index]}</small>
                 )}
-                <input
-                  type="text"
-                  className={`pi-item-input${isReviewTarget ? ' pi-item-input--review-target' : ''}`}
+                <PerformanceIndicatorItemInput
+                  indicatorCode={indicator.code}
+                  index={index}
                   value={item}
-                  onChange={(e) => {
-                    if (isReviewTarget) onClearReviewSetupTarget?.();
-                    updateIndicatorPiItem(indicator.code, index, e.target.value);
-                  }}
-                  placeholder="e.g. Learners can..."
-                  aria-label={`Performance indicator ${index + 1} for ${indicator.code}`}
-                  ref={setPerformanceIndicatorInputRef(`${indicator.code}:item:${index}`)}
-                />
-                {isReviewTarget && reviewSetupTarget.message && (
-                  <p className="pi-review-target-message" role="alert">{reviewSetupTarget.message}</p>
-                )}
-                <ActionVerbPicker
-                  id={`${indicator.code}-item-${index}`}
-                  value={item}
-                  onChange={(value) => updateIndicatorPiItem(indicator.code, index, value)}
-                  inputRef={getPerformanceIndicatorInputRef(`${indicator.code}:item:${index}`)}
+                  isReviewTarget={isReviewTarget}
+                  reviewMessage={reviewSetupTarget?.message}
+                  onClearReviewSetupTarget={onClearReviewSetupTarget}
+                  onCommit={updateIndicatorPiItem}
+                  inputRefCallback={setPerformanceIndicatorInputRef(`${indicator.code}:item:${index}`)}
+                  verbPickerInputRef={getPerformanceIndicatorInputRef(`${indicator.code}:item:${index}`)}
                 />
               </div>
               <button
@@ -1824,136 +1975,109 @@ export default function CurriculumSelector({
 
     {/* Inline Add Input if currently adding */}
     {isAddingForCode === indicator.code ? (
-      <div className="pi-add-row">
-        <div className="pi-add-editor">
-          <input
-            type="text"
-            className="pi-add-input"
-            value={newPiText}
-            disabled={getIndicatorPiList(indicator.code).filter((item) => item.trim()).length >= 5}
-            onChange={(e) => setNewPiText(e.target.value)}
-            placeholder="e.g. Learners can describe..."
-            aria-label={`Add performance indicator for ${indicator.code}`}
-            autoFocus
-            ref={setPerformanceIndicatorInputRef(`${indicator.code}:new`)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault();
-                if (
-                  newPiText.trim() &&
-                  getIndicatorPiList(indicator.code).filter((item) => item.trim()).length < 5
-                ) {
-                  addIndicatorPiItem(indicator.code, newPiText);
-                  setNewPiText('');
-                }
-              } else if (e.key === 'Escape') {
-                setIsAddingForCode(null);
-                setNewPiText('');
-              }
-            }}
-          />
-          <ActionVerbPicker
-            id={`${indicator.code}-new`}
-            value={newPiText}
-            onChange={setNewPiText}
-            inputRef={getPerformanceIndicatorInputRef(`${indicator.code}:new`)}
-          />
-        </div>
-        <button
-          type="button"
-          className="btn-pi-confirm-add"
-          disabled={!newPiText.trim() || getIndicatorPiList(indicator.code).filter((item) => item.trim()).length >= 5}
-          onClick={() => {
-            if (newPiText.trim()) {
-              addIndicatorPiItem(indicator.code, newPiText);
-              setNewPiText('');
-            }
-          }}
-        >
-          <Plus size={14} />
-          <span>Add</span>
-        </button>
-        <button
-          type="button"
-          className="btn-pi-cancel-add"
-          onClick={() => {
-            setIsAddingForCode(null);
-            setNewPiText('');
-          }}
-        >
-          Cancel
-        </button>
-      </div>
+      <PerformanceIndicatorAddRow
+        indicatorCode={indicator.code}
+        atLimit={getIndicatorPiList(indicator.code).filter((item) => item.trim()).length >= 5}
+        initialValue={newPiText}
+        pendingRef={pendingNewPiTextRef}
+        onAdd={(code, text) => {
+          addIndicatorPiItem(code, text);
+          setNewPiText('');
+        }}
+        onCancel={() => {
+          setIsAddingForCode(null);
+          setNewPiText('');
+        }}
+        inputRefCallback={setPerformanceIndicatorInputRef(`${indicator.code}:new`)}
+        verbPickerInputRef={getPerformanceIndicatorInputRef(`${indicator.code}:new`)}
+      />
     ) : null}
 
     {/* Actions bar */}
-    <div className="pi-actions-bar">
-      <button
-        type="button"
-        className="btn-pi-ai-suggest"
-        disabled={Boolean(aiSuggestingForCode) || isGenerating || getIndicatorPiList(indicator.code).filter((item) => item.trim()).length >= 5}
-        onClick={() => handleAiSuggestIndicators(indicator, standard)}
-        title={getIndicatorPiList(indicator.code).filter((item) => item.trim()).length >= 5
-          ? 'Remove some performance indicators before asking AI to draft more.'
-          : 'Suggest Bloom-aligned performance indicators with AI'}
-      >
-        {aiSuggestingForCode === indicator.code ? (
-          <>
-            <RefreshCw size={14} className="spin" />
-            <span>Drafting...</span>
-          </>
-        ) : (
-          <>
-            <Sparkles size={14} />
-            <span>Draft with AI</span>
-          </>
-        )}
-      </button>
-      {getIndicatorPiList(indicator.code).filter((item) => item.trim()).length >= 5 && (
-        <span className="pi-limit-message" role="status">
-          This indicator has 5 outcomes. Remove some before adding or drafting more.
-        </span>
-      )}
-      {isIndicatorBasedLesson && (
-        <button
-          type="button"
-          className="btn-pi-save-continue"
-          onClick={() => handleSaveAndContinueIndicatorBasedLesson(indicator.code)}
-        >
-          <span>Save and continue</span>
-          <ArrowRight size={15} aria-hidden="true" />
-        </button>
-      )}
+    {(() => {
+      const savedPiCount = getIndicatorPiList(indicator.code).filter((item) => item.trim()).length;
+      const atPiLimit = savedPiCount >= 5;
+      return (
+        <div className="pi-actions-bar">
+          <div className="pi-actions-group">
+            <button
+              type="button"
+              className="btn-pi-ai-suggest"
+              disabled={Boolean(aiSuggestingForCode) || isGenerating || atPiLimit}
+              onClick={() => handleAiSuggestIndicators(indicator, standard)}
+              title={atPiLimit
+                ? 'Remove some performance indicators before asking AI to draft more.'
+                : 'Suggest Bloom-aligned performance indicators with AI'}
+            >
+              {aiSuggestingForCode === indicator.code ? (
+                <>
+                  <RefreshCw size={14} className="spin" />
+                  <span>Drafting...</span>
+                </>
+              ) : (
+                <>
+                  <Sparkles size={14} />
+                  <span>Draft with AI</span>
+                </>
+              )}
+            </button>
 
-      {isAddingForCode !== indicator.code && (
-        <button
-          type="button"
-          className="btn-pi-add-trigger"
-          disabled={getIndicatorPiList(indicator.code).filter((item) => item.trim()).length >= 5}
-          title={getIndicatorPiList(indicator.code).filter((item) => item.trim()).length >= 5
-            ? 'Remove a performance indicator before adding another.'
-            : undefined}
-          onClick={() => {
-            setIsAddingForCode(indicator.code);
-            setNewPiText('');
-          }}
-        >
-          <Plus size={14} />
-          <span>{getIndicatorPiList(indicator.code).length > 0 ? 'Add another' : 'Add custom indicator'}</span>
-        </button>
-      )}
+            {isAddingForCode !== indicator.code && (
+              <button
+                type="button"
+                className="btn-pi-add-trigger"
+                disabled={atPiLimit}
+                title={atPiLimit
+                  ? 'Remove a performance indicator before adding another.'
+                  : undefined}
+                onClick={() => {
+                  setIsAddingForCode(indicator.code);
+                  setNewPiText('');
+                }}
+              >
+                <Plus size={14} />
+                <span>{savedPiCount > 0 ? 'Add another' : 'Add custom indicator'}</span>
+              </button>
+            )}
 
-      {getIndicatorPiList(indicator.code).length > 0 && (
-        <button
-          type="button"
-          className="btn-pi-clear-all"
-          onClick={() => setIndicatorPiList(indicator.code, [])}
-          title="Clear all indicators for this topic"
-        >
-          Clear all
-        </button>
-      )}
-    </div>
+            {savedPiCount > 0 && (
+              <button
+                type="button"
+                className="btn-pi-clear-all"
+                onClick={() => setIndicatorPiList(indicator.code, [])}
+                title="Clear all indicators for this topic"
+              >
+                Clear all
+              </button>
+            )}
+          </div>
+
+          {atPiLimit && (
+            <span className="pi-limit-message" role="status">
+              This indicator has 5 outcomes. Remove some before adding or drafting more.
+            </span>
+          )}
+          {savedPiCount === 0 && (
+            <span className="pi-empty-hint" role="status">
+              Add at least 1 indicator or use Draft with AI to continue.
+            </span>
+          )}
+
+          {isIndicatorBasedLesson && (
+            <button
+              type="button"
+              className="btn-pi-save-continue"
+              disabled={savedPiCount === 0 || isGenerating || Boolean(aiSuggestingForCode)}
+              title={savedPiCount === 0 ? 'Add at least 1 performance indicator before continuing.' : 'Save and continue'}
+              onClick={() => handleSaveAndContinueIndicatorBasedLesson(indicator.code)}
+            >
+              <span>Save and continue</span>
+              <ArrowRight size={15} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      );
+    })()}
 
     {getIndicatorPiList(indicator.code).length === 0 && isAddingForCode !== indicator.code && (
       <span className="inline-pi-hint">
@@ -2369,7 +2493,18 @@ export default function CurriculumSelector({
             lesson_number: Number(lessonNumber) || 1,
             total_lessons: Number(totalLessons) || 1,
             exemplar_scope: exemplarScope,
-            approved_performance_indicators: selectedIndicatorCodes.flatMap((code) => getIndicatorPi(code).split('\n').map((item) => item.trim()).filter(Boolean)),
+            indicator_source_materials_by_code: studyNotesSourceChoice === 'has_material'
+              ? (Object.keys(indicatorSourceMaterialsByCode).length > 0
+                ? indicatorSourceMaterialsByCode
+                : (studyNotesSourcePreview?.content?.trim() && (selectedIndicatorCodes[0] || selectedIndicatorCode)
+                  ? {
+                      [selectedIndicatorCodes[0] || selectedIndicatorCode]: {
+                        content: studyNotesSourcePreview.content.trim(),
+                        files: Array.isArray(studyNotesSourcePreview.files) ? studyNotesSourcePreview.files : [],
+                      },
+                    }
+                  : {}))
+              : {},
           }),
       duration_minutes: Number(durationMinutes) || 60,
       class_size: Number(classSize) || 35,
@@ -2393,9 +2528,9 @@ export default function CurriculumSelector({
     getIndicatorPiList(code).filter((item) => item.trim()).length > 5
   ));
   const performanceIndicatorLimitExceeded = Boolean(performanceIndicatorLimitExceededCode);
-  const canDraftWithAi = docType === 'learner_notes' || isIndicatorBasedLesson;
+  const canDraftWithAi = isIndicatorBasedLesson;
   const requiresPerformanceIndicators =
-    docType === 'lesson_plan' || docType === 'learner_notes' ||
+    docType === 'lesson_plan' ||
     (docType === 'coverage_plan' && isIndicatorBasedLesson);
   const isStep5Valid = docType === 'lesson_plan'
     ? selectedIndicatorCodes.length >= 1 && selectedIndicatorCodes.length <= 8 &&
@@ -2428,8 +2563,17 @@ export default function CurriculumSelector({
       teacherSourceMaterial.type === 'poem') &&
     (teacherSourceMaterial.mode !== 'teacher_provided' ||
       Boolean(teacherSourceMaterial.content.trim()));
+  const activeStudyNotesIdentity = currentIndicator && currentContentStandard
+    ? getIndicatorSourceIdentity(currentIndicator, currentContentStandard)
+    : null;
+  const activeStudyNotesKey = activeStudyNotesIdentity ? getIndicatorSourceKey(activeStudyNotesIdentity) : null;
+  const activeStudyNotesPreview = (activeStudyNotesKey && indicatorSourceMaterials[activeStudyNotesKey]?.preview) || studyNotesSourcePreview || null;
+  const hasStudyNotesUploadedContent = Boolean(activeStudyNotesPreview?.content?.trim());
   const isAllValid = isLearnerNotes
-    ? isStep1Valid && isStep2Valid && isStep4Valid && isStep5Valid && isSourceMaterialValid
+    ? isStep1Valid && isStep2Valid && isStep4Valid && isStep5Valid && (
+      studyNotesSourceChoice === 'no_material' ||
+      (studyNotesSourceChoice === 'has_material' && hasStudyNotesUploadedContent)
+    )
     : isStep1Valid && isStep2Valid && isStep3Valid &&
       isStep4Valid && isStep5Valid && isStep6Valid && isStep7Valid && isSourceMaterialValid;
   useEffect(() => {
@@ -2446,7 +2590,7 @@ export default function CurriculumSelector({
 
   const canGoToStep = useCallback((step) => {
     const targetStep = isLearnerNotes
-      ? ({ 3: 5, 4: 5, 7: 9, 8: 9 }[step] || step)
+      ? ({ 3: 2, 4: 2, 5: 2, 7: 9, 8: 9 }[step] || step)
       : step;
     const hasTopic = Boolean(docType && selectedLevel && selectedSubject && selectedStrandCode && selectedSubStrandCode);
     const prerequisites = {
@@ -2465,7 +2609,7 @@ export default function CurriculumSelector({
 
   const validByStep = useMemo(() => ({
     1: isStep1Valid,
-    2: isStep2Valid,
+    2: isLearnerNotes ? (isStep2Valid && isStep4Valid) : isStep2Valid,
     3: isStep3Valid,
     4: true,
     5: isStep4Valid,
@@ -2473,7 +2617,7 @@ export default function CurriculumSelector({
     7: isStep6Valid,
     8: isStep7Valid,
     9: isAllValid,
-  }), [isStep1Valid, isStep2Valid, isStep3Valid, isStep4Valid, isStep5Valid, isStep6Valid, isStep7Valid, isAllValid]);
+  }), [isLearnerNotes, isStep1Valid, isStep2Valid, isStep3Valid, isStep4Valid, isStep5Valid, isStep6Valid, isStep7Valid, isAllValid]);
 
   const previousVisibleStep = visibleSteps[Math.max(0, progressStepIndex - 1)];
 
@@ -2698,21 +2842,42 @@ export default function CurriculumSelector({
           />
         )}
         {activeStep === 2 && (
-          <Step2ClassSubject
-            selectedLevel={selectedLevel}
-            selectedSubject={selectedSubject}
-            levelOptions={levelOptions}
-            subjectOptions={subjectOptions}
-            isChangingLevel={isChangingLevel}
-            levelSelectRef={levelSelectRef}
-            handleLevelChange={handleLevelChange}
-            handleSubjectChange={handleSubjectChange}
-            setIsChangingLevel={setIsChangingLevel}
-            goToStep={goToStep}
-            visibleSteps={visibleSteps}
-            progressStepIndex={progressStepIndex}
-            canGoToStep={canGoToStep}
-          />
+          <>
+            <Step2ClassSubject
+              selectedLevel={selectedLevel}
+              selectedSubject={selectedSubject}
+              levelOptions={levelOptions}
+              subjectOptions={subjectOptions}
+              isChangingLevel={isChangingLevel}
+              levelSelectRef={levelSelectRef}
+              handleLevelChange={handleLevelChange}
+              handleSubjectChange={handleSubjectChange}
+              setIsChangingLevel={setIsChangingLevel}
+              goToStep={goToStep}
+              visibleSteps={visibleSteps}
+              progressStepIndex={progressStepIndex}
+              canGoToStep={canGoToStep}
+            />
+            {isLearnerNotes && selectedLevel && selectedSubject && (
+              <Step4TopicCascade
+                selectedSubject={selectedSubject}
+                selectedLevel={selectedLevel}
+                isLearnerNotes={isLearnerNotes}
+                currentSubStrand={currentSubStrand}
+                loadingTree={loadingTree}
+                treeData={treeData}
+                selectedStrandCode={selectedStrandCode}
+                handleStrandChange={handleStrandChange}
+                currentStrand={currentStrand}
+                selectedSubStrandCode={selectedSubStrandCode}
+                handleSubStrandChange={handleSubStrandChange}
+                expandedStrandCode={expandedStrandCode}
+                setExpandedStrandCode={setExpandedStrandCode}
+                SelectionList={SelectionList}
+                goToStep={goToStep}
+              />
+            )}
+          </>
         )}
 
         {!isLearnerNotes && activeStep === 3 && (
@@ -2737,7 +2902,7 @@ export default function CurriculumSelector({
             goToStep={goToStep}
           />
         )}
-        {activeStep === 5 && (
+        {!isLearnerNotes && activeStep === 5 && (
           <Step4TopicCascade
             selectedSubject={selectedSubject}
             selectedLevel={selectedLevel}
@@ -2759,6 +2924,44 @@ export default function CurriculumSelector({
         {activeStep === 6 && (
           <Step5Indicators
             renderIndicatorSourceUpload={renderIndicatorSourceUpload}
+            renderStudyNotesSourceUpload={() => {
+              const identity = currentIndicator && currentContentStandard
+                ? getIndicatorSourceIdentity(currentIndicator, currentContentStandard)
+                : null;
+              const key = identity ? getIndicatorSourceKey(identity) : null;
+              const activePreview = (key && indicatorSourceMaterials[key]?.preview) || studyNotesSourcePreview || null;
+              const fileCount = activePreview?.sources?.length || 0;
+              return (
+                <div className="compact-field-card teacher-source-material-card">
+                  <div className="field-card-label-row">
+                    <h3 className="field-card-title">1. Upload source material</h3>
+                    <span className="source-material-optional">
+                      {fileCount > 0 ? `${fileCount} file${fileCount === 1 ? '' : 's'} attached` : 'Optional'}
+                    </span>
+                  </div>
+                  <p className="selector-hint">
+                    Upload PDFs, Word documents, or images (notes, textbook pages, diagrams) before generating, then choose 1 NaCCA indicator below.
+                  </p>
+                  <TeacherSourceUpload
+                    isPublic={isPublic}
+                    draftId={draftId}
+                    preview={activePreview}
+                    onPreviewChange={(preview) => {
+                      setStudyNotesSourcePreview(preview);
+                      if (identity) {
+                        handleIndicatorSourcePreviewChange(identity, preview);
+                      }
+                    }}
+                  />
+                </div>
+              );
+            }}
+            teacherNotes={teacherNotes}
+            setTeacherNotes={setTeacherNotes}
+            isAllValid={isAllValid}
+            isGenerating={isGenerating}
+            rateLimitBlocked={rateLimitBlocked}
+            handleSubmit={handleSubmit}
             hasUnassignedSourceMaterial={hasLegacySourceMaterial}
             docType={docType}
             selectedIndicatorCodes={selectedIndicatorCodes}
@@ -2868,6 +3071,22 @@ export default function CurriculumSelector({
             setTeacherNotes={setTeacherNotes}
             teacherSourceMaterial={teacherSourceMaterial}
             updateTeacherSourceMaterial={updateTeacherSourceMaterial}
+            studyNotesSourceChoice={studyNotesSourceChoice}
+            setStudyNotesSourceChoice={setStudyNotesSourceChoice}
+            hasStudyNotesUploadedContent={hasStudyNotesUploadedContent}
+            renderStudyNotesSourceUpload={() => (
+              <TeacherSourceUpload
+                isPublic={isPublic}
+                draftId={draftId}
+                preview={activeStudyNotesPreview}
+                onPreviewChange={(preview) => {
+                  setStudyNotesSourcePreview(preview);
+                  if (activeStudyNotesIdentity) {
+                    handleIndicatorSourcePreviewChange(activeStudyNotesIdentity, preview);
+                  }
+                }}
+              />
+            )}
             poetrySourceContext={poetrySourceContext}
             isSourceMaterialValid={isSourceMaterialValid}
             goToStep={goToStep}
