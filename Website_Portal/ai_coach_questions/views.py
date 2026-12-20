@@ -86,6 +86,7 @@ from portal.services.ai_service import AIService
 from portal.services.question_balancer import QuestionBalancer
 from lessons.rate_limits import ai_rate_limit_response
 from lessons.prompting import read_prompt_text, render_prompt
+from lessons.document_source import SourceExtractionError, extract_uploaded_source_files
 
 logger = logging.getLogger(__name__)
 
@@ -610,6 +611,33 @@ class PublicQuestionTimingThrottle(AnonRateThrottle):
     scope = 'public_question_timing'
 
 
+class PublicQuestionSourceExtractionThrottle(PublicAIGenerationThrottle):
+    scope = 'public_source_extraction'
+
+
+class PublicQuestionSourceExtractionView(APIView):
+    """Extract readable text from uploaded PDFs and images for question generation."""
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    parser_classes = [MultiPartParser, FormParser]
+    throttle_classes = [PublicQuestionSourceExtractionThrottle]
+
+    def post(self, request, *args, **kwargs):
+        try:
+            result = extract_uploaded_source_files(
+                request.FILES.getlist('files'),
+                allowed_extensions={'pdf', 'jpg', 'jpeg', 'png'},
+                max_document_files=30,
+                max_image_files=20,
+                max_document_file_bytes=10 * 1024 * 1024,
+                max_image_file_bytes=2 * 1024 * 1024,
+                max_total_document_bytes=10 * 1024 * 1024,
+            )
+        except SourceExtractionError as exc:
+            return Response({'error': str(exc)}, status=exc.status_code)
+        return Response(result, status=status.HTTP_200_OK)
+
+
 class PublicQuestionGenerationView(APIView):
     """Generate an ephemeral question batch for the Learn guest workspace and log telemetry."""
     authentication_classes = []
@@ -731,13 +759,22 @@ class PublicQuestionGenerationView(APIView):
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
         indicators = data['indicators']
+        source_material = data.get('source_material')
+        is_uploaded_source = source_material is not None
 
-        # Determine curriculum context metadata
-        first_indicator = indicators[0]
-        strand = first_indicator.content_standard.sub_strand.strand
-        subject_name = strand.subject.name if hasattr(strand, 'subject') and strand.subject else ''
-        level_name = strand.level.name if hasattr(strand, 'level') and strand.level else ''
-        indicator_codes = [ind.code for ind in indicators]
+        if is_uploaded_source:
+            subject_name = source_material['subject']
+            level_name = source_material['level']
+            indicator_codes = []
+            source_type = PublicQuestionGeneration.SOURCE_TYPE_UPLOADED_MATERIAL
+        else:
+            first_indicator = indicators[0]
+            strand = first_indicator.content_standard.sub_strand.strand
+            subject_name = strand.subject.name if hasattr(strand, 'subject') and strand.subject else ''
+            level_name = strand.level.name if hasattr(strand, 'level') and strand.level else ''
+            indicator_codes = [ind.code for ind in indicators]
+            source_type = PublicQuestionGeneration.SOURCE_TYPE_CURRICULUM
+
         visitor_id = data.get('visitor_id') or uuid.uuid4()
         is_regeneration = data.get('is_regeneration', False)
 
@@ -746,6 +783,7 @@ class PublicQuestionGenerationView(APIView):
             visitor_id=visitor_id,
             user=request.user if getattr(request, 'user', None) and request.user.is_authenticated else None,
             status=PublicQuestionGeneration.STATUS_PENDING,
+            source_type=source_type,
             subject=subject_name,
             level=level_name,
             indicator_codes=indicator_codes,
@@ -773,26 +811,49 @@ class PublicQuestionGenerationView(APIView):
 
         bloom_levels = data.get('bloom_levels') or [int(data['bloom_level'])]
         primary_bloom = bloom_levels[0]
-        config = QuestionGeneratorConfig(
-            indicator=indicators[0],
-            quantity=min(max(1, data['quantity']), 40),
-            bloom_level=primary_bloom,
-            difficulty_level=data['difficulty_level'],
-            question_type='MC',
-        )
-        context = config.get_context_for_ai()
-        context['config']['bloom_levels'] = bloom_levels
-        learner_request = data['learner_visuals'] and data['question_format'] == 'multiple_choice'
-        visuals_enabled = learner_request and settings.LEARNER_QUESTION_VISUALS_ENABLED
-        if learner_request:
-            context['config']['learner_visuals'] = visuals_enabled
-            context['config']['learner_practice'] = True
-        if len(indicators) > 1:
-            context['indicators'] = []
-            for indicator in indicators:
-                config.indicator = indicator
-                indicator_context = config.get_context_for_ai()['indicator']
-                context['indicators'].append({'id': indicator.pk, **indicator_context})
+        clamped_quantity = min(max(1, data['quantity']), 40)
+        if is_uploaded_source:
+            context = {
+                'subject': {'name': subject_name, 'code': ''},
+                'level': {'name': level_name, 'code': ''},
+                'source_material': source_material,
+                'config': {
+                    'bloom_level': primary_bloom,
+                    'bloom_levels': bloom_levels,
+                    'difficulty_level': data['difficulty_level'],
+                    'question_type': 'MC',
+                    'quantity': clamped_quantity,
+                },
+            }
+            config_quantity = clamped_quantity
+            config_bloom_level = primary_bloom
+            config_difficulty_level = data['difficulty_level']
+            learner_request = False
+            visuals_enabled = False
+        else:
+            config = QuestionGeneratorConfig(
+                indicator=indicators[0],
+                quantity=clamped_quantity,
+                bloom_level=primary_bloom,
+                difficulty_level=data['difficulty_level'],
+                question_type='MC',
+            )
+            context = config.get_context_for_ai()
+            context['config']['bloom_levels'] = bloom_levels
+            config_quantity = config.quantity
+            config_bloom_level = config.bloom_level
+            config_difficulty_level = config.difficulty_level
+            learner_request = data['learner_visuals'] and data['question_format'] == 'multiple_choice'
+            visuals_enabled = learner_request and settings.LEARNER_QUESTION_VISUALS_ENABLED
+            if learner_request:
+                context['config']['learner_visuals'] = visuals_enabled
+                context['config']['learner_practice'] = True
+            if len(indicators) > 1:
+                context['indicators'] = []
+                for indicator in indicators:
+                    config.indicator = indicator
+                    indicator_context = config.get_context_for_ai()['indicator']
+                    context['indicators'].append({'id': indicator.pk, **indicator_context})
 
         if data['question_format'] == 'subjective':
             bloom_names = {3: 'Apply', 4: 'Analyze', 5: 'Evaluate', 6: 'Create'}
@@ -915,9 +976,9 @@ class PublicQuestionGenerationView(APIView):
         ai_service_started_at = time.monotonic()
         questions, error, provider = AIService.generate_waec_questions(
             curriculum_context=context,
-            quantity=config.quantity,
+            quantity=config_quantity,
             temperature=0.3,
-            max_tokens=config.quantity * 1000,
+            max_tokens=config_quantity * 1000,
             budget_seconds=30,
         )
         gen_record.ai_service_duration_ms = int((time.monotonic() - ai_service_started_at) * 1000)
@@ -962,6 +1023,9 @@ class PublicQuestionGenerationView(APIView):
                 continue
             if learner_request and not usable_question_visual(question, visuals_enabled):
                 continue
+            if is_uploaded_source:
+                usable_questions.append((question, []))
+                continue
             if len(indicators) == 1:
                 raw_ids = [indicators[0].pk]
             else:
@@ -971,7 +1035,7 @@ class PublicQuestionGenerationView(APIView):
                     raw_ids = [raw_id] if raw_id is not None else []
             if raw_ids and all(str(value) in indicators_by_id for value in raw_ids):
                 usable_questions.append((question, raw_ids))
-        delivered_questions = usable_questions[:config.quantity]
+        delivered_questions = usable_questions[:config_quantity]
         if not delivered_questions:
             error_msg = 'The AI returned questions that could not be used. Please try again.'
             gen_record.status = PublicQuestionGeneration.STATUS_FAILED
@@ -990,10 +1054,10 @@ class PublicQuestionGenerationView(APIView):
         covered_indicator_ids = set()
         for question, raw_ids in delivered_questions:
             question_indicators = [indicators_by_id[str(value)] for value in raw_ids]
-            indicator = question_indicators[0]
+            indicator = question_indicators[0] if question_indicators else None
             covered_indicator_ids.update(str(item.pk) for item in question_indicators)
             question_bloom = question.get('bloom_level')
-            effective_bloom = question_bloom if question_bloom in bloom_levels else config.bloom_level
+            effective_bloom = question_bloom if question_bloom in bloom_levels else config_bloom_level
             validation = WAECValidationService.validate_question({
                 **question,
                 'bloom_level': effective_bloom,
@@ -1013,10 +1077,11 @@ class PublicQuestionGenerationView(APIView):
                 'quality_score': validation['quality_score'],
                 'validation_issues': validation['issues'],
                 'validation_warnings': validation['warnings'],
-                'indicator_code': indicator.code,
-                'indicator_id': indicator.pk,
+                'indicator_code': indicator.code if indicator else None,
+                'indicator_id': indicator.pk if indicator else None,
                 'indicator_codes': [item.code for item in question_indicators],
                 'indicator_ids': [item.pk for item in question_indicators],
+                **({'source_reference': question['source_reference']} if is_uploaded_source and isinstance(question.get('source_reference'), str) and question['source_reference'].strip() else {}),
                 **({'visual': question['visual']} if learner_request and question.get('visual') else {}),
             })
 
@@ -1026,7 +1091,7 @@ class PublicQuestionGenerationView(APIView):
         gen_record.http_status = status.HTTP_200_OK
         gen_record.provider = provider or ''
         gen_record.quantity_generated = len(results)
-        uncovered_indicators = [
+        uncovered_indicators = [] if is_uploaded_source else [
             {'id': item.pk, 'code': item.code, 'description': item.description}
             for item in indicators if str(item.pk) not in covered_indicator_ids
         ]
@@ -1046,6 +1111,8 @@ class PublicQuestionGenerationView(APIView):
                 'questions': results,
                 'provider': provider,
                 'generation_id': gen_record.id,
+                'source_type': source_type,
+                **({'source_files': source_material.get('files', [])} if is_uploaded_source else {}),
                 **feedback,
             },
             status=status.HTTP_200_OK,

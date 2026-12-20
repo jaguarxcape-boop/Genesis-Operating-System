@@ -3,7 +3,15 @@ Required selected indicators (assign every code at least once): [[SELECTED_INDIC
 Available duration is
 [[DURATION_MINUTES]] minutes per lesson; class size is [[CLASS_SIZE]]. Teacher guidance:
 [[TEACHER_GUIDANCE]]
-Return {"title":"weekly title","lessons":[{"title":"Lesson 1: ...",
+Return {"title":"weekly title","sequence_rationale":"why this number of lessons can teach and assess the supplied performance indicators in the available time",
+"lessons":[{"title":"Lesson 1: ...",
 "focus":"what part of the official indicator this lesson teaches",
 "indicator_codes":["selected official indicator code"],
-"performance_indicators":["Learners can [observable action verb] [specific lesson content]."]}]}.
+"performance_indicators":["Learners can [observable action verb] [specific lesson content]."],
+"indicator_coverage":[{"indicator_code":"selected official indicator code",
+"performance_indicator":"exact matching lesson performance indicator",
+"teaching_evidence":"specific learner activity or practice",
+"assessment_evidence":"specific learner work or question that verifies achievement",
+"source_evidence":[{"source_id":"exact source passage ID from the supplied passage list",
+"planned_use":"explain, example, practice, or assessment"}],
+"source_note":"why no uploaded excerpt is relevant, when applicable"}]}]}.

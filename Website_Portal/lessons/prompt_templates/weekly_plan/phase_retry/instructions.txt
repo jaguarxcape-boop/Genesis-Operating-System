@@ -9,6 +9,10 @@ source of truth for the requested phase. Do not let official exemplars replace o
 expand those targets.
 Existing lesson content (preserve it; do not rewrite other phases):
 [[CURRENT_LESSON_CONTENT]]
+Preserve each existing indicator_coverage entry and its references. If regenerating
+class exercises or formative questions, keep referenced assessment questions exactly
+unchanged and in the same order so each performance indicator remains linked to its
+assessment.
 Use the same teaching context and indicator assignments. Produce only the requested
 phase bundle. The sum of all existing phase durations plus this phase's duration must
 equal exactly [[DURATION_MINUTES]] minutes. Use time not covered by the other phases for

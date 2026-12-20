@@ -56,6 +56,27 @@ export default function Step5Indicators(props) {
   }, [activeStandardCode, standards]);
 
   useEffect(() => {
+    const target = props.reviewSetupTarget;
+    if (
+      !target?.indicatorCode ||
+      activeStandardCode === '' ||
+      !window.matchMedia('(max-width: 768px)').matches
+    ) return undefined;
+
+    const index = Math.max(0, Number(target.performanceIndicatorIndex || 1) - 1);
+    const frame = window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        const input = performanceInputRefs.current.get(`${target.indicatorCode}:item:${index}`)
+          || performanceInputRefs.current.get(`${target.indicatorCode}:item:0`)
+          || performanceInputRefs.current.get(`${target.indicatorCode}:new`);
+        input?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        input?.focus({ preventScroll: true });
+      });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [props.reviewSetupTarget, activeStandardCode]);
+
+  useEffect(() => {
     if (!activeStandardCode) return undefined;
 
     const previousOverflow = document.body.style.overflow;
@@ -200,6 +221,8 @@ export default function Step5Indicators(props) {
                       <div className="mobile-standard-sheet-indicators">
                         {(activeStandard.indicators || []).map((indicator) => {
                           const selected = props.selectedIndicatorCodes.includes(indicator.code);
+                          const reviewTargetIndex = Number(props.reviewSetupTarget?.performanceIndicatorIndex);
+                          const isReviewTarget = props.reviewSetupTarget?.indicatorCode === indicator.code;
                           return (
                             <div key={indicator.code}>
                               <label className={`mobile-indicator-option${selected ? ' is-selected' : ''}`}>
@@ -230,19 +253,33 @@ export default function Step5Indicators(props) {
                                     )}
                                   </div>
                                   {props.renderIndicatorSourceUpload?.(indicator, activeStandard)}
+                                  {props.performanceIndicatorNotice?.code === indicator.code && (
+                                    <div className="pi-overlap-notice" role="status">
+                                      {props.performanceIndicatorNotice.message}
+                                    </div>
+                                  )}
                                   {(props.getIndicatorPiList(indicator.code) || []).map((item, index) => (
                                     <div key={`${indicator.code}-${index}`} className="mobile-performance-item">
                                       <span>{index + 1}</span>
                                       <input
                                         ref={setPerformanceInputRef(`${indicator.code}:item:${index}`)}
-                                        className={lastAddedIndicator?.code === indicator.code && lastAddedIndicator.index === index ? 'is-added' : ''}
+                                        className={[
+                                          lastAddedIndicator?.code === indicator.code && lastAddedIndicator.index === index ? 'is-added' : '',
+                                          isReviewTarget && reviewTargetIndex === index + 1 ? 'pi-item-input--review-target' : '',
+                                        ].filter(Boolean).join(' ')}
                                         value={item}
                                         onChange={(event) => {
                                           setLastAddedIndicator(null);
+                                          if (isReviewTarget && reviewTargetIndex === index + 1) {
+                                            props.onClearReviewSetupTarget?.();
+                                          }
                                           props.updateIndicatorPiItem(indicator.code, index, event.target.value);
                                         }}
                                         aria-label={`Performance indicator ${index + 1} for ${indicator.code}`}
                                       />
+                                      {isReviewTarget && reviewTargetIndex === index + 1 && props.reviewSetupTarget?.message && (
+                                        <p className="pi-review-target-message" role="alert">{props.reviewSetupTarget.message}</p>
+                                      )}
                                       <button
                                         type="button"
                                         onClick={() => {
@@ -285,8 +322,11 @@ export default function Step5Indicators(props) {
                                       <button
                                         type="button"
                                         className="mobile-performance-ai"
-                                        disabled={Boolean(props.aiSuggestingForCode) || props.isGenerating}
+                                        disabled={Boolean(props.aiSuggestingForCode) || props.isGenerating || props.getIndicatorPiList(indicator.code).filter((item) => item.trim()).length >= 5}
                                         onClick={() => props.handleAiSuggestIndicators?.(indicator, activeStandard)}
+                                        title={props.getIndicatorPiList(indicator.code).filter((item) => item.trim()).length >= 5
+                                          ? 'Remove some performance indicators before asking AI to draft more.'
+                                          : undefined}
                                       >
                                         {props.aiSuggestingForCode === indicator.code ? (
                                           <>
@@ -300,10 +340,26 @@ export default function Step5Indicators(props) {
                                           </>
                                         )}
                                       </button>
+                                      {props.getIndicatorPiList(indicator.code).filter((item) => item.trim()).length >= 5 && (
+                                        <span className="pi-limit-message" role="status">
+                                          This indicator has 5 outcomes. Remove some before adding or drafting more.
+                                        </span>
+                                      )}
+                                      {props.isIndicatorBasedLesson && (
+                                        <button
+                                          type="button"
+                                          className="mobile-performance-save-continue"
+                                          onClick={() => props.onSaveIndicatorAndContinue?.(indicator.code)}
+                                        >
+                                          <span>Save and continue</span>
+                                          <ArrowRight size={16} aria-hidden="true" />
+                                        </button>
+                                      )}
                                       <div className="mobile-performance-add">
                                       <input
                                         ref={setPerformanceInputRef(`${indicator.code}:new`)}
                                         value={customIndicatorText[indicator.code] || ''}
+                                        disabled={props.getIndicatorPiList(indicator.code).filter((item) => item.trim()).length >= 5}
                                         onChange={(event) => {
                                           setCustomIndicatorText((current) => ({
                                             ...current,
@@ -315,7 +371,7 @@ export default function Step5Indicators(props) {
                                       />
                                       <button
                                         type="button"
-                                        disabled={!customIndicatorText[indicator.code]?.trim()}
+                                        disabled={!customIndicatorText[indicator.code]?.trim() || props.getIndicatorPiList(indicator.code).filter((item) => item.trim()).length >= 5}
                                         onClick={() => {
                                           const index = props.getIndicatorPiList(indicator.code).length;
                                           props.addIndicatorPiItem(indicator.code, customIndicatorText[indicator.code]);
@@ -376,6 +432,17 @@ export default function Step5Indicators(props) {
                       ? 'Indicator-based lessons and full exemplar coverage plans cover one indicator. Select exactly one indicator to continue.'
                       : 'Learner Notes cover one indicator. Select exactly one indicator to continue.'}
                     primaryAction={{ label: 'Review indicators', onClick: focusIndicatorSelection }}
+                  />
+                )}
+
+                {props.performanceIndicatorLimitExceeded && (
+                  <NetlifyErrorBar
+                    inline
+                    error="Each curriculum indicator can have at most 5 performance indicators. Remove the extras before continuing."
+                    primaryAction={{
+                      label: 'Review indicators',
+                      onClick: () => focusPerformanceIndicator(props.performanceIndicatorLimitExceededCode),
+                    }}
                   />
                 )}
 

@@ -1,0 +1,1 @@
+import"./rolldown-runtime-C0FnF6B9.js";import{t as e}from"./react-B3wg_K76.js";import{t}from"./jsx-runtime-BdxMnOeJ.js";import{r as n,t as r}from"./variants-DhNhPOWu.js";e();var i=t();function a({className:e,variant:t,...a}){return(0,i.jsx)(`span`,{className:n(r({variant:t}),e),...a})}export{a as t};

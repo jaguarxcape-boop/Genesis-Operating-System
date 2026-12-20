@@ -1,6 +1,8 @@
 import json
 
+from django.conf import settings
 from rest_framework import permissions, status
+from rest_framework.throttling import AnonRateThrottle
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -68,7 +70,7 @@ def _teacher_context(payload):
         indicators = []
     indicators = [_text(item, 500) for item in indicators if _text(item, 500)]
     return {
-        "performance_indicators": indicators[:10],
+        "performance_indicators": indicators[:5],
         "emphasis": _text(raw.get("emphasis"), 2000),
         "constraints": _text(raw.get("constraints"), 2000),
         "learner_needs": _text(raw.get("learner_needs"), 2000),
@@ -124,8 +126,19 @@ class LessonSupportNotesView(APIView):
         if note_type not in (LessonSupportNote.TYPE_TEACHER, LessonSupportNote.TYPE_LEARNER):
             return Response({"error": "note_type must be teacher or learner."}, status=status.HTTP_400_BAD_REQUEST)
 
+        raw_teacher_context = payload.get("teacher_context", payload)
+        raw_performance_indicators = (
+            raw_teacher_context.get("performance_indicators", [])
+            if isinstance(raw_teacher_context, dict) else []
+        )
+        if isinstance(raw_performance_indicators, list) and len(raw_performance_indicators) > 5:
+            return Response(
+                {"error": "A curriculum indicator can have at most 5 performance indicators. Remove some before continuing."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         lesson_key = _text(payload.get("lesson_key", "lesson-1"), 100) or "lesson-1"
-        teacher_context = _teacher_context(payload.get("teacher_context", payload))
+        teacher_context = _teacher_context(raw_teacher_context)
         lesson_context = _lesson_context(plan, lesson_key)
 
         if note_type == LessonSupportNote.TYPE_TEACHER:
@@ -197,3 +210,104 @@ class LessonSupportNotesView(APIView):
             note.save(update_fields=["content", "generation_context", "source_version", "generated_by", "version", "updated_at"])
 
         return Response(self.serialize(note, source_version=plan.version), status=status.HTTP_201_CREATED)
+
+
+class PublicLessonSupportNotesThrottle(AnonRateThrottle):
+    scope = "public_lesson_plan"
+
+
+class PublicLessonSupportNotesView(APIView):
+    """Generate teacher or learner notes for a lesson held in guest storage."""
+    permission_classes = [permissions.AllowAny]
+    throttle_classes = [PublicLessonSupportNotesThrottle]
+
+    def get_throttles(self):
+        return super().get_throttles() if settings.PUBLIC_AI_LESSON_PLAN_THROTTLING_ENABLED else []
+
+    def post(self, request, *args, **kwargs):
+        payload = request.data if isinstance(request.data, dict) else {}
+        note_type = str(payload.get("note_type", "")).strip().lower()
+        if note_type not in (LessonSupportNote.TYPE_TEACHER, LessonSupportNote.TYPE_LEARNER):
+            return Response({"error": "note_type must be teacher or learner."}, status=status.HTTP_400_BAD_REQUEST)
+
+        lesson = payload.get("lesson")
+        if not isinstance(lesson, dict):
+            return Response({"error": "A generated lesson is required to prepare notes."}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            lesson_json = json.dumps(lesson, ensure_ascii=False)
+        except (TypeError, ValueError):
+            return Response({"error": "The lesson data is invalid."}, status=status.HTTP_400_BAD_REQUEST)
+        if len(lesson_json) > 50000:
+            return Response({"error": "This lesson is too large to prepare notes from. Shorten the lesson and retry."}, status=status.HTTP_400_BAD_REQUEST)
+
+        curriculum = payload.get("curriculum") if isinstance(payload.get("curriculum"), dict) else {}
+        teacher_context = _teacher_context(payload.get("teacher_context"))
+        if len(teacher_context["performance_indicators"]) > 5:
+            return Response({"error": "A curriculum indicator can have at most 5 performance indicators."}, status=status.HTTP_400_BAD_REQUEST)
+        lesson_key = _text(payload.get("lesson_key", "lesson-1"), 100) or "lesson-1"
+        curriculum_context = (
+            f"Subject: {_text(curriculum.get('subject'), 120)}\n"
+            f"Level: {_text(curriculum.get('level'), 120)}\n"
+            f"Official indicator: {_text(curriculum.get('indicator_code'), 120)} - {_text(curriculum.get('indicator_description'), 1000)}\n"
+            f"Content standard: {_text(curriculum.get('content_standard'), 1200)}\n"
+        )
+        phases = lesson.get("phases") if isinstance(lesson.get("phases"), dict) else {}
+        lesson_context = {
+            "metadata": curriculum,
+            "overview": {
+                "title": lesson.get("title", ""),
+                "focus": lesson.get("focus", ""),
+                "performance_indicators": lesson.get("performance_indicators", []),
+                "indicator_coverage": lesson.get("indicator_coverage", []),
+                "source_evidence": [
+                    evidence
+                    for item in lesson.get("indicator_coverage", []) if isinstance(item, dict)
+                    for evidence in item.get("source_evidence", []) if isinstance(evidence, dict)
+                ] if isinstance(lesson.get("indicator_coverage"), list) else [],
+            },
+            "phases": phases,
+            "differentiation": lesson.get("differentiation", {}),
+        }
+        activities = {
+            "starter": phases.get("phase_1_starter", {}),
+            "main": phases.get("phase_2_main_activities", []),
+            "reflection": phases.get("phase_3_reflection", {}),
+        }
+        if note_type == LessonSupportNote.TYPE_TEACHER:
+            system_prompt = read_prompt_text("support_notes/teacher_instructions.txt")
+            user_prompt = render_prompt(
+                "support_notes/teacher_request_schema.txt",
+                {
+                    "CURRICULUM_CONTEXT": curriculum_context,
+                    "LESSON_CONTEXT": json.dumps(lesson_context, ensure_ascii=False, indent=2),
+                    "LESSON_ACTIVITIES": json.dumps(activities, ensure_ascii=False, indent=2),
+                    "TEACHER_CONTEXT": json.dumps(teacher_context, ensure_ascii=False, indent=2),
+                },
+            )
+        else:
+            system_prompt = read_prompt_text("support_notes/learner_instructions.txt")
+            user_prompt = render_prompt(
+                "support_notes/learner_request_schema.txt",
+                {
+                    "CURRICULUM_CONTEXT": curriculum_context,
+                    "LESSON_CONTEXT": json.dumps({"lesson": lesson_context, "activities": activities}, ensure_ascii=False, indent=2),
+                    "TEACHER_CONTEXT": json.dumps(teacher_context, ensure_ascii=False, indent=2),
+                },
+            )
+        try:
+            content, error, provider = AIService.generate_chat_json(
+                prompt=user_prompt, system_message=system_prompt, temperature=0.3,
+            )
+        except Exception:
+            return Response({"error": "Notes could not be generated right now. Please retry once the service is available."}, status=status.HTTP_502_BAD_GATEWAY)
+        if error or not isinstance(content, dict):
+            return Response({"error": error or "The AI provider returned an invalid notes document."}, status=status.HTTP_502_BAD_GATEWAY)
+        return Response({
+            "note_type": note_type,
+            "lesson_key": lesson_key,
+            "content": content,
+            "generation_context": {"teacher_context": teacher_context, "lesson_context": lesson_context},
+            "provider": provider,
+            "is_stale": False,
+            "version": 1,
+        }, status=status.HTTP_201_CREATED)

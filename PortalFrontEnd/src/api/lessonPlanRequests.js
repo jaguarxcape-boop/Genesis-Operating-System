@@ -1,7 +1,9 @@
 import { apiPost } from './auth/client';
 
-const WEEKLY_STEP_TIMEOUT_MS = 70000;
-const MAX_AUTO_RETRIES = 5;
+// The server's AI step budget is 50 seconds. Leave room for parsing and network
+// overhead so the browser does not abort a live step and collide with its lock.
+const WEEKLY_STEP_TIMEOUT_MS = 120000;
+const MAX_AUTO_RETRIES = 2;
 const RETRY_INTERVAL_MS = 5000;
 
 function createAbortError() {

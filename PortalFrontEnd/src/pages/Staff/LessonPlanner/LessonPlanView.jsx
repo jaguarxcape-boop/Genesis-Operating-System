@@ -19,8 +19,9 @@ import {
 import { formatSheetDate, getConfiguredLessonDuration, normaliseKeyWords, toList, toTextList } from './planViewUtils';
 import { ConsolidatedWeeklyLearnerPlan, DetailedWeeklyLearnerPlan } from './WeeklyLearnerPlanViews';
 import WeeklyPlanReview from './components/WeeklyPlanReview';
-import { fetchLessonSupportNotes, generateLessonSupportNotes, suggestPerformanceIndicators } from '../../../api/staff/lessons';
+import { fetchLessonSupportNotes, generateLessonSupportNotes, generatePublicLessonSupportNotes, suggestPerformanceIndicators } from '../../../api/staff/lessons';
 import { suggestPerformanceIndicatorsPublic } from '../../../api/public/lessons';
+import { deduplicatePerformanceIndicators } from './performanceIndicatorDedupe';
 import LessonPlanTemplateRenderer from './templates/TemplateRenderer';
 import CoverageRetryGuidance from './templates/CoverageRetryGuidance';
 import {
@@ -172,6 +173,7 @@ const TEACHING_WEEKDAYS = [
 
 function SupportNotesActions({ planId, planData = {} }) {
   const [openType, setOpenType] = useState(null);
+  const [lessonNumber, setLessonNumber] = useState(1);
   const [context, setContext] = useState('');
   const [indicators, setIndicators] = useState('');
   const [notes, setNotes] = useState([]);
@@ -179,6 +181,9 @@ function SupportNotesActions({ planId, planData = {} }) {
   const [error, setError] = useState('');
   const [isSuggesting, setIsSuggesting] = useState(false);
   const [suggestError, setSuggestError] = useState('');
+  const [suggestNotice, setSuggestNotice] = useState('');
+  const existingIndicatorLines = indicators.split('\n').map((line) => line.trim()).filter(Boolean);
+  const indicatorLimitReached = existingIndicatorLines.length >= 5;
 
   const meta = planData?.curriculum_metadata || planData?.plan_data?.curriculum_metadata || {};
   const overview = planData?.lesson_overview || planData?.plan_data?.lesson_overview || {};
@@ -190,6 +195,10 @@ function SupportNotesActions({ planId, planData = {} }) {
   const contentStandard = meta.content_standard_code
     ? `${meta.content_standard_code}${meta.content_standard_description ? ': ' + meta.content_standard_description : ''}`
     : (meta.content_standard_description || '');
+  const lessonList = planData?.exemplar_lessons || planData?.teaching_days || planData?.plan_data?.exemplar_lessons || planData?.plan_data?.teaching_days || [];
+  const lessonCount = Math.max(1, Array.isArray(lessonList) ? lessonList.length : 1);
+  const activeLessonKey = `lesson-${lessonNumber}`;
+  const selectedLesson = Array.isArray(lessonList) ? lessonList[lessonNumber - 1] : null;
 
   React.useEffect(() => {
     if (!openType || indicators.trim()) return;
@@ -216,7 +225,17 @@ function SupportNotesActions({ planId, planData = {} }) {
 
   React.useEffect(() => {
     if (!planId || String(planId).startsWith('local_')) {
-      setNotes([]);
+      if (planId && typeof window !== 'undefined') {
+        try {
+          const saved = window.localStorage.getItem(`genesis_guest_support_notes:${planId}`);
+          const parsed = saved ? JSON.parse(saved) : [];
+          setNotes(Array.isArray(parsed) ? parsed : []);
+        } catch {
+          setNotes([]);
+        }
+      } else {
+        setNotes([]);
+      }
       return;
     }
     fetchLessonSupportNotes(planId)
@@ -228,24 +247,36 @@ function SupportNotesActions({ planId, planData = {} }) {
     if (isSuggesting || !indicatorCode) return;
     setIsSuggesting(true);
     setSuggestError('');
+    setSuggestNotice('');
     try {
       const isLocalPublic = String(planId).startsWith('local_');
       const fn = isLocalPublic ? suggestPerformanceIndicatorsPublic : suggestPerformanceIndicators;
+      const existingLines = existingIndicatorLines;
       const res = await fn({
         indicator_code: indicatorCode,
         subject,
         level,
         doc_type: openType === 'learner' ? 'learner_notes' : 'lesson_plan',
+        existing_performance_indicators: existingLines,
+        max_additional_performance_indicators: Math.max(0, 5 - existingLines.length),
       });
       const suggested = Array.isArray(res?.performance_indicators) ? res.performance_indicators : [];
       if (!suggested.length) {
+        if (existingLines.length) {
+          setSuggestNotice(res?.message || 'Your existing outcomes already cover the distinct learning targets supported by this curriculum indicator.');
+          return;
+        }
         throw new Error('No indicator suggestions returned. You can enter your own below.');
       }
-      setIndicators(prev => {
-        const existingLines = prev.split('\n').map(s => s.trim()).filter(Boolean);
-        const newLines = suggested.map(s => s.trim()).filter(s => s && !existingLines.includes(s));
-        return [...existingLines, ...newLines].join('\n');
-      });
+      const { indicators: nextIndicators, removed } = deduplicatePerformanceIndicators(suggested, existingLines);
+      const backendRemoved = Array.isArray(res?.duplicate_indicators_removed)
+        ? res.duplicate_indicators_removed.length
+        : 0;
+      setIndicators(nextIndicators.join('\n'));
+      const removedCount = removed.length + backendRemoved;
+      setSuggestNotice(removedCount
+        ? `Skipped ${removedCount} repeated or overlapping suggestion${removedCount === 1 ? '' : 's'} based on your existing outcomes.`
+        : 'Suggestions avoid the outcomes already listed. Review that each one has distinct learner evidence.');
     } catch (err) {
       console.error('Failed to suggest performance indicators:', err);
       setSuggestError(err?.data?.error || err?.message || 'Could not draft indicators. Please retry or enter manually.');
@@ -257,21 +288,40 @@ function SupportNotesActions({ planId, planData = {} }) {
   const generate = async () => {
     setLoadingType(openType);
     setError('');
-    if (String(planId).startsWith('local_')) {
-      setError('Support note generation is available for registered school accounts. Please sign in to your school staff portal to generate AI support notes.');
-      setLoadingType(null);
-      return;
-    }
     try {
-      const data = await generateLessonSupportNotes(planId, {
+      const payload = {
         note_type: openType,
-        lesson_key: 'lesson-1',
+        lesson_key: activeLessonKey,
         teacher_context: {
           emphasis: context,
           performance_indicators: indicators.split('\n').map(value => value.trim()).filter(Boolean),
         },
+      };
+      const isGuestPlan = String(planId).startsWith('local_');
+      const data = isGuestPlan
+        ? await generatePublicLessonSupportNotes({
+            ...payload,
+            lesson: selectedLesson || planData,
+            curriculum: {
+              subject,
+              level,
+              indicator_code: indicatorCode,
+              indicator_description: indicatorDesc,
+              content_standard: contentStandard,
+            },
+          })
+        : await generateLessonSupportNotes(planId, payload);
+      setNotes(current => {
+        const next = [...current.filter(item => !(item.note_type === openType && item.lesson_key === activeLessonKey)), data];
+        if (isGuestPlan && typeof window !== 'undefined') {
+          try {
+            window.localStorage.setItem(`genesis_guest_support_notes:${planId}`, JSON.stringify(next));
+          } catch (storageError) {
+            console.warn('Guest notes were generated but could not be saved in this browser.', storageError);
+          }
+        }
+        return next;
       });
-      setNotes(current => [...current.filter(item => !(item.note_type === openType && item.lesson_key === 'lesson-1')), data]);
       setOpenType(null);
     } catch (err) {
       setError(err?.data?.error || err?.message || 'Could not generate notes.');
@@ -282,12 +332,12 @@ function SupportNotesActions({ planId, planData = {} }) {
 
   if (!planId) return null;
 
-  const hasNotes = type => notes.some(item => item.note_type === type && item.lesson_key === 'lesson-1');
+  const hasNotes = type => notes.some(item => item.note_type === type && item.lesson_key === activeLessonKey);
 
   const previewTarget = typeof document !== 'undefined' ? document.getElementById('support-notes-previews') : null;
 
   const previewElements = ['teacher', 'learner'].map(type => {
-    const note = notes.find(item => item.note_type === type && item.lesson_key === 'lesson-1');
+    const note = notes.find(item => item.note_type === type && item.lesson_key === activeLessonKey);
     if (!note) return null;
     const study = note.content?.study_notes || {};
     const title = type === 'teacher'
@@ -329,6 +379,12 @@ function SupportNotesActions({ planId, planData = {} }) {
   return (
     <>
       <div className="support-notes-actions no-print">
+        <label className="support-notes-lesson-picker">
+          Prepare lesson
+          <select value={lessonNumber} onChange={event => setLessonNumber(Number(event.target.value))} aria-label="Select lesson to prepare">
+            {Array.from({ length: lessonCount }, (_, index) => <option key={index + 1} value={index + 1}>Lesson {index + 1}</option>)}
+          </select>
+        </label>
         {(['teacher', 'learner']).map(type => {
           const isTeacher = type === 'teacher';
           const Icon = isTeacher ? BookOpen : GraduationCap;
@@ -342,8 +398,8 @@ function SupportNotesActions({ planId, planData = {} }) {
             >
               <Icon size={15} />
               {exists
-                ? `${isTeacher ? 'Teacher' : 'Learner'} Notes ✓`
-                : `${isTeacher ? 'Teacher' : 'Learner'} Notes`}
+                ? `${isTeacher ? 'Preparation Guide' : 'Learner Notes'} ✓`
+                : `${isTeacher ? 'Prepare to teach' : 'Learner Notes'}`}
             </button>
           );
         })}
@@ -354,7 +410,7 @@ function SupportNotesActions({ planId, planData = {} }) {
           <div className="support-notes-dialog" onClick={e => e.stopPropagation()}>
 
             <div className="support-notes-header">
-              <h3>{openType === 'teacher' ? 'Generate Teacher Notes' : 'Generate Learner Notes'}</h3>
+              <h3>{openType === 'teacher' ? `Prepare to teach · Lesson ${lessonNumber}` : 'Generate Learner Notes'}</h3>
               <button
                 type="button"
                 className="support-notes-close"
@@ -395,7 +451,10 @@ function SupportNotesActions({ planId, planData = {} }) {
                       type="button"
                       className="support-notes-suggest"
                       onClick={handleAiSuggestIndicators}
-                      disabled={isSuggesting || loadingType !== null}
+                      disabled={isSuggesting || loadingType !== null || indicatorLimitReached}
+                      title={indicatorLimitReached
+                        ? 'Remove some performance indicators before asking AI to draft more.'
+                        : undefined}
                     >
                       {isSuggesting
                         ? <><Loader2 size={13} className="animate-spin" /> Drafting...</>
@@ -408,7 +467,16 @@ function SupportNotesActions({ planId, planData = {} }) {
                   rows={3}
                   placeholder={"e.g. Learners can identify functions of plant roots\nLearners can classify specimens by habitat"}
                   value={indicators}
-                  onChange={e => setIndicators(e.target.value)}
+                  onChange={e => {
+                    const nextValue = e.target.value;
+                    const nextCount = nextValue.split('\n').map((line) => line.trim()).filter(Boolean).length;
+                    if (nextCount > 5) {
+                      setSuggestNotice('This indicator can have at most 5 performance indicators. Remove some before adding more.');
+                      return;
+                    }
+                    setIndicators(nextValue);
+                    setSuggestNotice('');
+                  }}
                 />
                 {suggestError && (
                   <NetlifyErrorBar
@@ -417,6 +485,12 @@ function SupportNotesActions({ planId, planData = {} }) {
                     primaryAction={{ label: 'Retry indicator suggestions', onClick: handleAiSuggestIndicators }}
                   />
                 )}
+                {indicatorLimitReached && (
+                  <p className="support-notes-suggest-notice" role="status">
+                    This indicator already has 5 outcomes. Remove some from the list before asking AI to draft more.
+                  </p>
+                )}
+                {suggestNotice && <p className="support-notes-suggest-notice" role="status">{suggestNotice}</p>}
               </div>
 
               <div className="support-notes-field">
@@ -1591,6 +1665,26 @@ function CoverageLessonSheet({ lesson, index, total, editor, text, isPending, ca
               </ul>
             </td>
           </tr>
+          {weeklyPlanMode && Array.isArray(lesson.indicator_coverage) && lesson.indicator_coverage.length > 0 && (
+            <tr>
+              <th>INDICATOR COVERAGE:</th>
+              <td colSpan="3">
+                <ul className="clean-list">
+                  {lesson.indicator_coverage.map((item, coverageIndex) => (
+                    <li key={`${item.indicator_code}-${coverageIndex}`}>
+                      <strong>{item.indicator_code}:</strong> {item.performance_indicator}
+                      {' '}Teaching: Main activity {item.teaching_activity_index}.
+                      {' '}Assessment: {item.assessment_evidence}
+                      {item.source_evidence?.length > 0 && (
+                        <> {' '}Source: {item.source_evidence.map((source) => `${source.source_file} (${source.planned_use})`).join('; ')}. {item.source_application}</>
+                      )}
+                      {!item.source_evidence?.length && item.source_note && <> {' '}Source review: {item.source_note}</>}
+                    </li>
+                  ))}
+                </ul>
+              </td>
+            </tr>
+          )}
           {joinList(lesson.key_words, ', ') && (
             <tr>
               <th>KEY WORDS:</th>

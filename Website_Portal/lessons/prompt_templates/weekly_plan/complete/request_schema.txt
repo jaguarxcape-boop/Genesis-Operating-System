@@ -7,6 +7,7 @@ Teacher-approved performance indicators by code:
 Return this JSON shape:
 {
   "title": "short weekly plan title",
+  "sequence_rationale": "why this number of lessons can teach and assess the supplied outcomes in the available time",
   "lessons": [
     {
       "title": "Lesson 1: short title",
@@ -14,6 +15,17 @@ Return this JSON shape:
       "indicator_codes": ["selected official indicator codes taught in this lesson"],
       "planned_duration_minutes": [[DURATION_MINUTES]],
       "performance_indicators": ["specific measurable learner outcome"],
+      "indicator_coverage": [{
+        "indicator_code": "selected official indicator code",
+        "performance_indicator": "exact matching learner outcome",
+        "teaching_activity_index": 1,
+        "assessment_type": "class_exercise",
+        "assessment_index": 1,
+        "assessment_evidence": "exact matching class exercise question",
+        "source_evidence": [{"source_file": "exact uploaded filename", "excerpt": "exact excerpt from uploaded content", "planned_use": "example", "included": true}],
+        "source_application": "how this source excerpt informs the activity or assessment",
+        "source_note": "why no uploaded excerpt is relevant, when applicable"
+      }],
       "teaching_learning_materials": ["specific needed resource"],
       "phases": {
         "phase_1_starter": {

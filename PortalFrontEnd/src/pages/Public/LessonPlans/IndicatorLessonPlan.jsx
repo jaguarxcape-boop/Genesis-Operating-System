@@ -1,14 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
+import { motion } from 'framer-motion';
 import { ArrowRight, CheckCircle2, LoaderCircle } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { fetchCurriculumIndicator } from '../../../api/public/lessons';
-import './LessonPlansLanding.css';
+import { Button } from '../../../components/ui/Button';
+import { Badge } from '../../../components/ui/Badge';
+import { Card, CardContent } from '../../../components/ui/Card';
+import { EmptyState } from '../../../components/ui/EmptyState';
+import { fadeSlideUp } from '../../../motion/presets';
 import CurriculumTrustNotice from './CurriculumTrustNotice';
 
-const values = (value) => Array.isArray(value)
-  ? value.filter((item) => typeof item === 'string' && item.trim())
-  : [];
+const values = (value) =>
+  Array.isArray(value) ? value.filter((item) => typeof item === 'string' && item.trim()) : [];
 
 export default function IndicatorLessonPlan() {
   const { indicatorCode, level, subject } = useParams();
@@ -39,12 +43,14 @@ export default function IndicatorLessonPlan() {
   const title = `${code} ${display.subject ?? ''} Lesson Plan Indicator | Genesis OS`;
 
   return (
-    <div className="lesson-plans-page curriculum-detail-page">
+    <div className="min-h-dvh bg-canvas text-fg-primary">
       <Helmet>
         <title>{title}</title>
         <meta
           name="description"
-          content={`${display.subject ?? ''} ${display.level ?? ''} lesson plan for NaCCA indicator ${code}: ${indicator.description ?? ''}`}
+          content={`${display.subject ?? ''} ${display.level ?? ''} lesson plan for NaCCA indicator ${code}: ${
+            indicator.description ?? ''
+          }`}
         />
         <link rel="canonical" href={canonical} />
         <meta name="robots" content="index,follow,max-image-preview:large" />
@@ -53,84 +59,163 @@ export default function IndicatorLessonPlan() {
         <meta property="og:title" content={title} />
       </Helmet>
 
-      <header className="lesson-plans-nav">
-        <Link to="/lesson-plans" className="lesson-plans-brand">Ghana Lesson Plans</Link>
-        <Link to="/plan" className="lesson-plans-primary-action">
-          Generate a plan <ArrowRight size={18} aria-hidden="true" />
-        </Link>
+      <header className="sticky top-0 z-30 border-b border-border-subtle bg-surface/90 backdrop-blur-md">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+          <Link
+            to="/lesson-plans"
+            className="font-display text-base font-bold tracking-tight text-fg-primary hover:text-accent"
+          >
+            Ghana Lesson Plans
+          </Link>
+          <Button asChild size="sm">
+            <Link to="/plan">
+              <span>Generate a plan</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </Button>
+        </div>
       </header>
 
-      <main>
-        <section className="curriculum-detail-hero indicator-detail-hero">
-          <div className="lesson-plans-eyebrow">
+      <main className="mx-auto max-w-5xl space-y-8 px-4 py-10 sm:px-6">
+        <motion.section
+          variants={fadeSlideUp}
+          initial="initial"
+          animate="animate"
+          className="space-y-4"
+        >
+          <Badge variant="accent" className="font-mono">
             NaCCA indicator {code}
+          </Badge>
+          <h1 className="font-display text-3xl font-bold tracking-tight text-fg-primary sm:text-4xl">
+            {display.subject ?? 'Ghana'} lesson plan for {code}
+          </h1>
+          {indicator.description && (
+            <p className="max-w-2xl text-base leading-relaxed text-fg-secondary">
+              {indicator.description}
+            </p>
+          )}
+          <div>
+            <Button asChild size="lg">
+              <Link to="/plan">
+                <span>Create this lesson plan</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </Button>
           </div>
-          <h1>{display.subject ?? 'Ghana'} lesson plan for {code}</h1>
-          {indicator.description && <p>{indicator.description}</p>}
-          <Link to="/plan" className="lesson-plans-primary-action">
-            Create this lesson plan <ArrowRight size={19} aria-hidden="true" />
-          </Link>
-        </section>
+        </motion.section>
 
         {!data && !failed && (
-          <section className="indicator-detail-section">
-            <div className="lesson-plans-loading" role="status">
-              <LoaderCircle size={22} aria-hidden="true" />
-              Loading curriculum indicator
-            </div>
-          </section>
+          <div className="flex items-center gap-2 text-sm text-fg-muted" role="status">
+            <LoaderCircle className="h-5 w-5 animate-spin text-accent" aria-hidden="true" />
+            <span>Loading curriculum indicator</span>
+          </div>
         )}
 
         {failed && (
-          <section className="indicator-detail-section">
-            <p className="curriculum-detail-empty">This curriculum indicator is unavailable.</p>
-          </section>
+          <EmptyState
+            title="Indicator unavailable"
+            description="This curriculum indicator is unavailable."
+          />
         )}
 
         {data && (
-          <>
-            <section className="indicator-detail-section">
-              <span>Curriculum context</span>
-              <dl>
-                <div><dt>Subject</dt><dd>{display.subject}</dd></div>
-                <div><dt>Level</dt><dd>{display.level}</dd></div>
-                <div><dt>Content standard</dt><dd>{display.content_standard?.code}</dd></div>
-              </dl>
-              <p>{display.content_standard?.description}</p>
-            </section>
+          <div className="space-y-6">
+            <Card>
+              <CardContent className="space-y-4 p-6">
+                <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-accent">
+                  Curriculum context
+                </span>
+                <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                  <div>
+                    <dt className="text-xs font-medium text-fg-muted">Subject</dt>
+                    <dd className="mt-0.5 text-sm font-semibold text-fg-primary">
+                      {display.subject}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs font-medium text-fg-muted">Level</dt>
+                    <dd className="mt-0.5 text-sm font-semibold text-fg-primary">
+                      {display.level}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs font-medium text-fg-muted">Content standard</dt>
+                    <dd className="mt-0.5 font-mono text-sm font-semibold text-accent">
+                      {display.content_standard?.code}
+                    </dd>
+                  </div>
+                </dl>
+                {display.content_standard?.description && (
+                  <p className="border-t border-border-subtle pt-3 text-sm leading-relaxed text-fg-secondary">
+                    {display.content_standard.description}
+                  </p>
+                )}
+              </CardContent>
+            </Card>
 
             {exemplars.length > 0 && (
-              <section className="indicator-detail-section">
-                <span>Suggested classroom coverage</span>
-                <h2>Teaching activities to consider</h2>
-                <ul className="indicator-detail-list">
-                  {exemplars.map((item, index) => (
-                    <li key={`${item}-${index}`}>
-                      <CheckCircle2 size={18} aria-hidden="true" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
+              <Card>
+                <CardContent className="space-y-4 p-6">
+                  <div>
+                    <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-accent">
+                      Suggested classroom coverage
+                    </span>
+                    <h2 className="font-display text-xl font-bold text-fg-primary">
+                      Teaching activities to consider
+                    </h2>
+                  </div>
+                  <ul className="space-y-2.5">
+                    {exemplars.map((item, index) => (
+                      <li
+                        key={`${item}-${index}`}
+                        className="flex items-start gap-2.5 text-sm text-fg-secondary"
+                      >
+                        <CheckCircle2
+                          className="mt-0.5 h-4 w-4 shrink-0 text-success"
+                          aria-hidden="true"
+                        />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </CardContent>
+              </Card>
             )}
 
             {(competencies.length > 0 || practices.length > 0) && (
-              <section className="indicator-detail-section">
-                <span>Expected development</span>
-                <div className="indicator-detail-columns">
-                  <div>
-                    <h2>Core competencies</h2>
-                    <ul>{competencies.map((item) => <li key={item}>{item}</li>)}</ul>
+              <Card>
+                <CardContent className="space-y-4 p-6">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-accent">
+                    Expected development
+                  </span>
+                  <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                    <div className="space-y-2">
+                      <h2 className="font-display text-base font-semibold text-fg-primary">
+                        Core competencies
+                      </h2>
+                      <ul className="list-disc space-y-1.5 pl-4 text-sm text-fg-secondary">
+                        {competencies.map((item) => (
+                          <li key={item}>{item}</li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div className="space-y-2">
+                      <h2 className="font-display text-base font-semibold text-fg-primary">
+                        Subject practices
+                      </h2>
+                      <ul className="list-disc space-y-1.5 pl-4 text-sm text-fg-secondary">
+                        {practices.map((item) => (
+                          <li key={item}>{item}</li>
+                        ))}
+                      </ul>
+                    </div>
                   </div>
-                  <div>
-                    <h2>Subject practices</h2>
-                    <ul>{practices.map((item) => <li key={item}>{item}</li>)}</ul>
-                  </div>
-                </div>
-              </section>
+                </CardContent>
+              </Card>
             )}
+
             <CurriculumTrustNotice subject={display.subject} level={display.level} />
-          </>
+          </div>
         )}
       </main>
     </div>

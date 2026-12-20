@@ -1,20 +1,27 @@
 import json
 import logging
+import math
 import re
 import threading
 from datetime import date
 
+from django.conf import settings
 from rest_framework import status
 from rest_framework.response import Response
 
 from ..rate_limits import ai_rate_limit_response
 from ..models import GeneratedLessonPlan, CurriculumIndicator
-from ..outcomes import normalize_lesson_performance_indicators
+from ..outcomes import (
+    deduplicate_performance_indicators,
+    normalize_lesson_performance_indicators,
+)
 from ..pedagogy import build_pedagogy_directive
 from ..prompting import render_prompt
 from ..richtext import normalise_note_blocks
 from ..source_materials import (
     apply_teacher_source_material_to_plan,
+    build_indicator_source_passages,
+    normalize_indicator_source_material,
     build_teacher_source_directive,
     normalize_teacher_source_material,
     has_poetry_source_context,
@@ -31,9 +38,78 @@ logger = logging.getLogger('portal')
 MAX_WEEKLY_INDICATORS = 8
 MAX_WEEKLY_LESSONS = 5
 MAX_WEEKLY_CONTEXT_CHARS = 24000
+MAX_WEEKLY_SOURCE_CONTEXT_CHARS = 100000
 MAX_WEEKLY_TEACHER_NOTES = _env_int('MAX_WEEKLY_TEACHER_NOTES', 2000, minimum=1)
 WEEKLY_STEP_BUDGET_SECONDS = _env_seconds('WEEKLY_STEP_BUDGET_SECONDS', 50.0)
 WEEKLY_GENERATION_LOCK = threading.Lock()
+
+
+def _source_excerpt_matches(excerpt, source_text):
+    """Match a verbatim excerpt while ignoring OCR punctuation and whitespace.
+
+    Image OCR frequently changes apostrophes, dashes, or line breaks between
+    extraction and model output. Keep word order and every word intact so this
+    remains a traceable source quote rather than a loose semantic similarity.
+    """
+    excerpt_words = re.findall(r"\w+", str(excerpt).casefold())
+    source_words = re.findall(r"\w+", str(source_text).casefold())
+    if len(excerpt_words) < 4 or len(excerpt_words) > len(source_words):
+        return False
+    return f" {' '.join(excerpt_words)} " in f" {' '.join(source_words)} "
+
+
+def _normalize_source_planned_use(value):
+    """Normalize common model paraphrases to the source-use enum."""
+    if not isinstance(value, str):
+        return value
+    normalized = re.sub(r'[^a-z]+', ' ', value.casefold()).strip()
+    aliases = {
+        'explain': 'explain',
+        'explanation': 'explain',
+        'for explanation': 'explain',
+        'explaining': 'explain',
+        'concept explanation': 'explain',
+        'teach': 'explain',
+        'example': 'example',
+        'examples': 'example',
+        'for example': 'example',
+        'illustration': 'example',
+        'demonstration': 'example',
+        'demonstrate': 'example',
+        'practice': 'practice',
+        'practise': 'practice',
+        'learner practice': 'practice',
+        'guided practice': 'practice',
+        'independent practice': 'practice',
+        'for practice': 'practice',
+        'activity': 'practice',
+        'exercise': 'practice',
+        'assessment': 'assessment',
+        'assessment use': 'assessment',
+        'for assessment': 'assessment',
+        'assess': 'assessment',
+        'evaluation': 'assessment',
+        'evaluate': 'assessment',
+        'quiz': 'assessment',
+    }
+    if normalized in aliases:
+        return aliases[normalized]
+    for keyword, canonical in (
+        ('assess', 'assessment'),
+        ('evaluat', 'assessment'),
+        ('practic', 'practice'),
+        ('practis', 'practice'),
+        ('exercis', 'practice'),
+        ('activit', 'practice'),
+        ('exampl', 'example'),
+        ('demonstrat', 'example'),
+        ('illustrat', 'example'),
+        ('explanat', 'explain'),
+        ('explain', 'explain'),
+    ):
+        if keyword in normalized:
+            return canonical
+    return normalized
 
 
 class WeeklyPlanMixin:
@@ -76,6 +152,7 @@ class WeeklyPlanMixin:
     def _validate_weekly_outline(
         outline, codes, expected_count=None, indicator_descriptions=None,
         repair_generated_verbs=False, approved_performance_indicators_by_code=None,
+        indicator_source_materials_by_code=None, source_passages_by_code=None,
     ):
         if not isinstance(outline, dict):
             raise ValueError('The weekly outline must be an object.')
@@ -83,6 +160,9 @@ class WeeklyPlanMixin:
         title = outline.get('title')
         if not isinstance(title, str) or not title.strip() or len(title.strip()) > 160:
             raise ValueError('The weekly outline must include a short title.')
+        sequence_rationale = outline.get('sequence_rationale')
+        if not isinstance(sequence_rationale, str) or len(sequence_rationale.strip()) < 20:
+            raise ValueError('The weekly outline must explain why its lesson count can teach and assess the selected performance indicators.')
         lessons = outline.get('lessons')
         if not isinstance(lessons, list) or not 1 <= len(lessons) <= MAX_WEEKLY_LESSONS:
             raise ValueError(
@@ -97,7 +177,10 @@ class WeeklyPlanMixin:
         approved_performance_indicators_by_code = (
             approved_performance_indicators_by_code or {}
         )
+        indicator_source_materials_by_code = indicator_source_materials_by_code or {}
+        source_passages_by_code = source_passages_by_code or {}
         normalized_lessons = []
+        covered_performance_indicators = set()
         covered = set()
         for index, lesson in enumerate(lessons):
             if not isinstance(lesson, dict):
@@ -140,29 +223,249 @@ class WeeklyPlanMixin:
             try:
                 outcomes = normalize_lesson_performance_indicators(
                     lesson.get('performance_indicators', []),
+                    maximum=4,
                     repair_generated_verbs=repair_generated_verbs,
                 )
             except ValueError as exc:
                 raise ValueError(
                     f'Outline lesson {index + 1} has an invalid performance indicator: {exc}'
                 ) from exc
+            raw_coverage = lesson.get('indicator_coverage')
+            if not isinstance(raw_coverage, list) or len(raw_coverage) != len(outcomes):
+                raise ValueError(
+                    f'Outline lesson {index + 1} must provide teaching and assessment evidence for every performance indicator.'
+                )
+            normalized_coverage = []
+            for coverage_index, coverage in enumerate(raw_coverage):
+                if not isinstance(coverage, dict):
+                    raise ValueError(f'Outline lesson {index + 1} coverage item {coverage_index + 1} must be an object.')
+                code = coverage.get('indicator_code')
+                if not isinstance(code, str) or code not in lesson_codes:
+                    raise ValueError(f'Outline lesson {index + 1} coverage item {coverage_index + 1} must name one of its assigned official indicators.')
+                outcome = coverage.get('performance_indicator')
+                matching_outcome = next((
+                    item for item in outcomes
+                    if isinstance(outcome, str)
+                    and item.strip().rstrip('.!?').casefold() == outcome.strip().rstrip('.!?').casefold()
+                ), None)
+                if matching_outcome is None:
+                    raise ValueError(f'Outline lesson {index + 1} coverage item {coverage_index + 1} must match a lesson performance indicator.')
+                teaching_evidence = coverage.get('teaching_evidence')
+                assessment_evidence = coverage.get('assessment_evidence')
+                if not isinstance(teaching_evidence, str) or len(teaching_evidence.strip()) < 12:
+                    raise ValueError(f'Outline lesson {index + 1} needs specific teaching evidence for each performance indicator.')
+                if not isinstance(assessment_evidence, str) or len(assessment_evidence.strip()) < 12:
+                    raise ValueError(f'Outline lesson {index + 1} needs specific assessment evidence for each performance indicator.')
+                if re.fullmatch(
+                    r'(?:whole[- ]class\s+)?(?:class\s+)?(?:discussion|participation)(?:\s+only)?[.! ]*',
+                    teaching_evidence.strip().casefold(),
+                ):
+                    raise ValueError(f'Outline lesson {index + 1} teaching evidence must describe an observable learner task, not discussion alone.')
+                source_evidence = coverage.get('source_evidence', [])
+                if not isinstance(source_evidence, list) or len(source_evidence) > 3:
+                    raise ValueError(f'Outline lesson {index + 1} coverage item {coverage_index + 1} may cite no more than three source excerpts.')
+                source_note = coverage.get('source_note', '')
+                if not isinstance(source_note, str) or len(source_note) > 500:
+                    raise ValueError(f'Outline lesson {index + 1} source note must be text of at most 500 characters.')
+                source_material = indicator_source_materials_by_code.get(code)
+                normalized_source_evidence = []
+                for source_index, source_item in enumerate(source_evidence):
+                    if not isinstance(source_item, dict):
+                        raise ValueError(f'Outline lesson {index + 1} source excerpt {source_index + 1} must be an object.')
+                    source_file = source_item.get('source_file')
+                    excerpt = source_item.get('excerpt')
+                    source_id = source_item.get('source_id')
+                    planned_use = _normalize_source_planned_use(
+                        source_item.get('planned_use'),
+                    )
+                    included = source_item.get('included', True)
+                    if not source_material:
+                        raise ValueError(f'Outline lesson {index + 1} cites source material that was not uploaded for {code}.')
+                    passage = source_passages_by_code.get(code, {}).get(source_id) if isinstance(source_id, str) else None
+                    if passage:
+                        source_file = passage['source_file']
+                        excerpt = passage['excerpt']
+                    elif source_id:
+                        raise ValueError(f'Outline lesson {index + 1} cites an unknown source passage for {code}.')
+                    if not isinstance(source_file, str) or source_file not in source_material.get('files', []):
+                        raise ValueError(f'Outline lesson {index + 1} cites an unknown source file for {code}.')
+                    if not isinstance(excerpt, str) or not 20 <= len(excerpt.strip()) <= 1000:
+                        raise ValueError(f'Outline lesson {index + 1} source excerpts must contain 20 to 1,000 characters.')
+                    if not _source_excerpt_matches(excerpt, source_material['content']):
+                        raise ValueError(f'Outline lesson {index + 1} source excerpt does not match the uploaded text for {code}.')
+                    if planned_use not in {'explain', 'example', 'practice', 'assessment'}:
+                        raise ValueError(f'Outline lesson {index + 1} source excerpt needs a supported teaching use.')
+                    if not isinstance(included, bool):
+                        raise ValueError(f'Outline lesson {index + 1} source excerpt selection must be true or false.')
+                    normalized_source_evidence.append({
+                        **({'source_id': source_id} if source_id else {}),
+                        'source_file': source_file,
+                        'excerpt': excerpt.strip(),
+                        'planned_use': planned_use,
+                        'included': included,
+                    })
+                if source_material and not normalized_source_evidence and len(source_note.strip()) < 20:
+                    raise ValueError(f'Outline lesson {index + 1} must explain why no uploaded source excerpt supports {matching_outcome}.')
+                if not source_material and source_note.strip():
+                    source_note = ''
+                normalized_coverage.append({
+                    'indicator_code': code,
+                    'performance_indicator': matching_outcome,
+                    'teaching_evidence': teaching_evidence.strip(),
+                    'assessment_evidence': assessment_evidence.strip(),
+                    'source_evidence': normalized_source_evidence,
+                    'source_note': source_note.strip(),
+                })
+                covered_performance_indicators.add((code, matching_outcome.strip().rstrip('.!?').casefold()))
+            normalized_lesson_outcomes = {
+                item.strip().rstrip('.!?').casefold() for item in outcomes
+            }
+            normalized_coverage_outcomes = {
+                item['performance_indicator'].strip().rstrip('.!?').casefold()
+                for item in normalized_coverage
+            }
+            if normalized_coverage_outcomes != normalized_lesson_outcomes:
+                raise ValueError(
+                    f'Outline lesson {index + 1} must map each distinct lesson performance indicator exactly once.'
+                )
             covered.update(lesson_codes)
             normalized_lessons.append({
                 'title': lesson_title.strip(),
                 'focus': focus.strip(),
                 'indicator_codes': lesson_codes,
                 'performance_indicators': outcomes,
+                'indicator_coverage': normalized_coverage,
             })
         missing = [code for code in codes if code not in covered]
         if missing:
             raise ValueError(
                 f'The outline did not assign every selected indicator ({", ".join(missing)}).'
             )
-        return {'title': title.strip(), 'lessons': normalized_lessons}
+        outcomes_by_code = {}
+        for code, outcome in covered_performance_indicators:
+            outcomes_by_code.setdefault(code, set()).add(outcome)
+        over_limit = [
+            code for code in codes
+            if len(outcomes_by_code.get(code, set())) > 5
+        ]
+        if over_limit:
+            raise ValueError(
+                'Each selected curriculum indicator can have at most 5 distinct '
+                f'performance indicators ({", ".join(over_limit)}).'
+            )
+        for code, outcomes in approved_performance_indicators_by_code.items():
+            missing_outcomes = [
+                outcome for outcome in outcomes
+                if (code, outcome.strip().rstrip('.!?').casefold()) not in covered_performance_indicators
+            ]
+            if missing_outcomes:
+                raise ValueError(
+                    f'The outline did not map every teacher-approved performance indicator for {code} to teaching and assessment evidence.'
+                )
+        return {
+            'title': title.strip(),
+            'sequence_rationale': sequence_rationale.strip(),
+            'lessons': normalized_lessons,
+        }
+
+    @staticmethod
+    def _merge_coverage_entries(existing, incoming):
+        """Merge duplicate coverage rows for one outcome without inflating count."""
+        for field in ('teaching_evidence', 'assessment_evidence'):
+            incoming_val = incoming.get(field)
+            existing_val = existing.get(field)
+            if isinstance(incoming_val, str) and (
+                not isinstance(existing_val, str)
+                or len(incoming_val.strip()) > len(existing_val.strip())
+            ):
+                existing[field] = incoming_val
+
+        if not (isinstance(existing.get('source_note'), str) and existing['source_note'].strip()):
+            if isinstance(incoming.get('source_note'), str) and incoming['source_note'].strip():
+                existing['source_note'] = incoming['source_note']
+
+        merged_sources = []
+        seen_keys = set()
+        for entry in (existing.get('source_evidence'), incoming.get('source_evidence')):
+            if not isinstance(entry, list):
+                continue
+            for item in entry:
+                if not isinstance(item, dict):
+                    continue
+                key = (
+                    item.get('source_id'),
+                    item.get('source_file'),
+                    item.get('excerpt'),
+                    item.get('planned_use'),
+                )
+                if key in seen_keys:
+                    continue
+                seen_keys.add(key)
+                merged_sources.append(item)
+                if len(merged_sources) >= 3:
+                    break
+            if len(merged_sources) >= 3:
+                break
+        if merged_sources or 'source_evidence' in existing or 'source_evidence' in incoming:
+            existing['source_evidence'] = merged_sources[:3]
 
     @staticmethod
     def _apply_approved_weekly_indicators(lesson, approved_by_code):
         if not isinstance(lesson, dict):
+            return
+        coverage = lesson.get('indicator_coverage')
+        if isinstance(coverage, list):
+            merged_coverage = []
+            kept_texts_by_code = {}
+            for item in coverage:
+                if not isinstance(item, dict):
+                    continue
+                outcome = item.get('performance_indicator')
+                if not isinstance(outcome, str) or not outcome.strip():
+                    continue
+                code = item.get('indicator_code')
+                norm_key = outcome.strip().rstrip('.!?').casefold()
+
+                match_index = None
+                for idx, kept in enumerate(merged_coverage):
+                    if kept.get('indicator_code') != code:
+                        continue
+                    kept_outcome = kept.get('performance_indicator', '')
+                    if kept_outcome.strip().rstrip('.!?').casefold() == norm_key:
+                        match_index = idx
+                        break
+
+                if match_index is None:
+                    code_kept = kept_texts_by_code.get(code, [])
+                    if code_kept:
+                        _, removed = deduplicate_performance_indicators(
+                            [outcome], existing=code_kept,
+                        )
+                        if removed:
+                            kept_match = removed[0]['kept_indicator']
+                            match_index = next(
+                                (
+                                    idx for idx, kept in enumerate(merged_coverage)
+                                    if kept.get('indicator_code') == code
+                                    and kept.get('performance_indicator') == kept_match
+                                ),
+                                None,
+                            )
+
+                if match_index is not None:
+                    WeeklyPlanMixin._merge_coverage_entries(merged_coverage[match_index], item)
+                else:
+                    cloned = dict(item)
+                    if isinstance(cloned.get('source_evidence'), list):
+                        cloned['source_evidence'] = list(cloned['source_evidence'])[:3]
+                    merged_coverage.append(cloned)
+                    kept_texts_by_code.setdefault(code, []).append(outcome)
+
+            if merged_coverage:
+                lesson['indicator_coverage'] = merged_coverage
+                lesson['performance_indicators'] = [
+                    item['performance_indicator'] for item in merged_coverage
+                ]
             return
         lesson_codes = lesson.get('indicator_codes')
         if not isinstance(lesson_codes, list):
@@ -187,6 +490,103 @@ class WeeklyPlanMixin:
             if isinstance(generated, list):
                 approved.extend(item for item in generated if item not in approved)
         lesson['performance_indicators'] = approved
+
+    @staticmethod
+    def _repartition_overfull_outline_lessons(outline, expected_count=None):
+        """Split or rebalance lessons that exceed the 4-outcome per-lesson cap."""
+        if not isinstance(outline, dict) or not isinstance(outline.get('lessons'), list):
+            return
+        lessons = outline['lessons']
+        max_per_lesson = 4
+
+        def extract_items(lesson):
+            if not isinstance(lesson, dict):
+                return []
+            outcomes = lesson.get('performance_indicators')
+            coverage = lesson.get('indicator_coverage')
+            if not isinstance(outcomes, list):
+                return []
+            if isinstance(coverage, list) and len(coverage) == len(outcomes):
+                return list(zip(outcomes, coverage))
+            return [(outcome, None) for outcome in outcomes]
+
+        def apply_items(lesson, items, fallback_codes=None):
+            lesson['performance_indicators'] = [outcome for outcome, _ in items]
+            if items and all(cov is not None for _, cov in items):
+                lesson['indicator_coverage'] = [cov for _, cov in items]
+                codes = list(dict.fromkeys(
+                    cov['indicator_code'] for _, cov in items
+                    if isinstance(cov, dict) and isinstance(cov.get('indicator_code'), str)
+                ))
+                if codes:
+                    lesson['indicator_codes'] = codes
+            elif fallback_codes is not None:
+                lesson['indicator_codes'] = list(fallback_codes)
+
+        if expected_count is None:
+            rebuilt = []
+            for idx, lesson in enumerate(lessons):
+                items = extract_items(lesson)
+                if len(items) <= max_per_lesson:
+                    rebuilt.append(lesson)
+                    continue
+                remaining_after = len(lessons) - 1 - idx
+                max_chunks_here = MAX_WEEKLY_LESSONS - len(rebuilt) - remaining_after
+                if max_chunks_here <= 1:
+                    rebuilt.append(lesson)
+                    continue
+                chunks = [
+                    items[i:i + max_per_lesson]
+                    for i in range(0, len(items), max_per_lesson)
+                ]
+                if len(chunks) > max_chunks_here:
+                    tail = [
+                        item for chunk in chunks[max_chunks_here - 1:]
+                        for item in chunk
+                    ]
+                    chunks = [*chunks[:max_chunks_here - 1], tail]
+                base_title = str(lesson.get('title') or f'Lesson {idx + 1}').strip()
+                fallback_codes = (
+                    list(lesson.get('indicator_codes'))
+                    if isinstance(lesson.get('indicator_codes'), list) else None
+                )
+                for part_idx, chunk in enumerate(chunks, start=1):
+                    split_lesson = dict(lesson)
+                    if len(chunks) > 1:
+                        suffix = f' (Part {part_idx})'
+                        split_lesson['title'] = f'{base_title[:160 - len(suffix)]}{suffix}'
+                    apply_items(split_lesson, chunk, fallback_codes=fallback_codes)
+                    rebuilt.append(split_lesson)
+            outline['lessons'] = rebuilt
+            lessons = rebuilt
+
+        while True:
+            overfull_idx = next(
+                (i for i, lesson in enumerate(lessons) if len(extract_items(lesson)) > max_per_lesson),
+                None,
+            )
+            underfull_idx = next(
+                (i for i, lesson in enumerate(lessons) if len(extract_items(lesson)) < max_per_lesson),
+                None,
+            )
+            if overfull_idx is None or underfull_idx is None:
+                break
+            src_lesson = lessons[overfull_idx]
+            dst_lesson = lessons[underfull_idx]
+            src_items = extract_items(src_lesson)
+            dst_items = extract_items(dst_lesson)
+            moved_outcome, moved_cov = src_items.pop()
+            dst_items.append((moved_outcome, moved_cov))
+            apply_items(src_lesson, src_items)
+            if moved_cov is not None and isinstance(dst_lesson.get('indicator_coverage'), list):
+                dst_lesson['performance_indicators'] = [o for o, _ in dst_items]
+                dst_lesson['indicator_coverage'].append(moved_cov)
+                moved_code = moved_cov.get('indicator_code')
+                if isinstance(moved_code, str) and isinstance(dst_lesson.get('indicator_codes'), list):
+                    if moved_code not in dst_lesson['indicator_codes']:
+                        dst_lesson['indicator_codes'].append(moved_code)
+            else:
+                dst_lesson['performance_indicators'] = [o for o, _ in dst_items]
 
     @staticmethod
     def _apply_approved_weekly_indicators_to_outline(outline, approved_by_code):
@@ -366,10 +766,20 @@ class WeeklyPlanMixin:
             return None
 
         if phase_name == 'phase_2_main_activities':
+            # Some OpenRouter responses wrap only the named phase in `phase`
+            # and leave the companion notes/exercises beside that wrapper.
+            # Merge those siblings before interpreting nested phase shapes.
+            phase_data = {
+                **{key: value for key, value in generated.items() if key != 'phase'},
+                **phase_data,
+            }
             if phase_name in phase_data and isinstance(phase_data[phase_name], dict):
                 inner = phase_data[phase_name]
                 if 'phase_2_main_activities' in inner:
-                    phase_data = inner
+                    phase_data = {
+                        **{key: value for key, value in phase_data.items() if key != phase_name},
+                        **inner,
+                    }
 
             if (
                 'class_exercises' not in phase_data
@@ -397,7 +807,10 @@ class WeeklyPlanMixin:
 
         return phase_data
 
-    def _normalise_weekly_lesson(self, lesson, index, selected_by_code, available_minutes):
+    def _normalise_weekly_lesson(
+        self, lesson, index, selected_by_code, available_minutes,
+        indicator_source_materials_by_code=None, source_passages_by_code=None,
+    ):
         if not isinstance(lesson, dict):
             raise ValueError(f'Lesson {index + 1} must be an object.')
         self._validate_weekly_generated_text(lesson, path=f'Lesson {index + 1}')
@@ -424,29 +837,64 @@ class WeeklyPlanMixin:
         if not isinstance(reflection, dict):
             raise ValueError(f'Lesson {index + 1} has no Reflection phase.')
 
-        starter_minutes = self._weekly_minutes(starter.get('duration_minutes'))
-        reflection_minutes = self._weekly_minutes(reflection.get('duration_minutes'))
+        starter_minutes = self._weekly_minutes(
+            starter.get('duration_minutes', starter.get('duration')),
+        )
+        reflection_minutes = self._weekly_minutes(
+            reflection.get('duration_minutes', reflection.get('duration')),
+        )
         step_minutes = [
-            self._weekly_minutes(step.get('duration_minutes')) for step in main_steps
+            self._weekly_minutes(step.get('duration_minutes', step.get('duration')))
+            for step in main_steps
         ]
         durations = [starter_minutes, *step_minutes, reflection_minutes]
         if any(minutes is None or minutes < 1 for minutes in durations):
             raise ValueError(f'Lesson {index + 1} has invalid phase or activity durations.')
 
         planned_minutes = sum(durations)
-        if planned_minutes <= 0 or planned_minutes > available_minutes:
+        duration_adjustment = 0
+        # AI drafts sometimes miss the exact slot total by a few minutes even
+        # when the lesson phases are complete. Fit small discrepancies into
+        # the main activities automatically, so teachers do not have to retry
+        # a sound lesson for a timing arithmetic error. Larger discrepancies
+        # still need a new draft because changing them could distort pacing.
+        adjustment_limit = max(5, int(available_minutes * 0.2))
+        discrepancy = available_minutes - planned_minutes
+        if planned_minutes > 0 and 0 < abs(discrepancy) <= adjustment_limit:
+            if discrepancy > 0:
+                # Add unallocated minutes to the longest activity, where
+                # guided practice and feedback can use the extra time.
+                target_index = max(range(len(main_steps)), key=lambda i: step_minutes[i])
+                step_minutes[target_index] += discrepancy
+            else:
+                remaining = -discrepancy
+                while remaining:
+                    candidates = [i for i, minutes in enumerate(step_minutes) if minutes > 1]
+                    if not candidates:
+                        break
+                    target_index = max(candidates, key=lambda i: step_minutes[i])
+                    reduction = min(remaining, step_minutes[target_index] - 1)
+                    step_minutes[target_index] -= reduction
+                    remaining -= reduction
+                if remaining:
+                    raise ValueError(f'Lesson {index + 1} cannot fit its activities into the available time.')
+            for step, minutes in zip(main_steps, step_minutes):
+                step['duration_minutes'] = minutes
+                step.pop('duration', None)
+            planned_minutes = available_minutes
+            duration_adjustment = discrepancy
+        if planned_minutes <= 0 or planned_minutes != available_minutes:
             raise ValueError(
                 f'Lesson {index + 1} plans {planned_minutes} minutes, but only '
-                f'{available_minutes} minutes are available.'
-            )
-        if planned_minutes < available_minutes:
-            raise ValueError(
-                f'Lesson {index + 1} uses {planned_minutes} of {available_minutes} '
-                'available minutes. Add meaningful guided practice, learner practice, '
-                'or feedback so the lesson uses its full scheduled time.'
+                f'{available_minutes} minutes are available. The timing differs by '
+                f'more than the {adjustment_limit}-minute automatic adjustment limit.'
             )
         reported_minutes = lesson.get('planned_duration_minutes')
-        if reported_minutes is not None and self._weekly_minutes(reported_minutes) != planned_minutes:
+        if (
+            duration_adjustment == 0
+            and reported_minutes is not None
+            and self._weekly_minutes(reported_minutes) != planned_minutes
+        ):
             raise ValueError(f'Lesson {index + 1} planned duration does not match its phases.')
 
         starter_result = {
@@ -529,6 +977,110 @@ class WeeklyPlanMixin:
                 f'Lesson {index + 1} has an invalid performance indicator: {exc}'
             ) from exc
 
+        raw_coverage = lesson.get('indicator_coverage')
+        if not isinstance(raw_coverage, list) or len(raw_coverage) != len(performance_indicators):
+            raise ValueError(
+                f'Lesson {index + 1} must map every performance indicator to a teaching activity and assessment question.'
+            )
+        normalized_coverage = []
+        indicator_source_materials_by_code = indicator_source_materials_by_code or {}
+        source_passages_by_code = source_passages_by_code or {}
+        for coverage_index, coverage in enumerate(raw_coverage):
+            if not isinstance(coverage, dict):
+                raise ValueError(f'Lesson {index + 1} coverage item {coverage_index + 1} must be an object.')
+            code = coverage.get('indicator_code')
+            outcome = coverage.get('performance_indicator')
+            if not isinstance(code, str) or code not in codes:
+                raise ValueError(f'Lesson {index + 1} coverage item {coverage_index + 1} must name an assigned official indicator.')
+            normalized_outcome = next((
+                item for item in performance_indicators
+                if isinstance(outcome, str)
+                and item.strip().rstrip('.!?').casefold() == outcome.strip().rstrip('.!?').casefold()
+            ), None)
+            if normalized_outcome is None:
+                raise ValueError(f'Lesson {index + 1} coverage item {coverage_index + 1} must match a lesson performance indicator.')
+            activity_index = coverage.get('teaching_activity_index')
+            if isinstance(activity_index, bool) or not isinstance(activity_index, int):
+                activity_index = 1
+            activity_index = min(max(activity_index, 1), len(main_steps))
+            assessment_type = coverage.get('assessment_type')
+            assessment_index = coverage.get('assessment_index')
+            if assessment_type not in {'class_exercise', 'formative_question'}:
+                assessment_type = 'class_exercise' if exercises else 'formative_question'
+            assessment_items = exercises if assessment_type == 'class_exercise' else questions
+            if isinstance(assessment_index, bool) or not isinstance(assessment_index, int):
+                assessment_index = 1
+            assessment_index = min(max(assessment_index, 1), len(assessment_items))
+            assessment_evidence = coverage.get('assessment_evidence')
+            expected_assessment = assessment_items[assessment_index - 1]
+            # The assessment index is the source of truth. Models often return
+            # a lightly paraphrased duplicate in `assessment_evidence`; store
+            # the exact referenced prompt instead of rejecting an otherwise
+            # complete lesson for a redundant text mismatch.
+            source_evidence = coverage.get('source_evidence', [])
+            if not isinstance(source_evidence, list) or len(source_evidence) > 3:
+                raise ValueError(f'Lesson {index + 1} source evidence must be a list of no more than three excerpts.')
+            normalized_source_evidence = []
+            for source_index, source_item in enumerate(source_evidence):
+                if not isinstance(source_item, dict):
+                    raise ValueError(f'Lesson {index + 1} source evidence item {source_index + 1} must be an object.')
+                source_file = source_item.get('source_file')
+                excerpt = source_item.get('excerpt')
+                source_id = source_item.get('source_id')
+                planned_use = _normalize_source_planned_use(
+                    source_item.get('planned_use'),
+                )
+                passage = source_passages_by_code.get(code, {}).get(source_id) if isinstance(source_id, str) else None
+                if passage:
+                    source_file = passage['source_file']
+                    excerpt = passage['excerpt']
+                elif source_id:
+                    raise ValueError(f'Lesson {index + 1} source evidence item {source_index + 1} cites an unknown source passage.')
+                if not all(isinstance(value, str) and value for value in (source_file, excerpt)):
+                    raise ValueError(f'Lesson {index + 1} source evidence item {source_index + 1} is incomplete.')
+                if planned_use not in {'explain', 'example', 'practice', 'assessment'}:
+                    raise ValueError(f'Lesson {index + 1} source evidence item {source_index + 1} has an unsupported use.')
+                source_material = indicator_source_materials_by_code.get(code)
+                if indicator_source_materials_by_code:
+                    if not source_material:
+                        raise ValueError(f'Lesson {index + 1} cites source material not uploaded for {code}.')
+                    if source_file not in source_material.get('files', []):
+                        raise ValueError(f'Lesson {index + 1} cites an unknown source file for {code}.')
+                    if not 20 <= len(excerpt.strip()) <= 1000:
+                        raise ValueError(f'Lesson {index + 1} source excerpts must contain 20 to 1,000 characters.')
+                    if not _source_excerpt_matches(excerpt, source_material.get('content', '')):
+                        raise ValueError(f'Lesson {index + 1} source excerpt does not match the uploaded text for {code}.')
+                normalized_source_evidence.append({
+                    **({'source_id': source_id} if source_id else {}),
+                    'source_file': source_file,
+                    'excerpt': excerpt,
+                    'planned_use': planned_use,
+                    'included': True,
+                })
+            source_application = coverage.get('source_application', '')
+            if not isinstance(source_application, str) or len(source_application) > 500:
+                raise ValueError(f'Lesson {index + 1} source application must be text of at most 500 characters.')
+            if normalized_source_evidence and len(source_application.strip()) < 12:
+                raise ValueError(f'Lesson {index + 1} must explain how the uploaded source informs the learner task.')
+            source_note = coverage.get('source_note', '')
+            if not isinstance(source_note, str) or len(source_note) > 500:
+                raise ValueError(f'Lesson {index + 1} source note must be text of at most 500 characters.')
+            if indicator_source_materials_by_code.get(code) and not normalized_source_evidence and len(source_note.strip()) < 20:
+                raise ValueError(f'Lesson {index + 1} must explain why no uploaded source excerpt supports {code}.')
+            normalized_coverage.append({
+                'indicator_code': code,
+                'performance_indicator': normalized_outcome,
+                'teaching_activity_index': activity_index,
+                'assessment_type': assessment_type,
+                'assessment_index': assessment_index,
+                'assessment_evidence': expected_assessment,
+                'source_evidence': normalized_source_evidence,
+                'source_application': source_application.strip(),
+                'source_note': source_note.strip(),
+            })
+        if len({item['performance_indicator'] for item in normalized_coverage}) != len(performance_indicators):
+            raise ValueError(f'Lesson {index + 1} must provide one distinct coverage mapping for each performance indicator.')
+
         normalised_phases = {
             **phases,
             'phase_1_starter': starter_result,
@@ -537,6 +1089,13 @@ class WeeklyPlanMixin:
             'phase_3_reflection': reflection_result,
             'detailed_student_notes': normalise_note_blocks(notes),
         }
+        lesson_items = [selected_by_code[code] for code in codes if code in selected_by_code]
+        lesson_standards = list(dict.fromkeys(item.content_standard for item in lesson_items))
+        raw_keywords = lesson.get('key_words')
+        lesson_keywords = [
+            kw.strip() for kw in (raw_keywords if isinstance(raw_keywords, list) else [])
+            if isinstance(kw, str) and kw.strip()
+        ]
         return {
             'day_number': index + 1,
             'title': title,
@@ -547,8 +1106,24 @@ class WeeklyPlanMixin:
             'planned_duration_minutes': planned_minutes,
             'available_duration_minutes': available_minutes,
             'unallocated_minutes': available_minutes - planned_minutes,
+            'duration_adjustment_minutes': duration_adjustment,
             'indicator_codes': codes,
+            'official_indicators': [
+                {'code': item.code, 'description': item.description}
+                for item in lesson_items
+            ],
+            'content_standards': [
+                {'code': std.code, 'description': std.description}
+                for std in lesson_standards
+            ],
+            'core_competencies': normalise_nacca_core_competencies(list(dict.fromkeys(
+                comp
+                for item in lesson_items
+                for comp in (item.core_competencies or [])
+            ))),
+            'key_words': lesson_keywords,
             'performance_indicators': performance_indicators,
+            'indicator_coverage': normalized_coverage,
             'teaching_learning_materials': materials,
             'phases': normalised_phases,
             'differentiation': lesson.get('differentiation') or {},
@@ -563,7 +1138,9 @@ class WeeklyPlanMixin:
             starter = phases.get('phase_1_starter')
             if not isinstance(starter, dict):
                 raise ValueError
-            minutes = self._weekly_minutes(starter.get('duration_minutes'))
+            minutes = self._weekly_minutes(
+                starter.get('duration_minutes', starter.get('duration')),
+            )
             if minutes is None or minutes < 1:
                 raise ValueError
             self._weekly_text(starter.get('teacher_activities'), f'Lesson {index + 1} Starter teacher activities')
@@ -578,7 +1155,9 @@ class WeeklyPlanMixin:
             for step_index, step in enumerate(steps):
                 if not isinstance(step, dict):
                     raise ValueError
-                minutes = self._weekly_minutes(step.get('duration_minutes'))
+                minutes = self._weekly_minutes(
+                    step.get('duration_minutes', step.get('duration')),
+                )
                 if minutes is None or minutes < 1:
                     raise ValueError
                 self._weekly_text(step.get('title'), f'Lesson {index + 1} Main activity {step_index + 1} title')
@@ -600,7 +1179,9 @@ class WeeklyPlanMixin:
             reflection = phases.get('phase_3_reflection')
             if not isinstance(reflection, dict):
                 raise ValueError
-            minutes = self._weekly_minutes(reflection.get('duration_minutes'))
+            minutes = self._weekly_minutes(
+                reflection.get('duration_minutes', reflection.get('duration')),
+            )
             if minutes is None or minutes < 1:
                 raise ValueError
             self._weekly_text(reflection.get('summary_plenary'), f'Lesson {index + 1} Reflection summary')
@@ -620,9 +1201,24 @@ class WeeklyPlanMixin:
             missing.append('phase_3_reflection')
         return missing
 
-    def _validate_partial_weekly_lesson(self, lesson, index, selected_by_code, available_minutes):
+    def _validate_partial_weekly_lesson(
+        self, lesson, index, selected_by_code, available_minutes,
+        indicator_source_materials_by_code=None, source_passages_by_code=None,
+    ):
         if not isinstance(lesson, dict):
             raise ValueError(f'Lesson {index + 1} must be an object.')
+        # Accept older weekly responses that put exercises beside `phases`.
+        # The canonical schema stores them inside `phases`.
+        phases = lesson.get('phases')
+        if (
+            isinstance(phases, dict)
+            and 'class_exercises' not in phases
+            and isinstance(lesson.get('class_exercises'), list)
+        ):
+            lesson = {
+                **lesson,
+                'phases': {**phases, 'class_exercises': lesson['class_exercises']},
+            }
         self._validate_weekly_generated_text(lesson, path=f'Lesson {index + 1}')
         self._weekly_text(lesson.get('title'), f'Lesson {index + 1} title', max_length=160)
         self._weekly_text(lesson.get('focus'), f'Lesson {index + 1} focus', max_length=500)
@@ -650,10 +1246,11 @@ class WeeklyPlanMixin:
             ) from exc
         missing = self._weekly_missing_phases(lesson, index)
         if not missing:
-            self._normalise_weekly_lesson(lesson, index, selected_by_code, available_minutes)
-            complete_lesson = dict(lesson)
-            complete_lesson.pop('missing_phases', None)
-            return complete_lesson
+            return self._normalise_weekly_lesson(
+                lesson, index, selected_by_code, available_minutes,
+                indicator_source_materials_by_code=indicator_source_materials_by_code,
+                source_passages_by_code=source_passages_by_code,
+            )
         return {**lesson, 'missing_phases': missing}
 
     def _generate_weekly_plan(
@@ -686,6 +1283,22 @@ class WeeklyPlanMixin:
         if len(codes) != len(raw_codes) or codes[0] != primary_indicator.code:
             return Response(
                 {'error': 'Indicator codes must be unique, with the primary indicator first.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        indicator_based_sequence = request.data.get('artifact_type') == 'indicator_based_lesson'
+        if request.data.get('artifact_type') not in (None, 'indicator_based_lesson'):
+            return Response(
+                {'error': 'Weekly lesson sequencing supports indicator-based lessons only when an artifact type is supplied.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if indicator_based_sequence and request.data.get('exemplar_scope') != 'single':
+            return Response(
+                {'error': "Indicator-based lesson sequences require exemplar_scope 'single'; official exemplars remain supporting references."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if indicator_based_sequence and len(codes) != 1:
+            return Response(
+                {'error': 'Indicator-based lesson sequencing requires exactly one official curriculum indicator.'},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         if not 30 <= int(duration_minutes) <= 120:
@@ -803,6 +1416,70 @@ class WeeklyPlanMixin:
             )
         indicators = [by_code[code] for code in codes]
 
+        indicator_source_materials_by_code = {}
+        raw_indicator_sources = request.data.get('indicator_source_materials_by_code', {})
+        if raw_indicator_sources is not None:
+            if not isinstance(raw_indicator_sources, dict):
+                return Response(
+                    {'error': 'Indicator source materials must be grouped by selected curriculum code.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            unknown_source_codes = [code for code in raw_indicator_sources if code not in codes]
+            if unknown_source_codes:
+                return Response(
+                    {'error': 'Uploaded source material must belong to a selected curriculum indicator.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            total_source_characters = 0
+            for code, raw_source in raw_indicator_sources.items():
+                try:
+                    item = by_code[code]
+                    standard = item.content_standard
+                    normalized_source = normalize_indicator_source_material(
+                        raw_source,
+                        expected_identity={
+                            'subject': subject.name,
+                            'level': level.name,
+                            'strand_code': item.content_standard.sub_strand.strand.code,
+                            'sub_strand_code': item.content_standard.sub_strand.code,
+                            'content_standard_code': standard.code,
+                            'indicator_code': item.code,
+                        },
+                    )
+                except (AttributeError, TypeError, ValueError) as exc:
+                    return Response(
+                        {'error': f'Invalid uploaded source for {code}: {exc}'},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+                total_source_characters += len(normalized_source['content'])
+                indicator_source_materials_by_code[code] = normalized_source
+            if total_source_characters > MAX_WEEKLY_SOURCE_CONTEXT_CHARS:
+                return Response(
+                    {
+                        'error': (
+                            'The selected extracted source text is too large to map safely '
+                            f'({MAX_WEEKLY_SOURCE_CONTEXT_CHARS:,} characters maximum across the selected indicators). '
+                            'Remove unrelated pages or upload a shorter source.'
+                        ),
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+        source_passages_by_code = {
+            code: {
+                passage['source_id']: passage
+                for passage in build_indicator_source_passages(source_material)
+            }
+            for code, source_material in indicator_source_materials_by_code.items()
+        }
+        source_passages_context = {
+            code: {
+                'identity': source_material['identity'],
+                'passages': list(source_passages_by_code.get(code, {}).values()),
+            }
+            for code, source_material in indicator_source_materials_by_code.items()
+        }
+
         contexts = []
         for item in indicators:
             standard = item.content_standard
@@ -857,6 +1534,28 @@ class WeeklyPlanMixin:
                         status=status.HTTP_400_BAD_REQUEST,
                     )
 
+        if (
+            indicator_based_sequence
+            and codes[0] not in approved_indicators_by_code
+            and isinstance(request.data.get('approved_performance_indicators'), list)
+        ):
+            try:
+                approved_indicators_by_code[codes[0]] = normalize_lesson_performance_indicators(
+                    request.data['approved_performance_indicators'],
+                    minimum=1,
+                    maximum=5,
+                )
+            except ValueError as exc:
+                return Response(
+                    {'error': f'Approve 1 to 5 performance indicators before sequencing this lesson. {exc}'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+        if indicator_based_sequence and not approved_indicators_by_code.get(codes[0]):
+            return Response(
+                {'error': 'Add at least one approved performance indicator before generating an indicator-based lesson sequence.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         raw_approved_indicators = request.data.get(
             'approved_performance_indicators',
             [],
@@ -885,6 +1584,44 @@ class WeeklyPlanMixin:
                 for code in codes
                 for outcome in approved_indicators_by_code.get(code, [])
             ]
+        total_approved_outcomes = len({
+            (code, outcome.strip().rstrip('.!?').casefold())
+            for code, outcomes in approved_indicators_by_code.items()
+            for outcome in outcomes
+        })
+        max_capacity = (
+            expected_lesson_count * 4
+            if expected_lesson_count is not None
+            else MAX_WEEKLY_LESSONS * 4
+        )
+        if total_approved_outcomes > max_capacity:
+            min_lessons = math.ceil(total_approved_outcomes / 4)
+            if expected_lesson_count is not None:
+                return Response(
+                    {
+                        'error': (
+                            f'The {total_approved_outcomes} approved performance indicators require at least '
+                            f'{min_lessons} lessons (maximum 4 per lesson), but {expected_lesson_count} '
+                            f'{"lesson was" if expected_lesson_count == 1 else "lessons were"} requested. '
+                            'Increase the lesson count or reduce the approved indicators.'
+                        ),
+                        'error_code': 'weekly_lesson_capacity_exceeded',
+                        'recovery_target': 'lesson_setup',
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            return Response(
+                {
+                    'error': (
+                        f'The {total_approved_outcomes} approved performance indicators exceed the weekly '
+                        f'maximum of {max_capacity} outcomes across {MAX_WEEKLY_LESSONS} lessons. '
+                        'Reduce the selected indicators or approved outcomes.'
+                    ),
+                    'error_code': 'weekly_lesson_capacity_exceeded',
+                    'recovery_target': 'lesson_setup',
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         teacher_indicators_context = json.dumps(
             approved_indicators_by_code, ensure_ascii=False,
         )
@@ -921,6 +1658,8 @@ class WeeklyPlanMixin:
                             code: by_code[code].description for code in codes
                         },
                         approved_performance_indicators_by_code=approved_indicators_by_code,
+                        indicator_source_materials_by_code=indicator_source_materials_by_code,
+                        source_passages_by_code=source_passages_by_code,
                     )
                     lesson_index = int(request.data.get('lesson_index'))
                 except (TypeError, ValueError) as exc:
@@ -969,6 +1708,10 @@ class WeeklyPlanMixin:
                         'OFFICIAL_CURRICULUM_CONTEXT': context_json,
                         'SELECTED_INDICATORS': selected_indicators_json,
                         'TEACHER_APPROVED_PERFORMANCE_INDICATORS': teacher_indicators_context,
+                        'INDICATOR_SOURCE_MATERIALS': json.dumps(
+                            source_passages_context,
+                            ensure_ascii=False,
+                        ),
                         'LESSON_COUNT_INSTRUCTION': lesson_count_instruction,
                         'DURATION_MINUTES': duration_minutes,
                         'SUBJECT_PEDAGOGY_GUIDANCE': build_pedagogy_directive(subject.name),
@@ -1003,6 +1746,9 @@ class WeeklyPlanMixin:
                 self._apply_approved_weekly_indicators_to_outline(
                     generated, approved_indicators_by_code,
                 )
+                self._repartition_overfull_outline_lessons(
+                    generated, expected_count=expected_lesson_count,
+                )
                 try:
                     clean_outline = self._validate_weekly_outline(
                         generated, codes, expected_count=expected_lesson_count,
@@ -1011,16 +1757,11 @@ class WeeklyPlanMixin:
                         },
                         repair_generated_verbs=True,
                         approved_performance_indicators_by_code=approved_indicators_by_code,
+                        indicator_source_materials_by_code=indicator_source_materials_by_code,
+                        source_passages_by_code=source_passages_by_code,
                     )
                 except ValueError as exc:
                     missing_codes = self._missing_weekly_outline_codes(generated, codes)
-                    if not missing_codes or not str(exc).startswith(
-                        'The outline did not assign every selected indicator ('
-                    ):
-                        return Response(
-                            {'error': f'The generated weekly outline was incomplete: {exc} Retry the outline step.'},
-                            status=status.HTTP_502_BAD_GATEWAY,
-                        )
 
                     repair_system = render_prompt(
                         'weekly_plan/outline/repair_instructions.txt',
@@ -1028,10 +1769,19 @@ class WeeklyPlanMixin:
                             'SELECTED_INDICATORS': selected_indicators_json,
                             'MISSING_INDICATOR_CODES': json.dumps(missing_codes),
                             'TEACHER_APPROVED_PERFORMANCE_INDICATORS': teacher_indicators_context,
-                            'EXPECTED_LESSON_COUNT': (
-                                expected_lesson_count if expected_lesson_count is not None
-                                else len(generated.get('lessons', []))
+                            'INDICATOR_SOURCE_MATERIALS': json.dumps(
+                                source_passages_context,
+                                ensure_ascii=False,
                             ),
+                            'EXPECTED_LESSON_COUNT': (
+                                f'Create exactly {expected_lesson_count} lessons.'
+                                if expected_lesson_count is not None
+                                else (
+                                    f'Choose the fewest workable count between 1 and '
+                                    f'{MAX_WEEKLY_LESSONS} lessons based on the performance-indicator workload.'
+                                )
+                            ),
+                            'OUTLINE_VALIDATION_ERROR': str(exc),
                         },
                     )
                     repair_system = f'{repair_system}\n\n{teacher_source_directive}'
@@ -1041,6 +1791,11 @@ class WeeklyPlanMixin:
                             'ORIGINAL_OUTLINE': json.dumps(generated, ensure_ascii=False),
                             'SELECTED_INDICATORS': selected_indicators_json,
                             'MISSING_INDICATOR_CODES': json.dumps(missing_codes),
+                            'OUTLINE_VALIDATION_ERROR': str(exc),
+                            'INDICATOR_SOURCE_MATERIALS': json.dumps(
+                                source_passages_context,
+                                ensure_ascii=False,
+                            ),
                         },
                     )
                     repaired_result, repair_error = self._weekly_ai_step(
@@ -1052,9 +1807,8 @@ class WeeklyPlanMixin:
                         return Response(
                             {
                                 'error': (
-                                    'The weekly outline omitted selected indicator(s) '
-                                    f'{", ".join(missing_codes)}, and automatic repair failed. '
-                                    'Retry the outline step.'
+                                    'The generated weekly outline failed coverage validation '
+                                    'and automatic repair failed. Retry the outline step.'
                                 ),
                                 'missing_indicator_codes': missing_codes,
                             },
@@ -1064,6 +1818,9 @@ class WeeklyPlanMixin:
                     self._apply_approved_weekly_indicators_to_outline(
                         repaired_outline, approved_indicators_by_code,
                     )
+                    self._repartition_overfull_outline_lessons(
+                        repaired_outline, expected_count=expected_lesson_count,
+                    )
                     try:
                         clean_outline = self._validate_weekly_outline(
                             repaired_outline, codes,
@@ -1071,21 +1828,61 @@ class WeeklyPlanMixin:
                             indicator_descriptions={
                                 code: by_code[code].description for code in codes
                             },
+                            repair_generated_verbs=True,
                             approved_performance_indicators_by_code=approved_indicators_by_code,
+                            indicator_source_materials_by_code=indicator_source_materials_by_code,
+                            source_passages_by_code=source_passages_by_code,
                         )
                     except ValueError as repair_exc:
+                        source_mismatch = 'source excerpt does not match the uploaded text' in str(repair_exc)
+                        diagnostic = {
+                            'error': str(repair_exc),
+                            'lessons': [
+                                {
+                                    'title': lesson.get('title'),
+                                    'source_evidence': [
+                                        {
+                                            'indicator_code': coverage.get('indicator_code'),
+                                            'performance_indicator': coverage.get('performance_indicator'),
+                                            'source_file': evidence.get('source_file'),
+                                            'excerpt': evidence.get('excerpt'),
+                                            'planned_use': evidence.get('planned_use'),
+                                        }
+                                        for coverage in lesson.get('indicator_coverage', [])
+                                        if isinstance(coverage, dict)
+                                        for evidence in coverage.get('source_evidence', [])
+                                        if isinstance(evidence, dict)
+                                    ],
+                                }
+                                for lesson in repaired_outline.get('lessons', [])
+                                if isinstance(lesson, dict)
+                            ],
+                        }
+                        if settings.DEBUG:
+                            logger.warning(
+                                'Rejected weekly outline source citations: %s',
+                                json.dumps(diagnostic, ensure_ascii=False),
+                            )
                         return Response(
                             {
                                 'error': (
-                                    'Automatic repair returned an invalid weekly outline: '
-                                    f'{repair_exc} '
-                                    'Retry the outline step.'
-                                ),
+                                    (
+                                        'The lesson outline quoted text that does not match the uploaded source '
+                                        'after one repair. Your setup is saved. Review or re-extract the source '
+                                        'material, then retry generation. '
+                                    ) if source_mismatch else (
+                                        'The lesson outline did not pass validation after one repair. '
+                                        'Review the lesson count or uploaded source, then retry generation. '
+                                    )
+                                ) + f'Detail: {repair_exc}',
+                                'error_code': 'weekly_outline_validation_failed',
+                                'recovery_target': 'source_material' if source_mismatch else 'lesson_setup',
+                                **({'debug_source_diagnostic': diagnostic} if settings.DEBUG else {}),
                                 'missing_indicator_codes': self._missing_weekly_outline_codes(
                                     repaired_outline, codes,
                                 ),
                             },
-                            status=status.HTTP_502_BAD_GATEWAY,
+                            status=status.HTTP_422_UNPROCESSABLE_ENTITY,
                         )
 
                 try:
@@ -1101,8 +1898,15 @@ class WeeklyPlanMixin:
                             outline_lesson['weekday'] = requested_teaching_days[index]
                 except ValueError as exc:
                     return Response(
-                        {'error': f'The generated weekly outline was incomplete: {exc} Retry the outline step.'},
-                        status=status.HTTP_502_BAD_GATEWAY,
+                        {
+                            'error': (
+                                'The lesson outline could not be completed after validation. '
+                                'Review the lesson count or uploaded source, then try again. '
+                                f'Detail: {exc}'
+                            ),
+                            'error_code': 'weekly_outline_validation_failed',
+                        },
+                        status=status.HTTP_422_UNPROCESSABLE_ENTITY,
                     )
                 return Response({
                     'weekly_plan': True,
@@ -1118,12 +1922,30 @@ class WeeklyPlanMixin:
             ]
             if step == 'phase':
                 phase_name = request.data['phase_name']
+                weekly_lesson = request.data['weekly_lesson']
+                current_phases = weekly_lesson.get('phases')
+                current_phases = current_phases if isinstance(current_phases, dict) else {}
+                preserve_class_exercises = False
+                if phase_name == 'phase_2_main_activities':
+                    try:
+                        self._weekly_list(
+                            current_phases.get('class_exercises'),
+                            f'Lesson {lesson_index + 1} class exercises',
+                            minimum=2,
+                            maximum=6,
+                        )
+                        preserve_class_exercises = True
+                    except ValueError:
+                        pass
                 phase_instructions = {
                     'phase_1_starter': (
                         'Return phase_1_starter with duration_minutes, teacher_activities, '
                         'and learner_activities.'
                     ),
                     'phase_2_main_activities': (
+                        'Return phase_2_main_activities (one to five complete activities), '
+                        'and detailed_student_notes. Keep existing class_exercises unchanged.'
+                        if preserve_class_exercises else
                         'Return phase_2_main_activities (one to five complete activities), '
                         'detailed_student_notes, and class_exercises (at least two).'
                     ),
@@ -1141,12 +1963,12 @@ class WeeklyPlanMixin:
                         'SUB_STRAND_NAME': sub_strand.name,
                         'LESSON_CURRICULUM_CONTEXT': json.dumps(lesson_contexts, ensure_ascii=False),
                         'APPROVED_LESSON_OUTLINE': json.dumps(selected_lesson, ensure_ascii=False),
-                        'CURRENT_LESSON_CONTENT': json.dumps(request.data['weekly_lesson'], ensure_ascii=False),
+                        'CURRENT_LESSON_CONTENT': json.dumps(weekly_lesson, ensure_ascii=False),
                         'DURATION_MINUTES': duration_minutes,
                         'REQUESTED_PHASE_JSON_SHAPE': json.dumps({
                             'phase': {
                                 phase_name: (
-                                    {
+                                    ({
                                         'phase_2_main_activities': [{
                                             'title': 'A complete main activity title',
                                             'duration_minutes': 20,
@@ -1162,11 +1984,12 @@ class WeeklyPlanMixin:
                                                 'points': ['Complete learner-facing point.'],
                                             }],
                                         },
+                                    } | ({} if preserve_class_exercises else {
                                         'class_exercises': [
                                             'Complete, answerable learner-facing exercise one.',
                                             'Complete, answerable learner-facing exercise two.',
                                         ],
-                                    } if phase_name == 'phase_2_main_activities' else {'...': 'phase content'}
+                                    })) if phase_name == 'phase_2_main_activities' else {'...': 'phase content'}
                                 )
                             }
                         }, ensure_ascii=False),
@@ -1191,7 +2014,7 @@ class WeeklyPlanMixin:
                     'phase_2_main_activities': {
                         'phase_2_main_activities',
                         'detailed_student_notes',
-                        'class_exercises',
+                        *(() if preserve_class_exercises else ('class_exercises',)),
                     },
                     'phase_3_reflection': {'phase_3_reflection'},
                 }[phase_name]
@@ -1212,7 +2035,7 @@ class WeeklyPlanMixin:
                         validation_error = 'The AI returned an incomplete phase.'
                         continue
                     try:
-                        updated_lesson = dict(request.data['weekly_lesson'])
+                        updated_lesson = dict(weekly_lesson)
                         current_phases = updated_lesson.get('phases')
                         updated_phases = dict(current_phases) if isinstance(current_phases, dict) else {}
                         updated_phases.update({
@@ -1223,6 +2046,8 @@ class WeeklyPlanMixin:
                         updated_lesson['phases'] = updated_phases
                         updated_lesson = self._validate_partial_weekly_lesson(
                             updated_lesson, lesson_index, by_code, int(duration_minutes),
+                            indicator_source_materials_by_code=indicator_source_materials_by_code,
+                            source_passages_by_code=source_passages_by_code,
                         )
                         remaining_phases = updated_lesson.get('missing_phases', [])
                         if phase_name in remaining_phases:
@@ -1305,6 +2130,8 @@ class WeeklyPlanMixin:
             try:
                 normalised = self._validate_partial_weekly_lesson(
                     lesson, lesson_index, by_code, int(duration_minutes),
+                    indicator_source_materials_by_code=indicator_source_materials_by_code,
+                    source_passages_by_code=source_passages_by_code,
                 )
             except ValueError as exc:
                 return Response(
@@ -1314,6 +2141,59 @@ class WeeklyPlanMixin:
             if set(normalised['indicator_codes']) != set(selected_lesson['indicator_codes']):
                 return Response(
                     {'error': f'Lesson {lesson_index + 1} did not match the approved indicator assignment. Retry this lesson.'},
+                    status=status.HTTP_502_BAD_GATEWAY,
+                )
+            def source_signature(evidence, code):
+                """Resolve stable passage IDs before comparing approved citations."""
+                source_id = evidence.get('source_id')
+                passage = (
+                    source_passages_by_code.get(code, {}).get(source_id)
+                    if isinstance(source_id, str) else None
+                )
+                source_file = passage.get('source_file') if passage else evidence.get('source_file')
+                excerpt = passage.get('excerpt') if passage else evidence.get('excerpt')
+                planned_use = evidence.get('planned_use')
+                if not all(isinstance(value, str) and value for value in (source_file, excerpt, planned_use)):
+                    return None
+                return source_file, excerpt, planned_use
+
+            expected_source_by_outcome = {
+                item['performance_indicator'].strip().rstrip('.!?').casefold(): {
+                    signature
+                    for evidence in item.get('source_evidence', [])
+                    if evidence.get('included') is True
+                    for signature in [source_signature(evidence, item['indicator_code'])]
+                    if signature is not None
+                }
+                for item in selected_lesson['indicator_coverage']
+            }
+            actual_source_by_outcome = {
+                item['performance_indicator'].strip().rstrip('.!?').casefold(): {
+                    signature
+                    for evidence in item.get('source_evidence', [])
+                    for signature in [source_signature(evidence, item['indicator_code'])]
+                    if signature is not None
+                }
+                for item in normalised['indicator_coverage']
+            }
+            if actual_source_by_outcome != expected_source_by_outcome:
+                return Response(
+                    {'error': f'Lesson {lesson_index + 1} did not preserve the approved source-to-performance-indicator mapping. Retry this lesson.'},
+                    status=status.HTTP_502_BAD_GATEWAY,
+                )
+            expected_source_notes = {
+                item['performance_indicator'].strip().rstrip('.!?').casefold(): item.get('source_note', '')
+                for item in selected_lesson['indicator_coverage']
+                if not item.get('source_evidence')
+            }
+            actual_source_notes = {
+                item['performance_indicator'].strip().rstrip('.!?').casefold(): item.get('source_note', '')
+                for item in normalised['indicator_coverage']
+                if not item.get('source_evidence')
+            }
+            if actual_source_notes != expected_source_notes:
+                return Response(
+                    {'error': f'Lesson {lesson_index + 1} did not preserve the source relevance notes from its approved outline. Retry this lesson.'},
                     status=status.HTTP_502_BAD_GATEWAY,
                 )
             lesson = normalised
@@ -1341,6 +2221,8 @@ class WeeklyPlanMixin:
                         code: by_code[code].description for code in codes
                     },
                     approved_performance_indicators_by_code=approved_indicators_by_code,
+                    indicator_source_materials_by_code=indicator_source_materials_by_code,
+                    source_passages_by_code=source_passages_by_code,
                 )
                 for index, outline_lesson in enumerate(outline['lessons']):
                     if requested_teaching_days:
@@ -1351,6 +2233,8 @@ class WeeklyPlanMixin:
                 teaching_days = [
                     self._normalise_weekly_lesson(
                         lesson, index, by_code, int(duration_minutes),
+                        indicator_source_materials_by_code=indicator_source_materials_by_code,
+                        source_passages_by_code=source_passages_by_code,
                     )
                     for index, lesson in enumerate(raw_lessons)
                 ]
@@ -1364,9 +2248,52 @@ class WeeklyPlanMixin:
                         != outline['lessons'][index]['performance_indicators']
                     ):
                         raise ValueError(f'Lesson {index + 1} does not match the approved outline.')
+                    def coverage_signature(item, *, approved_outline=False):
+                        source_evidence = item.get('source_evidence', [])
+                        if approved_outline:
+                            source_evidence = [
+                                evidence for evidence in source_evidence
+                                if evidence.get('included') is True
+                            ]
+                        code = item['indicator_code']
+                        normalized_sources = []
+                        for evidence in source_evidence:
+                            source_id = evidence.get('source_id')
+                            passage = (
+                                source_passages_by_code.get(code, {}).get(source_id)
+                                if isinstance(source_id, str) else None
+                            )
+                            source_file = passage.get('source_file') if passage else evidence.get('source_file')
+                            excerpt = passage.get('excerpt') if passage else evidence.get('excerpt')
+                            normalized_sources.append((
+                                source_file,
+                                excerpt,
+                                evidence.get('planned_use'),
+                            ))
+                        return (
+                            code,
+                            item['performance_indicator'].strip().rstrip('.!?').casefold(),
+                            tuple(sorted(normalized_sources)),
+                            item.get('source_note', '') if not normalized_sources else '',
+                        )
+
+                    expected_coverage = {
+                        coverage_signature(item, approved_outline=True)
+                        for item in outline['lessons'][index]['indicator_coverage']
+                    }
+                    actual_coverage = {
+                        coverage_signature(item)
+                        for item in lesson['indicator_coverage']
+                    }
+                    if actual_coverage != expected_coverage:
+                        raise ValueError(f'Lesson {index + 1} coverage map does not match the approved performance-indicator assignments.')
                     if requested_teaching_days:
                         lesson['weekday'] = requested_teaching_days[index]
-                generated = {'title': outline['title'], 'lessons': raw_lessons}
+                generated = {
+                    'title': outline['title'],
+                    'sequence_rationale': outline['sequence_rationale'],
+                    'lessons': raw_lessons,
+                }
                 provider = 'multi-step'
             except (TypeError, ValueError) as exc:
                 return Response(
@@ -1387,6 +2314,9 @@ class WeeklyPlanMixin:
                 'SUB_STRAND_NAME': sub_strand.name,
                 'OFFICIAL_CURRICULUM_CONTEXT': json.dumps(contexts, ensure_ascii=False),
                 'TEACHER_APPROVED_PERFORMANCE_INDICATORS': teacher_indicators_context,
+                'INDICATOR_SOURCE_MATERIALS': json.dumps(
+                    indicator_source_materials_by_code, ensure_ascii=False,
+                ),
                 'LESSON_COUNT_INSTRUCTION': lesson_count_instruction,
                 'DURATION_MINUTES': duration_minutes,
                 'SUBJECT_PEDAGOGY_GUIDANCE': build_pedagogy_directive(subject.name),
@@ -1401,6 +2331,9 @@ class WeeklyPlanMixin:
                 'CLASS_SIZE': class_size,
                 'TEACHER_GUIDANCE': teacher_notes or 'None provided.',
                 'TEACHER_APPROVED_PERFORMANCE_INDICATORS': teacher_indicators_context,
+                'INDICATOR_SOURCE_MATERIALS': json.dumps(
+                    indicator_source_materials_by_code, ensure_ascii=False,
+                ),
             },
         )
 
@@ -1455,6 +2388,12 @@ class WeeklyPlanMixin:
                 {'error': f'The generated weekly plan failed a text safety check: {exc} Please retry.'},
                 status=status.HTTP_502_BAD_GATEWAY,
             )
+        sequence_rationale = generated.get('sequence_rationale')
+        if not isinstance(sequence_rationale, str) or len(sequence_rationale.strip()) < 20:
+            return Response(
+                {'error': 'The generated weekly plan did not explain why its lesson count can teach and assess the selected performance indicators. Please retry.'},
+                status=status.HTTP_502_BAD_GATEWAY,
+            )
         raw_lessons = generated.get('lessons')
         if not isinstance(raw_lessons, list) or not 1 <= len(raw_lessons) <= MAX_WEEKLY_LESSONS:
             return Response(
@@ -1474,6 +2413,8 @@ class WeeklyPlanMixin:
             teaching_days = [
                 self._normalise_weekly_lesson(
                     lesson, index, by_code, int(duration_minutes),
+                    indicator_source_materials_by_code=indicator_source_materials_by_code,
+                    source_passages_by_code=source_passages_by_code,
                 )
                 for index, lesson in enumerate(raw_lessons)
             ]
@@ -1505,6 +2446,26 @@ class WeeklyPlanMixin:
                 status=status.HTTP_502_BAD_GATEWAY,
             )
 
+        covered_outcomes = {
+            (
+                item['indicator_code'],
+                item['performance_indicator'].strip().rstrip('.!?').casefold(),
+            )
+            for lesson in teaching_days
+            for item in lesson.get('indicator_coverage', [])
+        }
+        missing_outcomes = [
+            (code, outcome)
+            for code, outcomes in approved_indicators_by_code.items()
+            for outcome in outcomes
+            if (code, outcome.strip().rstrip('.!?').casefold()) not in covered_outcomes
+        ]
+        if missing_outcomes:
+            return Response(
+                {'error': 'The generated weekly plan did not map every teacher-approved performance indicator to a lesson activity and assessment. Please retry.'},
+                status=status.HTTP_502_BAD_GATEWAY,
+            )
+
         unique_standards = list(dict.fromkeys(item.content_standard for item in indicators))
         teacher_name = ''
         school_name = ''
@@ -1513,6 +2474,7 @@ class WeeklyPlanMixin:
             school = getattr(request.user, 'school', None)
             school_name = getattr(school, 'name', '') if school else ''
         metadata = {
+            'artifact_type': 'indicator_based_lesson' if indicator_based_sequence else 'weekly_lesson_plan',
             'subject': subject.name,
             'level': level.name,
             'teacher_name': teacher_name,
@@ -1568,7 +2530,7 @@ class WeeklyPlanMixin:
         }
         plan = enforce_nacca_core_competencies({
             'doc_type': GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN,
-            'artifact_type': 'weekly_lesson_plan',
+            'artifact_type': 'indicator_based_lesson' if indicator_based_sequence else 'weekly_lesson_plan',
             'weekly_plan': True,
             'weekly_plan_status': 'complete',
             'curriculum_metadata': metadata,
@@ -1579,19 +2541,27 @@ class WeeklyPlanMixin:
                 'class_stream': class_stream,
                 'date_range': date_range,
                 'week': int(week_number),
+                'sequence_rationale': sequence_rationale.strip(),
                 'topic': sub_strand.name,
                 'duration': f'{int(duration_minutes)} mins available per lesson',
                 'session_count': len(teaching_days),
                 'total_lessons': len(teaching_days),
-                'performance_indicators': [
-                    item.description for item in indicators
-                ],
+                'performance_indicators': list(dict.fromkeys(
+                    pi
+                    for lesson in teaching_days
+                    for pi in (lesson.get('performance_indicators') or [])
+                )),
                 'teaching_learning_materials': list(dict.fromkeys(
                     material
                     for lesson in teaching_days
                     for material in lesson['teaching_learning_materials']
                 )),
-                'key_words': [],
+                'key_words': list(dict.fromkeys(
+                    kw
+                    for lesson in teaching_days
+                    for kw in (lesson.get('key_words') or [])
+                    if isinstance(kw, str) and kw.strip()
+                )),
             },
             'phases': {},
             'teaching_days': teaching_days,

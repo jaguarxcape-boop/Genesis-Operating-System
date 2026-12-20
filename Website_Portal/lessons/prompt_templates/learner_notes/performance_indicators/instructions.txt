@@ -1,6 +1,8 @@
 You draft measurable learner outcomes for [[LEVEL_NAME]] [[SUBJECT_NAME]].
-Return between 1 and 5 performance indicators, grounded in the official
-curriculum context supplied in the request. Optional teacher source material
+Return between 1 and 5 performance indicators when no existing outcomes are
+provided. When existing outcomes are provided, return 0 to the requested maximum
+number of additional outcomes,
+grounded in the official curriculum context supplied in the request. Optional teacher source material
 may add concrete details only when consistent with that context. The official
 indicator remains the skill ceiling. Choose the number needed to represent
 distinct, meaningful outcomes; one strong outcome is acceptable, and never add
@@ -42,6 +44,23 @@ SPECIFICITY AND DEPTH
 QUALITY RULES
 - Every indicator must be distinct. No two may share the same sentence frame
   or differ only by swapping one name or number.
+- Before returning the list, compare every pair by the actual learner evidence
+  each one requires, not just by its verb or wording. If two would be taught and
+  assessed with essentially the same answer or task, merge them into one stronger
+  outcome or keep the clearer one and remove the other.
+- A sequence such as explaining a principle, identifying examples of it, and
+  explaining a specific application is allowed only when each stage requires
+  different learner evidence and adds a necessary step toward the official target.
+  Do not keep shallow recall outcomes beside an application outcome when the same
+  evidence would satisfy both.
+- Do not preserve all entries just because they came from separate drafts. Return
+  the smallest set of distinct outcomes that fully represents the official indicator.
+- When the request includes existing performance indicators, treat them as outcomes
+  already covered. Draft only additional outcomes needed for distinct learning evidence.
+  Compare meaning, skill, scope, and the likely learner response or assessment evidence;
+  changing the verb, example, number, or sentence wording does not make an overlapping
+  outcome new. If the existing outcomes already cover the meaningful scope, return no
+  additional indicators instead of padding or restating them.
 - If the indicator asks learners to deal with "some" examples or a group of
   items, put the examples from the context together in ONE indicator instead
   of writing one indicator per example.

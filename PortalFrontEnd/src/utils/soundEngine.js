@@ -8,11 +8,36 @@
 
 const STORAGE_KEY = 'genesis_sound_muted';
 const STORAGE_KEY_VOLUME = 'genesis_sound_volume';
+const STORAGE_KEY_CATEGORIES = 'genesis_sound_categories';
 const DEFAULT_VOLUME = 0.85; // Classroom-ready, clear and loud default
+
+const DEFAULT_CATEGORIES = {
+  ui: true,
+  feedback: true,
+  notifications: true,
+  learning: true,
+};
+
+const TYPE_TO_CATEGORY = {
+  click: 'ui',
+  tap: 'ui',
+  navigate: 'ui',
+  select: 'ui',
+  toggle: 'ui',
+  success: 'feedback',
+  error: 'feedback',
+  copy: 'feedback',
+  delete: 'feedback',
+  notify: 'notifications',
+  generate: 'learning',
+  duo_correct: 'learning',
+  duo_incorrect: 'learning',
+};
 
 let audioCtx = null;
 let masterGain = null;
 let compressor = null;
+let unlockListenersAttached = false;
 const subscribers = new Set();
 
 function isMutedInitial() {
@@ -36,17 +61,43 @@ function getVolumeInitial() {
   }
 }
 
+function getCategoriesInitial() {
+  if (typeof window === 'undefined') return { ...DEFAULT_CATEGORIES };
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_CATEGORIES);
+    if (!raw) return { ...DEFAULT_CATEGORIES };
+    return { ...DEFAULT_CATEGORIES, ...JSON.parse(raw) };
+  } catch {
+    return { ...DEFAULT_CATEGORIES };
+  }
+}
+
 let soundMuted = isMutedInitial();
 let soundVolume = getVolumeInitial();
+let soundCategories = getCategoriesInitial();
 
 function notifySubscribers() {
   subscribers.forEach((callback) => {
     try {
-      callback(soundMuted, soundVolume);
-    } catch (e) {
-      console.warn('Sound subscriber error:', e);
+      callback(soundMuted, soundVolume, soundCategories);
+    } catch {
+      // Ignore subscriber callback errors
     }
   });
+}
+
+function attachUnlockListeners() {
+  if (unlockListenersAttached || typeof window === 'undefined') return;
+  unlockListenersAttached = true;
+
+  const unlock = () => {
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+  };
+
+  window.addEventListener('pointerdown', unlock, { once: true, passive: true });
+  window.addEventListener('keydown', unlock, { once: true, passive: true });
 }
 
 function getAudioContext() {
@@ -57,6 +108,7 @@ function getAudioContext() {
   if (!audioCtx) {
     try {
       audioCtx = new AudioCtx();
+      attachUnlockListeners();
 
       // Dynamics compressor prevents digital clipping when sounds are played loud
       // and provides broadcast-quality perceptual fullness in large rooms
@@ -109,14 +161,14 @@ export function setSoundVolume(volume) {
 
   try {
     localStorage.setItem(STORAGE_KEY_VOLUME, String(soundVolume));
-  } catch (e) {
+  } catch {
     // Ignore storage errors
   }
 
   if (masterGain && audioCtx && !soundMuted) {
     try {
       masterGain.gain.setValueAtTime(soundVolume, audioCtx.currentTime);
-    } catch (e) {
+    } catch {
       // Ignore audio parameter errors
     }
   }
@@ -126,20 +178,42 @@ export function setSoundVolume(volume) {
 }
 
 /**
+ * Get current sound category preferences.
+ */
+export function getSoundCategories() {
+  return { ...soundCategories };
+}
+
+/**
+ * Enable or disable a specific sound category ('ui' | 'feedback' | 'notifications' | 'learning').
+ */
+export function setSoundCategoryEnabled(category, enabled) {
+  if (!(category in DEFAULT_CATEGORIES)) return getSoundCategories();
+  soundCategories = { ...soundCategories, [category]: Boolean(enabled) };
+  try {
+    localStorage.setItem(STORAGE_KEY_CATEGORIES, JSON.stringify(soundCategories));
+  } catch {
+    // Ignore storage errors
+  }
+  notifySubscribers();
+  return getSoundCategories();
+}
+
+/**
  * Set sound mute state and persist to storage.
  */
 export function setSoundMuted(muted) {
   soundMuted = Boolean(muted);
   try {
     localStorage.setItem(STORAGE_KEY, soundMuted ? 'true' : 'false');
-  } catch (e) {
+  } catch {
     // Ignore storage errors
   }
 
   if (masterGain && audioCtx) {
     try {
       masterGain.gain.setValueAtTime(soundMuted ? 0 : soundVolume, audioCtx.currentTime);
-    } catch (e) {
+    } catch {
       // Ignore audio parameter errors
     }
   }
@@ -171,6 +245,9 @@ export function subscribeSound(callback) {
  */
 export function playSound(type) {
   if (soundMuted) return;
+
+  const category = TYPE_TO_CATEGORY[type];
+  if (category && soundCategories[category] === false) return;
 
   // Respect system reduced-motion / sensory preference if specified
   if (typeof window !== 'undefined' && window.matchMedia) {
@@ -473,10 +550,33 @@ export function playSound(type) {
         break;
       }
 
+      case 'notify': {
+        // Gentle two-note notification ping (A5 -> E6)
+        const notes = [
+          { freq: 880, time: 0.0, dur: 0.12 },
+          { freq: 1318.5, time: 0.07, dur: 0.18 },
+        ];
+        notes.forEach(({ freq, time, dur }) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const noteTime = now + time;
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, noteTime);
+          gain.gain.setValueAtTime(0.001, noteTime);
+          gain.gain.linearRampToValueAtTime(0.055, noteTime + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, noteTime + dur);
+          osc.connect(gain);
+          gain.connect(masterGain);
+          osc.start(noteTime);
+          osc.stop(noteTime + dur);
+        });
+        break;
+      }
+
       default:
         break;
     }
-  } catch (err) {
+  } catch {
     // Non-blocking catch to ensure UI never fails on audio issues
   }
 }

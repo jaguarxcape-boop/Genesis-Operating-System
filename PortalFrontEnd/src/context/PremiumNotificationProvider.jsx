@@ -1,8 +1,16 @@
 import React, { createContext, useContext, useState, useCallback } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2, AlertCircle, Info, X, AlertTriangle } from 'lucide-react';
-import PremiumModal from '../components/Common/PremiumModal';
-import PremiumButton from '../components/Common/PremiumButton';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '../components/ui/Dialog';
+import { Button } from '../components/ui/Button';
+import { playSound } from '../utils/soundEngine';
 import './PremiumNotification.css';
 
 const NotificationContext = createContext(null);
@@ -25,8 +33,13 @@ export const PremiumNotificationProvider = ({ children }) => {
 
   const notify = useCallback((message, type = 'info', duration) => {
     const resolvedDuration = duration ?? DURATIONS[type] ?? 5000;
-    const id = Math.random().toString(36).substr(2, 9);
+    const id = Math.random().toString(36).slice(2, 11);
     setToasts((prev) => [...prev, { id, message, type, duration: resolvedDuration }]);
+
+    if (type === 'success') playSound('success');
+    else if (type === 'error') playSound('error');
+    else playSound('notify');
+
     setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));
     }, resolvedDuration);
@@ -76,12 +89,21 @@ export const PremiumNotificationProvider = ({ children }) => {
             return (
               <motion.div
                 key={toast.id}
-                initial={{ opacity: 0, x: 50, scale: 0.9 }}
+                role={toast.type === 'error' ? 'alert' : 'status'}
+                initial={{ opacity: 0, x: 40, scale: 0.96 }}
                 animate={{ opacity: 1, x: 0, scale: 1 }}
-                exit={{ opacity: 0, x: 20, scale: 0.9 }}
+                exit={{ opacity: 0, x: 24, scale: 0.96 }}
+                drag="x"
+                dragConstraints={{ left: 0, right: 200 }}
+                dragElastic={{ left: 0.05, right: 0.5 }}
+                onDragEnd={(_, info) => {
+                  if (info.offset.x > 75 || info.velocity.x > 400) {
+                    setToasts((prev) => prev.filter((t) => t.id !== toast.id));
+                  }
+                }}
                 className={`premium-toast ${toast.type}`}
               >
-                <div className="toast-icon">
+                <div className="toast-icon" aria-hidden="true">
                   {toast.type === 'success' && <CheckCircle2 size={22} />}
                   {toast.type === 'error' && <AlertCircle size={22} />}
                   {toast.type === 'warning' && <AlertTriangle size={22} />}
@@ -98,7 +120,9 @@ export const PremiumNotificationProvider = ({ children }) => {
                   )}
                 </div>
 
-                <button 
+                <button
+                  type="button"
+                  aria-label="Dismiss notification"
                   className="toast-close" 
                   onClick={() => setToasts((prev) => prev.filter((t) => t.id !== toast.id))}
                 >
@@ -116,26 +140,30 @@ export const PremiumNotificationProvider = ({ children }) => {
         </AnimatePresence>
       </div>
 
-      {/* Global Confirmation Modal */}
-      <PremiumModal
-        isOpen={!!confirmConfig}
-        onClose={handleCancel}
-        title={confirmConfig?.title || 'Confirm Action'}
-        footer={
-          <div className="u-flex u-gap-2">
-            <PremiumButton variant="ghost" onClick={handleCancel}>
-              {confirmConfig?.cancelText}
-            </PremiumButton>
-            <PremiumButton variant={confirmConfig?.variant} onClick={handleConfirm}>
-              {confirmConfig?.confirmText}
-            </PremiumButton>
-          </div>
-        }
-      >
-        <p className="admin-subtitle" style={{ fontSize: '1rem', color: 'rgba(255,255,255,0.8)' }}>
-          {confirmConfig?.message}
-        </p>
-      </PremiumModal>
+      {/* Global Accessible Confirmation Modal */}
+      <Dialog open={!!confirmConfig} onOpenChange={(open) => { if (!open) handleCancel(); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{confirmConfig?.title || 'Confirm Action'}</DialogTitle>
+            {confirmConfig?.message && (
+              <DialogDescription className="pt-1 text-sm text-fg-secondary">
+                {confirmConfig.message}
+              </DialogDescription>
+            )}
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="ghost" onClick={handleCancel}>
+              {confirmConfig?.cancelText || 'Cancel'}
+            </Button>
+            <Button
+              variant={confirmConfig?.variant === 'danger' ? 'danger' : 'primary'}
+              onClick={handleConfirm}
+            >
+              {confirmConfig?.confirmText || 'Confirm'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </NotificationContext.Provider>
   );
 };

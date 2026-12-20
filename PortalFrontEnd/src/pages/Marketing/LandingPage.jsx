@@ -1,10 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import './LandingPage.css';
-// Rebrand experiment layer. Sits ON TOP of the byte-frozen split parts
-// (LandingPage/parts/*.css must not be edited — see scripts/css-splits/verify-css-split.mjs),
-// so deleting these two imports restores the original design exactly.
-import './rebrand/tokens.css';
-import './rebrand/skin.css';
+import { Helmet } from 'react-helmet-async';
+import { motion } from 'framer-motion';
 import gradesVideoMp4 from '../../assets/marketing/AD/motion ad/compressed/manage_student_grades_big.mp4';
 import gradesVideoWebm from '../../assets/marketing/AD/motion ad/compressed/manage_student_grades_big.webm';
 import gradesVideoSmallMp4 from '../../assets/marketing/AD/motion ad/compressed/manage_student_grades_small.mp4';
@@ -25,24 +21,17 @@ import { usePremiumNotification } from '../../context/PremiumNotificationProvide
 import { LandingPageContent, MarketingNav } from './LandingPageSections';
 import LandingZoomModals from './LandingZoomModals';
 import LandingLeadLegalModal from './LandingLeadLegalModal';
-import { Helmet } from 'react-helmet-async';
-
+import { fadeSlideUp, pageTransition } from '../../motion/presets';
 
 /**
- * Rebrand palette harness (see ./rebrand/README.md).
- *
- *   (no ?brand=)    → Palette A — "Crisp Institutional" (white + the existing
- *                     brand blue #1a5490). This is the DEFAULT, so the
- *                     rebrand is what visitors see.
- *   ?brand=b        → Palette B — "Electric" (white + vivid blue #2563eb).
- *   ?brand=classic  → the original warm/cream design. No brand class is added,
- *                     so not one rule in rebrand/skin.css matches and the
- *                     shipping design renders untouched.
+ * Brand palette selection (URL-driven):
+ *   (no ?brand=)    → Palette A — "Crisp Institutional" (default, is-brand-a)
+ *   ?brand=b        → Palette B — "Electric" (is-brand-b)
+ *   ?brand=classic  → original warm/cream design (no brand class, renders untouched)
  *
  * Module scope so the map is not rebuilt on every render.
  */
 const BRAND_CLASSES = { a: 'is-brand-a', b: 'is-brand-b', classic: '' };
-
 
 export default function LandingPage() {
   const { notify } = usePremiumNotification();
@@ -57,9 +46,6 @@ export default function LandingPage() {
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('product');
 
-  // Read the palette choice once on mount. URL-driven on purpose: it keeps the
-  // portal-wide themeStore out of the marketing page entirely (no FOUC risk,
-  // nothing global to reset) and lets the two palettes be compared side by side.
   const [brandClass] = useState(() => {
     if (typeof window === 'undefined') return BRAND_CLASSES.a;
     const key = (new URLSearchParams(window.location.search).get('brand') || 'a').toLowerCase();
@@ -86,7 +72,7 @@ export default function LandingPage() {
     {
       label: 'Billing office',
       title: 'Fees, payments, and balances move through a connected finance workflow.',
-      webm: null, // 0-byte file causing 416
+      webm: billingVideoSmallWebm,
       mp4: billingVideoMp4,
       smallWebm: billingVideoSmallWebm,
       smallMp4: billingVideoSmallMp4,
@@ -111,29 +97,22 @@ export default function LandingPage() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Parse Referral Code and Auto-open Setup Modal
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const refCode = params.get('ref');
-    
+
     if (refCode) {
-      // Persist in case they close modal and reopen later
       sessionStorage.setItem('genesis_referral_code', refCode);
-      
-      // Give a tiny delay for smooth animation after initial paint
       setTimeout(() => {
         setActiveModal('lead');
       }, 500);
-      
-      // Clean up URL to look nicer
       window.history.replaceState({}, document.title, window.location.pathname);
     }
   }, []);
 
-  // Scroll spy — highlights the active nav link as user scrolls
   useEffect(() => {
     const sectionIds = ['product', 'solutions', 'features', 'security'];
-    const observers = sectionIds.map(id => {
+    const observers = sectionIds.map((id) => {
       const el = document.getElementById(id);
       if (!el) return null;
       const observer = new IntersectionObserver(
@@ -143,7 +122,7 @@ export default function LandingPage() {
       observer.observe(el);
       return observer;
     });
-    return () => observers.forEach(obs => obs?.disconnect());
+    return () => observers.forEach((obs) => obs?.disconnect());
   }, []);
 
   const closeModal = () => {
@@ -160,9 +139,9 @@ export default function LandingPage() {
         institution_level: formData.level || 'basic',
         admin_email: formData.email,
         phone_number: formData.phone,
-        location: formData.location
+        location: formData.location,
       };
-      
+
       const storedRef = sessionStorage.getItem('genesis_referral_code');
       if (storedRef) {
         payload.referral_code = storedRef;
@@ -190,7 +169,13 @@ export default function LandingPage() {
   };
 
   return (
-    <div className={`marketing-container ${brandClass}`.trim()}>
+    <motion.div
+      variants={pageTransition}
+      initial="initial"
+      animate="animate"
+      exit="exit"
+      className={`min-h-dvh bg-canvas text-fg-primary ${brandClass}`}
+    >
       <Helmet>
         <title>Genesis OS — Agentic AI School Management for Ghana</title>
         <meta name="description" content="AI-powered school management for Ghanaian JHS, SHS, and Basic schools. Automate grading, report cards, promotions, and fee collection with Genesis OS." />
@@ -203,13 +188,21 @@ export default function LandingPage() {
         onBookDemo={() => setActiveModal('lead')}
       />
 
-    <LandingPageContent
-        dashboardVideos={dashboardVideos}
-        onBookDemo={() => setActiveModal('lead')}
-        onImageZoom={setActiveImage}
-        onVideoZoom={setActiveVideo}
-        onOpenLegal={(slug) => setActiveModal(`legal:${slug}`)}
-      />
+      <motion.div
+        variants={fadeSlideUp}
+        initial="initial"
+        animate="animate"
+        className="relative"
+      >
+        <LandingPageContent
+          dashboardVideos={dashboardVideos}
+          onBookDemo={() => setActiveModal('lead')}
+          onImageZoom={setActiveImage}
+          onVideoZoom={setActiveVideo}
+          onOpenLegal={(slug) => setActiveModal(`legal:${slug}`)}
+        />
+      </motion.div>
+
       <LandingZoomModals
         activeVideo={activeVideo}
         onCloseVideo={() => setActiveVideo(null)}
@@ -229,6 +222,6 @@ export default function LandingPage() {
         isSuccess={isSuccess}
         submittedLead={submittedLead}
       />
-    </div>
+    </motion.div>
   );
 }

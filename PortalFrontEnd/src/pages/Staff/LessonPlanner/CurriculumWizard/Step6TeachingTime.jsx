@@ -3,6 +3,7 @@ import NetlifyErrorBar from '../components/NetlifyErrorBar';
 
 export default function Step6TeachingTime({
   docType,
+  isIndicatorBasedLesson = false,
   lessonCountMode,
   setLessonCountMode,
   requestedLessonCount,
@@ -22,13 +23,15 @@ export default function Step6TeachingTime({
     <div className="wizard-step-container">
       <div className="step-section-heading">
         <h2 className="step-section-title">
-          {docType === 'coverage_plan' ? 'Lesson scope and duration' : 'How many lessons, and when?'}
+          {docType === 'coverage_plan' ? (isIndicatorBasedLesson ? 'Performance-indicator lesson sequence' : 'Lesson scope and duration') : 'How many lessons, and when?'}
         </h2>
         <p className="step-section-desc">
           {docType === 'coverage_plan'
-            ? hasOfficialExemplars
-              ? 'Use your performance indicators for one lesson, or explicitly plan one lesson per exemplar.'
-              : 'Plan one lesson from your approved performance indicators.'
+            ? isIndicatorBasedLesson
+              ? 'The AI will weigh your approved performance indicators and recommend the fewest lessons that can teach and assess them well. Official exemplars are supporting references only.'
+              : hasOfficialExemplars
+                ? 'Use your performance indicators for a lesson sequence, or explicitly plan one lesson per exemplar.'
+                : 'Plan lessons from your approved performance indicators.'
             : 'Choose a lesson count and duration. Teaching days are optional.'}
         </p>
       </div>
@@ -37,7 +40,7 @@ export default function Step6TeachingTime({
         <div className="selector-grid weekly-pacing-grid">
           {docType === 'coverage_plan' ? (
             <div className="weekly-planning-options weekly-pacing-panel">
-              {hasOfficialExemplars ? (
+              {hasOfficialExemplars && !isIndicatorBasedLesson ? (
                 <>
                   <span className="selector-label">Lesson planning basis</span>
                   <SelectionList
@@ -59,7 +62,9 @@ export default function Step6TeachingTime({
                 </>
               ) : (
                 <p className="weekly-plan-pacing-hint">
-                  One lesson based on your performance indicators.
+                  {isIndicatorBasedLesson
+                    ? 'The planner chooses 1 to 5 lessons from the performance-indicator workload.'
+                    : 'Lessons are based on your approved performance indicators.'}
                 </p>
               )}
             </div>

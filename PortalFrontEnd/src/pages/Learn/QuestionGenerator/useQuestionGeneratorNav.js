@@ -88,7 +88,10 @@ export function useQuestionGeneratorNav({
   // Phase 3: Mode & SingleStage Sync
   useEffect(() => {
     const paramMode = searchParams.get('mode');
-    const safeMode = paramMode === 'single' || paramMode === 'mock' ? paramMode : null;
+    const safeMode =
+      paramMode === 'single' || paramMode === 'mock' || paramMode === 'upload'
+        ? paramMode
+        : null;
     if (safeMode !== mode) {
       setMode(safeMode);
     }
@@ -135,6 +138,10 @@ export function useQuestionGeneratorNav({
 
   // Phase 4: Curriculum Params Sync
   useEffect(() => {
+    if (searchParams.get('mode') === 'upload' || mode === 'upload') {
+      return;
+    }
+
     const paramSubject = searchParams.get('subject') || '';
     if (paramSubject !== subject) {
       setSubject(paramSubject);

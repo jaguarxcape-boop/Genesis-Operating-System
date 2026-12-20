@@ -1,18 +1,22 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
+  BookOpen,
   CheckCircle2,
+  Clock,
   ClipboardCheck,
   Download,
   Loader2,
+  Layers,
   MessageSquare,
   RotateCcw,
   Save,
   User,
   Users,
+  X,
 } from 'lucide-react';
 import { toList, toTextList } from '../planViewUtils';
 import './WeeklyPlanReview.css';
@@ -49,6 +53,18 @@ function getLessonDuration(lesson) {
   return '—';
 }
 
+function getDetailedStudentNotesText(notes) {
+  if (typeof notes === 'string') return notes;
+  if (!notes || typeof notes !== 'object') return '';
+  if (Array.isArray(notes.sections)) {
+    return notes.sections
+      .flatMap((section) => [section?.heading, ...toTextList(section?.points)])
+      .filter((line) => typeof line === 'string' && line.trim())
+      .join('\n');
+  }
+  return toTextList(notes.text || notes.content || notes.points).join('\n');
+}
+
 function normalizeQuestionItem(item, index, reflection) {
   if (item && typeof item === 'object') {
     return {
@@ -72,7 +88,7 @@ function normalizeQuestionItem(item, index, reflection) {
   };
 }
 
-function evaluatePhaseStatus(lesson, isPending, isRetrying) {
+function evaluatePhaseStatus(lesson, isPending, isRetrying, isGenerating, retryingPhase) {
   const phases = lesson?.phases || {};
   const starter = phases.phase_1_starter || {};
   const mainActivities = toList(phases.phase_2_main_activities);
@@ -86,26 +102,26 @@ function evaluatePhaseStatus(lesson, isPending, isRetrying) {
     hasText(reflection.summary_plenary) ||
     toList(reflection.formative_assessment_questions).length > 0;
 
-  if (isRetrying) {
-    return {
-      starter: 'retrying',
-      main: 'retrying',
-      reflection: 'retrying',
-      overall: 'retrying',
-      reason: 'Regenerating this lesson…',
-    };
-  }
-
-  // When a lesson is marked pending by the backend, attribute the error to the
-  // first missing phase (defaulting to Main Activities when content is sparse).
-  const starterStatus = starterReady ? 'ready' : isPending ? 'error' : 'warning';
-  const mainStatus = mainReady ? 'ready' : 'error';
-  const reflectionStatus = reflectionReady ? 'ready' : isPending ? 'error' : 'warning';
+  const missing = new Set(Array.isArray(lesson?.missing_phases) ? lesson.missing_phases : []);
+  const phaseStatus = (phase, ready) => {
+    if (isRetrying && (!retryingPhase || retryingPhase === phase)) return 'retrying';
+    if (missing.has(phase)) return 'error';
+    if (ready) return 'ready';
+    if (isPending || isGenerating) return 'pending';
+    return 'warning';
+  };
+  const starterStatus = phaseStatus('phase_1_starter', starterReady);
+  const mainStatus = phaseStatus('phase_2_main_activities', mainReady);
+  const reflectionStatus = phaseStatus('phase_3_reflection', reflectionReady);
 
   let overall = 'ready';
-  if (isPending || (!starterReady && !mainReady && !reflectionReady) || !mainReady) {
+  if (isRetrying) {
+    overall = 'retrying';
+  } else if ([starterStatus, mainStatus, reflectionStatus].includes('error')) {
     overall = 'error';
-  } else if (starterStatus === 'warning' || reflectionStatus === 'warning') {
+  } else if ([starterStatus, mainStatus, reflectionStatus].includes('pending')) {
+    overall = 'pending';
+  } else if ([starterStatus, mainStatus, reflectionStatus].includes('warning')) {
     overall = 'warning';
   }
 
@@ -138,6 +154,14 @@ function renderParagraphs(text) {
 }
 
 function StatusBadge({ status }) {
+  if (status === 'generating') {
+    return (
+      <span className="wpr-badge wpr-badge--retrying">
+        <Loader2 size={13} className="spin-icon" aria-hidden="true" />
+        In progress
+      </span>
+    );
+  }
   if (status === 'retrying') {
     return (
       <span className="wpr-badge wpr-badge--retrying">
@@ -162,6 +186,9 @@ function StatusBadge({ status }) {
       </span>
     );
   }
+  if (status === 'pending') {
+    return <span className="wpr-badge wpr-badge--pending">Waiting</span>;
+  }
   return (
     <span className="wpr-badge wpr-badge--ready">
       <CheckCircle2 size={13} aria-hidden="true" />
@@ -177,6 +204,9 @@ function PhaseErrorInline({
   isBusy,
   isRetrying,
   rateLimitBlocked,
+  retryable = true,
+  actionLabel = 'Retry this phase',
+  retryDescription = 'Completed lesson content will be kept while this part is retried.',
 }) {
   return (
     <div className="wpr-inline-error" role="alert">
@@ -188,18 +218,22 @@ function PhaseErrorInline({
         <p className="wpr-inline-error-desc">
           {rateLimitBlocked
             ? 'Generation is temporarily paused due to too many requests. Please wait a moment and try again.'
-            : 'Retrying regenerates this lesson so all three phases stay aligned.'}
+            : retryDescription}
         </p>
         <div className="wpr-inline-error-actions">
           <button
             type="button"
             className="wpr-btn wpr-btn--danger-outline"
-            disabled={!canRetry || isBusy || rateLimitBlocked}
+            disabled={!canRetry || !retryable || !onRetry || isBusy || rateLimitBlocked}
             onClick={onRetry}
             title={
-              canRetry
-                ? 'Regenerate this lesson and merge it into the weekly plan'
-                : 'Save this plan first before retrying this lesson'
+              rateLimitBlocked
+                ? 'Wait for the service limit to clear before retrying'
+                : isBusy
+                  ? 'Wait for the current generation request to finish'
+                  : canRetry && retryable && onRetry
+                    ? 'Retry the incomplete part of this weekly lesson plan'
+                    : 'This phase is not available for an individual retry'
             }
           >
             {isRetrying ? (
@@ -210,7 +244,7 @@ function PhaseErrorInline({
             ) : (
               <>
                 <RotateCcw size={14} aria-hidden="true" />
-                Retry this lesson
+                {actionLabel}
               </>
             )}
           </button>
@@ -224,6 +258,7 @@ function PhaseErrorInline({
 
 export default function WeeklyPlanReview({
   title,
+  planLabel = 'Weekly Lesson Plan',
   metadata = {},
   overview = {},
   lessons = [],
@@ -234,17 +269,36 @@ export default function WeeklyPlanReview({
   rateLimitBlocked = false,
   onRegenerateLesson,
   onBack,
+  onCancel,
   backLabel = 'Back to Plans',
   onSaveDraft,
   isSavingDraft = false,
   hasUnsavedChanges = false,
   saveStatusLabel = '',
   onExport,
-  onFinalize,
   exportsBlocked = false,
+  onFinalize,
+  finalizeBlocked = false,
   formatSwitcher = null,
+  isGenerating = false,
+  retryingPhase = null,
+  retryStatus = null,
+  onRetryPhase,
+  onRetryLesson,
+  phaseErrorMessages = {},
+  canFinalizeOverride,
+  errorMessage = '',
+  errorAction = null,
+  noticeMessage = '',
+  onDismissAlert,
 }) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [retryingAttention, setRetryingAttention] = useState(false);
+  const tabRefs = useRef([]);
+
+  useEffect(() => {
+    if (!isGenerating && !isRegenerating) setRetryingAttention(false);
+  }, [isGenerating, isRegenerating]);
 
   const indicatorMap = useMemo(
     () => new Map((metadata.indicators || []).map((ind) => [ind.code, ind])),
@@ -259,10 +313,10 @@ export default function WeeklyPlanReview({
         const isRetrying = isRegenerating && regeneratingIndex === keyIndex;
         return {
           keyIndex,
-          ...evaluatePhaseStatus(lesson, isPending, isRetrying),
+          ...evaluatePhaseStatus(lesson, isPending, isRetrying, isGenerating, retryingPhase),
         };
       }),
-    [lessons, pendingSet, isRegenerating, regeneratingIndex],
+    [lessons, pendingSet, isRegenerating, regeneratingIndex, isGenerating, retryingPhase],
   );
 
   const totalLessons = lessons.length;
@@ -270,10 +324,14 @@ export default function WeeklyPlanReview({
   const errorCount = lessonStates.filter((s) => s.overall === 'error').length;
   const warningCount = lessonStates.filter((s) => s.overall === 'warning').length;
   const firstIssueIndex = lessonStates.findIndex((s) => s.overall === 'error');
+  const firstIssueLesson = firstIssueIndex >= 0 ? lessons[firstIssueIndex] : null;
+  const firstIssuePhase = firstIssueLesson?.missing_phases?.[0] || null;
   const progressPct = totalLessons > 0 ? Math.round((readyCount / totalLessons) * 100) : 0;
 
   const overallStatus = isRegenerating
     ? 'retrying'
+    : isGenerating
+      ? 'pending'
     : errorCount > 0
       ? 'error'
       : warningCount > 0
@@ -282,27 +340,55 @@ export default function WeeklyPlanReview({
           ? 'ready'
           : 'warning';
 
-  const canFinalize = totalLessons > 0 && errorCount === 0 && !isRegenerating && !exportsBlocked;
+  const canFinalize = Boolean(onFinalize) && totalLessons > 0 && errorCount === 0 && !isRegenerating && !isGenerating && !finalizeBlocked &&
+    (canFinalizeOverride === undefined || canFinalizeOverride);
+  const canRetryFirstIssue = errorCount > 0 && !isRegenerating && !isGenerating && !finalizeBlocked && (
+    firstIssueLesson?.generation_failed
+      ? Boolean(onRetryLesson || onRegenerateLesson)
+      : Boolean(firstIssuePhase && onRetryPhase)
+  );
+
+  const retryFirstIssue = () => {
+    if (firstIssueIndex < 0 || !firstIssueLesson) return;
+    setRetryingAttention(true);
+    if (firstIssueLesson.generation_failed) {
+      if (onRetryLesson) onRetryLesson(firstIssueIndex);
+      else onRegenerateLesson?.(lessonStates[firstIssueIndex]?.keyIndex);
+      return;
+    }
+    if (firstIssuePhase) onRetryPhase?.(firstIssueIndex, firstIssuePhase);
+  };
 
   const safeIndex = Math.min(activeIndex, Math.max(0, totalLessons - 1));
-  const activeLesson = lessons[safeIndex] || null;
+  const activeLesson = lessons[safeIndex] || {};
   const activeState = lessonStates[safeIndex] || null;
 
   const metaParts = [
-    metadata.subject,
-    metadata.level ? `${metadata.level}${metadata.class_stream ? ` (${metadata.class_stream})` : ''}` : null,
-    overview.week ? `Week ${overview.week}` : null,
-    metadata.term || null,
-    metadata.strand_name || null,
-  ].filter(Boolean);
+    { label: 'Subject', value: metadata.subject },
+    { label: 'Class', value: metadata.level ? `${metadata.level}${metadata.class_stream ? ` · ${metadata.class_stream}` : ''}` : null },
+    { label: 'Week', value: overview.week ? String(overview.week) : null },
+    { label: 'Term', value: metadata.term || null },
+    { label: 'Strand', value: metadata.strand_name || null },
+  ].filter((item) => item.value);
 
   const handleTabKeyDown = (event, idx) => {
+    let nextIndex = null;
     if (event.key === 'ArrowRight') {
       event.preventDefault();
-      setActiveIndex((idx + 1) % totalLessons);
+      nextIndex = (idx + 1) % totalLessons;
     } else if (event.key === 'ArrowLeft') {
       event.preventDefault();
-      setActiveIndex((idx - 1 + totalLessons) % totalLessons);
+      nextIndex = (idx - 1 + totalLessons) % totalLessons;
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      nextIndex = 0;
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      nextIndex = totalLessons - 1;
+    }
+    if (nextIndex !== null) {
+      setActiveIndex(nextIndex);
+      requestAnimationFrame(() => tabRefs.current[nextIndex]?.focus());
     }
   };
 
@@ -322,6 +408,11 @@ export default function WeeklyPlanReview({
           </div>
 
           <div className="wpr-topbar-actions">
+            {isGenerating && onCancel && (
+              <button type="button" className="wpr-btn wpr-btn--secondary" onClick={onCancel}>
+                Cancel generation
+              </button>
+            )}
             {saveStatusLabel && (
               <span
                 className={`wpr-save-hint${!hasUnsavedChanges ? ' wpr-save-hint--saved' : ''}`}
@@ -361,24 +452,46 @@ export default function WeeklyPlanReview({
           </div>
         </div>
 
+        {(errorMessage || noticeMessage) && (
+          <div className={`wpr-alert${errorMessage ? ' wpr-alert--error' : ' wpr-alert--notice'}`} role={errorMessage ? 'alert' : 'status'}>
+            {errorMessage ? <AlertCircle size={18} aria-hidden="true" /> : <CheckCircle2 size={18} aria-hidden="true" />}
+            <span>{errorMessage || noticeMessage}</span>
+            {errorMessage && errorAction?.onClick && (
+              <button
+                type="button"
+                className="wpr-btn wpr-btn--danger-outline"
+                disabled={errorAction.disabled}
+                onClick={errorAction.onClick}
+              >
+                {errorAction.label || 'Retry'}
+              </button>
+            )}
+            {onDismissAlert && (
+              <button type="button" className="wpr-alert-dismiss" onClick={onDismissAlert} aria-label="Dismiss message">
+                <X size={16} aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        )}
+
         {/* Weekly Plan Header & Actionable Progress */}
         <header className="wpr-header-card">
           <div className="wpr-header-top">
             <div style={{ minWidth: 0 }}>
-              <p className="wpr-eyebrow">Weekly Lesson Plan</p>
-              <h1 className="wpr-title">{title || 'Weekly Lesson Plan'}</h1>
+              <p className="wpr-eyebrow">{planLabel}</p>
+              <h1 className="wpr-title">{title || planLabel}</h1>
               {metaParts.length > 0 && (
-                <p className="wpr-meta-line">
-                  {metaParts.map((part, i) => (
-                    <React.Fragment key={`${part}-${i}`}>
-                      {i > 0 && <span className="wpr-meta-sep" aria-hidden="true">·</span>}
-                      <span>{part}</span>
-                    </React.Fragment>
+                <ul className="wpr-meta-tags" aria-label="Lesson plan details">
+                  {metaParts.map((item) => (
+                    <li className="wpr-meta-tag" key={item.label}>
+                      <span>{item.label}</span>
+                      <strong>{item.value}</strong>
+                    </li>
                   ))}
-                </p>
+                </ul>
               )}
             </div>
-            <StatusBadge status={overallStatus} />
+            <StatusBadge status={isGenerating && !isRegenerating ? 'generating' : overallStatus} />
           </div>
 
           <div className="wpr-progress-strip">
@@ -413,6 +526,21 @@ export default function WeeklyPlanReview({
               </button>
             )}
           </div>
+
+          <div className="wpr-summary-stats" aria-label="Weekly plan summary">
+            <div className="wpr-summary-stat">
+              <BookOpen size={23} aria-hidden="true" />
+              <span><strong>{readyCount}/{totalLessons}</strong><small>Lessons ready</small></span>
+            </div>
+            <div className="wpr-summary-stat">
+              <Layers size={23} aria-hidden="true" />
+              <span><strong>3</strong><small>Phases per lesson</small></span>
+            </div>
+            <div className="wpr-summary-stat">
+              <Clock size={23} aria-hidden="true" />
+              <span><strong>{getLessonDuration(activeLesson)}</strong><small>Lesson duration</small></span>
+            </div>
+          </div>
         </header>
 
         {/* Lesson Switcher Tabs */}
@@ -426,7 +554,12 @@ export default function WeeklyPlanReview({
                   key={st.keyIndex}
                   type="button"
                   role="tab"
+                  id={`wpr-lesson-tab-${idx}`}
+                  aria-controls="wpr-active-lesson-panel"
                   aria-selected={safeIndex === idx}
+                  aria-label={`Lesson ${lessonNum}: ${st.overall.replaceAll('-', ' ')}`}
+                  tabIndex={safeIndex === idx ? 0 : -1}
+                  ref={(element) => { tabRefs.current[idx] = element; }}
                   className={`wpr-tab${st.overall === 'error' ? ' wpr-tab--error' : ''}`}
                   onClick={() => setActiveIndex(idx)}
                   onKeyDown={(e) => handleTabKeyDown(e, idx)}
@@ -437,6 +570,8 @@ export default function WeeklyPlanReview({
                     <AlertCircle size={14} className="wpr-tab-icon--error" aria-hidden="true" />
                   ) : st.overall === 'warning' ? (
                     <AlertTriangle size={14} className="wpr-tab-icon--warning" aria-hidden="true" />
+                  ) : st.overall === 'pending' ? (
+                    <Clock size={14} className="wpr-tab-icon--pending" aria-hidden="true" />
                   ) : (
                     <CheckCircle2 size={14} className="wpr-tab-icon--ready" aria-hidden="true" />
                   )}
@@ -462,13 +597,29 @@ export default function WeeklyPlanReview({
           );
           const homework = toTextList(reflection.homework_or_project);
           const duration = getLessonDuration(activeLesson);
+          const detailedStudentNotes = getDetailedStudentNotesText(phases.detailed_student_notes);
           const handleRetry = () =>
-            onRegenerateLesson && onRegenerateLesson(activeState.keyIndex);
+            onRetryLesson
+              ? onRetryLesson(safeIndex)
+              : onRegenerateLesson && onRegenerateLesson(activeState.keyIndex);
+          const handlePhaseRetry = (phaseName) => activeLesson.generation_failed
+            ? handleRetry()
+            : onRetryPhase?.(safeIndex, phaseName);
+          const phaseRetryActionLabel = activeLesson.generation_failed ? 'Retry lesson' : 'Retry this phase';
+          const isPhaseRetryable = (phaseName) => activeLesson.generation_failed
+            ? Boolean(onRetryLesson || onRegenerateLesson)
+            : Boolean(onRetryPhase && activeLesson.missing_phases?.includes(phaseName));
+          const phaseErrorMessage = (phaseName, fallback) => activeLesson.generation_failed
+            ? 'This lesson could not be generated.'
+            : phaseErrorMessages[`${safeIndex}:${phaseName}`] || fallback;
 
           return (
             <article
               className="wpr-lesson-card"
               role="tabpanel"
+              id="wpr-active-lesson-panel"
+              aria-labelledby={totalLessons > 1 ? `wpr-lesson-tab-${safeIndex}` : undefined}
+              tabIndex={0}
               aria-label={`Lesson ${lessonNum}`}
             >
               {/* 1. Lesson number and title */}
@@ -520,9 +671,10 @@ export default function WeeklyPlanReview({
 
                 <div>
                   <p className="wpr-meta-label">Duration</p>
-                  <p className="wpr-meta-value" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                  <span className="wpr-duration-tag">
+                    <Clock size={13} aria-hidden="true" />
                     {duration}
-                  </p>
+                  </span>
                 </div>
 
                 <div className="wpr-meta-item--full">
@@ -533,6 +685,54 @@ export default function WeeklyPlanReview({
                 </div>
               </div>
 
+              {activeLesson.performance_indicators?.length > 0 && (
+                <section className="wpr-objectives" aria-label="Lesson performance indicators">
+                  <h3>Lesson performance indicators</h3>
+                  <ul>
+                    {activeLesson.performance_indicators.map((objective, index) => (
+                      <li key={`${index}-${objective}`}>{objective}</li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+
+              {activeLesson.indicator_coverage?.length > 0 && (
+                <section className="wpr-coverage-map" aria-label="Performance indicator teaching and assessment coverage">
+                  <h3>How each performance indicator is taught and checked</h3>
+                  {activeLesson.indicator_coverage.map((item, index) => {
+                    const activity = mainActivities[item.teaching_activity_index - 1];
+                    return (
+                      <article className="wpr-coverage-item" key={`${item.indicator_code}-${index}`}>
+                        <strong>{item.performance_indicator}</strong>
+                        <p><span>Teaching:</span> {activity?.title || `Main activity ${item.teaching_activity_index}`}</p>
+                        <p><span>Assessment:</span> {item.assessment_evidence}</p>
+                        {item.source_evidence?.length > 0 ? (
+                          <div className="wpr-source-use">
+                            <p><span>Source used:</span></p>
+                            <ul>
+                              {item.source_evidence.map((source, sourceIndex) => (
+                                <li key={`${source.source_file}-${sourceIndex}`}>
+                                  <strong>{source.source_file}</strong> ({source.planned_use})
+                                </li>
+                              ))}
+                            </ul>
+                            {item.source_application && <p>{item.source_application}</p>}
+                          </div>
+                        ) : item.source_note ? (
+                          <p><span>Source review:</span> {item.source_note}</p>
+                        ) : null}
+                      </article>
+                    );
+                  })}
+                </section>
+              )}
+
+              {activeLesson.generation_failed && (
+                <div className="wpr-whole-lesson-error" role="status">
+                  This lesson did not finish generating. Retry it to continue the weekly plan.
+                </div>
+              )}
+
               {/* 6–8. Instructional Phases */}
               <div className="wpr-phases">
                 {/* Phase 1: Starter */}
@@ -542,7 +742,7 @@ export default function WeeklyPlanReview({
                       <span className="wpr-phase-num" aria-hidden="true">1</span>
                       <h3 className="wpr-phase-title">Starter</h3>
                       {hasText(starter.duration) && (
-                        <span className="wpr-phase-duration">· {starter.duration}</span>
+                        <span className="wpr-phase-duration"><Clock size={12} aria-hidden="true" />{starter.duration}</span>
                       )}
                     </div>
                     <StatusBadge status={activeState.starter} />
@@ -550,13 +750,18 @@ export default function WeeklyPlanReview({
                   <div className="wpr-phase-body">
                     {activeState.starter === 'error' ? (
                       <PhaseErrorInline
-                        message="The starter phase could not be generated."
-                        onRetry={handleRetry}
+                        message={phaseErrorMessage('phase_1_starter', 'The starter phase could not be generated.')}
+                        onRetry={() => handlePhaseRetry('phase_1_starter')}
                         canRetry={canRegenerate}
-                        isBusy={isRegenerating}
+                        isBusy={isRegenerating || isGenerating}
                         isRetrying={activeState.starter === 'retrying'}
                         rateLimitBlocked={rateLimitBlocked}
+                        retryable={isPhaseRetryable('phase_1_starter')}
+                        actionLabel={phaseRetryActionLabel}
+                        retryDescription={activeLesson.generation_failed ? 'Retry generation for this lesson.' : undefined}
                       />
+                    ) : activeState.starter === 'pending' ? (
+                      <p className="wpr-pending-note">This phase will appear when generation reaches this lesson.</p>
                     ) : (
                       <div className="wpr-split">
                         <div className="wpr-split-col">
@@ -590,7 +795,7 @@ export default function WeeklyPlanReview({
                       <h3 className="wpr-phase-title">Main Activities</h3>
                       {mainActivities.length > 0 && (() => {
                         const mins = mainActivities.reduce((s, a) => s + parseMinutes(a?.duration), 0);
-                        return mins > 0 ? <span className="wpr-phase-duration">· {mins} min</span> : null;
+                        return mins > 0 ? <span className="wpr-phase-duration"><Clock size={12} aria-hidden="true" />{mins} min</span> : null;
                       })()}
                     </div>
                     <StatusBadge status={activeState.main} />
@@ -598,23 +803,29 @@ export default function WeeklyPlanReview({
                   <div className="wpr-phase-body">
                     {activeState.main === 'error' ? (
                       <PhaseErrorInline
-                        message="Main activities could not be generated. Please try again."
-                        onRetry={handleRetry}
+                        message={phaseErrorMessage('phase_2_main_activities', 'Main activities, learner board notes, or class exercises need completion.')}
+                        onRetry={() => handlePhaseRetry('phase_2_main_activities')}
                         canRetry={canRegenerate}
-                        isBusy={isRegenerating}
-                        isRetrying={activeState.overall === 'retrying'}
+                        isBusy={isRegenerating || isGenerating}
+                        isRetrying={activeState.main === 'retrying'}
                         rateLimitBlocked={rateLimitBlocked}
+                        retryable={isPhaseRetryable('phase_2_main_activities')}
+                        actionLabel={phaseRetryActionLabel}
+                        retryDescription={activeLesson.generation_failed ? 'Retry generation for this lesson.' : undefined}
                       />
+                    ) : activeState.main === 'pending' ? (
+                      <p className="wpr-pending-note">Main activities will appear when they are ready.</p>
                     ) : (
-                      mainActivities.map((step, sIdx) => (
-                        <div key={sIdx} className="wpr-subactivity">
+                      <>
+                        {mainActivities.map((step, sIdx) => (
+                          <div key={sIdx} className="wpr-subactivity">
                           {(hasText(step.title) || hasText(step.duration)) && (
                             <div className="wpr-subactivity-head">
                               <h4 className="wpr-subactivity-title">
                                 {step.title || `Activity ${sIdx + 1}`}
                               </h4>
                               {hasText(step.duration) && (
-                                <span className="wpr-phase-duration">{step.duration}</span>
+                                <span className="wpr-phase-duration"><Clock size={12} aria-hidden="true" />{step.duration}</span>
                               )}
                             </div>
                           )}
@@ -638,8 +849,25 @@ export default function WeeklyPlanReview({
                               )}
                             </div>
                           </div>
-                        </div>
-                      ))
+                          </div>
+                        ))}
+                        {toList(phases.class_exercises).length > 0 && (
+                          <div className="wpr-subsection">
+                            <h4 className="wpr-col-heading"><ClipboardCheck size={15} aria-hidden="true" />Class exercises</h4>
+                            <ol className="wpr-question-list">
+                              {toList(phases.class_exercises).map((exercise, index) => (
+                                <li key={index} className="wpr-question-item">{typeof exercise === 'string' ? exercise : exercise?.question || exercise?.text || ''}</li>
+                              ))}
+                            </ol>
+                          </div>
+                        )}
+                        {detailedStudentNotes && (
+                          <div className="wpr-subsection">
+                            <h4 className="wpr-col-heading">Learner notes</h4>
+                            {renderParagraphs(detailedStudentNotes)}
+                          </div>
+                        )}
+                      </>
                     )}
                   </div>
                 </section>
@@ -651,7 +879,7 @@ export default function WeeklyPlanReview({
                       <span className="wpr-phase-num" aria-hidden="true">3</span>
                       <h3 className="wpr-phase-title">Reflection and Assessment</h3>
                       {hasText(reflection.duration) && (
-                        <span className="wpr-phase-duration">· {reflection.duration}</span>
+                        <span className="wpr-phase-duration"><Clock size={12} aria-hidden="true" />{reflection.duration}</span>
                       )}
                     </div>
                     <StatusBadge status={activeState.reflection} />
@@ -659,13 +887,18 @@ export default function WeeklyPlanReview({
                   <div className="wpr-phase-body">
                     {activeState.reflection === 'error' ? (
                       <PhaseErrorInline
-                        message="Reflection and assessment could not be generated."
-                        onRetry={handleRetry}
+                        message={phaseErrorMessage('phase_3_reflection', 'Reflection and assessment could not be generated.')}
+                        onRetry={() => handlePhaseRetry('phase_3_reflection')}
                         canRetry={canRegenerate}
-                        isBusy={isRegenerating}
-                        isRetrying={activeState.overall === 'retrying'}
+                        isBusy={isRegenerating || isGenerating}
+                        isRetrying={activeState.reflection === 'retrying'}
                         rateLimitBlocked={rateLimitBlocked}
+                        retryable={isPhaseRetryable('phase_3_reflection')}
+                        actionLabel={phaseRetryActionLabel}
+                        retryDescription={activeLesson.generation_failed ? 'Retry generation for this lesson.' : undefined}
                       />
+                    ) : activeState.reflection === 'pending' ? (
+                      <p className="wpr-pending-note">Reflection and assessment will appear when this phase is ready.</p>
                     ) : (
                       <div className="wpr-split">
                         <div className="wpr-split-col">
@@ -719,7 +952,7 @@ export default function WeeklyPlanReview({
         })()}
       </div>
 
-      {/* Sticky Validation Footer — single primary Finalize Weekly Plan CTA */}
+      {/* Sticky footer switches between retrying an issue and finalizing a ready plan. */}
       <footer className="wpr-footer-bar" aria-label="Weekly plan finalization">
         <div className="wpr-footer-inner">
           <div
@@ -730,6 +963,8 @@ export default function WeeklyPlanReview({
                   ? ' wpr-footer-status--error'
                   : overallStatus === 'warning'
                     ? ' wpr-footer-status--warning'
+                    : overallStatus === 'pending'
+                      ? ' wpr-footer-status--pending'
                     : ''
             }`}
             role="status"
@@ -744,11 +979,20 @@ export default function WeeklyPlanReview({
                 <Loader2 size={16} className="spin-icon" aria-hidden="true" />
                 <span>Regenerating incomplete lesson…</span>
               </>
+            ) : overallStatus === 'pending' ? (
+              <>
+                <Clock size={16} aria-hidden="true" />
+                <span>
+                  {retryStatus?.active
+                    ? `${retryStatus.reason}. Retrying ${String(retryStatus.step || 'step').replaceAll('_', ' ')} in ${retryStatus.secondsRemaining}s (attempt ${retryStatus.attempt} of ${retryStatus.maxRetries}).`
+                    : 'Lesson generation is still in progress.'}
+                </span>
+              </>
             ) : overallStatus === 'error' ? (
               <>
                 <AlertCircle size={16} aria-hidden="true" />
                 <span>
-                  {errorCount} {errorCount === 1 ? 'lesson needs' : 'lessons need'} attention before finalizing.
+                  {errorCount} {errorCount === 1 ? 'lesson needs' : 'lessons need'} attention. Retry the first incomplete lesson to continue.
                 </span>
               </>
             ) : (
@@ -761,15 +1005,32 @@ export default function WeeklyPlanReview({
             )}
           </div>
 
-          <button
-            type="button"
-            className="wpr-btn wpr-btn--primary"
-            disabled={!canFinalize}
-            onClick={onFinalize}
-          >
-            <CheckCircle2 size={16} aria-hidden="true" />
-            Finalize Weekly Plan
-          </button>
+          {errorCount > 0 || isRegenerating || (retryingAttention && isGenerating) ? (
+            <button
+              type="button"
+              className="wpr-btn wpr-btn--danger-outline"
+              disabled={!canRetryFirstIssue}
+              onClick={retryFirstIssue}
+              title={canRetryFirstIssue ? 'Retry the first incomplete lesson or phase' : 'Wait for generation to finish before retrying'}
+            >
+              {isRegenerating || (retryingAttention && isGenerating) ? (
+                <Loader2 size={16} className="spin-icon" aria-hidden="true" />
+              ) : (
+                <RotateCcw size={16} aria-hidden="true" />
+              )}
+              {isRegenerating || (retryingAttention && isGenerating) ? 'Retrying…' : 'Retry lesson'}
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="wpr-btn wpr-btn--primary"
+              disabled={!canFinalize}
+              onClick={onFinalize}
+            >
+              <CheckCircle2 size={16} aria-hidden="true" />
+              {planLabel === 'Indicator-Based Lesson Sequence' ? 'Finalize Lesson Sequence' : 'Finalize Weekly Plan'}
+            </button>
+          )}
         </div>
       </footer>
     </div>

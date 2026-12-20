@@ -4,6 +4,8 @@ import re
 
 MAX_SOURCE_TITLE_LENGTH = 200
 MAX_SOURCE_CONTENT_LENGTH = 100_000
+# The upload control accepts up to two documents plus twenty images.
+MAX_INDICATOR_SOURCE_FILES = 22
 SOURCE_MATERIAL_MODES = {'not_required', 'teacher_provided', 'teacher_will_select'}
 SOURCE_MATERIAL_TYPES = {
     'poem',
@@ -145,9 +147,9 @@ def normalize_indicator_source_material(raw, *, expected_identity):
         )
 
     files = raw.get('files', [])
-    if not isinstance(files, list) or len(files) > 12:
+    if not isinstance(files, list) or len(files) > MAX_INDICATOR_SOURCE_FILES:
         raise ValueError(
-            'Indicator source filenames must be a list of no more than 12 files.'
+            f'Indicator source filenames must be a list of no more than {MAX_INDICATOR_SOURCE_FILES} files.'
         )
     normalized_files = []
     for filename in files:
@@ -162,6 +164,47 @@ def normalize_indicator_source_material(raw, *, expected_identity):
         'content': content,
         'files': normalized_files,
     }
+
+
+def build_indicator_source_passages(source_material):
+    """Split extracted source into stable, filename-bound passages for AI selection."""
+    if not source_material:
+        return []
+    content = source_material.get('content', '')
+    files = source_material.get('files', [])
+    markers = []
+    for filename in files:
+        marker = f'[{filename}]'
+        position = content.find(marker)
+        if position >= 0:
+            markers.append((position, filename, position + len(marker)))
+    markers.sort()
+    passages = []
+    for file_index, (position, filename, start) in enumerate(markers, start=1):
+        end = markers[file_index][0] if file_index < len(markers) else len(content)
+        page_text = content[start:end].strip()
+        paragraphs = [part.strip() for part in re.split(r'\n\s*\n', page_text) if part.strip()]
+        passage_index = 0
+        for paragraph in paragraphs:
+            # Keep passage references concise and avoid splitting words. OCR lines
+            # remain intact where possible; each returned quote is server-owned.
+            remaining = paragraph
+            while remaining:
+                if len(remaining) <= 900:
+                    chunk, remaining = remaining, ''
+                else:
+                    cut = remaining.rfind(' ', 0, 900)
+                    if cut < 300:
+                        cut = 900
+                    chunk, remaining = remaining[:cut].strip(), remaining[cut:].strip()
+                if len(chunk) >= 20:
+                    passage_index += 1
+                    passages.append({
+                        'source_id': f's{file_index:02d}-p{passage_index:03d}',
+                        'source_file': filename,
+                        'excerpt': chunk,
+                    })
+    return passages
 
 
 def build_indicator_source_context(source_material):

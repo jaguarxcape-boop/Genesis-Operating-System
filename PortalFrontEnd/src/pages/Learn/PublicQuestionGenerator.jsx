@@ -3,6 +3,8 @@ import { AlertCircle } from 'lucide-react';
 import { API_BASE_URL } from '../../api/config';
 import { fetchCurriculumCatalog, fetchCurriculumTree } from '../../api/staff/lessons';
 import { useSound } from '../../hooks/useSound';
+import { Button } from '../../components/ui/Button';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from '../../components/ui/Dialog';
 import QuestionProjection from './QuestionProjection';
 import CurriculumSearchEngine from './CurriculumSearchEngine';
 import {
@@ -19,11 +21,11 @@ import {
   SAMPLE_TOPIC_TARGET, QUICK_START_STORAGE_KEY, DEFAULT_BLOOM_LEVELS, normalizeBloomLevels,
 } from './QuestionGenerator/constants';
 import { useQuestionGeneratorNav } from './QuestionGenerator/useQuestionGeneratorNav';
-import { useChoiceFlashObserver } from './QuestionGenerator/useChoiceFlashObserver';
 import QuestionProgressNav from './QuestionGenerator/QuestionProgressNav';
 import QuestionGeneratorLanding from './QuestionGenerator/QuestionGeneratorLanding';
 import SingleIndicatorDrilldown from './QuestionGenerator/SingleIndicatorDrilldown';
 import MockCurriculumPicker from './QuestionGenerator/MockCurriculumPicker';
+import MaterialUploadStep from './QuestionGenerator/MaterialUploadStep';
 import QuestionOptionsStep from './QuestionGenerator/QuestionOptionsStep';
 import PreGenerationReviewStep from './QuestionGenerator/PreGenerationReviewStep';
 import QuestionReviewStep from './QuestionGenerator/QuestionReviewStep';
@@ -80,8 +82,6 @@ async function request(url, options = {}) {
 
 export default function PublicQuestionGenerator({ onWorkflowStateChange, onGenerationStateChange }) {
   const { playNavigate, playSelect, playGenerate, playSuccess, playError, playClick } = useSound();
-  useChoiceFlashObserver();
-
   const [step, setStep] = useState(() => {
     try {
       const search = new URLSearchParams(window.location.search);
@@ -115,10 +115,12 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     try {
       const search = new URLSearchParams(window.location.search);
       const paramMode = search.get('mode');
-      if (paramMode === 'single' || paramMode === 'mock') return paramMode;
+      if (paramMode === 'single' || paramMode === 'mock' || paramMode === 'upload') return paramMode;
     } catch { /* URL parameters are optional. */ }
     return null;
   });
+  const [uploadedSource, setUploadedSource] = useState(null);
+  const [focusNote, setFocusNote] = useState('');
   const [singleStage, setSingleStage] = useState(() => {
     try {
       const search = new URLSearchParams(window.location.search);
@@ -213,7 +215,6 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   const headingRef = useRef(null);
   const errorRef = useRef(null);
   const generationDialogRef = useRef(null);
-  const generationConfirmDialogRef = useRef(null);
   const generationInFlightRef = useRef(false);
   const projectionPreparationRef = useRef(0);
   const editTextRef = useRef(null);
@@ -331,18 +332,31 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     : allIndicators.filter((item) => selectedIds.includes(item.id));
   const selectedCoverage = summarizeIndicatorCoverage(selectedIndicators);
 
-  const selectionValid = selectedIndicators.length > 0
-    && (mode !== 'mock' || (subject && level && wholeStrands.length > 0 && selectedIndicators.length <= 40));
+  const selectionValid = mode === 'upload'
+    ? Boolean(subject?.trim() && level?.trim() && uploadedSource?.content?.trim())
+    : selectedIndicators.length > 0
+      && (mode !== 'mock' || (subject && level && wholeStrands.length > 0 && selectedIndicators.length <= 40));
 
   const suggestedQuantity = suggestedQuestionCount(selectedIndicators.length);
   const defaultQuestionQuantity = mode === 'mock' ? suggestedQuantity : 5;
   const navigationSuggestedQuantity = suggestedQuantity;
-  const target = mode === 'single' ? indicator : mode === 'mock' && level && subject ? {
-    code: 'Multi-topic assessment',
-    description: 'Questions from your selected curriculum indicators',
-    level,
-    subject,
-  } : null;
+  const target = mode === 'single'
+    ? indicator
+    : mode === 'mock' && level && subject
+      ? {
+        code: 'Multi-topic assessment',
+        description: 'Questions from your selected curriculum indicators',
+        level,
+        subject,
+      }
+      : mode === 'upload' && level && subject && uploadedSource?.content
+        ? {
+          code: `${uploadedSource.files?.length || 1} uploaded file${(uploadedSource.files?.length || 1) === 1 ? '' : 's'}`,
+          description: (uploadedSource.files || []).join(', ') || 'Uploaded teaching materials',
+          level,
+          subject,
+        }
+        : null;
 
   const quantityInRange = quantity !== '' && Number.isInteger(Number(quantity))
     && Number(quantity) >= 1 && Number(quantity) <= 40;
@@ -356,7 +370,8 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   const subjectiveQuestionSuggestions = [5, 10, 15];
   const estimatedDurationMinutes = ({ 5: 20, 10: 40, 15: 60 })[Number(quantity)]
     || Math.max(10, Math.round((Number(quantity) * 4) / 5) * 5);
-  const subjectiveAllowed = ['mathematics', 'maths', 'math'].includes(String(subject || target?.subject || '').trim().toLowerCase())
+  const subjectiveAllowed = mode !== 'upload'
+    && ['mathematics', 'maths', 'math'].includes(String(subject || target?.subject || '').trim().toLowerCase())
     && /^Basic [1-6]$/i.test(String(level || target?.level || '').trim());
   const bloomValid = normalizeBloomLevels(bloom).length > 0;
   const hasCompleteClassContext = Boolean((subject || target?.subject) && (level || target?.level));
@@ -726,17 +741,6 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     dialog?.focus();
     return () => dialog?.close();
   }, [loading]);
-
-  useEffect(() => {
-    const dialog = generationConfirmDialogRef.current;
-    if (!showGenerationConfirm) {
-      dialog?.close();
-      return undefined;
-    }
-    dialog?.showModal();
-    dialog?.querySelector('button')?.focus();
-    return () => dialog?.close();
-  }, [showGenerationConfirm]);
 
   useEffect(() => {
     if (previousStep.current !== step) {
@@ -1372,9 +1376,21 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
         body: JSON.stringify({
           ...(recoveryIndicators
             ? { indicators: recoveryIndicators.map((item) => item.id) }
-            : mode === 'single' ? { indicator: indicator.id } : { indicators: selectedIndicators.map((item) => item.id) }),
+            : mode === 'upload'
+              ? {
+                source_material: {
+                  content: uploadedSource.content,
+                  files: uploadedSource.files || [],
+                  subject: subject.trim(),
+                  level: level.trim(),
+                  ...(focusNote.trim() ? { focus_note: focusNote.trim() } : {}),
+                },
+              }
+              : mode === 'single'
+                ? { indicator: indicator.id }
+                : { indicators: selectedIndicators.map((item) => item.id) }),
           quantity: safeQuantity, bloom_level: requestBloom, bloom_levels: requestBloomLevels, difficulty_level: requestDifficulty,
-          question_format: requestFormat,
+          question_format: mode === 'upload' ? 'multiple_choice' : requestFormat,
           ...(requestFormat === 'subjective' ? {
             part_layout: requestPartLayout,
             ...(requestSubquestionCount ? { subquestion_count: requestSubquestionCount } : {}),
@@ -1420,7 +1436,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
           ? [...(batch?.generation_runs || []), generationRun]
           : [generationRun],
         indicator: recovery ? (batch?.indicator || target) : target,
-        scope: recovery ? (batch?.scope || 'mock') : mode === 'single' ? 'indicator' : 'mock',
+        scope: recovery ? (batch?.scope || 'mock') : mode === 'single' ? 'indicator' : mode === 'upload' ? 'uploaded_material' : 'mock',
         question_format: requestFormat,
         ...(requestFormat === 'subjective' ? {
           part_layout: requestPartLayout,
@@ -1459,7 +1475,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             subquestion_count: requestSubquestionCount,
           } : {}),
           bloom_level: requestBloom, bloom_levels: requestBloomLevels, difficulty_level: requestDifficulty,
-          scope: recovery ? (batch?.scope || 'mock') : mode === 'single' ? 'indicator' : 'mock',
+          scope: recovery ? (batch?.scope || 'mock') : mode === 'single' ? 'indicator' : mode === 'upload' ? 'uploaded_material' : 'mock',
         });
       }
       playSuccess();
@@ -1702,6 +1718,25 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
           />
         )}
 
+        {!showHistory && step === 1 && mode === 'upload' && (
+          <MaterialUploadStep
+            headingRef={headingRef}
+            subjects={subjects}
+            subject={subject}
+            setSubject={setSubject}
+            level={level}
+            setLevel={setLevel}
+            uploadedSource={uploadedSource}
+            setUploadedSource={setUploadedSource}
+            focusNote={focusNote}
+            setFocusNote={setFocusNote}
+            showRequiredErrors={showSelectionErrors}
+            playSelect={playSelect}
+            playSuccess={playSuccess}
+            playError={playError}
+          />
+        )}
+
         {!showHistory && step === 2 && (
           <QuestionOptionsStep
             headingRef={headingRef}
@@ -1886,37 +1921,33 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
         phase={generationPhase}
         startedAt={generationStartedAt}
       />
-      <dialog
-        ref={generationConfirmDialogRef}
-        className="public-questions-bulk-dialog public-questions-generation-confirm"
-        aria-labelledby="generation-confirm-title"
-        aria-describedby="generation-confirm-description"
-        onCancel={(event) => {
-          event.preventDefault();
-          setShowGenerationConfirm(false);
-        }}
-      >
-        <p className="public-questions-kicker">FINAL GENERATION CHECK</p>
-        <h2 id="generation-confirm-title">Generate this question set?</h2>
-        <div id="generation-confirm-description" className="public-questions-bulk-summary">
-          <strong>{questionFormat === 'subjective' ? `Questions 1–${quantity}` : `${quantity} questions`} across {selectedIndicators.length} indicators</strong>
-          <p>Larger batches use more AI generation capacity. An exact cost is not available in this flow.</p>
-          <ul className="public-questions-confirm-coverage">
-            {selectedCoverage.map((group) => (
-              <li key={group.strand}>
-                <strong>{group.strand}</strong>
-                <span>{group.subStrands.map((sub) => `${sub.name} (${sub.count})`).join(' · ')}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="public-questions-bulk-actions">
-          <button type="button" onClick={() => setShowGenerationConfirm(false)}>Go back</button>
-          <button type="button" className="primary" onClick={confirmGeneration}>
-            {questionFormat === 'subjective' ? `Generate ${quantity}-question paper` : `Generate ${quantity} questions`}
-          </button>
-        </div>
-      </dialog>
+      <Dialog open={showGenerationConfirm} onOpenChange={(open) => setShowGenerationConfirm(open)}>
+        <DialogContent className="public-questions-bulk-dialog public-questions-generation-confirm">
+          <DialogTitle id="generation-confirm-title">Generate this question set?</DialogTitle>
+          <DialogDescription id="generation-confirm-description">
+            <div className="public-questions-bulk-summary">
+              <strong>{questionFormat === 'subjective' ? `Questions 1–${quantity}` : `${quantity} questions`} across {selectedIndicators.length} indicators</strong>
+              <p>Larger batches use more AI generation capacity. An exact cost is not available in this flow.</p>
+              <ul className="public-questions-confirm-coverage">
+                {selectedCoverage.map((group) => (
+                  <li key={group.strand}>
+                    <strong>{group.strand}</strong>
+                    <span>{group.subStrands.map((sub) => `${sub.name} (${sub.count})`).join(' · ')}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </DialogDescription>
+          <DialogFooter className="public-questions-bulk-actions">
+            <Button type="button" variant="outline" onClick={() => setShowGenerationConfirm(false)}>
+              Go back
+            </Button>
+            <Button type="button" onClick={confirmGeneration}>
+              {questionFormat === 'subjective' ? `Generate ${quantity}-question paper` : `Generate ${quantity} questions`}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }

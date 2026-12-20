@@ -2,10 +2,13 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import { studentGetReportCard, studentGetResults } from '../../api/student/student';
 import useTenantStore from '../../store/tenantStore';
-import { Lock, AlertCircle } from 'lucide-react';
+import { Lock, AlertCircle, ArrowLeft, Printer } from 'lucide-react';
 import GenesisLogo from '../../components/GenesisLogo';
 import AccessRestrictedCard from '../../components/Common/AccessRestrictedCard';
 import { PATHS } from '../../routes/paths';
+import { Button } from '../../components/ui/Button';
+import { Skeleton } from '../../components/ui/Skeleton';
+import { EmptyState } from '../../components/ui/EmptyState';
 import './StudentReportCard.css';
 import StandardClassicReportCard from './StandardClassicReportCard';
 
@@ -70,22 +73,26 @@ export default function StudentReportCard() {
     }
   };
 
-  if (loading) return (
-    <div className="report-loading">
-      <div className="modern-spinner"></div>
-      <p>Generating Official Report Sheet...</p>
-    </div>
-  );
+  if (loading) {
+    return (
+      <div className="mx-auto max-w-4xl space-y-4 p-6">
+        <Skeleton className="h-14 w-full" />
+        <Skeleton className="h-96 w-full" />
+      </div>
+    );
+  }
 
   if (withheldData) {
     return (
-      <AccessRestrictedCard
-        title="Access Restricted"
-        message={withheldData.message || "Your results are withheld due to outstanding fee arrears. Please settle your account to view your report card."}
-        balance={withheldData.balance}
-        financePath={PATHS.STUDENT.FINANCE}
-        onBack={() => navigate(-1)}
-      />
+      <div className="mx-auto max-w-3xl p-6">
+        <AccessRestrictedCard
+          title="Access Restricted"
+          message={withheldData.message || "Your results are withheld due to outstanding fee arrears. Please settle your account to view your report card."}
+          balance={withheldData.balance}
+          financePath={PATHS.STUDENT.FINANCE}
+          onBack={() => navigate(-1)}
+        />
+      </div>
     );
   }
 
@@ -93,23 +100,23 @@ export default function StudentReportCard() {
     const isLocked = error?.toLowerCase().includes('not been released') || error?.toLowerCase().includes('not released');
 
     return (
-      <div className="report-error-container">
-        <div className={`glass-card report-error-card ${isLocked ? 'locked' : ''}`}>
-          <div className="report-error-icon-wrapper">
-            <div className={`report-error-icon-circle ${isLocked ? 'bg-amber' : 'bg-slate'}`}>
-              {isLocked ? <Lock className="icon-amber" /> : <AlertCircle className="icon-slate" />}
-            </div>
-          </div>
-          <h3 className="report-error-title">
-            {isLocked ? 'Report Cards Pending' : 'Archive Access'}
-          </h3>
-          <p className="report-error-desc">
-            {isLocked
-              ? "Official report cards for this term are currently undergoing final auditing by the school administration and have not yet been released. Please check back later."
-              : (error?.includes('restricted') ? 'The portal is currently in rollover mode, but historical report cards remain accessible.' : error)}
-          </p>
-          <button onClick={() => navigate(-1)} className="btn-modern btn-full-width">Go Back</button>
-        </div>
+      <div className="mx-auto max-w-xl p-6">
+        <EmptyState
+          icon={isLocked ? Lock : AlertCircle}
+          title={isLocked ? 'Report Cards Pending' : 'Archive Access'}
+          description={
+            isLocked
+              ? 'Official report cards for this term are currently undergoing final auditing by the school administration and have not yet been released. Please check back later.'
+              : error?.includes('restricted')
+              ? 'The portal is currently in rollover mode, but historical report cards remain accessible.'
+              : error
+          }
+          action={
+            <Button variant="secondary" onClick={() => navigate(-1)}>
+              Go Back
+            </Button>
+          }
+        />
       </div>
     );
   }
@@ -122,10 +129,15 @@ export default function StudentReportCard() {
     <div className="report-container">
       {/* Action Bar (hidden in print) */}
       <div className="report-actions no-print">
-        <button onClick={() => navigate(-1)} className="btn-back" aria-label="Back to results archive">
-          <span className="icon" aria-hidden="true">←</span>
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => navigate(-1)}
+          aria-label="Back to results archive"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Back to Results</span>
-        </button>
+        </Button>
 
         <div className="action-center">
           <div className="term-switcher">
@@ -150,9 +162,10 @@ export default function StudentReportCard() {
         </div>
 
         <div className="action-right">
-          <button onClick={handlePrint} className="btn-print">
-            <span className="icon">🖨️</span> Print Official Report
-          </button>
+          <Button size="sm" onClick={handlePrint}>
+            <Printer className="h-4 w-4" aria-hidden="true" />
+            <span>Print Official Report</span>
+          </Button>
         </div>
       </div>
 

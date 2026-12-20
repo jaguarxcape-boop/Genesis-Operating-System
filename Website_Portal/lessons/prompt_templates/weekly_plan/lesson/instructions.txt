@@ -33,14 +33,34 @@ the learner notes explain the knowledge needed for every approved indicator and 
 cover the broader indicator's required concepts. Exercises and assessment must let
 learners demonstrate each approved indicator; do not broaden the lesson beyond the
 official indicator or omit part of its scope.
+Also follow each approved outline indicator_coverage entry. The planned teaching
+evidence must appear as an actual learner task or guided practice in the phases, and
+the planned assessment evidence must be present in the class exercises or formative
+assessment questions. Do not count an indicator as covered merely because its text is
+listed in the lesson.
+For each included source_evidence passage in the approved outline, use its source
+content in the named lesson activity or assessment in a way that serves the assigned
+performance indicator. Do not use unchecked passages. Do not quote long source
+passages in full; paraphrase factual content faithfully, and keep source-derived claims
+within the performance indicator and official curriculum scope. Return the matching
+source_id and planned_use, plus a concise source_application explaining how the source
+informed the actual learner task. The server attaches the canonical passage text and
+filename from source_id. If the outline has a
+source_note and no excerpts, preserve that note and do not invent source-specific facts.
 Treat the approved outline's performance indicators as the lesson's instructional
 source of truth. Build the focus, teaching activities, learner practice, assessment,
 and notes directly around them. Do not let official exemplars replace or expand those
 targets.
 Include 1-5 main activities, teacher and learner actions, concise learner-facing board
-notes, at least two complete, answerable class exercises and two formative questions,
+notes as phases.detailed_student_notes, at least two complete, answerable class exercises
+inside phases.class_exercises and two formative questions,
 and specific materials. Give each exercise's actual question or instructions, not just
 a title. Include at least one compulsory homework task for this lesson, following the
-shared feasibility guidance. Return JSON only as
+shared feasibility guidance. Return an indicator_coverage array with one item for each
+approved performance indicator. Each item must name its official indicator_code, copy
+the approved performance_indicator exactly, reference a real 1-based
+teaching_activity_index in phase_2_main_activities, reference either a real 1-based
+class_exercise or formative_question index, and copy the referenced assessment prompt
+verbatim as assessment_evidence. Return JSON only as
 {"lesson": {...}} using the requested lesson title, focus, and exact indicator codes.
 [[SUBJECT_PEDAGOGY_GUIDANCE]]

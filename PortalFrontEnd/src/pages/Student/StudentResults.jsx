@@ -1,190 +1,249 @@
-import { studentGetResults } from '../../api/student/student'
-import { Link, useNavigate } from 'react-router-dom'
-import { PATHS } from '../../routes/paths'
-import { BookOpen, Calendar, FileText, ChevronRight, Lock, ShieldCheck, Wallet, ArrowRight } from 'lucide-react'
-import AccessRestrictedCard from '../../components/Common/AccessRestrictedCard'
-import './StudentResults.css'
-import { useState, useEffect } from 'react'
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { AlertCircle, BookOpen, Calendar, ChevronRight, FileText, ShieldCheck } from 'lucide-react';
+import { studentGetResults } from '../../api/student/student';
+import { PATHS } from '../../routes/paths';
+import AccessRestrictedCard from '../../components/Common/AccessRestrictedCard';
+import { PageHeader } from '../../components/ui/PageHeader';
+import { Card, CardContent } from '../../components/ui/Card';
+import { Badge } from '../../components/ui/Badge';
+import { Button } from '../../components/ui/Button';
+import { Skeleton } from '../../components/ui/Skeleton';
+import { EmptyState } from '../../components/ui/EmptyState';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '../../components/ui/Table';
+import { fadeSlideUp, staggerContainer, staggerItem } from '../../motion/presets';
+
+function gradeBadgeVariant(grade) {
+  const g = String(grade || '').charAt(0).toUpperCase();
+  if (g === 'A' || g === '1') return 'success';
+  if (g === 'B' || g === '2' || g === '3') return 'accent';
+  if (g === 'C' || g === '4' || g === '5' || g === '6') return 'warning';
+  if (g === 'D' || g === 'E' || g === 'F' || g === '7' || g === '8' || g === '9') return 'danger';
+  return 'default';
+}
 
 export default function StudentResults() {
-  const navigate = useNavigate()
-  const [data, setData] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
-  const [withheldData, setWithheldData] = useState(null)
+  const navigate = useNavigate();
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [withheldData, setWithheldData] = useState(null);
 
   useEffect(() => {
     const fetchResults = async () => {
       try {
-        setLoading(true)
-        const response = await studentGetResults()
-        setData(response)
+        setLoading(true);
+        const response = await studentGetResults();
+        setData(response);
       } catch (err) {
         if (err.status === 403 && err.data?.withheld) {
-          setWithheldData(err.data)
+          setWithheldData(err.data);
         } else {
-          setError(err.message)
+          setError(err.message);
         }
       } finally {
-        setLoading(false)
+        setLoading(false);
       }
-    }
-    fetchResults()
-  }, [])
+    };
+    fetchResults();
+  }, []);
 
   if (loading) {
     return (
-      <div className="results-loading-container">
-        <div className="modern-spinner"></div>
-        <p>Retrieving your academic history...</p>
+      <div className="mx-auto max-w-6xl space-y-6">
+        <Skeleton className="h-24 w-full" />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Skeleton className="h-28 w-full" />
+          <Skeleton className="h-28 w-full" />
+        </div>
+        <Skeleton className="h-64 w-full" />
       </div>
-    )
+    );
   }
 
   if (error || withheldData) {
     return (
-      <div className="results-error-container">
+      <div className="mx-auto max-w-3xl py-6">
         {withheldData ? (
           <AccessRestrictedCard
             title="Access Restricted"
-            message={withheldData.message || "Your results are withheld due to outstanding fee arrears. Please settle your account to view your report card."}
+            message={
+              withheldData.message ||
+              'Your results are withheld due to outstanding fee arrears. Please settle your account to view your report card.'
+            }
             balance={withheldData.balance}
             financePath={PATHS.STUDENT.FINANCE}
             onBack={() => navigate(-1)}
           />
         ) : (
-          <div className="error-card">
-            <h2>Archive Access</h2>
-            <p>{error.includes('restricted') ? 'The portal is currently in rollover mode, but you can still view your historical archives.' : error}</p>
-            <button onClick={() => window.location.reload()} className="btn-retry">Retry Load</button>
-          </div>
+          <EmptyState
+            icon={AlertCircle}
+            title="Archive Access"
+            description={
+              error.includes('restricted')
+                ? 'The portal is currently in rollover mode, but you can still view your historical archives.'
+                : error
+            }
+            action={
+              <Button variant="secondary" onClick={() => window.location.reload()}>
+                Retry Load
+              </Button>
+            }
+          />
         )}
       </div>
-    )
+    );
   }
 
-  const academicYears = data?.years || []
-  const summary = data?.summary || { total_subjects: 0, years_on_record: 0 }
+  const academicYears = data?.years || [];
+  const summary = data?.summary || { total_subjects: 0, years_on_record: 0 };
 
   return (
-    <div className="student-results">
-      {/* Hero Section */}
-      <div className="results-hero">
-        <div className="hero-content">
-          <p className="summary-tag">Academic Summary</p>
-          <h1>Results Archive</h1>
-          <p className="hero-subtext">
-            Consolidated results for every term with completed scores.
-          </p>
-        </div>
-      </div>
+    <motion.div
+      variants={fadeSlideUp}
+      initial="initial"
+      animate="animate"
+      className="mx-auto max-w-6xl space-y-6"
+    >
+      <PageHeader
+        eyebrow="Academic Summary"
+        title="Results Archive"
+        description="Consolidated results for every term with completed scores."
+      />
 
-      {/* Summary Stats */}
-      <div className="results-stats">
-        <div className="results-stat-card neu-card">
-          <div className="stat-icon-wrap teal">
-            <BookOpen size={24} />
-          </div>
-          <div className="stat-content">
-            <div className="neu-stat__label">TOTAL SUBJECTS TAKEN</div>
-            <div className="neu-stat__value">{summary.total_subjects}</div>
-            <p className="stat-desc">Unique subjects studied across all years.</p>
-          </div>
-        </div>
-        <div className="results-stat-card neu-card">
-          <div className="stat-icon-wrap indigo">
-            <Calendar size={24} />
-          </div>
-          <div className="stat-content">
-            <div className="neu-stat__label">YEARS ON RECORD</div>
-            <div className="neu-stat__value">{summary.years_on_record}</div>
-            <p className="stat-desc">Academic history from enrollment to date.</p>
-          </div>
-        </div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <Card>
+          <CardContent className="flex items-center gap-4 p-5">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[var(--radius-lg)] bg-accent-soft text-accent">
+              <BookOpen className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
+            </div>
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-fg-muted">
+                Total Subjects Taken
+              </p>
+              <p className="font-display text-2xl font-bold text-fg-primary">
+                {summary.total_subjects}
+              </p>
+              <p className="text-xs text-fg-muted">Unique subjects studied across all years.</p>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="flex items-center gap-4 p-5">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[var(--radius-lg)] bg-gold-soft text-gold">
+              <Calendar className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
+            </div>
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-fg-muted">
+                Years on Record
+              </p>
+              <p className="font-display text-2xl font-bold text-fg-primary">
+                {summary.years_on_record}
+              </p>
+              <p className="text-xs text-fg-muted">Academic history from enrollment to date.</p>
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
       {academicYears.length === 0 ? (
-        <section className="results-empty-state glass-card">
-          <div className="empty-icon-wrap">
-            <ShieldCheck size={30} />
-          </div>
-          <h2>No archived results yet</h2>
-          <p>
-            Completed term results will appear here once your teachers and administration publish them.
-          </p>
-        </section>
-      ) : academicYears.map((yearGroup, yIdx) => (
-        <div key={yIdx} className="academic-year-group">
-          <h2 className="year-header">
-            <span className="year-dot"></span>
-            {yearGroup.year} Academic Year
-          </h2>
+        <EmptyState
+          icon={ShieldCheck}
+          title="No archived results yet"
+          description="Completed term results will appear here once your teachers and administration publish them."
+        />
+      ) : (
+        <motion.div
+          variants={staggerContainer}
+          initial="initial"
+          animate="animate"
+          className="space-y-8"
+        >
+          {academicYears.map((yearGroup, yIdx) => (
+            <motion.section key={yIdx} variants={staggerItem} className="space-y-4">
+              <h2 className="flex items-center gap-2 font-display text-lg font-bold text-fg-primary">
+                <span className="h-2.5 w-2.5 rounded-full bg-accent" aria-hidden="true" />
+                <span>{yearGroup.year} Academic Year</span>
+              </h2>
 
-          <div className="year-content">
-            {yearGroup.terms.map((termGroup, tIdx) => (
-              <section key={tIdx} className="results-detail-panel glass-card">
-                <div className="panel-header">
-                  <div className="term-info-bundle">
-                    <div className="term-indicator">{termGroup.term_name.toUpperCase()}</div>
-                    <div className="term-details">
-                      <h3>{termGroup.term_name}</h3>
-                      <span className={`term-status-chip ${termGroup.completion_status === 'ongoing' ? 'is-ongoing' : 'is-completed'}`}>
-                        {termGroup.completion_status === 'ongoing' ? 'Session Ongoing' : 'Completed Archive'}
-                      </span>
-                    </div>
-                  </div>
+              <div className="space-y-4">
+                {yearGroup.terms.map((termGroup, tIdx) => (
+                  <Card key={tIdx}>
+                    <CardContent className="space-y-4 p-5">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="space-y-1">
+                          <h3 className="font-display text-base font-semibold text-fg-primary">
+                            {termGroup.term_name}
+                          </h3>
+                          <Badge
+                            variant={
+                              termGroup.completion_status === 'ongoing' ? 'warning' : 'success'
+                            }
+                          >
+                            {termGroup.completion_status === 'ongoing'
+                              ? 'Session Ongoing'
+                              : 'Completed Archive'}
+                          </Badge>
+                        </div>
 
-                  <div className="panel-actions">
-                    <button
-                      className="btn-report-card-premium"
-                      onClick={() => navigate(PATHS.STUDENT.REPORT_CARD(termGroup.term_id))}
-                    >
-                      <FileText size={18} />
-                      <span>Official Report Card</span>
-                    </button>
-                  </div>
-                </div>
+                        <Button
+                          variant="soft"
+                          size="sm"
+                          onClick={() => navigate(PATHS.STUDENT.REPORT_CARD(termGroup.term_id))}
+                        >
+                          <FileText className="h-4 w-4" aria-hidden="true" />
+                          <span>Official Report Card</span>
+                        </Button>
+                      </div>
 
-                <div className="table-responsive-premium">
-                  <table className="results-table-modern">
-                    <thead>
-                      <tr>
-                        <th>Subject</th>
-                        <th className="text-center">Score</th>
-                        <th className="text-center">Grade</th>
-                        <th className="text-right">Action</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {termGroup.results.map((res, rIdx) => (
-                        <tr key={rIdx}>
-                          <td className="subject-cell" data-label="Subject">
-                            <div className="subject-info">
-                              <span className="subject-name">{res.subject}</span>
-                            </div>
-                          </td>
-                          <td className="score-cell text-center" data-label="Score">
-                            <span className="score-val">{res.total != null ? res.total.toFixed(1) : '—'}</span>
-                          </td>
-                          <td className="grade-cell text-center" data-label="Grade">
-                            <span className={`grade-chip grade-${res.grade.charAt(0).toLowerCase()}`}>
-                              {res.grade}
-                            </span>
-                          </td>
-                          <td className="action-cell text-right" data-label="Action">
-                            <ChevronRight size={16} className="table-arrow" />
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </section>
-            ))}
-          </div>
-        </div>
-      ))}
-    </div>
-  )
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead>Subject</TableHead>
+                            <TableHead className="text-center">Score</TableHead>
+                            <TableHead className="text-center">Grade</TableHead>
+                            <TableHead className="text-right">Details</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {termGroup.results.map((res, rIdx) => (
+                            <TableRow key={rIdx}>
+                              <TableCell className="font-medium text-fg-primary">
+                                {res.subject}
+                              </TableCell>
+                              <TableCell className="text-center font-mono">
+                                {res.total != null ? res.total.toFixed(1) : '—'}
+                              </TableCell>
+                              <TableCell className="text-center">
+                                <Badge variant={gradeBadgeVariant(res.grade)}>{res.grade}</Badge>
+                              </TableCell>
+                              <TableCell className="text-right">
+                                <ChevronRight
+                                  className="ml-auto h-4 w-4 text-fg-muted"
+                                  aria-hidden="true"
+                                />
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </motion.section>
+          ))}
+        </motion.div>
+      )}
+    </motion.div>
+  );
 }
-

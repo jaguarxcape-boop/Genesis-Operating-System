@@ -22,6 +22,7 @@ from ..models import (
 )
 from ..rate_limits import ai_rate_limit_response
 from ..outcomes import (
+    deduplicate_performance_indicators,
     normalize_lesson_performance_indicators,
     validate_performance_indicators_against_context,
 )
@@ -51,6 +52,7 @@ logger = logging.getLogger('portal')
 
 def _normalize_plan_performance_indicators(
     parsed_plan, *, cover_all_exemplars, maximum_overview_indicators=5,
+    maximum_session_indicators=4,
 ):
     overview = parsed_plan.get('lesson_overview')
     if isinstance(overview, dict) and not cover_all_exemplars:
@@ -65,7 +67,7 @@ def _normalize_plan_performance_indicators(
             try:
                 day['performance_indicators'] = normalize_lesson_performance_indicators(
                     day.get('performance_indicators'),
-                    maximum=4,
+                    maximum=maximum_session_indicators,
                     repair_generated_verbs=True,
                 )
             except ValueError as exc:
@@ -90,6 +92,38 @@ def _normalize_plan_performance_indicators(
                 )
             except ValueError as exc:
                 raise ValueError(f'Exemplar lesson {exemplar_index}: {exc}') from exc
+
+    if cover_all_exemplars:
+        outcome_values = [
+            outcome
+            for lesson in parsed_plan.get('exemplar_lessons', [])
+            if isinstance(lesson, dict)
+            for outcome in lesson.get('performance_indicators', [])
+            if isinstance(outcome, str)
+        ]
+    else:
+        outcome_values = []
+        if isinstance(overview, dict):
+            outcome_values.extend(
+                item for item in overview.get('performance_indicators', [])
+                if isinstance(item, str)
+            )
+        outcome_values.extend(
+            outcome
+            for day in parsed_plan.get('teaching_days', [])
+            if isinstance(day, dict)
+            for outcome in day.get('performance_indicators', [])
+            if isinstance(outcome, str)
+        )
+    distinct_outcomes = {
+        re.sub(r'\s+', ' ', outcome.strip().rstrip('.!?')).casefold()
+        for outcome in outcome_values if outcome.strip()
+    }
+    if len(distinct_outcomes) > maximum_overview_indicators:
+        raise ValueError(
+            'A curriculum indicator can have at most '
+            f'{maximum_overview_indicators} distinct performance indicators.'
+        )
 
 
 class AILessonPlanView(WeeklyPlanMixin, PlanGuardsMixin, DeterministicPlanMixin, ExemplarCoverageMixin, APIView):
@@ -284,11 +318,6 @@ class AILessonPlanView(WeeklyPlanMixin, PlanGuardsMixin, DeterministicPlanMixin,
                 return Response({'error': str(exc)}, status=status.HTTP_400_BAD_REQUEST)
 
         if request.data.get('weekly_plan') is True:
-            if requested_artifact_type == 'indicator_based_lesson':
-                return Response(
-                    {'error': 'Indicator-based lessons are single lessons and cannot be generated as weekly plans.'},
-                    status=status.HTTP_400_BAD_REQUEST,
-                )
             if doc_type != GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN:
                 return Response(
                     {'error': 'Weekly planning is available for lesson plans, not learner notes.'},
@@ -331,6 +360,11 @@ class AILessonPlanView(WeeklyPlanMixin, PlanGuardsMixin, DeterministicPlanMixin,
         cover_all_exemplars = _coverage_plan_is_requested(
             request.data.get('exemplar_scope'), exemplars,
         )
+        if cover_all_exemplars and len(exemplars) > 5:
+            return Response(
+                {'error': 'A single curriculum indicator can have at most 5 performance indicators. Select fewer exemplars or split this coverage plan.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         artifact_type = request.data.get('artifact_type')
         if artifact_type not in (None, 'coverage_plan', 'indicator_based_lesson'):
             return Response(
@@ -364,6 +398,11 @@ class AILessonPlanView(WeeklyPlanMixin, PlanGuardsMixin, DeterministicPlanMixin,
         approved_performance_indicators_by_exemplar = []
         raw_exemplar_indicators = request.data.get('approved_performance_indicators_by_exemplar')
         if artifact_type == 'coverage_plan' and raw_exemplar_indicators is not None:
+            if isinstance(raw_exemplar_indicators, list) and len(raw_exemplar_indicators) > 5:
+                return Response(
+                    {'error': 'A curriculum indicator can have at most 5 performance indicators. Remove some exemplar outcomes before continuing.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
             if not isinstance(raw_exemplar_indicators, list) or len(raw_exemplar_indicators) != len(exemplars):
                 return Response(
                     {'error': 'Provide exactly one performance indicator per official exemplar, in curriculum order, or clear them to have AI draft the outcomes.'},
@@ -473,8 +512,60 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                 )
             except ValueError as exc:
                 return Response({'error': str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        existing_performance_indicators = request.data.get(
+            'existing_performance_indicators', [],
+        )
+        if existing_performance_indicators is None:
+            existing_performance_indicators = []
+        if (
+            not isinstance(existing_performance_indicators, list)
+            or len(existing_performance_indicators) > 5
+            or any(
+                not isinstance(item, str) or len(item.strip()) > 1000
+                for item in existing_performance_indicators
+            )
+        ):
+            return Response(
+                {'error': 'Existing performance indicators must be a list of at most 5 text outcomes, each 1,000 characters or fewer.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        existing_performance_indicators = [
+            re.sub(r'\s+', ' ', item.strip())
+            for item in existing_performance_indicators
+            if item.strip()
+        ]
+        if len(existing_performance_indicators) > 5:
+            return Response(
+                {'error': 'Each curriculum indicator can have at most 5 performance indicators. Remove some before generating more.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        max_additional_performance_indicators = request.data.get(
+            'max_additional_performance_indicators', 5,
+        )
+        if (
+            isinstance(max_additional_performance_indicators, bool)
+            or not isinstance(max_additional_performance_indicators, int)
+            or not 0 <= max_additional_performance_indicators <= 5
+        ):
+            return Response(
+                {'error': 'The additional performance-indicator limit must be a whole number from 0 to 5.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        max_additional_performance_indicators = min(
+            max_additional_performance_indicators,
+            5 - len(existing_performance_indicators),
+        )
         preparing_indicator_based_lesson = request.data.get('prepare_indicator_based_lesson_indicators') is True
         if suggest_indicators or request.data.get('prepare_learner_notes_indicators') is True or preparing_indicator_based_lesson:
+            if max_additional_performance_indicators <= 0:
+                return Response(
+                    {'error': (
+                        'This curriculum indicator already has 5 performance indicators. Remove some before generating more.'
+                        if len(existing_performance_indicators) >= 5
+                        else 'No additional performance indicators were requested.'
+                    )},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
             if not suggest_indicators:
                 if preparing_indicator_based_lesson and (
                     artifact_type != 'indicator_based_lesson' or
@@ -498,7 +589,13 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                 )
             prompt = render_prompt(
                 'learner_notes/performance_indicators/request.txt',
-                {'NACCA_CONTEXT': indicator_context},
+                {
+                    'NACCA_CONTEXT': indicator_context,
+                    'MAX_ADDITIONAL_PERFORMANCE_INDICATORS': max_additional_performance_indicators,
+                    'EXISTING_PERFORMANCE_INDICATORS': json.dumps(
+                        existing_performance_indicators, ensure_ascii=False,
+                    ),
+                },
             )
             instructions = render_prompt(
                 'learner_notes/performance_indicators/instructions.txt',
@@ -518,9 +615,24 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                 return rate_limit_response
             try:
                 performance_indicators = normalize_lesson_performance_indicators(
-                    (draft or {}).get('performance_indicators'), minimum=1, maximum=5,
+                    (draft or {}).get('performance_indicators'),
+                    minimum=0 if existing_performance_indicators else 1,
+                    maximum=5,
                     repair_generated_verbs=True,
                 )
+                performance_indicators, duplicate_indicators_removed = (
+                    deduplicate_performance_indicators(
+                        performance_indicators,
+                        existing=existing_performance_indicators,
+                    )
+                )
+                if len(performance_indicators) > max_additional_performance_indicators:
+                    overflow = performance_indicators[max_additional_performance_indicators:]
+                    performance_indicators = performance_indicators[:max_additional_performance_indicators]
+                    duplicate_indicators_removed.extend({
+                        'indicator': item,
+                        'kept_indicator': 'maximum additional indicator limit',
+                    } for item in overflow)
                 performance_indicators, rejected_indicators = validate_performance_indicators_against_context(
                     performance_indicators,
                     '\n'.join(filter(None, [
@@ -534,6 +646,16 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                         rejected_indicators,
                     )
                 if not performance_indicators:
+                    if existing_performance_indicators:
+                        return Response(
+                            {
+                                'performance_indicators': [],
+                                'duplicate_indicators_removed': duplicate_indicators_removed,
+                                'message': 'The existing outcomes already cover the distinct learning targets supported by this curriculum indicator.',
+                                'provider': provider,
+                            },
+                            status=status.HTTP_200_OK,
+                        )
                     raise ValueError('No suggested indicators were supported by the official curriculum context.')
             except (ValueError, TypeError, AttributeError):
                 logger.warning("NVIDIA returned invalid performance indicators for %s", indicator.code)
@@ -542,7 +664,11 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                     status=status.HTTP_503_SERVICE_UNAVAILABLE,
                 )
             return Response(
-                {'performance_indicators': performance_indicators, 'provider': provider},
+                {
+                    'performance_indicators': performance_indicators,
+                    'duplicate_indicators_removed': duplicate_indicators_removed,
+                    'provider': provider,
+                },
                 status=status.HTTP_200_OK,
             )
 
@@ -1004,6 +1130,7 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                     parsed_plan,
                     cover_all_exemplars=cover_all_exemplars,
                     maximum_overview_indicators=1 if artifact_type == 'coverage_plan' else 5,
+                    maximum_session_indicators=5 if artifact_type == 'indicator_based_lesson' else 4,
                 )
             except ValueError as exc:
                 logger.warning(

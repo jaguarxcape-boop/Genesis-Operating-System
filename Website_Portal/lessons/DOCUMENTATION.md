@@ -359,7 +359,7 @@ All routes under `/api/lessons/` (declared in [`lessons/urls.py`](file:///c:/Use
 
 The staff and public source-extraction routes accept multipart form data with one or
 more `files` fields. The supported formats are PDF, DOCX, JPG, and PNG; each request
-accepts up to two PDF/DOCX documents and ten JPG/PNG images, each no larger than 10 MB.
+accepts up to two PDF/DOCX documents and twenty JPG/PNG images, each no larger than 10 MB.
 PDFs are limited to 25 pages,
 and combined extracted text is limited to 100,000 characters for review. This extraction
 limit matches the 100,000-character limit on teacher-provided source text accepted by

@@ -5,10 +5,16 @@ Use this lesson JSON shape. The zeroes below are integer placeholders; replace t
 with positive whole-number minutes whose sum equals the full available duration:
 {"title":"...","focus":"...","indicator_codes":["..."],
 "planned_duration_minutes":[[DURATION_MINUTES]],"performance_indicators":["..."],
+"indicator_coverage":[{"indicator_code":"...","performance_indicator":"...",
+"teaching_activity_index":1,"assessment_type":"class_exercise",
+"assessment_index":1,"assessment_evidence":"exact matching exercise question",
+"source_evidence":[{"source_id":"exact source passage ID from the approved outline","planned_use":"example"}],
+"source_application":"how the source excerpt informs the learner task"}],
 "teaching_learning_materials":["..."],"phases":{
 "phase_1_starter":{"duration_minutes":0,"teacher_activities":"...","learner_activities":"..."},
 "phase_2_main_activities":[{"title":"...","duration_minutes":0,
 "teacher_activities":"...","learner_activities":"...","core_competencies_applied":[]}],
+"detailed_student_notes":{"title":"Board notes for learners","sections":[{"heading":"...","points":["concise, accurate learner-facing note"]}]},
 "class_exercises":["complete learner-facing question or task 1, answerable in an exercise book","complete learner-facing question or task 2, with enough information to answer"],
 "phase_3_reflection":{"duration_minutes":0,"summary_plenary":"...",
 "formative_assessment_questions":["...","..."],"homework_or_project":["required short, clear, independently doable homework question or task linked to this lesson"]}}}.

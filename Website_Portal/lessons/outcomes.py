@@ -1,13 +1,14 @@
 """Formatting and validation for lesson-sized, observable learner outcomes."""
 
 import re
+from difflib import SequenceMatcher
 
 
 OBSERVABLE_ACTION_VERBS = {
     'act', 'add', 'analyse', 'analyze', 'apply', 'arrange', 'assemble', 'build',
     'calculate', 'categorise', 'categorize', 'check', 'choose', 'cite', 'classify',
     'collect', 'compare', 'complete', 'compose', 'compute', 'conduct', 'construct',
-    'contrast', 'convert', 'create', 'demonstrate', 'derive', 'describe', 'design',
+    'contrast', 'convert', 'create', 'define', 'demonstrate', 'derive', 'describe', 'design',
     'determine', 'differentiate', 'discuss', 'divide', 'draw', 'estimate', 'evaluate', 'examine',
     'execute', 'exemplify', 'explain', 'extract', 'factor', 'generate', 'graph',
     'group', 'identify', 'illustrate', 'infer', 'interpret', 'investigate', 'judge',
@@ -32,6 +33,66 @@ GENERATED_VERB_REPLACEMENTS = {
     'learn': 'demonstrate',
     'understand': 'explain',
 }
+
+_OUTCOME_COMPARISON_STOP_WORDS = {
+    'a', 'an', 'and', 'as', 'at', 'by', 'for', 'from', 'in', 'into', 'of', 'on',
+    'or', 'the', 'their', 'this', 'to', 'using', 'with', 'learners', 'can',
+}
+
+
+def deduplicate_performance_indicators(values, *, existing=None, threshold=0.82):
+    """Drop exact and very close repeated outcomes while preserving their first wording.
+
+    This is a conservative guard for repeated AI drafts. It catches duplicate wording
+    even when punctuation or the opening action verb changes; the prompt remains
+    responsible for broader pedagogical overlap that text similarity cannot prove.
+    """
+    if not isinstance(values, list):
+        return values, []
+
+    kept = []
+    comparison_set = [value for value in (existing or []) if isinstance(value, str)]
+    removed = []
+    for value in values:
+        if not isinstance(value, str):
+            kept.append(value)
+            continue
+        normalized = re.sub(r'[^a-z0-9]+', ' ', value.casefold()).strip()
+        body = re.sub(r'^learners can\s+', '', normalized)
+        body_tokens = [
+            token for token in body.split()
+            if token not in _OUTCOME_COMPARISON_STOP_WORDS
+        ]
+        duplicate_of = None
+        for candidate in [*comparison_set, *kept]:
+            if not isinstance(candidate, str):
+                continue
+            candidate_normalized = re.sub(r'[^a-z0-9]+', ' ', candidate.casefold()).strip()
+            candidate_body = re.sub(r'^learners can\s+', '', candidate_normalized)
+            candidate_tokens = [
+                token for token in candidate_body.split()
+                if token not in _OUTCOME_COMPARISON_STOP_WORDS
+            ]
+            if normalized == candidate_normalized:
+                duplicate_of = candidate
+                break
+            left, right = set(body_tokens), set(candidate_tokens)
+            token_similarity = (
+                len(left & right) / len(left | right)
+                if left or right else 1.0
+            )
+            sequence_similarity = SequenceMatcher(
+                None, ' '.join(body_tokens), ' '.join(candidate_tokens),
+            ).ratio()
+            if max(token_similarity, sequence_similarity) >= threshold:
+                duplicate_of = candidate
+                break
+        if duplicate_of is None:
+            kept.append(value)
+            comparison_set.append(value)
+        else:
+            removed.append({'indicator': value, 'kept_indicator': duplicate_of})
+    return kept, removed
 
 
 def normalize_lesson_performance_indicator(value, *, repair_generated_verb=False):

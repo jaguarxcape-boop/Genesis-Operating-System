@@ -1,62 +1,154 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
+import { motion } from 'framer-motion';
 import {
-  AlertCircle, Archive, ArrowLeft, ChevronDown, ChevronRight, Download, Pencil, Presentation,
+  AlertCircle,
+  Archive,
+  ArrowLeft,
+  ChevronDown,
+  ChevronRight,
+  Download,
+  Pencil,
+  Presentation,
 } from 'lucide-react';
 import {
-  cloneSubjectiveParts, isValidSubjectiveQuestion, updateSubjectivePart,
+  cloneSubjectiveParts,
+  isValidSubjectiveQuestion,
+  updateSubjectivePart,
 } from './subjectiveQuestionUtils';
 import MathContent from '../MathContent';
+import { Button } from '../../../components/ui/Button';
+import { Badge } from '../../../components/ui/Badge';
+import { Card, CardContent } from '../../../components/ui/Card';
+import { Input } from '../../../components/ui/Input';
+import { Textarea } from '../../../components/ui/Textarea';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '../../../components/ui/DropdownMenu';
+import { fadeSlideUp } from '../../../motion/presets';
+import { cn } from '../../../lib/utils';
 
-function SubjectiveQuestionEditor({ question, index, draft, setDraft }) {
-  const updatePart = (path, updater) => setDraft((current) => {
-    const subQuestions = updateSubjectivePart(current.sub_questions, path, updater);
-    return { ...current, sub_questions: subQuestions };
-  });
+function SubjectiveQuestionEditor({ index, draft, setDraft }) {
+  const updatePart = (path, updater) =>
+    setDraft((current) => {
+      const subQuestions = updateSubjectivePart(current.sub_questions, path, updater);
+      return { ...current, sub_questions: subQuestions };
+    });
 
   const renderPart = (part, path, depth) => {
     const id = `${index}-${path.join('-')}`;
     const children = Array.isArray(part.sub_questions) ? part.sub_questions : [];
     return (
-      <fieldset key={id} className={`public-questions-subjective-edit-part depth-${depth}`}>
-        <legend>({part.label})</legend>
-        <label htmlFor={`subjective-prompt-${id}`}>{children.length ? 'Part instructions' : 'Question prompt'}</label>
-        <textarea id={`subjective-prompt-${id}`} value={part.prompt_text}
-          onChange={(event) => updatePart(path, (item) => ({ ...item, prompt_text: event.target.value }))} />
+      <fieldset
+        key={id}
+        className={cn(
+          'space-y-3 rounded-[var(--radius-md)] border border-border-subtle bg-surface-sunken/50 p-3.5',
+          depth > 0 && 'ml-3'
+        )}
+      >
+        <legend className="px-1 font-mono text-xs font-bold text-accent">({part.label})</legend>
+        <div className="space-y-1.5">
+          <label
+            htmlFor={`subjective-prompt-${id}`}
+            className="block text-xs font-semibold text-fg-secondary"
+          >
+            {children.length ? 'Part instructions' : 'Question prompt'}
+          </label>
+          <Textarea
+            id={`subjective-prompt-${id}`}
+            value={part.prompt_text}
+            onChange={(event) =>
+              updatePart(path, (item) => ({ ...item, prompt_text: event.target.value }))
+            }
+          />
+        </div>
         {children.length ? (
-          <>
-            <div className="public-questions-subjective-edit-children">
-              {children.map((child, childIndex) => renderPart(child, [...path, childIndex], depth + 1))}
-            </div>
-          </>
-        ) : (
-          <>
-            <label htmlFor={`subjective-answer-${id}`}>Model answer</label>
-            <textarea id={`subjective-answer-${id}`} value={part.model_answer}
-              onChange={(event) => updatePart(path, (item) => ({ ...item, model_answer: event.target.value }))} />
-            <label>
-              <input type="checkbox" checked={Boolean(part.requires_diagram)}
-                onChange={(event) => updatePart(path, (item) => ({ ...item, requires_diagram: event.target.checked }))} />
-              Requires a diagram
-            </label>
-            {part.requires_diagram && (
-              <>
-                <label htmlFor={`subjective-diagram-${id}`}>Diagram description</label>
-                <textarea id={`subjective-diagram-${id}`} value={part.diagram_spec || ''}
-                  onChange={(event) => updatePart(path, (item) => ({ ...item, diagram_spec: event.target.value }))} />
-              </>
+          <div className="space-y-3">
+            {children.map((child, childIndex) =>
+              renderPart(child, [...path, childIndex], depth + 1)
             )}
-            <h4>Marking guidance</h4>
-            {(part.marking_guidance?.steps || []).map((mark, markIndex) => (
-              <div key={markIndex} className="public-questions-marking-step-edit">
-                <label htmlFor={`subjective-step-${id}-${markIndex}`}>Step {markIndex + 1}</label>
-                <textarea id={`subjective-step-${id}-${markIndex}`} value={mark.description}
-                  onChange={(event) => updatePart(path, (item) => ({
-                    ...item,
-                    marking_guidance: { ...item.marking_guidance, steps: item.marking_guidance.steps.map((step, j) => j === markIndex ? { ...step, description: event.target.value } : step) },
-                  }))} />
+          </div>
+        ) : (
+          <div className="space-y-3">
+            <div className="space-y-1.5">
+              <label
+                htmlFor={`subjective-answer-${id}`}
+                className="block text-xs font-semibold text-fg-secondary"
+              >
+                Model answer
+              </label>
+              <Textarea
+                id={`subjective-answer-${id}`}
+                value={part.model_answer}
+                onChange={(event) =>
+                  updatePart(path, (item) => ({ ...item, model_answer: event.target.value }))
+                }
+              />
+            </div>
+
+            <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-fg-secondary">
+              <input
+                type="checkbox"
+                checked={Boolean(part.requires_diagram)}
+                onChange={(event) =>
+                  updatePart(path, (item) => ({ ...item, requires_diagram: event.target.checked }))
+                }
+                className="accent-[var(--accent-primary)]"
+              />
+              <span>Requires a diagram</span>
+            </label>
+
+            {part.requires_diagram && (
+              <div className="space-y-1.5">
+                <label
+                  htmlFor={`subjective-diagram-${id}`}
+                  className="block text-xs font-semibold text-fg-secondary"
+                >
+                  Diagram description
+                </label>
+                <Textarea
+                  id={`subjective-diagram-${id}`}
+                  value={part.diagram_spec || ''}
+                  onChange={(event) =>
+                    updatePart(path, (item) => ({ ...item, diagram_spec: event.target.value }))
+                  }
+                />
               </div>
-            ))}
-          </>
+            )}
+
+            <div className="space-y-2">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-fg-muted">
+                Marking guidance
+              </h4>
+              {(part.marking_guidance?.steps || []).map((mark, markIndex) => (
+                <div key={markIndex} className="space-y-1">
+                  <label
+                    htmlFor={`subjective-step-${id}-${markIndex}`}
+                    className="block text-xs font-medium text-fg-muted"
+                  >
+                    Step {markIndex + 1}
+                  </label>
+                  <Textarea
+                    id={`subjective-step-${id}-${markIndex}`}
+                    value={mark.description}
+                    onChange={(event) =>
+                      updatePart(path, (item) => ({
+                        ...item,
+                        marking_guidance: {
+                          ...item.marking_guidance,
+                          steps: item.marking_guidance.steps.map((s, j) =>
+                            j === markIndex ? { ...s, description: event.target.value } : s
+                          ),
+                        },
+                      }))
+                    }
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
         )}
       </fieldset>
     );
@@ -64,34 +156,48 @@ function SubjectiveQuestionEditor({ question, index, draft, setDraft }) {
 
   const valid = isValidSubjectiveQuestion(draft, draft.part_layout || 'lettered');
   return (
-    <>
-      <p><strong>{draft.strand}</strong></p>
-      <p className="public-questions-subjective-edit-summary">Marks are left blank so you can assign them after downloading the paper.</p>
+    <div className="space-y-3">
+      <p className="text-sm font-semibold text-fg-primary">{draft.strand}</p>
+      <p className="text-xs text-fg-muted">
+        Marks are left blank so you can assign them after downloading the paper.
+      </p>
       {draft.sub_questions.map((part, partIndex) => renderPart(part, [partIndex], 0))}
       {!valid && (
-        <p className="public-questions-field-error" role="status">Check that every question part has an answer and descriptive marking guidance.</p>
+        <p className="text-xs font-medium text-danger" role="status">
+          Check that every question part has an answer and descriptive marking guidance.
+        </p>
       )}
-    </>
+    </div>
   );
 }
 
 function SubjectivePartDisplay({ part, depth = 0 }) {
   const children = Array.isArray(part.sub_questions) ? part.sub_questions : [];
   return (
-    <li>
-      <p>{part.prompt_text}</p>
-      {part.requires_diagram && part.diagram_spec && <p><em>Diagram: {part.diagram_spec}</em></p>}
+    <li className="space-y-1.5">
+      <p className="text-sm text-fg-primary">{part.prompt_text}</p>
+      {part.requires_diagram && part.diagram_spec && (
+        <p className="text-xs italic text-fg-muted">Diagram: {part.diagram_spec}</p>
+      )}
       {children.length > 0 ? (
-        <ol type="i" className="public-questions-subjective-parts">
-          {children.map((child, index) => <SubjectivePartDisplay key={`${child.label}-${index}`} part={child} depth={depth + 1} />)}
+        <ol type="i" className="ml-5 list-[lower-roman] space-y-2">
+          {children.map((child, index) => (
+            <SubjectivePartDisplay key={`${child.label}-${index}`} part={child} depth={depth + 1} />
+          ))}
         </ol>
       ) : (
-        <details>
-          <summary>Model answer and marking guidance</summary>
-          <p><strong>Model answer:</strong> {part.model_answer}</p>
-          <ul>{(part.marking_guidance?.steps || []).map((mark, markIndex) => (
-            <li key={markIndex}>{mark.description}</li>
-          ))}</ul>
+        <details className="rounded-[var(--radius-md)] border border-border-subtle bg-surface-sunken/60 p-3 text-xs text-fg-secondary">
+          <summary className="cursor-pointer font-semibold text-accent">
+            Model answer and marking guidance
+          </summary>
+          <p className="mt-2">
+            <strong className="text-fg-primary">Model answer:</strong> {part.model_answer}
+          </p>
+          <ul className="mt-1.5 list-disc space-y-1 pl-4">
+            {(part.marking_guidance?.steps || []).map((mark, markIndex) => (
+              <li key={markIndex}>{mark.description}</li>
+            ))}
+          </ul>
         </details>
       )}
     </li>
@@ -124,311 +230,493 @@ export default function QuestionReviewStep({
   onOpenHistory,
   onReturnToGenerator,
 }) {
-  const [actionsOpen, setActionsOpen] = useState(false);
-  const actionsRef = useRef(null);
-  const actionsButtonRef = useRef(null);
-
-  useEffect(() => {
-    if (!actionsOpen) return undefined;
-    const handlePointerDown = (event) => {
-      if (!actionsRef.current?.contains(event.target)) setActionsOpen(false);
-    };
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') {
-        setActionsOpen(false);
-        actionsButtonRef.current?.focus();
-      }
-    };
-    document.addEventListener('pointerdown', handlePointerDown);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('pointerdown', handlePointerDown);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [actionsOpen]);
-
   const requestedCount = batch.requested_count ?? batch.quantity;
   const remainingCount = Math.max(0, requestedCount - batch.questions.length);
+
   return (
-    <>
-      <section className="public-questions-review-toolbar" aria-labelledby="public-questions-review-title">
-        <div className="public-questions-review-heading">
-          {batch.question_format === 'subjective' && <p className="public-questions-kicker">STEP 4 OF 4</p>}
-          <h2 id="public-questions-review-title" ref={headingRef} tabIndex={-1}>{batch.question_format === 'subjective' ? 'Check your test paper' : 'Check your questions'}</h2>
-          <p>
-            {batch.question_format === 'subjective'
-              ? `Questions 1–${batch.questions.length}`
-              : batch.questions.length === batch.quantity
-              ? `${batch.questions.length} questions`
-              : `${batch.questions.length} of ${batch.quantity} questions`}
-            {' · '}{batch.indicator.subject}{' · Code '}{batch.indicator.code}
-          </p>
-        </div>
-        <div className="public-questions-review-actions">
-          <button type="button" disabled={editingIndex !== null} onClick={onReturnToGenerator}>
-            <ArrowLeft size={18} aria-hidden="true" /> Question generator
-          </button>
-          <div className="public-questions-review-secondary-actions">
-            <button
-              type="button"
-              className="primary"
-              disabled={!batch.questions.length || editingIndex !== null}
-              onClick={handleOpenProjection}
-            >
-              <Presentation size={18} aria-hidden="true" /> Show questions
-            </button>
-            <div className="public-questions-review-menu" ref={actionsRef}
-              onBlur={(event) => {
-                if (!event.currentTarget.contains(event.relatedTarget)) setActionsOpen(false);
-              }}>
-              <button
-                ref={actionsButtonRef}
-                type="button"
-                aria-expanded={actionsOpen}
-                aria-controls="public-questions-review-menu"
-                onClick={() => setActionsOpen((open) => !open)}
-              >
-                More <ChevronDown size={18} aria-hidden="true" />
-              </button>
-              {actionsOpen && (
-                <div id="public-questions-review-menu" className="public-questions-share-actions" aria-label="Question actions">
-                  <button
-                    type="button"
-                    disabled={!batch.questions.length || editingIndex !== null || exporting}
-                    onClick={() => { actionsButtonRef.current?.focus(); setActionsOpen(false); exportQuestions(); }}
-                  >
-                    <Download size={18} aria-hidden="true" />
-                    {exporting ? 'Making your Word file...' : 'Download Word file'}
-                  </button>
-                  <button type="button" onClick={() => { setActionsOpen(false); onOpenHistory(); }}>
-                    <Archive size={18} aria-hidden="true" /> Past questions
-                  </button>
-                </div>
+    <motion.div
+      variants={fadeSlideUp}
+      initial="initial"
+      animate="animate"
+      className="space-y-6"
+    >
+      {/* Toolbar */}
+      <Card>
+        <CardContent className="space-y-4 p-5">
+          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+            <div className="space-y-1">
+              {batch.question_format === 'subjective' && (
+                <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-accent">
+                  STEP 4 OF 4
+                </p>
               )}
+              <h2
+                id="public-questions-review-title"
+                ref={headingRef}
+                tabIndex={-1}
+                className="font-display text-xl font-bold tracking-tight text-fg-primary focus:outline-none sm:text-2xl"
+              >
+                {batch.question_format === 'subjective'
+                  ? 'Check your test paper'
+                  : 'Check your questions'}
+              </h2>
+              <p className="text-sm text-fg-muted">
+                {batch.question_format === 'subjective'
+                  ? `Questions 1–${batch.questions.length}`
+                  : batch.questions.length === batch.quantity
+                  ? `${batch.questions.length} questions`
+                  : `${batch.questions.length} of ${batch.quantity} questions`}
+                {' · '}
+                {batch.indicator.subject}
+                {' · Code '}
+                <span className="font-mono">{batch.indicator.code}</span>
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={editingIndex !== null}
+                onClick={onReturnToGenerator}
+              >
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                <span>Question generator</span>
+              </Button>
+
+              <Button
+                variant="primary"
+                size="sm"
+                disabled={!batch.questions.length || editingIndex !== null}
+                onClick={handleOpenProjection}
+              >
+                <Presentation className="h-4 w-4" aria-hidden="true" />
+                <span>Show questions</span>
+              </Button>
+
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="sm">
+                    <span>More</span>
+                    <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem
+                    disabled={!batch.questions.length || editingIndex !== null || exporting}
+                    onSelect={() => exportQuestions()}
+                  >
+                    <Download className="h-4 w-4" aria-hidden="true" />
+                    <span>{exporting ? 'Making your Word file...' : 'Download Word file'}</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => onOpenHistory()}>
+                    <Archive className="h-4 w-4" aria-hidden="true" />
+                    <span>Past questions</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </div>
-        </div>
-        <p className="public-questions-review-guidance" role="note">
-          <AlertCircle size={16} aria-hidden="true" />
-          <span>{batch.question_format === 'subjective'
-            ? 'Read each question and sample answer. Check how marks are given. Then download or show the paper to your class.'
-            : 'Read each question. Check the choices and the correct answer. Then download or show them to your class.'}</span>
-        </p>
-      </section>
+
+          <p
+            role="note"
+            className="flex items-start gap-2 rounded-[var(--radius-md)] border border-border-subtle bg-surface-sunken/70 px-3.5 py-2.5 text-xs text-fg-secondary"
+          >
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+            <span>
+              {batch.question_format === 'subjective'
+                ? 'Read each question and sample answer. Check how marks are given. Then download or show the paper to your class.'
+                : 'Read each question. Check the choices and the correct answer. Then download or show them to your class.'}
+            </span>
+          </p>
+        </CardContent>
+      </Card>
 
       {(batch.warnings?.length > 0 || batch.generation_status === 'partial' || remainingCount > 0) && (
-        <section className="public-questions-generation-feedback" aria-label="Generation summary" role="status">
+        <section
+          aria-label="Generation summary"
+          role="status"
+          className="space-y-3 rounded-[var(--radius-lg)] border border-warning/30 bg-warning-soft p-4 text-sm"
+        >
           <div>
-            <strong>{batch.generation_status === 'partial' ? 'Some questions are ready' : 'Generation complete'}</strong>
-            <p>
-              {batch.delivered_count ?? batch.questions.length} of {batch.requested_count ?? batch.quantity} requested questions are included.
-              {batch.omitted_count > 0 && ` ${batch.omitted_count} extra question${batch.omitted_count === 1 ? ' was' : 's were'} left out.`}
+            <strong className="font-semibold text-fg-primary">
+              {batch.generation_status === 'partial'
+                ? 'Some questions are ready'
+                : 'Generation complete'}
+            </strong>
+            <p className="text-xs text-fg-secondary">
+              {batch.delivered_count ?? batch.questions.length} of{' '}
+              {batch.requested_count ?? batch.quantity} requested questions are included.
+              {batch.omitted_count > 0 &&
+                ` ${batch.omitted_count} extra question${
+                  batch.omitted_count === 1 ? ' was' : 's were'
+                } left out.`}
             </p>
           </div>
           {batch.coverage?.uncovered_indicators?.length > 0 && (
-            <div className="public-questions-generation-uncovered">
-              <strong>Indicators still needing coverage</strong>
-              <ul>
+            <div className="space-y-2">
+              <strong className="text-xs font-semibold text-fg-primary">
+                Indicators still needing coverage
+              </strong>
+              <ul className="list-disc space-y-1 pl-4 text-xs text-fg-secondary">
                 {batch.coverage.uncovered_indicators.map((item) => (
-                  <li key={item.id}>{item.code}{item.description ? ` — ${item.description}` : ''}</li>
+                  <li key={item.id}>
+                    {item.code}
+                    {item.description ? ` — ${item.description}` : ''}
+                  </li>
                 ))}
               </ul>
               {onGenerateMissing && (
-                <button type="button" className="primary" disabled={generatingMissing} onClick={onGenerateMissing}>
-                  {generatingMissing ? 'Generating missing questions…' : 'Generate questions for uncovered indicators'}
-                </button>
+                <Button
+                  size="sm"
+                  disabled={generatingMissing}
+                  onClick={onGenerateMissing}
+                >
+                  {generatingMissing
+                    ? 'Generating missing questions…'
+                    : 'Generate questions for uncovered indicators'}
+                </Button>
               )}
             </div>
           )}
           {remainingCount > 0 && onGenerateRemainder && (
-            <button type="button" className="primary" disabled={generatingMissing} onClick={onGenerateRemainder}>
-              {generatingMissing ? 'Generating remaining questions…' : `Generate ${remainingCount} more question${remainingCount === 1 ? '' : 's'}`}
-            </button>
+            <Button
+              size="sm"
+              disabled={generatingMissing}
+              onClick={onGenerateRemainder}
+            >
+              {generatingMissing
+                ? 'Generating remaining questions…'
+                : `Generate ${remainingCount} more question${remainingCount === 1 ? '' : 's'}`}
+            </Button>
           )}
         </section>
       )}
 
       {editingIndex !== null && (
-        <p role="status">Save or cancel your edit before exporting or projecting.</p>
+        <p role="status" className="text-xs font-medium text-warning">
+          Save or cancel your edit before exporting or projecting.
+        </p>
       )}
 
       {exportError && (
-        <div className="public-questions-notice public-questions-notice--error" role="alert">
-          <AlertCircle size={19} aria-hidden="true" />
+        <div
+          role="alert"
+          className="flex items-center gap-2 rounded-[var(--radius-md)] border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-danger"
+        >
+          <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{exportError}</span>
         </div>
       )}
 
-      <ol className="public-questions-results">
+      {/* Question List */}
+      <ol className="space-y-4">
         {batch.questions.map((question, index) => (
           <li key={index}>
-            {editingIndex === index ? (
-              <div className="public-questions-edit">
-                <h3>Editing question {index + 1}</h3>
-                {batch.question_format === 'subjective' ? (
-                  <SubjectiveQuestionEditor question={question} index={index} draft={draft} setDraft={setDraft} />
-                ) : (
-                <>
-                <label htmlFor={`question-text-${index}`}>Question</label>
-                <p className="public-questions-math-help">
-                  Use $...$ for equations in the question, options, or explanation, for example: {'$3x^{2} + 4x - c = 0$'}.
-                </p>
-                <textarea
-                  ref={editTextRef}
-                  id={`question-text-${index}`}
-                  value={draft.question_text}
-                  onChange={(event) => setDraft({ ...draft, question_text: event.target.value })}
-                />
-                {Object.keys(question.options).map((key) => (
-                  <div key={key}>
-                    <label htmlFor={`question-option-${index}-${key}`}>Option {key}</label>
-                    <input
-                      id={`question-option-${index}-${key}`}
-                      value={draft.options[key]}
-                      onChange={(event) => setDraft({ ...draft, options: { ...draft.options, [key]: event.target.value } })}
-                    />
-                  </div>
-                ))}
-                <label htmlFor={`question-answer-${index}`}>Correct answer</label>
-                <select
-                  id={`question-answer-${index}`}
-                  value={draft.correct_answer}
-                  onChange={(event) => setDraft({ ...draft, correct_answer: event.target.value })}
-                >
-                  {Object.keys(question.options).map((key) => (
-                    <option key={key} value={key}>{key}</option>
-                  ))}
-                </select>
-                <label htmlFor={`question-explanation-${index}`}>Explanation</label>
-                <textarea
-                  id={`question-explanation-${index}`}
-                  value={draft.explanation}
-                  onChange={(event) => setDraft({ ...draft, explanation: event.target.value })}
-                />
-                {(!draft.question_text.trim() || Object.values(draft.options).some((value) => !value.trim())) && (
-                  <p className="public-questions-field-error" role="status">
-                    A question and all four options are required.
-                  </p>
-                )}
-                </>
-                )}
-                <div className="public-questions-actions">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (restoreEditFocusRef) restoreEditFocusRef.current = index;
-                      setEditingIndex(null);
-                      setDraft(null);
-                      playClick?.();
-                    }}
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    className="primary"
-                    type="button"
-                    disabled={batch.question_format === 'subjective'
-                      ? !isValidSubjectiveQuestion(draft, batch.part_layout || 'lettered')
-                      : !draft.question_text.trim() || Object.values(draft.options).some((value) => !value.trim())}
-                    onClick={async () => {
-                      const questions = batch.questions.map((item, i) => (i === index ? { ...draft, edited: true } : item));
-                      await saveBatch({
-                        ...batch,
-                        questions,
-                      });
-                      if (restoreEditFocusRef) restoreEditFocusRef.current = index;
-                      setEditingIndex(null);
-                      setDraft(null);
-                      playSuccess?.();
-                    }}
-                  >
-                    Save changes
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <>
-                <div className="public-questions-question-head">
-                  <span>QUESTION {index + 1}</span>
-                  <button
-                    ref={(element) => { if (editButtonRefs?.current) editButtonRefs.current[index] = element; }}
-                    type="button"
-                    disabled={editingIndex !== null}
-                    onClick={() => {
-                      setEditingIndex(index);
-                      setDraft(batch.question_format === 'subjective'
-                        ? { ...question, part_layout: batch.part_layout || 'lettered', sub_questions: cloneSubjectiveParts(question.sub_questions) }
-                        : { ...question, options: { ...question.options } });
-                      playClick?.();
-                    }}
-                  >
-                    <Pencil size={16} aria-hidden="true" /> Edit
-                    <span className="public-questions-sr-only"> question {index + 1}</span>
-                  </button>
-                </div>
-                {batch.scope !== 'indicator' && (question.indicator_codes?.length || question.indicator_code) && (
-                  <p className="public-questions-question-indicator">
-                    {question.indicator_codes?.length > 1 ? 'Indicators' : 'Indicator'}{' '}
-                    {(question.indicator_codes?.length ? question.indicator_codes : [question.indicator_code]).join(', ')}
-                  </p>
-                )}
-                {batch.question_format === 'subjective' ? (
-                  <>
-                    <strong className="public-questions-question-text">Question {index + 1}: {question.strand}</strong>
-                    {question.indicator_codes?.length > 1 && <p className="public-questions-question-indicator">Indicators {question.indicator_codes.join(', ')}</p>}
-                    <ol className="public-questions-subjective-parts" type="a">
-                      {question.sub_questions.map((part, partIndex) => <SubjectivePartDisplay key={`${part.label}-${partIndex}`} part={part} />)}
-                    </ol>
-                  </>
-                ) : (
-                  <>
-                    <strong className="public-questions-question-text">
-                      <MathContent>{question.question_text}</MathContent>
-                    </strong>
-                    <ul className="public-questions-options">
-                      {Object.entries(question.options).map(([key, value]) => (
-                        <li key={key}>
-                          <span className="public-questions-option-key">{key}</span>
-                          <MathContent className="public-questions-option-value">{value}</MathContent>
-                        </li>
-                      ))}
-                    </ul>
-                    <div className="public-questions-answer">
-                      <strong>Answer: {question.correct_answer}</strong>
-                      {question.explanation && <p><MathContent>{question.explanation}</MathContent></p>}
+            <Card>
+              <CardContent className="p-5">
+                {editingIndex === index ? (
+                  <div className="space-y-4">
+                    <h3 className="font-display text-base font-semibold text-fg-primary">
+                      Editing question {index + 1}
+                    </h3>
+                    {batch.question_format === 'subjective' ? (
+                      <SubjectiveQuestionEditor
+                        index={index}
+                        draft={draft}
+                        setDraft={setDraft}
+                      />
+                    ) : (
+                      <div className="space-y-3">
+                        <div className="space-y-1.5">
+                          <label
+                            htmlFor={`question-text-${index}`}
+                            className="block text-xs font-semibold text-fg-secondary"
+                          >
+                            Question
+                          </label>
+                          <p className="text-xs text-fg-muted">
+                            Use $...$ for equations in the question, options, or explanation, for
+                            example: {'$3x^{2} + 4x - c = 0$'}.
+                          </p>
+                          <Textarea
+                            ref={editTextRef}
+                            id={`question-text-${index}`}
+                            value={draft.question_text}
+                            onChange={(event) =>
+                              setDraft({ ...draft, question_text: event.target.value })
+                            }
+                          />
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                          {Object.keys(question.options).map((key) => (
+                            <div key={key} className="space-y-1">
+                              <label
+                                htmlFor={`question-option-${index}-${key}`}
+                                className="block text-xs font-semibold text-fg-secondary"
+                              >
+                                Option {key}
+                              </label>
+                              <Input
+                                id={`question-option-${index}-${key}`}
+                                value={draft.options[key]}
+                                onChange={(event) =>
+                                  setDraft({
+                                    ...draft,
+                                    options: { ...draft.options, [key]: event.target.value },
+                                  })
+                                }
+                              />
+                            </div>
+                          ))}
+                        </div>
+
+                        <div className="max-w-xs space-y-1.5">
+                          <label
+                            htmlFor={`question-answer-${index}`}
+                            className="block text-xs font-semibold text-fg-secondary"
+                          >
+                            Correct answer
+                          </label>
+                          <select
+                            id={`question-answer-${index}`}
+                            value={draft.correct_answer}
+                            onChange={(event) =>
+                              setDraft({ ...draft, correct_answer: event.target.value })
+                            }
+                            className="flex min-h-10 w-full rounded-[var(--radius-md)] border border-border-subtle bg-surface-sunken px-3 py-2 text-sm text-fg-primary focus-visible:border-accent focus-visible:outline-none"
+                          >
+                            {Object.keys(question.options).map((key) => (
+                              <option key={key} value={key}>
+                                {key}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <label
+                            htmlFor={`question-explanation-${index}`}
+                            className="block text-xs font-semibold text-fg-secondary"
+                          >
+                            Explanation
+                          </label>
+                          <Textarea
+                            id={`question-explanation-${index}`}
+                            value={draft.explanation}
+                            onChange={(event) =>
+                              setDraft({ ...draft, explanation: event.target.value })
+                            }
+                          />
+                        </div>
+
+                        {(!draft.question_text.trim() ||
+                          Object.values(draft.options).some((value) => !value.trim())) && (
+                          <p className="text-xs font-medium text-danger" role="status">
+                            A question and all four options are required.
+                          </p>
+                        )}
+                      </div>
+                    )}
+
+                    <div className="flex flex-wrap justify-end gap-2 pt-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          if (restoreEditFocusRef) restoreEditFocusRef.current = index;
+                          setEditingIndex(null);
+                          setDraft(null);
+                          playClick?.();
+                        }}
+                      >
+                        Cancel
+                      </Button>
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        disabled={
+                          batch.question_format === 'subjective'
+                            ? !isValidSubjectiveQuestion(draft, batch.part_layout || 'lettered')
+                            : !draft.question_text.trim() ||
+                              Object.values(draft.options).some((value) => !value.trim())
+                        }
+                        onClick={async () => {
+                          const questions = batch.questions.map((item, i) =>
+                            i === index ? { ...draft, edited: true } : item
+                          );
+                          await saveBatch({ ...batch, questions });
+                          if (restoreEditFocusRef) restoreEditFocusRef.current = index;
+                          setEditingIndex(null);
+                          setDraft(null);
+                          playSuccess?.();
+                        }}
+                      >
+                        Save changes
+                      </Button>
                     </div>
-                  </>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <Badge variant="accent">QUESTION {index + 1}</Badge>
+                      <Button
+                        ref={(element) => {
+                          if (editButtonRefs?.current) editButtonRefs.current[index] = element;
+                        }}
+                        variant="ghost"
+                        size="sm"
+                        disabled={editingIndex !== null}
+                        onClick={() => {
+                          setEditingIndex(index);
+                          setDraft(
+                            batch.question_format === 'subjective'
+                              ? {
+                                  ...question,
+                                  part_layout: batch.part_layout || 'lettered',
+                                  sub_questions: cloneSubjectiveParts(question.sub_questions),
+                                }
+                              : { ...question, options: { ...question.options } }
+                          );
+                          playClick?.();
+                        }}
+                      >
+                        <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Edit</span>
+                        <span className="sr-only"> question {index + 1}</span>
+                      </Button>
+                    </div>
+
+                    {batch.scope !== 'indicator' &&
+                      (question.indicator_codes?.length || question.indicator_code) && (
+                        <p className="font-mono text-xs text-fg-muted">
+                          {question.indicator_codes?.length > 1 ? 'Indicators' : 'Indicator'}{' '}
+                          {(question.indicator_codes?.length
+                            ? question.indicator_codes
+                            : [question.indicator_code]
+                          ).join(', ')}
+                        </p>
+                      )}
+
+                    {batch.scope === 'uploaded_material' && question.source_reference && (
+                      <p className="font-mono text-xs text-fg-muted">
+                        Source: {question.source_reference}
+                      </p>
+                    )}
+
+                    {batch.question_format === 'subjective' ? (
+                      <div className="space-y-2">
+                        <strong className="block text-base font-semibold text-fg-primary">
+                          Question {index + 1}: {question.strand}
+                        </strong>
+                        {question.indicator_codes?.length > 1 && (
+                          <p className="font-mono text-xs text-fg-muted">
+                            Indicators {question.indicator_codes.join(', ')}
+                          </p>
+                        )}
+                        <ol className="ml-5 list-[lower-alpha] space-y-2" type="a">
+                          {question.sub_questions.map((part, partIndex) => (
+                            <SubjectivePartDisplay key={`${part.label}-${partIndex}`} part={part} />
+                          ))}
+                        </ol>
+                      </div>
+                    ) : (
+                      <div className="space-y-3">
+                        <div className="text-base font-medium leading-relaxed text-fg-primary">
+                          <MathContent>{question.question_text}</MathContent>
+                        </div>
+
+                        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                          {Object.entries(question.options).map(([key, value]) => {
+                            const isCorrect = key === question.correct_answer;
+                            return (
+                              <li
+                                key={key}
+                                className={cn(
+                                  'flex items-start gap-2.5 rounded-[var(--radius-md)] border px-3 py-2 text-sm',
+                                  isCorrect
+                                    ? 'border-success/35 bg-success-soft text-fg-primary'
+                                    : 'border-border-subtle bg-surface-sunken/50 text-fg-secondary'
+                                )}
+                              >
+                                <span
+                                  className={cn(
+                                    'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold',
+                                    isCorrect
+                                      ? 'bg-success text-white'
+                                      : 'bg-surface-raised text-fg-muted'
+                                  )}
+                                >
+                                  {key}
+                                </span>
+                                <MathContent className="min-w-0 flex-1">{value}</MathContent>
+                              </li>
+                            );
+                          })}
+                        </ul>
+
+                        <div className="rounded-[var(--radius-md)] border border-border-subtle bg-surface-sunken/60 p-3 text-xs leading-relaxed text-fg-secondary">
+                          <strong className="font-semibold text-success">
+                            Answer: {question.correct_answer}
+                          </strong>
+                          {question.explanation && (
+                            <p className="mt-1">
+                              <MathContent>{question.explanation}</MathContent>
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    )}
+
+                    {question.edited && (
+                      <p className="text-xs italic text-fg-muted">
+                        Edited in this browser. Review the answer and wording before use.
+                      </p>
+                    )}
+                  </div>
                 )}
-                {question.edited && <p>Edited in this browser. Review the answer and wording before use.</p>}
-              </>
-            )}
+              </CardContent>
+            </Card>
           </li>
         ))}
       </ol>
 
       {nextIndicator && editingIndex === null && (
-        <div className="public-questions-next-indicator-card">
-          <span className="public-questions-next-kicker">NEXT IN SYLLABUS</span>
-          <h3 className="public-questions-next-title">{nextIndicator.code}</h3>
-          <p className="public-questions-next-desc">{nextIndicator.description}</p>
-          <button type="button" className="primary" onClick={() => prepareNextIndicator(nextIndicator)}>
-            Prepare questions for next indicator <ChevronRight size={18} aria-hidden="true" />
-          </button>
-        </div>
+        <Card className="border-[var(--accent-primary-border)] bg-accent-soft/40">
+          <CardContent className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-1">
+              <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-accent">
+                NEXT IN SYLLABUS
+              </span>
+              <h3 className="font-display text-base font-bold text-fg-primary">
+                {nextIndicator.code}
+              </h3>
+              <p className="text-sm text-fg-secondary">{nextIndicator.description}</p>
+            </div>
+            <Button onClick={() => prepareNextIndicator(nextIndicator)} className="shrink-0">
+              <span>Prepare questions for next indicator</span>
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
+            </Button>
+          </CardContent>
+        </Card>
       )}
 
       {editingIndex !== null && (
-        <p role="status">Save or cancel your edit before starting another batch.</p>
+        <p role="status" className="text-xs font-medium text-warning">
+          Save or cancel your edit before starting another batch.
+        </p>
       )}
 
-      <button
-        type="button"
-        className="primary"
-        disabled={editingIndex !== null}
-        onClick={() => moveTo(1)}
-      >
-        Create another batch
-      </button>
-    </>
+      <div className="flex justify-start">
+        <Button
+          variant="primary"
+          disabled={editingIndex !== null}
+          onClick={() => moveTo(1)}
+        >
+          Create another batch
+        </Button>
+      </div>
+    </motion.div>
   );
 }

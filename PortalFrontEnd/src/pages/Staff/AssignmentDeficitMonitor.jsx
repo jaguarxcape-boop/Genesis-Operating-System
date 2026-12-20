@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   AlertCircle,
-  BarChart3,
   CalendarDays,
   CheckCircle2,
   ClipboardList,
@@ -10,10 +10,26 @@ import {
   RefreshCw,
   Search,
   Users,
-} from 'lucide-react'
-import { apiGet } from '../../api/auth/client'
-import { useTitle } from '../../hooks/useTitle'
-import './AssignmentDeficitMonitor.css'
+} from 'lucide-react';
+import { apiGet } from '../../api/auth/client';
+import { useTitle } from '../../hooks/useTitle';
+import { PageHeader } from '../../components/ui/PageHeader';
+import { Card, CardContent } from '../../components/ui/Card';
+import { Badge } from '../../components/ui/Badge';
+import { Button } from '../../components/ui/Button';
+import { Input } from '../../components/ui/Input';
+import { Tabs, TabsList, TabsTrigger } from '../../components/ui/Tabs';
+import { Skeleton } from '../../components/ui/Skeleton';
+import { EmptyState } from '../../components/ui/EmptyState';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '../../components/ui/Table';
+import { fadeSlideUp } from '../../motion/presets';
 
 const EMPTY_DATA = {
   active_year: 'N/A',
@@ -44,224 +60,319 @@ const EMPTY_DATA = {
     departments: [],
     forms: [],
   },
-}
+};
 
 function StatusBadge({ status }) {
   if (status === 'STAFFED') {
-    return <span className="vp-deficit-badge vp-deficit-badge--staffed"><CheckCircle2 size={12} /> Staffed & Active</span>
+    return (
+      <Badge variant="success">
+        <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+        <span>Staffed &amp; Active</span>
+      </Badge>
+    );
   }
-  return <span className="vp-deficit-badge vp-deficit-badge--deficit"><AlertCircle size={12} /> Unassigned (Deficit)</span>
+  return (
+    <Badge variant="danger">
+      <AlertCircle className="h-3 w-3" aria-hidden="true" />
+      <span>Unassigned (Deficit)</span>
+    </Badge>
+  );
 }
 
 export default function AssignmentDeficitMonitor() {
-  useTitle('Assignment Deficit Monitor')
+  useTitle('Assignment Deficit Monitor');
 
-  const [activeTab, setActiveTab] = useState('subject')
-  const [selectedDepartment, setSelectedDepartment] = useState('ALL')
-  const [selectedForm, setSelectedForm] = useState('ALL')
-  const [selectedStatus, setSelectedStatus] = useState('ALL')
-  const [searchQuery, setSearchQuery] = useState('')
+  const [activeTab, setActiveTab] = useState('subject');
+  const [selectedDepartment, setSelectedDepartment] = useState('ALL');
+  const [selectedForm, setSelectedForm] = useState('ALL');
+  const [selectedStatus, setSelectedStatus] = useState('ALL');
+  const [searchQuery, setSearchQuery] = useState('');
 
-  const [data, setData] = useState(EMPTY_DATA)
-  const [loading, setLoading] = useState(true)
-  const [refreshing, setRefreshing] = useState(false)
-  const [error, setError] = useState(null)
+  const [data, setData] = useState(EMPTY_DATA);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState(null);
 
   const loadDeficits = useCallback(async ({ showRefresh = false } = {}) => {
-    if (showRefresh) setRefreshing(true)
-    else setLoading(true)
-    setError(null)
+    if (showRefresh) setRefreshing(true);
+    else setLoading(true);
+    setError(null);
 
     try {
-      const response = await apiGet('/admin/assignment-deficits/')
-      setData(response || EMPTY_DATA)
+      const response = await apiGet('/admin/assignment-deficits/');
+      setData(response || EMPTY_DATA);
     } catch (err) {
-      setError(err?.data?.detail || err?.message || 'Unable to load assignment deficits.')
+      setError(err?.data?.detail || err?.message || 'Unable to load assignment deficits.');
     } finally {
-      setLoading(false)
-      setRefreshing(false)
+      setLoading(false);
+      setRefreshing(false);
     }
-  }, [])
+  }, []);
 
   useEffect(() => {
-    loadDeficits()
-  }, [loadDeficits])
+    loadDeficits();
+  }, [loadDeficits]);
 
   const handleRefresh = () => {
-    loadDeficits({ showRefresh: true })
-  }
+    loadDeficits({ showRefresh: true });
+  };
 
-  const isSubjectTab = activeTab === 'subject'
-  const summary = isSubjectTab ? data.summary : data.form_tutor_summary
-  const rawList = isSubjectTab ? data.deficits : data.form_tutor_deficits
+  const isSubjectTab = activeTab === 'subject';
+  const summary = isSubjectTab ? data.summary : data.form_tutor_summary;
+  const rawList = isSubjectTab ? data.deficits : data.form_tutor_deficits;
 
   const filterableForms = useMemo(() => {
-    const options = data.filter_options?.forms || []
-    if (selectedDepartment === 'ALL') return options
-    return options.filter((form) => String(form.department_id || '') === selectedDepartment)
-  }, [data, selectedDepartment])
+    const options = data.filter_options?.forms || [];
+    if (selectedDepartment === 'ALL') return options;
+    return options.filter((form) => String(form.department_id || '') === selectedDepartment);
+  }, [data, selectedDepartment]);
 
   const filteredRows = useMemo(() => {
     return (rawList || []).filter((row) => {
-      const query = searchQuery.trim().toLowerCase()
+      const query = searchQuery.trim().toLowerCase();
       const matchesSearch =
         !query ||
         row.form_name?.toLowerCase().includes(query) ||
         row.subject_name?.toLowerCase().includes(query) ||
-        row.assigned_teacher_name?.toLowerCase().includes(query)
+        row.assigned_teacher_name?.toLowerCase().includes(query);
 
-      const matchesDept = selectedDepartment === 'ALL' || String(row.department_id || '') === selectedDepartment
-      const matchesForm = selectedForm === 'ALL' || String(row.form_id || '') === selectedForm
-      const matchesStatus = selectedStatus === 'ALL' || row.status === selectedStatus
+      const matchesDept =
+        selectedDepartment === 'ALL' || String(row.department_id || '') === selectedDepartment;
+      const matchesForm = selectedForm === 'ALL' || String(row.form_id || '') === selectedForm;
+      const matchesStatus = selectedStatus === 'ALL' || row.status === selectedStatus;
 
-      return matchesSearch && matchesDept && matchesForm && matchesStatus
-    })
-  }, [rawList, searchQuery, selectedDepartment, selectedForm, selectedStatus])
+      return matchesSearch && matchesDept && matchesForm && matchesStatus;
+    });
+  }, [rawList, searchQuery, selectedDepartment, selectedForm, selectedStatus]);
 
   return (
-    <div className="vp-deficit-container fade-in">
-      <header className="vp-deficit-header">
-        <div className="vp-deficit-header__main">
-          <div className="vp-deficit-title-wrap">
-            <span className="vp-deficit-eyebrow"><BarChart3 size={14} /> Executive Academic Oversight</span>
-            <h1 className="vp-deficit-title">Staff Assignment Deficits</h1>
-            <p className="vp-deficit-subtitle">
-              {isSubjectTab
-                ? 'Track subject-teacher allocations and clear unstaffed subject deficits across all classes.'
-                : 'Monitor form tutor placements and resolve unassigned form masters across the institution.'}
+    <motion.div
+      variants={fadeSlideUp}
+      initial="initial"
+      animate="animate"
+      className="mx-auto max-w-6xl space-y-6"
+    >
+      <PageHeader
+        eyebrow="Executive Academic Oversight"
+        title="Staff Assignment Deficits"
+        description={
+          isSubjectTab
+            ? 'Track subject-teacher allocations and clear unstaffed subject deficits across all classes.'
+            : 'Monitor form tutor placements and resolve unassigned form masters across the institution.'
+        }
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant="default">
+              <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{data.active_year}</span>
+            </Badge>
+            <Badge variant="accent">
+              <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{data.active_term}</span>
+            </Badge>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={handleRefresh}
+              disabled={loading || refreshing}
+            >
+              <RefreshCw
+                className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`}
+                aria-hidden="true"
+              />
+              <span>Refresh</span>
+            </Button>
+          </div>
+        }
+      />
+
+      <Tabs value={activeTab} onValueChange={setActiveTab}>
+        <TabsList>
+          <TabsTrigger value="subject">
+            <ClipboardList className="h-4 w-4" aria-hidden="true" />
+            <span>Subject Teachers ({data.summary?.deficit || 0} Deficits)</span>
+          </TabsTrigger>
+          <TabsTrigger value="form">
+            <Users className="h-4 w-4" aria-hidden="true" />
+            <span>Form Tutors ({data.form_tutor_summary?.deficit || 0} Deficits)</span>
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
+
+      {/* KPIs */}
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <Card>
+          <CardContent className="p-4">
+            <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-fg-muted">
+              Total Required
+            </span>
+            <p className="mt-1 font-display text-2xl font-bold text-fg-primary">
+              {summary?.expected || 0}
             </p>
-          </div>
-
-          <div className="vp-deficit-meta">
-            <div className="meta-item"><CalendarDays size={14} /> <span>Year: <strong>{data.active_year}</strong></span></div>
-            <div className="meta-item"><Layers size={14} /> <span>Term: <strong>{data.active_term}</strong></span></div>
-            <button className={`vp-deficit-refresh ${refreshing ? 'spinning' : ''}`} onClick={handleRefresh} disabled={loading || refreshing}>
-              <RefreshCw size={14} /> <span>Refresh</span>
-            </button>
-          </div>
-        </div>
-
-        <div className="vp-deficit-tabs">
-          <button className={`tab-btn ${activeTab === 'subject' ? 'active' : ''}`} onClick={() => setActiveTab('subject')}>
-            <ClipboardList size={16} /> <span>Subject Teachers ({data.summary?.deficit || 0} Deficits)</span>
-          </button>
-          <button className={`tab-btn ${activeTab === 'form' ? 'active' : ''}`} onClick={() => setActiveTab('form')}>
-            <Users size={16} /> <span>Form Tutors ({data.form_tutor_summary?.deficit || 0} Deficits)</span>
-          </button>
-        </div>
-      </header>
-
-      {/* METRIC CARDS */}
-      <section className="vp-deficit-kpis">
-        <div className="kpi-card">
-          <span className="kpi-label">Total Required</span>
-          <span className="kpi-val">{summary?.expected || 0}</span>
-          <span className="kpi-sub">Mandatory positions</span>
-        </div>
-        <div className="kpi-card success">
-          <span className="kpi-label">Fully Staffed</span>
-          <span className="kpi-val">{summary?.assigned || 0}</span>
-          <span className="kpi-sub">{summary?.coverage_pct || 0}% coverage</span>
-        </div>
-        <div className="kpi-card warning">
-          <span className="kpi-label">Unassigned Deficits</span>
-          <span className="kpi-val">{summary?.deficit || 0}</span>
-          <span className="kpi-sub">Positions requiring teachers</span>
-        </div>
-        <div className="kpi-card danger">
-          <span className="kpi-label">Impacted Students</span>
-          <span className="kpi-val">{summary?.affected_students || 0}</span>
-          <span className="kpi-sub">Students without teacher</span>
-        </div>
-      </section>
-
-      {/* TOOLBAR */}
-      <div className="vp-deficit-toolbar">
-        <div className="search-wrap">
-          <Search size={16} className="search-icon" />
-          <input
-            type="text"
-            placeholder="Search by class form, subject name, or teacher..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-        </div>
-
-        <div className="filter-group">
-          <select value={selectedDepartment} onChange={(e) => { setSelectedDepartment(e.target.value); setSelectedForm('ALL'); }}>
-            <option value="ALL">All Departments</option>
-            {(data.filter_options?.departments || []).map((d) => (
-              <option key={d.id} value={String(d.id)}>{d.name}</option>
-            ))}
-          </select>
-
-          <select value={selectedForm} onChange={(e) => setSelectedForm(e.target.value)}>
-            <option value="ALL">All Class Forms</option>
-            {filterableForms.map((f) => (
-              <option key={f.id} value={String(f.id)}>{f.name}</option>
-            ))}
-          </select>
-
-          <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)}>
-            <option value="ALL">All Placement Statuses</option>
-            <option value="DEFICIT">Unassigned Deficits</option>
-            <option value="STAFFED">Staffed & Active</option>
-          </select>
-        </div>
+            <span className="text-xs text-fg-muted">Mandatory positions</span>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4">
+            <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-fg-muted">
+              Fully Staffed
+            </span>
+            <p className="mt-1 font-display text-2xl font-bold text-success">
+              {summary?.assigned || 0}
+            </p>
+            <span className="text-xs text-fg-muted">{summary?.coverage_pct || 0}% coverage</span>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4">
+            <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-fg-muted">
+              Unassigned Deficits
+            </span>
+            <p className="mt-1 font-display text-2xl font-bold text-warning">
+              {summary?.deficit || 0}
+            </p>
+            <span className="text-xs text-fg-muted">Positions requiring teachers</span>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4">
+            <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-fg-muted">
+              Impacted Students
+            </span>
+            <p className="mt-1 font-display text-2xl font-bold text-danger">
+              {summary?.affected_students || 0}
+            </p>
+            <span className="text-xs text-fg-muted">Students without teacher</span>
+          </CardContent>
+        </Card>
       </div>
 
-      {/* TABLE DATA */}
-      {loading ? (
-        <div className="vp-deficit-loading">
-          <div className="vp-spinner" />
-          <p>Loading assignment deficit audit...</p>
-        </div>
-      ) : error ? (
-        <div className="vp-deficit-error">
-          <AlertCircle size={24} />
-          <span>{error}</span>
-          <button onClick={handleRefresh}>Retry Audit</button>
-        </div>
-      ) : filteredRows.length === 0 ? (
-        <div className="vp-deficit-empty">
-          <Inbox size={48} />
-          <h3>No Assignment Deficits Found</h3>
-          <p>All positions matching your filter criteria are fully staffed and assigned.</p>
-        </div>
-      ) : (
-        <div className="vp-deficit-table-wrap">
-          <table className="vp-deficit-table">
-            <thead>
-              <tr>
-                <th>Class Form</th>
-                {isSubjectTab && <th>Subject</th>}
-                <th>Department</th>
-                <th>Placement Status</th>
-                <th>Assigned Teacher</th>
-                <th>Students Impacted</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredRows.map((row) => (
-                <tr key={row.id}>
-                  <td className="cell-highlight">{row.form_name}</td>
-                  {isSubjectTab && <td className="cell-subject">{row.subject_name}</td>}
-                  <td>{row.department_name}</td>
-                  <td><StatusBadge status={row.status} /></td>
-                  <td>
-                    {row.assigned_teacher_name ? (
-                      <span className="teacher-name">{row.assigned_teacher_name}</span>
-                    ) : (
-                      <span className="no-teacher">Unassigned Teacher</span>
-                    )}
-                  </td>
-                  <td><strong>{row.affected_students || 0}</strong> students</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </div>
-  )
+      {/* Filters & Table */}
+      <Card>
+        <CardContent className="space-y-4 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="relative w-full max-w-sm">
+              <Search
+                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-muted"
+                aria-hidden="true"
+              />
+              <Input
+                type="search"
+                placeholder="Search by class form, subject name, or teacher..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                aria-label="Search assignment deficits"
+                className="pl-10"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                aria-label="Filter by department"
+                value={selectedDepartment}
+                onChange={(e) => {
+                  setSelectedDepartment(e.target.value);
+                  setSelectedForm('ALL');
+                }}
+                className="min-h-10 rounded-[var(--radius-md)] border border-border-subtle bg-surface-sunken px-3 text-xs font-medium text-fg-primary focus-visible:border-accent focus-visible:outline-none"
+              >
+                <option value="ALL">All Departments</option>
+                {(data.filter_options?.departments || []).map((d) => (
+                  <option key={d.id} value={String(d.id)}>
+                    {d.name}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                aria-label="Filter by class form"
+                value={selectedForm}
+                onChange={(e) => setSelectedForm(e.target.value)}
+                className="min-h-10 rounded-[var(--radius-md)] border border-border-subtle bg-surface-sunken px-3 text-xs font-medium text-fg-primary focus-visible:border-accent focus-visible:outline-none"
+              >
+                <option value="ALL">All Class Forms</option>
+                {filterableForms.map((f) => (
+                  <option key={f.id} value={String(f.id)}>
+                    {f.name}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                aria-label="Filter by placement status"
+                value={selectedStatus}
+                onChange={(e) => setSelectedStatus(e.target.value)}
+                className="min-h-10 rounded-[var(--radius-md)] border border-border-subtle bg-surface-sunken px-3 text-xs font-medium text-fg-primary focus-visible:border-accent focus-visible:outline-none"
+              >
+                <option value="ALL">All Placement Statuses</option>
+                <option value="DEFICIT">Unassigned Deficits</option>
+                <option value="STAFFED">Staffed &amp; Active</option>
+              </select>
+            </div>
+          </div>
+
+          {loading ? (
+            <Skeleton className="h-64 w-full" />
+          ) : error ? (
+            <EmptyState
+              icon={AlertCircle}
+              title="Unable to load assignment deficits"
+              description={error}
+              action={
+                <Button variant="secondary" onClick={handleRefresh}>
+                  Retry Audit
+                </Button>
+              }
+            />
+          ) : filteredRows.length === 0 ? (
+            <EmptyState
+              icon={Inbox}
+              title="No Assignment Deficits Found"
+              description="All positions matching your filter criteria are fully staffed and assigned."
+            />
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Class Form</TableHead>
+                  {isSubjectTab && <TableHead>Subject</TableHead>}
+                  <TableHead>Department</TableHead>
+                  <TableHead>Placement Status</TableHead>
+                  <TableHead>Assigned Teacher</TableHead>
+                  <TableHead>Students Impacted</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredRows.map((row) => (
+                  <TableRow key={row.id}>
+                    <TableCell className="font-semibold text-fg-primary">{row.form_name}</TableCell>
+                    {isSubjectTab && <TableCell>{row.subject_name}</TableCell>}
+                    <TableCell>{row.department_name}</TableCell>
+                    <TableCell>
+                      <StatusBadge status={row.status} />
+                    </TableCell>
+                    <TableCell>
+                      {row.assigned_teacher_name ? (
+                        <span className="font-medium text-fg-primary">
+                          {row.assigned_teacher_name}
+                        </span>
+                      ) : (
+                        <span className="text-xs font-medium text-danger">Unassigned Teacher</span>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      <strong className="font-mono text-fg-primary">
+                        {row.affected_students || 0}
+                      </strong>{' '}
+                      students
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
+    </motion.div>
+  );
 }

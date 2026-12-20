@@ -7,6 +7,8 @@ import {
   subscribeSound,
   getSoundVolume,
   setSoundVolume,
+  getSoundCategories,
+  setSoundCategoryEnabled,
 } from '../utils/soundEngine';
 
 /**
@@ -16,12 +18,16 @@ import {
 export function useSound() {
   const [muted, setMuted] = useState(() => isSoundMuted());
   const [volume, setVolumeState] = useState(() => getSoundVolume());
+  const [categories, setCategories] = useState(() => getSoundCategories());
 
   useEffect(() => {
-    const unsubscribe = subscribeSound((newMuted, newVolume) => {
+    const unsubscribe = subscribeSound((newMuted, newVolume, newCategories) => {
       setMuted(newMuted);
       if (typeof newVolume === 'number') {
         setVolumeState(newVolume);
+      }
+      if (newCategories) {
+        setCategories(newCategories);
       }
     });
     return unsubscribe;
@@ -41,6 +47,7 @@ export function useSound() {
   const playCopy = useCallback(() => playSound('copy'), []);
   const playToggle = useCallback(() => playSound('toggle'), []);
   const playDelete = useCallback(() => playSound('delete'), []);
+  const playNotify = useCallback(() => playSound('notify'), []);
   const playDuoCorrect = useCallback(() => playSound('duo_correct'), []);
   const playDuoIncorrect = useCallback(() => playSound('duo_incorrect'), []);
   const playAnswerFeedback = useCallback((isCorrect) => {
@@ -66,10 +73,17 @@ export function useSound() {
     setVolumeState(next);
   }, []);
 
+  const setCategoryEnabled = useCallback((category, enabled) => {
+    const next = setSoundCategoryEnabled(category, enabled);
+    setCategories(next);
+  }, []);
+
   return {
     isMuted: muted,
     volume,
+    categories,
     setVolume,
+    setCategoryEnabled,
     toggleMute: toggle,
     setMuted: setMuteState,
     play,
@@ -83,6 +97,7 @@ export function useSound() {
     playCopy,
     playToggle,
     playDelete,
+    playNotify,
     playDuoCorrect,
     playDuoIncorrect,
     playAnswerFeedback,

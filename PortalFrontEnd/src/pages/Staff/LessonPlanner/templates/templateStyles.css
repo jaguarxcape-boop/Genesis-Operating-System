@@ -51,6 +51,41 @@
   display: inline;
 }
 
+/* Per-lesson self-contained sheets (Template 1 stacked layout) */
+.template-1-lesson-sheet {
+  margin-bottom: 24px;
+}
+
+.template-1-lesson-sheet:last-of-type {
+  margin-bottom: 12px;
+}
+
+.template-1-lesson-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  margin-bottom: 6px;
+  background: #f1f5f9;
+  border-left: 4px solid #334155;
+  color: #0f172a;
+}
+
+.template-1-lesson-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #0f172a;
+}
+
+.template-1-lesson-banner-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #334155;
+}
+
 .template-1-table-wrap {
   width: 100%;
   overflow-x: auto;
@@ -63,6 +98,48 @@
   font-size: 0.85rem;
   line-height: 1.42;
   color: #111827;
+}
+
+.template-1-phase-table {
+  margin-top: 8px;
+}
+
+.template-1-phase-cell {
+  background-color: #f8fafc;
+  font-weight: 600;
+}
+
+.template-1-phase-title {
+  font-weight: 800;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: #111827;
+  margin-bottom: 3px;
+}
+
+.template-1-resources-cell {
+  font-size: 0.8rem;
+  background-color: #ffffff;
+}
+
+.template-1-resource-list {
+  margin: 0 0 0 14px;
+  padding: 0;
+}
+
+.template-1-reflection-row td {
+  background-color: #ffffff;
+}
+
+.template-1-table ol.exercises-list {
+  padding-left: 20px;
+  margin-left: 0;
+  list-style-type: decimal;
+}
+
+.template-1-table ol.exercises-list > li {
+  padding-left: 4px;
 }
 
 .template-1-table th,
@@ -218,5 +295,27 @@
     max-width: 100%;
     padding: 0;
     box-shadow: none;
+  }
+
+  .template-1-lesson-sheet {
+    margin-bottom: 0;
+  }
+
+  .template-1-lesson-sheet--break {
+    break-before: page;
+    page-break-before: always;
+  }
+
+  .template-1-meta-table,
+  .template-1-lesson-banner,
+  .template-1-phase-row,
+  .template-1-reflection-row,
+  .doc-signoff-section {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .template-1-table thead {
+    display: table-header-group;
   }
 }

@@ -1,5 +1,5 @@
-
 import React, { useEffect, useRef } from 'react';
+import { motion } from 'framer-motion';
 import {
   AlertCircle,
   ArrowRight,
@@ -8,10 +8,13 @@ import {
   RefreshCw,
   Target,
 } from 'lucide-react';
-
-import { choiceFlashStyle, SINGLE_STAGES } from './constants';
-
+import { SINGLE_STAGES } from './constants';
 import { smartScrollTo } from '../../../utils/scrollUtils';
+import { Button } from '../../../components/ui/Button';
+import { Badge } from '../../../components/ui/Badge';
+import { EmptyState } from '../../../components/ui/EmptyState';
+import { fadeSlideUp, staggerContainer, staggerItem } from '../../../motion/presets';
+import { cn } from '../../../lib/utils';
 
 export default function SingleIndicatorDrilldown({
   headingRef,
@@ -36,10 +39,6 @@ export default function SingleIndicatorDrilldown({
   playSelect,
 }) {
   const stageContainerRef = useRef(null);
-  const orderedChoices = singleStage === 'subject'
-    ? subjectGroups.flatMap((group) => group.choices)
-    : filteredChoices;
-  const choiceOrder = new Map(orderedChoices.map((item, index) => [item.value, index]));
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -55,241 +54,245 @@ export default function SingleIndicatorDrilldown({
   }, [singleStage]);
 
   return (
-    <div ref={stageContainerRef}>
-      <div className="public-questions-section-heading public-questions-heading-with-action public-questions-single-heading">
-        <div className="public-questions-heading-lead">
-          <div className="public-questions-kicker-row">
-            <span className="public-questions-stage-badge">
-              <Target size={13} aria-hidden="true" />
-              <span>
-                {`Stage ${singleStageIndex + 1} of ${SINGLE_STAGES.length}`}
-              </span>
-            </span>
-          </div>
+    <motion.div
+      ref={stageContainerRef}
+      key={singleStage}
+      variants={fadeSlideUp}
+      initial="initial"
+      animate="animate"
+      className="space-y-6"
+    >
+      <div className="space-y-2">
+        <Badge variant="accent">
+          <Target className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>{`Stage ${singleStageIndex + 1} of ${SINGLE_STAGES.length}`}</span>
+        </Badge>
 
-          <h2 ref={headingRef} tabIndex={-1}>
-            {`Choose ${
-              singleStage === 'indicator'
-                ? 'an'
-                : singleStage === 'department'
-                ? 'your'
-                : 'a'
-            } ${
-              singleStage === 'department'
-                ? 'school section'
-                : singleStage
-            }`}
-          </h2>
+        <h2
+          ref={headingRef}
+          tabIndex={-1}
+          className="font-display text-xl font-bold tracking-tight text-fg-primary focus:outline-none sm:text-2xl"
+        >
+          {`Choose ${
+            singleStage === 'indicator'
+              ? 'an'
+              : singleStage === 'department'
+              ? 'your'
+              : 'a'
+          } ${singleStage === 'department' ? 'school section' : singleStage}`}
+        </h2>
 
-          {(singleStage === 'department' || singleStage === 'class') && (
-            <p className="public-questions-subtext">
-              {singleStage === 'department'
-                ? 'Choose the school section for your learners.'
-                : 'Choose the class you are preparing questions for.'}
-            </p>
-          )}
-        </div>
-
+        {(singleStage === 'department' || singleStage === 'class') && (
+          <p className="text-sm text-fg-muted">
+            {singleStage === 'department'
+              ? 'Choose the school section for your learners.'
+              : 'Choose the class you are preparing questions for.'}
+          </p>
+        )}
       </div>
 
-      <>
-          {catalogError && (
-            <div className="public-questions-notice public-questions-notice--error" role="alert">
-              <AlertCircle size={19} aria-hidden="true" />
-              {catalogError}
-              <button
-                type="button"
-                onClick={() =>
-                  setCatalogAttempt((value) => value + 1)
-                }
-              >
-                <RefreshCw size={16} aria-hidden="true" />
-                Retry
-              </button>
-            </div>
-          )}
+      {catalogError && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-lg)] border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-danger"
+        >
+          <div className="flex items-center gap-2">
+            <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{catalogError}</span>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setCatalogAttempt((value) => value + 1)}
+          >
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Retry</span>
+          </Button>
+        </div>
+      )}
 
-          {!catalog && !catalogError && (
-            <p className="public-questions-state" role="status">
-              <LoaderCircle
-                size={18}
-                className="public-questions-spinner"
-                aria-hidden="true"
-              />
-              Loading subjects…
-            </p>
-          )}
+      {!catalog && !catalogError && (
+        <p className="flex items-center gap-2 text-sm text-fg-muted" role="status">
+          <LoaderCircle className="h-4 w-4 animate-spin text-accent" aria-hidden="true" />
+          <span>Loading subjects…</span>
+        </p>
+      )}
 
-          {singleStageIndex >= 3 && !tree && !treeError && (
-            <p className="public-questions-state" role="status">
-              <LoaderCircle
-                size={18}
-                className="public-questions-spinner"
-                aria-hidden="true"
-              />
-              Loading curriculum…
-            </p>
-          )}
+      {singleStageIndex >= 3 && !tree && !treeError && (
+        <p className="flex items-center gap-2 text-sm text-fg-muted" role="status">
+          <LoaderCircle className="h-4 w-4 animate-spin text-accent" aria-hidden="true" />
+          <span>Loading curriculum…</span>
+        </p>
+      )}
 
-          {singleStageIndex >= 3 && treeError && (
-            <div className="public-questions-notice public-questions-notice--error" role="alert">
-              <AlertCircle size={19} aria-hidden="true" />
-              <span>{treeError}</span>
+      {singleStageIndex >= 3 && treeError && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-lg)] border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-danger"
+        >
+          <div className="flex items-center gap-2">
+            <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{treeError}</span>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setTreeError('');
+              setTree(null);
+              setTreeAttempt((value) => value + 1);
+            }}
+          >
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Retry</span>
+          </Button>
+        </div>
+      )}
 
-              <button
-                type="button"
-                onClick={() => {
-                  setTreeError('');
-                  setTree(null);
-                  setTreeAttempt((value) => value + 1);
-                }}
-              >
-                <RefreshCw size={16} aria-hidden="true" />
-                Retry
-              </button>
-            </div>
-          )}
-
-          {catalog &&
-            singleStage !== 'indicator' &&
-            (singleStageIndex < 3 || tree) && (
-              <>
-                {filteredChoices.length > 0 &&
-                singleStage === 'subject' ? (
-                  <div className="public-questions-subject-groups">
-                    {subjectGroups.map((group) => (
-                      <section
-                        key={group.label}
-                        className="public-questions-subject-group"
-                        aria-label={group.label}
-                      >
-                        <h3>{group.label}</h3>
-
-                        <div className="public-questions-single-choices public-questions-single-choices--subject">
-                          {group.choices.map((item) => (
-                            <button
-                              type="button"
-                              key={`${singleStage}:${item.value}`}
-                              className="public-questions-choice-flash"
-                              style={choiceFlashStyle(choiceOrder.get(item.value))}
-                              onClick={() =>
-                                chooseSingleStage(
-                                  singleStage,
-                                  item.value
-                                )
-                              }
-                            >
-                              <span>{item.title}</span>
-                              <ArrowRight
-                                size={17}
-                                aria-hidden="true"
-                              />
-                            </button>
-                          ))}
-                        </div>
-                      </section>
-                    ))}
-                  </div>
-                ) : filteredChoices.length > 0 ? (
-                  <div
-                    className={`public-questions-single-choices public-questions-single-choices--${singleStage.replace(
-                      ' ',
-                      '-'
-                    )}`}
+      {catalog && singleStage !== 'indicator' && (singleStageIndex < 3 || tree) && (
+        <>
+          {filteredChoices.length > 0 && singleStage === 'subject' ? (
+            <div className="space-y-6">
+              {subjectGroups.map((group) => (
+                <section key={group.label} className="space-y-3" aria-label={group.label}>
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-fg-muted">
+                    {group.label}
+                  </h3>
+                  <motion.div
+                    variants={staggerContainer}
+                    initial="initial"
+                    animate="animate"
+                    className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3"
                   >
-                    {filteredChoices.map((item, index) => (
-                      <button
-                        type="button"
+                    {group.choices.map((item) => (
+                      <motion.button
                         key={`${singleStage}:${item.value}`}
-                        className="public-questions-choice-flash"
-                        style={choiceFlashStyle(index)}
-                        onClick={() =>
-                          chooseSingleStage(singleStage, item.value)
-                        }
+                        type="button"
+                        variants={staggerItem}
+                        whileHover={{ y: -2 }}
+                        whileTap={{ scale: 0.985 }}
+                        onClick={() => chooseSingleStage(singleStage, item.value)}
+                        className="group flex min-h-12 items-center justify-between gap-3 rounded-[var(--radius-lg)] border border-border-subtle bg-surface px-4 py-3 text-left text-sm font-semibold text-fg-primary shadow-surface transition-colors hover:border-accent hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-accent"
                       >
-                        <span>
-                          <strong>{item.title}</strong>
-                          {item.detail && <small>{item.detail}</small>}
-                        </span>
-
+                        <span>{item.title}</span>
                         <ArrowRight
-                          size={20}
+                          className="h-4 w-4 shrink-0 text-fg-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent"
                           aria-hidden="true"
                         />
-                      </button>
+                      </motion.button>
                     ))}
-                  </div>
-                ) : (
-                  <div className="public-questions-empty">
-                    <strong>
-                      {`No ${singleStage} available`}
+                  </motion.div>
+                </section>
+              ))}
+            </div>
+          ) : filteredChoices.length > 0 ? (
+            <motion.div
+              variants={staggerContainer}
+              initial="initial"
+              animate="animate"
+              className="grid grid-cols-1 gap-2.5 sm:grid-cols-2"
+            >
+              {filteredChoices.map((item) => (
+                <motion.button
+                  key={`${singleStage}:${item.value}`}
+                  type="button"
+                  variants={staggerItem}
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.985 }}
+                  onClick={() => chooseSingleStage(singleStage, item.value)}
+                  className="group flex min-h-14 items-center justify-between gap-3 rounded-[var(--radius-lg)] border border-border-subtle bg-surface px-4 py-3.5 text-left shadow-surface transition-colors hover:border-accent hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-accent"
+                >
+                  <span className="min-w-0 space-y-0.5">
+                    <strong className="block text-sm font-semibold text-fg-primary">
+                      {item.title}
                     </strong>
-                    <p>
-                      Go back and choose another option.
-                    </p>
-                  </div>
-                )}
-              </>
-            )}
-
-          {singleStage === 'indicator' && tree && (
-            <>
-              {standard?.indicators.length ? (
-                <div className="public-questions-single-indicators">
-                  {standard.indicators.map((item, index) => (
-                    <button
-                      type="button"
-                      className={`public-questions-indicator public-questions-choice-flash${
-                        indicator?.id === item.id ? ' selected' : ''
-                      }`}
-                      key={item.id}
-                      style={choiceFlashStyle(index)}
-                      onClick={() => {
-                        const fullInd = allIndicators.find(
-                          (entry) => entry.id === item.id
-                        );
-
-                        setIndicator(fullInd);
-
-                        setSearchParams?.((prev) => {
-                          const next = new URLSearchParams(prev);
-
-                          if (item.code) {
-                            next.set('indicator', item.code);
-                          }
-
-                          return next;
-                        });
-
-                        playSelect?.();
-                      }}
-                      aria-pressed={indicator?.id === item.id}
-                    >
-                      <span className="public-questions-indicator-copy">
-                        <strong>{item.code}</strong>
-                        <span>{item.description}</span>
-                      </span>
-
-                      <span
-                        className="public-questions-select-mark"
-                        aria-hidden="true"
-                      >
-                        {indicator?.id === item.id && (
-                          <Check size={16} />
-                        )}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <div className="public-questions-empty">
-                  <strong>No indicators available</strong>
-                  <p>Go back and choose another content standard.</p>
-                </div>
-              )}
-            </>
+                    {item.detail && (
+                      <small className="block text-xs text-fg-muted">{item.detail}</small>
+                    )}
+                  </span>
+                  <ArrowRight
+                    className="h-4 w-4 shrink-0 text-fg-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent"
+                    aria-hidden="true"
+                  />
+                </motion.button>
+              ))}
+            </motion.div>
+          ) : (
+            <EmptyState
+              title={`No ${singleStage} available`}
+              description="Go back and choose another option."
+            />
           )}
         </>
-    </div>
+      )}
+
+      {singleStage === 'indicator' && tree && (
+        <>
+          {standard?.indicators.length ? (
+            <motion.div
+              variants={staggerContainer}
+              initial="initial"
+              animate="animate"
+              className="space-y-2.5"
+            >
+              {standard.indicators.map((item) => {
+                const isSelected = indicator?.id === item.id;
+                return (
+                  <motion.button
+                    key={item.id}
+                    type="button"
+                    variants={staggerItem}
+                    whileTap={{ scale: 0.99 }}
+                    aria-pressed={isSelected}
+                    onClick={() => {
+                      const fullInd = allIndicators.find((entry) => entry.id === item.id);
+                      setIndicator(fullInd);
+                      setSearchParams?.((prev) => {
+                        const next = new URLSearchParams(prev);
+                        if (item.code) next.set('indicator', item.code);
+                        return next;
+                      });
+                      playSelect?.();
+                    }}
+                    className={cn(
+                      'flex w-full items-start justify-between gap-4 rounded-[var(--radius-lg)] border p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-accent',
+                      isSelected
+                        ? 'border-accent bg-accent-soft shadow-surface'
+                        : 'border-border-subtle bg-surface hover:border-border-strong hover:bg-surface-raised'
+                    )}
+                  >
+                    <span className="min-w-0 space-y-1">
+                      <strong className="block font-mono text-xs font-bold text-accent">
+                        {item.code}
+                      </strong>
+                      <span className="block text-sm leading-relaxed text-fg-primary">
+                        {item.description}
+                      </span>
+                    </span>
+
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        'mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors',
+                        isSelected
+                          ? 'border-accent bg-accent text-fg-inverse'
+                          : 'border-border-strong bg-surface-sunken'
+                      )}
+                    >
+                      {isSelected && <Check className="h-3.5 w-3.5" strokeWidth={2.5} />}
+                    </span>
+                  </motion.button>
+                );
+              })}
+            </motion.div>
+          ) : (
+            <EmptyState
+              title="No indicators available"
+              description="Go back and choose another content standard."
+            />
+          )}
+        </>
+      )}
+    </motion.div>
   );
 }

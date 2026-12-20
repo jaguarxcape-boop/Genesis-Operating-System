@@ -1982,6 +1982,11 @@
   .learn-home-context-links { grid-template-columns: 1fr; gap: 2px; }
 }
 
+@media (max-width: 420px) {
+  .learn-local-save-chip { max-width: 112px; overflow: hidden; text-overflow: ellipsis; }
+  .learn-topbar-actions { min-width: 0; flex-shrink: 1; }
+}
+
 @media (max-width: 380px) {
   .learn-local-save-chip { min-height: 28px; padding-inline: 7px; font-size: 0.66rem; }
   .learn-topbar-actions { gap: 6px; }

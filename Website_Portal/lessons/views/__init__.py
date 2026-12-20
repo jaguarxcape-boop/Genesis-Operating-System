@@ -40,7 +40,7 @@ from .ai_plan import (
     PublicAILessonPlanView,
     PublicPlanFeedbackView,
 )
-from .support_notes import LessonSupportNotesView
+from .support_notes import LessonSupportNotesView, PublicLessonSupportNotesView
 from .source_extraction import (
     LessonSourceMaterialExtractionView,
     PublicLessonSourceMaterialExtractionView,
