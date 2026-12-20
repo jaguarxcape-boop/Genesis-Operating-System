@@ -1,7 +1,12 @@
 Correct this weekly outline's indicator assignments. Add the missing selected
-indicator codes to suitable existing lessons, preserving all other lesson content.
+indicator codes and any teacher-approved performance indicators assigned to those
+codes to suitable existing lessons. Add one concrete teaching_evidence and one
+observable assessment_evidence coverage entry for each added performance indicator.
+Preserve sequence rationale, lesson order, and all other valid lesson content.
 
 Selected indicators: [[SELECTED_INDICATORS]]
 Missing codes: [[MISSING_INDICATOR_CODES]]
+Validation issue to correct: [[OUTLINE_VALIDATION_ERROR]]
+Uploaded source material, grouped by official indicator: [[INDICATOR_SOURCE_MATERIALS]]
 Original outline:
 [[ORIGINAL_OUTLINE]]

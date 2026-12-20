@@ -17,6 +17,80 @@ from ..richtext import (
 logger = logging.getLogger('portal')
 
 
+def _performance_indicator_overflow(plan_data):
+    """Return whether persisted plan data tries to store over five outcomes."""
+    overflow_paths = []
+    coverage_by_code = {}
+    has_indicator_coverage = False
+
+    def visit(value, path=''):
+        nonlocal has_indicator_coverage
+        if isinstance(value, dict):
+            for key, child in value.items():
+                child_path = f'{path}.{key}' if path else key
+                if key == 'performance_indicators' and isinstance(child, list):
+                    if len([item for item in child if isinstance(item, str) and item.strip()]) > 5:
+                        overflow_paths.append(child_path)
+                if key == 'indicator_coverage' and isinstance(child, list):
+                    has_indicator_coverage = True
+                    for item in child:
+                        if not isinstance(item, dict):
+                            continue
+                        code = str(item.get('indicator_code') or '').strip()
+                        outcome = str(item.get('performance_indicator') or '').strip()
+                        if code and outcome:
+                            coverage_by_code.setdefault(code, set()).add(' '.join(
+                                outcome.rstrip('.!?').casefold().split(),
+                            ))
+                visit(child, child_path)
+        elif isinstance(value, list):
+            for index, child in enumerate(value):
+                visit(child, f'{path}[{index}]')
+
+    visit(plan_data)
+    overflow_paths.extend(
+        f'indicator_coverage[{code}]'
+        for code, outcomes in coverage_by_code.items()
+        if len(outcomes) > 5
+    )
+    if not has_indicator_coverage and isinstance(plan_data, dict):
+        exemplar_lessons = plan_data.get('exemplar_lessons')
+        if isinstance(exemplar_lessons, list):
+            outcomes = {
+                ' '.join(str(outcome).strip().rstrip('.!?').casefold().split())
+                for lesson in exemplar_lessons if isinstance(lesson, dict)
+                for outcome in lesson.get('performance_indicators', [])
+                if isinstance(outcome, str) and outcome.strip()
+            }
+            if len(outcomes) > 5:
+                overflow_paths.append('exemplar_lessons.performance_indicators')
+        metadata = plan_data.get('curriculum_metadata')
+        if isinstance(metadata, dict) and metadata.get('indicator_code'):
+            outcomes = set()
+
+            def collect_single_indicator_outcomes(value):
+                if isinstance(value, dict):
+                    for key, child in value.items():
+                        if key == 'performance_indicators' and isinstance(child, list):
+                            outcomes.update(
+                                ' '.join(str(item).strip().rstrip('.!?').casefold().split())
+                                for item in child
+                                if isinstance(item, str) and item.strip()
+                            )
+                        else:
+                            collect_single_indicator_outcomes(child)
+                elif isinstance(value, list):
+                    for child in value:
+                        collect_single_indicator_outcomes(child)
+
+            collect_single_indicator_outcomes(plan_data)
+            if len(outcomes) > 5:
+                overflow_paths.append(
+                    f'curriculum_metadata.indicator_code[{metadata["indicator_code"]}]',
+                )
+    return overflow_paths
+
+
 class GeneratedLessonPlanDetailView(APIView):
     """
     GET   /api/lessons/plans/<int:pk>/
@@ -221,6 +295,15 @@ class GeneratedLessonPlanListView(APIView):
         if not isinstance(plan_data, dict):
             return Response(
                 {"error": "'plan_data' must be a lesson-plan object."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        indicator_overflows = _performance_indicator_overflow(plan_data)
+        if indicator_overflows:
+            return Response(
+                {
+                    'error': 'Each curriculum indicator can have at most 5 performance indicators. Remove some before saving.',
+                    'rejected_fields': indicator_overflows,
+                },
                 status=status.HTTP_400_BAD_REQUEST,
             )
         if plan_data.get('_persistence_pending') is not True:

@@ -11,28 +11,40 @@ export default function QuestionProgressNav({
 }) {
   const steps = questionFormat === 'subjective'
     ? ['Choose topics', 'Assessment shape', 'Review plan', 'Review paper']
-    : STEPS;
+    : mode === 'upload'
+      ? ['Upload materials', 'Set options', 'Review']
+      : STEPS;
   const showProgress = questionFormat === 'subjective' ? step <= steps.length : step < 4;
   return (
     <>
       {mode && showProgress && (
-        <nav aria-label="Question creation progress" className={`public-questions-progress${questionFormat === 'subjective' ? ' is-subjective' : ''}`}>
-          <ol className="public-questions-progress-list">
+        <nav aria-label="Question creation progress" className={`flex flex-col gap-2 mb-4 ${questionFormat === 'subjective' ? 'md:flex-row' : ''}`}>
+          <ol className="flex flex-col sm:flex-row gap-2 list-none p-0 m-0">
             {steps.map((label, index) => (
               <li
                 key={label}
-                className={`public-questions-progress-item${step === index + 1 ? ' active' : ''}${step > index + 1 ? ' complete' : ''}`}
+                className={`flex items-center gap-2 min-w-0 px-3 py-2 rounded-full text-sm font-medium border transition-all duration-200 ${step === index + 1 ? 'bg-accent text-fg-inverse border-accent font-semibold' : step > index + 1 ? 'bg-accent-soft text-accent border-accent/25' : 'bg-surface-raised text-fg-muted border-border-subtle'}`}
                 aria-label={`Step ${index + 1}: ${label}`}
                 aria-current={step === index + 1 ? 'step' : undefined}
               >
-                <span className="public-questions-progress-number">
-                  {step > index + 1 ? <Check size={16} aria-hidden="true" /> : index + 1}
+                <span
+                  className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+                    step === index + 1
+                      ? 'bg-fg-inverse text-accent'
+                      : step > index + 1
+                      ? 'border border-accent bg-accent-soft text-accent'
+                      : 'border border-border-subtle bg-surface-sunken text-fg-muted'
+                  }`}
+                >
+                  {step > index + 1 ? <Check size={14} aria-hidden="true" /> : index + 1}
                 </span>
-                <span className="public-questions-progress-label">{label}</span>
-                <span className="public-questions-progress-label-compact">
+                <span className="public-questions-progress-label truncate">{label}</span>
+                <span className="public-questions-progress-label-compact hidden sm:inline text-[10px] font-bold uppercase tracking-wider text-fg-muted">
                   {(questionFormat === 'subjective'
                     ? ['Topics', 'Shape', 'Plan', 'Paper']
-                    : ['Choose', 'Options', 'Review'])[index]}
+                    : mode === 'upload'
+                      ? ['Upload', 'Options', 'Review']
+                      : ['Choose', 'Options', 'Review'])[index]}
                 </span>
               </li>
             ))}
@@ -41,20 +53,22 @@ export default function QuestionProgressNav({
       )}
 
       {mode === 'single' && step === 1 && visiblePath.length > 0 && (
-        <nav className="public-questions-path" aria-label="Curriculum selection">
-          <span className="public-questions-path-label">
+        <nav className="public-questions-path flex flex-wrap items-center gap-2 mb-4 px-3 py-2 rounded-lg bg-surface-raised border border-border-subtle text-sm" aria-label="Curriculum selection">
+          <span className="public-questions-path-label text-[10px] font-bold uppercase tracking-wider text-fg-muted">
             Your selection:
           </span>
-          <ol>
+          <ol className="flex flex-wrap items-center gap-1 list-none p-0 m-0">
             {visiblePath.map((item) => (
               <li key={item.stage}>
                 <button
                   type="button"
                   aria-label={`Change ${item.stage}: ${item.label}`}
                   onClick={() => goToSingleStage(item.stage)}
+                  className="px-2 py-1 text-accent font-semibold hover:bg-accent-soft rounded-md transition-colors"
                 >
                   {item.label}
                 </button>
+                {item.stage !== visiblePath[visiblePath.length - 1].stage && <span className="text-fg-muted">›</span>}
               </li>
             ))}
           </ol>

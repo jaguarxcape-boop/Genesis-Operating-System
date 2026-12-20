@@ -1,21 +1,42 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { AlertCircle, Check, CheckCircle2, Loader2, Printer, X } from 'lucide-react';
 import { API_BASE_URL } from '../../../api/config';
-import { CheckCircle2, AlertCircle, Printer, Loader2, X } from 'lucide-react';
 import { useAuthStore } from '../../../store/authStore';
 import { usePremiumNotification } from '../../../context/PremiumNotificationProvider';
-import { PATHS } from '../../../routes/paths';
-import GlassCard from '../../../components/Common/GlassCard';
-import PremiumButton from '../../../components/Common/PremiumButton';
+import { PageHeader } from '../../../components/ui/PageHeader';
+import { Card, CardContent } from '../../../components/ui/Card';
+import { Badge } from '../../../components/ui/Badge';
+import { Button } from '../../../components/ui/Button';
+import { Input } from '../../../components/ui/Input';
+import { Skeleton } from '../../../components/ui/Skeleton';
+import { EmptyState } from '../../../components/ui/EmptyState';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../../components/ui/Tabs';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '../../../components/ui/Dialog';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '../../../components/ui/Table';
+import { fadeSlideUp } from '../../../motion/presets';
+import { cn } from '../../../lib/utils';
 import PrintableStatementOfAccount from '../../Admin/Finance/PrintableStatementOfAccount';
 import PrintableReceipt from '../../Admin/Finance/PrintableReceipt';
-import '../../../css/neu.css';
-import './WardFinanceDashboard.css';
 
 export default function WardFinanceDashboard() {
   const { accessToken } = useAuthStore();
   const [activeTab, setActiveTab] = useState('fees');
-  
+
   const [ledgerData, setLedgerData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [selectedCharges, setSelectedCharges] = useState([]);
@@ -26,10 +47,9 @@ export default function WardFinanceDashboard() {
 
   const { notify } = usePremiumNotification();
 
-  // ── System ⇄ user communication during the payment lifecycle ──────────────
-  const [verifying, setVerifying] = useState(false);        // overlay shown while the gateway is being confirmed
-  const [paymentResult, setPaymentResult] = useState(null); // final success / not-confirmed / webhook-pending modal
-  const [gatewayNotice, setGatewayNotice] = useState(null); // inline "secure window opened" guidance
+  const [verifying, setVerifying] = useState(false);
+  const [paymentResult, setPaymentResult] = useState(null);
+  const [gatewayNotice, setGatewayNotice] = useState(null);
   const [pendingReference, setPendingReference] = useState(null);
   const verifyingRef = useRef(false);
 
@@ -37,37 +57,36 @@ export default function WardFinanceDashboard() {
     verifyingRef.current = value;
     setVerifying(value);
   };
-  
+
   const [printMode, setPrintMode] = useState('statement');
   const [selectedReceipt, setSelectedReceipt] = useState(null);
-
-  useEffect(() => {
-    fetchData();
-    // Dynamically load Paystack Inline SDK
-    if (!window.PaystackPop) {
-      const script = document.createElement('script');
-      script.src = "https://js.paystack.co/v1/inline.js";
-      script.async = true;
-      document.body.appendChild(script);
-    }
-  }, []);
 
   const fetchData = async (showLoader = true) => {
     try {
       if (showLoader) setLoading(true);
-      const res = await fetch(`${API_BASE_URL}/finance/my-ledger/`, { 
-        headers: { 'Authorization': `Bearer ${accessToken}` } 
+      const res = await fetch(`${API_BASE_URL}/finance/my-ledger/`, {
+        headers: { Authorization: `Bearer ${accessToken}` },
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Failed to load ledger data.");
+      if (!res.ok) throw new Error(data.error || 'Failed to load ledger data.');
       setLedgerData(data);
     } catch (err) {
-      console.error(err);
       setError(err.message);
     } finally {
       if (showLoader) setLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchData();
+    if (!window.PaystackPop) {
+      const script = document.createElement('script');
+      script.src = 'https://js.paystack.co/v1/inline.js';
+      script.async = true;
+      document.body.appendChild(script);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handlePrintStatement = () => {
     setPrintMode('statement');
@@ -81,15 +100,28 @@ export default function WardFinanceDashboard() {
   };
 
   if (loading) {
-    return <div className="p-12 text-center text-slate-400">Loading your financial records...</div>;
+    return (
+      <div className="mx-auto max-w-6xl space-y-6">
+        <Skeleton className="h-28 w-full" />
+        <Skeleton className="h-36 w-full" />
+        <Skeleton className="h-64 w-full" />
+      </div>
+    );
   }
 
   if (error) {
     return (
-      <div className="p-12 text-center">
-        <AlertCircle size={48} className="mx-auto text-red-500 mb-4 opacity-80" />
-        <h2 className="text-xl font-bold text-red-400">Error Loading Finance Data</h2>
-        <p className="text-slate-400 mt-2">{error}</p>
+      <div className="mx-auto max-w-3xl py-8">
+        <EmptyState
+          icon={AlertCircle}
+          title="Error Loading Finance Data"
+          description={error}
+          action={
+            <Button variant="secondary" onClick={() => fetchData(true)}>
+              Retry
+            </Button>
+          }
+        />
       </div>
     );
   }
@@ -98,17 +130,16 @@ export default function WardFinanceDashboard() {
   const ledger = ledgerData?.ledger || [];
   const summary = ledgerData?.summary || {};
   const studentInfo = ledgerData?.student_info || {};
-
   const totalOutstanding = summary.current_outstanding || 0;
 
   const selectedAmount = selectedCharges.reduce((sum, id) => {
-    const c = outstandingCharges.find(ch => ch.id === id);
+    const c = outstandingCharges.find((ch) => ch.id === id);
     return sum + (c ? parseFloat(c.amount_due) : 0);
   }, 0);
 
   const handleSelectCharge = (id) => {
-    setSelectedCharges(prev => 
-      prev.includes(id) ? prev.filter(cId => cId !== id) : [...prev, id]
+    setSelectedCharges((prev) =>
+      prev.includes(id) ? prev.filter((cId) => cId !== id) : [...prev, id]
     );
   };
 
@@ -117,46 +148,48 @@ export default function WardFinanceDashboard() {
     setPaymentError(null);
     setGatewayNotice(null);
     setPaymentResult(null);
-    
+
     const payAmount = customAmount ? parseFloat(customAmount) : selectedAmount;
     if (payAmount <= 0 || payAmount > selectedAmount) {
-      setPaymentError(`Please enter an amount between GH₵ 0.01 and GH₵ ${selectedAmount.toFixed(2)}`);
+      setPaymentError(
+        `Please enter an amount between GH₵ 0.01 and GH₵ ${selectedAmount.toFixed(2)}`
+      );
       setInitLoading(false);
       return;
     }
-    
+
     try {
       setInitLoading(true);
       const res = await fetch(`${API_BASE_URL}/finance/online-payments/init/`, {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${accessToken}`,
-          'Content-Type': 'application/json'
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify({
           charge_ids: selectedCharges,
-          amount: payAmount.toFixed(2)
-        })
+          amount: payAmount.toFixed(2),
+        }),
       });
-      
+
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || "Failed to initialize payment");
+        throw new Error(data.error || 'Failed to initialize payment');
       }
-      
+
       if (data.inline) {
         if (!window.PaystackPop) {
-          setPaymentError("Payment gateway is still loading. Please try again in a moment.");
-          notify("Payment gateway is still loading. Please try again in a moment.", 'warning');
+          setPaymentError('Payment gateway is still loading. Please try again in a moment.');
+          notify('Payment gateway is still loading. Please try again in a moment.', 'warning');
           setInitLoading(false);
           return;
         }
 
-        // Tell the user what is about to happen so they are never left guessing.
         setPendingReference(data.reference);
         setGatewayNotice({
           type: 'info',
-          message: 'A secure payment window has opened. Complete the payment to finish — no charge is applied until you authorise it.'
+          message:
+            'A secure payment window has opened. Complete the payment to finish — no charge is applied until you authorise it.',
         });
 
         const handler = window.PaystackPop.setup({
@@ -165,9 +198,7 @@ export default function WardFinanceDashboard() {
           amount: data.amount,
           currency: 'GHS',
           ref: data.reference,
-          callback: function(response) {
-            // The instant the user finishes paying we show progress, so the
-            // verification delay never feels like a silent freeze.
+          callback: function (response) {
             setGatewayNotice(null);
             setVerifyingState(true);
             (async () => {
@@ -175,10 +206,10 @@ export default function WardFinanceDashboard() {
                 const verifyRes = await fetch(`${API_BASE_URL}/finance/online-payments/verify/`, {
                   method: 'POST',
                   headers: {
-                    'Authorization': `Bearer ${accessToken}`,
-                    'Content-Type': 'application/json'
+                    Authorization: `Bearer ${accessToken}`,
+                    'Content-Type': 'application/json',
                   },
-                  body: JSON.stringify({ reference: response.reference })
+                  body: JSON.stringify({ reference: response.reference }),
                 });
                 const verifyData = await verifyRes.json().catch(() => ({}));
 
@@ -186,481 +217,615 @@ export default function WardFinanceDashboard() {
                   setPaymentResult({
                     type: 'success',
                     title: 'Payment Successful',
-                    message: `Your payment of GH₵ ${payAmount.toFixed(2)} was verified and applied to your account.`,
-                    reference: response.reference
+                    message: `Your payment of GH₵ ${payAmount.toFixed(
+                      2
+                    )} was verified and applied to your account.`,
+                    reference: response.reference,
                   });
-                  notify(`Payment of GH₵ ${payAmount.toFixed(2)} was successful. Reference: ${response.reference}`, 'success', 8000);
+                  notify(
+                    `Payment of GH₵ ${payAmount.toFixed(2)} was successful. Reference: ${
+                      response.reference
+                    }`,
+                    'success',
+                    8000
+                  );
                 } else if (verifyRes.ok && verifyData.transaction_status === 'FAILED') {
                   setPaymentResult({
                     type: 'error',
                     title: 'Payment Not Confirmed',
-                    message: 'Your payment provider reported that the transaction was not completed. Nothing was charged to your account.',
-                    reference: response.reference
+                    message:
+                      'Your payment provider reported that the transaction was not completed. Nothing was charged to your account.',
+                    reference: response.reference,
                   });
                 } else {
                   setPaymentResult({
                     type: 'pending',
                     title: 'Payment Received — Verifying Shortly',
-                    message: (verifyData && verifyData.error) || 'Your payment could not be confirmed instantly. It will be finalised automatically by the background webhook — your balance will update without any further action from you.',
-                    reference: response.reference
+                    message:
+                      (verifyData && verifyData.error) ||
+                      'Your payment could not be confirmed instantly. It will be finalised automatically by the background webhook — your balance will update without any further action from you.',
+                    reference: response.reference,
                   });
                 }
-              } catch (err) {
-                console.error("Verification error:", err);
+              } catch {
                 setPaymentResult({
                   type: 'pending',
                   title: 'Payment Received — Verifying Shortly',
-                  message: 'We could not confirm your payment right now. It will be verified shortly by the background webhook — no further action is needed.',
-                  reference: response.reference
+                  message:
+                    'We could not confirm your payment right now. It will be verified shortly by the background webhook — no further action is needed.',
+                  reference: response.reference,
                 });
               } finally {
                 setVerifyingState(false);
               }
-              // Refresh silently so the confirmation modal stays front and center.
               await fetchData(false);
               setSelectedCharges([]);
               setPendingReference(null);
-              // If the webhook had not landed yet, let the ledger settle naturally.
               setTimeout(() => fetchData(false), 4000);
               setTimeout(() => fetchData(false), 10000);
             })();
           },
-          onClose: function() {
-            // User closed the popup without authorising the payment.
+          onClose: function () {
             setInitLoading(false);
             if (!verifyingRef.current) {
               setGatewayNotice(null);
-              notify('Payment window closed — no amount was charged. Your outstanding balance remains unchanged.', 'info');
+              notify(
+                'Payment window closed — no amount was charged. Your outstanding balance remains unchanged.',
+                'info'
+              );
             }
-          }
+          },
         });
-        // Release the init button; the user is now in the secure window.
         setTimeout(() => setInitLoading(false), 300);
         handler.openIframe();
       } else if (data.checkout_url) {
-        setGatewayNotice({ type: 'info', message: 'Redirecting you to the secure checkout page…' });
+        setGatewayNotice({
+          type: 'info',
+          message: 'Redirecting you to the secure checkout page…',
+        });
         window.location.href = data.checkout_url;
       } else {
-        setPaymentError("Payment gateway configuration error. Please contact administration.");
+        setPaymentError('Payment gateway configuration error. Please contact administration.');
       }
     } catch (err) {
-      setPaymentError(err.message || "Failed to initialize payment. The payment gateway might not be properly configured.");
+      setPaymentError(
+        err.message ||
+          'Failed to initialize payment. The payment gateway might not be properly configured.'
+      );
     } finally {
       setInitLoading(false);
     }
   };
 
-return (
-    <div className="ward-finance neu-container space-y-6">
-      
+  const resolvedPayAmount =
+    customAmount !== '' ? parseFloat(customAmount) || 0 : selectedAmount;
+  const isPayDisabled =
+    (customAmount !== ''
+      ? parseFloat(customAmount) <= 0 || parseFloat(customAmount) > selectedAmount
+      : selectedAmount <= 0) || initLoading;
+
+  return (
+    <motion.div
+      variants={fadeSlideUp}
+      initial="initial"
+      animate="animate"
+      className="mx-auto max-w-6xl space-y-6 pb-20 md:pb-6"
+    >
       {/* Hidden Printables injected for printing */}
-      {ledgerData && printMode === 'statement' && <PrintableStatementOfAccount ledgerData={ledgerData} />}
-      {ledgerData && printMode === 'receipt' && selectedReceipt && <PrintableReceipt receiptData={selectedReceipt} ledgerData={ledgerData} />}
-
-      <div className="admin-header hide-on-print">
-        <div className="ward-finance-header">
-          <div>
-            <p className="admin-subtitle mt-2">Manage fees, view payment history, and download receipts.</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Inline system communication while the secure payment window is open */}
-      {gatewayNotice && (
-        <div className="payment-gateway-notice hide-on-print" role="status" aria-live="polite">
-          <div className={`payment-gateway-notice-icon ${gatewayNotice.type}`}>
-            {gatewayNotice.type === 'info' ? <AlertCircle size={18} /> : <CheckCircle2 size={18} />}
-          </div>
-          <div className="payment-gateway-notice-body">
-            <span className="payment-gateway-notice-label">Payment Gateway</span>
-            <p>{gatewayNotice.message}</p>
-          </div>
-          <button className="payment-gateway-notice-close" onClick={() => setGatewayNotice(null)} aria-label="Dismiss notice">
-            <X size={16} />
-          </button>
-        </div>
+      {ledgerData && printMode === 'statement' && (
+        <PrintableStatementOfAccount ledgerData={ledgerData} />
+      )}
+      {ledgerData && printMode === 'receipt' && selectedReceipt && (
+        <PrintableReceipt receiptData={selectedReceipt} ledgerData={ledgerData} />
       )}
 
-      {/* Hero Dashboard (Balance Overview) */}
-      <div className="hide-on-print ward-finance-hero-container">
-        <div className="ward-finance-hero-card">
-          <div className="ward-finance-hero-main">
-            <span className="ward-finance-hero-label">Outstanding Balance</span>
-            <h1 className={`ward-finance-hero-value ${totalOutstanding > 0 ? 'neu-amount-due' : 'neu-amount-paid'}`}>
-              GH₵ {totalOutstanding.toFixed(2)}
-            </h1>
-            <p className="ward-finance-hero-subtext">
-              {totalOutstanding > 0 ? 'Action required to clear your balance.' : 'All fees are cleared!'}
-            </p>
-          </div>
-          <div className="ward-finance-hero-secondary">
-            <div className="ward-finance-hero-metric">
-              <span className="metric-label">Total Billed</span>
-              <span className="metric-value">GH₵ {summary.total_charges?.toFixed(2) || '0.00'}</span>
-            </div>
-            <div className="ward-finance-hero-divider"></div>
-            <div className="ward-finance-hero-metric">
-              <span className="metric-label">Total Paid</span>
-              <span className="metric-value neu-amount-paid">GH₵ {summary.total_payments?.toFixed(2) || '0.00'}</span>
-            </div>
-          </div>
-        </div>
-      </div>
+      <div className="print:hidden space-y-6">
+        <PageHeader
+          eyebrow="Student Ledger"
+          title="My Finance"
+          description="Manage fees, view payment history, and download official receipts."
+        />
 
-      {/* Tabs and Actions */}
-      <div className="hide-on-print ward-finance-tabs-container">
-        <div className="ward-finance-tabs">
-          <button
-            onClick={() => setActiveTab('fees')}
-            className={`ward-finance-tab ${activeTab === 'fees' ? 'neu-tab--active' : ''}`}
+        {gatewayNotice && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="flex items-start justify-between gap-3 rounded-[var(--radius-lg)] border border-[var(--accent-primary-border)] bg-accent-soft p-4 text-sm text-fg-primary"
           >
-            Outstanding Fees
-          </button>
-          <button
-            onClick={() => setActiveTab('history')}
-            className={`ward-finance-tab ${activeTab === 'history' ? 'neu-tab--active' : ''}`}
-          >
-            Payment History
-          </button>
-        </div>
-        
-        {activeTab === 'history' && (
-          <PremiumButton variant="outline" onClick={handlePrintStatement} style={{ padding: '0.5rem 1rem', fontSize: '0.85rem' }}>
-            <Printer size={16} className="mr-2" /> Statement
-          </PremiumButton>
+            <div className="flex items-start gap-3">
+              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
+              <div>
+                <span className="block text-xs font-bold uppercase tracking-wider text-accent">
+                  Payment Gateway
+                </span>
+                <p className="text-xs text-fg-secondary">{gatewayNotice.message}</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setGatewayNotice(null)}
+              aria-label="Dismiss notice"
+              className="rounded-md p-1 text-fg-muted hover:bg-surface-raised hover:text-fg-primary"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
         )}
-      </div>
 
-<div className="hide-on-print">
-      {activeTab === 'fees' ? (
-          <div className="ward-finance-main">
-            
-            <div className="ward-finance-charges space-y-4">
-              <h2 className="admin-title" style={{ fontSize: '1.25rem' }}>Pending Charges</h2>
-              
-              {outstandingCharges.length === 0 ? (
-                <div className="neu-card" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '3.5rem 1.5rem', textAlign: 'center' }}>
-                  <CheckCircle2 size={48} className="neu-amount-paid" style={{ marginBottom: '1rem', opacity: 0.85 }} />
-                  <p className="neu-amount-paid" style={{ fontSize: '1.15rem', fontWeight: '600', margin: 0 }}>You have no outstanding fees!</p>
-                  <p style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)', marginTop: '0.4rem' }}>All tuition and mandatory charges for this term are settled.</p>
-                </div>
-              ) : (
-                outstandingCharges.map(charge => {
-                  const isSel = selectedCharges.includes(charge.id);
-                  return (
-                    <div
-                      key={charge.id} 
-                      onClick={() => handleSelectCharge(charge.id)}
-                      className={`neu-charge-card ${isSel ? 'is-selected' : ''}`}
-                    >
-                      <div className={`neu-checkbox ${isSel ? 'is-checked' : ''}`}>
-                        {isSel && <CheckCircle2 size={14} />}
-                      </div>
-                      <div className="ward-finance-charge-body">
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '0.5rem' }}>
-                          <div>
-                            <h3 className="neu-charge-title">{charge.fee_category}</h3>
-                            <p className="neu-charge-due">Due: {charge.due_date ? new Date(charge.due_date).toLocaleDateString() : 'Immediate'}</p>
-                          </div>
-                          <div className="ward-finance-charge-amount">
-                            <span className="neu-charge-price">GH₵ {parseFloat(charge.amount_due).toFixed(2)}</span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })
-              )}
+        {/* Balance Hero */}
+        <Card>
+          <CardContent className="flex flex-col gap-6 p-6 md:flex-row md:items-center md:justify-between">
+            <div className="space-y-1">
+              <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-fg-muted">
+                Outstanding Balance
+              </span>
+              <h2
+                className={cn(
+                  'font-display text-3xl font-bold tracking-tight sm:text-4xl',
+                  totalOutstanding > 0 ? 'text-danger' : 'text-success'
+                )}
+              >
+                GH₵ {totalOutstanding.toFixed(2)}
+              </h2>
+              <p className="text-xs text-fg-muted">
+                {totalOutstanding > 0
+                  ? 'Action required to clear your balance.'
+                  : 'All fees are cleared!'}
+              </p>
             </div>
 
-            <div className="ward-finance-summary">
-              <div className="sticky-side">
-                <div className="neu-summary-card">
-                  <h2 className="admin-title mb-6" style={{ fontSize: '1.15rem' }}>Payment Summary</h2>
-                  
-                  <div className="space-y-4 mb-6">
-                    <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--color-text-muted)', fontSize: '0.875rem', marginBottom: '0.5rem' }}>
-                      <span>Total Outstanding</span>
-                      <span style={{ fontWeight: '600', color: 'var(--color-text-primary)' }}>GH₵ {totalOutstanding.toFixed(2)}</span>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--color-text-muted)', fontSize: '0.875rem', borderBottom: '1px solid var(--border-color)', paddingBottom: '1rem', marginBottom: '1rem' }}>
-                      <span>Selected to Pay</span>
-                      <span className="neu-amount-due" style={{ fontSize: '1.2rem', fontWeight: '800' }}>GH₵ {selectedAmount.toFixed(2)}</span>
-                    </div>
-                  </div>
+            <div className="grid grid-cols-2 gap-6 border-t border-border-subtle pt-4 md:border-l md:border-t-0 md:pl-6 md:pt-0">
+              <div>
+                <span className="block text-xs text-fg-muted">Total Billed</span>
+                <span className="font-display text-lg font-bold text-fg-primary">
+                  GH₵ {summary.total_charges?.toFixed(2) || '0.00'}
+                </span>
+              </div>
+              <div>
+                <span className="block text-xs text-fg-muted">Total Paid</span>
+                <span className="font-display text-lg font-bold text-success">
+                  GH₵ {summary.total_payments?.toFixed(2) || '0.00'}
+                </span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
 
-                  {ledgerData?.online_payments_enabled ? (
-                    <>
-                    {/* Sleek Custom Amount Input */}
-                    {selectedAmount > 0 && (
-                      <div style={{ marginBottom: '1.5rem' }}>
-                        <label style={{ display: 'block', color: 'var(--color-text-muted)', fontSize: '0.8rem', marginBottom: '0.5rem', fontWeight: '600' }}>
-                          Amount to Pay (Edit if paying partially)
-                        </label>
-                        <div className="neu-custom-amount-wrap">
-                          <span className="neu-custom-amount-prefix">GH₵</span>
-                          <input
-                            type="number"
-                            min="0.01"
-                            max={selectedAmount}
-                            step="0.01"
-                            value={customAmount !== '' ? customAmount : selectedAmount.toFixed(2)}
-                            onChange={(e) => setCustomAmount(e.target.value)}
-                            className="neu-custom-amount-input"
-                          />
-                          {parseFloat(customAmount) > selectedAmount && (
-                            <p style={{ color: 'var(--color-danger)', fontSize: '0.75rem', margin: '0.5rem 0 0 0' }}>Cannot exceed selected charges total</p>
+        {/* Tabs */}
+        <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <TabsList>
+              <TabsTrigger value="fees">Outstanding Fees</TabsTrigger>
+              <TabsTrigger value="history">Payment History</TabsTrigger>
+            </TabsList>
+
+            {activeTab === 'history' && (
+              <Button variant="outline" size="sm" onClick={handlePrintStatement}>
+                <Printer className="h-4 w-4" aria-hidden="true" />
+                <span>Statement</span>
+              </Button>
+            )}
+          </div>
+
+          <TabsContent value="fees">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+              {/* Pending Charges List */}
+              <div className="space-y-3 lg:col-span-2">
+                <h2 className="font-display text-base font-semibold text-fg-primary">
+                  Pending Charges
+                </h2>
+
+                {outstandingCharges.length === 0 ? (
+                  <EmptyState
+                    icon={CheckCircle2}
+                    title="You have no outstanding fees!"
+                    description="All tuition and mandatory charges for this term are settled."
+                  />
+                ) : (
+                  <div className="space-y-2.5">
+                    {outstandingCharges.map((charge) => {
+                      const isSel = selectedCharges.includes(charge.id);
+                      return (
+                        <button
+                          key={charge.id}
+                          type="button"
+                          onClick={() => handleSelectCharge(charge.id)}
+                          aria-pressed={isSel}
+                          className={cn(
+                            'flex w-full items-center gap-3.5 rounded-[var(--radius-lg)] border p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-accent',
+                            isSel
+                              ? 'border-accent bg-accent-soft/50'
+                              : 'border-border-subtle bg-surface hover:border-border-strong'
                           )}
-                        </div>
+                        >
+                          <span
+                            aria-hidden="true"
+                            className={cn(
+                              'flex h-5 w-5 shrink-0 items-center justify-center rounded border transition-colors',
+                              isSel
+                                ? 'border-accent bg-accent text-fg-inverse'
+                                : 'border-border-strong bg-surface-sunken'
+                            )}
+                          >
+                            {isSel && <Check className="h-3.5 w-3.5" strokeWidth={2.5} />}
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <h3 className="font-display text-sm font-semibold text-fg-primary">
+                              {charge.fee_category}
+                            </h3>
+                            <p className="text-xs text-fg-muted">
+                              Due:{' '}
+                              {charge.due_date
+                                ? new Date(charge.due_date).toLocaleDateString()
+                                : 'Immediate'}
+                            </p>
+                          </div>
+                          <span className="font-mono text-sm font-bold text-fg-primary">
+                            GH₵ {parseFloat(charge.amount_due).toFixed(2)}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Payment Summary */}
+              <div>
+                <Card className="sticky top-20">
+                  <CardContent className="space-y-5 p-5">
+                    <h2 className="font-display text-base font-semibold text-fg-primary">
+                      Payment Summary
+                    </h2>
+
+                    <div className="space-y-2 border-b border-border-subtle pb-4 text-sm">
+                      <div className="flex justify-between text-fg-muted">
+                        <span>Total Outstanding</span>
+                        <span className="font-semibold text-fg-primary">
+                          GH₵ {totalOutstanding.toFixed(2)}
+                        </span>
                       </div>
-                    )}
-    
-                    {studentInfo.guardian_email ? (
-                      <div style={{ marginBottom: '1rem', padding: '0.75rem', backgroundColor: 'var(--card-bg-success)', border: '1px solid rgba(34, 197, 94, 0.25)', borderRadius: '10px', color: 'var(--color-success)', fontSize: '0.82rem', textAlign: 'center', fontWeight: '500' }}>
-                        A detailed school receipt will be emailed to <strong>{studentInfo.guardian_email}</strong>.
+                      <div className="flex items-baseline justify-between">
+                        <span className="text-fg-muted">Selected to Pay</span>
+                        <span className="font-display text-xl font-bold text-danger">
+                          GH₵ {selectedAmount.toFixed(2)}
+                        </span>
+                      </div>
+                    </div>
+
+                    {ledgerData?.online_payments_enabled ? (
+                      <div className="space-y-4">
+                        {selectedAmount > 0 && (
+                          <div className="space-y-1.5">
+                            <label
+                              htmlFor="custom-pay-amount"
+                              className="block text-xs font-semibold text-fg-secondary"
+                            >
+                              Amount to Pay (Edit if paying partially)
+                            </label>
+                            <div className="relative flex items-center">
+                              <span className="pointer-events-none absolute left-3 text-xs font-bold text-fg-muted">
+                                GH₵
+                              </span>
+                              <Input
+                                id="custom-pay-amount"
+                                type="number"
+                                min="0.01"
+                                max={selectedAmount}
+                                step="0.01"
+                                value={
+                                  customAmount !== '' ? customAmount : selectedAmount.toFixed(2)
+                                }
+                                onChange={(e) => setCustomAmount(e.target.value)}
+                                error={parseFloat(customAmount) > selectedAmount}
+                                className="pl-11 font-mono"
+                              />
+                            </div>
+                            {parseFloat(customAmount) > selectedAmount && (
+                              <p className="text-xs text-danger">
+                                Cannot exceed selected charges total
+                              </p>
+                            )}
+                          </div>
+                        )}
+
+                        {studentInfo.guardian_email ? (
+                          <div className="rounded-[var(--radius-md)] border border-success/25 bg-success-soft p-3 text-center text-xs text-success">
+                            A detailed school receipt will be emailed to{' '}
+                            <strong>{studentInfo.guardian_email}</strong>.
+                          </div>
+                        ) : (
+                          <div className="rounded-[var(--radius-md)] border border-warning/25 bg-warning-soft p-3 text-center text-xs text-warning">
+                            No parent email on file. You can download your official receipt upon
+                            payment completion.
+                          </div>
+                        )}
+
+                        {paymentError && (
+                          <div
+                            role="alert"
+                            className="flex items-center justify-center gap-2 rounded-[var(--radius-md)] border border-danger/30 bg-danger-soft p-3 text-xs text-danger"
+                          >
+                            <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                            <span>{paymentError}</span>
+                          </div>
+                        )}
+
+                        <Button
+                          size="lg"
+                          className="w-full"
+                          onClick={handlePay}
+                          loading={initLoading}
+                          disabled={isPayDisabled}
+                        >
+                          {initLoading
+                            ? 'Contacting gateway…'
+                            : selectedAmount === 0
+                            ? 'Select fees to pay'
+                            : `Pay GH₵ ${resolvedPayAmount.toFixed(2)} Securely`}
+                        </Button>
                       </div>
                     ) : (
-                      <div style={{ marginBottom: '1rem', padding: '0.75rem', backgroundColor: 'var(--card-bg-warning)', border: '1px solid rgba(245, 158, 11, 0.25)', borderRadius: '10px', color: 'var(--color-warning)', fontSize: '0.82rem', textAlign: 'center', fontWeight: '500' }}>
-                        No parent email on file. You can download your official receipt upon payment completion.
-                      </div>
-                    )}
-    
-                    {paymentError && (
-                      <div style={{ marginBottom: '1rem', padding: '0.75rem', backgroundColor: 'var(--card-bg-danger)', border: '1px solid rgba(239, 68, 68, 0.25)', borderRadius: '10px', color: 'var(--color-danger)', fontSize: '0.82rem', textAlign: 'center', display: 'flex', alignItems: 'center', gap: '0.5rem', justifyContent: 'center', fontWeight: '500' }}>
-                        <AlertCircle size={16} />
-                        <span>{paymentError}</span>
+                      <div className="space-y-1.5 rounded-[var(--radius-md)] border border-warning/25 bg-warning-soft p-4 text-center text-xs text-warning">
+                        <AlertCircle className="mx-auto h-6 w-6" aria-hidden="true" />
+                        <p className="font-semibold">Online payments are currently unavailable.</p>
+                        <p className="text-fg-secondary">
+                          Please contact the administration to settle your fees.
+                        </p>
                       </div>
                     )}
 
-                    <div className="ward-finance-sticky-cta">
-                      <PremiumButton
-                        variant="primary"
-                        onClick={handlePay}
-                        disabled={(customAmount !== '' ? (parseFloat(customAmount) <= 0 || parseFloat(customAmount) > selectedAmount) : selectedAmount <= 0) || initLoading}
-                        style={{ width: '100%', justifyContent: 'center', padding: '0.85rem', fontSize: '1rem', borderRadius: '12px' }}
-                      >
-                        {initLoading ? (
-                          <span className="inline-flex items-center gap-2">
-                            <Loader2 size={18} className="spin-animation" /> Contacting gateway…
-                          </span>
-                        ) : selectedAmount === 0 ? (
-                          <>Select fees to pay</>
-                        ) : (
-                          <>Pay GH₵ {(customAmount !== '' ? parseFloat(customAmount) || 0 : selectedAmount).toFixed(2)} Securely</>
-                        )}
-                      </PremiumButton>
+                    <div className="flex items-center justify-center gap-2 pt-1">
+                      <Badge variant="warning">MoMo</Badge>
+                      <Badge variant="accent">VISA</Badge>
+                      <Badge variant="default">Mastercard</Badge>
                     </div>
-                    </>
-                  ) : (
-                    <div style={{ padding: '1.5rem', backgroundColor: 'rgba(245, 158, 11, 0.1)', border: '1px solid rgba(245, 158, 11, 0.25)', borderRadius: '10px', color: '#fbbf24', textAlign: 'center', marginBottom: '1rem' }}>
-                      <AlertCircle size={24} style={{ margin: '0 auto 0.5rem auto' }} />
-                      <p style={{ margin: 0, fontWeight: '600' }}>Online payments are currently unavailable.</p>
-                      <p style={{ fontSize: '0.8rem', opacity: 0.85, marginTop: '0.25rem' }}>Please contact the administration to settle your fees.</p>
-                    </div>
-                  )}
-
-                  {/* Trust Markers */}
-                  <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.75rem', marginTop: '1.25rem' }}>
-                    <div className="neu-trust-badge" title="MTN MoMo">
-                      <span style={{ fontSize: '0.55rem', fontWeight: '800', color: '#eab308' }}>MoMo</span>
-                    </div>
-                    <div className="neu-trust-badge" title="Visa">
-                      <span style={{ fontSize: '0.58rem', fontWeight: '800', color: '#3b82f6', fontStyle: 'italic' }}>VISA</span>
-                    </div>
-                    <div className="neu-trust-badge" title="Mastercard">
-                      <div style={{ display: 'flex' }}>
-                        <div style={{ width: '0.65rem', height: '0.65rem', borderRadius: '50%', backgroundColor: '#ef4444', marginRight: '-0.25rem' }}></div>
-                        <div style={{ width: '0.65rem', height: '0.65rem', borderRadius: '50%', backgroundColor: '#f59e0b' }}></div>
-                      </div>
-                    </div>
-                  </div>
-                  
-                  <p style={{ fontSize: '0.74rem', color: 'var(--color-text-muted)', marginTop: '0.85rem', textAlign: 'center' }}>
-                    Payments are securely processed by the school's authorized payment provider.
-                  </p>
-                </div>
+                    <p className="text-center text-[11px] text-fg-muted">
+                      Payments are securely processed by the school&apos;s authorized payment
+                      provider.
+                    </p>
+                  </CardContent>
+                </Card>
               </div>
             </div>
-          </div>
-      ) : (
-        <div className="space-y-4">
-          {/* Desktop Table */}
-          <div className="neu-table-wrap neu-table-desktop">
-            <div className="ward-finance-table-scroll">
-              <table className="neu-table">
-                <thead>
-                  <tr>
-                    <th>Date</th>
-                    <th>Ref No.</th>
-                    <th>Type & Details</th>
-                    <th style={{ textAlign: 'right' }}>Debit</th>
-                    <th style={{ textAlign: 'right' }}>Credit</th>
-                    <th style={{ textAlign: 'right' }}>Balance</th>
-                    <th style={{ textAlign: 'right' }}>Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {ledger.length === 0 ? (
-                    <tr><td colSpan="7" style={{ padding: '2.5rem', textAlign: 'center', color: 'var(--color-text-muted)' }}>No transactions recorded for this period.</td></tr>
-                  ) : (
-                    ledger.map((entry, idx) => (
-                      <tr key={idx}>
-                        <td style={{ color: 'var(--color-text-muted)', whiteSpace: 'nowrap' }}>{new Date(entry.date).toLocaleDateString('en-GB')}</td>
-                        <td style={{ fontFamily: 'monospace', fontSize: '0.8rem', color: 'var(--color-text-primary)' }}>{entry.ref_no}</td>
-                        <td>
-                          <span className={`neu-pill-badge ${entry.type === 'ADJUSTMENT' ? '' : entry.debit > 0 ? 'badge-charge' : 'badge-payment'}`}>
-                            {entry.type === 'ADJUSTMENT' ? 'Adjustment' : entry.debit > 0 ? 'Charge' : 'Payment'}
-                          </span>
-                          {entry.description && (
-                            <div style={{ marginTop: '0.35rem', fontSize: '0.78rem', color: 'var(--color-text-muted)' }}>
-                              {entry.description}
-                            </div>
-                          )}
-                        </td>
-                        <td style={{ textAlign: 'right', fontWeight: '600' }}>
-                          {entry.debit > 0 ? <span className="neu-amount-due">GH₵ {parseFloat(entry.debit).toFixed(2)}</span> : '-'}
-                        </td>
-                        <td style={{ textAlign: 'right', fontWeight: '600' }}>
-                          {entry.credit > 0 ? <span className="neu-amount-paid">GH₵ {parseFloat(entry.credit).toFixed(2)}</span> : '-'}
-                        </td>
-                        <td style={{ textAlign: 'right', fontWeight: '700', color: 'var(--color-text-primary)' }}>
-                          GH₵ {parseFloat(entry.balance).toFixed(2)}
-                        </td>
-                        <td style={{ textAlign: 'right' }}>
-                          {entry.type !== 'ADJUSTMENT' && entry.credit > 0 && (
-                            <button 
-                              onClick={() => handlePrintReceipt(entry)}
-                              className="neu-receipt-btn"
-                            >
-                              <Printer size={13} /> Receipt
-                            </button>
-                          )}
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
+          </TabsContent>
 
-          {/* Mobile Transaction Cards */}
-          <div className="neu-tx-cards-mobile">
+          <TabsContent value="history">
             {ledger.length === 0 ? (
-              <div className="neu-card" style={{ padding: '2.5rem 1rem', textAlign: 'center', color: 'var(--color-text-muted)' }}>
-                No transactions recorded for this period.
-              </div>
+              <EmptyState
+                title="No transactions recorded"
+                description="No transactions recorded for this period."
+              />
             ) : (
-              ledger.map((entry, idx) => (
-                <div key={idx} className="neu-tx-card-item">
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>
-                      {new Date(entry.date).toLocaleDateString('en-GB')}
-                    </span>
-                    <span className={`neu-pill-badge ${entry.type === 'ADJUSTMENT' ? '' : entry.debit > 0 ? 'badge-charge' : 'badge-payment'}`}>
-                      {entry.type === 'ADJUSTMENT' ? 'Adjustment' : entry.debit > 0 ? 'Charge' : 'Payment'}
-                    </span>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-                    <span style={{ fontFamily: 'monospace', fontSize: '0.82rem', color: 'var(--color-text-primary)' }}>
-                      {entry.ref_no}
-                    </span>
-                    <span style={{ fontSize: '1.05rem', fontWeight: '700' }}>
-                      {entry.credit > 0 ? (
-                        <span className="neu-amount-paid">+GH₵ {parseFloat(entry.credit).toFixed(2)}</span>
-                      ) : entry.debit > 0 ? (
-                        <span className="neu-amount-due">-GH₵ {parseFloat(entry.debit).toFixed(2)}</span>
-                      ) : '-'}
-                    </span>
-                  </div>
-                  {entry.description && (
-                    <div style={{ fontSize: '0.78rem', color: 'var(--color-text-muted)' }}>
-                      {entry.description}
-                    </div>
-                  )}
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '0.5rem', borderTop: '1px solid var(--border-color)' }}>
-                    <span style={{ fontSize: '0.78rem', color: 'var(--color-text-muted)' }}>
-                      Balance: <strong style={{ color: 'var(--color-text-primary)' }}>GH₵ {parseFloat(entry.balance).toFixed(2)}</strong>
-                    </span>
-                    {entry.type !== 'ADJUSTMENT' && entry.credit > 0 && (
-                      <button onClick={() => handlePrintReceipt(entry)} className="neu-receipt-btn">
-                        <Printer size={12} /> Receipt
-                      </button>
+              <>
+                <div className="hidden md:block">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Date</TableHead>
+                        <TableHead>Ref No.</TableHead>
+                        <TableHead>Type &amp; Details</TableHead>
+                        <TableHead className="text-right">Debit</TableHead>
+                        <TableHead className="text-right">Credit</TableHead>
+                        <TableHead className="text-right">Balance</TableHead>
+                        <TableHead className="text-right">Action</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {ledger.map((entry, idx) => (
+                        <TableRow key={idx}>
+                          <TableCell className="whitespace-nowrap text-fg-muted">
+                            {new Date(entry.date).toLocaleDateString('en-GB')}
+                          </TableCell>
+                          <TableCell className="font-mono text-xs text-fg-primary">
+                            {entry.ref_no}
+                          </TableCell>
+                          <TableCell>
+                            <Badge
+                              variant={
+                                entry.type === 'ADJUSTMENT'
+                                  ? 'default'
+                                  : entry.debit > 0
+                                  ? 'danger'
+                                  : 'success'
+                              }
+                            >
+                              {entry.type === 'ADJUSTMENT'
+                                ? 'Adjustment'
+                                : entry.debit > 0
+                                ? 'Charge'
+                                : 'Payment'}
+                            </Badge>
+                            {entry.description && (
+                              <p className="mt-1 text-xs text-fg-muted">{entry.description}</p>
+                            )}
+                          </TableCell>
+                          <TableCell className="text-right font-mono font-semibold text-danger">
+                            {entry.debit > 0 ? `GH₵ ${parseFloat(entry.debit).toFixed(2)}` : '—'}
+                          </TableCell>
+                          <TableCell className="text-right font-mono font-semibold text-success">
+                            {entry.credit > 0 ? `GH₵ ${parseFloat(entry.credit).toFixed(2)}` : '—'}
+                          </TableCell>
+                          <TableCell className="text-right font-mono font-bold text-fg-primary">
+                            GH₵ {parseFloat(entry.balance).toFixed(2)}
+                          </TableCell>
+                          <TableCell className="text-right">
+                            {entry.type !== 'ADJUSTMENT' && entry.credit > 0 && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handlePrintReceipt(entry)}
+                              >
+                                <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>Receipt</span>
+                              </Button>
+                            )}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+
+                {/* Mobile Cards */}
+                <div className="space-y-3 md:hidden">
+                  {ledger.map((entry, idx) => (
+                    <Card key={idx}>
+                      <CardContent className="space-y-2.5 p-4 text-xs">
+                        <div className="flex items-center justify-between">
+                          <span className="text-fg-muted">
+                            {new Date(entry.date).toLocaleDateString('en-GB')}
+                          </span>
+                          <Badge
+                            variant={
+                              entry.type === 'ADJUSTMENT'
+                                ? 'default'
+                                : entry.debit > 0
+                                ? 'danger'
+                                : 'success'
+                            }
+                          >
+                            {entry.type === 'ADJUSTMENT'
+                              ? 'Adjustment'
+                              : entry.debit > 0
+                              ? 'Charge'
+                              : 'Payment'}
+                          </Badge>
+                        </div>
+                        <div className="flex items-baseline justify-between">
+                          <span className="font-mono text-fg-primary">{entry.ref_no}</span>
+                          <span className="font-mono text-sm font-bold">
+                            {entry.credit > 0 ? (
+                              <span className="text-success">
+                                +GH₵ {parseFloat(entry.credit).toFixed(2)}
+                              </span>
+                            ) : entry.debit > 0 ? (
+                              <span className="text-danger">
+                                -GH₵ {parseFloat(entry.debit).toFixed(2)}
+                              </span>
+                            ) : (
+                              '—'
+                            )}
+                          </span>
+                        </div>
+                        {entry.description && (
+                          <p className="text-fg-muted">{entry.description}</p>
+                        )}
+                        <div className="flex items-center justify-between border-t border-border-subtle pt-2">
+                          <span className="text-fg-muted">
+                            Balance:{' '}
+                            <strong className="font-mono text-fg-primary">
+                              GH₵ {parseFloat(entry.balance).toFixed(2)}
+                            </strong>
+                          </span>
+                          {entry.type !== 'ADJUSTMENT' && entry.credit > 0 && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handlePrintReceipt(entry)}
+                            >
+                              <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>Receipt</span>
+                            </Button>
+                          )}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              </>
+            )}
+          </TabsContent>
+        </Tabs>
+
+        {/* Sticky Mobile Checkout Bar */}
+        {selectedAmount > 0 && ledgerData?.online_payments_enabled && activeTab === 'fees' && (
+          <div className="fixed inset-x-0 bottom-16 z-30 flex items-center justify-between gap-3 border-t border-border-subtle bg-surface-raised/95 px-4 py-3 backdrop-blur-md md:hidden">
+            <div>
+              <span className="block text-[10px] font-bold uppercase tracking-wider text-fg-muted">
+                Selected to Pay
+              </span>
+              <span className="font-display text-lg font-bold text-danger">
+                GH₵ {resolvedPayAmount.toFixed(2)}
+              </span>
+            </div>
+            <Button onClick={handlePay} loading={initLoading} disabled={isPayDisabled}>
+              {initLoading ? 'Processing…' : 'Pay Now'}
+            </Button>
+          </div>
+        )}
+
+        {/* Payment Verifying Dialog */}
+        <Dialog open={verifying} onOpenChange={() => {}}>
+          <DialogContent showClose={false} className="text-center">
+            <DialogHeader className="items-center text-center">
+              <Loader2 className="h-10 w-10 animate-spin text-accent" aria-hidden="true" />
+              <DialogTitle>Verifying your payment…</DialogTitle>
+              <DialogDescription>
+                We are confirming your transaction with the payment provider. This usually takes
+                just a few seconds.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="rounded-[var(--radius-md)] border border-border-subtle bg-surface-sunken px-3 py-2 font-mono text-xs text-fg-secondary">
+              Reference: {pendingReference || '…'}
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Payment Result Dialog */}
+        <Dialog
+          open={Boolean(paymentResult)}
+          onOpenChange={(open) => {
+            if (!open) setPaymentResult(null);
+          }}
+        >
+          <DialogContent className="text-center">
+            {paymentResult && (
+              <>
+                <DialogHeader className="items-center text-center">
+                  <div
+                    className={cn(
+                      'mb-2 flex h-14 w-14 items-center justify-center rounded-full',
+                      paymentResult.type === 'success'
+                        ? 'bg-success-soft text-success'
+                        : 'bg-warning-soft text-warning'
+                    )}
+                  >
+                    {paymentResult.type === 'success' ? (
+                      <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
+                    ) : (
+                      <AlertCircle className="h-8 w-8" aria-hidden="true" />
                     )}
                   </div>
-                </div>
-              ))
+                  <DialogTitle>{paymentResult.title}</DialogTitle>
+                  <DialogDescription>{paymentResult.message}</DialogDescription>
+                </DialogHeader>
+
+                {paymentResult.reference && (
+                  <div className="rounded-[var(--radius-md)] border border-border-subtle bg-surface-sunken p-3 text-xs">
+                    <span className="block text-fg-muted">Transaction Reference</span>
+                    <code className="font-mono font-bold text-fg-primary">
+                      {paymentResult.reference}
+                    </code>
+                  </div>
+                )}
+
+                {paymentResult.type === 'pending' && (
+                  <p className="text-xs text-fg-muted">
+                    Your updated statement is shown below as soon as it settles.
+                  </p>
+                )}
+
+                <DialogFooter className="sm:justify-center">
+                  <Button onClick={() => setPaymentResult(null)}>
+                    {paymentResult.type === 'success' ? 'Done' : 'OK'}
+                  </Button>
+                </DialogFooter>
+              </>
             )}
-          </div>
-        </div>
-      )}
-
-      {/* Sticky Mobile Checkout Bar (< 768px) */}
-      {selectedAmount > 0 && ledgerData?.online_payments_enabled && activeTab === 'fees' && (
-        <div className="neu-sticky-mobile-dock hide-on-print">
-          <div>
-            <span style={{ fontSize: '0.72rem', color: 'var(--color-text-muted)', display: 'block', fontWeight: '700', textTransform: 'uppercase' }}>Selected to Pay</span>
-            <span className="neu-amount-due" style={{ fontSize: '1.25rem', fontWeight: '800' }}>
-              GH₵ {(customAmount !== '' ? parseFloat(customAmount) || 0 : selectedAmount).toFixed(2)}
-            </span>
-          </div>
-          <PremiumButton
-            variant="primary"
-            onClick={handlePay}
-            disabled={(customAmount !== '' ? (parseFloat(customAmount) <= 0 || parseFloat(customAmount) > selectedAmount) : selectedAmount <= 0) || initLoading}
-            style={{ padding: '0.65rem 1.4rem', fontSize: '0.92rem', borderRadius: '10px' }}
-          >
-            {initLoading ? <Loader2 size={16} className="spin-animation" /> : 'Pay Now'}
-          </PremiumButton>
-        </div>
-      )}
-
-      {/* Payment verification overlay — keeps the user informed while the gateway is being checked */}
-      {verifying && (
-        <div className="payment-verifying-overlay" role="alertdialog" aria-modal="true" aria-labelledby="pv-title">
-          <div className="payment-verifying-card">
-            <div className="payment-verifying-spinner" aria-hidden="true"></div>
-            <h3 id="pv-title">Verifying your payment…</h3>
-            <p>We are confirming your transaction with the payment provider. This usually takes just a few seconds.</p>
-            <div className="payment-verifying-ref">
-              <Loader2 size={14} className="spin-animation" />
-              <span>Reference: {pendingReference || '…'}</span>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Payment result modal — shows the transaction number instead of a jarring browser alert */}
-      {paymentResult && (
-        <div className="payment-result-overlay" role="dialog" aria-modal="true" aria-labelledby="payment-result-title">
-          <div className={`payment-result-card ${paymentResult.type}`}>
-            <button className="payment-result-close" onClick={() => setPaymentResult(null)} aria-label="Dismiss">
-              <X size={20} />
-            </button>
-            <div className={`payment-result-icon ${paymentResult.type}`}>
-              {paymentResult.type === 'success'
-                ? <CheckCircle2 size={40} />
-                : <AlertCircle size={40} />}
-            </div>
-            <h3 id="payment-result-title">{paymentResult.title}</h3>
-            <p>{paymentResult.message}</p>
-            {paymentResult.reference && (
-              <div className="payment-result-reference">
-                <span>Transaction Reference</span>
-                <code>{paymentResult.reference}</code>
-              </div>
-            )}
-            {paymentResult.type === 'pending' && (
-              <p className="payment-result-hint">Your updated statement is shown below as soon as it settles.</p>
-            )}
-            <button className={`payment-result-cta ${paymentResult.type}`} onClick={() => setPaymentResult(null)}>
-              {paymentResult.type === 'success' ? 'Done' : 'OK'}
-            </button>
-          </div>
-        </div>
-      )}
-
+          </DialogContent>
+        </Dialog>
       </div>
-    </div>
+    </motion.div>
   );
 }

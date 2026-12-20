@@ -807,6 +807,9 @@ def sanitize_edits(raw_edits, *, plan_data=None, replace=True, existing=None):
             cleaned = _sanitize_submitted(path, value, kind, rejected)
         if cleaned is None:
             continue
+        if kind == KIND_LIST and path.endswith('.performance_indicators') and len(cleaned) > 5:
+            rejected.append(path)
+            continue
         if path == 'lesson_overview.session_count':
             available_days = len((plan_data or {}).get('teaching_days') or [])
             try:

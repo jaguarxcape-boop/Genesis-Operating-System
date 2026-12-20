@@ -449,7 +449,7 @@
 
 .curriculum-choice-card:hover { transform: translateY(-1px); border-color: rgba(99, 102, 241, 0.55); }
 .curriculum-choice-card:focus-visible { outline: 3px solid #818cf8; outline-offset: 2px; }
-.curriculum-choice-card.is-selected { background: rgba(99, 102, 241, 0.12); border: 2px solid #6366f1; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1); }
+.curriculum-choice-card.is-selected { background: rgba(99, 102, 241, 0.12); border: 2px solid #6366f1; }
 .curriculum-level-number,
 .curriculum-subject-initial {
   display: grid;

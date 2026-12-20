@@ -1,4 +1,5 @@
 import React, { useEffect, lazy, Suspense } from 'react'
+import { MotionConfig } from 'framer-motion'
 import { RouterProvider, BrowserRouter, Routes, Route, Navigate, createBrowserRouter } from 'react-router-dom'
 import { useAuthStore } from './store/authStore'
 import { useThemeStore } from './store/themeStore'
@@ -151,46 +152,52 @@ function App() {
 
   // The entire application tree is now dictated securely by src/routes/index.jsx
   if (isLearnApp) {
-    return <RouterProvider router={getLearnRouter(routerBasename)} />;
+    return (
+      <MotionConfig reducedMotion="user">
+        <RouterProvider router={getLearnRouter(routerBasename)} />
+      </MotionConfig>
+    );
   }
 
   return (
-    <PremiumNotificationProvider>
-      {isMarketingSite ? (
-        <BrowserRouter basename={routerBasename}>
-          <Suspense fallback={
-            <div className="genesis-setup-guard">
-              <div className="genesis-calibration-content">
-                <div className="genesis-logo-pulse">
-                  <GenesisLogo height="48px" className="genesis-icon" />
-                </div>
-                <h1 className="genesis-brand-text">GenesisOs</h1>
-                <div className="genesis-loading-bar">
-                  <div className="genesis-progress-glow"></div>
+    <MotionConfig reducedMotion="user">
+      <PremiumNotificationProvider>
+        {isMarketingSite ? (
+          <BrowserRouter basename={routerBasename}>
+            <Suspense fallback={
+              <div className="genesis-setup-guard">
+                <div className="genesis-calibration-content">
+                  <div className="genesis-logo-pulse">
+                    <GenesisLogo height="48px" className="genesis-icon" />
+                  </div>
+                  <h1 className="genesis-brand-text">GenesisOs</h1>
+                  <div className="genesis-loading-bar">
+                    <div className="genesis-progress-glow"></div>
+                  </div>
                 </div>
               </div>
-            </div>
-          }>
-            <Routes>
-              <Route path="/" element={<LandingPage />} />
-              <Route path="/plan" element={<PublicLessonPlanner />} />
-              <Route path="/lesson-planner" element={<PublicLessonPlanner />} />
-              <Route path="/lesson-plans" element={<LessonPlansLanding />} />
-              <Route path="/lesson-plans/:level/:subject" element={<CurriculumLessonPlans />} />
-              <Route path="/lesson-plans/:level/:subject/:indicatorCode" element={<IndicatorLessonPlan />} />
-              <Route path="/lesson-plans/editorial-policy" element={<EditorialPolicy />} />
-              <Route path="/privacy" element={<PrivacyPolicy />} />
-              <Route path="/legal/*" element={<LegalDocumentPage />} />
-              <Route path="/ambassador/apply" element={<AmbassadorApplication />} />
-              {/* Catch-all: redirect unknown marketing paths to home */}
-              <Route path="*" element={<LandingPage />} />
-            </Routes>
-          </Suspense>
-        </BrowserRouter>
-      ) : (
-        <RouterProvider router={router} />
-      )}
-    </PremiumNotificationProvider>
+            }>
+              <Routes>
+                <Route path="/" element={<LandingPage />} />
+                <Route path="/plan" element={<PublicLessonPlanner />} />
+                <Route path="/lesson-planner" element={<PublicLessonPlanner />} />
+                <Route path="/lesson-plans" element={<LessonPlansLanding />} />
+                <Route path="/lesson-plans/:level/:subject" element={<CurriculumLessonPlans />} />
+                <Route path="/lesson-plans/:level/:subject/:indicatorCode" element={<IndicatorLessonPlan />} />
+                <Route path="/lesson-plans/editorial-policy" element={<EditorialPolicy />} />
+                <Route path="/privacy" element={<PrivacyPolicy />} />
+                <Route path="/legal/*" element={<LegalDocumentPage />} />
+                <Route path="/ambassador/apply" element={<AmbassadorApplication />} />
+                {/* Catch-all: redirect unknown marketing paths to home */}
+                <Route path="*" element={<LandingPage />} />
+              </Routes>
+            </Suspense>
+          </BrowserRouter>
+        ) : (
+          <RouterProvider router={router} />
+        )}
+      </PremiumNotificationProvider>
+    </MotionConfig>
   )
 }
 

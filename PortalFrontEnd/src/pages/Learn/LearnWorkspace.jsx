@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, Route, Routes, useBeforeUnload, useBlocker, useLocation, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight,
   BookOpen,
@@ -55,6 +56,8 @@ import { LEARNER_STRINGS } from './learnerStrings';
 import useLearnerTapFeedback from './useLearnerTapFeedback';
 import useLearnerMusic from './useLearnerMusic';
 import { getLearnPageMetadata, LEARN_PATHS } from './learnRoutes';
+import { pageTransition } from '../../motion/presets';
+import SoundControlPopover from '../../components/Layout/SoundControlPopover';
 import './LearnWorkspace.css';
 
 const NAV_ICONS = {
@@ -726,15 +729,20 @@ function CreateMaterial({ onWorkflowStateChange }) {
   );
 }
 
-function MaterialsLibrary() {
+function MaterialsLibrary({ onReviewStateChange }) {
+  const [isReviewingSequence, setIsReviewingSequence] = useState(false);
+  const handleReviewStateChange = useCallback((isReviewing) => {
+    setIsReviewingSequence(isReviewing);
+    onReviewStateChange?.(isReviewing);
+  }, [onReviewStateChange]);
   return (
     <section className="learn-tool-page learn-library-page">
-      <div className="learn-tool-heading">
+      <div className="learn-tool-heading" hidden={isReviewingSequence}>
         <span className="learn-eyebrow">YOUR LIBRARY</span>
         <h1>Generated materials</h1>
         <p>Open, review, edit, print, or remove materials saved in this browser.</p>
       </div>
-      <LessonPlanner isPublic standalone initialView="saved" />
+      <LessonPlanner isPublic standalone initialView="saved" onReviewStateChange={handleReviewStateChange} />
     </section>
   );
 }
@@ -1113,7 +1121,7 @@ function LeaveCreationDialog({ onLeave, onStay, isQuestionWorkflow }) {
 
 export default function LearnWorkspace() {
   const { theme, toggleTheme } = useThemeStore();
-  const { isMuted, toggleMute, playToggle } = useSound();
+  const { playToggle } = useSound();
   const plans = useLocalPlans();
   const [questionCount, setQuestionCount] = useState(0);
   const location = useLocation();
@@ -1145,6 +1153,7 @@ export default function LearnWorkspace() {
   const mobileNavReturnFocusRef = useRef(null);
   const previousRouteRef = useRef(`${location.pathname}${location.search}`);
   const [hasActiveCreationDraft, setHasActiveCreationDraft] = useState(false);
+  const [isReviewingSavedSequence, setIsReviewingSavedSequence] = useState(false);
   const [hasQuestionDraft, setHasQuestionDraft] = useState(false);
   const [learnerUnsaved, setLearnerUnsaved] = useState(false);
   const [headerAnnouncement, setHeaderAnnouncement] = useState('');
@@ -1416,27 +1425,15 @@ export default function LearnWorkspace() {
           <span className="learn-brand-icon"><BookOpenCheck size={20} aria-hidden="true" /></span><strong>GenesisOs AI Coach</strong>
         </Link>
         <div className="learn-topbar-title">
-          <strong>{pageMeta.heading || pageMeta.label || 'GenesisOs AI Coach'}</strong>
-          <span>{pageMeta.description}</span>
+          <strong>{isReviewingSavedSequence ? 'Lesson sequence review' : pageMeta.heading || pageMeta.label || 'GenesisOs AI Coach'}</strong>
+          <span>{isReviewingSavedSequence ? 'Review the AI lesson recommendation before generating lesson plans.' : pageMeta.description}</span>
         </div>
         <div className="learn-topbar-actions">
           <span className="learn-country-chip"><span>GH</span> Ghana · NaCCA</span>
           <span className="learn-local-save-chip" title="Saved in this browser only — clearing browser data will remove guest items.">
             <CheckCircle2 size={15} aria-hidden="true" /> Guest · {totalSavedCount} saved
           </span>
-          <button
-            type="button"
-            className={`learn-sound-toggle${isMuted ? ' is-muted' : ''}`}
-            onClick={() => {
-              playToggle();
-              toggleMute();
-            }}
-            aria-label="Sound feedback"
-            aria-pressed={!isMuted}
-            title={isMuted ? 'Sound feedback muted (click to enable)' : 'Sound feedback enabled (click to mute)'}
-          >
-            {isMuted ? <VolumeX size={18} aria-hidden="true" /> : <Volume2 size={18} aria-hidden="true" />}
-          </button>
+          <SoundControlPopover />
           <button
             type="button"
             className="learn-theme-toggle"
@@ -1470,27 +1467,36 @@ export default function LearnWorkspace() {
           onExpandNavigation={() => setIsSidebarCollapsed(false)}
         />
         <main className="learn-main-content" id="learn-main" tabIndex={-1} inert={isMobileNavOpen ? true : undefined}>
-          <div key={location.pathname} className="learn-route-stage">
-            <Routes>
-              <Route path={LEARN_PATHS.HOME} element={<Dashboard />} />
-              <Route path={LEARN_PATHS.ASSESSMENT} element={<AssessmentDashboard />} />
-              <Route path={LEARN_PATHS.LEARNING} element={<LearningDashboard />} />
-              <Route path={LEARN_PATHS.CREATE} element={<CreateMaterial onWorkflowStateChange={setHasActiveCreationDraft} />} />
-              <Route path={LEARN_PATHS.TEAM} element={<TeamPage />} />
-              <Route path={LEARN_PATHS.GUIDE} element={<GettingStartedPage />} />
-              <Route path={LEARN_PATHS.MATERIALS} element={<MaterialsLibrary />} />
-              <Route
-                path={LEARN_PATHS.PRIVACY}
-                element={<PrivacyPolicy canonicalUrl="https://learn.genesisengine.org/privacy" />}
-              />
-              <Route path={LEARN_PATHS.BLOG} element={<BlogList />} />
-              <Route path={LEARN_PATHS.BLOG_POST} element={<BlogDetail />} />
-              <Route path={LEARN_PATHS.AI_COACH} element={<PublicQuestionGenerator onWorkflowStateChange={setHasQuestionDraft} />} />
-              <Route path={LEARN_PATHS.PRACTICE} element={<LearnerPractice onUnsavedStateChange={setLearnerUnsaved} />} />
-              <Route path={LEARN_PATHS.LEGACY_PLAN} element={<Navigate to={LEARN_PATHS.CREATE} replace />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </div>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={location.pathname}
+              variants={pageTransition}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              className="learn-route-stage"
+            >
+              <Routes>
+                <Route path={LEARN_PATHS.HOME} element={<Dashboard />} />
+                <Route path={LEARN_PATHS.ASSESSMENT} element={<AssessmentDashboard />} />
+                <Route path={LEARN_PATHS.LEARNING} element={<LearningDashboard />} />
+                <Route path={LEARN_PATHS.CREATE} element={<CreateMaterial onWorkflowStateChange={setHasActiveCreationDraft} />} />
+                <Route path={LEARN_PATHS.TEAM} element={<TeamPage />} />
+                <Route path={LEARN_PATHS.GUIDE} element={<GettingStartedPage />} />
+                <Route path={LEARN_PATHS.MATERIALS} element={<MaterialsLibrary onReviewStateChange={setIsReviewingSavedSequence} />} />
+                <Route
+                  path={LEARN_PATHS.PRIVACY}
+                  element={<PrivacyPolicy canonicalUrl="https://learn.genesisengine.org/privacy" />}
+                />
+                <Route path={LEARN_PATHS.BLOG} element={<BlogList />} />
+                <Route path={LEARN_PATHS.BLOG_POST} element={<BlogDetail />} />
+                <Route path={LEARN_PATHS.AI_COACH} element={<PublicQuestionGenerator onWorkflowStateChange={setHasQuestionDraft} />} />
+                <Route path={LEARN_PATHS.PRACTICE} element={<LearnerPractice onUnsavedStateChange={setLearnerUnsaved} />} />
+                <Route path={LEARN_PATHS.LEGACY_PLAN} element={<Navigate to={LEARN_PATHS.CREATE} replace />} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </motion.div>
+          </AnimatePresence>
           {isLearnerPractice ? (
             <footer className="learner-footer"><strong>GenesisOs AI Coach</strong><Link to="/privacy">Privacy</Link><span>Made for curious minds in Ghana.</span></footer>
           ) : (

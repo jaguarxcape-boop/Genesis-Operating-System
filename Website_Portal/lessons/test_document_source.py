@@ -205,28 +205,28 @@ class DocumentSourceExtractionTests(SimpleTestCase):
             ])
 
     @patch('lessons.document_source.AIService.extract_lesson_source_image_json')
-    def test_accepts_ten_images_and_two_documents(self, extract_image):
+    def test_accepts_twenty_images_and_two_documents(self, extract_image):
         extract_image.return_value = ({'text': 'Image source text'}, None, 'openrouter')
         files = [
             SimpleUploadedFile('one.docx', _docx_bytes('First document')),
             SimpleUploadedFile('two.pdf', _pdf_bytes('Second document')),
             *[
                 SimpleUploadedFile(f'image-{index}.jpg', _jpeg_bytes())
-                for index in range(10)
+                for index in range(20)
             ],
         ]
 
         result = extract_uploaded_source_files(files)
 
-        self.assertEqual(len(result['files']), 12)
-        self.assertEqual(extract_image.call_count, 10)
+        self.assertEqual(len(result['files']), 22)
+        self.assertEqual(extract_image.call_count, 20)
 
-    def test_rejects_more_than_ten_image_files_before_vision_calls(self):
+    def test_rejects_more_than_twenty_image_files_before_vision_calls(self):
         files = [
             SimpleUploadedFile(f'image-{index}.jpg', _jpeg_bytes())
-            for index in range(11)
+            for index in range(21)
         ]
-        with self.assertRaisesRegex(SourceExtractionError, 'no more than 10 JPG or PNG'):
+        with self.assertRaisesRegex(SourceExtractionError, 'no more than 20 JPG or PNG'):
             extract_uploaded_source_files(files)
 
 

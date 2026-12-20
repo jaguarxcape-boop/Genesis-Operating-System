@@ -5,7 +5,6 @@ import { formatSheetDate, getConfiguredLessonDuration, normaliseKeyWords, toList
 import { noteToPlainText, richHtmlToPlainText } from '../richText';
 import CoverageRetryGuidance from './CoverageRetryGuidance';
 
-const joined = (value, separator = ', ') => toTextList(value).join(separator);
 const unique = (values) => {
   const seen = new Set();
   return values.flatMap((value) => toTextList(value)).filter((value) => {
@@ -56,6 +55,84 @@ function durationLabel(value, fallback = '') {
   return /^\d+$/.test(text) ? `${text} mins` : text;
 }
 
+function formatCodeList(items, fallback = '') {
+  if (!Array.isArray(items) || !items.length) return fallback;
+  return items
+    .map((item) => `${item.code}${item.description ? ` - ${item.description}` : ''}`)
+    .filter(Boolean)
+    .join('; ');
+}
+
+function resolveLessonStandards(lesson, meta) {
+  if (Array.isArray(lesson.content_standards) && lesson.content_standards.length) {
+    return formatCodeList(lesson.content_standards);
+  }
+  const codes = Array.isArray(lesson.indicator_codes) ? lesson.indicator_codes : [];
+  if (codes.length && Array.isArray(meta.indicators) && Array.isArray(meta.content_standards)) {
+    const standardCodes = new Set(
+      meta.indicators
+        .filter((item) => codes.includes(item.code) && item.content_standard_code)
+        .map((item) => item.content_standard_code),
+    );
+    const matched = meta.content_standards.filter((item) => standardCodes.has(item.code));
+    if (matched.length) return formatCodeList(matched);
+  }
+  if (Array.isArray(meta.content_standards) && meta.content_standards.length) {
+    return formatCodeList(meta.content_standards);
+  }
+  return [meta.content_standard_code, meta.content_standard_description].filter(Boolean).join(' - ');
+}
+
+function resolveLessonIndicators(lesson, meta) {
+  if (Array.isArray(lesson.official_indicators) && lesson.official_indicators.length) {
+    return formatCodeList(lesson.official_indicators);
+  }
+  const codes = Array.isArray(lesson.indicator_codes) ? lesson.indicator_codes : [];
+  if (codes.length && Array.isArray(meta.indicators)) {
+    const matched = meta.indicators.filter((item) => codes.includes(item.code));
+    if (matched.length) return formatCodeList(matched);
+  }
+  if (codes.length) return codes.join('; ');
+  if (Array.isArray(meta.indicators) && meta.indicators.length > 1) {
+    return formatCodeList(meta.indicators);
+  }
+  return [meta.indicator_code, meta.indicator_description].filter(Boolean).join(' - ');
+}
+
+function resolveLessonCompetencies(lesson, meta, overview) {
+  const direct = toList(lesson.core_competencies);
+  if (direct.length) return direct;
+  const codes = Array.isArray(lesson.indicator_codes) ? lesson.indicator_codes : [];
+  if (codes.length && Array.isArray(meta.indicators)) {
+    const matched = unique(
+      meta.indicators
+        .filter((item) => codes.includes(item.code))
+        .map((item) => item.core_competencies),
+    );
+    if (matched.length) return matched;
+  }
+  return toList(overview.core_competencies || meta.core_competencies);
+}
+
+function resolveLessonKeywords(lesson, overview, isSingleLesson) {
+  const direct = normaliseKeyWords(lesson.key_words)
+    .map(({ term, meaning }) => (meaning ? `${term}: ${meaning}` : term));
+  if (direct.length) return direct.join(', ');
+  if (!isSingleLesson) return '';
+  return normaliseKeyWords(overview.key_words)
+    .map(({ term, meaning }) => (meaning ? `${term}: ${meaning}` : term))
+    .join(', ');
+}
+
+function resolveLessonPerformanceIndicators(lesson, basePath, overview, editor, isSingleLesson) {
+  const path = basePath ? `${basePath}.performance_indicators` : 'lesson_overview.performance_indicators';
+  const raw = toList(lesson.performance_indicators).length
+    ? toList(lesson.performance_indicators)
+    : (isSingleLesson ? toList(overview.performance_indicators) : []);
+  if (!editor?.list) return raw;
+  return editor.list(path, raw).map((item) => richHtmlToPlainText(String(item)));
+}
+
 export default function Template1Sheet({
   planData = {},
   editor,
@@ -82,21 +159,35 @@ export default function Template1Sheet({
     ? rawLessons.map((lesson, index) => {
         const lessonPhases = lesson.phases || lesson;
         return {
+          raw: lesson,
           basePath: `${collectionKey}[${index}]`,
           exemplarIndex: Number(lesson.exemplar_index) || index + 1,
           dayLabel: lesson.weekday || 'Not assigned',
-          duration: configuredDuration,
+          title: lesson.title || '',
+          duration: lesson.duration || configuredDuration,
           starter: lessonPhases.phase_1_starter || lesson.starter || {},
           main: toList(lessonPhases.phase_2_main_activities || lesson.main_activities),
           reflection: lessonPhases.phase_3_reflection || lesson.reflection || {},
           exercises: toList(lessonPhases.class_exercises || lesson.class_exercises),
           differentiation: lesson.differentiation || differentiation,
           notes: lessonPhases.detailed_student_notes || null,
+          resources: toTextList(lesson.teaching_learning_materials).length
+            ? toTextList(lesson.teaching_learning_materials)
+            : toTextList(overview.teaching_learning_materials),
         };
       })
     : [{
+        raw: {
+          ...overview,
+          indicator_codes: meta.indicator_code ? [meta.indicator_code] : [],
+          performance_indicators: overview.performance_indicators || [],
+          key_words: overview.key_words || [],
+          core_competencies: overview.core_competencies || meta.core_competencies || [],
+        },
         basePath: '',
+        exemplarIndex: 1,
         dayLabel: toList(planData.teaching_days)[0]?.weekday || 'Not assigned',
+        title: overview.topic || '',
         duration: configuredDuration || 60,
         starter: phases.phase_1_starter || {},
         main: toList(phases.phase_2_main_activities),
@@ -104,45 +195,22 @@ export default function Template1Sheet({
         exercises: toList(phases.class_exercises),
         differentiation,
         notes: phases.detailed_student_notes || null,
+        resources: toTextList(overview.teaching_learning_materials),
       }];
+
+  const isSingleLesson = lessons.length === 1;
   const weekDate = meta.date_range?.end
     ? formatSheetDate(meta.date_range.end)
     : formatSheetDate(overview.date || planData.created_on || '');
-  const daySummary = [...new Set(lessons.map((lesson) => lesson.dayLabel).filter((day) => day !== 'Not assigned'))].join(', ') || 'Not assigned';
-  const standards = Array.isArray(meta.content_standards) && meta.content_standards.length
-    ? meta.content_standards.map((item) => `${item.code}${item.description ? ` - ${item.description}` : ''}`).join('; ')
-    : [meta.content_standard_code, meta.content_standard_description].filter(Boolean).join(' - ');
-  const indicators = Array.isArray(meta.indicators) && meta.indicators.length > 1
-    ? meta.indicators.map((item) => `${item.code}${item.description ? ` - ${item.description}` : ''}`).join('; ')
-    : [meta.indicator_code, meta.indicator_description].filter(Boolean).join(' - ');
-  const indicatorFallback = collectionKey === 'exemplar_lessons'
-    ? unique(rawLessons.map((lesson) => lesson.performance_indicators))
-    : toList(overview.performance_indicators).length
-      ? toList(overview.performance_indicators)
-      : unique(rawLessons.map((lesson) => lesson.performance_indicators));
-  const performanceIndicators = collectionKey === 'exemplar_lessons'
-    ? unique(rawLessons.map((lesson, index) => editor?.list
-        ? editor.list(`${collectionKey}[${index}].performance_indicators`, lesson.performance_indicators)
-            .map((item) => richHtmlToPlainText(String(item)))
-        : lesson.performance_indicators))
-    : indicatorFallback;
-  const competencies = toList(overview.core_competencies || meta.core_competencies);
-  const resources = toTextList(overview.teaching_learning_materials).length
-    ? toTextList(overview.teaching_learning_materials)
-    : unique(rawLessons.map((lesson) => lesson.teaching_learning_materials));
-  const resourceText = (editor?.list ? editor.list('lesson_overview.teaching_learning_materials', resources) : resources)
-    .map((item) => richHtmlToPlainText(String(item))).join('; ') ||
-    (isBlankTemplate ? '' : 'Standard classroom materials and exercise books.');
-  const keywords = normaliseKeyWords(overview.key_words)
-    .map(({ term, meaning }) => meaning ? `${term}: ${meaning}` : term);
-  const keywordText = keywords.length ? keywords.join(', ') : unique(rawLessons.map((lesson) => lesson.key_words)).join(', ');
   const reference = meta.reference || [meta.curriculum || 'NaCCA 2019 Curriculum', meta.subject, meta.level].filter(Boolean).join(' - ');
-  const lessonCount = isMultiLesson
-    ? overview.lesson_label || `${lessons.length} Lesson${lessons.length === 1 ? '' : 's'}`
-    : overview.lesson_label || `${overview.lesson_number || 1} of ${overview.total_lessons || 1}`;
 
   return (
-    <div className={`ges-document-sheet template-1-sheet${weeklyPlanMode ? ` weekly-plan-view--${weeklyPlanView}` : ''}`} id="printable-lesson-note" data-template-id="template_1" data-page-orientation="portrait">
+    <div
+      className={`ges-document-sheet template-1-sheet${weeklyPlanMode ? ` weekly-plan-view--${weeklyPlanView}` : ''}`}
+      id="printable-lesson-note"
+      data-template-id="template_1"
+      data-page-orientation="portrait"
+    >
       <div className="template-1-header">
         <p className="template-1-term">{termLabel(meta.term || overview.term)}</p>
         <h1 className="template-1-title">WEEKLY LESSON PLAN - {levelCode(meta.level)}</h1>
@@ -154,77 +222,69 @@ export default function Template1Sheet({
 
       {planData.artifact_type === 'coverage_plan' && <CoverageRetryGuidance />}
 
-      <div className="template-1-table-wrap">
-        <table className="template-1-table">
-          <colgroup>
-            <col style={{ width: '14%' }} /><col style={{ width: '12%' }} />
-            <col style={{ width: '10%' }} /><col style={{ width: '12%' }} />
-            <col style={{ width: '13%' }} /><col style={{ width: '13%' }} />
-            <col style={{ width: '13%' }} /><col style={{ width: '13%' }} />
-          </colgroup>
-          <tbody>
-            <tr className="template-1-meta-row">
-              <td colSpan={3} data-docx-fill="FBE4D5"><b>Week Ending:</b> {weekDate || '________'}</td>
-              <td colSpan={1} data-docx-fill="FBE4D5"><b>DAY:</b> {daySummary}</td>
-              <td colSpan={4} data-docx-fill="FBE4D5"><b>Subject:</b> {meta.subject || '—'}</td>
-            </tr>
-            <tr className="template-1-meta-row">
-              <td colSpan={4} data-docx-fill="FBE4D5"><b>Duration:</b> {durationLabel(configuredDuration, '60 mins')}</td>
-              <td colSpan={4} data-docx-fill="FBE4D5"><b>Strand:</b> {[meta.strand_code, meta.strand_name].filter(Boolean).join(': ') || '—'}</td>
-            </tr>
-            <tr className="template-1-meta-row">
-              <td colSpan={3} data-docx-fill="FBE4D5"><b>Class:</b> {meta.level || 'Basic 5'}{meta.class_stream ? ` / ${meta.class_stream}` : ''}</td>
-              <td colSpan={1} data-docx-fill="FBE4D5"><b>Class Size:</b> {planData.class_size || '—'}</td>
-              <td colSpan={4} data-docx-fill="FBE4D5"><b>Sub Strand:</b> {[meta.sub_strand_code, meta.sub_strand_name || overview.topic].filter(Boolean).join(': ') || '—'}</td>
-            </tr>
-            <tr className="template-1-meta-row">
-              <td colSpan={2} data-docx-fill="FBE4D5"><b>Content Standard:</b> {standards || 'B*.*.*.*'}</td>
-              <td colSpan={4} data-docx-fill="FBE4D5"><b>Indicator:</b> {indicators || 'B*.*.*.*.*'}</td>
-              <td colSpan={2} data-docx-fill="FBE4D5"><b>Lesson:</b> {lessonCount}</td>
-            </tr>
-            <tr className="template-1-meta-row">
-              <td colSpan={5} data-docx-fill="FBE4D5">
-                <b>Performance Indicator:</b>
-                {planData.performance_indicators_source === 'ai' && (
-                  <small className="template-1-indicator-source no-print">
-                    AI drafted from the NaCCA indicator and exemplar
-                  </small>
-                )}
-                {performanceIndicators.length ? (
-                  <ul className="clean-list">{performanceIndicators.map((item, index) => <li key={index}>{richHtmlToPlainText(String(item))}</li>)}</ul>
-                ) : <span> — </span>}
-              </td>
-              <td colSpan={3} data-docx-fill="FBE4D5">
-                <b>Core Competencies:</b>
-                {competencies.length ? <ul className="clean-list">{competencies.map((item, index) => <li key={index}>{richHtmlToPlainText(String(item))}</li>)}</ul> : <span> — </span>}
-              </td>
-            </tr>
-            <tr className="template-1-meta-row">
-              <td colSpan={2} data-docx-fill="FBE4D5"><b>Teaching/Learning Resources</b></td>
-              <td colSpan={6} data-docx-fill="FBE4D5">{resourceText}</td>
-            </tr>
-            <tr className="template-1-meta-row">
-              <td colSpan={2} data-docx-fill="FBE4D5"><b>Key words</b></td>
-              <td colSpan={6} data-docx-fill="FBE4D5">{keywordText || '—'}</td>
-            </tr>
-            <tr className="template-1-meta-row"><td colSpan={8} data-docx-fill="FBE4D5"><b>Reference:</b> {reference}</td></tr>
-            <tr className="template-1-spacer-row"><td colSpan={7} /><td colSpan={1} /></tr>
-            <tr className="template-1-phase-header">
-              <th colSpan={1}>Days</th><th colSpan={2}>Phase 1: Starter</th>
-              <th colSpan={4}>Phase 2: Main Learning</th><th colSpan={1}>Phase 3: Reflection</th>
-            </tr>
-            {lessons.map((lesson, lessonIndex) => {
-              const prefix = lesson.basePath ? `${lesson.basePath}.phases` : 'phases';
-              const differentiationPath = lesson.basePath ? `${lesson.basePath}.differentiation` : 'differentiation';
-              const formative = toTextList(lesson.reflection.formative_assessment_questions);
-              const homework = toTextList(lesson.reflection.homework_or_project);
-              const exerciseFallback = lesson.exercises;
-              const noteFallback = lesson.notes ? noteToPlainText(lesson.notes) : '';
-              return (
-                <React.Fragment key={lesson.basePath || 'single-lesson'}>
+      {lessons.map((lesson, lessonIndex) => {
+        const prefix = lesson.basePath ? `${lesson.basePath}.phases` : 'phases';
+        const differentiationPath = lesson.basePath ? `${lesson.basePath}.differentiation` : 'differentiation';
+        const formative = toTextList(lesson.reflection.formative_assessment_questions);
+        const homework = toTextList(lesson.reflection.homework_or_project);
+        const exerciseFallback = lesson.exercises;
+        const noteFallback = lesson.notes ? noteToPlainText(lesson.notes) : '';
+        const lessonStandards = resolveLessonStandards(lesson.raw, meta);
+        const lessonIndicators = resolveLessonIndicators(lesson.raw, meta);
+        const lessonCompetencies = resolveLessonCompetencies(lesson.raw, meta, overview);
+        const lessonPerformanceIndicators = resolveLessonPerformanceIndicators(
+          lesson.raw,
+          lesson.basePath,
+          overview,
+          editor,
+          isSingleLesson,
+        );
+        const lessonIndicatorCoverage = Array.isArray(lesson.raw.indicator_coverage)
+          ? lesson.raw.indicator_coverage
+          : [];
+        const lessonKeywords = resolveLessonKeywords(lesson.raw, overview, isSingleLesson);
+        const lessonResourcePath = lesson.basePath
+          ? `${lesson.basePath}.teaching_learning_materials`
+          : 'lesson_overview.teaching_learning_materials';
+        const lessonResources = editor?.list
+          ? editor.list(lessonResourcePath, lesson.resources).map((item) => richHtmlToPlainText(String(item)))
+          : lesson.resources;
+        const lessonCounter = isSingleLesson
+          ? (overview.lesson_label || `${overview.lesson_number || 1} of ${overview.total_lessons || 1}`)
+          : `${lessonIndex + 1} of ${lessons.length}`;
+        const hasAssessment = (
+          exerciseFallback.length > 0
+          || formative.length > 0
+          || Boolean(lesson.differentiation?.remedial_support)
+          || Boolean(lesson.differentiation?.extension_activities)
+        );
+        const starterDuration = durationLabel(lesson.starter.duration, isBlankTemplate ? '' : '10 mins');
+        const reflectionDuration = durationLabel(lesson.reflection.duration, isBlankTemplate ? '' : '10 mins');
+
+        return (
+          <section
+            key={lesson.basePath || `lesson-${lessonIndex}`}
+            className={`template-1-lesson-sheet${lessonIndex > 0 ? ' template-1-lesson-sheet--break' : ''}`}
+            data-lesson-number={lessonIndex + 1}
+          >
+            {lessons.length > 1 && (
+              <div className="template-1-lesson-banner">
+                <span className="template-1-lesson-badge">LESSON {lessonIndex + 1} OF {lessons.length}</span>
+                {lesson.title && <span className="template-1-lesson-banner-title">{richHtmlToPlainText(String(lesson.title))}</span>}
+              </div>
+            )}
+
+            <div className="template-1-table-wrap">
+              <table className="template-1-table template-1-meta-table">
+                <colgroup>
+                  <col style={{ width: '16%' }} /><col style={{ width: '16%' }} />
+                  <col style={{ width: '16%' }} /><col style={{ width: '16%' }} />
+                  <col style={{ width: '18%' }} /><col style={{ width: '18%' }} />
+                </colgroup>
+                <tbody>
                   {collectionKey === 'exemplar_lessons' && coverageRetry?.pendingSet.has(lesson.exemplarIndex) && (
                     <tr className="no-print">
-                      <td colSpan={8}>
+                      <td colSpan={6}>
                         <div className="template-1-retry">
                           <span>Lesson {lessonIndex + 1} needs planning</span>
                           <button
@@ -247,48 +307,212 @@ export default function Template1Sheet({
                       </td>
                     </tr>
                   )}
-                  <tr>
-                    <td className="template-1-day-cell"><div className="template-1-day-title">{lesson.dayLabel}</div><div className="template-1-day-meta">{durationLabel(lesson.duration)}</div></td>
-                    <td colSpan={2}>
-                      <div className="template-1-step-heading">{durationLabel(lesson.starter.duration, isBlankTemplate ? '' : '10 mins')}</div>
+                  <tr className="template-1-meta-row">
+                    <td colSpan={2} data-docx-fill="FBE4D5"><b>Week Ending:</b> {weekDate || '________'}</td>
+                    <td colSpan={1} data-docx-fill="FBE4D5"><b>Day:</b> {lesson.dayLabel}</td>
+                    <td colSpan={3} data-docx-fill="FBE4D5"><b>Subject:</b> {meta.subject || '—'}</td>
+                  </tr>
+                  <tr className="template-1-meta-row">
+                    <td colSpan={3} data-docx-fill="FBE4D5"><b>Duration:</b> {durationLabel(lesson.duration, '60 mins')}</td>
+                    <td colSpan={3} data-docx-fill="FBE4D5"><b>Strand:</b> {[meta.strand_code, meta.strand_name].filter(Boolean).join(': ') || '—'}</td>
+                  </tr>
+                  <tr className="template-1-meta-row">
+                    <td colSpan={2} data-docx-fill="FBE4D5"><b>Class:</b> {meta.level || 'Basic 5'}{meta.class_stream ? ` / ${meta.class_stream}` : ''}</td>
+                    <td colSpan={1} data-docx-fill="FBE4D5"><b>Class Size:</b> {planData.class_size || '—'}</td>
+                    <td colSpan={3} data-docx-fill="FBE4D5"><b>Sub Strand:</b> {[meta.sub_strand_code, meta.sub_strand_name || overview.topic].filter(Boolean).join(': ') || '—'}</td>
+                  </tr>
+                  <tr className="template-1-meta-row">
+                    <td colSpan={2} data-docx-fill="FBE4D5">
+                      <b>Content Standard:</b>{' '}
+                      {lessonStandards || 'B*.*.*.*'}
+                    </td>
+                    <td colSpan={3} data-docx-fill="FBE4D5">
+                      <b>Indicator:</b>{' '}
+                      {lessonIndicators || 'B*.*.*.*.*'}
+                    </td>
+                    <td colSpan={1} data-docx-fill="FBE4D5">
+                      <b>Lesson:</b>{' '}
+                      {lessonCounter}
+                    </td>
+                  </tr>
+                  <tr className="template-1-meta-row">
+                    <td colSpan={4} data-docx-fill="FBE4D5">
+                      <b>Performance Indicator:</b>
+                      {planData.performance_indicators_source === 'ai' && (
+                        <small className="template-1-indicator-source no-print">
+                          {' '}AI drafted from the NaCCA indicator and exemplar
+                        </small>
+                      )}
+                      {lessonPerformanceIndicators.length ? (
+                        <ul className="clean-list">
+                          {lessonPerformanceIndicators.map((item, idx) => (
+                            <li key={idx}>{richHtmlToPlainText(String(item))}</li>
+                          ))}
+                        </ul>
+                      ) : <span> — </span>}
+                    </td>
+                    <td colSpan={2} data-docx-fill="FBE4D5">
+                      <b>Core Competencies:</b>
+                      {lessonCompetencies.length ? (
+                        <ul className="clean-list">
+                          {lessonCompetencies.map((item, idx) => (
+                            <li key={idx}>{richHtmlToPlainText(String(item))}</li>
+                          ))}
+                        </ul>
+                      ) : <span> — </span>}
+                    </td>
+                  </tr>
+                  {weeklyPlanMode && lessonIndicatorCoverage.length > 0 && (
+                    <tr className="template-1-meta-row">
+                      <td colSpan={6} data-docx-fill="FBE4D5">
+                        <b>Performance Indicator Coverage:</b>
+                        <ul className="clean-list">
+                          {lessonIndicatorCoverage.map((item, coverageIndex) => (
+                            <li key={`${item.indicator_code}-${coverageIndex}`}>
+                              <b>{item.indicator_code}:</b> {richHtmlToPlainText(String(item.performance_indicator || ''))}
+                              {' '}Teaching: Main activity {item.teaching_activity_index}.
+                              {' '}Assessment: {richHtmlToPlainText(String(item.assessment_evidence || ''))}
+                              {item.source_evidence?.length > 0 && (
+                                <> {' '}Source: {item.source_evidence.map((source) => `${source.source_file} (${source.planned_use})`).join('; ')}. {richHtmlToPlainText(String(item.source_application || ''))}</>
+                              )}
+                              {!item.source_evidence?.length && item.source_note && <> {' '}Source review: {richHtmlToPlainText(String(item.source_note))}</>}
+                            </li>
+                          ))}
+                        </ul>
+                      </td>
+                    </tr>
+                  )}
+                  <tr className="template-1-meta-row">
+                    <td colSpan={6} data-docx-fill="FBE4D5"><b>References:</b> {reference}</td>
+                  </tr>
+                  <tr className="template-1-meta-row">
+                    <td colSpan={6} data-docx-fill="FBE4D5"><b>Keywords:</b> {lessonKeywords || '—'}</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <table className="template-1-table template-1-phase-table">
+                <colgroup>
+                  <col style={{ width: '16%' }} />
+                  <col style={{ width: '66%' }} />
+                  <col style={{ width: '18%' }} />
+                </colgroup>
+                <thead>
+                  <tr className="template-1-phase-header">
+                    <th>Phase / Duration</th>
+                    <th>Learners &amp; Teacher Activities</th>
+                    <th>Resources</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr className="template-1-phase-row">
+                    <td className="template-1-phase-cell">
+                      <div className="template-1-phase-title">PHASE 1: STARTER</div>
+                      {starterDuration && <div className="template-1-day-meta">{starterDuration}</div>}
+                    </td>
+                    <td>
                       <div className="template-1-sublabel">Teacher:</div>
                       {renderRich(editor, `${prefix}.phase_1_starter.teacher_activities`, lesson.starter.teacher_activities || '')}
+                      {lesson.starter.learner_activities && (
+                        <>
+                          <div className="template-1-sublabel">Learners:</div>
+                          {renderRich(editor, `${prefix}.phase_1_starter.learner_activities`, lesson.starter.learner_activities || '')}
+                        </>
+                      )}
                     </td>
-                    <td colSpan={4}>
+                    <td className="template-1-resources-cell" />
+                  </tr>
+
+                  <tr className="template-1-phase-row">
+                    <td className="template-1-phase-cell" rowSpan={hasAssessment ? 2 : 1}>
+                      <div className="template-1-phase-title">PHASE 2: NEW LEARNING</div>
+                    </td>
+                    <td>
                       {lesson.main.map((step, stepIndex) => (
                         <div key={stepIndex} className="template-1-step-block">
-                          <div className="template-1-step-heading">{step.step || `Step ${stepIndex + 1}`} {step.duration ? `(${durationLabel(step.duration)})` : ''}{step.title ? ` - ${step.title}` : ''}</div>
+                          <div className="template-1-step-heading">
+                            {step.step || `Step ${stepIndex + 1}`}{' '}
+                            {step.duration ? `(${durationLabel(step.duration)})` : ''}
+                            {step.title ? ` - ${step.title}` : ''}
+                          </div>
                           {renderRich(editor, `${prefix}.phase_2_main_activities[${stepIndex}].teacher_activities`, step.teacher_activities || '')}
                         </div>
                       ))}
-                      {noteFallback && <div className="template-1-step-block"><div className="template-1-sublabel">Board Summary / Core Notes:</div>{renderRich(editor, `${prefix}.detailed_student_notes`, noteFallback)}</div>}
+                      {noteFallback && (
+                        <div className="template-1-step-block">
+                          <div className="template-1-sublabel">Board Summary / Core Notes:</div>
+                          {renderRich(editor, `${prefix}.detailed_student_notes`, noteFallback)}
+                        </div>
+                      )}
+                    </td>
+                    <td className="template-1-resources-cell" rowSpan={hasAssessment ? 2 : 1}>
+                      {lessonResources.length ? (
+                        <ul className="clean-list template-1-resource-list">
+                          {lessonResources.map((item, idx) => (
+                            <li key={idx}>{item}</li>
+                          ))}
+                        </ul>
+                      ) : (isBlankTemplate ? '' : 'Standard classroom materials and exercise books.')}
+                    </td>
+                  </tr>
+
+                  {hasAssessment && (
+                    <tr className="template-1-assessment-row">
+                      <td>
+                        <span className="template-1-assessment-label">Assessment</span>
+                        {exerciseFallback.length > 0 && (
+                          <>
+                            <div className="template-1-sublabel">Class Exercises:</div>
+                            {renderList(editor, `${prefix}.class_exercises`, exerciseFallback, true, 'exercises-list')}
+                          </>
+                        )}
+                        {formative.length > 0 && (
+                          <>
+                            <div className="template-1-sublabel">Formative Questions:</div>
+                            {renderList(editor, `${prefix}.phase_3_reflection.formative_assessment_questions`, formative)}
+                          </>
+                        )}
+                        {lesson.differentiation?.remedial_support && (
+                          <>
+                            <div className="template-1-sublabel">Remedial Support:</div>
+                            {renderRich(editor, `${differentiationPath}.remedial_support`, lesson.differentiation.remedial_support)}
+                          </>
+                        )}
+                        {lesson.differentiation?.extension_activities && (
+                          <>
+                            <div className="template-1-sublabel">Extension Activities:</div>
+                            {renderRich(editor, `${differentiationPath}.extension_activities`, lesson.differentiation.extension_activities)}
+                          </>
+                        )}
+                      </td>
+                    </tr>
+                  )}
+
+                  <tr className="template-1-phase-row template-1-reflection-row">
+                    <td className="template-1-phase-cell">
+                      <div className="template-1-phase-title">PHASE 3: REFLECTION</div>
+                      {reflectionDuration && <div className="template-1-day-meta">{reflectionDuration}</div>}
                     </td>
                     <td>
-                      <div className="template-1-step-heading">{durationLabel(lesson.reflection.duration, isBlankTemplate ? '' : '10 mins')}</div>
                       {renderRich(editor, `${prefix}.phase_3_reflection.summary_plenary`, lesson.reflection.summary_plenary || '')}
-                      {homework.length > 0 && <><div className="template-1-sublabel">Homework:</div>{renderList(editor, `${prefix}.phase_3_reflection.homework_or_project`, homework)}</>}
+                      {homework.length > 0 && (
+                        <>
+                          <div className="template-1-sublabel">Homework:</div>
+                          {renderList(editor, `${prefix}.phase_3_reflection.homework_or_project`, homework)}
+                        </>
+                      )}
                     </td>
+                    <td className="template-1-resources-cell" />
                   </tr>
-                  <tr className="template-1-assessment-row">
-                    <td colSpan={1} /><td colSpan={2} />
-                    <td colSpan={4}>
-                      <span className="template-1-assessment-label">Assessment</span>
-                      {exerciseFallback.length > 0 && <><div className="template-1-sublabel">Class Exercises:</div>{renderList(editor, `${prefix}.class_exercises`, exerciseFallback, true, 'exercises-list')}</>}
-                      {formative.length > 0 && <><div className="template-1-sublabel">Formative Questions:</div>{renderList(editor, `${prefix}.phase_3_reflection.formative_assessment_questions`, formative)}</>}
-                      {lesson.differentiation?.remedial_support && <><div className="template-1-sublabel">Remedial Support:</div>{renderRich(editor, `${differentiationPath}.remedial_support`, lesson.differentiation.remedial_support)}</>}
-                      {lesson.differentiation?.extension_activities && <><div className="template-1-sublabel">Extension Activities:</div>{renderRich(editor, `${differentiationPath}.extension_activities`, lesson.differentiation.extension_activities)}</>}
-                    </td>
-                    <td colSpan={1} />
-                  </tr>
-                </React.Fragment>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        );
+      })}
 
       <div className="doc-signoff-section">
-        <div className="signoff-box"><h4 className="signoff-title">TEACHER'S SELF-EVALUATION &amp; REMARKS:</h4><div className="blank-lines"><div className="line" /><div className="line" /></div><div className="signature-row"><span className="sig-item">Teacher's Signature: ______________________</span><span className="sig-item">Date: ____________</span></div></div>
+        <div className="signoff-box"><h4 className="signoff-title">TEACHER&apos;S SELF-EVALUATION &amp; REMARKS:</h4><div className="blank-lines"><div className="line" /><div className="line" /></div><div className="signature-row"><span className="sig-item">Teacher&apos;s Signature: ______________________</span><span className="sig-item">Date: ____________</span></div></div>
         <div className="signoff-box"><h4 className="signoff-title">HEADTEACHER / CURRICULUM LEAD VETTING:</h4><div className="blank-lines"><div className="line" /><div className="line" /></div><div className="signature-row"><span className="sig-item">Vetted By: ___________________________</span><span className="sig-item">Date: ____________</span></div></div>
       </div>
       <footer className="doc-footer" aria-label="Document attribution">

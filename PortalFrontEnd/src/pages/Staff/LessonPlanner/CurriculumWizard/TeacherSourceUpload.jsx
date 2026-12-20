@@ -19,7 +19,7 @@ import {
 import './styles/teacher-source-upload.css';
 
 const MAX_DOCUMENTS = 2;
-const MAX_IMAGES = 10;
+const MAX_IMAGES = 20;
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const MAX_EXTRACTED_CHARACTERS = 100_000;
 const ACCEPTED_EXTENSIONS = /\.(pdf|docx|jpe?g|png)$/i;

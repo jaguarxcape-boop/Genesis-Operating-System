@@ -251,7 +251,7 @@ export default function LearnerLessons({ initialLesson, initialError, onClose, o
             {onGoalHistory && <button type="button" className="learner-link-button learner-lesson-utility-link" onClick={() => { if (mayLeave()) onGoalHistory(); }}>My learning progress <ArrowRight size={17} aria-hidden="true" /></button>}
           </nav>
           {savedMessage && !storageError && <p className="learner-saved-inline" role="status"><Check size={16} aria-hidden="true" /> {savedMessage}</p>}
-          {active.objectiveIndex != null && <LearnerProgress className="learner-plan-progress" caption="Learning plan" label={`Objective ${active.objectiveIndex + 1} of ${active.objectives.length}`} value={active.objectiveIndex + (step + 1) / (lesson.sections.length + 2)} max={active.objectives.length} />}
+          {active.objectiveIndex != null && <LearnerProgress className="learner-plan-progress" caption="Whole plan" label={`Objective ${active.objectiveIndex + 1} of ${active.objectives.length}`} value={active.objectiveIndex + (step + 1) / (lesson.sections.length + 2)} max={active.objectives.length} />}
           <LearnerProgress className="learner-objective-progress" caption="Current objective" label={`Step ${step + 1} of ${lesson.sections.length + 2}`} value={step + 1} max={lesson.sections.length + 2} />
           <header className="learner-lesson-content-heading">
             <h1 id="learner-lessons-title" ref={lessonHeadingRef} tabIndex={-1}>{section ? section.title : step === 0 ? lesson.title : hasNextObjective ? 'You finished this step!' : active.objectiveIndex != null ? 'You finished your learning plan!' : 'You finished this lesson!'}</h1>
@@ -293,8 +293,10 @@ export default function LearnerLessons({ initialLesson, initialError, onClose, o
               onClick={() => { focusAfterAction.current = 'feedback'; persist({ ...active, progress: { ...active.progress, answers: { ...active.progress.answers, [step - 1]: { ...selected, revealed: true } } } }); }}>Check answer</button>}
           </>}
           {step === lesson.sections.length + 1 && <>
-            <h3>Remember</h3>
-            <p><MathContent>{lesson.summary}</MathContent></p>
+            <section className="learner-lesson-summary" aria-labelledby="learner-lesson-summary-title">
+              <h2 id="learner-lesson-summary-title">Remember</h2>
+              <p><MathContent>{lesson.summary}</MathContent></p>
+            </section>
             {hasNextObjective && !nextError && <p className="learner-lesson-next-objective">Next up: {active.objectives[active.objectiveIndex + 1]}</p>}
             {hasNextObjective && !nextError && <button type="button" className="learner-practice-primary" disabled={request.cooldown} onClick={nextObjective}>Continue to objective {active.objectiveIndex + 2} <ArrowRight size={18} aria-hidden="true" /></button>}
             {nextError && <LearnerNotice
@@ -317,7 +319,7 @@ export default function LearnerLessons({ initialLesson, initialError, onClose, o
             </div>}
           </>}
           <details className="learner-outline-disclosure"><summary>Lesson outline</summary><nav className="learner-lesson-outline" aria-label="Lesson outline">
-            {['Start', ...lesson.sections.map((item) => item.title), 'Finish'].map((title, index) => (
+            {['Start', ...lesson.sections.map((item) => item.title), 'Summary'].map((title, index) => (
               <button type="button" key={index} aria-current={step === index ? 'step' : undefined}
                 onClick={() => { if (index !== step) focusAfterAction.current = 'heading'; persist({ ...active, progress: { ...active.progress, step: index } }); }}>{title}</button>
             ))}

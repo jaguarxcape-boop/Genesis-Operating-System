@@ -1,22 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { BookOpen, User, Hash, Globe, Shapes, AlertCircle } from 'lucide-react';
+import { AlertCircle, BookOpen, Globe, Hash, Shapes, User } from 'lucide-react';
 import { studentGetSubjects } from '../../api/student/student';
 import { useAuth } from '../../hooks/useAuth';
-import './StudentPages.css';
-
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.1 }
-  }
-};
-
-const itemVariants = {
-  hidden: { y: 20, opacity: 0 },
-  visible: { y: 0, opacity: 1 }
-};
+import { PageHeader } from '../../components/ui/PageHeader';
+import { Card, CardContent } from '../../components/ui/Card';
+import { Badge } from '../../components/ui/Badge';
+import { Button } from '../../components/ui/Button';
+import { Skeleton } from '../../components/ui/Skeleton';
+import { EmptyState } from '../../components/ui/EmptyState';
+import { fadeSlideUp, staggerContainer, staggerItem } from '../../motion/presets';
 
 export default function StudentSubjects() {
   const { user } = useAuth();
@@ -27,137 +20,129 @@ export default function StudentSubjects() {
 
   useEffect(() => {
     studentGetSubjects()
-      .then(res => {
-        setData(res);
-      })
-      .catch(err => setError(err.message))
+      .then((res) => setData(res))
+      .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
   }, []);
 
   const getSubjectIcon = (name) => {
-    const n = name.toLowerCase();
-    if (n.includes('math') || n.includes('numeracy')) return <Hash size={24} className="icon-math" />;
-    if (n.includes('science') || n.includes('integrated')) return <Shapes size={24} className="icon-science" />;
-    if (n.includes('english') || n.includes('language') || n.includes('literacy')) return <BookOpen size={24} className="icon-language" />;
-    if (n.includes('creative') || n.includes('arts')) return <Shapes size={24} className="icon-creative" />;
-    if (n.includes('owop') || n.includes('world')) return <Globe size={24} className="icon-world" />;
-    return <BookOpen size={24} className="icon-default" />;
+    const n = String(name || '').toLowerCase();
+    if (n.includes('math') || n.includes('numeracy')) {
+      return <Hash className="h-5 w-5 text-accent" strokeWidth={1.75} aria-hidden="true" />;
+    }
+    if (n.includes('science') || n.includes('integrated')) {
+      return <Shapes className="h-5 w-5 text-success" strokeWidth={1.75} aria-hidden="true" />;
+    }
+    if (n.includes('english') || n.includes('language') || n.includes('literacy')) {
+      return <BookOpen className="h-5 w-5 text-warning" strokeWidth={1.75} aria-hidden="true" />;
+    }
+    if (n.includes('creative') || n.includes('arts')) {
+      return <Shapes className="h-5 w-5 text-gold" strokeWidth={1.75} aria-hidden="true" />;
+    }
+    if (n.includes('owop') || n.includes('world')) {
+      return <Globe className="h-5 w-5 text-accent" strokeWidth={1.75} aria-hidden="true" />;
+    }
+    return <BookOpen className="h-5 w-5 text-accent" strokeWidth={1.75} aria-hidden="true" />;
   };
 
   if (loading) {
     return (
-      <div className="loading-state">
-        <div className="spinner"></div>
+      <div className="mx-auto max-w-6xl space-y-6">
+        <Skeleton className="h-24 w-full" />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Skeleton key={i} className="h-36 w-full" />
+          ))}
+        </div>
       </div>
     );
   }
 
-  // Calculate unique teachers
-  const uniqueTeachers = new Set(data.subjects.filter(s => s.teacher).map(s => s.teacher)).size;
+  const uniqueTeachers = new Set(data.subjects.filter((s) => s.teacher).map((s) => s.teacher)).size;
 
   return (
-    <div className="student-pages-container">
-      <header className="subject-hero">
-        <div className="subject-hero-greeting">Good Afternoon, {firstName} 👋</div>
-        <h1 className="subject-hero-title">Your Learning Journey</h1>
-
-        <div className="subject-hero-meta">
-          <span className="highlight">{data.form || 'Class N/A'}</span>
-          <span className="dot">•</span>
-          <span>{data.term || 'Term N/A'}</span>
-          <span className="dot">•</span>
-          <span>2026 Academic Year</span>
-        </div>
-
-        <div className="subject-hero-stats">
-          <div className="subject-hero-stat-item">
-            <span className="subject-hero-stat-value">{data.subjects.length}</span>
-            <span className="subject-hero-stat-label">Subjects</span>
+    <motion.div
+      variants={fadeSlideUp}
+      initial="initial"
+      animate="animate"
+      className="mx-auto max-w-6xl space-y-6"
+    >
+      <PageHeader
+        eyebrow={`Welcome back, ${firstName}`}
+        title="Your Learning Journey"
+        description={`${data.form || 'Class N/A'} · ${data.term || 'Term N/A'}`}
+        actions={
+          <div className="flex items-center gap-2">
+            <Badge variant="accent">{data.subjects.length} Subjects</Badge>
+            <Badge variant="default">{uniqueTeachers} Teachers</Badge>
           </div>
-          <div className="subject-hero-divider"></div>
-          <div className="subject-hero-stat-item">
-            <span className="subject-hero-stat-value">{uniqueTeachers}</span>
-            <span className="subject-hero-stat-label">Teachers</span>
-          </div>
-        </div>
-      </header>
+        }
+      />
 
       {error ? (
-        <div className="neu-card empty-state-premium">
-          <p style={{ color: '#f87171', marginBottom: '1rem' }}>Error loading academic records: {error}</p>
-          <button onClick={() => window.location.reload()} className="neu-button">Retry Connection</button>
-        </div>
+        <EmptyState
+          icon={AlertCircle}
+          title="Error loading academic records"
+          description={error}
+          action={
+            <Button variant="secondary" onClick={() => window.location.reload()}>
+              Retry Connection
+            </Button>
+          }
+        />
       ) : data.subjects.length === 0 ? (
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="neu-card empty-state-premium"
-        >
-          <div className="empty-state-decoration"></div>
-          <div className="empty-icon-luminous">
-            <BookOpen size={48} className="icon-glow" />
-          </div>
-          <h2 style={{ fontSize: '1.875rem', fontWeight: 800, marginBottom: '1rem' }}>
-            <span className="text-gradient">No Subjects Found</span>
-          </h2>
-          <p className="empty-state-description">
-            Your academic portfolio for the <strong>{data.term || 'Current Term'}</strong> hasn't been finalized yet.
-            Assignments and curriculum details will appear here once your Class Teacher completes the registration.
-          </p>
-          <div className="empty-state-footer">
-            <span className="neu-chip-subtle">Awaiting Finalization</span>
-          </div>
-        </motion.div>
+        <EmptyState
+          icon={BookOpen}
+          title="No Subjects Found"
+          description={`Your academic portfolio for ${
+            data.term || 'the current term'
+          } hasn't been finalized yet. Assignments will appear here once your Class Teacher completes registration.`}
+          action={<Badge variant="default">Awaiting Finalization</Badge>}
+        />
       ) : (
         <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-          className="subjects-grid"
+          variants={staggerContainer}
+          initial="initial"
+          animate="animate"
+          className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
         >
           {data.subjects.map((subj) => (
-            <motion.div
-              key={subj.id}
-              variants={itemVariants}
-              className="neu-card subject-card"
-            >
-              <div className="subject-card-top">
-                <div className="subject-icon-wrapper">
-                  {getSubjectIcon(subj.name)}
-                </div>
-                <div className="subject-info-block">
-                  <h3>{subj.name}</h3>
-
-                  {subj.teacher ? (
-                    <div className="teacher-info">
-                      <div className="teacher-avatar">
-                        <User size={14} color="#94a3b8" />
-                      </div>
-                      <div className="teacher-details">
-                        <span className="teacher-label">Teacher</span>
-                        <span className="teacher-name">{subj.teacher}</span>
-                      </div>
+            <motion.div key={subj.id} variants={staggerItem}>
+              <Card interactive className="h-full">
+                <CardContent className="flex h-full flex-col justify-between gap-4 p-5">
+                  <div className="flex items-start gap-3.5">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-accent-soft">
+                      {getSubjectIcon(subj.name)}
                     </div>
-                  ) : (
-                    <div className="teacher-unassigned">
-                      <AlertCircle size={14} />
-                      <span>Teacher Not Assigned</span>
+                    <div className="min-w-0 space-y-1">
+                      <h2 className="font-display text-base font-semibold leading-snug text-fg-primary">
+                        {subj.name}
+                      </h2>
+                      {subj.teacher ? (
+                        <p className="flex items-center gap-1.5 text-xs text-fg-muted">
+                          <User className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span className="truncate">{subj.teacher}</span>
+                        </p>
+                      ) : (
+                        <p className="flex items-center gap-1.5 text-xs text-warning">
+                          <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span>Teacher Not Assigned</span>
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {subj.category && (
+                    <div className="border-t border-border-subtle pt-3">
+                      <Badge variant="default">{subj.category}</Badge>
                     </div>
                   )}
-                </div>
-              </div>
-
-              <div className="subject-card-bottom">
-
-                <button className="btn-open-subject">
-                  <span className="category-badge">{subj.category}</span>
-                </button>
-              </div>
+                </CardContent>
+              </Card>
             </motion.div>
           ))}
         </motion.div>
       )}
-    </div>
+    </motion.div>
   );
 }
-

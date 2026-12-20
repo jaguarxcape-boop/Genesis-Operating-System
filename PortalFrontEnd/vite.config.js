@@ -3,12 +3,14 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
     react(),
+    tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
@@ -79,9 +81,6 @@ export default defineConfig({
       }
     }
   ],
-  esbuild: {
-    drop: ['console', 'debugger']
-  },
   build: {
     outDir: path.resolve(fileURLToPath(import.meta.url), '..', '..', 'Website_Portal', 'frontend_dist'),
     emptyOutDir: true,

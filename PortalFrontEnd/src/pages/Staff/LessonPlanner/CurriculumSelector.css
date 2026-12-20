@@ -11,3 +11,22 @@
 @import './CurriculumWizard/styles/academic-week.css';
 @import './CurriculumWizard/Step4TopicCascade.css';
 @import './CurriculumWizard/styles/class-subject-hybrid.css';
+.pi-overlap-notice {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--color-primary, #38bdf8) 45%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--color-primary, #38bdf8) 10%, var(--color-surface, #0f172a));
+  color: var(--color-text-primary, #f8fafc);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.pi-limit-message {
+  display: block;
+  width: 100%;
+  flex-basis: 100%;
+  color: var(--color-text-muted, #94a3b8);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}

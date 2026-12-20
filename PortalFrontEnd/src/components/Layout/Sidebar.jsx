@@ -1,11 +1,11 @@
-import { 
-  LayoutDashboard, 
-  BookOpen, 
-  Users, 
-  CreditCard, 
+import {
+  LayoutDashboard,
+  BookOpen,
+  Users,
+  CreditCard,
   FilePlus2,
-  Settings, 
-  History, 
+  Settings,
+  History,
   UserCircle,
   RefreshCw,
   CheckCircle2,
@@ -26,225 +26,323 @@ import {
   Tag,
   Megaphone,
   Receipt,
-  Sparkles
+  Sparkles,
+  X
 } from 'lucide-react'
-import { Link, useLocation } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 import { useAuth } from '../../hooks/useAuth'
 import { useAuthStore } from '../../store/authStore'
+import { useSound } from '../../hooks/useSound'
 import { PATHS } from '../../routes/paths'
 import { ADMIN_ROUTE_MANIFEST, hasRoutePermission } from '../../routes/routeManifest'
 import useTenantStore from '../../store/tenantStore'
+import { SPRING, DURATION } from '../../motion/tokens'
+import { expandCollapse, navItemMotion, iconTap } from '../../motion/presets'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/Tooltip'
 import GenesisLogo from '../GenesisLogo'
 import './Sidebar.css'
 
-const StudentNav = () => {
-  const location = useLocation()
+function useIsDesktop() {
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1025 : true
+  )
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined
+    const mq = window.matchMedia('(min-width: 1025px)')
+    const onChange = (e) => setIsDesktop(e.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+
+  return isDesktop
+}
+
+function SidebarNavItem({ to, icon: Icon, label, collapsed = false, nested = false, end = false, badge = null }) {
+  const { playNavigate } = useSound()
+
+  const linkNode = (
+    <NavLink
+      to={to}
+      end={end}
+      onClick={playNavigate}
+      className="block no-underline"
+    >
+      {({ isActive }) => (
+        <motion.div
+          whileHover={collapsed ? { scale: 1.04 } : navItemMotion.whileHover}
+          whileTap={navItemMotion.whileTap}
+          transition={navItemMotion.transition}
+          className={`nav-link-premium relative ${nested && !collapsed ? 'nav-link-nested' : ''} ${
+            collapsed ? 'justify-center px-2' : ''
+          } ${isActive ? 'active' : ''}`}
+        >
+          {isActive && (
+            <motion.span
+              layoutId="sidebar-active-pill"
+              transition={SPRING.snappy}
+              className="nav-active-pill"
+              aria-hidden="true"
+            />
+          )}
+          <Icon size={nested ? 16 : 20} className="relative z-10 shrink-0" />
+          <AnimatePresence initial={false}>
+            {!collapsed && (
+              <motion.span
+                initial={{ opacity: 0, x: -4 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -4 }}
+                transition={{ duration: DURATION.instant }}
+                className="relative z-10 flex items-center gap-1.5 truncate"
+              >
+                <span className="truncate">{label}</span>
+                {badge}
+              </motion.span>
+            )}
+          </AnimatePresence>
+        </motion.div>
+      )}
+    </NavLink>
+  )
+
+  if (collapsed) {
+    return (
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <div className="w-full">{linkNode}</div>
+        </TooltipTrigger>
+        <TooltipContent side="right">{label}</TooltipContent>
+      </Tooltip>
+    )
+  }
+
+  return linkNode
+}
+
+const StudentNav = ({ collapsed }) => {
   const { temporalDetails } = useAuthStore()
-  const isActive = (path) => location.pathname.startsWith(path)
   const isTermActive = temporalDetails?.phase === 'TERM_ACTIVE'
 
   return (
     <>
-      <Link to={PATHS.STUDENT.DASHBOARD} className={`nav-link-premium ${isActive(PATHS.STUDENT.DASHBOARD) ? 'active' : ''}`}>
-        <LayoutDashboard size={20} /> <span>Dashboard</span>
-      </Link>
+      <SidebarNavItem to={PATHS.STUDENT.DASHBOARD} icon={LayoutDashboard} label="Dashboard" collapsed={collapsed} />
       {isTermActive && (
         <>
-          <Link to={PATHS.STUDENT.SUBJECTS} className={`nav-link-premium ${isActive(PATHS.STUDENT.SUBJECTS) ? 'active' : ''}`}>
-            <BookOpen size={20} /> <span>My Subjects</span>
-          </Link>
-          <Link to={PATHS.STUDENT.ATTENDANCE} className={`nav-link-premium ${isActive(PATHS.STUDENT.ATTENDANCE) ? 'active' : ''}`}>
-            <PieChart size={20} /> <span>My Attendance</span>
-          </Link>
-          <Link to={PATHS.STUDENT.REMARKS} className={`nav-link-premium ${isActive(PATHS.STUDENT.REMARKS) ? 'active' : ''}`}>
-            <MessagesSquare size={20} /> <span>Teacher Remarks</span>
-          </Link>
+          <SidebarNavItem to={PATHS.STUDENT.SUBJECTS} icon={BookOpen} label="My Subjects" collapsed={collapsed} />
+          <SidebarNavItem to={PATHS.STUDENT.ATTENDANCE} icon={PieChart} label="My Attendance" collapsed={collapsed} />
+          <SidebarNavItem to={PATHS.STUDENT.REMARKS} icon={MessagesSquare} label="Teacher Remarks" collapsed={collapsed} />
         </>
       )}
-      <Link to={PATHS.STUDENT.REPORT_CARD_ACTIVE} className={`nav-link-premium ${isActive(PATHS.STUDENT.REPORT_CARD_ACTIVE) ? 'active' : ''}`}>
-        <FileText size={20} /> <span>Report Cards</span>
-      </Link>
-      <Link to={PATHS.STUDENT.ANALYTICS} className={`nav-link-premium ${isActive(PATHS.STUDENT.ANALYTICS) ? 'active' : ''}`}>
-        <BarChart3 size={20} /> <span>AI Analytics</span>
-      </Link>
-      <Link to={PATHS.STUDENT.FINANCE} className={`nav-link-premium ${isActive(PATHS.STUDENT.FINANCE) ? 'active' : ''}`}>
-        <CreditCard size={20} /> <span>My Finance</span>
-      </Link>
-      <Link to={PATHS.STUDENT.RESULTS} className={`nav-link-premium ${isActive(PATHS.STUDENT.RESULTS) ? 'active' : ''}`}>
-        <History size={20} /> <span>Results Archive</span>
-      </Link>
-      <Link to={PATHS.STUDENT.PROFILE} className={`nav-link-premium ${isActive(PATHS.STUDENT.PROFILE) ? 'active' : ''}`}>
-        <UserCircle size={20} /> <span>My Profile</span>
-      </Link>
-      <Link to={PATHS.COMMON.FAQ} className={`nav-link-premium ${isActive(PATHS.COMMON.FAQ) ? 'active' : ''}`}>
-        <HelpCircle size={20} /> <span>Help Hub (FAQ)</span>
-      </Link>
+      <SidebarNavItem to={PATHS.STUDENT.REPORT_CARD_ACTIVE} icon={FileText} label="Report Cards" collapsed={collapsed} />
+      <SidebarNavItem to={PATHS.STUDENT.ANALYTICS} icon={BarChart3} label="AI Analytics" collapsed={collapsed} />
+      <SidebarNavItem to={PATHS.STUDENT.FINANCE} icon={CreditCard} label="My Finance" collapsed={collapsed} />
+      <SidebarNavItem to={PATHS.STUDENT.RESULTS} icon={History} label="Results Archive" collapsed={collapsed} />
+      <SidebarNavItem to={PATHS.STUDENT.PROFILE} icon={UserCircle} label="My Profile" collapsed={collapsed} />
+      <SidebarNavItem to={PATHS.COMMON.FAQ} icon={HelpCircle} label="Help Hub (FAQ)" collapsed={collapsed} />
     </>
   )
 }
 
-  const StaffNav = () => {
-  const location = useLocation()
-  const { temporalDetails } = useAuthStore()
+const StaffNav = ({ collapsed }) => {
   const { user } = useAuth()
-  const isActive = (path) => location.pathname.startsWith(path)
-  const isTermActive = temporalDetails?.phase === 'TERM_ACTIVE'
   const isTeachingStaff = user?.staff_profile?.staff_category === 'TEACHING'
-
   const permissions = user?.permissions || []
-  const has = (permissionKey) => permissions.includes(permissionKey)
   const isSuperOrAdmin = user?.role === 'ADMIN' || user?.is_superuser
-  const hasPerm = (key) => isSuperOrAdmin || has(key)
 
   return (
     <>
-      <Link to={PATHS.STAFF.DASHBOARD} className={`nav-link-premium ${isActive(PATHS.STAFF.DASHBOARD) ? 'active' : ''}`}>
-        <LayoutDashboard size={20} /> <span>Dashboard</span>
-      </Link>
+      <SidebarNavItem to={PATHS.STAFF.DASHBOARD} icon={LayoutDashboard} label="Dashboard" collapsed={collapsed} />
 
       {(permissions.length > 0 || isSuperOrAdmin) && (
-        <div className="nav-section-content open" style={{ marginTop: '0.5rem', marginBottom: '0.5rem' }}>
-          <div className="nav-section-header" style={{ cursor: 'default', opacity: 0.8 }}>
-             <Shield size={14} style={{ marginRight: '8px' }}/>
-             <span style={{ fontSize: '0.75rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Delegated Management</span>
-          </div>
+        <div className="my-2 flex flex-col gap-1">
+          {!collapsed && (
+            <div className="nav-section-header" style={{ cursor: 'default', opacity: 0.8 }}>
+              <div className="section-header-left">
+                <Shield size={14} />
+                <span>Delegated Management</span>
+              </div>
+            </div>
+          )}
 
-          {/* Dynamic Delegated Management Navigation from Route Manifest */}
           {ADMIN_ROUTE_MANIFEST.filter(item => item.showInSidebar).map(item => {
-            if (!hasRoutePermission(user, item.requiredPermissions)) return null;
-            const IconComp = item.icon;
+            if (!hasRoutePermission(user, item.requiredPermissions)) return null
             return (
-              <div key={item.id}>
-                <Link 
-                  to={item.path} 
-                  className={`nav-link-premium ${isActive(item.path) ? 'active' : ''}`}
-                >
-                  <IconComp size={20} /> <span>{item.label}</span>
-                </Link>
-                {/* Render sublinks if they exist and user has permission */}
+              <div key={item.id} className="flex flex-col gap-0.5">
+                <SidebarNavItem
+                  to={item.path}
+                  icon={item.icon}
+                  label={item.label}
+                  collapsed={collapsed}
+                  end={Boolean(item.sublinks?.length)}
+                />
                 {item.sublinks && item.sublinks.map(sublink => {
-                  if (!hasRoutePermission(user, sublink.requiredPermissions)) return null;
-                  const SubIcon = sublink.icon;
+                  if (!hasRoutePermission(user, sublink.requiredPermissions)) return null
                   return (
-                    <Link 
-                      key={sublink.id} 
-                      to={sublink.path} 
-                      className={`nav-link-premium ${isActive(sublink.path) ? 'active' : ''}`}
-                      style={{ paddingLeft: '2.5rem', marginTop: '0.25rem', height: '36px', fontSize: '0.85rem' }}
-                    >
-                      <SubIcon size={16} /> <span>{sublink.label}</span>
-                    </Link>
-                  );
+                    <SidebarNavItem
+                      key={sublink.id}
+                      to={sublink.path}
+                      icon={sublink.icon}
+                      label={sublink.label}
+                      collapsed={collapsed}
+                      nested
+                    />
+                  )
                 })}
               </div>
-            );
+            )
           })}
         </div>
       )}
 
       {isTeachingStaff && (
         <>
-          <Link to={PATHS.STAFF.ASSIGNMENTS} className={`nav-link-premium ${isActive(PATHS.STAFF.ASSIGNMENTS) ? 'active' : ''}`}>
-            <Users size={20} /> <span>Classes & Subjects</span>
-          </Link>
-          <Link to={PATHS.STAFF.AUDIT_LOG} className={`nav-link-premium ${isActive(PATHS.STAFF.AUDIT_LOG) ? 'active' : ''}`}>
-            <History size={20} /> <span>Grading Logs</span>
-          </Link>
-          <Link to={PATHS.STAFF.LESSON_PLANNER} className={`nav-link-premium ${isActive(PATHS.STAFF.LESSON_PLANNER) ? 'active' : ''}`}>
-            <BookOpen size={20} /> <span>Lesson Planner</span>
-          </Link>
-          <Link to={PATHS.STAFF.AI_COACH} className={`nav-link-premium ${isActive(PATHS.STAFF.AI_COACH) ? 'active' : ''}`}>
-            <Sparkles size={20} /> <span>AI Coach</span>
-          </Link>
-          <Link to={PATHS.STAFF.MOCK_EXAMS} className={`nav-link-premium ${isActive(PATHS.STAFF.MOCK_EXAMS) ? 'active' : ''}`}>
-            <PieChart size={20} /> <span>Mock Exams</span>
-          </Link>
+          <SidebarNavItem to={PATHS.STAFF.ASSIGNMENTS} icon={Users} label="Classes & Subjects" collapsed={collapsed} />
+          <SidebarNavItem to={PATHS.STAFF.AUDIT_LOG} icon={History} label="Grading Logs" collapsed={collapsed} />
+          <SidebarNavItem to={PATHS.STAFF.LESSON_PLANNER} icon={BookOpen} label="Lesson Planner" collapsed={collapsed} />
+          <SidebarNavItem to={PATHS.STAFF.AI_COACH} icon={Sparkles} label="AI Coach" collapsed={collapsed} />
+          <SidebarNavItem to={PATHS.STAFF.MOCK_EXAMS} icon={PieChart} label="Mock Exams" collapsed={collapsed} />
         </>
       )}
-      <div className="genesis-sidebar-divider my-2 border-t border-slate-700/50 mx-4" />
-      <div className="px-4 py-1 text-xs font-semibold text-slate-400 uppercase tracking-wider">My Employment</div>
-      <Link to={PATHS.STAFF.PAYSLIPS} className={`nav-link-premium ${isActive(PATHS.STAFF.PAYSLIPS) ? 'active' : ''}`}>
-        <FileText size={20} /> <span>Payslips</span>
-      </Link>
 
-      <Link to={PATHS.COMMON.FAQ} className={`nav-link-premium ${isActive(PATHS.COMMON.FAQ) ? 'active' : ''}`}>
-        <HelpCircle size={20} /> <span>Help Hub (FAQ)</span>
-      </Link>
+      <div className="genesis-sidebar-divider my-2 border-t border-slate-700/50 mx-3" />
+      {!collapsed && (
+        <div className="px-4 py-1 text-xs font-semibold text-slate-400 uppercase tracking-wider">
+          My Employment
+        </div>
+      )}
+      <SidebarNavItem to={PATHS.STAFF.PAYSLIPS} icon={FileText} label="Payslips" collapsed={collapsed} />
+      <SidebarNavItem to={PATHS.COMMON.FAQ} icon={HelpCircle} label="Help Hub (FAQ)" collapsed={collapsed} />
     </>
   )
 }
 
+const AmbassadorNav = ({ collapsed }) => (
+  <>
+    <SidebarNavItem to={PATHS.AMBASSADOR.DASHBOARD} icon={LayoutDashboard} label="Ambassador Hub" collapsed={collapsed} />
+    <SidebarNavItem to={PATHS.AMBASSADOR.LEADS} icon={Users} label="My Leads" collapsed={collapsed} />
+    <SidebarNavItem to={PATHS.AMBASSADOR.WALLET} icon={CreditCard} label="Commissions Wallet" collapsed={collapsed} />
+    <SidebarNavItem to={PATHS.AMBASSADOR.PROFILE} icon={UserCircle} label="My Profile" collapsed={collapsed} />
+  </>
+)
 
-const AmbassadorNav = () => {
-  const location = useLocation()
-  const isActive = (path) => location.pathname.startsWith(path)
+const SalesNav = ({ collapsed }) => (
+  <>
+    <SidebarNavItem to={PATHS.SALES.DASHBOARD} icon={LayoutDashboard} label="Pipeline" collapsed={collapsed} />
+    <SidebarNavItem to={PATHS.SALES.CAMPAIGNS} icon={Megaphone} label="Campaigns" collapsed={collapsed} />
+    <SidebarNavItem to={PATHS.SALES.PROFILE} icon={UserCircle} label="My Profile" collapsed={collapsed} />
+  </>
+)
 
+const getActiveAdminSection = (pathname) => {
+  if (pathname.startsWith('/admin/finance')) return 'finance'
+  if (
+    pathname.startsWith('/admin/academics') ||
+    pathname.startsWith('/admin/enrollments') ||
+    pathname.startsWith('/admin/mock-exams') ||
+    pathname.startsWith('/admin/report-card-templates') ||
+    pathname.startsWith('/admin/academic-records')
+  ) {
+    return 'academic'
+  }
+  if (pathname.startsWith('/admin/attendance')) return 'attendance'
+  if (
+    pathname.startsWith('/admin/institutional-profile') ||
+    pathname.startsWith('/admin/people') ||
+    pathname.startsWith('/admin/departments') ||
+    pathname.startsWith('/admin/roles') ||
+    pathname.startsWith('/admin/permissions') ||
+    pathname.startsWith('/admin/grading-settings') ||
+    pathname.startsWith('/admin/security-logs')
+  ) {
+    return 'setup'
+  }
+  if (
+    pathname.startsWith('/admin/end-cycle') ||
+    pathname.startsWith('/admin/disputes') ||
+    pathname.startsWith('/admin/clearance') ||
+    pathname.startsWith('/admin/disciplinary')
+  ) {
+    return 'operations'
+  }
+  if (pathname.startsWith('/admin/archives')) return 'records'
+  if (pathname.startsWith('/admin/profile') || pathname.startsWith('/admin/billing')) return 'account'
+  if (pathname.startsWith('/support/faq') || pathname.startsWith('/faq')) return 'support'
+  return null
+}
+
+function SectionHeader({ id, icon: Icon, label, isOpen, collapsed, onToggle }) {
+  const button = (
+    <motion.button
+      type="button"
+      whileTap={{ scale: 0.98 }}
+      transition={SPRING.snappy}
+      onMouseDown={(event) => event.preventDefault()}
+      onClick={() => onToggle(id)}
+      className={`nav-section-header ${collapsed ? 'justify-center px-2' : ''}`}
+      aria-label={collapsed ? label : undefined}
+    >
+      <div className={`section-header-left ${collapsed ? 'justify-center' : ''}`}>
+        <Icon size={18} />
+        {!collapsed && <span className="nav-section-title">{label}</span>}
+      </div>
+      {!collapsed && (
+        <motion.div
+          animate={{ rotate: isOpen ? 180 : 0 }}
+          transition={SPRING.snappy}
+          className="flex items-center"
+        >
+          <ChevronDown size={16} className="section-chevron-icon" />
+        </motion.div>
+      )}
+    </motion.button>
+  )
+
+  if (collapsed) {
+    return (
+      <Tooltip>
+        <TooltipTrigger asChild>{button}</TooltipTrigger>
+        <TooltipContent side="right">{label}</TooltipContent>
+      </Tooltip>
+    )
+  }
+
+  return button
+}
+
+function SectionContent({ id, isOpen, children }) {
   return (
-    <>
-      <Link to={PATHS.AMBASSADOR.DASHBOARD} className={`nav-link-premium ${isActive(PATHS.AMBASSADOR.DASHBOARD) ? 'active' : ''}`}>
-        <LayoutDashboard size={20} /> <span>Ambassador Hub</span>
-      </Link>
-      <Link to={PATHS.AMBASSADOR.LEADS} className={`nav-link-premium ${isActive(PATHS.AMBASSADOR.LEADS) ? 'active' : ''}`}>
-        <Users size={20} /> <span>My Leads</span>
-      </Link>
-      <Link to={PATHS.AMBASSADOR.WALLET} className={`nav-link-premium ${isActive(PATHS.AMBASSADOR.WALLET) ? 'active' : ''}`}>
-        <CreditCard size={20} /> <span>Commissions Wallet</span>
-      </Link>
-      <Link to={PATHS.AMBASSADOR.PROFILE} className={`nav-link-premium ${isActive(PATHS.AMBASSADOR.PROFILE) ? 'active' : ''}`}>
-        <UserCircle size={20} /> <span>My Profile</span>
-      </Link>
-    </>
+    <AnimatePresence initial={false}>
+      {isOpen && (
+        <motion.div
+          key={id}
+          variants={expandCollapse}
+          initial="initial"
+          animate="animate"
+          exit="exit"
+          className="flex flex-col gap-1 overflow-hidden"
+        >
+          {children}
+        </motion.div>
+      )}
+    </AnimatePresence>
   )
 }
 
-const SalesNav = () => {
+const AdminNav = ({ onSectionToggle, onExpand, collapsed }) => {
   const location = useLocation()
-  const isActive = (path) => location.pathname.startsWith(path)
-
-  return (
-    <>
-      <Link to={PATHS.SALES.DASHBOARD} className={`nav-link-premium ${isActive(PATHS.SALES.DASHBOARD) ? 'active' : ''}`}>
-        <LayoutDashboard size={20} /> <span>Pipeline</span>
-      </Link>
-      <Link to={PATHS.SALES.CAMPAIGNS} className={`nav-link-premium ${isActive(PATHS.SALES.CAMPAIGNS) ? 'active' : ''}`}>
-        <Megaphone size={20} /> <span>Campaigns</span>
-      </Link>
-      <Link to={PATHS.SALES.PROFILE} className={`nav-link-premium ${isActive(PATHS.SALES.PROFILE) ? 'active' : ''}`}>
-        <UserCircle size={20} /> <span>My Profile</span>
-      </Link>
-    </>
-  )
-}
-
-const AdminNav = ({ onSectionToggle }) => {
-  const location = useLocation()
-  const { roadmap, schoolDetails } = useAuthStore()
+  const { roadmap } = useAuthStore()
   const { user } = useAuth()
-  const isActive = (path) => location.pathname.startsWith(path)
+  const { playClick } = useSound()
   const isSuperOrAdmin = user?.role === 'ADMIN' || user?.is_superuser
 
-  // Load finance mode flags from backend
-  const [advancedAccounting, setAdvancedAccounting] = useState(false)
-  const [enterpriseModules, setEnterpriseModules] = useState(false)
   const [paystackVerified, setPaystackVerified] = useState(false)
 
   useEffect(() => {
     const token = sessionStorage.getItem('access_token')
     if (!token) return
     const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || ''
-    
-    fetch(`${API_BASE_URL}/api/finance/settings/`, {
-      headers: { Authorization: `Bearer ${token}` },
-    })
-      .then(r => r.json())
-      .then(data => {
-        if (data?.features) {
-          setAdvancedAccounting(!!data.features.advanced_accounting)
-          setEnterpriseModules(!!data.features.enterprise_modules)
-        }
-      })
-      .catch(() => {})
 
     fetch(`${API_BASE_URL}/api/finance/payment-gateways/paystack/`, {
       headers: { Authorization: `Bearer ${token}` },
@@ -258,139 +356,68 @@ const AdminNav = ({ onSectionToggle }) => {
       .catch(() => {})
   }, [])
 
-  // Section state management initialized with active route checking
-  const [openSections, setOpenSections] = useState(() => ({
-    quickLaunch: true,
-    setup: location.pathname.startsWith('/admin/institutional-profile') || location.pathname.startsWith('/admin/people') || location.pathname.startsWith('/admin/departments') || location.pathname.startsWith('/admin/roles') || location.pathname.startsWith('/admin/permissions') || location.pathname.startsWith('/admin/grading-settings'),
-    academic: location.pathname.startsWith('/admin/academics') || location.pathname.startsWith('/admin/enrollments') || location.pathname.startsWith('/admin/mock-exams') || location.pathname.startsWith('/admin/report-card-templates'),
-    attendance: location.pathname.startsWith('/admin/attendance'),
-    finance: location.pathname.startsWith('/admin/finance'),
-    operations: location.pathname.startsWith('/admin/end-cycle') || location.pathname.startsWith('/admin/disputes') || location.pathname.startsWith('/admin/results-clearance') || location.pathname.startsWith('/admin/disciplinary'),
-    records: location.pathname.startsWith('/admin/archives'),
-    account: location.pathname.startsWith('/admin/profile'),
-    support: location.pathname.startsWith('/faq')
-  }))
+  const activeSection = getActiveAdminSection(location.pathname)
+  const [sectionOverrides, setSectionOverrides] = useState({})
 
-  useEffect(() => {
-    if (location.pathname.startsWith('/admin/finance')) {
-      setOpenSections(prev => ({ ...prev, finance: true }))
-    } else if (location.pathname.startsWith('/admin/academics') || location.pathname.startsWith('/admin/enrollments') || location.pathname.startsWith('/admin/mock-exams') || location.pathname.startsWith('/admin/report-card-templates')) {
-      setOpenSections(prev => ({ ...prev, academic: true }))
-    } else if (location.pathname.startsWith('/admin/attendance')) {
-      setOpenSections(prev => ({ ...prev, attendance: true }))
-    } else if (location.pathname.startsWith('/admin/institutional-profile') || location.pathname.startsWith('/admin/people') || location.pathname.startsWith('/admin/departments') || location.pathname.startsWith('/admin/roles') || location.pathname.startsWith('/admin/permissions') || location.pathname.startsWith('/admin/grading-settings')) {
-      setOpenSections(prev => ({ ...prev, setup: true }))
-    } else if (location.pathname.startsWith('/admin/end-cycle') || location.pathname.startsWith('/admin/disputes') || location.pathname.startsWith('/admin/results-clearance') || location.pathname.startsWith('/admin/disciplinary')) {
-      setOpenSections(prev => ({ ...prev, operations: true }))
-    } else if (location.pathname.startsWith('/admin/archives')) {
-      setOpenSections(prev => ({ ...prev, records: true }))
-    }
-  }, [location.pathname])
+  const isSectionOpen = (id) => {
+    if (id in sectionOverrides) return sectionOverrides[id]
+    return id === 'quickLaunch' || id === activeSection
+  }
 
   const toggleSection = (section) => {
+    playClick()
     onSectionToggle?.()
-    setOpenSections(prev => ({
+    if (collapsed) {
+      onExpand?.()
+      setSectionOverrides(prev => ({
+        ...prev,
+        [section]: true
+      }))
+      return
+    }
+    setSectionOverrides(prev => ({
       ...prev,
-      [section]: !prev[section]
+      [section]: !isSectionOpen(section)
     }))
   }
 
-  const SectionHeader = ({ id, icon: Icon, label }) => (
-    <button
-      type="button"
-      onMouseDown={(event) => event.preventDefault()}
-      onClick={() => toggleSection(id)}
-      className="nav-section-header"
-    >
-      <div className="section-header-left">
-        <Icon size={18} />
-        <span>{label}</span>
-      </div>
-      <ChevronDown
-        size={16}
-        className={`section-chevron ${openSections[id] ? 'open' : ''}`}
-      />
-    </button>
-  )
-
-  const SectionContent = ({ id, children }) => (
-    <div className={`nav-section-content ${openSections[id] ? 'open' : ''}`}>
-      {children}
-    </div>
-  )
-
   return (
     <>
-      {/* Quick Launch */}
-      <SectionHeader id="quickLaunch" icon={LayoutDashboard} label="Quick Launch" />
-      <SectionContent id="quickLaunch">
-        <Link to={PATHS.ADMIN.DASHBOARD} className={`nav-link-premium ${isActive(PATHS.ADMIN.DASHBOARD) ? 'active' : ''}`}>
-          <LayoutDashboard size={20} /> <span>Command Center</span>
-        </Link>
+      <SectionHeader id="quickLaunch" icon={LayoutDashboard} label="Quick Launch" isOpen={isSectionOpen('quickLaunch')} collapsed={collapsed} onToggle={toggleSection} />
+      <SectionContent id="quickLaunch" isOpen={isSectionOpen('quickLaunch')}>
+        <SidebarNavItem to={PATHS.ADMIN.DASHBOARD} icon={LayoutDashboard} label="Command Center" collapsed={collapsed} nested />
       </SectionContent>
 
-      {/* System Setup */}
-      <SectionHeader id="setup" icon={Shield} label="System Setup" />
-      <SectionContent id="setup">
-        <Link to={PATHS.ADMIN.SCHOOL_PROFILE} className={`nav-link-premium ${isActive(PATHS.ADMIN.SCHOOL_PROFILE) ? 'active' : ''}`}>
-          <Building2 size={20} /> <span>Institutional Profile</span>
-        </Link>
+      <SectionHeader id="setup" icon={Shield} label="System Setup" isOpen={isSectionOpen('setup')} collapsed={collapsed} onToggle={toggleSection} />
+      <SectionContent id="setup" isOpen={isSectionOpen('setup')}>
+        <SidebarNavItem to={PATHS.ADMIN.SCHOOL_PROFILE} icon={Building2} label="Institutional Profile" collapsed={collapsed} nested />
         {roadmap?.structural_ready && (
           <>
-            <Link to={PATHS.ADMIN.PEOPLE_BASE} className={`nav-link-premium ${isActive(PATHS.ADMIN.PEOPLE_BASE) ? 'active' : ''}`}>
-              <Users size={20} /> <span>People & Identity</span>
-            </Link>
-            <Link to={PATHS.ADMIN.DEPARTMENTS} className={`nav-link-premium ${isActive(PATHS.ADMIN.DEPARTMENTS) ? 'active' : ''}`}>
-              <Building2 size={20} /> <span>Departments</span>
-            </Link>
-            <Link to={PATHS.ADMIN.ROLES} className={`nav-link-premium ${isActive(PATHS.ADMIN.ROLES) ? 'active' : ''}`}>
-              <ShieldCheck size={20} /> <span>Role Definitions</span>
-            </Link>
-            <Link to={PATHS.ADMIN.PERMISSIONS} className={`nav-link-premium ${isActive(PATHS.ADMIN.PERMISSIONS) ? 'active' : ''}`}>
-              <Shield size={20} /> <span>Permissions</span>
-            </Link>
+            <SidebarNavItem to={PATHS.ADMIN.PEOPLE_BASE} icon={Users} label="People & Identity" collapsed={collapsed} nested />
+            <SidebarNavItem to={PATHS.ADMIN.DEPARTMENTS} icon={Building2} label="Departments" collapsed={collapsed} nested />
+            <SidebarNavItem to={PATHS.ADMIN.ROLES} icon={ShieldCheck} label="Role Definitions" collapsed={collapsed} nested />
+            <SidebarNavItem to={PATHS.ADMIN.PERMISSIONS} icon={Shield} label="Permissions" collapsed={collapsed} nested />
           </>
         )}
-        <Link to={PATHS.ADMIN.GRADING_SETTINGS} className={`nav-link-premium ${isActive(PATHS.ADMIN.GRADING_SETTINGS) ? 'active' : ''}`}>
-          <Settings size={20} /> <span>System Calibrations</span>
-        </Link>
-        <Link to={PATHS.ADMIN.SECURITY_LOGS} className={`nav-link-premium ${isActive(PATHS.ADMIN.SECURITY_LOGS) ? 'active' : ''}`}>
-          <ShieldCheck size={20} /> <span>Security Logs</span>
-        </Link>
+        <SidebarNavItem to={PATHS.ADMIN.GRADING_SETTINGS} icon={Settings} label="System Calibrations" collapsed={collapsed} nested />
+        <SidebarNavItem to={PATHS.ADMIN.SECURITY_LOGS} icon={ShieldCheck} label="Security Logs" collapsed={collapsed} nested />
       </SectionContent>
 
-      {/* Academic Management */}
-      <SectionHeader id="academic" icon={BookOpen} label="Academic" />
-      <SectionContent id="academic">
-        <Link to={PATHS.ADMIN.ENROLLMENTS} className={`nav-link-premium ${isActive(PATHS.ADMIN.ENROLLMENTS) ? 'active' : ''}`}>
-          <BarChart3 size={20} /> <span>Enrollment Hub</span>
-        </Link>
-        <Link to={PATHS.ADMIN.ACADEMICS_BASE} className={`nav-link-premium ${isActive(PATHS.ADMIN.ACADEMICS_BASE) ? 'active' : ''}`}>
-          <BookOpen size={20} /> <span>Academics Core</span>
-        </Link>
-        <Link to={PATHS.ADMIN.ACADEMIC_CRUD} className={`nav-link-premium ${isActive(PATHS.ADMIN.ACADEMIC_CRUD) ? 'active' : ''}`}>
-          <FileText size={20} /> <span>Academic Records</span>
-        </Link>
-        <Link to={PATHS.ADMIN.REPORT_CARD_TEMPLATES} className={`nav-link-premium ${isActive(PATHS.ADMIN.REPORT_CARD_TEMPLATES) ? 'active' : ''}`}>
-          <FilePlus2 size={20} /> <span>Report Card Templates</span>
-        </Link>
-        <Link to={PATHS.ADMIN.MOCK_EXAMS} className={`nav-link-premium ${isActive(PATHS.ADMIN.MOCK_EXAMS) ? 'active' : ''}`}>
-          <PieChart size={20} /> <span>Mock Examinations</span>
-        </Link>
+      <SectionHeader id="academic" icon={BookOpen} label="Academic" isOpen={isSectionOpen('academic')} collapsed={collapsed} onToggle={toggleSection} />
+      <SectionContent id="academic" isOpen={isSectionOpen('academic')}>
+        <SidebarNavItem to={PATHS.ADMIN.ENROLLMENTS} icon={BarChart3} label="Enrollment Hub" collapsed={collapsed} nested />
+        <SidebarNavItem to={PATHS.ADMIN.ACADEMICS_BASE} icon={BookOpen} label="Academics Core" collapsed={collapsed} nested />
+        <SidebarNavItem to={PATHS.ADMIN.ACADEMIC_CRUD} icon={FileText} label="Academic Records" collapsed={collapsed} nested />
+        <SidebarNavItem to={PATHS.ADMIN.REPORT_CARD_TEMPLATES} icon={FilePlus2} label="Report Card Templates" collapsed={collapsed} nested />
+        <SidebarNavItem to={PATHS.ADMIN.MOCK_EXAMS} icon={PieChart} label="Mock Examinations" collapsed={collapsed} nested />
       </SectionContent>
 
-      {/* Attendance Management */}
-      <SectionHeader id="attendance" icon={CalendarCheck} label="Attendance" />
-      <SectionContent id="attendance">
-        <Link to={PATHS.ADMIN.ATTENDANCE_REVIEW} className={`nav-link-premium ${isActive(PATHS.ADMIN.ATTENDANCE_REVIEW) ? 'active' : ''}`}>
-          <CheckCircle2 size={20} /> <span>View Attendance</span>
-        </Link>
-        <Link to={PATHS.ADMIN.ATTENDANCE_CONFIG} className={`nav-link-premium ${isActive(PATHS.ADMIN.ATTENDANCE_CONFIG) ? 'active' : ''}`}>
-          <MessagesSquare size={20} /> <span>Configure Attendance Messages</span>
-        </Link>
+      <SectionHeader id="attendance" icon={CalendarCheck} label="Attendance" isOpen={isSectionOpen('attendance')} collapsed={collapsed} onToggle={toggleSection} />
+      <SectionContent id="attendance" isOpen={isSectionOpen('attendance')}>
+        <SidebarNavItem to={PATHS.ADMIN.ATTENDANCE_REVIEW} icon={CheckCircle2} label="View Attendance" collapsed={collapsed} nested />
+        <SidebarNavItem to={PATHS.ADMIN.ATTENDANCE_CONFIG} icon={MessagesSquare} label="Configure Attendance Messages" collapsed={collapsed} nested />
       </SectionContent>
 
-      {/* Finance Management */}
       {(hasRoutePermission(user, [
         'finance.access',
         'finance.manage_billing',
@@ -403,151 +430,120 @@ const AdminNav = ({ onSectionToggle }) => {
         'finance.approve_actions'
       ]) || isSuperOrAdmin) && (
         <>
-          <SectionHeader id="finance" icon={CreditCard} label="Finance" />
-          <SectionContent id="finance">
-            {/* 0. Overview */}
-            
-
-            <div className="genesis-sidebar-divider my-2 border-t border-slate-700/50 mx-4" />
-            <div className="px-4 py-1 text-xs font-semibold text-slate-400 uppercase tracking-wider">1. Foundation & Setup</div>
+          <SectionHeader id="finance" icon={CreditCard} label="Finance" isOpen={isSectionOpen('finance')} collapsed={collapsed} onToggle={toggleSection} />
+          <SectionContent id="finance" isOpen={isSectionOpen('finance')}>
+            <div className="genesis-sidebar-divider my-1.5 border-t border-slate-700/50 mx-4" />
+            {!collapsed && (
+              <div className="px-4 py-1 text-xs font-semibold text-slate-400 uppercase tracking-wider">1. Foundation & Setup</div>
+            )}
 
             {(hasRoutePermission(user, 'finance.manage_finance_settings') || isSuperOrAdmin) && (
-              <Link to={PATHS.ADMIN.FINANCE_SETTINGS} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_SETTINGS) ? 'active' : ''}`}>
-                <Settings size={20} /> 
-                <span style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                  Finance Settings 
-                  {paystackVerified && <CheckCircle2 size={12} style={{ color: '#10b981' }} />}
-                </span>
-              </Link>
+              <SidebarNavItem
+                to={PATHS.ADMIN.FINANCE_SETTINGS}
+                icon={Settings}
+                label="Finance Settings"
+                collapsed={collapsed}
+                nested
+                badge={paystackVerified ? <CheckCircle2 size={12} className="text-emerald-500 shrink-0" /> : null}
+              />
             )}
             {(hasRoutePermission(user, 'finance.manage_billing') || isSuperOrAdmin) && (
-              <Link to={PATHS.ADMIN.FINANCE_FEE_CATEGORIES} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_FEE_CATEGORIES) ? 'active' : ''}`}>
-                <Tag size={20} /> <span>Fee Categories</span>
-              </Link>
+              <SidebarNavItem to={PATHS.ADMIN.FINANCE_FEE_CATEGORIES} icon={Tag} label="Fee Categories" collapsed={collapsed} nested />
             )}
 
-            <div className="genesis-sidebar-divider my-2 border-t border-slate-700/50 mx-4" />
-            <div className="px-4 py-1 text-xs font-semibold text-slate-400 uppercase tracking-wider">2. Billing & Receivables</div>
+            <div className="genesis-sidebar-divider my-1.5 border-t border-slate-700/50 mx-4" />
+            {!collapsed && (
+              <div className="px-4 py-1 text-xs font-semibold text-slate-400 uppercase tracking-wider">2. Billing & Receivables</div>
+            )}
 
             {(hasRoutePermission(user, 'finance.manage_billing') || isSuperOrAdmin) && (
-              <Link to={PATHS.ADMIN.FINANCE_FEE_STRUCTURES} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_FEE_STRUCTURES) ? 'active' : ''}`}>
-                <Building2 size={20} /> <span>Fee Structures</span>
-              </Link>
+              <SidebarNavItem to={PATHS.ADMIN.FINANCE_FEE_STRUCTURES} icon={Building2} label="Fee Structures" collapsed={collapsed} nested />
             )}
-            
             {(hasRoutePermission(user, 'finance.view_student_accounts') || isSuperOrAdmin) && (
-              <Link to={PATHS.ADMIN.FINANCE_STUDENT} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_STUDENT) ? 'active' : ''}`}>
-                <UserCircle size={20} /> <span>Student Ledgers</span>
-              </Link>
+              <SidebarNavItem to={PATHS.ADMIN.FINANCE_STUDENT} icon={UserCircle} label="Student Ledgers" collapsed={collapsed} nested />
             )}
-
             {(hasRoutePermission(user, 'finance.manage_student_accounts') || isSuperOrAdmin) && (
-              <Link to={PATHS.ADMIN.FINANCE_ADJUSTMENTS} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_ADJUSTMENTS) ? 'active' : ''}`}>
-                <AlertTriangle size={20} /> <span>Adjustments</span>
-              </Link>
+              <SidebarNavItem to={PATHS.ADMIN.FINANCE_ADJUSTMENTS} icon={AlertTriangle} label="Adjustments" collapsed={collapsed} nested />
             )}
 
-            <div className="genesis-sidebar-divider my-2 border-t border-slate-700/50 mx-4" />
-            <div className="px-4 py-1 text-xs font-semibold text-slate-400 uppercase tracking-wider">3. Daily Operations</div>
+            <div className="genesis-sidebar-divider my-1.5 border-t border-slate-700/50 mx-4" />
+            {!collapsed && (
+              <div className="px-4 py-1 text-xs font-semibold text-slate-400 uppercase tracking-wider">3. Daily Operations</div>
+            )}
 
             {(hasRoutePermission(user, 'finance.manage_collections') || isSuperOrAdmin) && (
-              <Link to={PATHS.ADMIN.FINANCE_CASHIER} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_CASHIER) ? 'active' : ''}`}>
-                <Clock size={20} /> <span>Cashier Sessions</span>
-              </Link>
+              <SidebarNavItem to={PATHS.ADMIN.FINANCE_CASHIER} icon={Clock} label="Cashier Sessions" collapsed={collapsed} nested />
             )}
             {(hasRoutePermission(user, 'finance.manage_collections') || isSuperOrAdmin) && (
-              <Link to={PATHS.ADMIN.FINANCE_PAYMENTS} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_PAYMENTS) ? 'active' : ''}`}>
-                <CreditCard size={20} /> <span>Payment Ledger</span>
-              </Link>
+              <SidebarNavItem to={PATHS.ADMIN.FINANCE_PAYMENTS} icon={CreditCard} label="Payment Ledger" collapsed={collapsed} nested />
             )}
-          
- 
-            <div className="genesis-sidebar-divider my-2 border-t border-slate-700/50 mx-4" />
-            <div className="px-4 py-1 text-xs font-semibold text-slate-400 uppercase tracking-wider">4. Monitoring</div>
 
+            <div className="genesis-sidebar-divider my-1.5 border-t border-slate-700/50 mx-4" />
+            {!collapsed && (
+              <div className="px-4 py-1 text-xs font-semibold text-slate-400 uppercase tracking-wider">4. Monitoring</div>
+            )}
 
             {(hasRoutePermission(user, 'finance.manage_disputes') || isSuperOrAdmin) && (
-              <Link to={PATHS.ADMIN.DISPUTES} className={`nav-link-premium ${isActive(PATHS.ADMIN.DISPUTES) ? 'active' : ''}`}>
-                <History size={20} /> <span>Settle Disputes</span>
-              </Link>
+              <SidebarNavItem to={PATHS.ADMIN.DISPUTES} icon={History} label="Settle Disputes" collapsed={collapsed} nested />
             )}
             {(hasRoutePermission(user, 'finance.view_reports') || isSuperOrAdmin) && (
-              <Link to={PATHS.ADMIN.FINANCE_REPORTS} className={`nav-link-premium ${isActive(PATHS.ADMIN.FINANCE_REPORTS) ? 'active' : ''}`}>
-                <PieChart size={20} /> <span>Finance Reports</span>
-              </Link>
+              <SidebarNavItem to={PATHS.ADMIN.FINANCE_REPORTS} icon={PieChart} label="Finance Reports" collapsed={collapsed} nested />
             )}
           </SectionContent>
         </>
       )}
 
-
-
-      {/* Operations */}
       {(isSuperOrAdmin || hasRoutePermission(user, 'communications.manage_announcements') || hasRoutePermission(user, 'communications.send_announcement')) && (
         <>
-          <SectionHeader id="communications" icon={Megaphone} label="Communications" />
-          <SectionContent id="communications">
-            <Link to={PATHS.ADMIN.COMMUNICATIONS} className={`nav-link-premium ${isActive(PATHS.ADMIN.COMMUNICATIONS) ? 'active' : ''}`}>
-              <Megaphone size={20} /> <span>Announcements & SMS</span>
-            </Link>
+          <SectionHeader id="communications" icon={Megaphone} label="Communications" isOpen={isSectionOpen('communications')} collapsed={collapsed} onToggle={toggleSection} />
+          <SectionContent id="communications" isOpen={isSectionOpen('communications')}>
+            <SidebarNavItem to={PATHS.ADMIN.COMMUNICATIONS} icon={Megaphone} label="Announcements & SMS" collapsed={collapsed} nested />
           </SectionContent>
         </>
       )}
 
-      <SectionHeader id="operations" icon={RefreshCw} label="Operations" />
-      <SectionContent id="operations">
+      <SectionHeader id="operations" icon={RefreshCw} label="Operations" isOpen={isSectionOpen('operations')} collapsed={collapsed} onToggle={toggleSection} />
+      <SectionContent id="operations" isOpen={isSectionOpen('operations')}>
         {roadmap?.temporal_ready && (
-          <Link to={PATHS.ADMIN.END_CYCLE} className={`nav-link-premium ${isActive(PATHS.ADMIN.END_CYCLE) ? 'active' : ''}`}>
-            <RefreshCw size={20} /> <span>End Cycle</span>
-          </Link>
+          <SidebarNavItem to={PATHS.ADMIN.END_CYCLE} icon={RefreshCw} label="End Cycle" collapsed={collapsed} nested />
         )}
-        <Link to={PATHS.ADMIN.RESULTS_CLEARANCE} className={`nav-link-premium ${isActive(PATHS.ADMIN.RESULTS_CLEARANCE) ? 'active' : ''}`}>
-          <ShieldCheck size={20} /> <span>Results Clearance</span>
-        </Link>
-        <Link to={PATHS.ADMIN.DISCIPLINARY} className={`nav-link-premium ${isActive(PATHS.ADMIN.DISCIPLINARY) ? 'active' : ''}`}>
-          <AlertTriangle size={20} /> <span>Disciplinary</span>
-        </Link>
+        <SidebarNavItem to={PATHS.ADMIN.RESULTS_CLEARANCE} icon={ShieldCheck} label="Results Clearance" collapsed={collapsed} nested />
+        <SidebarNavItem to={PATHS.ADMIN.DISCIPLINARY} icon={AlertTriangle} label="Disciplinary" collapsed={collapsed} nested />
       </SectionContent>
 
-      {/* Institutional Memory */}
-      <SectionHeader id="records" icon={History} label="Records" />
-      <SectionContent id="records">
-        <Link to={PATHS.ADMIN.ARCHIVES_BASE} className={`nav-link-premium ${isActive(PATHS.ADMIN.ARCHIVES_BASE) ? 'active' : ''}`}>
-          <History size={20} /> <span>Institutional Archives</span>
-        </Link>
+      <SectionHeader id="records" icon={History} label="Records" isOpen={isSectionOpen('records')} collapsed={collapsed} onToggle={toggleSection} />
+      <SectionContent id="records" isOpen={isSectionOpen('records')}>
+        <SidebarNavItem to={PATHS.ADMIN.ARCHIVES_BASE} icon={History} label="Institutional Archives" collapsed={collapsed} nested />
       </SectionContent>
 
-      {/* Account */}
-      <SectionHeader id="account" icon={UserCircle} label="Account" />
-      <SectionContent id="account">
-        <Link to={PATHS.ADMIN.PROFILE} className={`nav-link-premium ${isActive(PATHS.ADMIN.PROFILE) ? 'active' : ''}`}>
-          <UserCircle size={20} /> <span>My Profile</span>
-        </Link>
-        <Link to={PATHS.ADMIN.BILLING} className={`nav-link-premium ${isActive(PATHS.ADMIN.BILLING) ? 'active' : ''}`}>
-          <Receipt size={20} /> <span>Subscription & Billing</span>
-        </Link>
+      <SectionHeader id="account" icon={UserCircle} label="Account" isOpen={isSectionOpen('account')} collapsed={collapsed} onToggle={toggleSection} />
+      <SectionContent id="account" isOpen={isSectionOpen('account')}>
+        <SidebarNavItem to={PATHS.ADMIN.PROFILE} icon={UserCircle} label="My Profile" collapsed={collapsed} nested />
+        <SidebarNavItem to={PATHS.ADMIN.BILLING} icon={Receipt} label="Subscription & Billing" collapsed={collapsed} nested />
       </SectionContent>
 
-      {/* Support */}
-      <SectionHeader id="support" icon={HelpCircle} label="Support" />
-      <SectionContent id="support">
-        <Link to={PATHS.COMMON.FAQ} className={`nav-link-premium ${isActive(PATHS.COMMON.FAQ) ? 'active' : ''}`}>
-          <HelpCircle size={20} /> <span>Help Hub (FAQ)</span>
-        </Link>
+      <SectionHeader id="support" icon={HelpCircle} label="Support" isOpen={isSectionOpen('support')} collapsed={collapsed} onToggle={toggleSection} />
+      <SectionContent id="support" isOpen={isSectionOpen('support')}>
+        <SidebarNavItem to={PATHS.COMMON.FAQ} icon={HelpCircle} label="Help Hub (FAQ)" collapsed={collapsed} nested />
       </SectionContent>
     </>
   )
 }
 
-export default function Sidebar({ isOpen, onClose }) {
+export default function Sidebar({ isOpen, onOpen, onClose }) {
   const location = useLocation()
   const { user, logout } = useAuth()
   const { temporalDetails } = useAuthStore()
   const { schoolName, logoUrl } = useTenantStore()
+  const { playClick } = useSound()
+  const isDesktop = useIsDesktop()
   const navContainerRef = useRef(null)
   const savedScrollRef = useRef(0)
 
+  const collapsed = isDesktop && !isOpen
+
   const handleLogout = async () => {
+    playClick()
     await logout()
     onClose()
   }
@@ -577,11 +573,11 @@ export default function Sidebar({ isOpen, onClose }) {
 
   const renderNav = () => {
     switch (user?.role) {
-      case 'ADMIN': return <AdminNav onSectionToggle={preserveSidebarScroll} />
-      case 'STAFF': return <StaffNav />
-      case 'STUDENT': return <StudentNav />
-      case 'SALES': return <SalesNav />
-      case 'AMBASSADOR': return <AmbassadorNav />
+      case 'ADMIN': return <AdminNav onSectionToggle={preserveSidebarScroll} onExpand={onOpen} collapsed={collapsed} />
+      case 'STAFF': return <StaffNav collapsed={collapsed} />
+      case 'STUDENT': return <StudentNav collapsed={collapsed} />
+      case 'SALES': return <SalesNav collapsed={collapsed} />
+      case 'AMBASSADOR': return <AmbassadorNav collapsed={collapsed} />
       default: return null
     }
   }
@@ -589,62 +585,156 @@ export default function Sidebar({ isOpen, onClose }) {
   const getDisplayName = () => {
     if (schoolName === 'GenesisOs Internal') {
       switch (user?.role) {
-        case 'AMBASSADOR': return 'Ambassador Hub';
-        case 'SALES': return 'Sales Hub';
-        case 'ADMIN': return 'Genesis OS Admin';
-        default: return 'Genesis OS';
+        case 'AMBASSADOR': return 'Ambassador Hub'
+        case 'SALES': return 'Sales Hub'
+        case 'ADMIN': return 'Genesis OS Admin'
+        default: return 'Genesis OS'
       }
     }
-    return schoolName;
+    return schoolName
   }
 
   return (
-    <aside className={`sidebar-premium ${isOpen ? 'open' : ''}`}>
-        <div className="sidebar-header-premium">
-        <div className="logo-box">
-          {logoUrl ? (
-            <img src={logoUrl} alt="School Logo" className="logo-icon-premium sidebar-logo-img" />
+    <TooltipProvider delayDuration={180}>
+      <motion.aside
+        className={`sidebar-premium ${isOpen ? 'open' : ''}`}
+        initial={false}
+        animate={
+          isDesktop
+            ? { width: isOpen ? 280 : 80, x: 0 }
+            : { width: 280, x: isOpen ? 0 : '-100%' }
+        }
+        transition={SPRING.sheet}
+        drag={!isDesktop && isOpen ? 'x' : false}
+        dragConstraints={{ left: -280, right: 0 }}
+        dragElastic={0.08}
+        onDragEnd={(_, info) => {
+          if (!isDesktop && (info.offset.x < -80 || info.velocity.x < -300)) {
+            onClose()
+          }
+        }}
+      >
+        <div className={`sidebar-header-premium ${collapsed ? 'justify-center px-3' : ''}`}>
+          {collapsed ? (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <motion.button
+                  type="button"
+                  whileTap={iconTap.whileTap}
+                  transition={iconTap.transition}
+                  onClick={() => {
+                    playClick()
+                    onOpen?.()
+                  }}
+                  className="logo-box justify-center gap-0 p-2 border-0 cursor-pointer"
+                  aria-label="Expand sidebar"
+                >
+                  {logoUrl ? (
+                    <img src={logoUrl} alt="School Logo" className="logo-icon-premium sidebar-logo-img" />
+                  ) : (
+                    <GenesisLogo height="36px" className="logo-icon-premium sidebar-logo-img" />
+                  )}
+                </motion.button>
+              </TooltipTrigger>
+              <TooltipContent side="right">Expand sidebar</TooltipContent>
+            </Tooltip>
           ) : (
-            <GenesisLogo height="36px" className="logo-icon-premium sidebar-logo-img" />
+            <div className="logo-box">
+              {logoUrl ? (
+                <img src={logoUrl} alt="School Logo" className="logo-icon-premium sidebar-logo-img" />
+              ) : (
+                <GenesisLogo height="36px" className="logo-icon-premium sidebar-logo-img" />
+              )}
+              <AnimatePresence initial={false}>
+                <motion.div
+                  initial={{ opacity: 0, width: 0 }}
+                  animate={{ opacity: 1, width: 'auto' }}
+                  exit={{ opacity: 0, width: 0 }}
+                  transition={{ duration: DURATION.fast }}
+                  className="sidebar-branding-text overflow-hidden"
+                >
+                  <h2 className="sidebar-title-premium whitespace-nowrap">{getDisplayName()}</h2>
+                </motion.div>
+              </AnimatePresence>
+            </div>
           )}
-          <div className="sidebar-branding-text">
-            <h2 className="sidebar-title-premium">{getDisplayName()}</h2>
+          {!isDesktop && (
+            <motion.button
+              type="button"
+              whileTap={iconTap.whileTap}
+              transition={iconTap.transition}
+              className="close-btn-premium"
+              onClick={() => {
+                playClick()
+                onClose()
+              }}
+              aria-label="Close navigation"
+            >
+              <X size={18} strokeWidth={1.75} aria-hidden="true" />
+            </motion.button>
+          )}
+        </div>
+
+        <nav ref={navContainerRef} onScroll={handleNavScroll} className="sidebar-nav-container">
+          <div className="nav-group-premium">
+            {renderNav()}
           </div>
-        </div>
-        <button className="close-btn-premium" onClick={onClose}>
-          ×
-        </button>
-      </div>
-      <nav ref={navContainerRef} onScroll={handleNavScroll} className="sidebar-nav-container">
-        <div className="nav-group-premium">
-          {renderNav()}
-        </div>
-        <div className="nav-group-logout">
-          <button onClick={handleLogout} className="nav-link-logout">
-            <LogOut size={20} /> <span>Logout</span>
-          </button>
-        </div>
-      </nav>
-      {/* Footer Branding */}
-      <div className="sidebar-footer-premium">
-       
-        {temporalDetails?.year_label && (
-          <div className="sidebar-temporal-context">
-            <div className="temporal-tag">
-               <Calendar size={14} />
-               <span>{temporalDetails.year_label}</span>
-            </div>
-            <div className="temporal-badge">
-               📚 {temporalDetails.term_label}
-            </div>
+          <div className="nav-group-logout">
+            {collapsed ? (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <motion.button
+                    type="button"
+                    whileHover={{ scale: 1.04 }}
+                    whileTap={navItemMotion.whileTap}
+                    transition={SPRING.snappy}
+                    onClick={handleLogout}
+                    className="nav-link-logout justify-center px-2"
+                    aria-label="Logout"
+                  >
+                    <LogOut size={20} />
+                  </motion.button>
+                </TooltipTrigger>
+                <TooltipContent side="right">Logout</TooltipContent>
+              </Tooltip>
+            ) : (
+              <motion.button
+                type="button"
+                whileHover={navItemMotion.whileHover}
+                whileTap={navItemMotion.whileTap}
+                transition={SPRING.snappy}
+                onClick={handleLogout}
+                className="nav-link-logout"
+              >
+                <LogOut size={20} /> <span>Logout</span>
+              </motion.button>
+            )}
           </div>
-        )}
-        
-     
-      </div>
-    </aside>
+        </nav>
+
+        <AnimatePresence initial={false}>
+          {!collapsed && temporalDetails?.year_label && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: DURATION.fast }}
+              className="sidebar-footer-premium overflow-hidden"
+            >
+              <div className="sidebar-temporal-context">
+                <div className="temporal-tag">
+                  <Calendar size={14} />
+                  <span>{temporalDetails.year_label}</span>
+                </div>
+                <div className="temporal-badge inline-flex items-center gap-1.5">
+                  <BookOpen size={13} strokeWidth={1.75} aria-hidden="true" />
+                  <span>{temporalDetails.term_label}</span>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.aside>
+    </TooltipProvider>
   )
 }
-
-
-

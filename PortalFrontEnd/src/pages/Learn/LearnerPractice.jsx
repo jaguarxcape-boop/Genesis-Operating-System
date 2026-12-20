@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import * as Sentry from '@sentry/react';
 import { AnimatePresence, motion, useIsPresent, useReducedMotion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, Award, BookOpen, Check, ChevronDown, Compass, Map, PencilLine, Rocket, Search, Sparkles, Target, Volume2, VolumeX, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Award, BookOpen, Check, ChevronDown, Clock, Compass, Flag, Flame, Map, Maximize2, PencilLine, Rocket, Search, Sparkles, Target, Trophy, Volume2, VolumeX, X, Zap } from 'lucide-react';
 import { API_BASE_URL } from '../../api/config';
 import { fetchCurriculumSearchIndex } from '../../api/staff/lessons';
 import practiceKeepGoing from '../../assets/learn/practice-keep-going.svg';
@@ -11,12 +11,13 @@ import practiceWellDone from '../../assets/learn/practice-well-done.svg';
 import { getPublicQuestionVisitorId, sendQuestionFeedback } from '../../utils/publicQuestionAnalytics';
 import { focusWithScroll, getScrollBehavior, scrollComponentIntoView } from '../../utils/scrollUtils';
 import MathContent from './MathContent';
+import QuestionProjection from './QuestionProjection';
 import QuestionVisual from './QuestionVisual';
 import { questionVisualUnavailable } from './questionVisual';
 import LearnerLessons from './LearnerLessons';
 import LearnerNotice from './LearnerNotice';
 import LearnerPreparing from './LearnerPreparing';
-import LearnerPath, { LearnerProgress } from './LearnerPath';
+import LearnerPath from './LearnerPath';
 import LearnerPracticeReview from './LearnerPracticeReview';
 import LearnerGoalHistory from './LearnerGoalHistory';
 import { clearLessonDraft, readLessonDraft, saveLesson, saveLessonDraft } from './learnerLessonStorage';
@@ -31,6 +32,8 @@ import { LearnerRequestError, readLearnerResponse } from './learnerRequest';
 import { getTopicSuggestions } from './topicSuggestions';
 import useLearnerRequest from './useLearnerRequest';
 import useLearnerSpeech from './useLearnerSpeech';
+import { useSound } from '../../hooks/useSound';
+import { fadeSlideUp, scaleFade } from '../../motion/presets';
 import './LearnerPractice.css';
 
 const INITIAL_TOPIC_LIMIT = 6;
@@ -194,23 +197,33 @@ function SetupPanel({ step, reduceMotion, onEntered, children }) {
   );
 }
 
-function PracticeReadyDialog({ onClose }) {
+function PracticeReadyDialog({ onClose, topic, count }) {
   const dialogRef = useRef(null);
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog.open) dialog.showModal();
-    const timer = window.setTimeout(() => dialog.close(), 5000);
-    return () => window.clearTimeout(timer);
   }, []);
 
   return (
-    <dialog ref={dialogRef} className="learner-ready-dialog" aria-labelledby="learner-ready-dialog-title"
-      aria-describedby="learner-ready-dialog-description" onClose={onClose}>
-      <span className="learner-ready-dialog-icon"><Check size={28} aria-hidden="true" /></span>
-      <h2 id="learner-ready-dialog-title">Your questions are ready!</h2>
-      <p id="learner-ready-dialog-description">Let’s see what you can do, one question at a time.</p>
-      <button type="button" onClick={() => dialogRef.current.close()} autoFocus>Let’s go <ArrowRight size={18} aria-hidden="true" /></button>
+    <dialog
+      ref={dialogRef}
+      className="learner-ready-dialog fixed inset-0 m-auto w-[min(92vw,420px)] rounded-3xl border-2 border-b-4 border-border-subtle bg-surface p-6 text-center text-fg-primary shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm"
+      aria-labelledby="learner-ready-dialog-title"
+      aria-describedby="learner-ready-dialog-description"
+      onClose={onClose}
+    >
+      <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-soft text-accent"><Check size={26} aria-hidden="true" /></span>
+      <h2 id="learner-ready-dialog-title" className="font-display text-xl font-bold text-fg-primary">Your practice is ready!</h2>
+      <p id="learner-ready-dialog-description" className="mt-1.5 text-sm text-fg-secondary">{topic ? `${topic} · ` : ''}{count} questions. Let’s take them one at a time.</p>
+      <button
+        type="button"
+        onClick={() => dialogRef.current.close()}
+        autoFocus
+        className="mt-5 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-b-4 border-accent bg-accent px-5 py-2.5 font-display text-sm font-bold text-fg-inverse transition-all hover:brightness-105 active:translate-y-0.5"
+      >
+        Start practice <ArrowRight size={18} aria-hidden="true" />
+      </button>
     </dialog>
   );
 }
@@ -318,11 +331,13 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
   const [objectiveReview, setObjectiveReview] = useState(savedDraft.draft);
   const [draftError, setDraftError] = useState(savedDraft.error);
   const [lessonStorageWarning, setLessonStorageWarning] = useState(false);
+  const [projecting, setProjecting] = useState(false);
   const historyReturnRef = useRef(false);
   const request = useLearnerRequest();
   const { pending, cooldown, cancel } = request;
   const loading = Boolean(pending);
   const speech = useLearnerSpeech();
+  const { playSelect, playClick, playSuccess, playAnswerFeedback } = useSound();
   const stopSpeech = speech.stop;
   const reportToken = useRef(0);
   const focusAfterAction = useRef('');
@@ -636,8 +651,14 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
           const cached = readPracticeQuestions(window.localStorage, attemptChoices);
           if (cached) {
             focusAfterAction.current = '';
-            saveSession({ ...attemptChoices, ...cached, answers: [], index: 0 });
-            setPracticeReady(true);
+            saveSession({
+              ...attemptChoices,
+              ...cached,
+              answers: [],
+              index: 0,
+              ...(attemptChoices.goal === 'exam' ? { examDeadline: Date.now() + cached.questions.length * 48 * 1000 } : {}),
+            });
+            if (attemptChoices.goal !== 'practice' && attemptChoices.goal !== 'exam') setPracticeReady(true);
             reportToken.current += 1;
             setReportStatus('');
             setLessonFocus('');
@@ -663,8 +684,13 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
         requestedCount: data.requested_count || 5,
       };
       focusAfterAction.current = '';
-      saveSession({ ...attemptChoices, ...questionSet, index: 0 });
-      setPracticeReady(true);
+      saveSession({
+        ...attemptChoices,
+        ...questionSet,
+        index: 0,
+        ...(attemptChoices.goal === 'exam' ? { examDeadline: Date.now() + questionSet.questions.length * 48 * 1000 } : {}),
+      });
+      if (attemptChoices.goal !== 'practice' && attemptChoices.goal !== 'exam') setPracticeReady(true);
       if (import.meta.env.DEV) {
         try {
           const { generationId, questions, requestedCount } = questionSet;
@@ -904,9 +930,51 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
 
   const complete = session && session.index >= session.questions.length;
   const question = !complete && session ? session.questions[session.index] : null;
+  const isExamMode = Boolean(question && session?.goal === 'exam');
   const answer = question ? session.answers[session.index] : null;
   const visualUnavailable = question && questionVisualUnavailable(question);
   const results = complete ? summarizePractice(session) : null;
+  const [examSecondsLeft, setExamSecondsLeft] = useState(null);
+
+  useEffect(() => {
+    if (!isExamMode || !session?.examDeadline) {
+      setExamSecondsLeft(null);
+      return undefined;
+    }
+    const tick = () => {
+      const remaining = Math.max(0, Math.ceil((session.examDeadline - Date.now()) / 1000));
+      setExamSecondsLeft(remaining);
+      if (remaining === 0) {
+        const finalized = session.questions.map((_, idx) => {
+          const prev = session.answers[idx];
+          return prev?.choice ? { ...prev, revealed: true } : { choice: '', revealed: false };
+        });
+        saveSession({ ...session, answers: finalized, index: session.questions.length });
+      }
+    };
+    tick();
+    const id = window.setInterval(tick, 1000);
+    return () => window.clearInterval(id);
+  }, [isExamMode, session?.examDeadline]);
+  const earnedPoints = results?.correctCount * 10 || 0;
+  const currentPoints = session
+    ? session.answers.slice(0, session.index + 1).reduce((total, savedAnswer, index) => (
+      savedAnswer?.revealed && savedAnswer.choice === session.questions[index]?.correct_answer
+        ? total + 10
+        : total
+    ), 0)
+    : 0;
+  const currentCombo = (() => {
+    if (!session) return 0;
+    let streak = 0;
+    for (let i = 0; i <= session.index; i += 1) {
+      const savedAnswer = session.answers[i];
+      if (!savedAnswer?.revealed) break;
+      if (savedAnswer.choice === session.questions[i]?.correct_answer) streak += 1;
+      else streak = 0;
+    }
+    return streak;
+  })();
   const retryReady = hasRetryDelay && !cooldown;
   const visibleError = retryReady ? 'You can try again now, or pick another topic.' : error;
 
@@ -1159,29 +1227,60 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
   const setupPosition = SETUP_STEPS.indexOf(setupStep);
 
   return (
-    <section className="learner-practice" aria-labelledby="learner-practice-title">
-      {!session && <div className="learner-hero">
-        <div>
-          <span className="learner-hero-eyebrow"><Sparkles size={14} aria-hidden="true" /> {LEARNER_STRINGS.hero.eyebrow}</span>
-          <h1 id="learner-practice-title">{LEARNER_STRINGS.hero.titleLine1}<br /><span>{LEARNER_STRINGS.hero.titleLine2}</span></h1>
-          <p>{LEARNER_STRINGS.hero.subtitle}</p>
+    <section
+      className="learner-practice mx-auto w-full max-w-6xl px-3 py-4 text-fg-primary sm:px-6 sm:py-7"
+      aria-labelledby="learner-practice-title"
+    >
+      {!session && (
+        <div className="mb-5 flex flex-col justify-between gap-4 rounded-3xl border-2 border-b-4 border-accent/25 bg-gradient-to-br from-accent/15 via-surface to-surface-raised p-5 shadow-surface sm:flex-row sm:items-center sm:p-7">
+          <div className="space-y-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent-soft px-3 py-1 text-[11px] font-bold uppercase tracking-[0.08em] text-accent">
+              <Sparkles size={13} aria-hidden="true" /> {LEARNER_STRINGS.hero.eyebrow}
+            </span>
+            <h1
+              id="learner-practice-title"
+              className="font-display text-2xl font-extrabold tracking-tight text-fg-primary sm:text-4xl"
+            >
+              {LEARNER_STRINGS.hero.titleLine1}
+              <br />
+              <span className="text-accent">{LEARNER_STRINGS.hero.titleLine2}</span>
+            </h1>
+            <p className="max-w-xl text-sm text-fg-secondary sm:text-base">
+              {LEARNER_STRINGS.hero.subtitle}
+            </p>
+          </div>
+          <div className="hidden shrink-0 sm:block">
+            <LearnerHeroArt />
+          </div>
         </div>
-        <LearnerHeroArt />
-      </div>}
-      <div className={`learner-layout${complete ? ' learner-results-layout' : ''}`}><div className="learner-main">
+      )}
+      <div
+        className={`learner-layout grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-7${complete ? ' learner-results-layout' : ''}${question ? ' learner-game-layout' : ''}`}
+      >
+        <div className="learner-main min-w-0 space-y-4">
         {storageError && <LearnerNotice type="warning" role="alert">{storageError}</LearnerNotice>}
         {historyError && <LearnerNotice type="warning" role="alert">{historyError}</LearnerNotice>}
         {cacheError && <LearnerNotice type="warning" role="alert">{cacheError}</LearnerNotice>}
         {draftError && <><LearnerNotice type="warning" role="alert">{draftError}</LearnerNotice>
-          <button type="button" className="learner-practice-secondary" onClick={discardDraft}>Discard saved objective draft</button></>}
+          <button type="button" className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-2xl border-2 border-b-[3px] border-border-subtle bg-surface-raised px-4 py-2 text-sm font-bold text-fg-primary transition-all hover:border-accent/50 active:translate-y-0.5" onClick={discardDraft}>Discard saved objective draft</button></>}
         {requestNotice && <LearnerNotice type="info" role="status" focusRef={requestFeedbackRef}>{requestNotice}</LearnerNotice>}
         {!session && (
-          <form className="learner-practice-card" onSubmit={startPractice} noValidate>
-            <div className={`learner-card-title learner-setup-heading${setupPosition > 0 ? ' is-compact' : ''}`}>
-              {setupPosition === 0 && <span><Compass size={20} aria-hidden="true" /></span>}
-              <div>
-                <h2>{LEARNER_STRINGS.setup.title}</h2>
-                {setupPosition === 0 && <p>{LEARNER_STRINGS.setup.subtitle}</p>}
+          <form
+            className="learner-practice-card space-y-5 rounded-3xl border-2 border-b-4 border-border-subtle bg-surface p-4 shadow-surface sm:p-6"
+            onSubmit={startPractice}
+            noValidate
+          >
+            <div className={`flex flex-wrap items-start justify-between gap-3${setupPosition > 0 ? ' items-center' : ''}`}>
+              <div className="flex items-start gap-3">
+                {setupPosition === 0 && (
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-accent">
+                    <Compass size={20} aria-hidden="true" />
+                  </span>
+                )}
+                <div>
+                  <h2 className="font-display text-lg font-bold text-fg-primary sm:text-xl">{LEARNER_STRINGS.setup.title}</h2>
+                  {setupPosition === 0 && <p className="text-xs text-fg-muted sm:text-sm">{LEARNER_STRINGS.setup.subtitle}</p>}
+                </div>
               </div>
               <LearnerPathDrawer
                 stepPosition={setupPosition}
@@ -1189,22 +1288,39 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                 compact={setupPosition > 0}
               />
             </div>
-            <div className="learner-setup-toolbar">
-              <button type="button" className="learner-practice-secondary" onClick={() => setGoalHistoryOpen(true)}>My learning progress <ArrowRight size={18} aria-hidden="true" /></button>
-              {setupPosition > 0 && <button type="button" className="learner-back-link learner-setup-back"
-                aria-label={`Back to ${SETUP_LABELS[SETUP_STEPS[setupPosition - 1]].toLowerCase()}`}
-                onClick={() => goToSetupStep(SETUP_STEPS[setupPosition - 1])}>
-                <ArrowLeft size={18} aria-hidden="true" /> {LEARNER_STRINGS.setup.back}
-              </button>}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-y border-border-subtle py-3">
+              <div className="flex flex-wrap items-center gap-2">
+                {setupPosition > 0 && (
+                  <button
+                    type="button"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border-2 border-b-[3px] border-border-subtle bg-surface-raised px-3 py-1.5 text-xs font-bold text-fg-primary transition-all hover:border-accent/50 active:translate-y-0.5 sm:text-sm"
+                    aria-label={`Back to ${SETUP_LABELS[SETUP_STEPS[setupPosition - 1]].toLowerCase()}`}
+                    onClick={() => goToSetupStep(SETUP_STEPS[setupPosition - 1])}
+                  >
+                    <ArrowLeft size={16} aria-hidden="true" /> {LEARNER_STRINGS.setup.back}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border-2 border-b-[3px] border-border-subtle bg-surface-raised px-3.5 py-1.5 text-xs font-bold text-fg-primary transition-all hover:border-accent/50 active:translate-y-0.5 sm:text-sm"
+                  onClick={() => setGoalHistoryOpen(true)}
+                >
+                  My learning progress <ArrowRight size={16} aria-hidden="true" />
+                </button>
+              </div>
               {speech.supported && setupStep !== 'topic' && (
                 <>
                   <button
                     type="button"
-                    className="learner-read-aloud-btn"
+                    className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border-2 border-b-[3px] px-3 py-1.5 text-xs font-bold transition-all active:translate-y-0.5 sm:text-sm ${
+                      speech.speaking
+                        ? 'border-accent bg-accent text-fg-inverse'
+                        : 'border-border-subtle bg-surface-sunken text-fg-secondary hover:border-accent/40 hover:text-fg-primary'
+                    }`}
                     aria-pressed={speech.speaking}
                     onClick={() => (speech.speaking ? speech.stop() : speech.speak(getSetupSpeechText()))}
                   >
-                    {speech.speaking ? <VolumeX size={18} aria-hidden="true" /> : <Volume2 size={18} aria-hidden="true" />}
+                    {speech.speaking ? <VolumeX size={16} aria-hidden="true" /> : <Volume2 size={16} aria-hidden="true" />}
                     {speech.speaking ? LEARNER_STRINGS.setup.stopReading : LEARNER_STRINGS.setup.readItToMe}
                   </button>
                   <span className="learner-sr-only" aria-live="polite">
@@ -1249,16 +1365,38 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                   scrollComponentIntoView(element);
                 }
               }}>
-                {setupStep === 'goal' && <fieldset>
-                  <legend>{LEARNER_STRINGS.setup.goalLegend}</legend>
-                  <div className="learner-goal-options">
+                {setupStep === 'goal' && <fieldset className="space-y-3 border-0 p-0">
+                  <legend className="text-xs font-bold uppercase tracking-wider text-fg-secondary">{LEARNER_STRINGS.setup.goalLegend}</legend>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     {GOALS.map(([value, label]) => {
                       const { Icon, description } = GOAL_PRESENTATION[value];
-                      return <button type="button" key={value} aria-pressed={goal === value}
-                        onClick={() => { setGoal(value); goToSetupStep('class'); }}>
-                        <span className="learner-goal-icon" aria-hidden="true"><Icon size={24} /></span>
-                        <span className="learner-goal-copy"><strong>{label}</strong><small>{description}</small></span>
-                      </button>;
+                      const isSelected = goal === value;
+                      return (
+                        <button
+                          type="button"
+                          key={value}
+                          aria-pressed={isSelected}
+                          onClick={() => { setGoal(value); goToSetupStep('class'); }}
+                          className={`group flex items-start gap-3.5 rounded-2xl border-2 border-b-4 p-4 text-left transition-all active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-accent ${
+                            isSelected
+                              ? 'border-accent bg-accent-soft text-fg-primary shadow-sm'
+                              : 'border-border-subtle bg-surface-raised text-fg-primary hover:border-accent/50'
+                          }`}
+                        >
+                          <span
+                            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-transform group-hover:scale-105 ${
+                              isSelected ? 'bg-accent text-fg-inverse' : 'bg-accent-soft text-accent'
+                            }`}
+                            aria-hidden="true"
+                          >
+                            <Icon size={22} />
+                          </span>
+                          <span className="min-w-0 space-y-0.5">
+                            <strong className="block font-display text-sm font-bold text-fg-primary sm:text-base">{label}</strong>
+                            <small className="block text-xs text-fg-muted">{description}</small>
+                          </span>
+                        </button>
+                      );
                     })}
                   </div>
                 </fieldset>}
@@ -1329,7 +1467,33 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                   ) : classTopics.length === 0 ? (
                     <p className="learner-helper-text">{LEARNER_STRINGS.setup.curriculumEmptyForClass(level)}</p>
                   ) : (
-                    <div className="learner-subject-section">
+                    <div className="learner-subject-section space-y-4">
+                      {goal === 'practice' && (
+                        <button
+                          type="button"
+                          disabled={loading || cooldown}
+                          onClick={() => {
+                            const picked = classTopics[Math.floor(Math.random() * classTopics.length)];
+                            if (!picked) return;
+                            setSource('curriculum');
+                            setSelectedSubject(picked.subject);
+                            setIndicator(picked);
+                            generatePractice({
+                              goal: 'practice',
+                              source: 'curriculum',
+                              level,
+                              subject: picked.subject,
+                              topic: formatTopicDescription(picked.description),
+                              indicatorId: picked.id,
+                              familiarity: familiarity || 'some',
+                            });
+                          }}
+                          className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-b-4 border-accent bg-accent px-4 py-3 font-display text-sm font-bold text-fg-inverse shadow-sm transition-all hover:brightness-105 active:translate-y-0.5 disabled:opacity-50"
+                        >
+                          <Zap size={18} aria-hidden="true" />
+                          <span>Quick 5-question sprint (pick a topic for me)</span>
+                        </button>
+                      )}
                       <div className="learner-subject-grid" role="group" aria-label={LEARNER_STRINGS.setup.subjectHeading}>
                         {classSubjects.map((subject) => {
                           const { fullLabel, shortLabel, emoji } = getSubjectMeta(subject);
@@ -1707,7 +1871,7 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
             {setupStep === 'goal' && (
               <button
                 type="button"
-                className="learner-practice-secondary learner-setup-full-btn"
+                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-b-4 border-accent bg-accent px-5 py-3 font-display text-sm font-bold text-fg-inverse shadow-sm transition-all hover:brightness-105 active:translate-y-0.5 sm:text-base"
                 onClick={() => {
                   setSource('curriculum');
                   goToSetupStep('class');
@@ -1720,86 +1884,373 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
         )}
 
         {question && (
-          <div className="learner-practice-card learner-question-card">
-            {practiceReady && <PracticeReadyDialog onClose={() => {
+          <div className="learner-practice-card learner-question-card space-y-3.5 rounded-3xl border-2 border-b-4 border-border-subtle bg-surface p-4 shadow-surface sm:p-5">
+            {practiceReady && <PracticeReadyDialog topic={session.topic} count={session.questions.length} onClose={() => {
               setPracticeReady(false);
               focusWithScroll(questionHeadingRef.current);
             }} />}
-            <div className="learner-question-topbar">
-              <h1 id="learner-practice-title" className="learner-topic-badge">{session.topic} · {session.level}</h1>
-              <button type="button" className="learner-practice-secondary learner-question-history-link" onClick={() => setGoalHistoryOpen(true)}>My learning progress <ArrowRight size={17} aria-hidden="true" /></button>
-              {speech.supported && (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="min-w-0 flex-1 space-y-1">
+                <span className="inline-flex items-center rounded-full border border-accent/30 bg-accent-soft px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-accent">
+                  {[session.subject, session.level].filter(Boolean).join(' · ') || 'Practice'}
+                </span>
+                <h1
+                  id="learner-practice-title"
+                  title={session.topic}
+                  className="!m-0 line-clamp-1 font-sans !text-xs !font-semibold !leading-snug text-fg-secondary"
+                >
+                  {session.topic}
+                </h1>
+              </div>
+              <div className="flex shrink-0 flex-wrap items-center gap-2">
                 <button
                   type="button"
-                  className="learner-read-aloud-btn"
-                  aria-pressed={speech.speaking}
                   onClick={() => {
-                    if (speech.speaking) speech.stop();
-                    else {
-                      const opts = Object.entries(question.options).map(([k, v]) => `${k}: ${v}`).join('. ');
-                      speech.speak(`${question.question_text}. ${opts}`);
-                    }
+                    playClick();
+                    setProjecting(true);
                   }}
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border-2 border-b-[3px] border-accent/40 bg-accent-soft px-3 py-1 text-xs font-bold text-accent transition-all hover:border-accent active:translate-y-0.5"
                 >
-                  {speech.speaking ? <VolumeX size={18} aria-hidden="true" /> : <Volume2 size={18} aria-hidden="true" />}
-                  {speech.speaking ? LEARNER_STRINGS.setup.stopReading : LEARNER_STRINGS.setup.readItToMe}
+                  <Maximize2 size={14} aria-hidden="true" /> Project &amp; Voice Tutor
                 </button>
-              )}
+                <button
+                  type="button"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border-2 border-b-[3px] border-border-subtle bg-surface-raised px-3 py-1 text-xs font-bold text-fg-primary transition-all hover:border-accent/50 active:translate-y-0.5"
+                  onClick={() => setGoalHistoryOpen(true)}
+                >
+                  My learning progress <ArrowRight size={15} aria-hidden="true" />
+                </button>
+                {speech.supported && (
+                  <button
+                    type="button"
+                    className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border-2 border-b-[3px] px-3 py-1 text-xs font-bold transition-all active:translate-y-0.5 ${
+                      speech.speaking
+                        ? 'border-accent bg-accent text-fg-inverse'
+                        : 'border-border-subtle bg-surface-sunken text-fg-secondary hover:border-accent/40'
+                    }`}
+                    aria-pressed={speech.speaking}
+                    onClick={() => {
+                      if (speech.speaking) speech.stop();
+                      else {
+                        const opts = Object.entries(question.options).map(([k, v]) => `${k}: ${v}`).join('. ');
+                        speech.speak(`${question.question_text}. ${opts}`);
+                      }
+                    }}
+                  >
+                    {speech.speaking ? <VolumeX size={15} aria-hidden="true" /> : <Volume2 size={15} aria-hidden="true" />}
+                    {speech.speaking ? LEARNER_STRINGS.setup.stopReading : LEARNER_STRINGS.setup.readItToMe}
+                  </button>
+                )}
+              </div>
             </div>
-            <LearnerProgress label={`Question ${session.index + 1} of ${session.questions.length}`} value={session.index + 1} max={session.questions.length} />
-            {session.questions.length < session.requestedCount && <p>Only {session.questions.length} of {session.requestedCount} requested questions were available.</p>}
-            <fieldset className="learner-practice-answers">
-              <legend ref={questionHeadingRef} tabIndex={-1}><MathContent>{question.question_text}</MathContent></legend>
-              {!visualUnavailable && question.visual && <QuestionVisual visual={question.visual} />}
-              {!visualUnavailable && Object.entries(question.options).map(([key, text]) => (
-                <label key={key} className={answer?.revealed && key === question.correct_answer ? 'is-correct' : answer?.revealed && key === answer.choice ? 'is-incorrect' : undefined}>
-                  <input type="radio" name={`answer-${session.index}`} value={key} checked={answer?.choice === key}
-                    disabled={Boolean(answer?.revealed)}
-                    onChange={() => {
-                      const answers = [...session.answers];
-                      answers[session.index] = { choice: key, revealed: false };
-                      saveSession({ ...session, answers });
-                    }} />
-                  <span className="learner-answer-content"><strong className="learner-answer-letter">{key}</strong> <MathContent>{text}</MathContent></span>
-                  {answer?.revealed && key === question.correct_answer && <Check size={21} aria-label="Correct answer" />}
-                  {answer?.revealed && key === answer.choice && key !== question.correct_answer && <X size={21} aria-label="Your incorrect answer" />}
-                </label>
-              ))}
-            </fieldset>
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border-subtle bg-surface-sunken/70 p-3">
+              <div className="min-w-[180px] flex-1 space-y-1.5" role="progressbar"
+                aria-label="Practice question progress"
+                aria-valuemin={1} aria-valuemax={session.questions.length} aria-valuenow={session.index + 1}
+                aria-valuetext={`Question ${session.index + 1} of ${session.questions.length}`}>
+                <span className="block text-xs font-bold uppercase tracking-wider text-fg-secondary">
+                  {isExamMode ? `Test · Question ${session.index + 1} of ${session.questions.length}` : `Question ${session.index + 1} of ${session.questions.length}`}
+                </span>
+                {isExamMode ? (
+                  <div className="flex flex-wrap gap-1.5" role="group" aria-label="Jump to test question">
+                    {session.questions.map((_, index) => {
+                      const itemAns = session.answers[index];
+                      const isCurrent = index === session.index;
+                      const isAnswered = Boolean(itemAns?.choice);
+                      const isFlagged = Boolean(itemAns?.flagged);
+                      return (
+                        <button
+                          key={index}
+                          type="button"
+                          onClick={() => saveSession({ ...session, index })}
+                          aria-label={`Question ${index + 1}${isFlagged ? ' (flagged)' : isAnswered ? ' (answered)' : ''}`}
+                          className={`flex h-7 w-7 items-center justify-center rounded-lg border-2 font-mono text-xs font-bold transition-all ${
+                            isCurrent
+                              ? 'border-accent bg-accent text-fg-inverse'
+                              : isFlagged
+                              ? 'border-warning bg-warning/15 text-warning'
+                              : isAnswered
+                              ? 'border-accent/50 bg-accent-soft text-accent'
+                              : 'border-border-subtle bg-surface text-fg-muted'
+                          }`}
+                        >
+                          {index + 1}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <span className="grid gap-1.5" aria-hidden="true"
+                    style={{ gridTemplateColumns: `repeat(${session.questions.length}, minmax(0, 1fr))` }}>
+                    {session.questions.map((_, index) => (
+                      <span
+                        key={index}
+                        className={`h-2.5 rounded-full transition-colors ${
+                          index < session.index
+                            ? 'bg-accent'
+                            : index === session.index
+                            ? 'bg-accent/60'
+                            : 'bg-border-subtle'
+                        }`}
+                      />
+                    ))}
+                  </span>
+                )}
+              </div>
+              <div className="flex items-center gap-2">
+                {isExamMode ? (
+                  <>
+                    <button
+                      type="button"
+                      aria-pressed={Boolean(answer?.flagged)}
+                      onClick={() => {
+                        playSelect();
+                        const answers = [...session.answers];
+                        answers[session.index] = { ...(answers[session.index] || {}), flagged: !answer?.flagged };
+                        saveSession({ ...session, answers });
+                      }}
+                      className={`inline-flex min-h-[34px] items-center gap-1 rounded-full border-2 px-2.5 py-1 text-xs font-bold transition-colors ${
+                        answer?.flagged
+                          ? 'border-warning bg-warning/15 text-warning'
+                          : 'border-border-subtle bg-surface text-fg-secondary hover:border-warning/50'
+                      }`}
+                    >
+                      <Flag size={13} aria-hidden="true" />
+                      <span>{answer?.flagged ? 'Flagged' : 'Flag'}</span>
+                    </button>
+                    {examSecondsLeft !== null && (
+                      <div
+                        className={`inline-flex items-center gap-1.5 rounded-full border-2 border-b-[3px] px-3 py-1 font-mono text-xs font-bold ${
+                          examSecondsLeft <= 30
+                            ? 'border-danger bg-danger/15 text-danger'
+                            : 'border-accent/40 bg-accent-soft text-accent'
+                        }`}
+                        aria-live="off"
+                      >
+                        <Clock size={14} aria-hidden="true" />
+                        <span>
+                          {Math.floor(examSecondsLeft / 60)}:{String(examSecondsLeft % 60).padStart(2, '0')}
+                        </span>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    {question._isRetry && (
+                      <span className="inline-flex items-center rounded-full border border-warning/40 bg-warning/15 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-warning">
+                        Retry round
+                      </span>
+                    )}
+                    {currentCombo >= 2 && (
+                      <span className="inline-flex items-center gap-1 rounded-full border-2 border-b-[3px] border-accent/40 bg-accent-soft px-2.5 py-1 font-mono text-xs font-bold text-accent" aria-live="polite">
+                        <Flame size={14} aria-hidden="true" /> {currentCombo}x
+                      </span>
+                    )}
+                    <div className="inline-flex items-center gap-1.5 rounded-full border-2 border-b-[3px] border-gold/40 bg-gold-soft px-3 py-1.5 font-mono text-xs font-bold text-gold" aria-live="polite" aria-atomic="true">
+                      <Sparkles size={15} aria-hidden="true" /> <strong>{currentPoints}</strong><span>pts</span>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+            {session.questions.length < session.requestedCount && <p className="text-xs text-fg-muted">Only {session.questions.length} of {session.requestedCount} requested questions were available.</p>}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={session.index}
+                variants={fadeSlideUp}
+                initial="initial"
+                animate="animate"
+                exit="exit"
+              >
+                <fieldset className="space-y-2.5 border-0 p-0">
+                  <legend ref={questionHeadingRef} tabIndex={-1} className="mb-2 font-display text-base font-bold leading-snug text-fg-primary sm:text-lg">
+                    <MathContent>{question.question_text}</MathContent>
+                  </legend>
+                  {!visualUnavailable && question.visual && <QuestionVisual visual={question.visual} />}
+                  <div className="space-y-2">
+                    {!visualUnavailable && Object.entries(question.options).map(([key, text]) => {
+                      const isChecked = answer?.choice === key;
+                      const isCorrectRevealed = !isExamMode && answer?.revealed && key === question.correct_answer;
+                      const isIncorrectRevealed = !isExamMode && answer?.revealed && key === answer.choice && key !== question.correct_answer;
+                      return (
+                        <label
+                          key={key}
+                          className={`flex cursor-pointer items-center justify-between gap-3 rounded-2xl border-2 border-b-4 p-3 transition-all active:translate-y-0.5 sm:p-3.5 ${
+                            isCorrectRevealed
+                              ? 'border-success bg-success/15 text-fg-primary'
+                              : isIncorrectRevealed
+                              ? 'border-danger bg-danger/15 text-fg-primary'
+                              : isChecked
+                              ? 'border-accent bg-accent-soft text-fg-primary'
+                              : 'border-border-subtle bg-surface-raised text-fg-primary hover:border-accent/50'
+                          }`}
+                        >
+                          <input type="radio" className="sr-only" name={`answer-${session.index}`} value={key} checked={isChecked}
+                            disabled={!isExamMode && Boolean(answer?.revealed)}
+                            onChange={() => {
+                              playSelect();
+                              const answers = [...session.answers];
+                              answers[session.index] = { ...(answers[session.index] || {}), choice: key, revealed: false };
+                              saveSession({ ...session, answers });
+                            }} />
+                          <span className="flex min-w-0 items-center gap-3 text-sm font-medium sm:text-base">
+                            <strong
+                              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border-2 font-mono text-xs font-bold ${
+                                isCorrectRevealed
+                                  ? 'border-success bg-success text-fg-inverse'
+                                  : isIncorrectRevealed
+                                  ? 'border-danger bg-danger text-fg-inverse'
+                                  : isChecked
+                                  ? 'border-accent bg-accent text-fg-inverse'
+                                  : 'border-border-subtle bg-surface-sunken text-fg-secondary'
+                              }`}
+                            >
+                              {key}
+                            </strong>
+                            <span className="min-w-0"><MathContent>{text}</MathContent></span>
+                          </span>
+                          {isCorrectRevealed && <Check size={20} className="shrink-0 text-success" aria-label="Correct answer" />}
+                          {isIncorrectRevealed && <X size={20} className="shrink-0 text-danger" aria-label="Your incorrect answer" />}
+                        </label>
+                      );
+                    })}
+                  </div>
+                </fieldset>
+              </motion.div>
+            </AnimatePresence>
             {visualUnavailable ? (
               <>
                 <LearnerNotice type="warning">This question refers to a figure that is unavailable. Skip it or start a new practice set.</LearnerNotice>
                 <button type="button" className="learner-practice-primary" onClick={() => {
+                  if (session.index === session.questions.length - 1) playSuccess();
+                  else playClick();
                   focusAfterAction.current = 'question';
                   reportToken.current += 1;
                   setReportStatus('');
                   saveSession({ ...session, index: session.index + 1 });
                 }}>{session.index === session.questions.length - 1 ? 'Finish practice' : 'Skip question'}</button>
               </>
+            ) : isExamMode ? (
+              <div className="flex items-center gap-2.5">
+                {session.index > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playClick();
+                      saveSession({ ...session, index: session.index - 1 });
+                    }}
+                    className="inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-2xl border-2 border-b-4 border-border-subtle bg-surface-raised px-4 py-3 font-display text-sm font-bold text-fg-primary transition-all hover:border-accent/50 active:translate-y-0.5"
+                  >
+                    <ArrowLeft size={17} aria-hidden="true" /> Previous
+                  </button>
+                )}
+                {session.index < session.questions.length - 1 ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playClick();
+                      focusAfterAction.current = 'question';
+                      saveSession({ ...session, index: session.index + 1 });
+                    }}
+                    className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-2xl border-2 border-b-4 border-accent bg-accent px-5 py-3 font-display text-base font-bold text-fg-inverse shadow-sm transition-all hover:brightness-105 active:translate-y-0.5"
+                  >
+                    Next question <ArrowRight size={18} aria-hidden="true" />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playSuccess();
+                      const finalized = session.questions.map((_, idx) => {
+                        const prev = session.answers[idx];
+                        return prev?.choice ? { ...prev, revealed: true } : { choice: '', revealed: false };
+                      });
+                      saveSession({ ...session, answers: finalized, index: session.questions.length });
+                    }}
+                    className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-2xl border-2 border-b-4 border-accent bg-accent px-5 py-3 font-display text-base font-bold text-fg-inverse shadow-sm transition-all hover:brightness-105 active:translate-y-0.5"
+                  >
+                    Submit test ({session.answers.filter((a) => a?.choice).length}/{session.questions.length} answered) <ArrowRight size={18} aria-hidden="true" />
+                  </button>
+                )}
+              </div>
             ) : answer?.revealed ? (
               <>
-                <div className={`learner-practice-explanation ${answer.choice === question.correct_answer ? 'is-correct' : 'is-incorrect'}`} role="status">
-                  <strong>{answer.choice === question.correct_answer ? 'Correct!' : 'Not quite — here’s why.'}</strong>
-                  <p>Answer: <MathContent>{question.options[question.correct_answer]}</MathContent></p>
-                  <MathContent>{question.explanation}</MathContent>
-                </div>
-                <button ref={nextQuestionRef} className="learner-practice-primary" type="button" onClick={() => {
-                  focusAfterAction.current = 'question';
-                  reportToken.current += 1;
-                  setReportStatus('');
-                  saveSession({ ...session, index: session.index + 1 });
-                }}>
+                <motion.div
+                  variants={scaleFade}
+                  initial="initial"
+                  animate="animate"
+                  className={`flex items-start gap-3 rounded-2xl border-2 p-4 ${
+                    answer.choice === question.correct_answer
+                      ? 'border-success/50 bg-success/15 text-fg-primary'
+                      : 'border-danger/50 bg-danger/15 text-fg-primary'
+                  }`}
+                  role="status"
+                  aria-live="polite"
+                >
+                  <span
+                    className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
+                      answer.choice === question.correct_answer
+                        ? 'bg-success text-fg-inverse'
+                        : 'bg-danger text-fg-inverse'
+                    }`}
+                    aria-hidden="true"
+                  >
+                    {answer.choice === question.correct_answer ? <Check size={18} /> : <BookOpen size={18} />}
+                  </span>
+                  <div className="min-w-0 space-y-1 text-sm">
+                    <strong className="block font-display text-base font-bold">
+                      {answer.choice === question.correct_answer
+                        ? (currentCombo >= 2 ? `Correct! +10 pts · ${currentCombo}x Combo!` : 'Correct! +10 points.')
+                        : (session.goal === 'practice' && !question._isRetry
+                          ? 'Not quite — we’ll retry this one at the end!'
+                          : 'Good try — let’s learn from it.')}
+                    </strong>
+                    <p className="font-semibold text-fg-primary">
+                      Answer: <MathContent>{question.options[question.correct_answer]}</MathContent>
+                    </p>
+                    <div className="text-fg-secondary"><MathContent>{question.explanation}</MathContent></div>
+                  </div>
+                </motion.div>
+                <button
+                  ref={nextQuestionRef}
+                  className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-b-4 border-accent bg-accent px-5 py-3 font-display text-base font-bold text-fg-inverse shadow-sm transition-all hover:brightness-105 active:translate-y-0.5"
+                  type="button"
+                  onClick={() => {
+                    if (session.index === session.questions.length - 1) playSuccess();
+                    else playClick();
+                    focusAfterAction.current = 'question';
+                    reportToken.current += 1;
+                    setReportStatus('');
+                    saveSession({ ...session, index: session.index + 1 });
+                  }}
+                >
                   {session.index === session.questions.length - 1 ? 'Finish practice' : 'Next question'} <ArrowRight size={18} aria-hidden="true" />
                 </button>
               </>
             ) : (
-              <button className="learner-practice-primary" type="button" disabled={!answer?.choice}
+              <button
+                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-b-4 border-accent bg-accent px-5 py-3 font-display text-base font-bold text-fg-inverse shadow-sm transition-all hover:brightness-105 active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
+                type="button"
+                disabled={!answer?.choice}
                 onClick={() => {
+                  const isCorrect = answer.choice === question.correct_answer;
+                  playAnswerFeedback(isCorrect);
                   const answers = [...session.answers];
                   answers[session.index] = { ...answer, revealed: true };
+                  const shouldQueueRetry =
+                    !isCorrect
+                    && session.goal === 'practice'
+                    && !question._isRetry
+                    && !session.questions.some((q) => q._retryFromIndex === session.index);
+                  const nextQuestions = shouldQueueRetry
+                    ? [...session.questions, { ...question, _isRetry: true, _retryFromIndex: session.index }]
+                    : session.questions;
                   focusAfterAction.current = 'feedback';
-                  saveSession({ ...session, answers });
-                }}>Check answer</button>
+                  saveSession({ ...session, questions: nextQuestions, answers });
+                }}
+              >
+                Check answer
+              </button>
             )}
             <details className="learner-more-options"><summary>More options</summary>
               <button className="learner-practice-secondary" type="button" disabled={reportStatus === 'Sending report...' || reportStatus === 'Thank you. This question was reported for review.'} onClick={reportQuestions}>
@@ -1813,7 +2264,12 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
         )}
 
         {complete && (
-          <div className="learner-practice-card learner-results-card">
+          <motion.div
+            variants={fadeSlideUp}
+            initial="initial"
+            animate="animate"
+            className="learner-practice-card learner-results-card"
+          >
             {renderRecoveryNotice()}
             <Link className="learner-back-link" to={LEARN_PATHS.HOME} onClick={(event) => {
               if ((storageError || draftError) && !window.confirm('Some learning progress could not be saved in this browser. Leave anyway?')) event.preventDefault();
@@ -1828,12 +2284,55 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                 alt="" width="220" height="160" />}
             </div>
             <p className="learner-practice-kicker">{session.topic} · {session.level}</p>
+            {session.goal === 'exam' && session.questions.length > 0 && (() => {
+              const pct = Math.round((results.correctCount / session.questions.length) * 100);
+              const badge = pct >= 80
+                ? { label: 'Exam Ready!', tone: 'border-success/50 bg-success/15 text-success' }
+                : pct >= 50
+                ? { label: 'Getting Close!', tone: 'border-warning/50 bg-warning/15 text-warning' }
+                : { label: 'Needs Practice', tone: 'border-danger/50 bg-danger/15 text-danger' };
+              return (
+                <div className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 p-4 ${badge.tone}`}>
+                  <div className="flex items-center gap-3">
+                    <Trophy size={24} aria-hidden="true" />
+                    <div>
+                      <strong className="block font-display text-lg font-extrabold">{pct}% Readiness · {badge.label}</strong>
+                      <span className="text-xs opacity-90">
+                        {results.missed.length === 0
+                          ? 'Clean sweep! You answered every question correctly.'
+                          : `${results.missed.length} tricky spot${results.missed.length === 1 ? '' : 's'} found — fix them to reach 100%.`}
+                      </span>
+                    </div>
+                  </div>
+                  {results.missed.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const missedQuestions = results.missed.map((item) => item.question);
+                        saveSession({
+                          ...session,
+                          goal: 'improve',
+                          questions: missedQuestions,
+                          answers: [],
+                          index: 0,
+                          examDeadline: null,
+                        });
+                      }}
+                      className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border-2 border-b-[3px] border-accent bg-accent px-4 py-2 font-display text-xs font-bold text-fg-inverse transition-all hover:brightness-105 active:translate-y-0.5 sm:text-sm"
+                    >
+                      Fix my {results.missed.length} tricky spot{results.missed.length === 1 ? '' : 's'} <ArrowRight size={15} aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+              );
+            })()}
             {results.answers.length > 0
               ? <>
                 <div className="learner-result-progress">
-                  <div><strong>{Math.round((results.correctCount / results.answers.length) * 100)}%</strong><span>of answered questions correct</span></div>
-                  <progress aria-label={`${results.correctCount} of ${results.answers.length} answered questions correct`}
-                    value={results.correctCount} max={results.answers.length} />
+                  <div><strong>{results.correctCount} of {session.questions.length}</strong><span>questions correct</span></div>
+                  <div className="learner-results-points"><Sparkles size={20} aria-hidden="true" /><strong>{earnedPoints}</strong><span>points earned</span></div>
+                  <progress aria-label={`${results.correctCount} of ${session.questions.length} questions correct`}
+                    value={results.correctCount} max={session.questions.length} />
                 </div>
                 <LearnerPracticeReview results={results} lessonFocus={lessonFocus}
                   onLessonFocusChange={setLessonFocus} canFocus={session.source === 'student' || session.indicatorId != null} />
@@ -1850,6 +2349,16 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
               {lessonFocus !== '' && <small>Question {Number(lessonFocus) + 1} is selected for your lesson and will be sent to the AI provider with your topic. <button className="learner-link-button" type="button" onClick={() => setLessonFocus('')}>Clear focus</button></small>}
             </>}
             <p className="learner-results-recommendation">{results.recommendation}</p>
+            <button
+              type="button"
+              onClick={() => {
+                playClick();
+                setProjecting(true);
+              }}
+              className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-b-4 border-accent/40 bg-accent-soft px-4 py-2.5 font-display text-sm font-bold text-accent transition-all hover:border-accent active:translate-y-0.5"
+            >
+              <Maximize2 size={17} aria-hidden="true" /> Open Projection &amp; AI Voice Tutor
+            </button>
             <small className="learner-results-disclaimer">AI answers can make mistakes. Ask your teacher if something doesn’t seem right.</small>
             {(session.source === 'student' || session.indicatorId != null) ? (
               <button className="learner-practice-secondary learner-results-more" type="button" disabled={loading || cooldown} onClick={() => generatePractice({
@@ -1868,7 +2377,7 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
             )}
             <button type="button" className="learner-practice-secondary learner-results-more" onClick={() => setGoalHistoryOpen(true)}>My learning progress <ArrowRight size={18} aria-hidden="true" /></button>
             <button className="learner-link-button learner-results-another-topic" type="button" disabled={loading} onClick={chooseAnotherTopic}>Choose another topic</button>
-          </div>
+          </motion.div>
         )}
 
 
@@ -1888,6 +2397,23 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
             </button>
           </div>}
         </div></div>
+      {projecting && session?.questions?.length > 0 && (
+        <QuestionProjection
+          batch={{
+            questions: session.questions,
+            subject: session.subject || '',
+            level: session.level || '',
+            indicator: {
+              code: session.indicatorId ? String(session.indicatorId) : 'Practice',
+              description: session.topic || 'Practice questions',
+            },
+            question_format: 'multiple_choice',
+            generation_id: session.generationId,
+          }}
+          initialVoiceTutorEnabled
+          onClose={() => setProjecting(false)}
+        />
+      )}
     </section>
   );
 }

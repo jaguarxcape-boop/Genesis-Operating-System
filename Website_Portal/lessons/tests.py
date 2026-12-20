@@ -19,6 +19,7 @@ from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.db import DatabaseError
 from django.test import SimpleTestCase, TestCase
+from django.test.utils import override_settings
 from rest_framework.test import APIClient
 
 from accounts.models import School
@@ -33,6 +34,47 @@ from .models import (
     CurriculumSubStrand,
     GeneratedLessonPlan,
 )
+
+
+@override_settings(PUBLIC_AI_LESSON_PLAN_THROTTLING_ENABLED=False)
+class PublicLessonSupportNotesTests(TestCase):
+    @patch.object(AIService, 'generate_chat_json')
+    def test_guest_can_generate_teacher_and_learner_notes_from_lesson_sources(self, generate):
+        generate.return_value = ({'topic': 'Design', 'study_notes': {'sections': []}}, None, 'test')
+        client = APIClient()
+        lesson = {
+            'title': 'Design in nature',
+            'performance_indicators': ['Learners can explain design.'],
+            'indicator_coverage': [{
+                'source_evidence': [{
+                    'source_file': 'textbook.jpg',
+                    'excerpt': 'A kingfisher beak inspired the train nose.',
+                    'planned_use': 'example',
+                }],
+            }],
+            'phases': {'phase_2_main_activities': []},
+        }
+        payload = {
+            'lesson_key': 'lesson-1',
+            'lesson': lesson,
+            'curriculum': {'subject': 'Creative Arts', 'level': 'JHS 1'},
+            'teacher_context': {'performance_indicators': ['Learners can explain design.']},
+        }
+        with self.subTest(note_type='teacher'):
+            response = client.post(
+                '/api/lessons/public/support-notes/',
+                {**payload, 'note_type': 'teacher'}, format='json',
+            )
+            self.assertEqual(response.status_code, 201, response.content)
+            self.assertEqual(response.json()['note_type'], 'teacher')
+        with self.subTest(note_type='learner'):
+            response = client.post(
+                '/api/lessons/public/support-notes/',
+                {**payload, 'note_type': 'learner'}, format='json',
+            )
+            self.assertEqual(response.status_code, 201, response.content)
+            self.assertEqual(response.json()['note_type'], 'learner')
+        self.assertIn('kingfisher beak inspired the train nose', generate.call_args_list[0].kwargs['prompt'])
 from .outcomes import (
     normalize_lesson_performance_indicator,
     normalize_lesson_performance_indicators,
@@ -66,13 +108,14 @@ from .richtext import (
 from .source_materials import (
     MAX_SOURCE_CONTENT_LENGTH,
     apply_teacher_source_material_to_plan,
+    build_indicator_source_passages,
     build_indicator_source_context,
     build_teacher_source_directive,
     normalize_indicator_source_material,
     normalize_teacher_source_material,
     has_poetry_source_context,
 )
-from .views.weekly import WEEKLY_GENERATION_LOCK, WeeklyPlanMixin
+from .views.weekly import WEEKLY_GENERATION_LOCK, WeeklyPlanMixin, _source_excerpt_matches
 
 User = get_user_model()
 
@@ -185,6 +228,22 @@ class LessonPerformanceIndicatorTests(SimpleTestCase):
 
 
 class TeacherSourceMaterialTests(SimpleTestCase):
+    def test_indicator_source_passages_keep_text_bound_to_the_correct_file(self):
+        source = {
+            'files': ['page-1.jpeg', 'page-2.jpeg'],
+            'content': (
+                '[page-1.jpeg]\nDefinition fragment at the bottom of page one.\n\n'
+                '[page-2.jpeg]\nCauses and effects at the top of page two.'
+            ),
+        }
+        passages = build_indicator_source_passages(source)
+        self.assertEqual(len(passages), 2)
+        self.assertEqual(passages[0]['source_file'], 'page-1.jpeg')
+        self.assertEqual(passages[0]['excerpt'], 'Definition fragment at the bottom of page one.')
+        self.assertEqual(passages[1]['source_file'], 'page-2.jpeg')
+        self.assertEqual(passages[1]['excerpt'], 'Causes and effects at the top of page two.')
+        self.assertNotIn('Causes and effects', passages[0]['excerpt'])
+
     def test_indicator_source_material_requires_the_exact_curriculum_identity(self):
         identity = {
             'subject': 'Science',
@@ -235,6 +294,27 @@ class TeacherSourceMaterialTests(SimpleTestCase):
         with self.assertRaisesMessage(ValueError, '100,000 characters'):
             normalize_indicator_source_material(
                 {'identity': identity, 'content': 'x' * (MAX_SOURCE_CONTENT_LENGTH + 1)},
+                expected_identity=identity,
+            )
+
+    def test_indicator_source_material_accepts_the_full_upload_file_limit(self):
+        identity = {
+            'subject': 'Science',
+            'level': 'Basic 5',
+            'strand_code': 'B5.1',
+            'sub_strand_code': 'B5.1.1',
+            'content_standard_code': 'B5.1.1.1',
+            'indicator_code': 'B5.1.1.1.1',
+        }
+        files = [f'page-{index}.jpg' for index in range(22)]
+        source = normalize_indicator_source_material(
+            {'identity': identity, 'content': 'Source text', 'files': files},
+            expected_identity=identity,
+        )
+        self.assertEqual(source['files'], files)
+        with self.assertRaisesMessage(ValueError, 'no more than 22 files'):
+            normalize_indicator_source_material(
+                {'identity': identity, 'content': 'Source text', 'files': files + ['extra.jpg']},
                 expected_identity=identity,
             )
 
@@ -381,6 +461,138 @@ class WeeklyPlanValidationTests(SimpleTestCase):
             [outcome for outcomes in approved_by_code.values() for outcome in outcomes],
         )
 
+    def test_duplicate_coverage_rows_merge_sources_without_inflating_outcomes(self):
+        lesson = {
+            'indicator_codes': ['A'],
+            'indicator_coverage': [
+                {
+                    'indicator_code': 'A',
+                    'performance_indicator': 'Learners can demonstrate bicycle motion safely.',
+                    'teaching_evidence': 'Short note.',
+                    'assessment_evidence': 'Learners explain how pedalling moves the bicycle.',
+                    'source_evidence': [
+                        {'source_file': 'notes.pdf', 'excerpt': 'Pedalling turns the rear wheel forward.', 'planned_use': 'example'},
+                    ],
+                },
+                {
+                    'indicator_code': 'A',
+                    'performance_indicator': 'Learners can demonstrate bicycle motion safely.',
+                    'teaching_evidence': 'Learners model pedalling and steering in pairs.',
+                    'assessment_evidence': 'Check.',
+                    'source_evidence': [
+                        {'source_file': 'notes.pdf', 'excerpt': 'Brakes apply friction to slow the wheel.', 'planned_use': 'practice'},
+                    ],
+                },
+            ],
+        }
+
+        WeeklyPlanMixin._apply_approved_weekly_indicators(lesson, {})
+
+        self.assertEqual(
+            lesson['performance_indicators'],
+            ['Learners can demonstrate bicycle motion safely.'],
+        )
+        self.assertEqual(len(lesson['indicator_coverage']), 1)
+        self.assertEqual(len(lesson['indicator_coverage'][0]['source_evidence']), 2)
+        self.assertEqual(
+            lesson['indicator_coverage'][0]['teaching_evidence'],
+            'Learners model pedalling and steering in pairs.',
+        )
+
+    def test_repartition_overfull_outline_splits_ai_decided_lessons(self):
+        outline = {
+            'title': 'Force and Motion',
+            'sequence_rationale': 'Split heavy outcomes across lessons so each stays teachable.',
+            'lessons': [
+                {
+                    'title': 'Lesson 1: Motion',
+                    'focus': 'Explore everyday examples of force and motion.',
+                    'indicator_codes': ['A', 'B'],
+                    'performance_indicators': [
+                        'Learners can identify seat belt safety.',
+                        'Learners can explain dust falling from a mat.',
+                        'Learners can demonstrate bicycle motion.',
+                        'Learners can describe fruit falling from a tree.',
+                        'Learners can model stirring practice.',
+                    ],
+                    'indicator_coverage': [
+                        {
+                            'indicator_code': 'A' if idx < 4 else 'B',
+                            'performance_indicator': text,
+                            'teaching_evidence': 'Learners perform a guided hands-on task.',
+                            'assessment_evidence': 'Learners record one observation in pairs.',
+                        }
+                        for idx, text in enumerate([
+                            'Learners can identify seat belt safety.',
+                            'Learners can explain dust falling from a mat.',
+                            'Learners can demonstrate bicycle motion.',
+                            'Learners can describe fruit falling from a tree.',
+                            'Learners can model stirring practice.',
+                        ])
+                    ],
+                }
+            ],
+        }
+
+        WeeklyPlanMixin._repartition_overfull_outline_lessons(outline, expected_count=None)
+
+        self.assertEqual(len(outline['lessons']), 2)
+        self.assertEqual(len(outline['lessons'][0]['performance_indicators']), 4)
+        self.assertEqual(len(outline['lessons'][1]['performance_indicators']), 1)
+        self.assertEqual(outline['lessons'][1]['indicator_codes'], ['B'])
+
+    def test_repartition_overfull_outline_rebalances_fixed_lesson_count(self):
+        outline = {
+            'title': 'Force and Motion',
+            'sequence_rationale': 'Balance outcomes across two requested lessons.',
+            'lessons': [
+                {
+                    'title': 'Lesson 1',
+                    'focus': 'First lesson.',
+                    'indicator_codes': ['A'],
+                    'performance_indicators': [
+                        'Learners can state outcome one.',
+                        'Learners can state outcome two.',
+                        'Learners can state outcome three.',
+                        'Learners can state outcome four.',
+                        'Learners can state outcome five.',
+                    ],
+                },
+                {
+                    'title': 'Lesson 2',
+                    'focus': 'Second lesson.',
+                    'indicator_codes': ['A'],
+                    'performance_indicators': [
+                        'Learners can state outcome six.',
+                    ],
+                },
+            ],
+        }
+
+        WeeklyPlanMixin._repartition_overfull_outline_lessons(outline, expected_count=2)
+
+        self.assertEqual(len(outline['lessons']), 2)
+        self.assertEqual(len(outline['lessons'][0]['performance_indicators']), 4)
+        self.assertEqual(len(outline['lessons'][1]['performance_indicators']), 2)
+
+    def test_normalize_source_planned_use_maps_common_model_variants(self):
+        from .views.weekly import _normalize_source_planned_use
+
+        cases = {
+            'Explanation': 'explain',
+            'support explanation': 'explain',
+            'examples': 'example',
+            'guided demonstration': 'example',
+            'learner_practice': 'practice',
+            'guided practice': 'practice',
+            'class activity': 'practice',
+            'formative assessment.': 'assessment',
+            'evaluate learners': 'assessment',
+        }
+        for raw, expected in cases.items():
+            with self.subTest(raw=raw):
+                self.assertEqual(_normalize_source_planned_use(raw), expected)
+
     def test_text_validator_normalizes_string_lists_without_hiding_invalid_items(self):
         text = WeeklyPlanMixin._weekly_text(
             ['First action.', 'Second action.'],
@@ -437,6 +649,26 @@ class WeeklyPlanValidationTests(SimpleTestCase):
         self.assertEqual(normalized['class_exercises'], ['Ex 1', 'Ex 2'])
         self.assertNotIn('class_exercises', normalized['detailed_student_notes'])
 
+    def test_normalize_phase_retry_payload_keeps_siblings_of_wrapped_phase(self):
+        raw_payload = {
+            'phase': {
+                'phase_2_main_activities': [{
+                    'title': 'Practise the technique',
+                    'duration_minutes': 20,
+                    'teacher_activities': 'Model the technique.',
+                    'learner_activities': 'Learners practise it.',
+                }],
+            },
+            'detailed_student_notes': {'title': 'Notes', 'sections': [{'heading': 'Steps', 'points': ['Use short strokes.']}]},
+            'class_exercises': ['Draw the pattern.', 'Label the technique.'],
+        }
+        normalized = WeeklyPlanMixin._normalize_phase_retry_payload(
+            raw_payload, 'phase_2_main_activities',
+        )
+        self.assertEqual(len(normalized['phase_2_main_activities']), 1)
+        self.assertEqual(normalized['class_exercises'], raw_payload['class_exercises'])
+        self.assertEqual(normalized['detailed_student_notes'], raw_payload['detailed_student_notes'])
+
     def test_normalize_phase_retry_payload_handles_bare_and_double_nested_phase_1(self):
         # Bare object
         bare = {
@@ -481,6 +713,15 @@ class WeeklyPlanValidationTests(SimpleTestCase):
 
 
 class AILessonPlanModeTests(TestCase):
+    def test_source_excerpt_matching_ignores_ocr_punctuation_but_keeps_word_order(self):
+        source = "Designers' ideas—taken from nature, solve human problems."
+        self.assertTrue(_source_excerpt_matches(
+            'Designers ideas taken from nature solve human problems', source,
+        ))
+        self.assertFalse(_source_excerpt_matches(
+            'human problems solve nature from taken ideas', source,
+        ))
+
     """Covers mode selection, prompt/schema branching, and persistence."""
 
     @classmethod
@@ -829,21 +1070,37 @@ class AILessonPlanModeTests(TestCase):
         teacher_outcome = 'Learners can classify examples using observable life processes.'
         outline = {
             'title': 'Living Things',
+            'sequence_rationale': 'The lesson teaches the approved classification outcome through guided practice and individual assessment.',
             'lessons': [{
                 'title': 'Lesson 1: Classify living things',
                 'focus': 'Use life processes to classify examples.',
                 'indicator_codes': [code],
-                'performance_indicators': [
-                    'Learners can identify life processes in living things.',
-                ],
+                'performance_indicators': [teacher_outcome],
+                'indicator_coverage': [{
+                    'indicator_code': code,
+                    'performance_indicator': teacher_outcome,
+                    'teaching_evidence': 'Learners classify picture cards and explain one life process for each example.',
+                    'assessment_evidence': 'Learners classify one plant and explain which life process supports their answer.',
+                }],
             }],
         }
         lesson = {
             'title': outline['lessons'][0]['title'],
             'focus': outline['lessons'][0]['focus'],
             'indicator_codes': [code],
-            'planned_duration_minutes': 30,
+            'planned_duration_minutes': 40,
             'performance_indicators': [teacher_outcome],
+            'indicator_coverage': [{
+                'indicator_code': code,
+                'performance_indicator': teacher_outcome,
+                'teaching_activity_index': 1,
+                'assessment_type': 'class_exercise',
+                'assessment_index': 1,
+                'assessment_evidence': 'Ask learners to classify a plant and justify the answer.',
+                'source_evidence': [],
+                'source_application': '',
+                'source_note': '',
+            }],
             'teaching_learning_materials': ['Picture cards'],
             'phases': {
                 'phase_1_starter': {
@@ -853,7 +1110,7 @@ class AILessonPlanModeTests(TestCase):
                 },
                 'phase_2_main_activities': [{
                     'title': 'Classify examples',
-                    'duration_minutes': 20,
+                    'duration_minutes': 30,
                     'teacher_activities': 'Guide learners to use observable life processes.',
                     'learner_activities': 'Classify examples and explain their evidence.',
                     'core_competencies_applied': [],
@@ -867,7 +1124,7 @@ class AILessonPlanModeTests(TestCase):
                         'What evidence shows that a plant is living?',
                         'Name one life process.',
                     ],
-                    'homework_or_project': [],
+                    'homework_or_project': ['Name one life process shown by a plant and explain how you know.'],
                 },
             },
         }
@@ -910,7 +1167,7 @@ class AILessonPlanModeTests(TestCase):
         self.assertEqual(generate.call_args.kwargs['budget_seconds'], 50)
         self.assertIn(teacher_outcome, generate.call_args.kwargs['system_message'])
         self.assertIn(
-            "do not use that code's official exemplars to select or change lesson content",
+            "Do not use\nthat code's official exemplars to select or change lesson content",
             generate.call_args.kwargs['system_message'],
         )
 
@@ -929,13 +1186,7 @@ class AILessonPlanModeTests(TestCase):
                 lesson_index=0,
             )
         self.assertEqual(response.status_code, 200, response.content)
-        expected_lesson = {
-            **lesson,
-            'performance_indicators': [
-                teacher_outcome,
-            ],
-        }
-        self.assertEqual(response.json()['lesson'], expected_lesson)
+        self.assertNotIn('missing_phases', response.json()['lesson'])
         self.assertEqual(
             response.json()['lesson']['performance_indicators'],
             generated_outline['lessons'][0]['performance_indicators'],
@@ -953,10 +1204,48 @@ class AILessonPlanModeTests(TestCase):
                 lesson_index=0,
             )
         self.assertEqual(response.status_code, 200, response.content)
-        self.assertEqual(response.json()['lesson'], lesson)
+        self.assertNotIn('missing_phases', response.json()['lesson'])
+        self.assertEqual(
+            response.json()['lesson']['phases']['class_exercises'],
+            lesson['phases']['class_exercises'],
+        )
+        self.assertEqual(
+            response.json()['lesson']['indicator_coverage'][0]['assessment_evidence'],
+            lesson['phases']['class_exercises'][0],
+        )
         self.assertIn(
             'top-level "lesson" property',
             generate.call_args.kwargs['prompt'],
+        )
+        self.assertIn('"detailed_student_notes"', generate.call_args.kwargs['prompt'])
+
+        # A prior weekly prompt version returned class exercises beside
+        # `phases`. Preserve that valid content while normalizing it into the
+        # canonical nested shape.
+        legacy_shape = {
+            **lesson,
+            'class_exercises': lesson['phases']['class_exercises'],
+            'phases': {
+                key: value
+                for key, value in lesson['phases'].items()
+                if key != 'class_exercises'
+            },
+        }
+        with patch(
+            'lessons.views.AIService.generate_chat_json',
+            return_value=({'lesson': legacy_shape}, None, 'test-provider'),
+        ):
+            response = self._generate(
+                **payload,
+                weekly_plan_step='lesson',
+                weekly_outline=outline,
+                lesson_index=0,
+            )
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertNotIn('missing_phases', response.json()['lesson'])
+        self.assertEqual(
+            response.json()['lesson']['phases']['class_exercises'],
+            lesson['phases']['class_exercises'],
         )
 
         partial_lesson = {
@@ -1007,8 +1296,8 @@ class AILessonPlanModeTests(TestCase):
         self.assertEqual(response.status_code, 200, response.content)
         self.assertNotIn('missing_phases', response.json()['lesson'])
         self.assertEqual(
-            response.json()['lesson']['phases']['phase_1_starter'],
-            lesson['phases']['phase_1_starter'],
+            response.json()['lesson']['phases']['phase_1_starter']['teacher_activities'],
+            lesson['phases']['phase_1_starter']['teacher_activities'],
         )
         self.assertIn('phase_3_reflection', generate.call_args.kwargs['prompt'])
         self.assertIn('"phase": {"phase_3_reflection"', generate.call_args.kwargs['system_message'])
@@ -1057,8 +1346,8 @@ class AILessonPlanModeTests(TestCase):
         self.assertEqual(response.status_code, 200, response.content)
         self.assertNotIn('missing_phases', response.json()['lesson'])
         self.assertEqual(
-            response.json()['lesson']['phases']['phase_1_starter'],
-            lesson['phases']['phase_1_starter'],
+            response.json()['lesson']['phases']['phase_1_starter']['teacher_activities'],
+            lesson['phases']['phase_1_starter']['teacher_activities'],
         )
 
         with patch('lessons.views.AIService.generate_chat_json') as generate:
@@ -1066,7 +1355,7 @@ class AILessonPlanModeTests(TestCase):
                 **payload,
                 weekly_plan_step='finalize',
                 weekly_outline=outline,
-                weekly_lessons=[lesson],
+                weekly_lessons=[response.json()['lesson']],
             )
         self.assertEqual(response.status_code, 200, response.content)
         self.assertEqual(response.json()['teaching_days'][0]['indicator_codes'], [code])
@@ -1198,8 +1487,12 @@ class AILessonPlanModeTests(TestCase):
                     return_value=(invalid_outline, None, 'test-provider'),
                 ):
                     response = self._generate(**payload)
-                self.assertEqual(response.status_code, 502, response.content)
-                self.assertIn('generated weekly outline was incomplete', response.json()['error'])
+                self.assertEqual(response.status_code, 422, response.content)
+                self.assertEqual(
+                    response.json()['error_code'],
+                    'weekly_outline_validation_failed',
+                )
+                self.assertIn('after one repair', response.json()['error'])
 
     def test_weekly_plan_rejects_invalid_lesson_counts_and_weekdays_before_ai(self):
         cases = (
@@ -1220,6 +1513,94 @@ class AILessonPlanModeTests(TestCase):
                     )
                 self.assertEqual(response.status_code, 400, response.content)
                 generate.assert_not_called()
+
+    def test_weekly_plan_rejects_approved_indicators_exceeding_lesson_capacity_before_ai(self):
+        approved = [
+            'Learners can state example one.',
+            'Learners can explain example two.',
+            'Learners can classify example three.',
+            'Learners can compare example four.',
+            'Learners can design example five.',
+        ]
+        payload = {
+            'weekly_plan': True,
+            'weekly_plan_step': 'outline',
+            'indicator_code': self.indicator.code,
+            'indicator_codes': [self.indicator.code],
+            'approved_performance_indicators_by_code': {self.indicator.code: approved},
+            'lesson_count_mode': 'teacher_selected',
+            'lesson_count': 1,
+            'duration_minutes': 40,
+            'class_size': 35,
+        }
+        for url in ('/api/lessons/generate-plan/', '/api/lessons/public/generate-plan/'):
+            with self.subTest(url=url):
+                with patch('lessons.views.AIService.generate_chat_json') as generate:
+                    response = self.client.post(url, data=payload, format='json')
+                self.assertEqual(response.status_code, 400, response.content)
+                self.assertEqual(response.json().get('error_code'), 'weekly_lesson_capacity_exceeded')
+                generate.assert_not_called()
+
+    def test_weekly_outline_deduplicates_coverage_and_splits_overfull_lessons(self):
+        code = self.indicator.code
+        approved = [
+            'Learners can identify living things in the schoolyard.',
+            'Learners can describe breathing in animals.',
+            'Learners can classify plants by observable traits.',
+            'Learners can compare movement in plants and animals.',
+            'Learners can record feeding habits of local animals.',
+        ]
+        overfull_outline = {
+            'title': 'Living Things Across the Week',
+            'sequence_rationale': 'All five outcomes are covered with concrete learner tasks across the week.',
+            'lessons': [
+                {
+                    'title': 'Lesson 1: Living Things',
+                    'focus': 'Observe and classify living things in the local environment.',
+                    'indicator_codes': [code],
+                    'performance_indicators': [*approved, approved[2]],
+                    'indicator_coverage': [
+                        *[
+                            {
+                                'indicator_code': code,
+                                'performance_indicator': text,
+                                'teaching_evidence': f'Learners perform a guided observation task for {text}',
+                                'assessment_evidence': f'Learners write one sentence verifying {text}',
+                            }
+                            for text in approved
+                        ],
+                        {
+                            'indicator_code': code,
+                            'performance_indicator': approved[2],
+                            'teaching_evidence': 'Learners sort plant cards in pairs.',
+                            'assessment_evidence': 'Learners justify their plant grouping.',
+                        },
+                    ],
+                }
+            ],
+        }
+        payload = {
+            'weekly_plan': True,
+            'weekly_plan_step': 'outline',
+            'indicator_code': code,
+            'indicator_codes': [code],
+            'approved_performance_indicators_by_code': {code: approved},
+            'lesson_count_mode': 'ai_decide',
+            'duration_minutes': 40,
+            'class_size': 35,
+        }
+        for url in ('/api/lessons/generate-plan/', '/api/lessons/public/generate-plan/'):
+            with self.subTest(url=url):
+                with patch(
+                    'lessons.views.AIService.generate_chat_json',
+                    return_value=(overfull_outline, None, 'test-provider'),
+                ):
+                    response = self.client.post(url, data=payload, format='json')
+                self.assertEqual(response.status_code, 200, response.content)
+                lessons = response.json()['weekly_outline']['lessons']
+                self.assertEqual(len(lessons), 2)
+                self.assertEqual(len(lessons[0]['performance_indicators']), 4)
+                self.assertEqual(len(lessons[1]['performance_indicators']), 1)
 
     def test_weekly_plan_requires_the_teacher_selected_outline_count(self):
         code = self.indicator.code
@@ -1271,6 +1652,94 @@ class AILessonPlanModeTests(TestCase):
                     )
                 self.assertEqual(response.status_code, 400, response.content)
                 generate.assert_not_called()
+
+    def test_weekly_plan_rejects_approved_indicators_exceeding_lesson_capacity_before_ai(self):
+        approved = [
+            'Learners can state example one.',
+            'Learners can explain example two.',
+            'Learners can classify example three.',
+            'Learners can compare example four.',
+            'Learners can design example five.',
+        ]
+        payload = {
+            'weekly_plan': True,
+            'weekly_plan_step': 'outline',
+            'indicator_code': self.indicator.code,
+            'indicator_codes': [self.indicator.code],
+            'approved_performance_indicators_by_code': {self.indicator.code: approved},
+            'lesson_count_mode': 'teacher_selected',
+            'lesson_count': 1,
+            'duration_minutes': 40,
+            'class_size': 35,
+        }
+        for url in ('/api/lessons/generate-plan/', '/api/lessons/public/generate-plan/'):
+            with self.subTest(url=url):
+                with patch('lessons.views.AIService.generate_chat_json') as generate:
+                    response = self.client.post(url, data=payload, format='json')
+                self.assertEqual(response.status_code, 400, response.content)
+                self.assertEqual(response.json().get('error_code'), 'weekly_lesson_capacity_exceeded')
+                generate.assert_not_called()
+
+    def test_weekly_outline_deduplicates_coverage_and_splits_overfull_lessons(self):
+        code = self.indicator.code
+        approved = [
+            'Learners can identify living things in the schoolyard.',
+            'Learners can describe breathing in animals.',
+            'Learners can classify plants by observable traits.',
+            'Learners can compare movement in plants and animals.',
+            'Learners can record feeding habits of local animals.',
+        ]
+        overfull_outline = {
+            'title': 'Living Things Across the Week',
+            'sequence_rationale': 'All five outcomes are covered with concrete learner tasks across the week.',
+            'lessons': [
+                {
+                    'title': 'Lesson 1: Living Things',
+                    'focus': 'Observe and classify living things in the local environment.',
+                    'indicator_codes': [code],
+                    'performance_indicators': [*approved, approved[2]],
+                    'indicator_coverage': [
+                        *[
+                            {
+                                'indicator_code': code,
+                                'performance_indicator': text,
+                                'teaching_evidence': f'Learners perform a guided observation task for {text}',
+                                'assessment_evidence': f'Learners write one sentence verifying {text}',
+                            }
+                            for text in approved
+                        ],
+                        {
+                            'indicator_code': code,
+                            'performance_indicator': approved[2],
+                            'teaching_evidence': 'Learners sort plant cards in pairs.',
+                            'assessment_evidence': 'Learners justify their plant grouping.',
+                        },
+                    ],
+                }
+            ],
+        }
+        payload = {
+            'weekly_plan': True,
+            'weekly_plan_step': 'outline',
+            'indicator_code': code,
+            'indicator_codes': [code],
+            'approved_performance_indicators_by_code': {code: approved},
+            'lesson_count_mode': 'ai_decide',
+            'duration_minutes': 40,
+            'class_size': 35,
+        }
+        for url in ('/api/lessons/generate-plan/', '/api/lessons/public/generate-plan/'):
+            with self.subTest(url=url):
+                with patch(
+                    'lessons.views.AIService.generate_chat_json',
+                    return_value=(overfull_outline, None, 'test-provider'),
+                ):
+                    response = self.client.post(url, data=payload, format='json')
+                self.assertEqual(response.status_code, 200, response.content)
+                lessons = response.json()['weekly_outline']['lessons']
+                self.assertEqual(len(lessons), 2)
+                self.assertEqual(len(lessons[0]['performance_indicators']), 4)
+                self.assertEqual(len(lessons[1]['performance_indicators']), 1)
 
     def test_weekly_plan_does_not_accept_learner_notes_mode(self):
         response = self._generate(

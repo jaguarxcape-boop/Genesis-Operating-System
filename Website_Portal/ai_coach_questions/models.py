@@ -640,7 +640,20 @@ class PublicQuestionGeneration(models.Model):
         db_index=True,
     )
 
+    SOURCE_TYPE_CURRICULUM = 'curriculum'
+    SOURCE_TYPE_UPLOADED_MATERIAL = 'uploaded_material'
+    SOURCE_TYPE_CHOICES = [
+        (SOURCE_TYPE_CURRICULUM, 'Curriculum'),
+        (SOURCE_TYPE_UPLOADED_MATERIAL, 'Uploaded Material'),
+    ]
+
     # Curriculum & pedagogical context
+    source_type = models.CharField(
+        max_length=24,
+        choices=SOURCE_TYPE_CHOICES,
+        default=SOURCE_TYPE_CURRICULUM,
+        db_index=True,
+    )
     subject = models.CharField(max_length=100, blank=True, db_index=True)
     level = models.CharField(max_length=100, blank=True, db_index=True)
     indicator_codes = models.JSONField(default=list, blank=True, help_text="Indicator codes requested")

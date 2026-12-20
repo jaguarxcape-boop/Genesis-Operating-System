@@ -155,6 +155,13 @@ export async function generateLessonSupportNotes(planId, payload) {
   });
 }
 
+export async function generatePublicLessonSupportNotes(payload) {
+  return await apiPost('/lessons/public/support-notes/', payload, {
+    skipAuth: true,
+    timeoutMs: 150000,
+  });
+}
+
 /**
  * Store a teacher's edits to a saved lesson note.
  *

@@ -3,7 +3,7 @@ export const BLOOM_ACTION_VERB_GROUPS = Object.freeze([
     id: 'remember',
     label: 'Remember',
     description: 'Retrieve facts and recognize information',
-    verbs: 'cite identify label list locate name observe read recall recite recognise recognize state'.split(' '),
+    verbs: 'cite define identify label list locate name observe read recall recite recognise recognize state'.split(' '),
   },
   {
     id: 'understand',

@@ -65,7 +65,7 @@ export default function Step8ReviewGenerate({
 
       <div className="compact-field-card weekly-final-review-card">
         <dl className="weekly-final-review-list">
-          <div><dt>Material</dt><dd>{docType === 'learner_notes' ? 'Learner notes' : docType === 'coverage_plan' ? (isExemplarCoveragePlan ? 'Full exemplar coverage' : 'Indicator-based lesson') : 'Weekly lesson plan'}</dd></div>
+          <div><dt>Material</dt><dd>{docType === 'learner_notes' ? 'Learner notes' : docType === 'coverage_plan' ? (isExemplarCoveragePlan ? 'Full exemplar coverage' : 'Indicator-based lesson sequence') : 'Weekly lesson plan'}</dd></div>
           <div><dt>Class and subject</dt><dd>{selectedLevel}, {selectedSubject}<button type="button" className="weekly-final-review-edit" onClick={() => goToStep(2)}>Edit class &amp; subject</button></dd></div>
           {!isLearnerNotes && <div><dt>Week</dt><dd>Week {weekNumber}{dateRangeStart && dateRangeEnd ? ` (${dateRangeStart} to ${dateRangeEnd})` : ''}<button type="button" className="weekly-final-review-edit" onClick={() => goToStep(3)}>Edit academic week</button></dd></div>}
           {!isLearnerNotes && <div><dt>Academic term</dt><dd>{term || 'Not specified'}<button type="button" className="weekly-final-review-edit" onClick={() => goToStep(4)}>Edit term</button></dd></div>}
@@ -109,7 +109,7 @@ export default function Step8ReviewGenerate({
                 <span className="weekly-final-review-detail">
                   {docType === 'coverage_plan'
                     ? isIndicatorBasedLesson
-                      ? '1 lesson based on performance indicators'
+                    ? 'AI chooses 1-5 lessons based on performance-indicator workload'
                       : `${coverageExemplars.length} lessons, one per official exemplar`
                     : lessonCountMode === 'ai_decide'
                       ? (teachingDays.length ? `${teachingDays.length} ${teachingDays.length === 1 ? 'lesson' : 'lessons'}` : 'AI chooses 1-5 lessons')

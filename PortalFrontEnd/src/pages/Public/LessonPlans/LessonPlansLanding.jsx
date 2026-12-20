@@ -2,8 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ArrowRight, BookOpen, CheckCircle2, GraduationCap, LoaderCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { fetchCurriculumCatalog } from '../../../api/public/lessons';
-import './LessonPlansLanding.css';
+import { fadeSlideUp, staggerContainer, staggerItem } from '../../../motion/presets';
+import { Button } from '../../../components/ui/Button';
+import SoundControlPopover from '../../../components/Layout/SoundControlPopover';
+import { PageHeader } from '../../../components/ui/PageHeader';
 
 export default function LessonPlansLanding() {
   const [catalog, setCatalog] = useState(null);
@@ -35,7 +39,7 @@ export default function LessonPlansLanding() {
     .replace(/^-|-$/g, '');
 
   return (
-    <div className="lesson-plans-page">
+    <div className="min-h-dvh bg-canvas text-fg-primary">
       <Helmet>
         <title>Ghana NaCCA Lesson Plans for Basic Schools | Genesis OS</title>
         <meta
@@ -63,100 +67,110 @@ export default function LessonPlansLanding() {
         </script>
       </Helmet>
 
-      <header className="lesson-plans-nav">
-        <Link to="/" className="lesson-plans-brand" aria-label="Genesis OS home">
-          Genesis OS
-        </Link>
-        <Link to="/plan" className="lesson-plans-primary-action">
-          Generate a lesson plan
-          <ArrowRight size={18} aria-hidden="true" />
-        </Link>
+      <header className="sticky top-0 z-30 border-b border-border-subtle bg-surface/90 backdrop-blur-md">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16">
+            <Link to="/" className="flex items-center gap-2 font-display font-bold text-lg text-fg-primary" aria-label="Genesis OS home">
+              Genesis OS
+            </Link>
+            <SoundControlPopover />
+            <Button asChild size="sm" variant="primary">
+              <Link to="/plan">
+                Generate a lesson plan <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            </Button>
+          </div>
+        </div>
       </header>
 
-      <main>
-        <section className="lesson-plans-hero">
-          <div className="lesson-plans-eyebrow">
-            <GraduationCap size={17} aria-hidden="true" />
-            Built for Ghanaian classrooms
-          </div>
-          <h1>NaCCA lesson plans for every Ghanaian classroom</h1>
-          <p>
-            Create weekly lesson plans, learner notes and teaching documents grounded in the
-            official curriculum indicators used in Ghanaian Basic Schools.
-          </p>
-          <Link to="/plan" className="lesson-plans-primary-action lesson-plans-hero-action">
-            Open the lesson plan studio
-            <ArrowRight size={19} aria-hidden="true" />
-          </Link>
-        </section>
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <motion.div
+          variants={fadeSlideUp}
+          initial="initial"
+          animate="animate"
+          className="mb-12"
+        >
+          <PageHeader
+            eyebrow="Built for Ghanaian classrooms"
+            title="NaCCA lesson plans for every Ghanaian classroom"
+            description="Create weekly lesson plans, learner notes and teaching documents grounded in the official curriculum indicators used in Ghanaian Basic Schools."
+            actions={
+              <Button size="lg" asChild>
+                <Link to="/plan">
+                  Open the lesson plan studio <ArrowRight size={18} aria-hidden="true" />
+                </Link>
+              </Button>
+            }
+          />
+        </motion.div>
 
-        <section className="lesson-plans-proof" aria-label="Planner benefits">
-          <article>
-            <CheckCircle2 size={22} aria-hidden="true" />
-            <div>
-              <h2>Curriculum grounded</h2>
-              <p>Select an official subject, level, strand, sub-strand and learning indicator.</p>
-            </div>
-          </article>
-          <article>
-            <BookOpen size={22} aria-hidden="true" />
-            <div>
-              <h2>Ready for teaching</h2>
-              <p>Plan activities, assessment, resources, differentiation and learner outcomes.</p>
-            </div>
-          </article>
-          <article>
-            <GraduationCap size={22} aria-hidden="true" />
-            <div>
-              <h2>Designed for Ghana</h2>
-              <p>Support Basic School and JHS lessons with Ghana-aware classroom contexts.</p>
-            </div>
-          </article>
-        </section>
+        <motion.div
+          variants={staggerContainer}
+          initial="initial"
+          animate="animate"
+          className="grid md:grid-cols-3 gap-6 mb-12"
+        >
+          <motion.div variants={staggerItem} className="bg-surface border border-border-subtle rounded-xl p-6 shadow-surface">
+            <BookOpen size={22} aria-hidden="true" className="mb-3 text-accent" />
+            <h2 className="text-base font-semibold text-fg-primary mb-2">Curriculum grounded</h2>
+            <p className="text-sm text-fg-muted">Select an official subject, level, strand, sub-strand and learning indicator.</p>
+          </motion.div>
+          <motion.div variants={staggerItem} className="bg-surface border border-border-subtle rounded-xl p-6 shadow-surface">
+            <CheckCircle2 size={22} aria-hidden="true" className="mb-3 text-accent" />
+            <h2 className="text-base font-semibold text-fg-primary mb-2">Ready for teaching</h2>
+            <p className="text-sm text-fg-muted">Plan activities, assessment, resources, differentiation and learner outcomes.</p>
+          </motion.div>
+          <motion.div variants={staggerItem} className="bg-surface border border-border-subtle rounded-xl p-6 shadow-surface">
+            <GraduationCap size={22} aria-hidden="true" className="mb-3 text-accent" />
+            <h2 className="text-base font-semibold text-fg-primary mb-2">Designed for Ghana</h2>
+            <p className="text-sm text-fg-muted">Support Basic School and JHS lessons with Ghana-aware classroom contexts.</p>
+          </motion.div>
+        </motion.div>
 
-        <section className="lesson-plans-catalog">
-          <div>
-            <span>Curriculum catalogue</span>
-            <h2>Start with a subject</h2>
+        <section className="bg-surface border border-border-subtle rounded-xl p-8 md:p-12 shadow-surface mb-12">
+          <div className="mb-8">
+            <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-accent">Curriculum catalogue</span>
+            <h2 className="text-2xl font-bold text-fg-primary mt-2">Start with a subject</h2>
           </div>
 
           {!catalog && !failed && (
-            <div className="lesson-plans-loading" role="status">
-              <LoaderCircle size={22} aria-hidden="true" />
-              Loading curriculum subjects
+            <div className="flex items-center gap-2 py-4 text-fg-muted">
+              <LoaderCircle size={22} aria-hidden="true" className="animate-spin" />
+              <span>Loading curriculum subjects</span>
             </div>
           )}
 
           {failed && (
-            <p className="lesson-plans-loading">The curriculum catalogue is temporarily unavailable.</p>
+            <p className="text-fg-muted py-4">The curriculum catalogue is temporarily unavailable.</p>
           )}
 
           {catalog && (
             <>
-              <div className="lesson-plans-curriculum-grid" aria-label="Available curriculum sets">
+              <div className="grid md:grid-cols-2 gap-4" aria-label="Available curriculum sets">
                 {pairs.map((pair) => (
                   <Link
                     key={`${pair.level}-${pair.subject}`}
                     to={`/lesson-plans/${curriculumSlug(pair.level)}/${curriculumSlug(pair.subject)}`}
-                    className="lesson-plans-curriculum-card"
+                    className="flex flex-col gap-3 p-4 border border-border-subtle rounded-lg bg-surface-raised hover:border-border-strong hover:shadow-raised transition-all duration-200 text-fg-primary"
                   >
-                    <span>{pair.level}</span>
-                    <strong>{pair.subject}</strong>
-                    <small>{pair.meta?.indicators_count ?? 0} curriculum indicators</small>
-                    <ArrowRight size={18} aria-hidden="true" />
+                    <span className="text-sm text-fg-muted">{pair.level}</span>
+                    <strong className="text-base font-semibold">{pair.subject}</strong>
+                    <small className="text-sm text-fg-muted">{pair.meta?.indicators_count ?? 0} curriculum indicators</small>
+                    <ArrowRight size={18} className="ml-auto text-fg-secondary" aria-hidden="true" />
                   </Link>
                 ))}
               </div>
-              <p className="lesson-plans-levels">
+              <p className="mt-6 text-sm text-fg-muted">
                 Available levels: {levels.length ? levels.join(', ') : 'Basic and JHS curriculum'}
               </p>
             </>
           )}
 
-          <Link to="/plan" className="lesson-plans-secondary-action">
-            Explore the curriculum in the planner
-            <ArrowRight size={18} aria-hidden="true" />
-          </Link>
+          <Button className="mt-6" asChild>
+            <Link to="/plan">
+              Explore the curriculum in the planner <ArrowRight size={18} aria-hidden="true" />
+            </Link>
+          </Button>
         </section>
       </main>
     </div>

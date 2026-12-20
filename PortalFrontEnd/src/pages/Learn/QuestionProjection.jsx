@@ -31,6 +31,7 @@ export default function QuestionProjection({
   onClose,
   onNextIndicator,
   onRetryDifficulty,
+  initialVoiceTutorEnabled = false,
 }) {
   const dialogRef = useRef(null);
   const questionStageRef = useRef(null);
@@ -64,7 +65,7 @@ export default function QuestionProjection({
   const isSubjective = batch?.question_format === 'subjective';
   const [mode, setMode] = useState(isSubjective ? 'interactive' : (settings.defaultMode || 'interactive'));
   const [sessionStarted, setSessionStarted] = useState(false);
-  const [voiceTutorEnabled, setVoiceTutorEnabled] = useState(false);
+  const [voiceTutorEnabled, setVoiceTutorEnabled] = useState(Boolean(initialVoiceTutorEnabled));
   const [mobileVoiceTutorOpen, setMobileVoiceTutorOpen] = useState(false);
   const mobileVoiceTutorOpenRef = useRef(false);
   const [mobileVoiceTutorActionsOpen, setMobileVoiceTutorActionsOpen] = useState(false);

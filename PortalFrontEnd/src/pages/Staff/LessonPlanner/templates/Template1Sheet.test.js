@@ -76,3 +76,57 @@ test('retry respects busy, rate limit, and unsaved states', () => {
   }
   assert.equal(findElements(Template1Sheet({ planData }), 'button').length, 0);
 });
+
+test('weekly lesson sheets query per-lesson performance_indicators paths instead of overview', () => {
+  const requestedPaths = [];
+  const weeklyPlan = {
+    artifact_type: 'weekly_lesson_plan',
+    weekly_plan: true,
+    curriculum_metadata: {
+      indicators: [
+        { code: 'B7.1.1.1.1', description: 'Model quantities' },
+        { code: 'B7.1.1.1.3', description: 'Round whole numbers' },
+      ],
+    },
+    lesson_overview: {
+      performance_indicators: [
+        'Learners can model quantities.',
+        'Learners can round whole numbers.',
+      ],
+    },
+    teaching_days: [
+      {
+        day_number: 1,
+        indicator_codes: ['B7.1.1.1.1'],
+        performance_indicators: ['Learners can model quantities.'],
+        phases: {},
+      },
+      {
+        day_number: 2,
+        indicator_codes: ['B7.1.1.1.3'],
+        performance_indicators: ['Learners can round whole numbers.'],
+        phases: {},
+      },
+    ],
+  };
+  const editor = {
+    value: (_path, fallback) => fallback,
+    list: (path, fallback) => {
+      requestedPaths.push(path);
+      if (path === 'lesson_overview.performance_indicators') {
+        return weeklyPlan.lesson_overview.performance_indicators;
+      }
+      return fallback;
+    },
+  };
+  const tree = Template1Sheet({ planData: weeklyPlan, weeklyPlanMode: true, editor });
+  assert.ok(requestedPaths.includes('teaching_days[0].performance_indicators'));
+  assert.ok(requestedPaths.includes('teaching_days[1].performance_indicators'));
+  assert.ok(!requestedPaths.includes('lesson_overview.performance_indicators'));
+  const sections = findElements(tree, 'section');
+  assert.equal(sections.length, 2);
+  const firstItems = findElements(sections[0], 'li').map((li) => li.props.children);
+  const secondItems = findElements(sections[1], 'li').map((li) => li.props.children);
+  assert.deepEqual(firstItems, ['Learners can model quantities.']);
+  assert.deepEqual(secondItems, ['Learners can round whole numbers.']);
+});

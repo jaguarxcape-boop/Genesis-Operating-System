@@ -1,36 +1,66 @@
-import React, { useState, useEffect } from 'react'
-import { useAuth } from '../../hooks/useAuth'
-import { useTitle } from '../../hooks/useTitle'
-import { getDashboard } from '../../api/common/dashboard'
-import { useNavigate } from 'react-router-dom'
-import { PATHS } from '../../routes/paths'
-import { 
-  BookOpen, 
-  Calendar, 
-  Clock, 
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import {
+  AlertCircle,
+  Award,
+  BookOpen,
+  Calendar,
   ChevronRight,
+  Clock,
+  Gavel,
+  Lightbulb,
   MessagesSquare,
+  Minus,
+  Scale,
+  TrendingDown,
   TrendingUp,
   UserCheck,
-  TrendingDown,
-  Minus,
-  Gavel,
-  X
-} from 'lucide-react'
-import { apiPost } from '../../api/auth/client'
-import './StudentDashboard.css'
+} from 'lucide-react';
+import { useAuth } from '../../hooks/useAuth';
+import { useTitle } from '../../hooks/useTitle';
+import { getDashboard } from '../../api/common/dashboard';
+import { apiPost } from '../../api/auth/client';
+import { PATHS } from '../../routes/paths';
+import { usePremiumNotification } from '../../context/PremiumNotificationProvider';
+import { PageHeader } from '../../components/ui/PageHeader';
+import { Card, CardContent } from '../../components/ui/Card';
+import { Badge } from '../../components/ui/Badge';
+import { Button } from '../../components/ui/Button';
+import { Skeleton } from '../../components/ui/Skeleton';
+import { EmptyState } from '../../components/ui/EmptyState';
+import { Textarea } from '../../components/ui/Textarea';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '../../components/ui/Dialog';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '../../components/ui/Table';
+import { fadeSlideUp, staggerContainer, staggerItem } from '../../motion/presets';
+import { cn } from '../../lib/utils';
 
 export default function StudentDashboard() {
-  useTitle('Student Portal')
-  const { user } = useAuth()
-  const navigate = useNavigate()
-  const [data, setData] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
-  const [showConductModal, setShowConductModal] = useState(false)
-  const [appealIncidentId, setAppealIncidentId] = useState(null)
-  const [appealReason, setAppealReason] = useState('')
-  const [appealing, setAppealing] = useState(false)
+  useTitle('Student Portal');
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const { notify } = usePremiumNotification();
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [showConductModal, setShowConductModal] = useState(false);
+  const [appealIncidentId, setAppealIncidentId] = useState(null);
+  const [appealReason, setAppealReason] = useState('');
+  const [appealing, setAppealing] = useState(false);
 
   const handleAppealSubmit = async (e) => {
     e.preventDefault();
@@ -38,16 +68,15 @@ export default function StudentDashboard() {
     try {
       setAppealing(true);
       await apiPost(`/admin/students/disciplinary/${appealIncidentId}/appeal/`, {
-        appeal_reason: appealReason
+        appeal_reason: appealReason,
       });
-      // Refresh dashboard data
       const response = await getDashboard();
       setData(response);
       setAppealIncidentId(null);
       setAppealReason('');
-      alert('Appeal submitted successfully to the disciplinary committee.');
+      notify('Appeal submitted successfully to the disciplinary committee.', 'success');
     } catch (err) {
-      alert(err.message || 'Failed to submit appeal.');
+      notify(err.message || 'Failed to submit appeal.', 'error');
     } finally {
       setAppealing(false);
     }
@@ -56,58 +85,60 @@ export default function StudentDashboard() {
   useEffect(() => {
     const fetchDashboard = async () => {
       try {
-        setLoading(true)
-        const response = await getDashboard()
-        setData(response)
+        setLoading(true);
+        const response = await getDashboard();
+        setData(response);
       } catch (err) {
-        setError(err.message)
+        setError(err.message);
       } finally {
-        setLoading(false)
+        setLoading(false);
       }
-    }
-    fetchDashboard()
-  }, [])
+    };
+    fetchDashboard();
+  }, []);
 
   if (loading) {
     return (
-      <div className="dashboard-loading-outer">
-        <div className="modern-spinner"></div>
-        <p>Syncing your academic records...</p>
+      <div className="mx-auto max-w-6xl space-y-6">
+        <Skeleton className="h-32 w-full" />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Skeleton key={i} className="h-28 w-full" />
+          ))}
+        </div>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <Skeleton className="h-56 w-full" />
+          <Skeleton className="h-56 w-full" />
+        </div>
       </div>
-    )
+    );
   }
 
   if (error || !data) {
     const errorMessage = error || "We couldn't retrieve your dashboard data right now.";
-    
-    // Lifecycle Closed State (Term Sealed or Year Inactive)
-    const isLifecycleClosed = errorMessage.toLowerCase().includes('term') || 
-                              errorMessage.toLowerCase().includes('year is inactive') || 
-                              errorMessage.toLowerCase().includes('restricted');
+    const isLifecycleClosed =
+      errorMessage.toLowerCase().includes('term') ||
+      errorMessage.toLowerCase().includes('year is inactive') ||
+      errorMessage.toLowerCase().includes('restricted');
 
     return (
-      <main className="student-dashboard neu-container error-state-container">
-        <div className="neu-card error-card-premium" style={{ borderColor: isLifecycleClosed ? 'var(--border-glass)' : 'rgba(239, 68, 68, 0.3)' }}>
-          <div className="error-icon-wrapper" style={{ 
-            background: isLifecycleClosed ? 'rgba(56, 189, 248, 0.1)' : 'rgba(239, 68, 68, 0.1)', 
-            color: isLifecycleClosed ? 'var(--primary-accent)' : 'var(--color-danger)'
-          }}>
-            {isLifecycleClosed ? '⏳' : '⚠️'}
-          </div>
-          <h2 className="error-title-premium">
-            {isLifecycleClosed ? 'Session Transition' : 'System Error'}
-          </h2>
-          <p className="error-body-premium">
-            {isLifecycleClosed 
-              ? "The academic session is currently sealed for term-end processing. Your dashboard will automatically unlock once administration initializes the next cycle." 
-              : errorMessage}
-          </p>
-          <button className={isLifecycleClosed ? "neu-button" : "btn-retry"} onClick={() => window.location.reload()}>
-            {isLifecycleClosed ? 'Refresh Status' : 'Try Again'}
-          </button>
-        </div>
-      </main>
-    )
+      <div className="mx-auto max-w-xl py-8">
+        <EmptyState
+          icon={isLifecycleClosed ? Clock : AlertCircle}
+          title={isLifecycleClosed ? 'Session Transition' : 'System Error'}
+          description={
+            isLifecycleClosed
+              ? 'The academic session is currently sealed for term-end processing. Your dashboard will automatically unlock once administration initializes the next cycle.'
+              : errorMessage
+          }
+          action={
+            <Button variant="secondary" onClick={() => window.location.reload()}>
+              {isLifecycleClosed ? 'Refresh Status' : 'Try Again'}
+            </Button>
+          }
+        />
+      </div>
+    );
   }
 
   const {
@@ -120,405 +151,576 @@ export default function StudentDashboard() {
     attendance_percentage,
     subjects_completed,
     subjects_total,
-    work_in_progress_count,
     recent_grades,
     term_remark,
     performance_trend,
     is_term_locked,
     attendance_summary,
-    ledger_balance,
     session_status,
-    term_active,
     results_released,
-    report_cards_released,
-    conduct
-  } = data
+    conduct,
+  } = data;
 
   const isArchived = session_status === 'TERM_INACTIVE';
-
+  const firstName = user?.full_name?.split(' ')[0] || 'Student';
 
   return (
-    <div className={`student-dashboard neu-container ${isArchived ? 'is-archived' : ''}`}>
+    <motion.div
+      variants={fadeSlideUp}
+      initial="initial"
+      animate="animate"
+      className="mx-auto max-w-6xl space-y-6"
+    >
       {isArchived && (
-        <div className="archive-banner animate-slide-down">
-          <div className="banner-content-premium">
-            <Clock size={16} />
-            <span>Institutional Archive View: No active term detected. You are viewing historical records.</span>
-          </div>
+        <div
+          role="status"
+          className="flex items-center gap-2.5 rounded-[var(--radius-lg)] border border-warning/30 bg-warning-soft px-4 py-3 text-xs font-medium text-warning"
+        >
+          <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>
+            Institutional Archive View: No active term detected. You are viewing historical
+            records.
+          </span>
         </div>
       )}
-      {/* Hero Section - Re-engineered for Visual Impact */}
-      <div className="dashboard-hero-premium neu-card">
-        <div className="hero-shimmer"></div>
-        <div className="hero-content">
-          
-          <h1>Welcome back, <span className="text-gradient">{user?.full_name?.split(' ')[0] || 'Student'}</span>!</h1>
-          <p className="term-status-premium">
-            <span className={`pulse-dot ${is_term_locked ? 'locked' : ''}`}></span>
-            {active_term} | Academic Session {active_year}
-          </p>
-         
-        </div>
-        
-        <div className="hero-placement-premium">
-          <div className="placement-card-premium neu-card--inset">
-            <div className="placement-decoration"></div>
-            <div className="card-label-premium">CURRENT PLACEMENT</div>
-            <div className="form-name-premium">{current_form}</div>
-            <div className="class-level-premium">{academic_level}</div>
-            
-            <div className="form-teacher-box">
-              <div className="teacher-avatar-premium">
-                {form_teacher?.avatar ? (
-                  <img src={form_teacher.avatar} alt={form_teacher.name} className="teacher-img-mini" />
-                ) : (
-                  form_teacher?.name?.charAt(0) || 'T'
-                )}
-              </div>
-              <div className="teacher-meta">
-                <span className="meta-label">Class Teacher</span>
-                <span className="meta-name">{form_teacher?.name || 'Not Assigned'}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
 
-      {/* Stats Grid - Unified Glass Design */}
-      <div className="stats-grid-premium">
-        <div className="neu-stat clickable" onClick={() => navigate(PATHS.STUDENT.SUBJECTS)}>
-          <div className="neu-stat__icon subjects">
-            <BookOpen size={24} />
-          </div>
-          <div className="stat-content">
-            <div className="neu-stat__value">
-              {results_released ? `${subjects_completed || 0} / ${subjects_total || 0}` : 'Auditing...'}
-            </div>
-            <div className="neu-stat__label">Academic Subjects</div>
-            {results_released && (
-              <div className="stat-progress-bar">
-                 <div 
-                   className="progress-fill" 
-                   style={{ width: `${subjects_total > 0 ? (subjects_completed / subjects_total) * 100 : 0}%` }}
-                 ></div>
-              </div>
-            )}
-          </div>
-        </div>
-        
-        <div className="neu-stat clickable" onClick={() => navigate(PATHS.STUDENT.GRADES)}>
-          <div className="neu-stat__icon average">
-            <TrendingUp size={24} />
-          </div>
-          <div className="stat-content">
-            <div className="neu-stat__value">
-              {results_released ? (
-                (avg_grade !== null && avg_grade !== undefined) ? avg_grade.toFixed(1) : '—'
+      <PageHeader
+        eyebrow={`${active_term} · Academic Session ${active_year}`}
+        title={`Welcome back, ${firstName}`}
+        description={`${current_form || 'Unassigned Form'} · ${academic_level || 'Basic/SHS'}`}
+        actions={
+          <div className="flex items-center gap-3 rounded-[var(--radius-lg)] border border-border-subtle bg-surface px-3.5 py-2">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent-soft text-sm font-bold text-accent">
+              {form_teacher?.avatar ? (
+                <img
+                  src={form_teacher.avatar}
+                  alt={form_teacher.name}
+                  className="h-full w-full object-cover"
+                />
               ) : (
-                <span className="neu-chip-pending-mini">Pending Release</span>
+                form_teacher?.name?.charAt(0) || 'T'
               )}
             </div>
-            <div className="neu-stat__label">Current Average</div>
-            {results_released ? (
-              performance_trend !== null && performance_trend !== undefined ? (
-                <div className={`stat-trend ${performance_trend >= 0 ? 'positive' : 'negative'}`}>
-                  {performance_trend >= 0 ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
-                  <span>{Math.abs(performance_trend).toFixed(1)}% vs last term</span>
-                </div>
-              ) : (
-                <div className="stat-trend neutral">
-                  <Minus size={12} />
-                  <span>Stable vs last term</span>
-                </div>
-              )
-            ) : (
-              <div className="stat-subtext-mini">Vetting in progress...</div>
-            )}
-          </div>
-        </div>
-        
-        <div className="neu-stat clickable" onClick={() => navigate(PATHS.STUDENT.ATTENDANCE)}>
-          <div className="neu-stat__icon attendance">
-            <UserCheck size={24} />
-          </div>
-          <div className="stat-content">
-            <div className="neu-stat__value">{attendance_percentage !== undefined ? attendance_percentage.toFixed(0) + '%' : '—'}</div>
-            <div className="neu-stat__label">Attendance Rate</div>
-            <div className="stat-subtext">{attendance_summary?.present || 0} Days Present</div>
-          </div>
-        </div>
-
-
-        <div className="neu-stat clickable" onClick={() => setShowConductModal(true)}>
-          <div className="neu-stat__icon average">
-            <Gavel size={24} />
-          </div>
-          <div className="stat-content">
-            <div className={`neu-stat__value ${conduct?.score < 0 ? 'u-text-danger' : 'u-text-success'}`}>
-              {conduct?.score >= 0 ? `+${conduct?.score}` : conduct?.score}
-            </div>
-            <div className="neu-stat__label">Conduct Grade: {conduct?.grade?.split(' ')[1] || '(A)'}</div>
-            <div className="stat-subtext">Eligibility: {conduct?.promotion_status || 'Promoted'}</div>
-          </div>
-        </div>
-      </div>
-
-      {/* Dashboard Lower Domain */}
-      <div className="dashboard-lower-grid">
-        <section className="snapshot-section neu-card">
-          <div className="panel-header-premium">
-            <div className="header-title">
-              <Calendar size={18} className="icon-gold" />
-              <h3>Term Logistics</h3>
-            </div>
-          </div>
-          <div className="snapshot-body">
-            <div className="logistics-item">
-              <span className="l-label">Term Status</span>
-              <span className={`status-neu-chip ${is_term_locked ? 'locked' : (results_released ? 'active' : 'auditing')}`}>
-                {is_term_locked ? 'Term Finalized' : (results_released ? 'Active Session' : 'Auditing Results')}
+            <div className="text-left text-xs">
+              <span className="block text-[10px] font-bold uppercase tracking-wider text-fg-muted">
+                Class Teacher
+              </span>
+              <span className="font-semibold text-fg-primary">
+                {form_teacher?.name || 'Not Assigned'}
               </span>
             </div>
-            <div className="logistics-item">
-              <span className="l-label">Release Phase</span>
-              <span className={`status-neu-chip ${results_released ? 'active' : 'locked'}`}>
-                {results_released ? 'Published' : 'Confidential'}
-              </span>
+          </div>
+        }
+      />
+
+      {/* KPI Grid */}
+      <motion.div
+        variants={staggerContainer}
+        initial="initial"
+        animate="animate"
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+      >
+        <motion.div variants={staggerItem}>
+          <Card
+            interactive
+            onClick={() => navigate(PATHS.STUDENT.SUBJECTS)}
+            className="h-full cursor-pointer"
+          >
+            <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-fg-muted">
+                  Academic Subjects
+                </span>
+                <div className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-md)] bg-accent-soft text-accent">
+                  <BookOpen className="h-4 w-4" aria-hidden="true" />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <p className="font-display text-2xl font-bold text-fg-primary">
+                  {results_released
+                    ? `${subjects_completed || 0} / ${subjects_total || 0}`
+                    : 'Auditing...'}
+                </p>
+                {results_released && (
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-sunken">
+                    <div
+                      className="h-full rounded-full bg-accent transition-all"
+                      style={{
+                        width: `${
+                          subjects_total > 0 ? (subjects_completed / subjects_total) * 100 : 0
+                        }%`,
+                      }}
+                    />
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        </motion.div>
+
+        <motion.div variants={staggerItem}>
+          <Card
+            interactive
+            onClick={() => navigate(PATHS.STUDENT.GRADES)}
+            className="h-full cursor-pointer"
+          >
+            <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-fg-muted">
+                  Current Average
+                </span>
+                <div className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-md)] bg-success-soft text-success">
+                  <TrendingUp className="h-4 w-4" aria-hidden="true" />
+                </div>
+              </div>
+              <div className="space-y-1">
+                <div className="font-display text-2xl font-bold text-fg-primary">
+                  {results_released ? (
+                    avg_grade !== null && avg_grade !== undefined ? (
+                      avg_grade.toFixed(1)
+                    ) : (
+                      '—'
+                    )
+                  ) : (
+                    <Badge variant="warning">Pending Release</Badge>
+                  )}
+                </div>
+                {results_released ? (
+                  performance_trend !== null && performance_trend !== undefined ? (
+                    <p
+                      className={cn(
+                        'inline-flex items-center gap-1 text-xs font-medium',
+                        performance_trend >= 0 ? 'text-success' : 'text-danger'
+                      )}
+                    >
+                      {performance_trend >= 0 ? (
+                        <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
+                      ) : (
+                        <TrendingDown className="h-3.5 w-3.5" aria-hidden="true" />
+                      )}
+                      <span>{Math.abs(performance_trend).toFixed(1)}% vs last term</span>
+                    </p>
+                  ) : (
+                    <p className="inline-flex items-center gap-1 text-xs text-fg-muted">
+                      <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Stable vs last term</span>
+                    </p>
+                  )
+                ) : (
+                  <p className="text-xs text-fg-muted">Vetting in progress...</p>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        </motion.div>
+
+        <motion.div variants={staggerItem}>
+          <Card
+            interactive
+            onClick={() => navigate(PATHS.STUDENT.ATTENDANCE)}
+            className="h-full cursor-pointer"
+          >
+            <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-fg-muted">
+                  Attendance Rate
+                </span>
+                <div className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-md)] bg-accent-soft text-accent">
+                  <UserCheck className="h-4 w-4" aria-hidden="true" />
+                </div>
+              </div>
+              <div className="space-y-1">
+                <p className="font-display text-2xl font-bold text-fg-primary">
+                  {attendance_percentage !== undefined
+                    ? `${attendance_percentage.toFixed(0)}%`
+                    : '—'}
+                </p>
+                <p className="text-xs text-fg-muted">
+                  {attendance_summary?.present || 0} Days Present
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        </motion.div>
+
+        <motion.div variants={staggerItem}>
+          <Card
+            interactive
+            onClick={() => setShowConductModal(true)}
+            className="h-full cursor-pointer"
+          >
+            <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-fg-muted">
+                  Conduct {conduct?.grade?.split(' ')[1] || '(A)'}
+                </span>
+                <div className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-md)] bg-gold-soft text-gold">
+                  <Gavel className="h-4 w-4" aria-hidden="true" />
+                </div>
+              </div>
+              <div className="space-y-1">
+                <p
+                  className={cn(
+                    'font-display text-2xl font-bold',
+                    conduct?.score < 0 ? 'text-danger' : 'text-success'
+                  )}
+                >
+                  {conduct?.score >= 0 ? `+${conduct?.score}` : conduct?.score}
+                </p>
+                <p className="text-xs text-fg-muted">
+                  Eligibility: {conduct?.promotion_status || 'Promoted'}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        </motion.div>
+      </motion.div>
+
+      {/* Logistics & Narrative */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <Card>
+          <CardContent className="space-y-4 p-5">
+            <div className="flex items-center gap-2">
+              <Calendar className="h-4 w-4 text-gold" aria-hidden="true" />
+              <h2 className="font-display text-base font-semibold text-fg-primary">
+                Term Logistics
+              </h2>
             </div>
-            <div className="logistics-item">
-              <span className="l-label">Current Form</span>
-              <span className="l-value">{current_form}</span>
-            </div>
-            <div className="logistics-item">
-              <span className="l-label">Academic Category</span>
-              <span className="l-value">{academic_level}</span>
-            </div>
-            
-            <button 
-              className={`btn-premium-action ${isArchived ? 'disabled' : ''}`}
-              onClick={() => !isArchived && navigate(PATHS.STUDENT.REPORT_CARD_ACTIVE)}
+
+            <dl className="divide-y divide-border-subtle text-sm">
+              <div className="flex items-center justify-between py-2.5">
+                <dt className="text-fg-muted">Term Status</dt>
+                <dd>
+                  <Badge
+                    variant={
+                      is_term_locked ? 'default' : results_released ? 'success' : 'warning'
+                    }
+                  >
+                    {is_term_locked
+                      ? 'Term Finalized'
+                      : results_released
+                      ? 'Active Session'
+                      : 'Auditing Results'}
+                  </Badge>
+                </dd>
+              </div>
+              <div className="flex items-center justify-between py-2.5">
+                <dt className="text-fg-muted">Release Phase</dt>
+                <dd>
+                  <Badge variant={results_released ? 'success' : 'default'}>
+                    {results_released ? 'Published' : 'Confidential'}
+                  </Badge>
+                </dd>
+              </div>
+              <div className="flex items-center justify-between py-2.5">
+                <dt className="text-fg-muted">Current Form</dt>
+                <dd className="font-semibold text-fg-primary">{current_form}</dd>
+              </div>
+              <div className="flex items-center justify-between py-2.5">
+                <dt className="text-fg-muted">Academic Category</dt>
+                <dd className="font-semibold text-fg-primary">{academic_level}</dd>
+              </div>
+            </dl>
+
+            <Button
+              className="w-full"
               disabled={isArchived}
+              onClick={() => !isArchived && navigate(PATHS.STUDENT.REPORT_CARD_ACTIVE)}
             >
               <span>{isArchived ? 'Terminal Locked' : 'Access Assessment Terminal'}</span>
-              <ChevronRight size={16} />
-            </button>
-          </div>
-        </section>
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
+            </Button>
+          </CardContent>
+        </Card>
 
-        <section className="teacher-note-section neu-card">
-          <div className="panel-header-premium">
-            <div className="header-title">
-              <MessagesSquare size={18} className="icon-cyan" />
-              <h3>Teacher's Narrative</h3>
+        <Card>
+          <CardContent className="flex h-full flex-col justify-between gap-4 p-5">
+            <div className="flex items-center gap-2">
+              <MessagesSquare className="h-4 w-4 text-accent" aria-hidden="true" />
+              <h2 className="font-display text-base font-semibold text-fg-primary">
+                Teacher&apos;s Narrative
+              </h2>
             </div>
-          </div>
-          <div className="note-card-premium">
-            <div className="quote-icon">"</div>
-            <p className="note-body-text">
-              {term_remark || "Official terminal remarks are currently pending final verification by your Class Teacher. Please check back during the examination finalization period."}
+
+            <blockquote className="flex-1 rounded-[var(--radius-lg)] border border-border-subtle bg-surface-sunken/60 p-4 text-sm leading-relaxed text-fg-secondary">
+              &ldquo;
+              {term_remark ||
+                'Official terminal remarks are currently pending final verification by your Class Teacher. Please check back during the examination finalization period.'}
+              &rdquo;
+            </blockquote>
+
+            <p className="text-right text-xs font-semibold text-fg-muted">
+              — {form_teacher?.name || 'Class Teacher'}
             </p>
-            <div className="note-attribution">
-              <div className="attribution-line"></div>
-              <span>{form_teacher?.name || 'Class Teacher'}</span>
-            </div>
-          </div>
-        </section>
+          </CardContent>
+        </Card>
       </div>
 
+      {/* Recent Performance */}
       {recent_grades && recent_grades.length > 0 && (
-        <section className="recent-activity-section neu-card">
-          <div className="panel-header-premium">
-            <div className="header-title">
-              <TrendingUp size={18} className="icon-green" />
-              <h3>Snapshot of Performance</h3>
+        <Card>
+          <CardContent className="space-y-4 p-5">
+            <div className="flex items-center gap-2">
+              <TrendingUp className="h-4 w-4 text-success" aria-hidden="true" />
+              <h2 className="font-display text-base font-semibold text-fg-primary">
+                Snapshot of Performance
+              </h2>
             </div>
-          </div>
-          <div className="activity-table-container">
-            <table className="premium-table">
-              <thead>
-                <tr>
-                  <th>Subject Module</th>
-                  <th>Released Score</th>
-                  <th>Term Reference</th>
-                  <th>Status Verification</th>
-                </tr>
-              </thead>
-              <tbody>
+
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Subject Module</TableHead>
+                  <TableHead>Released Score</TableHead>
+                  <TableHead>Term Reference</TableHead>
+                  <TableHead className="text-right">Status Verification</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {recent_grades.map((grade, idx) => (
-                  <tr key={idx}>
-                    <td className="subject-name-cell">{grade.subject}</td>
-                    <td className="score-cell">
-                      <div className="score-viz">
-                        <span className="score-text">{grade.score}</span>
-                        <div className="score-bar-mini">
-                          <div className="score-bar-fill" style={{ width: `${grade.score}%` }}></div>
+                  <TableRow key={idx}>
+                    <TableCell className="font-medium text-fg-primary">{grade.subject}</TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-3">
+                        <span className="font-mono font-semibold text-fg-primary">
+                          {grade.score}
+                        </span>
+                        <div className="h-1.5 w-24 overflow-hidden rounded-full bg-surface-sunken">
+                          <div
+                            className="h-full rounded-full bg-accent"
+                            style={{ width: `${Math.min(100, Math.max(0, grade.score))}%` }}
+                          />
                         </div>
                       </div>
-                    </td>
-                    <td className="term-cell">{grade.term}</td>
-                    <td>
-                      <span className={`verif-badge ${grade.score >= 50 ? 'verified' : (is_term_locked ? 'locked' : 'pending')}`}>
-                        {grade.score >= 50 ? 'Released' : (is_term_locked ? 'Verified' : 'Pending')}
-                      </span>
-                    </td>
-                  </tr>
+                    </TableCell>
+                    <TableCell>{grade.term}</TableCell>
+                    <TableCell className="text-right">
+                      <Badge
+                        variant={
+                          grade.score >= 50 ? 'success' : is_term_locked ? 'default' : 'warning'
+                        }
+                      >
+                        {grade.score >= 50 ? 'Released' : is_term_locked ? 'Verified' : 'Pending'}
+                      </Badge>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
       )}
 
-      {/* ─── Conduct & Disciplinary Portfolio Modal ─────────────────── */}
-      {showConductModal && (
-        <div className="modal-backdrop" onClick={(e) => { if (e.target === e.currentTarget) setShowConductModal(false); }}>
-          <div className="modal-content-card log-modal-wide student-conduct-modal">
-            <div className="log-modal-header">
-              <div>
-                <h2>Conduct & Disciplinary Portfolio</h2>
-                <p className="modal-subtitle">Track your behavior status, merits, demerits, and promotion standing.</p>
+      {/* Conduct & Disciplinary Portfolio Dialog */}
+      <Dialog open={showConductModal} onOpenChange={setShowConductModal}>
+        <DialogContent className="flex max-h-[88dvh] max-w-3xl flex-col overflow-hidden">
+          <DialogHeader>
+            <DialogTitle>Conduct &amp; Disciplinary Portfolio</DialogTitle>
+            <DialogDescription>
+              Track your behavior status, merits, demerits, and promotion standing.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="flex-1 space-y-6 overflow-y-auto pr-1 text-sm">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="rounded-[var(--radius-md)] border border-border-subtle bg-surface-sunken/70 p-3.5">
+                <span className="block text-[11px] font-bold uppercase tracking-wider text-fg-muted">
+                  Active Conduct Score
+                </span>
+                <span
+                  className={cn(
+                    'mt-1 block font-display text-xl font-bold',
+                    conduct?.score < 0 ? 'text-danger' : 'text-success'
+                  )}
+                >
+                  {conduct?.score >= 0 ? `+${conduct?.score}` : conduct?.score} pts
+                </span>
               </div>
-              <button className="modal-close-btn" onClick={() => setShowConductModal(false)}><X size={20} /></button>
+              <div className="rounded-[var(--radius-md)] border border-border-subtle bg-surface-sunken/70 p-3.5">
+                <span className="block text-[11px] font-bold uppercase tracking-wider text-fg-muted">
+                  Conduct Grade
+                </span>
+                <span className="mt-1 block font-display text-xl font-bold text-fg-primary">
+                  {conduct?.grade}
+                </span>
+              </div>
+              <div className="rounded-[var(--radius-md)] border border-border-subtle bg-surface-sunken/70 p-3.5">
+                <span className="block text-[11px] font-bold uppercase tracking-wider text-fg-muted">
+                  Promotion Eligibility
+                </span>
+                <Badge
+                  className="mt-1.5"
+                  variant={conduct?.promotion_status === 'Held for Conduct' ? 'danger' : 'success'}
+                >
+                  {conduct?.promotion_status}
+                </Badge>
+              </div>
             </div>
 
-            <div className="modal-body-scrollable">
-              {/* Conduct Summary Widget */}
-              <div className="conduct-summary-card-widget">
-                <div className="conduct-summary-item">
-                  <span className="summary-label">Active Term Conduct Score</span>
-                  <span className={`summary-value ${conduct?.score < 0 ? 'score-negative' : 'score-positive'}`}>
-                    {conduct?.score >= 0 ? `+${conduct?.score}` : conduct?.score} pts
-                  </span>
-                </div>
-                <div className="conduct-summary-item">
-                  <span className="summary-label">Conduct Grade</span>
-                  <span className="summary-value grade-badge">{conduct?.grade}</span>
-                </div>
-                <div className="conduct-summary-item">
-                  <span className="summary-label">Promotion Eligibility</span>
-                  <span className={`summary-value eligibility-badge ${conduct?.promotion_status === 'Held for Conduct' ? 'status-held' : 'status-promoted'}`}>
-                    {conduct?.promotion_status}
-                  </span>
-                </div>
+            {conduct?.remark && (
+              <div className="flex items-start gap-2 rounded-[var(--radius-md)] border border-[var(--accent-primary-border)] bg-accent-soft px-3.5 py-2.5 text-xs text-fg-secondary">
+                <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                <em>&ldquo;{conduct.remark}&rdquo;</em>
               </div>
-              <p className="conduct-remark-text">💡 <em>"{conduct?.remark}"</em></p>
+            )}
 
-              {/* Merits History */}
-              <div className="conduct-portfolio-section">
-                <h3>🌟 Positive Behavior & Merit History</h3>
-                {conduct?.merits?.length === 0 ? (
-                  <p className="empty-portfolio-text">No merit points logged yet for this term. Excel in academics, community service, or leadership to earn merit points!</p>
-                ) : (
-                  <div className="portfolio-history-list">
-                    {conduct.merits.map((merit) => (
-                      <div key={merit.id} className="portfolio-history-item merit-item">
-                        <div className="portfolio-item-left">
-                          <span className="item-pts font-mono">+{merit.points}</span>
-                          <div>
-                            <span className="item-reason">{merit.reason}</span>
-                            <span className="item-date">{new Date(merit.created_at).toLocaleDateString()} • Recorded by {merit.recorded_by_name}</span>
-                          </div>
-                        </div>
+            <section className="space-y-2.5">
+              <h3 className="flex items-center gap-2 font-display text-sm font-semibold text-fg-primary">
+                <Award className="h-4 w-4 text-success" aria-hidden="true" />
+                <span>Positive Behavior &amp; Merit History</span>
+              </h3>
+              {conduct?.merits?.length === 0 ? (
+                <p className="text-xs text-fg-muted">
+                  No merit points logged yet for this term. Excel in academics, community service,
+                  or leadership to earn merit points!
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  {conduct?.merits?.map((merit) => (
+                    <div
+                      key={merit.id}
+                      className="flex items-start gap-3 rounded-[var(--radius-md)] border border-border-subtle bg-surface p-3"
+                    >
+                      <Badge variant="success" className="font-mono">
+                        +{merit.points}
+                      </Badge>
+                      <div className="min-w-0 text-xs">
+                        <p className="font-semibold text-fg-primary">{merit.reason}</p>
+                        <p className="text-fg-muted">
+                          {new Date(merit.created_at).toLocaleDateString()} · Recorded by{' '}
+                          {merit.recorded_by_name}
+                        </p>
                       </div>
-                    ))}
-                  </div>
-                )}
-              </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
 
-              {/* Disciplinary Incidents */}
-              <div className="conduct-portfolio-section">
-                <h3>⚖️ Disciplinary & Infractions History</h3>
-                {conduct?.incidents?.length === 0 ? (
-                  <p className="empty-portfolio-text">No disciplinary incidents registered this term. Excellent job maintaining good standing!</p>
-                ) : (
-                  <div className="portfolio-history-list">
-                    {conduct.incidents.map((inc) => (
-                      <div key={inc.id} className="portfolio-history-item incident-item-row">
-                        <div className="portfolio-item-main">
-                          <div className="portfolio-item-header">
-                            <span className={`badge severity-${inc.severity.toLowerCase()}`}>
-                              {inc.severity_display}
-                            </span>
-                            <span className="item-title-text">{inc.title}</span>
-                            <span className="item-date-text">{inc.incident_date}</span>
-                          </div>
-                          <p className="item-desc-text">{inc.description}</p>
-                          <div className="item-meta-text">
-                            <span><strong>Sanction:</strong> {inc.sanction_type_display} ({inc.is_served ? 'Served' : 'Pending'})</span>
-                            {inc.surcharge_amount > 0 && (
-                              <span className="surcharge-badge-mini">Surcharge: GH₵{inc.surcharge_amount}</span>
-                            )}
-                          </div>
-                          {inc.override_justification && (
-                            <p className="item-override-text">⚠️ <strong>Justification Note:</strong> {inc.override_justification}</p>
-                          )}
+            <section className="space-y-2.5">
+              <h3 className="flex items-center gap-2 font-display text-sm font-semibold text-fg-primary">
+                <Scale className="h-4 w-4 text-warning" aria-hidden="true" />
+                <span>Disciplinary &amp; Infractions History</span>
+              </h3>
+              {conduct?.incidents?.length === 0 ? (
+                <p className="text-xs text-fg-muted">
+                  No disciplinary incidents registered this term. Excellent job maintaining good
+                  standing!
+                </p>
+              ) : (
+                <div className="space-y-2.5">
+                  {conduct?.incidents?.map((inc) => (
+                    <div
+                      key={inc.id}
+                      className="space-y-2 rounded-[var(--radius-md)] border border-border-subtle bg-surface p-3.5 text-xs"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <Badge variant="warning">{inc.severity_display}</Badge>
+                          <strong className="text-sm font-semibold text-fg-primary">
+                            {inc.title}
+                          </strong>
                         </div>
-
-                        {/* Appeal Action */}
-                        <div className="portfolio-item-actions">
-                          {inc.appeal_status ? (
-                            <span className={`appeal-neu-chip ${inc.appeal_status.toLowerCase()}`}>
-                              Appeal: {inc.appeal_status === 'PENDING' ? 'Pending Review' : (inc.appeal_status === 'APPROVED' ? 'Approved' : 'Rejected')}
-                            </span>
-                          ) : (
-                            inc.status === 'RESOLVED' && (
-                              <button 
-                                className="btn-appeal-mini"
-                                onClick={() => setAppealIncidentId(inc.id)}
-                              >
-                                Contest / Appeal
-                              </button>
-                            )
-                          )}
-                        </div>
+                        <span className="text-fg-muted">{inc.incident_date}</span>
                       </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="modal-actions-row">
-              <button className="neu-button" onClick={() => setShowConductModal(false)}>Close Portfolio</button>
-            </div>
+                      <p className="text-fg-secondary">{inc.description}</p>
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-fg-muted">
+                        <span>
+                          <strong className="text-fg-primary">Sanction:</strong>{' '}
+                          {inc.sanction_type_display} ({inc.is_served ? 'Served' : 'Pending'})
+                        </span>
+                        {inc.surcharge_amount > 0 && (
+                          <Badge variant="danger">Surcharge: GH₵{inc.surcharge_amount}</Badge>
+                        )}
+                      </div>
+                      {inc.override_justification && (
+                        <p className="text-warning">
+                          <strong>Justification Note:</strong> {inc.override_justification}
+                        </p>
+                      )}
+                      <div className="pt-1">
+                        {inc.appeal_status ? (
+                          <Badge variant="accent">
+                            Appeal:{' '}
+                            {inc.appeal_status === 'PENDING'
+                              ? 'Pending Review'
+                              : inc.appeal_status === 'APPROVED'
+                              ? 'Approved'
+                              : 'Rejected'}
+                          </Badge>
+                        ) : (
+                          inc.status === 'RESOLVED' && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setAppealIncidentId(inc.id)}
+                            >
+                              Contest / Appeal
+                            </Button>
+                          )
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
           </div>
-        </div>
-      )}
 
-      {/* ─── Appeal Contest Input Form Sub-Modal ────────────────────── */}
-      {appealIncidentId && (
-        <div className="modal-backdrop" style={{ zIndex: 9999 }} onClick={(e) => { if (e.target === e.currentTarget) setAppealIncidentId(null); }}>
-          <div className="modal-content-card" style={{ maxWidth: '500px' }}>
-            <div className="log-modal-header">
-              <h2>Contest/Appeal Disciplinary Incident</h2>
-              <button className="modal-close-btn" onClick={() => setAppealIncidentId(null)}><X size={20} /></button>
+          <DialogFooter>
+            <Button variant="secondary" onClick={() => setShowConductModal(false)}>
+              Close Portfolio
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Appeal Dialog */}
+      <Dialog
+        open={Boolean(appealIncidentId)}
+        onOpenChange={(open) => {
+          if (!open) setAppealIncidentId(null);
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Contest / Appeal Disciplinary Incident</DialogTitle>
+            <DialogDescription>
+              Provide your explanation or evidence for the disciplinary committee to review.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleAppealSubmit} className="space-y-4">
+            <div className="space-y-1.5">
+              <label
+                htmlFor="appeal-reason"
+                className="block text-xs font-semibold text-fg-secondary"
+              >
+                Explain your appeal or justification *
+              </label>
+              <Textarea
+                id="appeal-reason"
+                rows={4}
+                required
+                placeholder="Explain why you are contesting this incident..."
+                value={appealReason}
+                onChange={(e) => setAppealReason(e.target.value)}
+              />
             </div>
-            <form onSubmit={handleAppealSubmit}>
-              <div className="form-group" style={{ margin: '1rem 0' }}>
-                <label className="form-label">Explain your appeal or justification *</label>
-                <textarea 
-                  className="form-input" 
-                  rows={4}
-                  required
-                  placeholder="Explain why you are contesting this incident. Provide any evidence or details for the disciplinary committee to review."
-                  value={appealReason}
-                  onChange={(e) => setAppealReason(e.target.value)}
-                  style={{ width: '100%', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', padding: '0.8rem', borderRadius: '6px' }}
-                />
-              </div>
-              <div className="modal-actions-row">
-                <button type="button" className="neu-button" onClick={() => setAppealIncidentId(null)}>Cancel</button>
-                <button type="submit" className="btn-appeal" disabled={appealing} style={{ background: 'var(--color-primary)', color: '#fff', border: 'none', padding: '0.6rem 1.2rem', borderRadius: '6px', cursor: 'pointer' }}>
-                  {appealing ? 'Submitting Appeal...' : 'Submit Appeal'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-    </div>
-  )
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setAppealIncidentId(null)}
+              >
+                Cancel
+              </Button>
+              <Button type="submit" loading={appealing} disabled={appealing}>
+                {appealing ? 'Submitting Appeal...' : 'Submit Appeal'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </motion.div>
+  );
 }
-
-
-

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { BookOpenCheck, Check, ClipboardList, Lock, Minus, Plus } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Check, ClipboardList, Lock, Minus, Plus } from 'lucide-react';
 import {
   BLOOM_LABELS,
   BLOOM_HELP,
@@ -7,72 +8,199 @@ import {
   DIFFICULTY_HELP,
   RESPONSE_TYPE_OPTIONS,
   areQuestionOptionsDefault,
-  formatBloomSummary,
   normalizeBloomLevels,
 } from './constants';
+import { Button } from '../../../components/ui/Button';
+import { Input } from '../../../components/ui/Input';
+import { Card, CardContent } from '../../../components/ui/Card';
+import { fadeSlideUp } from '../../../motion/presets';
+import { cn } from '../../../lib/utils';
 
-function SubjectiveAdvancedFormatting({ partLayout, setPartLayout, subquestionPattern, setSubquestionPattern, customSubquestionCount, setCustomSubquestionCount, resolvedSubquestionCount, subquestionPatternValid, quantity, showQuantityError, customSubquestionCountRef, playSelect, formattingOptionsOpen, setFormattingOptionsOpen }) {
+function SubjectiveAdvancedFormatting({
+  partLayout,
+  setPartLayout,
+  subquestionPattern,
+  setSubquestionPattern,
+  customSubquestionCount,
+  setCustomSubquestionCount,
+  resolvedSubquestionCount,
+  subquestionPatternValid,
+  quantity,
+  showQuantityError,
+  customSubquestionCountRef,
+  playSelect,
+  formattingOptionsOpen,
+  setFormattingOptionsOpen,
+}) {
   return (
-    <details className="public-questions-advanced-options public-questions-format-options" open={formattingOptionsOpen}
-      onToggle={(event) => setFormattingOptionsOpen?.(event.currentTarget.open)}>
-      <summary>Advanced formatting <span>Question numbering and answerable parts</span></summary>
-      <p>Most teachers can keep these recommended defaults.</p>
-      <fieldset id="subjective-part-layout" className="public-questions-part-layout" tabIndex={-1}>
-        <legend>Question numbering style</legend>
-        <p>Choose how parts are numbered inside each main question.</p>
-        <div className="public-questions-layout-options" role="radiogroup" aria-label="Question numbering style">
-          <label className={partLayout === 'lettered' ? 'is-selected' : ''}>
-            <input type="radio" name="subjective-part-layout" value="lettered" checked={partLayout === 'lettered'}
-              onChange={() => { setPartLayout('lettered'); playSelect?.(); }} />
-            <span><strong>Letters</strong><small>1(a), 1(b), 1(c)</small></span>
-          </label>
-          <label className={partLayout === 'nested' ? 'is-selected' : ''}>
-            <input type="radio" name="subjective-part-layout" value="nested" checked={partLayout === 'nested'}
-              onChange={() => { setPartLayout('nested'); playSelect?.(); }} />
-            <span><strong>Letters + Roman numerals</strong><small>1(a)(i), 1(a)(ii), 1(b)(i)</small></span>
-          </label>
-        </div>
-        <div className="public-questions-layout-preview" aria-live="polite">
-          <span>Preview</span>
-          <p>1. {partLayout === 'nested' ? '(a)  (i)  (ii)  (b)  (i)  (ii)' : '(a)  (b)  (c)'}</p>
-          <p>2. {partLayout === 'nested' ? '(a)  (i)  (ii)  (b)  (i)  (ii)' : '(a)  (b)  (c)'}</p>
-        </div>
-      </fieldset>
-      <fieldset id="subjective-subquestion-pattern" className="public-questions-subquestion-pattern" tabIndex={-1}>
-        <legend>Answerable parts in each main question</legend>
-        <p>Choose how many answerable parts sit inside each numbered question.</p>
-        <div className="public-questions-subquestion-options" role="radiogroup" aria-label="Answerable parts in each main question">
-          {[
-            { value: 'auto', title: 'Let the generator decide', detail: 'Varies the parts to suit the topic' },
-            { value: '2', title: '2 per question', detail: 'A shorter structure' },
-            { value: '3', title: '3 per question', detail: 'A balanced structure' },
-            { value: '4', title: '4 per question', detail: 'More practice within each question' },
-            { value: 'custom', title: 'Custom', detail: 'Choose 2 to 12 per question' },
-          ].map((option) => (
-            <label key={option.value} className={subquestionPattern === option.value ? 'is-selected' : ''}>
-              <input type="radio" name="subjective-subquestion-pattern" value={option.value}
-                checked={subquestionPattern === option.value}
-                onChange={() => { setSubquestionPattern(option.value); playSelect?.(); }} />
-              <span><strong>{option.title}</strong><small>{option.detail}</small></span>
-            </label>
-          ))}
-        </div>
-        {subquestionPattern === 'custom' && (
-          <div className={`public-questions-required-field${showQuantityError && !subquestionPatternValid ? ' is-invalid' : ''}`}>
-            <label htmlFor="custom-subquestion-count">Answerable parts in each main question</label>
-            <input ref={customSubquestionCountRef} id="custom-subquestion-count" type="number" min="2" max="12" step="1"
-              value={customSubquestionCount} aria-invalid={showQuantityError && !subquestionPatternValid}
-              aria-describedby="custom-subquestion-count-hint"
-              onChange={(event) => setCustomSubquestionCount(event.target.value)} />
-            <small id="custom-subquestion-count-hint" className={showQuantityError && !subquestionPatternValid ? 'public-questions-field-error' : ''}>
-              {subquestionPatternValid ? 'Choose a whole number from 2 to 12.' : 'Enter a whole number from 2 to 12.'}
-            </small>
+    <details
+      className="rounded-[var(--radius-lg)] border border-border-subtle bg-surface p-4"
+      open={formattingOptionsOpen}
+      onToggle={(event) => setFormattingOptionsOpen?.(event.currentTarget.open)}
+    >
+      <summary className="cursor-pointer list-none font-display text-sm font-semibold text-fg-primary">
+        Advanced formatting{' '}
+        <span className="ml-1.5 text-xs font-normal text-fg-muted">
+          Question numbering and answerable parts
+        </span>
+      </summary>
+      <div className="mt-4 space-y-5 border-t border-border-subtle pt-4">
+        <p className="text-xs text-fg-muted">Most teachers can keep these recommended defaults.</p>
+
+        <fieldset id="subjective-part-layout" className="space-y-2.5" tabIndex={-1}>
+          <legend className="text-xs font-bold uppercase tracking-wider text-fg-secondary">
+            Question numbering style
+          </legend>
+          <p className="text-xs text-fg-muted">
+            Choose how parts are numbered inside each main question.
+          </p>
+          <div
+            className="grid grid-cols-1 gap-2.5 sm:grid-cols-2"
+            role="radiogroup"
+            aria-label="Question numbering style"
+          >
+            {[
+              { value: 'lettered', title: 'Letters', detail: '1(a), 1(b), 1(c)' },
+              {
+                value: 'nested',
+                title: 'Letters + Roman numerals',
+                detail: '1(a)(i), 1(a)(ii), 1(b)(i)',
+              },
+            ].map((opt) => (
+              <label
+                key={opt.value}
+                className={cn(
+                  'flex cursor-pointer items-start gap-2.5 rounded-[var(--radius-md)] border p-3 transition-colors',
+                  partLayout === opt.value
+                    ? 'border-accent bg-accent-soft'
+                    : 'border-border-subtle bg-surface-sunken/50 hover:bg-surface-raised'
+                )}
+              >
+                <input
+                  type="radio"
+                  name="subjective-part-layout"
+                  value={opt.value}
+                  checked={partLayout === opt.value}
+                  onChange={() => {
+                    setPartLayout(opt.value);
+                    playSelect?.();
+                  }}
+                  className="mt-1 accent-[var(--accent-primary)]"
+                />
+                <span className="text-sm">
+                  <strong className="block font-semibold text-fg-primary">{opt.title}</strong>
+                  <small className="block text-xs text-fg-muted">{opt.detail}</small>
+                </span>
+              </label>
+            ))}
           </div>
-        )}
-        {resolvedSubquestionCount && (
-          <small>Each of the {quantity} main questions will contain {resolvedSubquestionCount} answerable parts.</small>
-        )}
-      </fieldset>
+          <div
+            className="rounded-[var(--radius-md)] border border-border-subtle bg-surface-sunken px-3.5 py-2.5 font-mono text-xs text-fg-secondary"
+            aria-live="polite"
+          >
+            <span className="mb-1 block font-sans text-[10px] font-bold uppercase tracking-wider text-fg-muted">
+              Preview
+            </span>
+            <p>1. {partLayout === 'nested' ? '(a)  (i)  (ii)  (b)  (i)  (ii)' : '(a)  (b)  (c)'}</p>
+            <p>2. {partLayout === 'nested' ? '(a)  (i)  (ii)  (b)  (i)  (ii)' : '(a)  (b)  (c)'}</p>
+          </div>
+        </fieldset>
+
+        <fieldset id="subjective-subquestion-pattern" className="space-y-2.5" tabIndex={-1}>
+          <legend className="text-xs font-bold uppercase tracking-wider text-fg-secondary">
+            Answerable parts in each main question
+          </legend>
+          <p className="text-xs text-fg-muted">
+            Choose how many answerable parts sit inside each numbered question.
+          </p>
+          <div
+            className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3"
+            role="radiogroup"
+            aria-label="Answerable parts in each main question"
+          >
+            {[
+              {
+                value: 'auto',
+                title: 'Let the generator decide',
+                detail: 'Varies the parts to suit the topic',
+              },
+              { value: '2', title: '2 per question', detail: 'A shorter structure' },
+              { value: '3', title: '3 per question', detail: 'A balanced structure' },
+              { value: '4', title: '4 per question', detail: 'More practice within each question' },
+              { value: 'custom', title: 'Custom', detail: 'Choose 2 to 12 per question' },
+            ].map((option) => (
+              <label
+                key={option.value}
+                className={cn(
+                  'flex cursor-pointer items-start gap-2.5 rounded-[var(--radius-md)] border p-3 transition-colors',
+                  subquestionPattern === option.value
+                    ? 'border-accent bg-accent-soft'
+                    : 'border-border-subtle bg-surface-sunken/50 hover:bg-surface-raised'
+                )}
+              >
+                <input
+                  type="radio"
+                  name="subjective-subquestion-pattern"
+                  value={option.value}
+                  checked={subquestionPattern === option.value}
+                  onChange={() => {
+                    setSubquestionPattern(option.value);
+                    playSelect?.();
+                  }}
+                  className="mt-1 accent-[var(--accent-primary)]"
+                />
+                <span className="text-sm">
+                  <strong className="block font-semibold text-fg-primary">{option.title}</strong>
+                  <small className="block text-xs text-fg-muted">{option.detail}</small>
+                </span>
+              </label>
+            ))}
+          </div>
+
+          {subquestionPattern === 'custom' && (
+            <div className="max-w-xs space-y-1.5 pt-1">
+              <label
+                htmlFor="custom-subquestion-count"
+                className="block text-xs font-semibold text-fg-secondary"
+              >
+                Answerable parts in each main question
+              </label>
+              <Input
+                ref={customSubquestionCountRef}
+                id="custom-subquestion-count"
+                type="number"
+                min="2"
+                max="12"
+                step="1"
+                value={customSubquestionCount}
+                error={showQuantityError && !subquestionPatternValid}
+                aria-describedby="custom-subquestion-count-hint"
+                onChange={(event) => setCustomSubquestionCount(event.target.value)}
+              />
+              <small
+                id="custom-subquestion-count-hint"
+                className={cn(
+                  'block text-xs',
+                  showQuantityError && !subquestionPatternValid
+                    ? 'font-medium text-danger'
+                    : 'text-fg-muted'
+                )}
+              >
+                {subquestionPatternValid
+                  ? 'Choose a whole number from 2 to 12.'
+                  : 'Enter a whole number from 2 to 12.'}
+              </small>
+            </div>
+          )}
+
+          {resolvedSubquestionCount && (
+            <small className="block text-xs text-fg-muted">
+              Each of the {quantity} main questions will contain {resolvedSubquestionCount}{' '}
+              answerable parts.
+            </small>
+          )}
+        </fieldset>
+      </div>
     </details>
   );
 }
@@ -126,34 +254,56 @@ export default function QuestionOptionsStep({
 
   useEffect(() => {
     if (quantityValidationAttempt <= 0 || !showQuantityError) return;
-    if (questionFormat === 'subjective' && !subquestionPatternValid) customSubquestionCountRef.current?.focus();
-    else if (!quantityValid) questionCountRef.current?.focus();
-    else if (!bloomValid) document.getElementById('question-bloom')?.focus();
-  }, [quantityValidationAttempt, showQuantityError, quantityValid, bloomValid, questionFormat, subquestionPatternValid]);
+    if (questionFormat === 'subjective' && !subquestionPatternValid) {
+      customSubquestionCountRef.current?.focus();
+    } else if (!quantityValid) {
+      questionCountRef.current?.focus();
+    } else if (!bloomValid) {
+      document.getElementById('question-bloom')?.focus();
+    }
+  }, [
+    quantityValidationAttempt,
+    showQuantityError,
+    quantityValid,
+    bloomValid,
+    questionFormat,
+    subquestionPatternValid,
+  ]);
 
   const selectedBlooms = normalizeBloomLevels(bloom);
   const optionsAreDefault = areQuestionOptionsDefault({
-    questionFormat, quantity, difficulty, bloom, defaultQuestionQuantity,
+    questionFormat,
+    quantity,
+    difficulty,
+    bloom,
+    defaultQuestionQuantity,
   });
   const showBloomError = (showQuantityError || bloomTouched) && !bloomValid;
-  const toggleBloom = (level) => {
+
+  const toggleBloom = (lvl) => {
     setBloomTouched(true);
-    const isSelected = selectedBlooms.includes(level);
+    const isSelected = selectedBlooms.includes(lvl);
     const next = isSelected
-      ? selectedBlooms.filter((item) => item !== level)
-      : [...selectedBlooms, level].sort((a, b) => a - b);
+      ? selectedBlooms.filter((item) => item !== lvl)
+      : [...selectedBlooms, lvl].sort((a, b) => a - b);
     setBloom(next);
     playSelect?.();
   };
 
   const renderThinkingSkillField = () => (
-    <div className="public-questions-bloom-field">
-      <span className="public-questions-field-label" id="question-bloom-label">
-        Thinking skills · choose at least one <span className={`public-questions-required-marker${bloomValid ? ' is-filled' : ''}`} aria-hidden="true">*</span>
+    <div className="space-y-2.5">
+      <span
+        className="block text-xs font-bold uppercase tracking-wider text-fg-secondary"
+        id="question-bloom-label"
+      >
+        Thinking skills · choose at least one{' '}
+        <span className={bloomValid ? 'text-accent' : 'text-danger'} aria-hidden="true">
+          *
+        </span>
       </span>
       <div
         id="question-bloom"
-        className="public-questions-bloom-grid"
+        className="grid grid-cols-1 gap-3 sm:grid-cols-2"
         role="group"
         aria-labelledby="question-bloom-label"
         aria-describedby={showBloomError ? 'question-bloom-hint' : undefined}
@@ -166,22 +316,39 @@ export default function QuestionOptionsStep({
             <button
               key={value}
               type="button"
-              className={`public-questions-bloom-chip${isSelected ? ' is-selected' : ''}`}
               aria-pressed={isSelected}
               title={BLOOM_HELP[numericValue]}
               onClick={() => toggleBloom(numericValue)}
+              className={cn(
+                'flex items-start justify-between gap-3 rounded-2xl border-2 p-3.5 text-left transition-all active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-accent',
+                isSelected
+                  ? 'border-accent border-b-4 bg-accent-soft text-fg-primary shadow-sm'
+                  : 'border-border-subtle border-b-[3px] bg-surface-raised text-fg-secondary hover:border-accent/40 hover:bg-surface-raised/80'
+              )}
             >
-              <span className="public-questions-bloom-chip-title">
-                {isSelected && <Check size={14} strokeWidth={2.8} aria-hidden="true" />}
-                <span>{label}</span>
+              <div className="space-y-0.5">
+                <span className="block font-display text-sm font-bold text-fg-primary">
+                  {label}
+                </span>
+                <span className="block text-xs text-fg-muted">{BLOOM_HELP[numericValue]}</span>
+              </div>
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors',
+                  isSelected
+                    ? 'border-accent bg-accent text-fg-inverse'
+                    : 'border-border-subtle bg-surface-sunken text-transparent'
+                )}
+              >
+                <Check className="h-3 w-3" strokeWidth={3} />
               </span>
-              <span className="public-questions-bloom-chip-cue">{BLOOM_HELP[numericValue]}</span>
             </button>
           );
         })}
       </div>
       {showBloomError && (
-        <small id="question-bloom-hint" className="public-questions-field-error">
+        <small id="question-bloom-hint" className="block text-xs font-medium text-danger">
           Select one or more thinking skills to continue.
         </small>
       )}
@@ -189,11 +356,16 @@ export default function QuestionOptionsStep({
   );
 
   const renderDifficultyField = () => (
-    <div className="public-questions-option-col">
-      <span className="public-questions-field-label" id="question-difficulty-label">Difficulty</span>
+    <div className="space-y-2.5">
+      <span
+        className="block text-xs font-bold uppercase tracking-wider text-fg-secondary"
+        id="question-difficulty-label"
+      >
+        Difficulty
+      </span>
       <div
         id="question-difficulty"
-        className="public-questions-segmented"
+        className="inline-flex flex-wrap gap-1.5 rounded-2xl border-2 border-border-subtle bg-surface-sunken p-1.5"
         role="radiogroup"
         aria-labelledby="question-difficulty-label"
         aria-describedby="question-difficulty-hint"
@@ -207,68 +379,104 @@ export default function QuestionOptionsStep({
               type="button"
               role="radio"
               aria-checked={isSelected}
-              className={`public-questions-segment-btn${isSelected ? ' is-selected' : ''}`}
-              onClick={() => { setDifficulty(value); playSelect?.(); }}
+              onClick={() => {
+                setDifficulty(value);
+                playSelect?.();
+              }}
+              className={cn(
+                'min-h-9 rounded-xl border-2 px-4 py-1.5 text-sm font-bold transition-all active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-accent',
+                isSelected
+                  ? 'border-accent border-b-[3px] bg-accent text-fg-inverse shadow-sm'
+                  : 'border-transparent text-fg-muted hover:bg-surface-raised hover:text-fg-primary'
+              )}
             >
-              <span>{label}</span>
+              {label}
             </button>
           );
         })}
       </div>
-      <small id="question-difficulty-hint">{DIFFICULTY_HELP[difficulty]}</small>
+      <small id="question-difficulty-hint" className="block text-xs text-fg-muted">
+        {DIFFICULTY_HELP[difficulty]}
+      </small>
     </div>
   );
 
   const numericQuantity = Math.max(1, Number(quantity) || 1);
-  const selectedFormatOption = RESPONSE_TYPE_OPTIONS.find((opt) => opt.value === questionFormat) || RESPONSE_TYPE_OPTIONS[0];
+  const selectedFormatOption =
+    RESPONSE_TYPE_OPTIONS.find((opt) => opt.value === questionFormat) || RESPONSE_TYPE_OPTIONS[0];
 
   return (
-    <>
-      <div className="public-questions-section-heading public-questions-options-heading">
-        <div>
-          <h2 ref={headingRef} tabIndex={-1}>{questionFormat === 'subjective' ? 'Choose your assessment shape' : 'Set your question options'}</h2>
-          <p>{questionFormat === 'subjective'
+    <motion.div
+      variants={fadeSlideUp}
+      initial="initial"
+      animate="animate"
+      className="space-y-6"
+    >
+      <div className="space-y-1">
+        <h2
+          ref={headingRef}
+          tabIndex={-1}
+          className="font-display text-xl font-bold tracking-tight text-fg-primary focus:outline-none sm:text-2xl"
+        >
+          {questionFormat === 'subjective' ? 'Choose your assessment shape' : 'Set your question options'}
+        </h2>
+        <p className="text-sm text-fg-muted">
+          {questionFormat === 'subjective'
             ? 'Choose a starting point; you can adjust formatting later.'
-            : 'Choose response type, count, difficulty, and thinking skills.'}</p>
-        </div>
+            : 'Choose response type, count, difficulty, and thinking skills.'}
+        </p>
       </div>
 
       {target && (
-        <div className="public-questions-context public-questions-context--compact">
-          <ClipboardList size={17} aria-hidden="true" />
-          <div className="public-questions-context-inline">
-            <strong>{target.code} · {target.subject} · {target.level}</strong>
-            <span className="public-questions-context-desc">{target.description}</span>
-            {mode === 'mock' && (
-              <span className="public-questions-context-count">({selectedIndicators.length} indicators)</span>
+        <Card>
+          <CardContent className="flex flex-wrap items-center justify-between gap-3 p-3.5">
+            <div className="flex min-w-0 items-center gap-2.5 text-xs">
+              <ClipboardList className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+              <div className="min-w-0">
+                <strong className="block font-semibold text-fg-primary">
+                  {target.code} · {target.subject} · {target.level}
+                </strong>
+                <span className="line-clamp-1 text-fg-muted">{target.description}</span>
+                {mode === 'mock' && (
+                  <span className="text-accent">({selectedIndicators.length} indicators)</span>
+                )}
+              </div>
+            </div>
+            {(isSampleActive && onResetTopic ? onResetTopic : onChangeTopic) && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={isSampleActive && onResetTopic ? onResetTopic : onChangeTopic}
+                title="Change selected topic"
+              >
+                Change
+              </Button>
             )}
-          </div>
-          {(isSampleActive && onResetTopic ? onResetTopic : onChangeTopic) && (
-            <button
-              type="button"
-              className="public-questions-text-button"
-              onClick={isSampleActive && onResetTopic ? onResetTopic : onChangeTopic}
-              title="Change selected topic"
-            >
-              Change
-            </button>
-          )}
-        </div>
+          </CardContent>
+        </Card>
       )}
 
-      <div className="public-questions-fields">
-        <div className="public-questions-option-col">
-          <span className="public-questions-field-label" id="question-format-label">Response type</span>
+      <div className="space-y-6 rounded-[var(--radius-xl)] border-2 border-b-4 border-border-subtle bg-surface p-5 shadow-surface sm:p-6">
+        <div className="space-y-2.5">
+          <span
+            className="block text-xs font-bold uppercase tracking-wider text-fg-secondary"
+            id="question-format-label"
+          >
+            Response type
+          </span>
           <div
             id="question-format"
-            className="public-questions-segmented"
+            className="inline-flex flex-wrap gap-1.5 rounded-2xl border-2 border-border-subtle bg-surface-sunken p-1.5"
             role="radiogroup"
             aria-labelledby="question-format-label"
             aria-describedby="question-format-hint"
             tabIndex={-1}
           >
             {RESPONSE_TYPE_OPTIONS.map((option) => {
-              const available = option.isAvailable({ subjectiveAllowed });
+              const available = mode === 'upload' ? option.value === 'multiple_choice' : option.isAvailable({ subjectiveAllowed });
+              const lockedReason = mode === 'upload' && option.value === 'subjective'
+                ? 'Multiple choice only for uploaded materials'
+                : option.lockedReason;
               const isSelected = questionFormat === option.value;
               return (
                 <button
@@ -277,85 +485,174 @@ export default function QuestionOptionsStep({
                   role="radio"
                   aria-checked={isSelected}
                   disabled={!available}
-                  title={!available ? option.lockedReason : undefined}
-                  className={`public-questions-segment-btn${isSelected ? ' is-selected' : ''}${!available ? ' is-locked' : ''}`}
+                  title={!available ? lockedReason : undefined}
                   onClick={() => {
                     if (!available) return;
                     setQuestionFormat(option.value);
                     playSelect?.();
                   }}
+                  className={cn(
+                    'inline-flex min-h-9 items-center gap-1.5 rounded-xl border-2 px-4 py-1.5 text-sm font-bold transition-all active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50',
+                    isSelected
+                      ? 'border-accent border-b-[3px] bg-accent text-fg-inverse shadow-sm'
+                      : 'border-transparent text-fg-muted hover:bg-surface-raised hover:text-fg-primary'
+                  )}
                 >
-                  {!available && <Lock size={13} aria-hidden="true" />}
+                  {!available && <Lock className="h-3.5 w-3.5" aria-hidden="true" />}
                   <span>{option.label}</span>
                 </button>
               );
             })}
           </div>
-          <small id="question-format-hint">{selectedFormatOption.shortHint}</small>
+          <small id="question-format-hint" className="block text-xs text-fg-muted">
+            {selectedFormatOption.shortHint}
+          </small>
         </div>
 
         {questionFormat === 'subjective' ? (
-          <fieldset id="subjective-assessment-shape" className={`public-questions-subjective-range${showQuantityError && !quantityValid ? ' is-invalid' : ''}`} tabIndex={-1}>
-            <legend>Choose a starting point</legend>
-            <p>Each main question will be numbered from 1 to your chosen total.</p>
-            <div className="public-questions-subjective-range-options" role="radiogroup" aria-label="Main question range">
+          <fieldset
+            id="subjective-assessment-shape"
+            className="space-y-3 rounded-[var(--radius-lg)] border border-border-subtle bg-surface p-4"
+            tabIndex={-1}
+          >
+            <legend className="px-1 text-xs font-bold uppercase tracking-wider text-fg-secondary">
+              Choose a starting point
+            </legend>
+            <p className="text-xs text-fg-muted">
+              Each main question will be numbered from 1 to your chosen total.
+            </p>
+            <div
+              className="grid grid-cols-1 gap-2.5 sm:grid-cols-2"
+              role="radiogroup"
+              aria-label="Main question range"
+            >
               {subjectiveQuestionSuggestions.map((value) => {
-                const preset = value === 5
-                  ? { title: 'Quick check', duration: 'About 20 minutes' }
-                  : value === 10
+                const preset =
+                  value === 5
+                    ? { title: 'Quick check', duration: 'About 20 minutes' }
+                    : value === 10
                     ? { title: 'Standard class test', duration: 'About 40 minutes' }
                     : { title: 'End-of-topic assessment', duration: 'About 60 minutes' };
+                const selected = !customQuestionRange && Number(quantity) === value;
                 return (
-                <label key={value} className={!customQuestionRange && Number(quantity) === value ? 'is-selected' : ''}>
-                  <input type="radio" name="subjective-question-range" value={value}
-                    checked={!customQuestionRange && Number(quantity) === value}
-                    onChange={() => {
-                      setQuantity(value);
-                      setQuantityEdited(true);
-                      setCustomQuestionRange(false);
-                      playSelect?.();
-                    }} />
-                  <span><strong>{preset.title}</strong><small>{value} questions · {preset.duration}</small></span>
-                </label>
+                  <label
+                    key={value}
+                    className={cn(
+                      'flex cursor-pointer items-start gap-2.5 rounded-[var(--radius-md)] border p-3 transition-colors',
+                      selected
+                        ? 'border-accent bg-accent-soft'
+                        : 'border-border-subtle bg-surface-sunken/50 hover:bg-surface-raised'
+                    )}
+                  >
+                    <input
+                      type="radio"
+                      name="subjective-question-range"
+                      value={value}
+                      checked={selected}
+                      onChange={() => {
+                        setQuantity(value);
+                        setQuantityEdited(true);
+                        setCustomQuestionRange(false);
+                        playSelect?.();
+                      }}
+                      className="mt-1 accent-[var(--accent-primary)]"
+                    />
+                    <span className="text-sm">
+                      <strong className="block font-semibold text-fg-primary">{preset.title}</strong>
+                      <small className="block text-xs text-fg-muted">
+                        {value} questions · {preset.duration}
+                      </small>
+                    </span>
+                  </label>
                 );
               })}
-              <label className={customQuestionRange || !subjectiveQuestionSuggestions.includes(Number(quantity)) ? 'is-selected' : ''}>
-                <input type="radio" name="subjective-question-range" value="custom"
-                  checked={customQuestionRange || !subjectiveQuestionSuggestions.includes(Number(quantity))}
-                  onChange={() => { setCustomQuestionRange(true); setQuantityEdited(true); playSelect?.(); }} />
-                <span><strong>Custom</strong><small>Choose your question count</small></span>
+
+              <label
+                className={cn(
+                  'flex cursor-pointer items-start gap-2.5 rounded-[var(--radius-md)] border p-3 transition-colors',
+                  customQuestionRange || !subjectiveQuestionSuggestions.includes(Number(quantity))
+                    ? 'border-accent bg-accent-soft'
+                    : 'border-border-subtle bg-surface-sunken/50 hover:bg-surface-raised'
+                )}
+              >
+                <input
+                  type="radio"
+                  name="subjective-question-range"
+                  value="custom"
+                  checked={
+                    customQuestionRange || !subjectiveQuestionSuggestions.includes(Number(quantity))
+                  }
+                  onChange={() => {
+                    setCustomQuestionRange(true);
+                    setQuantityEdited(true);
+                    playSelect?.();
+                  }}
+                  className="mt-1 accent-[var(--accent-primary)]"
+                />
+                <span className="text-sm">
+                  <strong className="block font-semibold text-fg-primary">Custom</strong>
+                  <small className="block text-xs text-fg-muted">Choose your question count</small>
+                </span>
               </label>
             </div>
+
             {(customQuestionRange || !subjectiveQuestionSuggestions.includes(Number(quantity))) && (
-              <div className={`public-questions-required-field${showQuantityError && !quantityValid ? ' is-invalid' : ''}`}>
-                <label htmlFor="question-count">Number of main questions</label>
-                <div className="public-questions-custom-range-input">
-                  <input ref={questionCountRef} id="question-count" type="number" min="1" max="40" step="1" value={quantity}
-                    aria-invalid={showQuantityError && !quantityValid} aria-describedby="question-count-hint"
-                    onChange={(event) => {
-                      let value = event.target.value;
-                      if (value !== '' && Number(value) > 40) value = '40';
-                      setQuantity(value);
-                      setCustomQuestionRange(true);
-                      setQuantityEdited(true);
-                    }} />
-                </div>
+              <div className="max-w-xs space-y-1.5 pt-1">
+                <label
+                  htmlFor="question-count"
+                  className="block text-xs font-semibold text-fg-secondary"
+                >
+                  Number of main questions
+                </label>
+                <Input
+                  ref={questionCountRef}
+                  id="question-count"
+                  type="number"
+                  min="1"
+                  max="40"
+                  step="1"
+                  value={quantity}
+                  error={showQuantityError && !quantityValid}
+                  aria-describedby="question-count-hint"
+                  onChange={(event) => {
+                    let value = event.target.value;
+                    if (value !== '' && Number(value) > 40) value = '40';
+                    setQuantity(value);
+                    setCustomQuestionRange(true);
+                    setQuantityEdited(true);
+                  }}
+                />
               </div>
             )}
-            <small id="question-count-hint" className={showQuantityError && !quantityValid ? 'public-questions-field-error' : ''}>
-              {!quantityInRange ? 'Choose between 1 and 40 main questions.' : `The paper will contain Questions 1–${quantity}.`}
+
+            <small
+              id="question-count-hint"
+              className={cn(
+                'block text-xs',
+                showQuantityError && !quantityValid ? 'font-medium text-danger' : 'text-fg-muted'
+              )}
+            >
+              {!quantityInRange
+                ? 'Choose between 1 and 40 main questions.'
+                : `The paper will contain Questions 1–${quantity}.`}
             </small>
           </fieldset>
         ) : (
-          <div className={`public-questions-option-col public-questions-required-field${showQuantityError && !quantityValid ? ' is-invalid' : ''}`}>
-            <label htmlFor="question-count">
-              Number of questions <span className={`public-questions-required-marker${quantityValid ? ' is-filled' : ''}`} aria-hidden="true">*</span>
+          <div className="space-y-2">
+            <label
+              htmlFor="question-count"
+              className="block text-xs font-bold uppercase tracking-wider text-fg-secondary"
+            >
+              Number of questions{' '}
+              <span className={quantityValid ? 'text-accent' : 'text-danger'} aria-hidden="true">
+                *
+              </span>
             </label>
-            <div className="public-questions-count-row">
-              <div className="public-questions-stepper">
-                <button
-                  type="button"
-                  className="public-questions-stepper-btn"
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="inline-flex items-center rounded-2xl border-2 border-b-[3px] border-border-subtle bg-surface-sunken p-1">
+                <Button
+                  variant="ghost"
+                  size="icon"
                   aria-label="Decrease question count"
                   disabled={numericQuantity <= 1}
                   onClick={() => {
@@ -364,8 +661,8 @@ export default function QuestionOptionsStep({
                     playSelect?.();
                   }}
                 >
-                  <Minus size={14} aria-hidden="true" />
-                </button>
+                  <Minus className="h-4 w-4" aria-hidden="true" />
+                </Button>
                 <input
                   ref={questionCountRef}
                   id="question-count"
@@ -383,10 +680,11 @@ export default function QuestionOptionsStep({
                     setQuantity(value);
                     setQuantityEdited(true);
                   }}
+                  className="w-14 bg-transparent text-center font-mono text-base font-bold text-fg-primary focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                 />
-                <button
-                  type="button"
-                  className="public-questions-stepper-btn"
+                <Button
+                  variant="ghost"
+                  size="icon"
                   aria-label="Increase question count"
                   disabled={numericQuantity >= 40}
                   onClick={() => {
@@ -395,32 +693,58 @@ export default function QuestionOptionsStep({
                     playSelect?.();
                   }}
                 >
-                  <Plus size={14} aria-hidden="true" />
-                </button>
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                </Button>
               </div>
-              <div className="public-questions-presets" role="group" aria-label="Quick question counts">
-                {[5, 10, 20, 40].map((value) => (
-                  <button
-                    type="button"
-                    key={value}
-                    aria-label={`${value} questions`}
-                    aria-pressed={Number(quantity) === value}
-                    className={Number(quantity) === value ? 'selected' : ''}
-                    onClick={() => { setQuantity(value); setQuantityEdited(true); playSelect?.(); }}
-                  >
-                    {value}
-                  </button>
-                ))}
+
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Quick question counts">
+                {[5, 10, 20, 40].map((value) => {
+                  const selected = Number(quantity) === value;
+                  return (
+                    <button
+                      key={value}
+                      type="button"
+                      aria-label={`${value} questions`}
+                      aria-pressed={selected}
+                      onClick={() => {
+                        setQuantity(value);
+                        setQuantityEdited(true);
+                        playSelect?.();
+                      }}
+                      className={cn(
+                        'min-h-[38px] min-w-[44px] rounded-xl border-2 px-3.5 py-1.5 font-mono text-sm font-bold transition-all active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-accent',
+                        selected
+                          ? 'border-accent border-b-4 bg-accent text-fg-inverse shadow-sm'
+                          : 'border-border-subtle border-b-[3px] bg-surface-raised text-fg-primary hover:border-accent/50'
+                      )}
+                    >
+                      {value}
+                    </button>
+                  );
+                })}
               </div>
             </div>
+
             {(showQuantityError && !quantityValid) || mode === 'mock' ? (
-              <small id="question-count-hint" className={showQuantityError && !quantityValid ? 'public-questions-field-error' : ''}>
-                {!quantityInRange ? 'Enter a whole number between 1 and 40.' : !quantityValid
+              <small
+                id="question-count-hint"
+                className={cn(
+                  'block text-xs',
+                  showQuantityError && !quantityValid ? 'font-medium text-danger' : 'text-fg-muted'
+                )}
+              >
+                {!quantityInRange
+                  ? 'Enter a whole number between 1 and 40.'
+                  : !quantityValid
                   ? `Choose at least ${selectedIndicators.length} questions, one for each selected indicator.`
-                  : `Suggested: ${suggestedQuantity} for ${selectedIndicators.length} selected indicator${selectedIndicators.length === 1 ? '' : 's'}.`}
+                  : `Suggested: ${suggestedQuantity} for ${selectedIndicators.length} selected indicator${
+                      selectedIndicators.length === 1 ? '' : 's'
+                    }.`}
               </small>
             ) : (
-              <small id="question-count-hint">1 to 40 questions.</small>
+              <small id="question-count-hint" className="block text-xs text-fg-muted">
+                1 to 40 questions.
+              </small>
             )}
           </div>
         )}
@@ -445,35 +769,48 @@ export default function QuestionOptionsStep({
         )}
 
         {questionFormat === 'subjective' ? (
-          <details className="public-questions-advanced-options" open={advancedOptionsOpen}
-            onToggle={(event) => setAdvancedOptionsOpen?.(event.currentTarget.open)}>
-            <summary>More assessment options <span>Thinking skill and difficulty</span></summary>
-            <p>Optional refinements for the overall thinking demand and challenge level.</p>
-            <div className="public-questions-advanced-fields">
+          <details
+            className="rounded-[var(--radius-lg)] border border-border-subtle bg-surface p-4"
+            open={advancedOptionsOpen}
+            onToggle={(event) => setAdvancedOptionsOpen?.(event.currentTarget.open)}
+          >
+            <summary className="cursor-pointer list-none font-display text-sm font-semibold text-fg-primary">
+              More assessment options{' '}
+              <span className="ml-1.5 text-xs font-normal text-fg-muted">
+                Thinking skill and difficulty
+              </span>
+            </summary>
+            <div className="mt-4 space-y-5 border-t border-border-subtle pt-4">
+              <p className="text-xs text-fg-muted">
+                Optional refinements for the overall thinking demand and challenge level.
+              </p>
               {renderDifficultyField()}
               {renderThinkingSkillField()}
             </div>
           </details>
         ) : (
-          <>
+          <div className="space-y-6">
             {renderDifficultyField()}
             {renderThinkingSkillField()}
-          </>
+          </div>
         )}
       </div>
 
       {onResetOptions && (
-        <div className="public-questions-options-reset">
-          <button
-            type="button"
-            className="public-questions-text-button public-questions-options-reset-button"
+        <div className="flex justify-end">
+          <Button
+            variant="ghost"
+            size="sm"
             disabled={optionsAreDefault}
-            onClick={() => { setBloomTouched(false); onResetOptions(); }}
+            onClick={() => {
+              setBloomTouched(false);
+              onResetOptions();
+            }}
           >
             Reset question options
-          </button>
+          </Button>
         </div>
       )}
-    </>
+    </motion.div>
   );
 }

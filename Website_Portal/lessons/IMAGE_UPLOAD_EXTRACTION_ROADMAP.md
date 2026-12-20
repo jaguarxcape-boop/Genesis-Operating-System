@@ -63,11 +63,11 @@ The original schedule assumed a January 11, 2027 kickoff, one full-time engineer
 
 Verified in [document_source.py](./document_source.py) and the upload component:
 
-- Up to **2 PDF/DOCX documents** and **10 JPG/PNG images** per request.
+- Up to **2 PDF/DOCX documents** and **20 JPG/PNG images** per request.
 - Up to **10 MB per file**.
 - PDFs are limited to **25 pages**.
 - Combined extracted text is limited to **100,000 characters**.
-- Vision processing is capped at **10 images** and has a **75-second** request budget.
+- Vision processing is capped at **20 images** and has a **75-second** request budget.
 - Standalone JPG/PNG files are read through the configured vision service. PDF text-layer content and DOCX text content are parsed by the application.
 - Scanned/image-only PDFs and pictures embedded inside PDFs or DOCX files are **not extracted as images** today. Upload those pages as standalone JPG/PNG files instead.
 - Extracted text and per-file results are draft data. Original uploaded image files are retained in browser IndexedDB as requested; they are not attached to the generated lesson plan.
@@ -366,7 +366,7 @@ No new decisions about image-removal behavior are required for this plan.
 
 - Valid and invalid type/extension combinations; empty, corrupt, encrypted, and oversized files.
 - PDF page limits, DOCX archive limits, image pixel limits, and combined extracted-text limits.
-- Mixed batches at the limits: 2 documents plus 10 images; reject an 11th image or third document.
+- Mixed batches at the limits: 2 documents plus 20 images; reject a 21st image or third document.
 - One failed image does not discard successful extraction results; retry and replacement affect only that image.
 - Deleting one source removes only its extracted content and stored image, leaving other sources intact.
 - Image remains available in browser storage after extraction and after a page refresh; clearing one indicator does not remove another indicator's images.

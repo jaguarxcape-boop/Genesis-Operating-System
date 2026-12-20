@@ -1,21 +1,28 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
+import { motion } from 'framer-motion';
 import { ArrowRight, BookOpen, LoaderCircle } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { fetchCurriculumCatalog, fetchCurriculumTree } from '../../../api/public/lessons';
-import './LessonPlansLanding.css';
+import { Button } from '../../../components/ui/Button';
+import { Badge } from '../../../components/ui/Badge';
+import { Card, CardContent } from '../../../components/ui/Card';
+import { EmptyState } from '../../../components/ui/EmptyState';
+import { fadeSlideUp, staggerContainer, staggerItem } from '../../../motion/presets';
 import CurriculumTrustNotice from './CurriculumTrustNotice';
 
-const unslug = (value) => String(value)
-  .split('-')
-  .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-  .join(' ');
+const unslug = (value) =>
+  String(value)
+    .split('-')
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(' ');
 
-const slug = (value) => String(value)
-  .trim()
-  .toLowerCase()
-  .replace(/[^a-z0-9]+/g, '-')
-  .replace(/^-|-$/g, '');
+const slug = (value) =>
+  String(value)
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
 
 export default function CurriculumLessonPlans() {
   const { level, subject } = useParams();
@@ -25,8 +32,8 @@ export default function CurriculumLessonPlans() {
 
   const pair = useMemo(() => {
     if (!catalog?.pairs) return null;
-    return catalog.pairs.find((item) =>
-      slug(item.level) === level && slug(item.subject) === subject
+    return catalog.pairs.find(
+      (item) => slug(item.level) === level && slug(item.subject) === subject
     );
   }, [catalog, level, subject]);
 
@@ -37,8 +44,8 @@ export default function CurriculumLessonPlans() {
       .then((data) => {
         if (!active) return;
         setCatalog(data);
-        const match = data.pairs?.find((item) =>
-          slug(item.level) === level && slug(item.subject) === subject
+        const match = data.pairs?.find(
+          (item) => slug(item.level) === level && slug(item.subject) === subject
         );
         if (!match) return;
         return fetchCurriculumTree({ subject: match.subject, level: match.level });
@@ -63,7 +70,7 @@ export default function CurriculumLessonPlans() {
   const indicatorCount = tree?.meta?.indicators_count ?? pair?.meta?.indicators_count ?? 0;
 
   return (
-    <div className="lesson-plans-page curriculum-lesson-plans-page">
+    <div className="min-h-dvh bg-canvas text-fg-primary">
       <Helmet>
         <title>{title}</title>
         <meta
@@ -77,104 +84,179 @@ export default function CurriculumLessonPlans() {
         <meta property="og:title" content={title} />
       </Helmet>
 
-      <header className="lesson-plans-nav">
-        <Link to="/lesson-plans" className="lesson-plans-brand">
-          Ghana Lesson Plans
-        </Link>
-        <Link to="/plan" className="lesson-plans-primary-action">
-          Generate a plan
-          <ArrowRight size={18} aria-hidden="true" />
-        </Link>
+      <header className="sticky top-0 z-30 border-b border-border-subtle bg-surface/90 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+          <Link
+            to="/lesson-plans"
+            className="font-display text-base font-bold tracking-tight text-fg-primary hover:text-accent"
+          >
+            Ghana Lesson Plans
+          </Link>
+          <Button asChild size="sm">
+            <Link to="/plan">
+              <span>Generate a plan</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </Button>
+        </div>
       </header>
 
-      <main>
-        <section className="curriculum-detail-hero">
-          <div className="lesson-plans-eyebrow">{displayLevel} curriculum</div>
-          <h1>{displaySubject} lesson plans for {displayLevel}</h1>
-          <p>
-            Build Ghana NaCCA-aligned weekly lesson plans using the official strands and
-            learning indicators available for {displayLevel} {displaySubject}.
+      <main className="mx-auto max-w-6xl space-y-10 px-4 py-10 sm:px-6">
+        <motion.section
+          variants={fadeSlideUp}
+          initial="initial"
+          animate="animate"
+          className="space-y-4"
+        >
+          <Badge variant="accent">{displayLevel} curriculum</Badge>
+          <h1 className="font-display text-3xl font-bold tracking-tight text-fg-primary sm:text-4xl">
+            {displaySubject} lesson plans for {displayLevel}
+          </h1>
+          <p className="max-w-2xl text-base leading-relaxed text-fg-secondary">
+            Build Ghana NaCCA-aligned weekly lesson plans using the official strands and learning
+            indicators available for {displayLevel} {displaySubject}.
           </p>
-          <Link to="/plan" className="lesson-plans-primary-action">
-            Create a {displaySubject} lesson plan
-            <ArrowRight size={19} aria-hidden="true" />
-          </Link>
+          <div>
+            <Button asChild size="lg">
+              <Link to="/plan">
+                <span>Create a {displaySubject} lesson plan</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </Button>
+          </div>
+        </motion.section>
+
+        <section
+          aria-label="Curriculum summary"
+          className="grid grid-cols-1 gap-4 sm:grid-cols-3"
+        >
+          <Card>
+            <CardContent className="p-5">
+              <strong className="block font-display text-2xl font-bold text-accent">
+                {strands.length || pair?.meta?.strands_count || 0}
+              </strong>
+              <span className="text-xs font-medium text-fg-muted">Curriculum strands</span>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-5">
+              <strong className="block font-display text-2xl font-bold text-accent">
+                {indicatorCount}
+              </strong>
+              <span className="text-xs font-medium text-fg-muted">Learning indicators</span>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-5">
+              <strong className="block font-display text-2xl font-bold text-accent">
+                {tree?.meta?.sub_strands_count ?? pair?.meta?.sub_strands_count ?? 0}
+              </strong>
+              <span className="text-xs font-medium text-fg-muted">Sub-strands</span>
+            </CardContent>
+          </Card>
         </section>
 
-        <section className="curriculum-detail-summary" aria-label="Curriculum summary">
+        <section className="space-y-5">
           <div>
-            <strong>{strands.length || pair?.meta?.strands_count || 0}</strong>
-            <span>Curriculum strands</span>
-          </div>
-          <div>
-            <strong>{indicatorCount}</strong>
-            <span>Learning indicators</span>
-          </div>
-          <div>
-            <strong>{tree?.meta?.sub_strands_count ?? pair?.meta?.sub_strands_count ?? 0}</strong>
-            <span>Sub-strands</span>
-          </div>
-        </section>
-
-        <section className="curriculum-detail-content">
-          <div className="curriculum-detail-heading">
-            <span>Curriculum coverage</span>
-            <h2>Available teaching areas</h2>
+            <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-accent">
+              Curriculum coverage
+            </span>
+            <h2 className="font-display text-2xl font-bold text-fg-primary">
+              Available teaching areas
+            </h2>
           </div>
 
           {!tree && !failed && (
-            <div className="lesson-plans-loading" role="status">
-              <LoaderCircle size={22} aria-hidden="true" />
-              Loading curriculum indicators
+            <div className="flex items-center gap-2 text-sm text-fg-muted" role="status">
+              <LoaderCircle className="h-5 w-5 animate-spin text-accent" aria-hidden="true" />
+              <span>Loading curriculum indicators</span>
             </div>
           )}
 
           {failed && (
-            <p className="curriculum-detail-empty">This curriculum page is temporarily unavailable.</p>
+            <EmptyState
+              title="Curriculum unavailable"
+              description="This curriculum page is temporarily unavailable."
+            />
           )}
 
           {tree && strands.length === 0 && (
-            <p className="curriculum-detail-empty">
-              This subject and level are available, but curriculum content has not been published yet.
-            </p>
+            <EmptyState
+              title="No published content yet"
+              description="This subject and level are available, but curriculum content has not been published yet."
+            />
           )}
 
-          {strands.map((strand) => (
-            <article key={strand.code || strand.id} className="curriculum-strand">
-              <div className="curriculum-strand-title">
-                <BookOpen size={20} aria-hidden="true" />
-                <div>
-                  <span>{strand.code}</span>
-                  <h3>{strand.name}</h3>
-                </div>
-              </div>
-              <div className="curriculum-sub-strands">
-                {strand.sub_strands.map((subStrand) => (
-                  <div key={subStrand.code || subStrand.id}>
-                    <strong>{subStrand.code}</strong>
-                    <span>{subStrand.name}</span>
-                    <small>
-                      {subStrand.content_standards.reduce(
-                        (count, standard) => count + standard.indicators.length,
-                        0
-                      )} indicators
-                    </small>
-                    <div className="curriculum-indicator-links">
-                      {subStrand.content_standards.flatMap((standard) => standard.indicators).map((indicator) => (
-                        <Link
-                          key={indicator.code}
-                          to={`/lesson-plans/${level}/${subject}/${indicator.code.replace(/\./g, '_')}`}
-                        >
-                          {indicator.code}
-                        </Link>
-                      ))}
+          <motion.div
+            variants={staggerContainer}
+            initial="initial"
+            animate="animate"
+            className="space-y-4"
+          >
+            {strands.map((strand) => (
+              <motion.article key={strand.code || strand.id} variants={staggerItem}>
+                <Card>
+                  <CardContent className="space-y-4 p-6">
+                    <div className="flex items-start gap-3">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-accent-soft text-accent">
+                        <BookOpen className="h-5 w-5" aria-hidden="true" />
+                      </div>
+                      <div>
+                        <span className="font-mono text-xs font-bold text-accent">
+                          {strand.code}
+                        </span>
+                        <h3 className="font-display text-lg font-semibold text-fg-primary">
+                          {strand.name}
+                        </h3>
+                      </div>
                     </div>
-                  </div>
-                ))}
-              </div>
-            </article>
-          ))}
+
+                    <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                      {strand.sub_strands.map((subStrand) => {
+                        const indicators = subStrand.content_standards.flatMap(
+                          (standard) => standard.indicators
+                        );
+                        return (
+                          <div
+                            key={subStrand.code || subStrand.id}
+                            className="space-y-2 rounded-[var(--radius-md)] border border-border-subtle bg-surface-sunken/50 p-4"
+                          >
+                            <div className="flex items-baseline justify-between gap-2">
+                              <strong className="font-mono text-xs font-bold text-accent">
+                                {subStrand.code}
+                              </strong>
+                              <small className="text-xs text-fg-muted">
+                                {indicators.length} indicators
+                              </small>
+                            </div>
+                            <span className="block text-sm font-medium text-fg-primary">
+                              {subStrand.name}
+                            </span>
+                            <div className="flex flex-wrap gap-1.5 pt-1">
+                              {indicators.map((indicator) => (
+                                <Link
+                                  key={indicator.code}
+                                  to={`/lesson-plans/${level}/${subject}/${indicator.code.replace(
+                                    /\./g,
+                                    '_'
+                                  )}`}
+                                  className="rounded-[var(--radius-sm)] border border-border-subtle bg-surface px-2 py-1 font-mono text-xs text-accent transition-colors hover:border-accent hover:bg-accent-soft"
+                                >
+                                  {indicator.code}
+                                </Link>
+                              ))}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.article>
+            ))}
+          </motion.div>
         </section>
+
         <CurriculumTrustNotice subject={displaySubject} level={displayLevel} />
       </main>
     </div>

@@ -47,6 +47,7 @@ import Step8ReviewGenerate from './CurriculumWizard/Step8ReviewGenerate';
 import { getSourceMaterialTypes } from './CurriculumWizard/sourceMaterialTypes';
 import ActionVerbPicker from './CurriculumWizard/ActionVerbPicker';
 import SharedCoverageOutcomes from './CurriculumWizard/SharedCoverageOutcomes';
+import { deduplicatePerformanceIndicators } from './performanceIndicatorDedupe';
 import {
   isCoverageOutcomeCountValid,
   isExemplarCoverageRequested,
@@ -272,6 +273,8 @@ export default function CurriculumSelector({
   onTreeLoaded,
   isGenerating,
   generateError,
+  reviewSetupTarget = null,
+  onClearReviewSetupTarget,
   generationProgress,
   onClearError,
   rateLimitBlocked = false,
@@ -360,6 +363,9 @@ export default function CurriculumSelector({
   });
   const [stepDirection, setStepDirection] = useState('forward');
   const activeStepRef = useRef(activeStep);
+  const handledReviewSetupRequestRef = useRef(null);
+  const reviewSetupTargetRef = useRef(reviewSetupTarget);
+  reviewSetupTargetRef.current = reviewSetupTarget;
 
   const [catalog, setCatalog] = useState(null);
   const [selectedSubject, setSelectedSubject] = useState(initialDraft?.selectedSubject || '');
@@ -425,6 +431,7 @@ export default function CurriculumSelector({
   );
   const [isDraftingPerformanceIndicators, setIsDraftingPerformanceIndicators] = useState(false);
   const [performanceIndicatorError, setPerformanceIndicatorError] = useState('');
+  const [performanceIndicatorNotice, setPerformanceIndicatorNotice] = useState(null);
   const [performanceIndicatorErrorAction, setPerformanceIndicatorErrorAction] = useState(null);
   const [performanceIndicatorRetryAfter, setPerformanceIndicatorRetryAfter] = useState(null);
   const [performanceIndicatorRateLimited, setPerformanceIndicatorRateLimited] = useState(false);
@@ -467,6 +474,7 @@ export default function CurriculumSelector({
   const [isAddingForCode, setIsAddingForCode] = useState(null);
   const [newPiText, setNewPiText] = useState('');
   const [editingIndicatorCode, setEditingIndicatorCode] = useState('');
+  const [savedEditorIndicatorCode, setSavedEditorIndicatorCode] = useState('');
   const [pendingIndicatorSwitch, setPendingIndicatorSwitch] = useState(null);
   const indicatorEditorDialogRef = useRef(null);
   const indicatorSwitchDialogRef = useRef(null);
@@ -492,7 +500,13 @@ export default function CurriculumSelector({
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     if (!dialog.open) dialog.showModal();
-    dialog.querySelector('button')?.focus();
+    const currentReviewTarget = reviewSetupTargetRef.current;
+    const reviewTargetMatches = currentReviewTarget?.indicatorCode === editingIndicatorCode;
+    const reviewTargetIndex = Math.max(0, Number(currentReviewTarget?.performanceIndicatorIndex || 1) - 1);
+    const reviewTargetInput = reviewTargetMatches
+      ? performanceIndicatorInputRefs.current.get(`${editingIndicatorCode}:item:${reviewTargetIndex}`)
+      : null;
+    (reviewTargetInput || dialog.querySelector('button'))?.focus();
 
     const desktopViewport = window.matchMedia('(min-width: 769px)');
     const handleViewportChange = (event) => {
@@ -1135,6 +1149,14 @@ export default function CurriculumSelector({
   ), [currentSubStrand]);
   const getIndicatorPi = (code) => targetPerformanceIndicator ? (targetPerformanceIndicator.split('\n---\n').find((block) => block.startsWith(`[${code}]\n`))?.slice(`[${code}]\n`.length) || '') : '';
   const setIndicatorPi = (code, value, keepEmpty = false) => {
+    const outcomeCount = String(value || '').split('\n').map((item) => item.trim()).filter(Boolean).length;
+    if (outcomeCount > 5) {
+      setPerformanceIndicatorNotice({
+        code,
+        message: 'Each curriculum indicator can have at most 5 performance indicators. Remove some before adding more.',
+      });
+      return;
+    }
     const blocks = targetPerformanceIndicator ? targetPerformanceIndicator.split('\n---\n') : [];
     const existing = blocks.findIndex((block) => block.startsWith(`[${code}]\n`));
     const newBlock = `[${code}]\n${value}`;
@@ -1162,7 +1184,15 @@ export default function CurriculumSelector({
     isCoverageOutcomeCountValid(currentLessonOutcomeInputs, currentExemplars);
 
   const setIndicatorPiList = useCallback((code, items) => {
-    const nextItems = items || [];
+    const nextItems = Array.isArray(items) ? items : [];
+    const substantiveItems = nextItems.filter((item) => typeof item === 'string' && item.trim());
+    if (substantiveItems.length > 5) {
+      setPerformanceIndicatorNotice({
+        code,
+        message: 'Each curriculum indicator can have at most 5 performance indicators. Remove some before adding more.',
+      });
+      return;
+    }
     setIndicatorPi(code, nextItems.join('\n'), nextItems.length > 0);
     if (!nextItems.length) {
       setCoverageOverrides((current) => {
@@ -1171,7 +1201,7 @@ export default function CurriculumSelector({
         return next;
       });
     }
-  }, [targetPerformanceIndicator]);
+  }, [targetPerformanceIndicator, setPerformanceIndicatorNotice]);
 
   const updateCoverageOverride = (code, key, value) => {
     setCoverageOverrides((current) => ({
@@ -1182,24 +1212,34 @@ export default function CurriculumSelector({
   };
 
   const addIndicatorPiItem = useCallback((code, text) => {
-    const trimmed = (text || '').trim();
-    if (!trimmed) return;
-    const current = getIndicatorPiList(code);
-    setIndicatorPiList(code, [...current, trimmed]);
-  }, [getIndicatorPiList, setIndicatorPiList]);
+    const additions = String(text || '').split('\n').map((item) => item.trim()).filter(Boolean);
+    if (!additions.length) return;
+    const current = getIndicatorPiList(code).map((item) => item.trim()).filter(Boolean);
+    if (current.length + additions.length > 5) {
+      setPerformanceIndicatorNotice({
+        code,
+        message: 'Each curriculum indicator can have at most 5 performance indicators. Remove some before adding more.',
+      });
+      return;
+    }
+    setIndicatorPiList(code, [...current, ...additions]);
+    setPerformanceIndicatorNotice(null);
+  }, [getIndicatorPiList, setIndicatorPiList, setPerformanceIndicatorNotice]);
 
   const removeIndicatorPiItem = useCallback((code, index) => {
     const current = getIndicatorPiList(code);
     const updated = current.filter((_, i) => i !== index);
     setIndicatorPiList(code, updated);
-  }, [getIndicatorPiList, setIndicatorPiList]);
+    setPerformanceIndicatorNotice(null);
+  }, [getIndicatorPiList, setIndicatorPiList, setPerformanceIndicatorNotice]);
 
   const updateIndicatorPiItem = useCallback((code, index, newText) => {
     const current = getIndicatorPiList(code);
     const updated = [...current];
     updated[index] = newText;
     setIndicatorPiList(code, updated);
-  }, [getIndicatorPiList, setIndicatorPiList]);
+    setPerformanceIndicatorNotice(null);
+  }, [getIndicatorPiList, setIndicatorPiList, setPerformanceIndicatorNotice]);
 
   const reorderIndicatorPiItems = useCallback((code, fromIndex, toIndex) => {
     const current = getIndicatorPiList(code);
@@ -1265,6 +1305,58 @@ export default function CurriculumSelector({
     });
   }, [currentSubStrand, selectedIndicatorCodes, getIndicatorPiList]);
 
+  useEffect(() => {
+    if (!reviewSetupTarget || handledReviewSetupRequestRef.current === reviewSetupTarget.requestId) return;
+    handledReviewSetupRequestRef.current = reviewSetupTarget.requestId;
+    goToStep(reviewSetupTarget.step || 6, { replace: true });
+
+    if (reviewSetupTarget.step !== 6) {
+      window.requestAnimationFrame(() => {
+        const step = wizardTopRef.current?.querySelector('.wizard-step-container');
+        step?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        step?.classList.add('wizard-review-target-highlight');
+        window.setTimeout(() => step?.classList.remove('wizard-review-target-highlight'), 2800);
+      });
+      onClearReviewSetupTarget?.();
+      return;
+    }
+
+    const code = selectedIndicatorCodes.includes(reviewSetupTarget.indicatorCode)
+      ? reviewSetupTarget.indicatorCode
+      : selectedIndicatorCodes[0];
+    const standard = (currentSubStrand?.content_standards || []).find((item) => (
+      (item.indicators || []).some((indicator) => indicator.code === code)
+    ));
+    if (!code || !standard) return;
+
+    setCollapsedStandardCodes((current) => ({ ...current, [standard.code]: false }));
+    const isMobile = window.matchMedia('(max-width: 768px)').matches;
+    if (isMobile) {
+      setActiveStandardCode(standard.code);
+    } else {
+      setEditingIndicatorCode(code);
+    }
+
+    if (!isMobile) {
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          const index = Math.max(0, Number(reviewSetupTarget.performanceIndicatorIndex || 1) - 1);
+          const input = performanceIndicatorInputRefs.current.get(`${code}:item:${index}`)
+            || performanceIndicatorInputRefs.current.get(`${code}:item:0`)
+            || performanceIndicatorInputRefs.current.get(`${code}:new`);
+          input?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          input?.focus({ preventScroll: true });
+        });
+      });
+    }
+  }, [
+    reviewSetupTarget,
+    goToStep,
+    currentSubStrand,
+    selectedIndicatorCodes,
+    onClearReviewSetupTarget,
+  ]);
+
   const handleDragStart = useCallback((e, code, index) => {
     dragRef.current = { code, index };
     setDraggedItem({ code, index });
@@ -1305,8 +1397,17 @@ export default function CurriculumSelector({
 
   const handleAiSuggestIndicators = useCallback(async (indicator, standard) => {
     if (aiSuggestingForCode || isGenerating) return;
+    const currentList = getIndicatorPiList(indicator.code).map((item) => item.trim()).filter(Boolean);
+    if (currentList.length >= 5) {
+      setPerformanceIndicatorNotice({
+        code: indicator.code,
+        message: 'This indicator already has 5 performance indicators. Remove some before asking AI to draft more.',
+      });
+      return;
+    }
     setAiSuggestingForCode(indicator.code);
     setPerformanceIndicatorError('');
+    setPerformanceIndicatorNotice(null);
     setPerformanceIndicatorErrorAction(null);
     playSound('select');
     try {
@@ -1321,6 +1422,8 @@ export default function CurriculumSelector({
         subject: selectedSubject,
         level: selectedLevel,
         doc_type: docType,
+        existing_performance_indicators: currentList,
+        max_additional_performance_indicators: Math.max(0, 5 - currentList.length),
         ...(sourceContent ? {
           indicator_source_material: {
             identity,
@@ -1331,11 +1434,29 @@ export default function CurriculumSelector({
       });
       const suggested = Array.isArray(res?.performance_indicators) ? res.performance_indicators : [];
       if (!suggested.length) {
+        if (currentList.length) {
+          setPerformanceIndicatorNotice({
+            code: indicator.code,
+            message: res?.message || 'The existing outcomes already cover the distinct learning targets supported by this curriculum indicator.',
+          });
+          playSound('success');
+          return;
+        }
         throw new Error('No suggestions returned for this indicator. Please retry.');
       }
-      const currentList = getIndicatorPiList(indicator.code);
-      const toAdd = suggested.filter((item) => !currentList.includes(item.trim()));
-      setIndicatorPiList(indicator.code, [...currentList, ...toAdd]);
+      const { indicators, removed } = deduplicatePerformanceIndicators(suggested, currentList);
+      const removedCount = removed.length + (
+        Array.isArray(res?.duplicate_indicators_removed)
+          ? res.duplicate_indicators_removed.length
+          : 0
+      );
+      setIndicatorPiList(indicator.code, indicators);
+      setPerformanceIndicatorNotice({
+        code: indicator.code,
+        message: removedCount
+          ? `Removed ${removedCount} repeated or near-repeated outcome${removedCount === 1 ? '' : 's'}. Review the remaining indicators to make sure each has a distinct learner task.`
+          : 'Draft added. Check that each indicator represents a different learner task.',
+      });
       playSound('success');
     } catch (err) {
       console.error('Failed to suggest performance indicators:', err);
@@ -1353,6 +1474,35 @@ export default function CurriculumSelector({
     aiSuggestingForCode, isGenerating, isPublic, selectedSubject, selectedLevel, docType,
     getIndicatorSourceIdentity, indicatorSourceMaterials, getIndicatorPiList, setIndicatorPiList,
   ]);
+
+  const handleSaveAndContinueIndicatorBasedLesson = useCallback((code) => {
+    const indicators = getIndicatorPiList(code).map((item) => item.trim()).filter(Boolean);
+    if (!indicators.length || indicators.length > 5) {
+      setPerformanceIndicatorError(!indicators.length
+        ? 'Add at least one performance indicator before continuing.'
+        : 'This indicator has more than 5 outcomes. Remove some before continuing.');
+      setPerformanceIndicatorErrorAction({
+        label: 'Review performance indicators',
+        onClick: () => {
+          goToStep(6);
+          requestAnimationFrame(() => {
+            const target = document.querySelector('.pi-item-input, [aria-label^="Add performance indicator"]');
+            target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            target?.focus({ preventScroll: true });
+          });
+        },
+      });
+      return;
+    }
+    setIndicatorPiList(code, indicators);
+    setObjectiveApplied(true);
+    setPerformanceIndicatorError('');
+    setPerformanceIndicatorErrorAction(null);
+    setShowMissingPerformanceIndicatorError(false);
+    setEditingIndicatorCode('');
+    setSavedEditorIndicatorCode('');
+    goToStep(7);
+  }, [getIndicatorPiList, goToStep, setIndicatorPiList]);
   const handleAppendPiStem = (code, stem) => {
     const current = getIndicatorPi(code);
     if (!current.trim()) {
@@ -1391,6 +1541,23 @@ export default function CurriculumSelector({
     const expandedCount = standards.filter((standard) => !collapsedStandardCodes[standard.code]).length;
     if (expandedCount > 0) handleCollapseAllStandards();
     else handleExpandAllStandards();
+  };
+
+  const saveIndicatorEditor = (code) => {
+    if (isAddingForCode === code && newPiText.trim()) {
+      if (getIndicatorPiList(code).filter((item) => item.trim()).length >= 5) {
+        setPerformanceIndicatorNotice({
+          code,
+          message: 'This indicator already has 5 outcomes. Remove some before adding another.',
+        });
+        return;
+      }
+      addIndicatorPiItem(code, newPiText);
+      setNewPiText('');
+      setIsAddingForCode(null);
+    }
+    setObjectiveApplied(true);
+    setSavedEditorIndicatorCode(code);
   };
 
   const indicatorGroups = (currentSubStrand?.content_standards || []).map((standard) => {
@@ -1444,6 +1611,12 @@ export default function CurriculumSelector({
           <div className="content-standard-body" id={`standard-body-${standard.code}`}>
             {standardIndicators.map((indicator) => {
               const isChecked = selectedIndicatorCodes.includes(indicator.code);
+              const selectedIndicatorIndex = selectedIndicatorCodes.indexOf(indicator.code);
+              const nextSelectedIndicatorCode = selectedIndicatorCodes[selectedIndicatorIndex + 1] || '';
+              const nextSelectedIndicatorStandard = nextSelectedIndicatorCode
+                ? (currentSubStrand?.content_standards || []).find((item) =>
+                    (item.indicators || []).some((candidate) => candidate.code === nextSelectedIndicatorCode))
+                : null;
               const piValue = getIndicatorPi(indicator.code);
               const hasPi = piValue.split('\n').some((line) => line.trim().length > 0);
               return (
@@ -1489,12 +1662,16 @@ export default function CurriculumSelector({
                           onCancel={(event) => {
                             event.preventDefault();
                             setEditingIndicatorCode('');
+                            if (reviewSetupTarget?.indicatorCode === indicator.code) onClearReviewSetupTarget?.();
                           }}
                           onClick={(event) => {
+                            setSavedEditorIndicatorCode('');
                             if (event.target === event.currentTarget) {
                               setEditingIndicatorCode('');
+                              if (reviewSetupTarget?.indicatorCode === indicator.code) onClearReviewSetupTarget?.();
                             }
                           }}
+                          onInputCapture={() => setSavedEditorIndicatorCode('')}
                         >
                           <header className="indicator-editor-dialog-header">
                             <div>
@@ -1505,7 +1682,10 @@ export default function CurriculumSelector({
                             </div>
                             <button
                               type="button"
-                              onClick={() => setEditingIndicatorCode('')}
+                              onClick={() => {
+                                setEditingIndicatorCode('');
+                                if (reviewSetupTarget?.indicatorCode === indicator.code) onClearReviewSetupTarget?.();
+                              }}
                               aria-label="Close indicator editor"
                             >
                               <X size={20} aria-hidden="true" />
@@ -1524,6 +1704,9 @@ export default function CurriculumSelector({
       </span>
     </div>
     {renderIndicatorSourceUpload(indicator, standard)}
+    {performanceIndicatorNotice?.code === indicator.code && (
+      <div className="pi-overlap-notice" role="status">{performanceIndicatorNotice.message}</div>
+    )}
     {isExemplarCoveragePlan && !coveragePerformanceIndicatorsValid && (
       <NetlifyErrorBar
         inline
@@ -1545,6 +1728,8 @@ export default function CurriculumSelector({
         {getIndicatorPiList(indicator.code).map((item, index) => {
           const isDragged = draggedItem?.code === indicator.code && draggedItem.index === index;
           const isDragOver = dragOverItem?.code === indicator.code && dragOverItem.index === index;
+          const isReviewTarget = reviewSetupTarget?.indicatorCode === indicator.code &&
+            Number(reviewSetupTarget.performanceIndicatorIndex) === index + 1;
           const piCount = getIndicatorPiList(indicator.code).length;
           return (
             <div
@@ -1574,13 +1759,19 @@ export default function CurriculumSelector({
                 )}
                 <input
                   type="text"
-                  className="pi-item-input"
+                  className={`pi-item-input${isReviewTarget ? ' pi-item-input--review-target' : ''}`}
                   value={item}
-                  onChange={(e) => updateIndicatorPiItem(indicator.code, index, e.target.value)}
+                  onChange={(e) => {
+                    if (isReviewTarget) onClearReviewSetupTarget?.();
+                    updateIndicatorPiItem(indicator.code, index, e.target.value);
+                  }}
                   placeholder="e.g. Learners can..."
                   aria-label={`Performance indicator ${index + 1} for ${indicator.code}`}
                   ref={setPerformanceIndicatorInputRef(`${indicator.code}:item:${index}`)}
                 />
+                {isReviewTarget && reviewSetupTarget.message && (
+                  <p className="pi-review-target-message" role="alert">{reviewSetupTarget.message}</p>
+                )}
                 <ActionVerbPicker
                   id={`${indicator.code}-item-${index}`}
                   value={item}
@@ -1639,6 +1830,7 @@ export default function CurriculumSelector({
             type="text"
             className="pi-add-input"
             value={newPiText}
+            disabled={getIndicatorPiList(indicator.code).filter((item) => item.trim()).length >= 5}
             onChange={(e) => setNewPiText(e.target.value)}
             placeholder="e.g. Learners can describe..."
             aria-label={`Add performance indicator for ${indicator.code}`}
@@ -1647,7 +1839,10 @@ export default function CurriculumSelector({
             onKeyDown={(e) => {
               if (e.key === 'Enter') {
                 e.preventDefault();
-                if (newPiText.trim()) {
+                if (
+                  newPiText.trim() &&
+                  getIndicatorPiList(indicator.code).filter((item) => item.trim()).length < 5
+                ) {
                   addIndicatorPiItem(indicator.code, newPiText);
                   setNewPiText('');
                 }
@@ -1667,7 +1862,7 @@ export default function CurriculumSelector({
         <button
           type="button"
           className="btn-pi-confirm-add"
-          disabled={!newPiText.trim()}
+          disabled={!newPiText.trim() || getIndicatorPiList(indicator.code).filter((item) => item.trim()).length >= 5}
           onClick={() => {
             if (newPiText.trim()) {
               addIndicatorPiItem(indicator.code, newPiText);
@@ -1696,9 +1891,11 @@ export default function CurriculumSelector({
       <button
         type="button"
         className="btn-pi-ai-suggest"
-        disabled={Boolean(aiSuggestingForCode) || isGenerating}
+        disabled={Boolean(aiSuggestingForCode) || isGenerating || getIndicatorPiList(indicator.code).filter((item) => item.trim()).length >= 5}
         onClick={() => handleAiSuggestIndicators(indicator, standard)}
-        title="Suggest Bloom-aligned performance indicators with AI"
+        title={getIndicatorPiList(indicator.code).filter((item) => item.trim()).length >= 5
+          ? 'Remove some performance indicators before asking AI to draft more.'
+          : 'Suggest Bloom-aligned performance indicators with AI'}
       >
         {aiSuggestingForCode === indicator.code ? (
           <>
@@ -1712,11 +1909,30 @@ export default function CurriculumSelector({
           </>
         )}
       </button>
+      {getIndicatorPiList(indicator.code).filter((item) => item.trim()).length >= 5 && (
+        <span className="pi-limit-message" role="status">
+          This indicator has 5 outcomes. Remove some before adding or drafting more.
+        </span>
+      )}
+      {isIndicatorBasedLesson && (
+        <button
+          type="button"
+          className="btn-pi-save-continue"
+          onClick={() => handleSaveAndContinueIndicatorBasedLesson(indicator.code)}
+        >
+          <span>Save and continue</span>
+          <ArrowRight size={15} aria-hidden="true" />
+        </button>
+      )}
 
       {isAddingForCode !== indicator.code && (
         <button
           type="button"
           className="btn-pi-add-trigger"
+          disabled={getIndicatorPiList(indicator.code).filter((item) => item.trim()).length >= 5}
+          title={getIndicatorPiList(indicator.code).filter((item) => item.trim()).length >= 5
+            ? 'Remove a performance indicator before adding another.'
+            : undefined}
           onClick={() => {
             setIsAddingForCode(indicator.code);
             setNewPiText('');
@@ -1746,6 +1962,60 @@ export default function CurriculumSelector({
     )}
                             </div>
                           </div>
+                          {docType === 'lesson_plan' && (
+                            <footer className="indicator-editor-dialog-actions">
+                              <span className="indicator-editor-save-status" aria-live="polite">
+                                {savedEditorIndicatorCode === indicator.code ? 'Saved to your weekly lesson plan.' : ''}
+                              </span>
+                              <div className="indicator-editor-action-buttons">
+                                <button
+                                  type="button"
+                                  className="indicator-editor-save-button"
+                                  onClick={() => {
+                                    saveIndicatorEditor(indicator.code);
+                                    playSound('success');
+                                  }}
+                                >
+                                  <Check size={16} aria-hidden="true" />
+                                  <span>Save</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  className="indicator-editor-next-button"
+                                  disabled={!nextSelectedIndicatorCode}
+                                  onClick={() => {
+                                    saveIndicatorEditor(indicator.code);
+                                    setSavedEditorIndicatorCode('');
+                                    if (nextSelectedIndicatorStandard) {
+                                      setCollapsedStandardCodes((current) => ({
+                                        ...current,
+                                        [nextSelectedIndicatorStandard.code]: false,
+                                      }));
+                                    }
+                                    if (reviewSetupTarget?.indicatorCode === indicator.code) onClearReviewSetupTarget?.();
+                                    setEditingIndicatorCode(nextSelectedIndicatorCode);
+                                    playSound('navigate');
+                                  }}
+                                >
+                                  <span>Save and proceed to next indicator</span>
+                                  <ArrowRight size={16} aria-hidden="true" />
+                                </button>
+                                <button
+                                  type="button"
+                                  className="indicator-editor-close-button"
+                                  onClick={() => {
+                                    saveIndicatorEditor(indicator.code);
+                                    setSavedEditorIndicatorCode('');
+                                    setEditingIndicatorCode('');
+                                    if (reviewSetupTarget?.indicatorCode === indicator.code) onClearReviewSetupTarget?.();
+                                    playSound('navigate');
+                                  }}
+                                >
+                                  <span>Save and close</span>
+                                </button>
+                              </div>
+                            </footer>
+                          )}
                         </dialog>,
                         document.body,
                       )}
@@ -1930,8 +2200,22 @@ export default function CurriculumSelector({
 
   const handleDraftPerformanceIndicators = async () => {
     if (!currentIndicator || isDraftingPerformanceIndicators || performanceIndicatorRateLimited || rateLimitBlocked) return;
+    const codedExisting = getIndicatorPiList(selectedIndicatorCode).map((item) => item.trim()).filter(Boolean);
+    const existingIndicators = codedExisting.length
+      ? codedExisting
+      : targetPerformanceIndicator.trim().startsWith('[')
+        ? []
+        : targetPerformanceIndicator.split('\n').map((item) => item.trim()).filter(Boolean);
+    if (existingIndicators.length >= 5) {
+      setPerformanceIndicatorNotice({
+        code: selectedIndicatorCode,
+        message: 'This indicator already has 5 performance indicators. Remove some before asking AI to draft more.',
+      });
+      return;
+    }
     setIsDraftingPerformanceIndicators(true);
     setPerformanceIndicatorError('');
+    setPerformanceIndicatorNotice(null);
     setPerformanceIndicatorErrorAction(null);
     setObjectiveApplied(false);
     try {
@@ -1942,11 +2226,34 @@ export default function CurriculumSelector({
         indicator_code: selectedIndicatorCode,
         subject: selectedSubject,
         level: selectedLevel,
+        existing_performance_indicators: existingIndicators,
+        max_additional_performance_indicators: Math.max(0, 5 - existingIndicators.length),
       });
       if (!Array.isArray(result.performance_indicators) || !result.performance_indicators.length) {
+        if (existingIndicators.length && Array.isArray(result.performance_indicators)) {
+          setTargetPerformanceIndicator(existingIndicators.join('\n'));
+          setPerformanceIndicatorNotice({
+            code: selectedIndicatorCode,
+            message: result.message || 'The existing outcomes already cover the distinct learning targets supported by this curriculum indicator.',
+          });
+          setIsEditingObjective(true);
+          return;
+        }
         throw new Error('No performance indicators were returned. Please retry.');
       }
-      setTargetPerformanceIndicator(result.performance_indicators.join('\n'));
+      const { indicators, removed } = deduplicatePerformanceIndicators(result.performance_indicators, existingIndicators);
+      setTargetPerformanceIndicator(indicators.join('\n'));
+      const removedCount = removed.length + (
+        Array.isArray(result?.duplicate_indicators_removed)
+          ? result.duplicate_indicators_removed.length
+          : 0
+      );
+      setPerformanceIndicatorNotice({
+        code: selectedIndicatorCode,
+        message: removedCount
+          ? `Removed ${removedCount} repeated or near-repeated outcome${removedCount === 1 ? '' : 's'} from the draft. Review the remaining indicators for distinct learner tasks.`
+          : 'Draft ready. Check that each indicator represents a different learner task.',
+      });
       setIsEditingObjective(true);
     } catch (error) {
       const data = error?.data || error?.response?.data;
@@ -1980,13 +2287,52 @@ export default function CurriculumSelector({
     }
 
     if (onClearError) onClearError();
+    const indicatorSourceMaterialsByCode = Object.fromEntries(
+      selectedIndicators.flatMap((indicator) => {
+        const identity = getIndicatorSourceIdentity(indicator);
+        if (!identity) return [];
+        const sourceEntry = indicatorSourceMaterials[getIndicatorSourceKey(identity)];
+        const preview = sourceEntry?.preview;
+        const content = preview?.content?.trim();
+        if (!content) return [];
+        return [[indicator.code, {
+          identity,
+          content,
+          files: Array.isArray(preview.files) ? preview.files : [],
+        }]];
+      }),
+    );
     onGenerate({
       indicator_code: selectedIndicatorCodes[0] || selectedIndicatorCode,
       subject: selectedSubject,
       level: selectedLevel,
       mode: docType === 'learner_notes' ? 'learner_notes' : 'lesson_plan',
       week_number: Number(weekNumber) || 1,
-      ...(docType === 'lesson_plan'
+      ...(docType === 'coverage_plan' && isIndicatorBasedLesson
+        ? {
+            weekly_plan: true,
+            artifact_type: 'indicator_based_lesson',
+            exemplar_scope: 'single',
+            indicator_codes: selectedIndicatorCodes.slice(0, 1),
+            lesson_count_mode: 'ai_decide',
+            teaching_days: [],
+            term: term.trim(),
+            class_stream: '',
+            date_range: dateRangeStart && dateRangeEnd
+              ? { start: dateRangeStart, end: dateRangeEnd }
+              : null,
+            approved_performance_indicators: selectedIndicatorCodes
+              .slice(0, 1)
+              .flatMap((code) => getIndicatorPi(code).split('\n').map((item) => item.trim()).filter(Boolean)),
+            approved_performance_indicators_by_code: Object.fromEntries(
+              selectedIndicatorCodes.slice(0, 1).map((code) => [
+                code,
+                getIndicatorPi(code).split('\n').map((item) => item.trim()).filter(Boolean),
+              ])
+            ),
+            indicator_source_materials_by_code: indicatorSourceMaterialsByCode,
+          }
+        : docType === 'lesson_plan'
         ? {
             weekly_plan: true,
             indicator_codes: selectedIndicatorCodes,
@@ -2006,13 +2352,8 @@ export default function CurriculumSelector({
                 getIndicatorPi(code).split('\n').map((item) => item.trim()).filter(Boolean),
               ])
             ),
+            indicator_source_materials_by_code: indicatorSourceMaterialsByCode,
           }
-        : docType === 'coverage_plan' && isIndicatorBasedLesson
-          ? {
-              artifact_type: 'indicator_based_lesson',
-              exemplar_scope: 'single',
-              approved_performance_indicators: selectedIndicatorCodes.flatMap((code) => getIndicatorPi(code).split('\n').map((item) => item.trim()).filter(Boolean)),
-            }
         : docType === 'coverage_plan' && isExemplarCoveragePlan
           ? {
               artifact_type: 'coverage_plan',
@@ -2022,6 +2363,7 @@ export default function CurriculumSelector({
                     currentLessonPerformanceIndicators, currentExemplars, coverageOverrides[currentIndicator.code],
                   ) }
                 : {}),
+              indicator_source_materials_by_code: indicatorSourceMaterialsByCode,
             }
         : {
             lesson_number: Number(lessonNumber) || 1,
@@ -2047,16 +2389,20 @@ export default function CurriculumSelector({
   const isStep4Valid = Boolean(selectedStrandCode && selectedSubStrandCode);
   const hasEnteredPerformanceIndicators = selectedIndicatorCodes.length > 0 &&
     selectedIndicatorCodes.every((code) => hasIndicatorPi(code));
+  const performanceIndicatorLimitExceededCode = selectedIndicatorCodes.find((code) => (
+    getIndicatorPiList(code).filter((item) => item.trim()).length > 5
+  ));
+  const performanceIndicatorLimitExceeded = Boolean(performanceIndicatorLimitExceededCode);
   const canDraftWithAi = docType === 'learner_notes' || isIndicatorBasedLesson;
   const requiresPerformanceIndicators =
     docType === 'lesson_plan' || docType === 'learner_notes' ||
     (docType === 'coverage_plan' && isIndicatorBasedLesson);
   const isStep5Valid = docType === 'lesson_plan'
     ? selectedIndicatorCodes.length >= 1 && selectedIndicatorCodes.length <= 8 &&
-      hasEnteredPerformanceIndicators
+      hasEnteredPerformanceIndicators && !performanceIndicatorLimitExceeded
     : selectedIndicatorCodes.length === 1 &&
       (!requiresPerformanceIndicators || hasEnteredPerformanceIndicators) &&
-      coveragePerformanceIndicatorsValid;
+      coveragePerformanceIndicatorsValid && !performanceIndicatorLimitExceeded;
   const isStep6Valid = Number(durationMinutes) >= 30 && Number(durationMinutes) <= 120 &&
     (docType !== 'lesson_plan' || (
       lessonCountMode === 'ai_decide' ||
@@ -2439,6 +2785,8 @@ export default function CurriculumSelector({
             updateIndicatorPiItem={updateIndicatorPiItem}
             removeIndicatorPiItem={removeIndicatorPiItem}
             handleAiSuggestIndicators={handleAiSuggestIndicators}
+            onSaveIndicatorAndContinue={handleSaveAndContinueIndicatorBasedLesson}
+            performanceIndicatorNotice={performanceIndicatorNotice}
             aiSuggestingForCode={aiSuggestingForCode}
             currentExemplars={currentExemplars}
             coveragePerformanceIndicatorsValid={coveragePerformanceIndicatorsValid}
@@ -2451,13 +2799,18 @@ export default function CurriculumSelector({
             activeStandardCode={activeStandardCode}
             setActiveStandardCode={setActiveStandardCode}
             isStep5Valid={isStep5Valid}
+            performanceIndicatorLimitExceeded={performanceIndicatorLimitExceeded}
+            performanceIndicatorLimitExceededCode={performanceIndicatorLimitExceededCode}
             isLearnerNotes={isLearnerNotes}
+            reviewSetupTarget={reviewSetupTarget}
+            onClearReviewSetupTarget={onClearReviewSetupTarget}
             goToStep={goToStep}
           />
         )}
         {!isLearnerNotes && activeStep === 7 && (
           <Step6TeachingTime
             docType={docType}
+            isIndicatorBasedLesson={isIndicatorBasedLesson}
             lessonCountMode={lessonCountMode}
             setLessonCountMode={setLessonCountMode}
             requestedLessonCount={requestedLessonCount}

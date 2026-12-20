@@ -2,6 +2,7 @@ import React from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { ChevronRight, Home } from 'lucide-react'
 import { PATHS } from '../../routes/paths'
+import { useSound } from '../../hooks/useSound'
 import './Breadcrumbs.css'
 
 const routeLabels = {
@@ -53,6 +54,7 @@ const navigableBreadcrumbPaths = new Set([
 
 export default function Breadcrumbs() {
   const location = useLocation()
+  const { playNavigate } = useSound()
   
   // Filter out 'static', UUIDs, and numeric IDs to prevent 'Details' breadcrumb
   const pathnames = location.pathname.split('/').filter((x) => {
@@ -70,7 +72,7 @@ export default function Breadcrumbs() {
     <nav className="breadcrumbs-premium" aria-label="Breadcrumb">
       <ol className="breadcrumb-list">
         <li className="breadcrumb-item">
-          <Link to={PATHS.COMMON.DASHBOARD} className="breadcrumb-link root">
+          <Link to={PATHS.COMMON.DASHBOARD} onClick={playNavigate} className="breadcrumb-link root transition-transform duration-150 active:scale-95">
             <Home size={14} />
           </Link>
         </li>
@@ -89,7 +91,7 @@ export default function Breadcrumbs() {
               {isLast || !canNavigate ? (
                 <span className="breadcrumb-current">{label}</span>
               ) : (
-                <Link to={routeTo} className="breadcrumb-link">
+                <Link to={routeTo} onClick={playNavigate} className="breadcrumb-link transition-transform duration-150 active:scale-95">
                   {label}
                 </Link>
               )}

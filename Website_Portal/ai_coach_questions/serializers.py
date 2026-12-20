@@ -493,6 +493,25 @@ class LearnerLessonSerializer(serializers.Serializer):
     summary = serializers.CharField(max_length=1000)
 
 
+class PublicQuestionSourceMaterialSerializer(serializers.Serializer):
+    content = serializers.CharField(max_length=100_000, allow_blank=False, trim_whitespace=True)
+    files = serializers.ListField(
+        child=serializers.CharField(max_length=255, allow_blank=False, trim_whitespace=True),
+        required=False,
+        default=list,
+        max_length=50,
+    )
+    subject = serializers.CharField(max_length=100, allow_blank=False, trim_whitespace=True)
+    level = serializers.CharField(max_length=100, allow_blank=False, trim_whitespace=True)
+    focus_note = serializers.CharField(
+        max_length=300,
+        required=False,
+        allow_blank=True,
+        default='',
+        trim_whitespace=True,
+    )
+
+
 class PublicQuestionGenerationSerializer(serializers.Serializer):
     visitor_id = serializers.UUIDField(required=False, allow_null=True)
     learner_visuals = serializers.BooleanField(required=False, default=False)
@@ -518,6 +537,7 @@ class PublicQuestionGenerationSerializer(serializers.Serializer):
         allow_empty=False,
         max_length=40,
     )
+    source_material = PublicQuestionSourceMaterialSerializer(required=False)
     quantity = serializers.IntegerField(min_value=1, max_value=40)
     bloom_level = serializers.ChoiceField(choices=[3, 4, 5, 6], required=False)
     bloom_levels = serializers.ListField(
@@ -537,8 +557,25 @@ class PublicQuestionGenerationSerializer(serializers.Serializer):
             raise serializers.ValidationError({'bloom_levels': 'Select at least one thinking skill.'})
         attrs['bloom_levels'] = levels
         attrs['bloom_level'] = levels[0]
-        if ('indicator' in attrs) == ('indicators' in attrs):
-            raise serializers.ValidationError('Select either one indicator or a list of indicators.')
+
+        has_indicator = 'indicator' in attrs
+        has_indicators = 'indicators' in attrs
+        has_source_material = 'source_material' in attrs
+
+        if has_source_material:
+            if has_indicator or has_indicators:
+                raise serializers.ValidationError(
+                    'Choose either curriculum indicators or uploaded source materials, not both.'
+                )
+            if attrs['question_format'] != 'multiple_choice':
+                raise serializers.ValidationError({
+                    'question_format': 'Written response generation is not yet available for uploaded materials. Choose multiple choice.'
+                })
+            attrs['indicators'] = []
+            return attrs
+
+        if has_indicator == has_indicators:
+            raise serializers.ValidationError('Select either one indicator, a list of indicators, or upload source materials.')
         indicators = attrs.get('indicators', [attrs.get('indicator')])
         if len({item.pk for item in indicators}) != len(indicators):
             raise serializers.ValidationError({'indicators': 'Select each indicator only once.'})

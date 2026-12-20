@@ -15,12 +15,12 @@ from portal.services.ai_service import AIService
 logger = logging.getLogger('portal')
 
 MAX_DOCUMENT_FILES = 2
-MAX_IMAGE_FILES = 10
+MAX_IMAGE_FILES = 20
 MAX_REQUEST_FILES = MAX_DOCUMENT_FILES + MAX_IMAGE_FILES
 MAX_SOURCE_FILE_BYTES = 10 * 1024 * 1024
 MAX_EXTRACTED_SOURCE_CONTENT_LENGTH = 100_000
 MAX_PDF_PAGES = 25
-MAX_VISION_IMAGES = 10
+MAX_VISION_IMAGES = 20
 MAX_VISION_SECONDS = 75
 MAX_IMAGE_PIXELS = 40_000_000
 MAX_DOCX_UNCOMPRESSED_BYTES = 30 * 1024 * 1024
@@ -34,40 +34,64 @@ class SourceExtractionError(ValueError):
         self.status_code = status_code
 
 
-def extract_uploaded_source_files(files):
+def extract_uploaded_source_files(
+    files,
+    *,
+    allowed_extensions=None,
+    max_document_files=MAX_DOCUMENT_FILES,
+    max_image_files=MAX_IMAGE_FILES,
+    max_document_file_bytes=MAX_SOURCE_FILE_BYTES,
+    max_image_file_bytes=MAX_SOURCE_FILE_BYTES,
+    max_total_document_bytes=None,
+):
     files = list(files or [])
+    allowed_extensions = set(allowed_extensions or {'pdf', 'docx', 'jpg', 'jpeg', 'png'})
+    doc_extensions = allowed_extensions & {'pdf', 'docx'}
+    img_extensions = allowed_extensions & {'jpg', 'jpeg', 'png'}
+    supports_docx = 'docx' in doc_extensions
+    supported_label = 'PDF, DOCX, JPG, or PNG' if supports_docx else 'PDF, JPG, or PNG'
+    max_request_files = max_document_files + max_image_files
+
     if not files:
-        raise SourceExtractionError('Choose at least one PDF, DOCX, JPG, or PNG file.')
-    if len(files) > MAX_REQUEST_FILES:
+        raise SourceExtractionError(f'Choose at least one {supported_label} file.')
+    if len(files) > max_request_files:
         raise SourceExtractionError(
-            f'Upload no more than {MAX_DOCUMENT_FILES} documents and '
-            f'{MAX_IMAGE_FILES} images at a time.'
+            f'Upload no more than {max_document_files} documents and '
+            f'{max_image_files} images at a time.'
         )
 
     named_files = []
     document_count = 0
     image_count = 0
+    total_document_bytes = 0
     for uploaded_file in files:
         name = str(getattr(uploaded_file, 'name', '') or 'document')
         name = name.replace('\\', '/').rsplit('/', 1)[-1][:160]
         suffix = name.rsplit('.', 1)[-1].lower() if '.' in name else ''
-        if suffix in {'pdf', 'docx'}:
+        if suffix in doc_extensions:
             document_count += 1
-        elif suffix in {'jpg', 'jpeg', 'png'}:
+            total_document_bytes += max(0, int(getattr(uploaded_file, 'size', 0) or 0))
+        elif suffix in img_extensions:
             image_count += 1
         else:
             raise SourceExtractionError(
-                f'{name} is not a supported file. Use PDF, DOCX, JPG, or PNG.'
+                f'{name} is not a supported file. Use {supported_label}.'
             )
         named_files.append((uploaded_file, name, suffix))
 
-    if document_count > MAX_DOCUMENT_FILES:
+    if document_count > max_document_files:
+        doc_noun = 'PDF' if not supports_docx else 'PDF or DOCX'
         raise SourceExtractionError(
-            f'Upload no more than {MAX_DOCUMENT_FILES} PDF or DOCX documents at a time.'
+            f'Upload no more than {max_document_files} {doc_noun} documents at a time.'
         )
-    if image_count > MAX_IMAGE_FILES:
+    if max_total_document_bytes is not None and total_document_bytes > max_total_document_bytes:
+        limit_mb = max_total_document_bytes // (1024 * 1024)
         raise SourceExtractionError(
-            f'Upload no more than {MAX_IMAGE_FILES} JPG or PNG images at a time.'
+            f'Uploaded PDFs exceed the {limit_mb} MB total size limit.'
+        )
+    if image_count > max_image_files:
+        raise SourceExtractionError(
+            f'Upload no more than {max_image_files} JPG or PNG images at a time.'
         )
 
     started_at = time.monotonic()
@@ -77,7 +101,8 @@ def extract_uploaded_source_files(files):
     for index, (uploaded_file, name, suffix) in enumerate(named_files):
         is_image = suffix in {'jpg', 'jpeg', 'png'}
         try:
-            data = _read_uploaded_file(uploaded_file, name)
+            max_bytes = max_image_file_bytes if is_image else max_document_file_bytes
+            data = _read_uploaded_file(uploaded_file, name, max_bytes=max_bytes)
             if suffix == 'pdf':
                 text = _extract_pdf(name, data)
             elif suffix == 'docx':
@@ -86,11 +111,16 @@ def extract_uploaded_source_files(files):
                 text, vision_count = _extract_image(name, data, vision_count, started_at)
             else:
                 raise SourceExtractionError(
-                    f'{name} is not a supported file. Use PDF, DOCX, JPG, or PNG.'
+                    f'{name} is not a supported file. Use {supported_label}.'
                 )
 
             text = _clean_extracted_text(text)
             if not text:
+                if suffix == 'pdf':
+                    raise SourceExtractionError(
+                        f'No selectable text was found in {name}. If this is a scanned PDF, '
+                        'upload screenshots or photos of the pages instead.'
+                    )
                 raise SourceExtractionError(
                     f'No readable text or useful lesson content was found in {name}. '
                     'Try a clearer scan or paste the relevant text.'
@@ -147,12 +177,13 @@ def extract_uploaded_source_files(files):
     }
 
 
-def _read_uploaded_file(uploaded_file, name):
+def _read_uploaded_file(uploaded_file, name, max_bytes=MAX_SOURCE_FILE_BYTES):
     size = int(getattr(uploaded_file, 'size', 0) or 0)
     if size <= 0:
         raise SourceExtractionError(f'{name} is empty.')
-    if size > MAX_SOURCE_FILE_BYTES:
-        raise SourceExtractionError(f'{name} is larger than the 10 MB limit.')
+    if size > max_bytes:
+        limit_mb = max_bytes // (1024 * 1024)
+        raise SourceExtractionError(f'{name} is larger than the {limit_mb} MB limit.')
 
     data = uploaded_file.read()
     if len(data) != size:
