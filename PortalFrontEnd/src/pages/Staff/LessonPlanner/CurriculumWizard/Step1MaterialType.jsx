@@ -4,7 +4,7 @@ import '../../../../styles/shared-components.css';
 
 const MATERIAL_TYPE_OPTIONS = [
   { id: 'lesson_plan', Icon: CalendarDays, iconClass: 'icon--indigo', title: 'Weekly Lesson Plan', description: 'Plan a week of lessons with activities and ways to check learning.' },
-  { id: 'learner_notes', Icon: GraduationCap, iconClass: 'icon--emerald', title: 'Study Notes & Exercises', description: 'Give learners clear notes and questions to practise.' },
+  { id: 'learner_notes', Icon: GraduationCap, iconClass: 'icon--emerald', title: 'Study Notes', description: 'Detailed notes for teachers to prepare before teaching the lesson.' },
   { id: 'coverage_plan', Icon: Layers, iconClass: 'icon--purple', title: 'Indicator-Based Lesson', description: 'The AI weighs your performance indicators and plans one lesson or a short sequence. Curriculum exemplars do not set the lesson count.' },
 ];
 

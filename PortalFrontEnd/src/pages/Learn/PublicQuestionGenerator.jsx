@@ -1391,6 +1391,9 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
                 : { indicators: selectedIndicators.map((item) => item.id) }),
           quantity: safeQuantity, bloom_level: requestBloom, bloom_levels: requestBloomLevels, difficulty_level: requestDifficulty,
           question_format: mode === 'upload' ? 'multiple_choice' : requestFormat,
+          ...(mode !== 'upload' && requestFormat === 'multiple_choice' && /\bmath/i.test(subject || '')
+            ? { learner_visuals: true }
+            : {}),
           ...(requestFormat === 'subjective' ? {
             part_layout: requestPartLayout,
             ...(requestSubquestionCount ? { subquestion_count: requestSubquestionCount } : {}),

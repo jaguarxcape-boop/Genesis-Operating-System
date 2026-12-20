@@ -28,11 +28,14 @@
   - [x] Migrated `NotFound.jsx`, `UnknownSchool.jsx`, `Login.jsx`, and `VerifyGuardianEmail.jsx` to unified tokens + Tailwind + `Card` + `Button` + `Input` + Motion presets. (Note: `Dashboard.jsx` is a pure role-redirector.)
 - [x] **Stage 5: Student Portal Migration**
   - [x] Migrated all 9 Student Portal pages: `StudentDashboard.jsx`, `StudentProfile.jsx`, `StudentRemarks.jsx`, `StudentSubjects.jsx`, `StudentResults.jsx`, `StudentAttendance.jsx`, `StudentAnalytics.jsx`, `StudentReportCard.jsx` (shell/controls), and `WardFinanceDashboard.jsx` to Tailwind + `ui/*` primitives + Motion + Radix `Dialog`/`Tabs` + `notify()`.
-- [ ] **Stage 6: Staff & Teacher Workspace Migration**
-  - [x] Migrated `UniversalWorkspaceDashboard.jsx` (shell/states), `StaffAssignments.jsx`, `StaffAuditLog.jsx`, `StaffClassOverview.jsx`, `StaffAssignmentAnalytics.jsx`, `AcademicOversightDashboard.jsx`, `AcademicGradingOverview.jsx`, and `AssignmentDeficitMonitor.jsx` to Tailwind + `ui/*` primitives + Motion + Radix `Dialog`/`Tabs`.
-  - [ ] Migrate `StaffProfile`, `AdmissionsManagement`, `StaffRemarks`, `AttendanceRegister`, `StaffGradeEntry`, `DailyAssessmentManager`, `LessonPlanner`.
+- [x] **Stage 6: Staff & Teacher Workspace Migration**
+  - [x] Migrated `UniversalWorkspaceDashboard.jsx` (shell/states), `StaffAssignments.jsx`, `StaffAuditLog.jsx`, `StaffClassOverview.jsx`, `StaffAssignmentAnalytics.jsx`, `AcademicOversightDashboard.jsx`, `AcademicGradingOverview.jsx`, `AssignmentDeficitMonitor.jsx`, `StaffProfile.jsx`, `AdmissionsManagement.jsx`, `StaffRemarks.jsx`, `StaffMockExamManager.jsx`, `AttendanceRegister.jsx`, `MyPayslips.jsx`, `StaffGradeEntry.jsx`, and `DailyAssessmentManager.jsx` to Tailwind + `ui/*` primitives + Motion + Radix `Dialog`/`Tabs` + `useSound`.
+  - [x] `LessonPlanner.jsx` & `CurriculumSelector.jsx` intentionally preserve their specialized print/PDF stylesheet (`LessonPlanner.css`) shared with public lesson plans.
 - [ ] **Stage 7: Admin, Finance & CRM Migration**
-  - Migrate `AdminDashboard`, `PeopleManager` (`PersonDetailDrawer` 1,873-line refactor), `AcademicsManager`, `TimetableAdminContainer`, `SetupWizard`, `FinanceHub` & accounting/cashier/online-payment views, `SalesDashboard` & `AmbassadorDashboard`.
+  - [x] Removed **all** remaining `sweetalert2` usages across `StaffGradeEntry.jsx`, `AdminDashboard.jsx`, `AdminAttendanceMonitor.jsx`, and `AmbassadorApplication.jsx` (replaced with `usePremiumNotification` `notify()`/`confirm()` + `useSound`).
+  - [x] Migrated all Ambassador Portal pages (`AmbassadorDashboard.jsx`, `AmbassadorLeads.jsx`, `AmbassadorWallet.jsx`, `AmbassadorProfile.jsx`) to Tailwind + `ui/*` primitives + Motion.
+  - [x] Migrated `SalesProfile.jsx`, `SalesStatusStates.jsx`, and `AdminSecurityLogs.jsx` to Tailwind + `ui/*` primitives + Motion.
+  - [ ] Remaining large Admin/Finance/Sales views: `PeopleManager` (`PersonDetailDrawer`), `AcademicsManager`, `TimetableAdminContainer`, `SetupWizard`, `FinanceHub`, `SalesDashboard`, `CampaignList`/`CampaignDetail`.
 - [ ] **Stage 8: Marketing, Public & AI Coach (`Learn`) Alignment**
   - [x] Modernized `PublicLessonPlanner.jsx` (sticky translucent header, `SoundControlPopover`, `Button`, `fadeSlideUp` motion, Lucide footer icon).
   - [x] Enhanced `LearnWorkspace.jsx` with `<AnimatePresence mode="wait">` `pageTransition` route transitions and `SoundControlPopover`.

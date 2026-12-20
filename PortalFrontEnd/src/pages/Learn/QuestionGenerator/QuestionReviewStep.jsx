@@ -16,6 +16,7 @@ import {
   updateSubjectivePart,
 } from './subjectiveQuestionUtils';
 import MathContent from '../MathContent';
+import QuestionVisual from '../QuestionVisual';
 import { Button } from '../../../components/ui/Button';
 import { Badge } from '../../../components/ui/Badge';
 import { Card, CardContent } from '../../../components/ui/Card';
@@ -626,6 +627,7 @@ export default function QuestionReviewStep({
                         <div className="text-base font-medium leading-relaxed text-fg-primary">
                           <MathContent>{question.question_text}</MathContent>
                         </div>
+                        {question.visual && <QuestionVisual visual={question.visual} />}
 
                         <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                           {Object.entries(question.options).map(([key, value]) => {

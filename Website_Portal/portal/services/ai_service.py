@@ -1022,7 +1022,12 @@ Return a JSON object with a "questions" array containing exactly {quantity} ques
 Every question's difficulty field must be exactly "{difficulty}"."""
 		if config.get('learner_practice'):
 			if config.get('learner_visuals'):
-				prompt += '\n' + read_prompt_text('question_generation/learner_visuals.txt')
+				visuals_template = (
+					'question_generation/math_visuals.txt'
+					if 'math' in (subject_name or '').lower()
+					else 'question_generation/learner_visuals.txt'
+				)
+				prompt += '\n' + read_prompt_text(visuals_template)
 				system_prompt += '\nFor learner practice, the optional visual field described in the request is permitted.'
 			else:
 				prompt += '\nDo not refer to figures, pictures, tables or charts that are not included in the question text.'

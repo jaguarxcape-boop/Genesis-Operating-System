@@ -25,11 +25,14 @@ import { PATHS } from '../../routes/paths';
 import { useThemeStore } from '../../store/themeStore';
 import useTenantStore from '../../store/tenantStore';
 import { useAuth } from '../../hooks/useAuth';
-import Swal from 'sweetalert2';
+import { usePremiumNotification } from '../../context/PremiumNotificationProvider';
+import { useSound } from '../../hooks/useSound';
 
 const AdminDashboard = () => {
   useTitle('Command Center');
   const { user } = useAuth();
+  const { notify, confirm } = usePremiumNotification();
+  const { play } = useSound();
   const schoolName = useTenantStore(state => state.schoolName);
   const [isGuideOpen, setIsGuideOpen] = useState(false);
   const { theme, toggleTheme } = useThemeStore();
@@ -155,53 +158,32 @@ const AdminDashboard = () => {
 
   const handleDispatchSMS = async () => {
     if (!stats?.attendance_today) return;
-    const { pending_notifications, absent } = stats.attendance_today;
-    
+    const { pending_notifications } = stats.attendance_today;
+
     if (pending_notifications === 0) {
-      Swal.fire({
-        title: 'All Caught Up',
-        text: 'No pending absence notifications for today.',
-        icon: 'info',
-        confirmButtonColor: 'var(--primary-accent)'
-      });
+      notify('No pending absence notifications for today.', 'info');
       return;
     }
 
-    const result = await Swal.fire({
+    const confirmed = await confirm({
       title: 'Send absence notifications?',
-      html: `
-        <div style="text-align: left; margin-top: 10px;">
-          <p><strong>${pending_notifications}</strong> students are currently pending notifications.</p>
-          <p>Messages will be sent to their registered parent/guardian contacts.</p>
-        </div>
-      `,
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonColor: 'var(--primary-accent)',
-      cancelButtonColor: '#6b7280',
-      confirmButtonText: `Send ${pending_notifications} Notifications`,
-      cancelButtonText: 'Cancel'
+      message: `${pending_notifications} students are currently pending notifications. Messages will be sent to their registered parent/guardian contacts.`,
+      confirmText: `Send ${pending_notifications} Notifications`,
+      cancelText: 'Cancel',
+      variant: 'warning',
     });
 
-    if (result.isConfirmed) {
+    if (confirmed) {
       try {
         const response = await apiPost('/admin/dispatch-attendance-sms/');
         if (response.success) {
-          Swal.fire({
-            title: 'Dispatched!',
-            text: `Successfully dispatched ${response.dispatched_count} notifications.`,
-            icon: 'success',
-            confirmButtonColor: 'var(--primary-accent)'
-          });
-          fetchData(); // refresh the dashboard stats
+          play('success');
+          notify(`Successfully dispatched ${response.dispatched_count} notifications.`, 'success');
+          fetchData();
         }
       } catch (err) {
-        Swal.fire({
-          title: 'Error',
-          text: err.message || 'Failed to dispatch notifications.',
-          icon: 'error',
-          confirmButtonColor: 'var(--primary-accent)'
-        });
+        play('error');
+        notify(err.message || 'Failed to dispatch notifications.', 'error');
       }
     }
   };

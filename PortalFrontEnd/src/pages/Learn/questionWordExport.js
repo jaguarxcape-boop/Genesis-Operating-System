@@ -1,4 +1,154 @@
-import { Document, HeadingLevel, Packer, Paragraph, TextRun } from 'docx';
+import { Document, HeadingLevel, ImageRun, Packer, Paragraph, TextRun } from 'docx';
+import { isValidQuestionVisual } from './questionVisual.js';
+
+const PRINT_SVG_STYLE = `
+  svg { font-family: Arial, Helvetica, sans-serif; color: #111827; background: #ffffff; }
+  text { fill: #111827; }
+  .qv-frame, .qv-circle-outline { fill: none; stroke: #111827; stroke-width: 1.75; }
+  .qv-shape-fill, .qv-face-front { fill: #ffffff; stroke: #111827; stroke-width: 2; stroke-linejoin: round; }
+  .qv-face-top, .qv-shaded-soft { fill: #f3f4f6; stroke: #111827; stroke-width: 2; stroke-linejoin: round; }
+  .qv-face-side, .qv-shaded-accent { fill: #e5e7eb; stroke: #111827; stroke-width: 2; stroke-linejoin: round; }
+  .qv-shaded-strong { fill: #d1d5db; }
+  .qv-shape-stroke, .qv-axis, .qv-line-solid { stroke: #111827; stroke-width: 2; stroke-linecap: round; fill: none; }
+  .qv-dashed, .qv-dashed-accent, .qv-line-dashed { stroke: #111827; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; }
+  .qv-angle-box { fill: none; stroke: #111827; stroke-width: 1.5; }
+  .qv-grid-line { stroke: #d1d5db; stroke-width: 1; }
+  .qv-point { fill: #111827; stroke: #ffffff; stroke-width: 1.5; }
+  .qv-label, .qv-tick { font-size: 11px; }
+  .qv-label-bold, .qv-axis-name { font-size: 12px; font-weight: 700; }
+  .qv-value, .qv-angle-text { font-size: 12px; font-weight: 600; }
+  .qv-label-bg { font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
+  .question-visual-grid rect { fill: #ffffff; stroke: #111827; stroke-width: 1.5; }
+  .question-visual-grid rect.is-shaded { fill: #4b5563; }
+  .question-visual-number-line line { stroke: #111827; stroke-width: 2; }
+  .question-visual-number-line circle { fill: #111827; }
+  .qv-pie-slice { stroke: #111827; stroke-width: 1.5; }
+  .qv-pie-text { font-size: 11px; font-weight: 700; fill: #111827; }
+  .qv-slice-0 { fill: #ffffff; }
+  .qv-slice-1 { fill: #e5e7eb; }
+  .qv-slice-2 { fill: #d1d5db; }
+  .qv-slice-3 { fill: #9ca3af; }
+  .qv-slice-4 { fill: #f3f4f6; }
+  .qv-slice-5 { fill: #cbd5e1; }
+  .qv-slice-6 { fill: #e2e8f0; }
+  .qv-slice-7 { fill: #d4d4d8; }
+`;
+
+async function renderSvgVisualToPngBytes(visual) {
+  if (typeof document === 'undefined' || typeof Image === 'undefined') return null;
+  try {
+    const [{ createElement }, { renderToStaticMarkup }, { default: QuestionVisual }] = await Promise.all([
+      import('react'),
+      import('react-dom/server'),
+      import('./QuestionVisual.jsx'),
+    ]);
+    const markup = renderToStaticMarkup(createElement(QuestionVisual, { visual }));
+    const match = markup.match(/<svg[\s\S]*<\/svg>/i);
+    if (!match) return null;
+
+    const svgWithStyle = match[0].replace(
+      /<svg([^>]*)>/i,
+      (full, attrs) => {
+        const hasXmlns = /xmlns=/.test(attrs);
+        return `<svg${attrs}${hasXmlns ? '' : ' xmlns="http://www.w3.org/2000/svg"'}><style>${PRINT_SVG_STYLE}</style>`;
+      },
+    );
+
+    const viewBoxMatch = svgWithStyle.match(/viewBox="0 0 (\d+(?:\.\d+)?) (\d+(?:\.\d+)?)"/i);
+    const vbW = viewBoxMatch ? Number(viewBoxMatch[1]) : 360;
+    const vbH = viewBoxMatch ? Number(viewBoxMatch[2]) : 240;
+
+    const blob = new Blob([svgWithStyle], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    try {
+      const img = await new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => resolve(image);
+        image.onerror = reject;
+        image.src = url;
+      });
+      const scale = 2;
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(vbW * scale);
+      canvas.height = Math.round(vbH * scale);
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const pngBlob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+      if (!pngBlob) return null;
+      return {
+        bytes: new Uint8Array(await pngBlob.arrayBuffer()),
+        width: Math.min(420, Math.round(vbW)),
+        height: Math.round((Math.min(420, vbW) / vbW) * vbH),
+      };
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  } catch {
+    return null;
+  }
+}
+
+async function visualParagraphs(visual) {
+  if (!isValidQuestionVisual(visual)) return [];
+
+  if (visual.type === 'table') {
+    const headerLine = visual.headers.join(' | ');
+    const rowLines = visual.rows.map((r) => r.join(' | '));
+    return [
+      new Paragraph({ text: headerLine, bold: true, indent: { left: 360 }, spacing: { before: 60, after: 40 } }),
+      ...rowLines.map((line) => new Paragraph({ text: line, indent: { left: 360 }, spacing: { after: 40 } })),
+    ];
+  }
+  if (visual.type === 'bar_chart') {
+    return [
+      new Paragraph({ text: `${visual.title} (${visual.value_label})`, bold: true, indent: { left: 360 }, spacing: { before: 60, after: 40 } }),
+      ...visual.bars.map((bar) => new Paragraph({ text: `${bar.label}: ${bar.value}`, indent: { left: 540 }, spacing: { after: 30 } })),
+    ];
+  }
+  if (visual.type === 'sequence') {
+    return [
+      new Paragraph({ text: `Sequence: ${visual.steps.join(' -> ')}`, indent: { left: 360 }, spacing: { before: 60, after: 80 } }),
+    ];
+  }
+
+  const png = await renderSvgVisualToPngBytes(visual);
+  if (png) {
+    const captionParagraphs = [];
+    if (visual.type === 'pie_chart') {
+      captionParagraphs.push(
+        new Paragraph({
+          text: `${visual.title}: ${visual.slices.map((s) => `${s.label} (${s.display || s.value})`).join(', ')}`,
+          indent: { left: 360 },
+          spacing: { after: 80 },
+        }),
+      );
+    }
+    return [
+      new Paragraph({
+        children: [
+          new ImageRun({
+            data: png.bytes,
+            transformation: { width: png.width, height: png.height },
+            type: 'png',
+          }),
+        ],
+        indent: { left: 360 },
+        spacing: { before: 80, after: 80 },
+      }),
+      ...captionParagraphs,
+    ];
+  }
+
+  return [
+    new Paragraph({
+      text: `[Diagram: ${visual.type.replace('_', ' ')}]`,
+      indent: { left: 360 },
+      spacing: { after: 80 },
+    }),
+  ];
+}
 
 function subjectivePromptParagraphs(part, depth = 0) {
   const children = Array.isArray(part.sub_questions) ? part.sub_questions : [];
@@ -57,24 +207,29 @@ export async function createQuestionDocument(batch) {
     return Packer.toBlob(new Document({ sections: [{ children: paper }] }));
   }
 
-  const children = [
-    new Paragraph({ text: 'Question paper', heading: HeadingLevel.TITLE }),
-    new Paragraph({
-      text: [batch.indicator.subject, batch.indicator.level, batch.indicator.code].filter(Boolean).join(' | '),
-      spacing: { after: 320 },
-    }),
-    ...batch.questions.flatMap((question, index) => [
+  const questionBlocks = await Promise.all(
+    batch.questions.map(async (question, index) => [
       new Paragraph({
         children: [new TextRun({ text: `${index + 1}. ${question.question_text}`, bold: true })],
         spacing: { before: 200, after: 100 },
         keepNext: true,
       }),
+      ...(await visualParagraphs(question.visual)),
       ...Object.entries(question.options).map(([key, value]) => new Paragraph({
         text: `${key}. ${value}`,
         indent: { left: 360 },
         spacing: { after: 60 },
       })),
     ]),
+  );
+
+  const children = [
+    new Paragraph({ text: 'Question paper', heading: HeadingLevel.TITLE }),
+    new Paragraph({
+      text: [batch.indicator.subject, batch.indicator.level, batch.indicator.code].filter(Boolean).join(' | '),
+      spacing: { after: 320 },
+    }),
+    ...questionBlocks.flat(),
     new Paragraph({ text: 'Answer key', heading: HeadingLevel.HEADING_1, pageBreakBefore: true }),
     ...batch.questions.map((question, index) => new Paragraph({
       children: [

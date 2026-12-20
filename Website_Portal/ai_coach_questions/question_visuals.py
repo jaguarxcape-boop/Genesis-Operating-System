@@ -1,16 +1,26 @@
-"""Validation for learner question visuals; never execute provider-supplied markup."""
+"""Validation for learner and mathematics question visuals; never execute provider-supplied markup."""
 
 import re
 from fractions import Fraction
 
 
 VISUAL_REFERENCE = re.compile(
-    r'\b(?:the\s+)?(?:figure|diagram|shape|image|picture|chart|graph|table|map|illustration|number line)'
-    r'\s+(?:below|above|shown|provided|illustrated)\b|'
-    r'\b(?:following|shown|given)\s+(?:figure|diagram|shape|image|picture|chart|graph|table|map|illustration|number line)\b|'
-    r'\b(?:look at|refer to|study|using|use)\s+the\s+(?:figure|diagram|shape|image|picture|chart|graph|table|map|illustration|number line)\b',
+    r'\b(?:the\s+)?(?:figure|diagram|shape|image|picture|chart|graph|table|map|illustration|number line|venn diagram|triangle|cylinder|cone|cuboid|prism|circle|sector)\s+(?:below|above|shown|provided|illustrated)\b|'
+    r'\b(?:following|shown|given)\s+(?:figure|diagram|shape|image|picture|chart|graph|table|map|illustration|number line|venn diagram|triangle|cylinder|cone|cuboid|prism|circle|sector)\b|'
+    r'\b(?:look at|refer to|study|using|use)\s+the\s+(?:figure|diagram|shape|image|picture|chart|graph|table|map|illustration|number line|venn diagram|triangle|cylinder|cone|cuboid|prism|circle|sector)\b',
     re.IGNORECASE,
 )
+
+_VENN_2_REGIONS = frozenset({'a_only', 'ab', 'b_only', 'outside'})
+_VENN_3_REGIONS = frozenset({'a_only', 'b_only', 'c_only', 'ab', 'ac', 'bc', 'abc', 'outside'})
+_TRIANGLE_VARIANTS = frozenset({'right', 'isosceles', 'equilateral', 'scalene'})
+_TRIANGLE_VERTICES = frozenset({'A', 'B', 'C'})
+_TRIANGLE_SIDES = frozenset({'AB', 'BC', 'AC'})
+_MENSURATION_SHAPES = frozenset({
+    'rectangle', 'square', 'parallelogram', 'trapezium', 'circle', 'sector',
+    'cube', 'cuboid', 'cylinder', 'cone', 'triangular_prism', 'sphere',
+})
+_ANGLE_VARIANTS = frozenset({'straight_line', 'around_point', 'parallel_transversal', 'intersecting'})
 
 
 def _text(value, maximum=80):
@@ -19,8 +29,161 @@ def _text(value, maximum=80):
     )
 
 
+def _optional_text(value, maximum=80):
+    return value is None or _text(value, maximum)
+
+
 def _integer(value, low, high):
     return isinstance(value, int) and not isinstance(value, bool) and low <= value <= high
+
+
+def _number(value, low, high):
+    return (
+        isinstance(value, (int, float))
+        and not isinstance(value, bool)
+        and low <= value <= high
+    )
+
+
+def _valid_venn_diagram(visual):
+    sets = visual.get('sets')
+    labels = visual.get('labels')
+    regions = visual.get('regions')
+    if sets not in (2, 3) or not isinstance(labels, list) or len(labels) != sets:
+        return False
+    if not all(_text(label, 24) for label in labels):
+        return False
+    if not _optional_text(visual.get('universal_label'), 16) or not _optional_text(visual.get('title'), 80):
+        return False
+    allowed_regions = _VENN_2_REGIONS if sets == 2 else _VENN_3_REGIONS
+    if not isinstance(regions, dict) or not regions:
+        return False
+    for key, val in regions.items():
+        if key not in allowed_regions:
+            return False
+        if isinstance(val, int) and not isinstance(val, bool):
+            if not (0 <= val <= 100000):
+                return False
+        elif not _text(val, 24):
+            return False
+    shaded = visual.get('shaded')
+    if shaded is not None:
+        if not isinstance(shaded, list) or not all(item in allowed_regions for item in shaded):
+            return False
+    return True
+
+
+def _valid_coordinate_graph(visual):
+    x_min, x_max = visual.get('x_min'), visual.get('x_max')
+    y_min, y_max = visual.get('y_min'), visual.get('y_max')
+    step = visual.get('step', 1)
+    if (not _integer(x_min, -20, 20) or not _integer(x_max, -20, 20)
+            or not _integer(y_min, -20, 20) or not _integer(y_max, -20, 20)
+            or x_min >= x_max or y_min >= y_max
+            or (x_max - x_min) > 20 or (y_max - y_min) > 20
+            or not _integer(step, 1, 5)):
+        return False
+    if not _optional_text(visual.get('title'), 80):
+        return False
+    points = visual.get('points', [])
+    lines = visual.get('lines', [])
+    if not isinstance(points, list) or len(points) > 8:
+        return False
+    if not isinstance(lines, list) or len(lines) > 4:
+        return False
+    if not points and not lines:
+        return False
+    for pt in points:
+        if (not isinstance(pt, dict) or not _number(pt.get('x'), x_min, x_max)
+                or not _number(pt.get('y'), y_min, y_max)
+                or not _optional_text(pt.get('label'), 20)):
+            return False
+    for line in lines:
+        if (not isinstance(line, dict)
+                or not _number(line.get('x1'), x_min, x_max)
+                or not _number(line.get('y1'), y_min, y_max)
+                or not _number(line.get('x2'), x_min, x_max)
+                or not _number(line.get('y2'), y_min, y_max)
+                or (line.get('x1') == line.get('x2') and line.get('y1') == line.get('y2'))
+                or not _optional_text(line.get('label'), 24)):
+            return False
+        if line.get('dashed') is not None and not isinstance(line.get('dashed'), bool):
+            return False
+    if visual.get('show_slope_triangle') is not None and not isinstance(visual.get('show_slope_triangle'), bool):
+        return False
+    return True
+
+
+def _valid_triangle_diagram(visual):
+    variant = visual.get('variant')
+    if variant not in _TRIANGLE_VARIANTS:
+        return False
+    right_at = visual.get('right_angle_at')
+    if right_at is not None and right_at not in _TRIANGLE_VERTICES:
+        return False
+    for key, allowed in (('vertices', _TRIANGLE_VERTICES), ('angles', _TRIANGLE_VERTICES), ('sides', _TRIANGLE_SIDES)):
+        mapping = visual.get(key)
+        if mapping is not None:
+            if not isinstance(mapping, dict):
+                return False
+            for k, v in mapping.items():
+                if k not in allowed or not _text(v, 24):
+                    return False
+    if not _optional_text(visual.get('height_label'), 24):
+        return False
+    return bool(visual.get('sides') or visual.get('angles'))
+
+
+def _valid_mensuration_shape(visual):
+    shape = visual.get('shape')
+    dims = visual.get('dimensions')
+    if shape not in _MENSURATION_SHAPES or not isinstance(dims, dict) or not (1 <= len(dims) <= 6):
+        return False
+    for k, v in dims.items():
+        if not _text(k, 24) or not _text(v, 24):
+            return False
+    if visual.get('shaded') is not None and not isinstance(visual.get('shaded'), bool):
+        return False
+    return True
+
+
+def _valid_angle_diagram(visual):
+    variant = visual.get('variant')
+    angles = visual.get('angles')
+    if variant not in _ANGLE_VARIANTS or not isinstance(angles, list):
+        return False
+    if not (2 <= len(angles) <= 8):
+        return False
+    return all(_text(angle, 24) for angle in angles)
+
+
+def _valid_pie_chart(visual):
+    slices = visual.get('slices')
+    if not _text(visual.get('title'), 80) or not isinstance(slices, list) or not (2 <= len(slices) <= 8):
+        return False
+    for s in slices:
+        if (not isinstance(s, dict) or not _text(s.get('label'), 32)
+                or not _number(s.get('value'), 0.0001, 1000000)
+                or not _optional_text(s.get('display'), 20)):
+            return False
+    return len({s['label'].strip().casefold() for s in slices}) == len(slices)
+
+
+def _valid_line_graph(visual):
+    points = visual.get('points')
+    if (not _text(visual.get('title'), 80) or not _text(visual.get('x_label'), 40)
+            or not _text(visual.get('y_label'), 40)
+            or not isinstance(points, list) or not (2 <= len(points) <= 10)):
+        return False
+    for pt in points:
+        if not isinstance(pt, dict):
+            return False
+        x_val = pt.get('x')
+        if not (_text(str(x_val), 20) if isinstance(x_val, (int, float)) and not isinstance(x_val, bool) else _text(x_val, 20)):
+            return False
+        if not _number(pt.get('y'), -100000, 100000):
+            return False
+    return True
 
 
 def valid_visual(visual):
@@ -62,6 +225,20 @@ def valid_visual(visual):
             return False
         return (len({point['value'] for point in points}) == len(points)
                 and len({point['label'].strip().casefold() for point in points}) == len(points))
+    if kind == 'venn_diagram':
+        return _valid_venn_diagram(visual)
+    if kind == 'coordinate_graph':
+        return _valid_coordinate_graph(visual)
+    if kind == 'triangle_diagram':
+        return _valid_triangle_diagram(visual)
+    if kind == 'mensuration_shape':
+        return _valid_mensuration_shape(visual)
+    if kind == 'angle_diagram':
+        return _valid_angle_diagram(visual)
+    if kind == 'pie_chart':
+        return _valid_pie_chart(visual)
+    if kind == 'line_graph':
+        return _valid_line_graph(visual)
     return False
 
 

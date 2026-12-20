@@ -23,6 +23,7 @@ import LessonPlanView from './LessonPlanView';
 import { generateLessonPlan, fetchSavedLessonPlans, fetchSavedLessonPlan, persistGeneratedLessonPlan, runCopilotAction } from '../../../api/staff/lessons';
 import { generateLessonPlanPublic } from '../../../api/public/lessons';
 import PublicPlanFeedback from './components/PublicPlanFeedback';
+import StudyNotesGeneratingView from './components/StudyNotesGeneratingView';
 import WeeklyPlanReview from './components/WeeklyPlanReview';
 import {
   getPublicSavedPlans,
@@ -211,7 +212,7 @@ const getArtifactType = (plan) => (
 
 const getArtifactLabel = (artifactType) => {
   if (artifactType === 'weekly_lesson_plan') return 'Weekly Teacher Lesson Plan';
-  if (artifactType === 'single_indicator_learner_notes') return 'Learner Study Notes & Exercises';
+  if (artifactType === 'single_indicator_learner_notes') return 'Study Notes';
   if (artifactType === 'coverage_plan') return 'Full Exemplar Coverage Plan';
   if (artifactType === 'indicator_based_lesson') return 'Indicator-Based Lesson';
   return 'Lesson Plan';
@@ -2423,7 +2424,7 @@ export default function LessonPlanner({
                 : lastPayload?.artifact_type === 'indicator_based_lesson'
                   ? 'Building Your Indicator-Based Lesson...'
                 : lastPayload?.mode === 'learner_notes'
-                  ? 'Preparing Learner Study Notes & Exercises...'
+                  ? 'Preparing Your Study Notes...'
                   : 'Preparing Your Lesson Plan...'}</h3>
             <p>
               {lastPayload?.weekly_plan
@@ -2439,7 +2440,7 @@ export default function LessonPlanner({
                   : lastPayload?.artifact_type === 'indicator_based_lesson'
                     ? 'Planning one lesson or a short sequence from the approved performance indicators. Official exemplars are supporting references only.'
                   : lastPayload?.mode === 'learner_notes'
-                    ? 'Preparing learner-facing revision notes for the selected indicator.'
+                    ? 'Writing detailed teacher-preparation notes grounded in your NaCCA indicator.'
                     : 'Preparing a teacher-facing GES lesson plan grounded in the selected curriculum indicator.'}
             </p>
             {generateNotice ? (
@@ -2464,9 +2465,17 @@ export default function LessonPlanner({
             )}
           </div>
 
-          <div className="skeleton-steps">
-            {lastPayload?.weekly_plan ? (
-              <>
+          {lastPayload?.mode === 'learner_notes' && !lastPayload?.weekly_plan ? (
+            <StudyNotesGeneratingView
+              hasSourceMaterial={Boolean(
+                lastPayload?.indicator_source_materials_by_code &&
+                Object.keys(lastPayload.indicator_source_materials_by_code).length > 0
+              )}
+            />
+          ) : (
+            <div className="skeleton-steps">
+              {lastPayload?.weekly_plan ? (
+                <>
                 {(!activeWeeklyJob?.outline || activeWeeklyJob.outlineApproved) && <div className={`sk-step ${isGenerating ? 'sk-step--active sk-step--spin' : 'sk-step--pending'}`}>
                   <Clock size={16} />
                   <span>{generationProgress?.label || 'Preparing the next bounded generation step...'}</span>
@@ -3026,6 +3035,7 @@ export default function LessonPlanner({
               </>
             )}
           </div>
+          )}
 
           {autoRetryState?.active && (
             <div

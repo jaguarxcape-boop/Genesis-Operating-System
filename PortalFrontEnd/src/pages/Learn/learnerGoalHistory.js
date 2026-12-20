@@ -106,3 +106,60 @@ export function removeGoalAttempt(storage, id) {
   storage.setItem(GOAL_HISTORY_KEY, JSON.stringify(next));
   return next;
 }
+
+export function collectTrickyQuestions(storage, limit = 10) {
+  let records = [];
+  try {
+    records = readGoalHistory(storage);
+  } catch {
+    return { questions: [], topics: [], subject: '', level: '' };
+  }
+
+  const masteredTexts = new Set();
+  for (const record of records) {
+    if (record.goal !== 'improve' || !record.session?.questions?.length) continue;
+    record.session.questions.forEach((q, idx) => {
+      const ans = record.session.answers?.[idx];
+      if (ans?.revealed && ans.choice === q.correct_answer && q.question_text) {
+        masteredTexts.add(q.question_text.trim());
+      }
+    });
+  }
+
+  const seen = new Set();
+  const questions = [];
+  const topics = new Set();
+  let firstSubject = '';
+  let firstLevel = '';
+
+  for (const record of records) {
+    const sess = record.session;
+    if (!sess?.questions?.length || !Array.isArray(sess.answers)) continue;
+    for (let idx = 0; idx < sess.questions.length; idx += 1) {
+      const q = sess.questions[idx];
+      const ans = sess.answers[idx];
+      if (!q?.question_text || !q?.options || !q?.correct_answer) continue;
+      if (!ans?.revealed || !ans.choice || ans.choice === q.correct_answer) continue;
+      const key = q.question_text.trim();
+      if (masteredTexts.has(key) || seen.has(key)) continue;
+      seen.add(key);
+      questions.push({
+        ...q,
+        _isRetry: false,
+        _trickyTopic: sess.topic || record.topic || '',
+      });
+      if (sess.topic || record.topic) topics.add(sess.topic || record.topic);
+      if (!firstSubject && (sess.subject || record.subject)) firstSubject = sess.subject || record.subject;
+      if (!firstLevel && (sess.level || record.level)) firstLevel = sess.level || record.level;
+      if (questions.length >= limit) break;
+    }
+    if (questions.length >= limit) break;
+  }
+
+  return {
+    questions,
+    topics: Array.from(topics),
+    subject: firstSubject,
+    level: firstLevel,
+  };
+}

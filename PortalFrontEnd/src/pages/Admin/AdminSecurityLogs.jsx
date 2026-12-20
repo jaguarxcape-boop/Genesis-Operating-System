@@ -1,7 +1,18 @@
 import React, { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { adminGetSecurityLogs } from '../../api/admin/system';
-import { Shield, Search, Loader2, AlertCircle } from 'lucide-react';
-import './AdminSecurityLogs.css';
+import { Shield, Search, AlertCircle } from 'lucide-react';
+import {
+    Badge,
+    Button,
+    Card,
+    CardContent,
+    EmptyState,
+    Input,
+    PageHeader,
+    Skeleton,
+} from '../../components/ui';
+import { pageTransition } from '../../motion/presets';
 
 export default function AdminSecurityLogs() {
     const [logs, setLogs] = useState([]);
@@ -25,7 +36,7 @@ export default function AdminSecurityLogs() {
             if (eventType) params.event_type = eventType;
 
             const data = await adminGetSecurityLogs(params);
-            setLogs(data.results || data); // handle paginated vs unpaginated if needed
+            setLogs(data.results || data);
             setPagination({
                 count: data.count || 0,
                 next: data.next,
@@ -41,7 +52,6 @@ export default function AdminSecurityLogs() {
     };
 
     useEffect(() => {
-        // Debounce search slightly
         const timeoutId = setTimeout(() => {
             fetchLogs(1);
         }, 500);
@@ -63,25 +73,44 @@ export default function AdminSecurityLogs() {
         });
     };
 
-    return (
-        <div className="admin-security-logs-container">
-            <div className="security-logs-header">
-                <h1><Shield size={28} /> System Security Logs</h1>
-                <p>Immutable audit trail of authentication and security events across the tenant.</p>
-            </div>
+    const getOutcomeVariant = (outcome = '') => {
+        const lower = outcome.toLowerCase();
+        if (lower === 'success' || lower === 'allowed') return 'success';
+        if (lower === 'failure' || lower === 'denied' || lower === 'blocked') return 'danger';
+        return 'warning';
+    };
 
-            <div className="security-logs-controls">
-                <div className="security-logs-search">
-                    <Search size={18} color="var(--text-secondary)" />
-                    <input
-                        type="text"
-                        placeholder="Search by username, email, or description..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                    />
-                </div>
-                <div className="security-logs-filters">
-                    <select value={eventType} onChange={(e) => setEventType(e.target.value)}>
+    return (
+        <motion.div
+            {...pageTransition}
+            className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8"
+        >
+            <PageHeader
+                title="System Security Logs"
+                description="Immutable audit trail of authentication and security events across the tenant."
+                icon={Shield}
+            />
+
+            <Card>
+                <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="relative flex-1">
+                        <Search
+                            size={16}
+                            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)]"
+                        />
+                        <Input
+                            type="text"
+                            placeholder="Search by username, email, or description..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            className="pl-9"
+                        />
+                    </div>
+                    <select
+                        value={eventType}
+                        onChange={(e) => setEventType(e.target.value)}
+                        className="h-10 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-sm text-[var(--color-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+                    >
                         <option value="">All Event Types</option>
                         <option value="LOGIN">Login</option>
                         <option value="LOGOUT">Logout</option>
@@ -91,65 +120,69 @@ export default function AdminSecurityLogs() {
                         <option value="IDENTITY_CHANGE">Identity Change</option>
                         <option value="FAILURE">Failure</option>
                     </select>
-                </div>
-            </div>
+                </CardContent>
+            </Card>
 
             {error ? (
-                <div className="empty-state">
-                    <AlertCircle size={48} color="var(--error-color)" />
-                    <p>{error}</p>
-                </div>
+                <Card>
+                    <CardContent className="p-8">
+                        <EmptyState icon={AlertCircle} title="Access Error" description={error} />
+                    </CardContent>
+                </Card>
             ) : loading && logs.length === 0 ? (
-                <div className="loading-state">
-                    <Loader2 size={48} className="animate-spin" />
-                    <p>Loading security logs...</p>
+                <div className="flex flex-col gap-3">
+                    <Skeleton className="h-12 w-full rounded-xl" />
+                    <Skeleton className="h-12 w-full rounded-xl" />
+                    <Skeleton className="h-12 w-full rounded-xl" />
                 </div>
             ) : (
-                <>
-                    <div className="logs-table-wrapper">
-                        <table className="security-logs-table">
+                <Card className="overflow-hidden">
+                    <div className="overflow-x-auto">
+                        <table className="w-full border-collapse text-sm">
                             <thead>
-                                <tr>
-                                    <th>Timestamp</th>
-                                    <th>Event Type</th>
-                                    <th>Outcome</th>
-                                    <th>User / Identifier</th>
-                                    <th>IP Address</th>
-                                    <th>Description</th>
+                                <tr className="border-b border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-left text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+                                    <th className="px-4 py-3">Timestamp</th>
+                                    <th className="px-4 py-3">Event Type</th>
+                                    <th className="px-4 py-3">Outcome</th>
+                                    <th className="px-4 py-3">User / Identifier</th>
+                                    <th className="px-4 py-3">IP Address</th>
+                                    <th className="px-4 py-3">Description</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody className="divide-y divide-[var(--color-border)]">
                                 {logs.length > 0 ? (
                                     logs.map((log) => (
-                                        <tr key={log.id}>
-                                            <td>{formatDate(log.created_at)}</td>
-                                            <td>
-                                                <span className="event-type-badge">{log.event_type}</span>
+                                        <tr key={log.id} className="hover:bg-[var(--color-surface-subtle)]/50">
+                                            <td className="whitespace-nowrap px-4 py-3 text-xs text-[var(--color-text-muted)]">
+                                                {formatDate(log.created_at)}
                                             </td>
-                                            <td>
-                                                <span className={`outcome-badge outcome-${log.outcome.toLowerCase()}`}>
-                                                    {log.outcome}
-                                                </span>
+                                            <td className="px-4 py-3">
+                                                <Badge variant="neutral">{log.event_type}</Badge>
                                             </td>
-                                            <td>
+                                            <td className="px-4 py-3">
+                                                <Badge variant={getOutcomeVariant(log.outcome)}>{log.outcome}</Badge>
+                                            </td>
+                                            <td className="px-4 py-3">
                                                 {log.user_name ? (
                                                     <div>
-                                                        <strong>{log.user_name}</strong>
-                                                        <div style={{ fontSize: '0.8em', color: 'var(--text-secondary)' }}>
+                                                        <strong className="text-[var(--color-text)]">{log.user_name}</strong>
+                                                        <div className="text-xs text-[var(--color-text-muted)]">
                                                             {log.identifier}
                                                         </div>
                                                     </div>
                                                 ) : (
-                                                    log.identifier
+                                                    <span className="text-[var(--color-text)]">{log.identifier}</span>
                                                 )}
                                             </td>
-                                            <td>{log.ip_address || 'N/A'}</td>
-                                            <td>{log.description}</td>
+                                            <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-[var(--color-text-muted)]">
+                                                {log.ip_address || 'N/A'}
+                                            </td>
+                                            <td className="px-4 py-3 text-[var(--color-text)]">{log.description}</td>
                                         </tr>
                                     ))
                                 ) : (
                                     <tr>
-                                        <td colSpan="6" style={{ textAlign: 'center', padding: '2rem' }}>
+                                        <td colSpan="6" className="px-4 py-12 text-center text-sm text-[var(--color-text-muted)]">
                                             No security logs found matching your criteria.
                                         </td>
                                     </tr>
@@ -158,27 +191,32 @@ export default function AdminSecurityLogs() {
                         </table>
                     </div>
 
-                    <div className="pagination-controls">
+                    <div className="flex flex-col items-center justify-between gap-3 border-t border-[var(--color-border)] px-4 py-3 text-xs text-[var(--color-text-muted)] sm:flex-row">
                         <div>
-                            Showing page {pagination.currentPage} (Total records: {pagination.count})
+                            Showing page <strong className="text-[var(--color-text)]">{pagination.currentPage}</strong> (Total records:{' '}
+                            <strong className="text-[var(--color-text)]">{pagination.count}</strong>)
                         </div>
-                        <div style={{ display: 'flex', gap: '1rem' }}>
-                            <button 
-                                onClick={handlePrevPage} 
+                        <div className="flex items-center gap-2">
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={handlePrevPage}
                                 disabled={!pagination.previous || loading}
                             >
                                 Previous
-                            </button>
-                            <button 
-                                onClick={handleNextPage} 
+                            </Button>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={handleNextPage}
                                 disabled={!pagination.next || loading}
                             >
                                 Next
-                            </button>
+                            </Button>
                         </div>
                     </div>
-                </>
+                </Card>
             )}
-        </div>
+        </motion.div>
     );
 }

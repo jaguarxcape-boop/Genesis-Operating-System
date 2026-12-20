@@ -1,6 +1,7 @@
 import { useRef, useEffect, useState } from 'react';
 import { Check, X, ChevronDown, ChevronUp, Sparkles, Ban, Eye, EyeOff, HelpCircle, ArrowLeft, Zap, AlertTriangle, BookOpenText, Info } from 'lucide-react';
 import MathContent from '../MathContent';
+import QuestionVisual from '../QuestionVisual';
 
 function SubjectivePromptPart({ part, depth = 0 }) {
   const children = Array.isArray(part.sub_questions) ? part.sub_questions : [];
@@ -287,6 +288,12 @@ export default function ProjectionCard({
           <QuestionTextHelpAction onExplainQuestion={onExplainQuestion} />
         )}
       </h2>
+
+      {!isSubjective && question.visual && (
+        <div className="my-3">
+          <QuestionVisual visual={question.visual} />
+        </div>
+      )}
 
       {isSubjective && (
         <ol className="projection-subjective-parts" type="a">

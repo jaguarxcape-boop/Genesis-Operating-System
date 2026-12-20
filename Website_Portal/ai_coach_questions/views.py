@@ -1202,7 +1202,21 @@ class LearnerTopicGenerationView(APIView):
             'curriculum or examination alignment. Return JSON only.'
         )
         if settings.LEARNER_QUESTION_VISUALS_ENABLED:
-            system_message += '\n' + read_prompt_text('question_generation/learner_visuals.txt')
+            math_topic_keywords = (
+                'math', 'algebra', 'geometry', 'trigonometry', 'pythagoras', 'venn', 'set',
+                'gradient', 'slope', 'coordinate', 'mensuration', 'area', 'volume', 'perimeter',
+                'cylinder', 'cone', 'cuboid', 'cube', 'prism', 'sphere', 'circle', 'sector',
+                'angle', 'triangle', 'pie chart', 'bar chart', 'line graph', 'number line',
+                'fraction', 'decimal', 'percent', 'ratio', 'proportion', 'bearing', 'statistics',
+                'graph', 'equation', 'inequality', 'polygon',
+            )
+            topic_lower = data['topic'].lower()
+            visuals_template = (
+                'question_generation/math_visuals.txt'
+                if any(kw in topic_lower for kw in math_topic_keywords)
+                else 'question_generation/learner_visuals.txt'
+            )
+            system_message += '\n' + read_prompt_text(visuals_template)
         else:
             system_message += ' Do not refer to figures, pictures, tables or charts that are not included in the question text.'
         result, error, provider = AIService.generate_chat_json(

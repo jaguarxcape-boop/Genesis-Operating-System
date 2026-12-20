@@ -1337,17 +1337,19 @@ export default function LearnWorkspace() {
       </a>
       {isLearnerPractice ? (
         <header className="learner-topbar" inert={isMobileNavOpen ? true : undefined}>
-          {navigationToggle}
-          <Link className="learner-brand" to={LEARN_PATHS.HOME} onClick={confirmLearnerNavigation}>
-            <span><Sparkles size={21} aria-hidden="true" /></span><strong>GenesisOs AI Coach</strong>
-          </Link>
+          <div className="learner-topbar-left">
+            {navigationToggle}
+            <Link className="learner-brand" to={LEARN_PATHS.HOME} onClick={confirmLearnerNavigation}>
+              <span><Sparkles size={21} aria-hidden="true" /></span><strong>GenesisOs AI Coach</strong>
+            </Link>
+          </div>
           <nav className="learner-topbar-nav" aria-label="Learner navigation">
             <div className="learner-nav-tabs" role="tablist" aria-label="Learning sections">
               <Link
                 to={LEARN_PATHS.PRACTICE}
                 role="tab"
                 aria-selected={!isLearnerLessonsView}
-                className={`learner-nav-tab${!isLearnerLessonsView ? ' is-active' : ''}`}
+                className={`learner-nav-tab transition-transform duration-150 active:scale-[0.97]${!isLearnerLessonsView ? ' is-active' : ''}`}
                 onClick={confirmLearnerNavigation}
               >
                 <House size={18} aria-hidden="true" />
@@ -1357,7 +1359,7 @@ export default function LearnWorkspace() {
                 to={`${LEARN_PATHS.PRACTICE}?view=lessons`}
                 role="tab"
                 aria-selected={isLearnerLessonsView}
-                className={`learner-nav-tab${isLearnerLessonsView ? ' is-active' : ''}`}
+                className={`learner-nav-tab transition-transform duration-150 active:scale-[0.97]${isLearnerLessonsView ? ' is-active' : ''}`}
                 onClick={confirmLearnerNavigation}
               >
                 <BookOpen size={18} aria-hidden="true" />
@@ -1394,9 +1396,7 @@ export default function LearnWorkspace() {
                     learnerFeedback.toggleVibration();
                   }}>
                   {learnerFeedback.vibrationEnabled ? <Vibrate size={18} aria-hidden="true" /> : <VibrateOff size={18} aria-hidden="true" />}
-                  <span className="learner-icon-label">
-                    {learnerFeedback.vibrationEnabled ? LEARNER_STRINGS.header.vibrateOnLabel : LEARNER_STRINGS.header.vibrateOffLabel}
-                  </span>
+                  <span className="learner-icon-label">Vibrate</span>
                 </button>
               )}
               <button type="button" className="learn-theme-toggle learner-labeled-icon-btn"

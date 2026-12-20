@@ -42,7 +42,9 @@ export default function WizardNavigationDock({
   const previousVisibleStep = visibleSteps[progressStepIndex - 1];
   const currentStep = visibleSteps[progressStepIndex];
   const nextStep = visibleSteps[progressStepIndex + 1];
-  const currentStepLabel = PROGRESS_LABELS[currentStep?.id] || currentStep?.label || '';
+  const currentStepLabel = (isLearnerNotes && currentStep?.id === 9)
+    ? 'Upload & generate'
+    : (PROGRESS_LABELS[currentStep?.id] || currentStep?.label || '');
   const nextStepLabel = PROGRESS_LABELS[nextStep?.id] || nextStep?.label || '';
   return (
     <nav className="wizard-navigation-dock" aria-label="Wizard navigation toolbar">
@@ -148,7 +150,9 @@ export default function WizardNavigationDock({
               <span>
                 {activeStep === 6 && needsPerformanceIndicators
                   ? 'Add indicators'
-                  : `Continue to ${nextStepLabel.toLowerCase()}`}
+                  : (isLearnerNotes && activeStep === 6)
+                    ? 'Proceed'
+                    : `Continue to ${nextStepLabel.toLowerCase()}`}
               </span>
               <ArrowRight size={17} aria-hidden="true" />
             </button>
@@ -183,7 +187,7 @@ export default function WizardNavigationDock({
                         ? isExemplarCoveragePlan
                           ? 'Generate full exemplar coverage'
                           : 'Generate indicator-based lesson'
-                        : 'Generate learner notes'}
+                        : 'Generate study notes'}
                   </span>
                 </>
               )}
