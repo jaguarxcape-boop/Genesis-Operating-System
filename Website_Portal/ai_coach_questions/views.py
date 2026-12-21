@@ -10,15 +10,18 @@ Provides REST endpoints for:
 """
 
 import base64
+import hashlib
 import ipaddress
 import io
 import logging
 import os
+import re
 from urllib.parse import urlsplit
 import wave
 import requests
 
 from django.conf import settings
+from django.core.cache import cache
 from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.parsers import FormParser, MultiPartParser
@@ -49,6 +52,7 @@ from .models import (
     QuestionUsageLog,
     PublicQuestionGeneration,
     PublicQuestionFeedback,
+    PublicAnswerChallenge,
 )
 from .serializers import (
     QuestionGeneratorConfigSerializer,
@@ -72,6 +76,8 @@ from .serializers import (
     PublicQuestionFeedbackSerializer,
     PublicQuestionRecentItemSerializer,
     PublicQuestionTutorSerializer,
+    PublicAnswerChallengeSerializer,
+    PublicAnswerChallengeResponseSerializer,
     PublicQuestionTranscriptionSerializer,
     PublicQuestionSpeechSerializer,
 )
@@ -82,6 +88,7 @@ from .services import (
 )
 from .validators import WAECValidationService
 from .question_visuals import usable_question_visual
+from .math_checker import check_math_question, is_math_subject
 from portal.services.ai_service import AIService
 from portal.services.question_balancer import QuestionBalancer
 from lessons.rate_limits import ai_rate_limit_response
@@ -1017,12 +1024,44 @@ class PublicQuestionGenerationView(APIView):
 
         indicators_by_id = {str(indicator.pk): indicator for indicator in indicators}
         generated_count = len(questions)
+        math_check_enabled = is_math_subject(subject_name)
+        math_verified = 0
+        math_corrected = 0
+        math_dropped = 0
         usable_questions = []
         for question in questions:
             if not isinstance(question, dict) or not isinstance(question.get('question_text'), str) or not isinstance(question.get('options'), dict):
                 continue
             if learner_request and not usable_question_visual(question, visuals_enabled):
                 continue
+            if math_check_enabled and isinstance(question.get('correct_answer'), str):
+                math_result = check_math_question(
+                    question['question_text'],
+                    question['options'],
+                    question['correct_answer'],
+                )
+                if math_result.status == 'verified':
+                    math_verified += 1
+                elif math_result.status == 'mismatch':
+                    if math_result.expected_answer:
+                        original_key = question['correct_answer']
+                        question = {
+                            **question,
+                            'correct_answer': math_result.expected_answer,
+                            'auto_corrected': True,
+                        }
+                        math_corrected += 1
+                        logger.warning(
+                            'Math checker auto-corrected question in generation #%s: %s -> %s (expr=%s)',
+                            gen_record.id, original_key, math_result.expected_answer, math_result.expression,
+                        )
+                    else:
+                        math_dropped += 1
+                        logger.warning(
+                            'Math checker dropped question in generation #%s (expr=%s, matched=%s)',
+                            gen_record.id, math_result.expression, math_result.matched_options,
+                        )
+                        continue
             if is_uploaded_source:
                 usable_questions.append((question, []))
                 continue
@@ -1041,11 +1080,15 @@ class PublicQuestionGenerationView(APIView):
             gen_record.status = PublicQuestionGeneration.STATUS_FAILED
             gen_record.http_status = status.HTTP_503_SERVICE_UNAVAILABLE
             gen_record.provider = provider or ''
+            gen_record.math_verified = math_verified
+            gen_record.math_corrected = math_corrected
+            gen_record.math_dropped = math_dropped
             gen_record.duration_ms = int((time.monotonic() - start_time) * 1000)
             gen_record.completed_at = now()
             gen_record.error_message = error_msg
             gen_record.save(update_fields=[
-                'status', 'http_status', 'provider', 'duration_ms',
+                'status', 'http_status', 'provider', 'math_verified',
+                'math_corrected', 'math_dropped', 'duration_ms',
                 'ai_service_duration_ms', 'completed_at', 'error_message',
             ])
             return Response({'generation_status': 'failed', 'error_code': 'NO_USABLE_QUESTIONS', 'error': error_msg, 'generation_id': gen_record.id}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
@@ -1081,6 +1124,7 @@ class PublicQuestionGenerationView(APIView):
                 'indicator_id': indicator.pk if indicator else None,
                 'indicator_codes': [item.code for item in question_indicators],
                 'indicator_ids': [item.pk for item in question_indicators],
+                **({'auto_corrected': True} if question.get('auto_corrected') else {}),
                 **({'source_reference': question['source_reference']} if is_uploaded_source and isinstance(question.get('source_reference'), str) and question['source_reference'].strip() else {}),
                 **({'visual': question['visual']} if learner_request and question.get('visual') else {}),
             })
@@ -1091,6 +1135,9 @@ class PublicQuestionGenerationView(APIView):
         gen_record.http_status = status.HTTP_200_OK
         gen_record.provider = provider or ''
         gen_record.quantity_generated = len(results)
+        gen_record.math_verified = math_verified
+        gen_record.math_corrected = math_corrected
+        gen_record.math_dropped = math_dropped
         uncovered_indicators = [] if is_uploaded_source else [
             {'id': item.pk, 'code': item.code, 'description': item.description}
             for item in indicators if str(item.pk) not in covered_indicator_ids
@@ -1102,6 +1149,7 @@ class PublicQuestionGenerationView(APIView):
         gen_record.completed_at = now()
         gen_record.save(update_fields=[
             'status', 'http_status', 'provider', 'quantity_generated',
+            'math_verified', 'math_corrected', 'math_dropped',
             'avg_quality_score', 'generation_feedback', 'duration_ms',
             'ai_service_duration_ms', 'completed_at'
         ])
@@ -1587,6 +1635,375 @@ class PublicQuestionTutorView(APIView):
             provider or 'unknown', int((time.monotonic() - request_started) * 1000),
         )
         return Response({'reply': reply.strip()}, status=status.HTTP_200_OK)
+
+
+_MARKDOWN_LINK_RE = re.compile(r'\[([^\]]+)\]\((?:https?://|www\.)[^)\s]+\)', re.IGNORECASE)
+_BARE_URL_RE = re.compile(r'\b(?:https?://|www\.)\S+', re.IGNORECASE)
+_WORD_TOKEN_RE = re.compile(r'[a-z0-9]{4,}')
+
+CHALLENGE_ALLOWED_VERDICTS = {
+    PublicAnswerChallenge.VERDICT_ORIGINAL_CORRECT,
+    PublicAnswerChallenge.VERDICT_LEARNER_CORRECT,
+    PublicAnswerChallenge.VERDICT_QUESTION_FLAWED,
+    PublicAnswerChallenge.VERDICT_INCONCLUSIVE,
+}
+CHALLENGE_ALLOWED_CONFIDENCE = {
+    PublicAnswerChallenge.CONFIDENCE_HIGH,
+    PublicAnswerChallenge.CONFIDENCE_MEDIUM,
+    PublicAnswerChallenge.CONFIDENCE_LOW,
+}
+CHALLENGE_CACHE_TTL_SECONDS = 86400  # 24 hours
+
+
+def _strip_urls(text: str) -> str:
+    """Remove model-written URLs and markdown links while keeping link label text."""
+    cleaned = _MARKDOWN_LINK_RE.sub(r'\1', text or '')
+    cleaned = _BARE_URL_RE.sub('', cleaned)
+    return ' '.join(cleaned.split()).strip()
+
+
+def _compute_challenge_hash(question_text, options, correct_answer, selected_option):
+    canonical = json.dumps(
+        {
+            'q': ' '.join(str(question_text).casefold().split()),
+            'o': {str(k): ' '.join(str(v).casefold().split()) for k, v in sorted(options.items())},
+            'c': str(correct_answer),
+            's': str(selected_option),
+        },
+        sort_keys=True,
+        ensure_ascii=False,
+    )
+    return hashlib.sha256(canonical.encode('utf-8')).hexdigest()
+
+
+def _filter_grounded_evidence(raw_evidence, valid_source_ids, supports):
+    """Keep only evidence points linked to valid retrieval sources."""
+    if not isinstance(raw_evidence, list) or not valid_source_ids:
+        return []
+
+    verified = []
+    for item in raw_evidence:
+        if not isinstance(item, dict):
+            continue
+        point = _strip_urls(str(item.get('point') or ''))[:280]
+        if not point:
+            continue
+
+        raw_ids = item.get('source_ids')
+        model_ids = {
+            int(sid) for sid in (raw_ids if isinstance(raw_ids, list) else [])
+            if isinstance(sid, int) and not isinstance(sid, bool) and sid in valid_source_ids
+        }
+
+        if supports:
+            point_lower = point.casefold()
+            point_words = set(_WORD_TOKEN_RE.findall(point_lower))
+            supported_ids = set()
+            for sup in supports:
+                seg_text = str(sup.get('text') or '').casefold()
+                if not seg_text:
+                    continue
+                seg_words = set(_WORD_TOKEN_RE.findall(seg_text))
+                if (
+                    (point_lower in seg_text or seg_text in point_lower)
+                    or len(point_words & seg_words) >= 2
+                ):
+                    for sid in sup.get('source_ids') or []:
+                        if sid in valid_source_ids:
+                            supported_ids.add(sid)
+            linked_ids = sorted(
+                (model_ids & supported_ids) if (model_ids & supported_ids) else supported_ids
+            )
+        else:
+            linked_ids = sorted(model_ids)
+
+        if linked_ids:
+            verified.append({'point': point, 'source_ids': linked_ids})
+
+    return verified
+
+
+class PublicAnswerChallengeThrottle(AnonRateThrottle):
+    scope = 'public_question_challenge'
+
+    def throttle_failure(self):
+        logger.warning('Answer challenge request throttled by anonymous request limit.')
+        return super().throttle_failure()
+
+
+class PublicAnswerChallengeView(APIView):
+    """Verify a disputed revealed answer via deterministic maths or Google Search grounding."""
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    throttle_classes = [PublicAnswerChallengeThrottle]
+
+    def post(self, request):
+        if not getattr(settings, 'ANSWER_CHALLENGE_ENABLED', True):
+            return Response(
+                {'error': 'Answer challenge is currently disabled.'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        serializer = PublicAnswerChallengeSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        request_started = time.monotonic()
+
+        question_hash = _compute_challenge_hash(
+            data['question_text'],
+            data['options'],
+            data['correct_answer'],
+            data['selected_option'],
+        )
+        cache_key = f'answer_challenge:v1:{question_hash}'
+
+        gen_id = data.get('generation_id')
+        generation = (
+            PublicQuestionGeneration.objects.filter(pk=gen_id).first()
+            if gen_id else None
+        )
+
+        # 1. Serve cached result (24h) without re-running search or AI.
+        cached = cache.get(cache_key)
+        if isinstance(cached, dict) and cached.get('verdict') in CHALLENGE_ALLOWED_VERDICTS:
+            duration_ms = int((time.monotonic() - request_started) * 1000)
+            challenge = PublicAnswerChallenge.objects.create(
+                generation=generation,
+                question_hash=question_hash,
+                subject=data['subject'],
+                class_level=data.get('class_level', ''),
+                learner_choice=data['selected_option'],
+                original_answer=data['correct_answer'],
+                verdict=cached['verdict'],
+                confidence=cached.get('confidence', PublicAnswerChallenge.CONFIDENCE_LOW),
+                source_count=len(cached.get('sources') or []),
+                evidence_type=cached.get('evidence_type', PublicAnswerChallenge.EVIDENCE_WEB_SOURCES),
+                provider='cache',
+                duration_ms=duration_ms,
+            )
+            return Response({**cached, 'challenge_id': challenge.pk}, status=status.HTTP_200_OK)
+
+        # 2. Deterministic code-based maths check (Safeguard A — no AI, no web search).
+        subject_norm = data['subject'].strip().casefold()
+        if is_math_subject(data['subject']) or subject_norm in ('', 'student-chosen topic', 'general'):
+            math_result = check_math_question(
+                data['question_text'],
+                data['options'],
+                data['correct_answer'],
+            )
+            if math_result.status in ('verified', 'mismatch'):
+                if math_result.status == 'verified':
+                    verdict = PublicAnswerChallenge.VERDICT_ORIGINAL_CORRECT
+                    summary = (
+                        f"We calculated {math_result.expression} directly and got "
+                        f"{math_result.computed_display}, which matches Option {data['correct_answer']}."
+                    )
+                elif math_result.expected_answer == data['selected_option']:
+                    verdict = PublicAnswerChallenge.VERDICT_LEARNER_CORRECT
+                    summary = (
+                        f"Good catch! We calculated {math_result.expression} directly and got "
+                        f"{math_result.computed_display}, which matches your choice, "
+                        f"Option {data['selected_option']}, not Option {data['correct_answer']}."
+                    )
+                else:
+                    verdict = PublicAnswerChallenge.VERDICT_QUESTION_FLAWED
+                    if math_result.expected_answer:
+                        summary = (
+                            f"This question is miskeyed. Calculating {math_result.expression} gives "
+                            f"{math_result.computed_display}, which matches Option "
+                            f"{math_result.expected_answer} rather than Option {data['correct_answer']}."
+                        )
+                    else:
+                        summary = (
+                            f"This question appears flawed. Calculating {math_result.expression} gives "
+                            f"{math_result.computed_display}, which does not uniquely match one option."
+                        )
+
+                payload = {
+                    'verdict': verdict,
+                    'confidence': PublicAnswerChallenge.CONFIDENCE_HIGH,
+                    'summary': summary[:600],
+                    'evidence': [
+                        {'point': step, 'source_ids': []}
+                        for step in math_result.worked_steps
+                    ],
+                    'sources': [],
+                    'evidence_type': PublicAnswerChallenge.EVIDENCE_WORKED_SOLUTION,
+                    'worked_solution': '\n'.join(math_result.worked_steps),
+                }
+                duration_ms = int((time.monotonic() - request_started) * 1000)
+                challenge = PublicAnswerChallenge.objects.create(
+                    generation=generation,
+                    question_hash=question_hash,
+                    subject=data['subject'],
+                    class_level=data.get('class_level', ''),
+                    learner_choice=data['selected_option'],
+                    original_answer=data['correct_answer'],
+                    verdict=verdict,
+                    confidence=PublicAnswerChallenge.CONFIDENCE_HIGH,
+                    source_count=0,
+                    evidence_type=PublicAnswerChallenge.EVIDENCE_WORKED_SOLUTION,
+                    provider='math_checker',
+                    duration_ms=duration_ms,
+                )
+                cache.set(cache_key, payload, CHALLENGE_CACHE_TTL_SECONDS)
+                return Response({**payload, 'challenge_id': challenge.pk}, status=status.HTTP_200_OK)
+
+        # 3. Grounded Gemini verification using Google Search retrieval.
+        prompt = render_prompt(
+            'question_generation/challenge_request.txt',
+            {
+                'SUBJECT': data['subject'],
+                'CLASS_LEVEL': data.get('class_level') or 'Not supplied',
+                'INDICATOR_CODE': data.get('indicator_code') or 'Not supplied',
+                'INDICATOR_DESCRIPTION': data.get('indicator_description') or 'Not supplied',
+                'QUESTION_TEXT': data['question_text'],
+                'OPTIONS_JSON': json.dumps(data['options'], ensure_ascii=False),
+                'ORIGINAL_ANSWER': data['correct_answer'],
+                'LEARNER_CHOICE': data['selected_option'],
+                'EXPLANATION': data.get('explanation') or 'Not supplied',
+                'LEARNER_REASON': data.get('learner_reason') or 'No specific reason provided.',
+            },
+        )
+        result, raw_sources, supports, error, provider = AIService.generate_grounded_json(
+            prompt=prompt,
+            system_message=read_prompt_text('question_generation/challenge_system.txt'),
+            temperature=0.15,
+            max_tokens=900,
+            budget_seconds=25,
+        )
+
+        duration_ms = int((time.monotonic() - request_started) * 1000)
+        if error or not isinstance(result, dict):
+            rate_limit_response = ai_rate_limit_response(error or 'Challenge returned no response')
+            if rate_limit_response is not None:
+                return rate_limit_response
+            logger.warning(
+                'Answer challenge failed (provider=%s, duration_ms=%s): %s',
+                provider or 'unknown', duration_ms, error or 'invalid response',
+            )
+            return Response(
+                {'error': 'Answer verification is temporarily unavailable. Please try again later.'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        verdict = result.get('verdict')
+        if not isinstance(verdict, str) or verdict not in CHALLENGE_ALLOWED_VERDICTS:
+            logger.warning(
+                'Answer challenge returned invalid verdict (provider=%s, duration_ms=%s).',
+                provider or 'unknown', duration_ms,
+            )
+            return Response(
+                {'error': 'Answer verification could not form a valid verdict. Please try again.'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        confidence = result.get('confidence')
+        if not isinstance(confidence, str) or confidence not in CHALLENGE_ALLOWED_CONFIDENCE:
+            confidence = PublicAnswerChallenge.CONFIDENCE_LOW
+
+        # Strictly trust only retrieval metadata sources (never model-written URLs).
+        sources = []
+        for src in raw_sources or []:
+            if not isinstance(src, dict):
+                continue
+            url = str(src.get('url') or '').strip()
+            parsed_url = urlsplit(url)
+            if parsed_url.scheme not in ('http', 'https') or not parsed_url.netloc:
+                continue
+            sources.append({
+                'id': int(src['id']),
+                'title': str(src.get('title') or parsed_url.netloc)[:200],
+                'url': url,
+                'domain': str(src.get('domain') or parsed_url.netloc)[:120],
+            })
+        valid_source_ids = {s['id'] for s in sources}
+
+        summary = _strip_urls(str(result.get('summary') or ''))[:600]
+        evidence = _filter_grounded_evidence(result.get('evidence'), valid_source_ids, supports)
+
+        # No sources (or non-inconclusive ruling without linked evidence) => force inconclusive.
+        if not sources or (verdict != PublicAnswerChallenge.VERDICT_INCONCLUSIVE and not evidence):
+            verdict = PublicAnswerChallenge.VERDICT_INCONCLUSIVE
+            confidence = PublicAnswerChallenge.CONFIDENCE_LOW
+            evidence = []
+            summary = (
+                "I couldn't find reliable sources to confirm or overturn this answer. "
+                "Please check with your teacher or textbook."
+            )
+        elif not summary:
+            summary = 'Please review the cited evidence below.'
+
+        worked_solution = _strip_urls(str(result.get('worked_solution') or ''))[:1200]
+        payload = {
+            'verdict': verdict,
+            'confidence': confidence,
+            'summary': summary,
+            'evidence': evidence,
+            'sources': sources,
+            'evidence_type': PublicAnswerChallenge.EVIDENCE_WEB_SOURCES,
+            **({'worked_solution': worked_solution} if worked_solution else {}),
+        }
+
+        challenge = PublicAnswerChallenge.objects.create(
+            generation=generation,
+            question_hash=question_hash,
+            subject=data['subject'],
+            class_level=data.get('class_level', ''),
+            learner_choice=data['selected_option'],
+            original_answer=data['correct_answer'],
+            verdict=verdict,
+            confidence=confidence,
+            source_count=len(sources),
+            evidence_type=PublicAnswerChallenge.EVIDENCE_WEB_SOURCES,
+            provider=provider or '',
+            duration_ms=duration_ms,
+        )
+        cache.set(cache_key, payload, CHALLENGE_CACHE_TTL_SECONDS)
+        logger.info(
+            'Answer challenge completed (provider=%s, verdict=%s, sources=%s, duration_ms=%s).',
+            provider or 'unknown', verdict, len(sources), duration_ms,
+        )
+        return Response({**payload, 'challenge_id': challenge.pk}, status=status.HTTP_200_OK)
+
+
+class PublicAnswerChallengeResponseView(APIView):
+    """Record whether a learner accepted a challenge verdict or still disagreed."""
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    throttle_classes = [PublicAnswerChallengeThrottle]
+
+    def post(self, request, challenge_id):
+        serializer = PublicAnswerChallengeResponseSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+
+        challenge = get_object_or_404(PublicAnswerChallenge, pk=challenge_id)
+        challenge.learner_accepted = data['accepted']
+        challenge.save(update_fields=['learner_accepted', 'updated_at'])
+
+        feedback = None
+        if data['accepted'] is False and challenge.generation_id:
+            comment = (
+                data.get('comment')
+                or f'Learner still disagreed after challenge #{challenge.pk} (verdict: {challenge.verdict}).'
+            )[:1000]
+            feedback = PublicQuestionFeedback.objects.create(
+                generation=challenge.generation,
+                helpful=False,
+                reason=PublicQuestionFeedback.REASON_ACCURACY,
+                comment=comment,
+            )
+
+        return Response(
+            {
+                'status': 'ok',
+                'challenge_id': challenge.pk,
+                'learner_accepted': challenge.learner_accepted,
+                'feedback_id': feedback.pk if feedback else None,
+            },
+            status=status.HTTP_200_OK,
+        )
 
 
 class PublicQuestionTranscriptionThrottle(AnonRateThrottle):

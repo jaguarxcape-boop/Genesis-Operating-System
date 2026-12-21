@@ -5428,13 +5428,12 @@ input[type="range"].projection-volume-slider,
 }
 
 .projection-voice-tutor--active .projection-voice-tutor-copy p {
-  max-width: min(52vw, 560px);
-  overflow: hidden;
-  margin-top: 2px;
-  font-size: 0.78rem;
-  line-height: 1.25;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  max-width: min(100%, 560px);
+  margin-top: 3px;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .projection-voice-tutor--active .projection-voice-tutor-actions {
@@ -5446,7 +5445,7 @@ input[type="range"].projection-volume-slider,
 .projection-voice-tutor--active .projection-voice-stop {
   min-width: 44px;
   min-height: 44px;
-  padding: 0 10px;
+  padding: 0 13px;
   border-radius: 999px;
 }
 

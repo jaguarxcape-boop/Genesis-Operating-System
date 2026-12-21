@@ -4,6 +4,7 @@ import LearnerNotice from './LearnerNotice';
 import QuestionVisual from './QuestionVisual';
 import { questionVisualUnavailable } from './questionVisual';
 import { filterPracticeAnswers } from './learnerPracticeResults';
+import AnswerChallengePanel from './AnswerChallenge/AnswerChallengePanel';
 
 const FILTERS = [
   { id: 'correct', label: 'Correct', heading: 'Correct answers', empty: 'No correct answers yet. Keep practising.' },
@@ -11,7 +12,16 @@ const FILTERS = [
   { id: 'answered', label: 'Answered', heading: 'Answered questions', empty: 'No answered questions are available.' },
 ];
 
-export default function LearnerPracticeReview({ results, lessonFocus, onLessonFocusChange, canFocus }) {
+export default function LearnerPracticeReview({
+  results,
+  lessonFocus,
+  onLessonFocusChange,
+  canFocus,
+  subject = '',
+  classLevel = '',
+  generationId = null,
+  onChallengeResult,
+}) {
   const [filter, setFilter] = useState(null);
   const filterButtons = useRef({});
   const panelId = useId();
@@ -41,14 +51,14 @@ export default function LearnerPracticeReview({ results, lessonFocus, onLessonFo
           </div>
           {items.length === 0 ? <p className="learner-review-empty">{active.empty}</p>
             : <div className="learner-practice-review">
-              {items.map(({ question, answer, index, correct }) => {
+              {items.map(({ question, answer, index, correct, overturned }) => {
                 const unavailable = questionVisualUnavailable(question);
                 const focusUnavailable = Boolean(question.visual) || unavailable;
                 const selected = lessonFocus === String(index);
                 return (
                   <article className={`learner-practice-review-item${selected ? ' is-selected' : ''}`} key={index}>
                     <p className={`learner-practice-kicker ${correct ? 'is-correct' : 'is-missed'}`}>
-                      Question {index + 1} · {correct ? 'Correct' : 'Needs another look'}
+                      Question {index + 1} · {overturned ? 'Overturned on challenge' : correct ? 'Correct' : 'Needs another look'}
                     </p>
                     <h3><MathContent>{question.question_text}</MathContent></h3>
                     {unavailable ? <LearnerNotice type="warning">The figure for this saved question is unavailable.</LearnerNotice>
@@ -61,6 +71,19 @@ export default function LearnerPracticeReview({ results, lessonFocus, onLessonFo
                       <summary>See explanation</summary>
                       <p><MathContent>{question.explanation}</MathContent></p>
                     </details>
+                    {onChallengeResult && !unavailable && (
+                      <AnswerChallengePanel
+                        key={`${index}-${generationId || 'local'}`}
+                        question={question}
+                        selectedOption={answer.choice}
+                        subject={subject}
+                        classLevel={classLevel}
+                        indicatorCode={question.indicator_code || ''}
+                        generationId={generationId}
+                        initialResult={answer.challenge || null}
+                        onResult={(challengeResult) => onChallengeResult(index, challengeResult)}
+                      />
+                    )}
                     {!correct && canFocus && (focusUnavailable
                       ? <small>Questions with figures can’t be used as lesson focus yet.</small>
                       : <button type="button" className="learner-practice-secondary learner-review-focus"

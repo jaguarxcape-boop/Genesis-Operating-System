@@ -23,6 +23,8 @@ from .views import (
     LearnerLessonGenerationView,
     LearnerObjectivesGenerationView,
     PublicQuestionTutorView,
+    PublicAnswerChallengeView,
+    PublicAnswerChallengeResponseView,
     PublicQuestionTranscriptionView,
     PublicQuestionSpeechView,
     VoiceTutorStreamingDiagnosticView,
@@ -69,6 +71,12 @@ urlpatterns = [
     path('public/learner-lesson/', LearnerLessonGenerationView.as_view(), name='learner-lesson'),
     path('public/learner-objectives/', LearnerObjectivesGenerationView.as_view(), name='learner-objectives'),
     path('public/tutor/', PublicQuestionTutorView.as_view(), name='public-tutor'),
+    path('public/challenge/', PublicAnswerChallengeView.as_view(), name='public-challenge'),
+    path(
+        'public/challenge/<int:challenge_id>/response/',
+        PublicAnswerChallengeResponseView.as_view(),
+        name='public-challenge-response',
+    ),
     path('public/tutor/transcribe/', PublicQuestionTranscriptionView.as_view(), name='public-tutor-transcribe'),
     path('public/tutor/speech/', PublicQuestionSpeechView.as_view(), name='public-tutor-speech'),
     path(

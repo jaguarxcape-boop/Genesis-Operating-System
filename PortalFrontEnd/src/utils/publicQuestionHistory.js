@@ -1,3 +1,5 @@
+import { clearQuestionAudioCache, deleteQuestionAudioForBatch } from './questionAudioCache';
+
 const DATABASE_NAME = 'genesis-public-question-history';
 const DATABASE_VERSION = 1;
 const BATCH_STORE = 'batches';
@@ -124,6 +126,7 @@ export async function deleteQuestionHistoryBatch(historyId) {
     transaction.onerror = () => reject(transaction.error || new Error('Could not delete this question set.'));
     transaction.onabort = () => reject(transaction.error || new Error('Could not delete this question set.'));
   });
+  await deleteQuestionAudioForBatch(historyId).catch(() => {});
 }
 
 export async function clearQuestionHistory() {
@@ -136,4 +139,5 @@ export async function clearQuestionHistory() {
     transaction.onerror = () => reject(transaction.error || new Error('Could not clear question history.'));
     transaction.onabort = () => reject(transaction.error || new Error('Could not clear question history.'));
   });
+  await clearQuestionAudioCache().catch(() => {});
 }

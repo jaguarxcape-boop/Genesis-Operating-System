@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import * as Sentry from '@sentry/react';
 import { AnimatePresence, motion, useIsPresent, useReducedMotion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, Award, BookOpen, Check, ChevronDown, Clock, Compass, Flag, Flame, Lightbulb, Map, Maximize2, PencilLine, Rocket, Search, ShieldCheck, Sparkles, Target, Trophy, Volume2, VolumeX, X, Zap } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Award, BookOpen, Calculator, Check, ChevronDown, Clock, Compass, Dumbbell, Flag, Flame, FlaskConical, Globe, HeartHandshake, Info, Languages, Laptop, Lightbulb, Map, Maximize2, Palette, PencilLine, Rocket, Search, ShieldCheck, Sparkles, Target, Trash2, Trophy, Volume2, VolumeX, Wrench, X, Zap } from 'lucide-react';
 import { API_BASE_URL } from '../../api/config';
 import { fetchCurriculumSearchIndex } from '../../api/staff/lessons';
 import practiceKeepGoing from '../../assets/learn/practice-keep-going.svg';
@@ -16,6 +16,8 @@ import QuestionVisual from './QuestionVisual';
 import { questionVisualUnavailable } from './questionVisual';
 import LearnerLessons from './LearnerLessons';
 import LearnerNotice from './LearnerNotice';
+import AIGeneratedNotice from './AnswerChallenge/AIGeneratedNotice';
+import AnswerChallengePanel from './AnswerChallenge/AnswerChallengePanel';
 import LearnerPreparing from './LearnerPreparing';
 import LearnerPath from './LearnerPath';
 import LearnerPracticeReview from './LearnerPracticeReview';
@@ -27,7 +29,7 @@ import { FAMILIARITY_EMOJIS, getSubjectMeta, LEARNER_STRINGS, LEVEL_OPTIONS, LEV
 import { formatTopicDescription, getKidTopicTitle } from './kidTopicTitles';
 import { LEARN_PATHS } from './learnRoutes';
 import { isValidPracticeQuestion, readPracticeQuestions, saveFirstPracticeQuestions } from './learnerPracticeCache';
-import { practiceIllustrationTier, summarizePractice } from './learnerPracticeResults';
+import { isOverturnedChallenge, practiceIllustrationTier, summarizePractice } from './learnerPracticeResults';
 import { LearnerRequestError, readLearnerResponse } from './learnerRequest';
 import { getTopicSuggestions } from './topicSuggestions';
 import useLearnerRequest from './useLearnerRequest';
@@ -40,6 +42,19 @@ const INITIAL_TOPIC_LIMIT = 6;
 const STORAGE_KEY = 'genesis_learner_practice_v1';
 const LEVEL_STORAGE_KEY = 'genesis_learner_level_v1';
 const DIFFICULTIES = { new: 'foundation', some: 'core', comfortable: 'extended', unsure: 'foundation' };
+const SUBJECT_ICON_MAP = {
+  BookOpen,
+  Calculator,
+  Clock,
+  Dumbbell,
+  FlaskConical,
+  Globe,
+  HeartHandshake,
+  Languages,
+  Laptop,
+  Palette,
+  Wrench,
+};
 const PRACTICE_ILLUSTRATIONS = {
   'keep-going': practiceKeepGoing,
   'making-progress': practiceMakingProgress,
@@ -182,15 +197,20 @@ function LearnerPathDrawer({ stepPosition = 0, totalSteps = SETUP_STEPS.length, 
   </>;
 }
 
-function SetupPanel({ step, reduceMotion, onEntered, children }) {
+function SetupPanel({ step, direction = 1, reduceMotion, onEntered, children }) {
   const isPresent = useIsPresent();
   const ref = useRef(null);
   return (
     <motion.div ref={ref} className="learner-setup-panel" role="group" aria-label={SETUP_LABELS[step]}
       tabIndex={-1} inert={!isPresent ? true : undefined}
-      initial={{ opacity: 0 }} animate="visible" exit="hidden"
-      variants={{ visible: { opacity: 1 }, hidden: { opacity: 0 } }}
-      transition={{ duration: reduceMotion ? 0 : 0.18 }}
+      initial={{ opacity: 0, x: reduceMotion ? 0 : direction * 22 }}
+      animate="visible"
+      exit="hidden"
+      variants={{
+        visible: { opacity: 1, x: 0 },
+        hidden: { opacity: 0, x: reduceMotion ? 0 : direction * -16 },
+      }}
+      transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 380, damping: 32, mass: 0.9 }}
       onAnimationComplete={(state) => { if (state === 'visible') onEntered(ref.current); }}>
       {children}
     </motion.div>
@@ -253,12 +273,14 @@ function LearnerHeroArt() {
       <path d="M66 159v13l60 18 103-27v-14L126 176Z" fill="#8c75d5" stroke="#382a53" strokeWidth="3" strokeLinejoin="round" />
       <path d="m81 178 101-26 48 13-101 28Z" fill="#faabd7" stroke="#382a53" strokeWidth="3" strokeLinejoin="round" />
       <path d="M81 178v13l48 13 101-28v-11l-101 28Z" fill="#f3dbe9" stroke="#382a53" strokeWidth="3" strokeLinejoin="round" />
-      <path d="m143 32 15 29 32 5c7 1 9 7 4 12l-23 23 5 31c1 7-4 10-10 7l-28-15-28 15c-6 3-11 0-10-7l5-31-23-23c-5-5-3-11 4-12l32-5 15-29c3-6 7-6 10 0Z" fill="#ffdb67" stroke="#382a53" strokeWidth="3" strokeLinejoin="round" />
-      <path d="M125 95v4m24-4v4m-18 7c4 5 9 5 13 0" fill="none" stroke="#382a53" strokeWidth="3" strokeLinecap="round" />
-      <circle cx="119" cy="105" r="3" fill="#ef91a7" /><circle cx="155" cy="105" r="3" fill="#ef91a7" />
-      <path d="m112 120-9 10m61-10 10 10M98 101c-8 2-13 0-17-4m95 4c8 2 13 0 17-4" fill="none" stroke="#382a53" strokeWidth="3" strokeLinecap="round" />
-      <path d="m220 39 4 9 9 4-9 4-4 9-4-9-9-4 9-4Zm-144 25 3 6 6 3-6 3-3 6-3-6-6-3 6-3Z" fill="#ffdb67" />
-      <circle cx="225" cy="110" r="3" fill="#ffaddc" /><circle cx="52" cy="131" r="3" fill="#ffaddc" />
+      <g className="learner-mascot-star">
+        <path d="m143 32 15 29 32 5c7 1 9 7 4 12l-23 23 5 31c1 7-4 10-10 7l-28-15-28 15c-6 3-11 0-10-7l5-31-23-23c-5-5-3-11 4-12l32-5 15-29c3-6 7-6 10 0Z" fill="#ffdb67" stroke="#382a53" strokeWidth="3" strokeLinejoin="round" />
+        <path d="M125 95v4m24-4v4m-18 7c4 5 9 5 13 0" fill="none" stroke="#382a53" strokeWidth="3" strokeLinecap="round" />
+        <circle cx="119" cy="105" r="3" fill="#ef91a7" /><circle cx="155" cy="105" r="3" fill="#ef91a7" />
+        <path d="m112 120-9 10m61-10 10 10M98 101c-8 2-13 0-17-4m95 4c8 2 13 0 17-4" fill="none" stroke="#382a53" strokeWidth="3" strokeLinecap="round" />
+      </g>
+      <path className="learner-mascot-sparkle" d="m220 39 4 9 9 4-9 4-4 9-4-9-9-4 9-4Zm-144 25 3 6 6 3-6 3-3 6-3-6-6-3 6-3Z" fill="#ffdb67" />
+      <circle className="learner-mascot-sparkle" cx="225" cy="110" r="3" fill="#ffaddc" /><circle className="learner-mascot-sparkle" cx="52" cy="131" r="3" fill="#ffaddc" />
     </svg>
   );
 }
@@ -306,6 +328,7 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
   const [classPickerOpen, setClassPickerOpen] = useState(() => !readSavedLevel());
   const [familiarity, setFamiliarity] = useState('');
   const [setupStep, setSetupStep] = useState('goal');
+  const [setupDirection, setSetupDirection] = useState(1);
   const [setupErrors, setSetupErrors] = useState({});
   const [curriculumItems, setCurriculumItems] = useState([]);
   const [curriculumLoading, setCurriculumLoading] = useState(false);
@@ -337,7 +360,7 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
   const { pending, cooldown, cancel } = request;
   const loading = Boolean(pending);
   const speech = useLearnerSpeech();
-  const { playSelect, playClick, playSuccess, playAnswerFeedback } = useSound();
+  const { playSelect, playClick, playTap, playSuccess, playAnswerFeedback, playStreak, playCelebration } = useSound();
   const stopSpeech = speech.stop;
   const reportToken = useRef(0);
   const focusAfterAction = useRef('');
@@ -602,8 +625,8 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
     return attemptChoices;
   }
 
-  function clearSession() {
-    if (!window.confirm('Clear saved practice and its answers from this browser?')) return false;
+  function clearSession({ skipConfirm = false } = {}) {
+    if (!skipConfirm && !window.confirm('Clear saved practice and its answers from this browser?')) return false;
     try {
       window.localStorage.removeItem(STORAGE_KEY);
       setSession(null);
@@ -713,6 +736,11 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
   }
 
   function goToSetupStep(step, focusTarget = '') {
+    const nextIndex = SETUP_STEPS.indexOf(step);
+    const currentIndex = SETUP_STEPS.indexOf(setupStep);
+    if (nextIndex !== -1 && currentIndex !== -1 && nextIndex !== currentIndex) {
+      setSetupDirection(nextIndex > currentIndex ? 1 : -1);
+    }
     setupFocusPending.current = true;
     setupFocusTarget.current = focusTarget;
     subjectScrollPendingRef.current = step === 'subject';
@@ -901,7 +929,7 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
   }
 
   function chooseAnotherTopic() {
-    if (!clearSession()) return false;
+    if (!clearSession({ skipConfirm: Boolean(complete) })) return false;
     setGoal(session.goal);
     setSource('curriculum');
     setTopic('');
@@ -969,7 +997,10 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
   const earnedPoints = results?.correctCount * pointValue || 0;
   const currentPoints = session
     ? session.answers.slice(0, session.index + 1).reduce((total, savedAnswer, index) => (
-      savedAnswer?.revealed && savedAnswer.choice === session.questions[index]?.correct_answer
+      savedAnswer?.revealed && (
+        savedAnswer.choice === session.questions[index]?.correct_answer
+        || isOverturnedChallenge(savedAnswer)
+      )
         ? total + pointValue
         : total
     ), 0)
@@ -980,7 +1011,10 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
     for (let i = 0; i <= session.index; i += 1) {
       const savedAnswer = session.answers[i];
       if (!savedAnswer?.revealed) break;
-      if (savedAnswer.choice === session.questions[i]?.correct_answer) streak += 1;
+      if (
+        savedAnswer.choice === session.questions[i]?.correct_answer
+        || isOverturnedChallenge(savedAnswer)
+      ) streak += 1;
       else streak = 0;
     }
     return streak;
@@ -1139,21 +1173,17 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
       <section className="learner-practice" aria-labelledby="lesson-objectives-title">
         <div className="learner-layout"><div className="learner-main">
           <header className="learner-practice-header">
-            <p className="learner-practice-kicker"><BookOpen size={16} aria-hidden="true" /> Your learning</p>
             <h1 id="lesson-objectives-title" ref={objectivesHeadingRef} tabIndex={-1}>What would you like to learn?</h1>
-            <p>Review these objectives for {objectiveReview.choices.topic}. Edit them or add your own. We’ll prepare the first one now and work through the others one at a time.</p>
-            <button type="button" className="learner-practice-secondary" onClick={() => setGoalHistoryOpen(true)}>My learning progress <ArrowRight size={18} aria-hidden="true" /></button>
+            <p>Review these steps for {objectiveReview.choices.topic}. Edit or reorder before we start.</p>
+            <button type="button" className="learner-practice-secondary" onClick={() => setGoalHistoryOpen(true)}>My learning progress <ArrowRight size={17} aria-hidden="true" /></button>
           </header>
           {historyError && <LearnerNotice type="warning" role="alert">{historyError}</LearnerNotice>}
-          <LearnerNotice type="info">Your objectives are saved only in this browser. Others using this device may be able to see them.</LearnerNotice>
           {draftError && <LearnerNotice type="warning" role="alert">{draftError}</LearnerNotice>}
           {requestNotice && <LearnerNotice type="info" role="status" focusRef={requestFeedbackRef}>{requestNotice}</LearnerNotice>}
-          {savedMessage && !draftError && <LearnerNotice type="success">{savedMessage}</LearnerNotice>}
           <form className="learner-practice-card learner-objectives-form" onSubmit={generateLesson} noValidate>
             {renderRecoveryNotice()}
             <div className="learner-objectives-intro">
               <h2>Your learning steps</h2>
-              <p>Make these your own. You can edit each step before you begin.</p>
             </div>
             <ol className="learner-objective-list">
               {objectiveReview.objectives.map((item, index) => (
@@ -1187,7 +1217,7 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                         persistDraft({ ...objectiveReview, objectives });
                       }} />
                     {objectiveErrors[index] && <LearnerNotice id={`learner-objective-error-${index}`} type="error" role="alert">{objectiveErrors[index]}</LearnerNotice>}
-                    {objectiveReview.objectives.length > 1 && <button type="button" className="learner-practice-secondary"
+                    {objectiveReview.objectives.length > 1 && <button type="button" className="learner-objective-remove-btn"
                       aria-label={`Remove objective ${index + 1}`}
                       onClick={() => {
                         objectiveFocusRef.current = Math.max(0, index - 1);
@@ -1195,7 +1225,7 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                           .filter(([key]) => Number(key) !== index)
                           .map(([key, value]) => [Number(key) > index ? Number(key) - 1 : Number(key), value])));
                         persistDraft({ ...objectiveReview, objectives: objectiveReview.objectives.filter((_, itemIndex) => itemIndex !== index) });
-                      }}>Remove</button>}
+                      }}><Trash2 size={16} aria-hidden="true" /></button>}
                   </div>
                 </li>
               ))}
@@ -1205,9 +1235,9 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                 objectiveFocusRef.current = objectiveReview.objectives.length;
                 persistDraft({ ...objectiveReview, objectives: [...objectiveReview.objectives, ''] });
               }}>+ Add an objective</button>}
-            <small>Each objective is sent to the AI provider when its lesson is prepared. Do not include names, contact details or links.</small>
+            <small>Saved only in this browser. Each step is sent to the AI provider when prepared — do not include names, contact details or links.</small>
             <button type="submit" className="learner-practice-primary" disabled={loading || cooldown}>Prepare my lesson <ArrowRight size={18} aria-hidden="true" /></button>
-            <button type="button" className="learner-practice-secondary" onClick={discardDraft}>Discard objectives and go back</button>
+            <button type="button" className="learner-link-button" onClick={discardDraft}>Choose another topic</button>
           </form>
         </div><LearnerPath current="objectives" /></div>
       </section>
@@ -1242,24 +1272,23 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
       aria-labelledby="learner-practice-title"
     >
       {!session && (
-        <div className="mb-5 flex flex-col justify-between gap-4 rounded-3xl border-2 border-b-4 border-accent/25 bg-gradient-to-br from-accent/15 via-surface to-surface-raised p-5 shadow-surface sm:flex-row sm:items-center sm:p-7">
-          <div className="space-y-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent-soft px-3 py-1 text-[11px] font-bold uppercase tracking-[0.08em] text-accent">
-              <Sparkles size={13} aria-hidden="true" /> {LEARNER_STRINGS.hero.eyebrow}
+        <div className="mb-2.5 flex flex-col justify-between gap-1.5 rounded-2xl border-2 border-b-4 border-accent/25 bg-gradient-to-br from-accent/15 via-surface to-surface-raised px-3.5 py-2.5 shadow-surface sm:mb-4 sm:flex-row sm:items-center sm:gap-4 sm:rounded-3xl sm:px-6 sm:py-3.5">
+          <div className="space-y-0.5">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent-soft px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em] text-accent">
+              <Sparkles size={12} aria-hidden="true" /> {LEARNER_STRINGS.hero.eyebrow}
             </span>
             <h1
               id="learner-practice-title"
-              className="font-display text-2xl font-extrabold tracking-tight text-fg-primary sm:text-4xl"
+              className="!m-0 font-display !text-[1.2rem] !leading-tight font-extrabold tracking-tight text-fg-primary sm:!text-2xl"
             >
-              {LEARNER_STRINGS.hero.titleLine1}
-              <br />
+              <span>{LEARNER_STRINGS.hero.titleLine1}</span>{' '}
               <span className="text-accent">{LEARNER_STRINGS.hero.titleLine2}</span>
             </h1>
-            <p className="max-w-xl text-sm text-fg-secondary sm:text-base">
+            <p className="hidden max-w-xl text-xs text-fg-secondary sm:block sm:text-sm">
               {LEARNER_STRINGS.hero.subtitle}
             </p>
           </div>
-          <div className="hidden shrink-0 sm:block">
+          <div className="hidden shrink-0 sm:block sm:scale-75 sm:origin-right">
             <LearnerHeroArt />
           </div>
         </div>
@@ -1276,21 +1305,21 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
         {requestNotice && <LearnerNotice type="info" role="status" focusRef={requestFeedbackRef}>{requestNotice}</LearnerNotice>}
         {!session && (
           <form
-            className="learner-practice-card space-y-5 rounded-3xl border-2 border-b-4 border-border-subtle bg-surface p-4 shadow-surface sm:p-6"
+            className="learner-practice-card space-y-3 rounded-3xl border-2 border-b-4 border-border-subtle bg-surface p-3.5 shadow-surface sm:space-y-4 sm:p-6"
             onSubmit={startPractice}
             noValidate
           >
-            <div className={`flex flex-wrap items-start justify-between gap-3${setupPosition > 0 ? ' items-center' : ''}`}>
-              <div className="flex items-start gap-3">
-                {setupPosition === 0 && (
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-accent">
-                    <Compass size={20} aria-hidden="true" />
-                  </span>
-                )}
-                <div>
-                  <h2 className="font-display text-lg font-bold text-fg-primary sm:text-xl">{LEARNER_STRINGS.setup.title}</h2>
-                  {setupPosition === 0 && <p className="text-xs text-fg-muted sm:text-sm">{LEARNER_STRINGS.setup.subtitle}</p>}
+            <div className="flex flex-nowrap items-center justify-between gap-2">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  {setupPosition === 0 && (
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent sm:h-9 sm:w-9">
+                      <Compass size={18} aria-hidden="true" />
+                    </span>
+                  )}
+                  <h2 className="!m-0 font-display !text-[1.05rem] !leading-snug font-bold text-fg-primary sm:!text-xl">{LEARNER_STRINGS.setup.title}</h2>
                 </div>
+                {setupPosition === 0 && <p className="mt-0.5 hidden text-xs text-fg-muted sm:block sm:text-sm">{LEARNER_STRINGS.setup.subtitle}</p>}
               </div>
               <LearnerPathDrawer
                 stepPosition={setupPosition}
@@ -1298,12 +1327,12 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                 compact={setupPosition > 0}
               />
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-y border-border-subtle py-3">
-              <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-nowrap items-center justify-between gap-2">
+              <div className="flex min-w-0 flex-nowrap items-center gap-2">
                 {setupPosition > 0 && (
                   <button
                     type="button"
-                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border-2 border-b-[3px] border-border-subtle bg-surface-raised px-3 py-1.5 text-xs font-bold text-fg-primary transition-all hover:border-accent/50 active:translate-y-0.5 sm:text-sm"
+                    className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border-2 border-b-4 border-border-subtle bg-surface-raised px-3 py-1.5 text-xs font-bold text-fg-primary transition-all hover:border-accent/50 active:translate-y-[2px] active:border-b-2 sm:text-sm"
                     aria-label={`Back to ${SETUP_LABELS[SETUP_STEPS[setupPosition - 1]].toLowerCase()}`}
                     onClick={() => goToSetupStep(SETUP_STEPS[setupPosition - 1])}
                   >
@@ -1312,17 +1341,19 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                 )}
                 <button
                   type="button"
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border-2 border-b-[3px] border-border-subtle bg-surface-raised px-3.5 py-1.5 text-xs font-bold text-fg-primary transition-all hover:border-accent/50 active:translate-y-0.5 sm:text-sm"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-xl border-2 border-b-4 border-border-subtle bg-surface-raised px-2.5 py-1.5 text-xs font-bold text-fg-primary transition-all hover:border-accent/50 active:translate-y-[2px] active:border-b-2 sm:px-3 sm:text-sm"
                   onClick={() => setGoalHistoryOpen(true)}
                 >
-                  My learning progress <ArrowRight size={16} aria-hidden="true" />
+                  <span className="sm:hidden">My progress</span>
+                  <span className="hidden sm:inline">My learning progress</span>
+                  <ArrowRight size={15} aria-hidden="true" />
                 </button>
               </div>
               {speech.supported && setupStep !== 'topic' && (
                 <>
                   <button
                     type="button"
-                    className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border-2 border-b-[3px] px-3 py-1.5 text-xs font-bold transition-all active:translate-y-0.5 sm:text-sm ${
+                    className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border-2 border-b-4 px-2.5 py-1.5 text-xs font-bold transition-all active:translate-y-[2px] active:border-b-2 sm:px-3 sm:text-sm ${
                       speech.speaking
                         ? 'border-accent bg-accent text-fg-inverse'
                         : 'border-border-subtle bg-surface-sunken text-fg-secondary hover:border-accent/40 hover:text-fg-primary'
@@ -1340,7 +1371,7 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
               )}
             </div>
             <AnimatePresence mode="wait" initial={false}>
-              <SetupPanel key={setupStep} step={setupStep} reduceMotion={reduceMotion} onEntered={(element) => {
+              <SetupPanel key={setupStep} step={setupStep} direction={setupDirection} reduceMotion={reduceMotion} onEntered={(element) => {
                 if (setupFocusPending.current) {
                   setupFocusPending.current = false;
                   const target = setupFocusTarget.current;
@@ -1375,44 +1406,48 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                   scrollComponentIntoView(element);
                 }
               }}>
-                {setupStep === 'goal' && <fieldset className="space-y-3 border-0 p-0">
+                {setupStep === 'goal' && <fieldset className="space-y-2.5 border-0 p-0 sm:space-y-3">
                   <legend className="text-xs font-bold uppercase tracking-wider text-fg-secondary">{LEARNER_STRINGS.setup.goalLegend}</legend>
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    {GOALS.map(([value, label]) => {
+                  <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+                    {GOALS.map(([value, label], index) => {
                       const { Icon, description } = GOAL_PRESENTATION[value];
                       const isSelected = goal === value;
                       return (
-                        <button
+                        <motion.button
                           type="button"
                           key={value}
                           aria-pressed={isSelected}
-                          onClick={() => { setGoal(value); goToSetupStep('class'); }}
-                          className={`group flex items-start gap-3.5 rounded-2xl border-2 border-b-4 p-4 text-left transition-all active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-accent ${
+                          initial={reduceMotion ? false : { opacity: 0, y: 10, scale: 0.96 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          transition={reduceMotion ? { duration: 0 } : { delay: index * 0.045, type: 'spring', stiffness: 420, damping: 26 }}
+                          whileTap={reduceMotion ? undefined : { scale: 0.97 }}
+                          onClick={() => { playSelect(); setGoal(value); goToSetupStep('class'); }}
+                          className={`group flex flex-col items-start gap-2 rounded-2xl border-2 border-b-4 p-3 text-left transition-all duration-150 hover:-translate-y-0.5 active:translate-y-[2px] active:border-b-2 focus-visible:outline-2 focus-visible:outline-accent sm:flex-row sm:gap-3.5 sm:p-4 ${
                             isSelected
                               ? 'border-accent bg-accent-soft text-fg-primary shadow-sm'
                               : 'border-border-subtle bg-surface-raised text-fg-primary hover:border-accent/50'
                           }`}
                         >
                           <span
-                            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-transform group-hover:scale-105 ${
-                              isSelected ? 'bg-accent text-fg-inverse' : 'bg-accent-soft text-accent'
+                            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-transform duration-150 group-hover:scale-105 sm:h-11 sm:w-11 ${
+                              isSelected ? 'bg-accent text-fg-inverse scale-105' : 'bg-accent-soft text-accent'
                             }`}
                             aria-hidden="true"
                           >
-                            <Icon size={22} />
+                            <Icon size={20} />
                           </span>
                           <span className="min-w-0 space-y-0.5">
-                            <span className="flex flex-wrap items-center gap-2">
-                              <strong className="font-display text-sm font-bold text-fg-primary sm:text-base">{label}</strong>
+                            <span className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                              <strong className="font-display text-xs font-bold leading-snug text-fg-primary sm:text-base">{label}</strong>
                               {value === 'improve' && trickyQueue.questions.length > 0 && (
                                 <span className="rounded-full border border-danger/40 bg-danger/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-danger">
                                   {trickyQueue.questions.length} to fix
                                 </span>
                               )}
                             </span>
-                            <small className="block text-xs text-fg-muted">{description}</small>
+                            <small className="block text-[11px] leading-snug text-fg-muted sm:text-xs">{description}</small>
                           </span>
-                        </button>
+                        </motion.button>
                       );
                     })}
                   </div>
@@ -1552,17 +1587,23 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                         </button>
                       )}
                       <div className="learner-subject-grid" role="group" aria-label={LEARNER_STRINGS.setup.subjectHeading}>
-                        {classSubjects.map((subject) => {
-                          const { fullLabel, shortLabel, emoji } = getSubjectMeta(subject);
+                        {classSubjects.map((subject, index) => {
+                          const { fullLabel, shortLabel, icon, tone } = getSubjectMeta(subject);
+                          const SubjectIcon = SUBJECT_ICON_MAP[icon] || BookOpen;
                           const isSelected = selectedSubject === subject;
                           return (
-                            <button
+                            <motion.button
                               type="button"
                               key={subject}
                               className="learner-subject-tile"
                               aria-pressed={isSelected}
                               aria-label={fullLabel}
+                              initial={reduceMotion ? false : { opacity: 0, y: 8, scale: 0.96 }}
+                              animate={{ opacity: 1, y: 0, scale: 1 }}
+                              transition={reduceMotion ? { duration: 0 } : { delay: index * 0.035, type: 'spring', stiffness: 420, damping: 26 }}
+                              whileTap={reduceMotion ? undefined : { scale: 0.97 }}
                               onClick={() => {
+                                playSelect();
                                 setSource('curriculum');
                                 setSelectedSubject(subject);
                                 setTopicFilter('');
@@ -1571,9 +1612,11 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                                 goToSetupStep('topic');
                               }}
                             >
-                              <span className="learner-subject-emoji" aria-hidden="true">{emoji}</span>
+                              <span className={`learner-subject-badge is-${tone}`} aria-hidden="true">
+                                <SubjectIcon size={20} />
+                              </span>
                               <span className="learner-subject-name">{shortLabel}</span>
-                            </button>
+                            </motion.button>
                           );
                         })}
                       </div>
@@ -1613,7 +1656,7 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                       <h3>{LEARNER_STRINGS.setup.topicHeading}</h3>
                       {level && (
                         <p className="learner-helper-text">
-                          {LEVEL_OPTIONS.find((item) => item.value === level)?.shortLabel || level}
+                          {level}
                           {source === 'curriculum' && selectedSubject && selectedSubject !== 'ALL'
                             ? ` · ${getSubjectMeta(selectedSubject).shortLabel}`
                             : ''}
@@ -1685,42 +1728,43 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                                       const isExpanded = Boolean(expandedTopicIds[item.id]);
                                       return (
                                         <div key={item.id} className="learner-topic-row">
-                                          <button
-                                            type="button"
-                                            className="learner-topic-card"
-                                            aria-pressed={indicator?.id === item.id}
-                                            onClick={() => {
-                                              setSource('curriculum');
-                                              setIndicator(item);
-                                              setTopic(item.description);
-                                              setError('');
-                                              setTopicError(false);
-                                              goToSetupStep('familiarity');
-                                            }}
-                                          >
-                                            <span className="learner-topic-card-copy">
-                                              <span className="learner-topic-subject">{subjectShort}</span>
-                                              <strong className="learner-topic-title">{fullTitle}</strong>
-                                            </span>
-                                            <ArrowRight size={18} aria-hidden="true" />
-                                          </button>
-                                          {hasMore && (
-                                            <div className="learner-topic-more-wrap">
+                                          <div className="learner-topic-card-wrap">
+                                            <button
+                                              type="button"
+                                              className="learner-topic-card"
+                                              aria-pressed={indicator?.id === item.id}
+                                              onClick={() => {
+                                                setSource('curriculum');
+                                                setIndicator(item);
+                                                setTopic(item.description);
+                                                setError('');
+                                                setTopicError(false);
+                                                goToSetupStep('familiarity');
+                                              }}
+                                            >
+                                              <span className="learner-topic-card-copy">
+                                                <span className="learner-topic-subject">{subjectShort}</span>
+                                                <strong className="learner-topic-title">{fullTitle}</strong>
+                                              </span>
+                                              <ArrowRight size={18} aria-hidden="true" />
+                                            </button>
+                                            {hasMore && (
                                               <button
                                                 type="button"
                                                 className="learner-topic-more-btn"
                                                 aria-expanded={isExpanded}
+                                                aria-label={isExpanded ? `Hide details for ${fullTitle}` : `More details for ${fullTitle}`}
                                                 onClick={() => setExpandedTopicIds((current) => ({
                                                   ...current,
                                                   [item.id]: !current[item.id],
                                                 }))}
                                               >
-                                                {isExpanded ? LEARNER_STRINGS.setup.topicLessDetails : LEARNER_STRINGS.setup.topicMoreDetails}
+                                                <Info size={17} aria-hidden="true" />
                                               </button>
-                                              {isExpanded && (
-                                                <p className="learner-topic-full-desc">{extraParts.join(' · ')}</p>
-                                              )}
-                                            </div>
+                                            )}
+                                          </div>
+                                          {hasMore && isExpanded && (
+                                            <p className="learner-topic-full-desc">{extraParts.join(' · ')}</p>
                                           )}
                                         </div>
                                       );
@@ -2116,6 +2160,7 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
               </div>
             </div>
             {session.questions.length < session.requestedCount && <p className="text-xs text-fg-muted">Only {session.questions.length} of {session.requestedCount} requested questions were available.</p>}
+            {!isExamMode && <AIGeneratedNotice variant="learner" banner className="mb-3" />}
             <AnimatePresence mode="wait">
               <motion.div
                 key={session.index}
@@ -2276,6 +2321,25 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                       Answer: <MathContent>{question.options[question.correct_answer]}</MathContent>
                     </p>
                     <div className="text-fg-secondary"><MathContent>{question.explanation}</MathContent></div>
+                    <AnswerChallengePanel
+                      key={`${session.index}-${session.generationId || 'local'}`}
+                      question={question}
+                      selectedOption={answer.choice}
+                      subject={session.subject || ''}
+                      classLevel={session.level || ''}
+                      indicatorCode={question.indicator_code || ''}
+                      generationId={session.generationId || null}
+                      initialResult={answer.challenge || null}
+                      onResult={(challengeResult) => {
+                        const answers = [...session.answers];
+                        answers[session.index] = {
+                          ...(answers[session.index] || {}),
+                          challenge: challengeResult,
+                        };
+                        saveSession({ ...session, answers });
+                      }}
+                      onStillDisagree={reportQuestions}
+                    />
                   </div>
                 </motion.div>
                 <button
@@ -2435,8 +2499,23 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                   <progress aria-label={`${results.correctCount} of ${session.questions.length} questions correct`}
                     value={results.correctCount} max={session.questions.length} />
                 </div>
-                <LearnerPracticeReview results={results} lessonFocus={lessonFocus}
-                  onLessonFocusChange={setLessonFocus} canFocus={session.source === 'student' || session.indicatorId != null} />
+                <LearnerPracticeReview
+                  results={results}
+                  lessonFocus={lessonFocus}
+                  onLessonFocusChange={setLessonFocus}
+                  canFocus={session.source === 'student' || session.indicatorId != null}
+                  subject={session.subject || ''}
+                  classLevel={session.level || ''}
+                  generationId={session.generationId || null}
+                  onChallengeResult={(questionIndex, challengeResult) => {
+                    const answers = [...session.answers];
+                    answers[questionIndex] = {
+                      ...(answers[questionIndex] || {}),
+                      challenge: challengeResult,
+                    };
+                    saveSession({ ...session, answers });
+                  }}
+                />
               </>
               : <p className="learner-practice-score">Your result is unavailable.</p>}
             {results.hasMissingAnswers && <LearnerNotice className="learner-results-warning" type="warning" role="alert">Some saved answers are unavailable, so they are not included in this result.</LearnerNotice>}
@@ -2456,27 +2535,29 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                 playClick();
                 setProjecting(true);
               }}
-              className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-b-4 border-accent/40 bg-accent-soft px-4 py-2.5 font-display text-sm font-bold text-accent transition-all hover:border-accent active:translate-y-0.5"
+              className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-b-4 border-accent/40 bg-accent-soft px-4 py-2.5 font-display text-sm font-bold text-accent transition-all hover:-translate-y-0.5 hover:border-accent active:translate-y-[2px] active:border-b-2"
             >
-              <Maximize2 size={17} aria-hidden="true" /> Open Projection &amp; AI Voice Tutor
+              <Maximize2 size={17} aria-hidden="true" /> Listen &amp; learn with AI Tutor
             </button>
             <small className="learner-results-disclaimer">AI answers can make mistakes. Ask your teacher if something doesn’t seem right.</small>
-            {(session.source === 'student' || session.indicatorId != null) ? (
-              <button className="learner-practice-secondary learner-results-more" type="button" disabled={loading || cooldown} onClick={() => generatePractice({
-                goal: session.goal, source: session.source, topic: session.topic, subject: session.subject, level: session.level,
-                familiarity: session.familiarity, indicatorId: session.indicatorId, attemptId: session.attemptId,
-              }, { fresh: true })}>
-                {loading ? 'Preparing...' : 'Practise more'}
-              </button>
-            ) : (
-              <button className="learner-practice-secondary learner-results-more" type="button" onClick={() => {
-                const attemptChoices = ensureGoalAttempt(session, true);
-                saveSession({ ...session, ...attemptChoices, answers: [], index: 0 });
-              }}>
-                Practise again
-              </button>
-            )}
-            <button type="button" className="learner-practice-secondary learner-results-more" onClick={() => setGoalHistoryOpen(true)}>My learning progress <ArrowRight size={18} aria-hidden="true" /></button>
+            <div className="learner-results-secondary-row">
+              {(session.source === 'student' || session.indicatorId != null) ? (
+                <button className="learner-practice-secondary learner-results-more" type="button" disabled={loading || cooldown} onClick={() => generatePractice({
+                  goal: session.goal, source: session.source, topic: session.topic, subject: session.subject, level: session.level,
+                  familiarity: session.familiarity, indicatorId: session.indicatorId, attemptId: session.attemptId,
+                }, { fresh: true })}>
+                  {loading ? 'Preparing...' : 'Practise more'}
+                </button>
+              ) : (
+                <button className="learner-practice-secondary learner-results-more" type="button" onClick={() => {
+                  const attemptChoices = ensureGoalAttempt(session, true);
+                  saveSession({ ...session, ...attemptChoices, answers: [], index: 0 });
+                }}>
+                  Practise again
+                </button>
+              )}
+              <button type="button" className="learner-practice-secondary learner-results-more" onClick={() => setGoalHistoryOpen(true)}>My learning progress <ArrowRight size={18} aria-hidden="true" /></button>
+            </div>
             <button className="learner-link-button learner-results-another-topic" type="button" disabled={loading} onClick={chooseAnotherTopic}>Choose another topic</button>
           </motion.div>
         )}

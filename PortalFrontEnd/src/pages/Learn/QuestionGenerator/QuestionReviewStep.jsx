@@ -17,6 +17,7 @@ import {
 } from './subjectiveQuestionUtils';
 import MathContent from '../MathContent';
 import QuestionVisual from '../QuestionVisual';
+import AIGeneratedNotice from '../AnswerChallenge/AIGeneratedNotice';
 import { Button } from '../../../components/ui/Button';
 import { Badge } from '../../../components/ui/Badge';
 import { Card, CardContent } from '../../../components/ui/Card';
@@ -319,6 +320,7 @@ export default function QuestionReviewStep({
             </div>
           </div>
 
+          <AIGeneratedNotice variant="teacher" banner />
           <p
             role="note"
             className="flex items-start gap-2 rounded-[var(--radius-md)] border border-border-subtle bg-surface-sunken/70 px-3.5 py-2.5 text-xs text-fg-secondary"

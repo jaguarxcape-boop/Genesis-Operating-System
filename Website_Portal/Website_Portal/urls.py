@@ -348,12 +348,17 @@ def _inject_runtime_config(content, request):
     routing and tenant resolution dynamically knows the active platform domains
     without requiring frontend rebuilds.
     """
+    from portal.services.ai_service import AIService
     parent_hosts = getattr(settings, 'PARENT_HOSTS', ['genesisengine.org'])
     learn_hosts = list(getattr(settings, 'LEARN_HOSTS', []))
     config = {
         'parentHosts': parent_hosts,
         'learnHosts': learn_hosts,
         'currentHost': request.get_host().split(':', 1)[0].lower(),
+        'answerChallengeEnabled': (
+            bool(getattr(settings, 'ANSWER_CHALLENGE_ENABLED', True))
+            and bool(AIService.get_provider_config().get('gemini_api_key'))
+        ),
     }
     config_script = (
         '<script id="genesis-runtime-config">'

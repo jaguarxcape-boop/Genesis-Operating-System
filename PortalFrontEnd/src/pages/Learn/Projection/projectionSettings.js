@@ -3,6 +3,7 @@ export const SETTINGS_KEY = 'questionProjectionSettings';
 export const DEFAULT_PROJECTION_SETTINGS = {
   soundOnSelect: true,
   soundVolume: 0.85,
+  autoReadOnNext: true,
   defaultExpandExplanation: true,
   maxWidth: 'standard',
   defaultMode: 'interactive',
@@ -27,6 +28,9 @@ export function loadSavedProjectionSettings() {
       soundOnSelect: typeof parsed.soundOnSelect === 'boolean'
         ? parsed.soundOnSelect
         : DEFAULT_PROJECTION_SETTINGS.soundOnSelect,
+      autoReadOnNext: typeof parsed.autoReadOnNext === 'boolean'
+        ? parsed.autoReadOnNext
+        : DEFAULT_PROJECTION_SETTINGS.autoReadOnNext,
       soundVolume: typeof parsed.soundVolume === 'number'
         ? Math.min(1, Math.max(0, parsed.soundVolume))
         : DEFAULT_PROJECTION_SETTINGS.soundVolume,

@@ -28,6 +28,7 @@ export default function ProjectionSettingsTray({
     // Group 1: Question Flow & Behavior
     soundOnSelect = true,
     soundVolume = 0.85,
+    autoReadOnNext = true,
     defaultExpandExplanation = true,
     maxWidth = 'standard',
     defaultMode = 'interactive',
@@ -152,6 +153,18 @@ export default function ProjectionSettingsTray({
                         <span className="projection-tag-badge">Duolingo Style</span>
                       </div>
                       <span>Plays an encouraging audio chime only after selecting an answer upon reveal (cheerful bell on correct, gentle tone on incorrect)</span>
+                    </div>
+                  </label>
+
+                  <label className="projection-toggle-item">
+                    <input
+                      type="checkbox"
+                      checked={autoReadOnNext}
+                      onChange={(e) => onUpdateSetting('autoReadOnNext', e.target.checked)}
+                    />
+                    <div className="projection-toggle-text">
+                      <strong>Auto-read next question</strong>
+                      <span>After tapping Read aloud once, automatically read each new question as you move to the next one</span>
                     </div>
                   </label>
                 </div>

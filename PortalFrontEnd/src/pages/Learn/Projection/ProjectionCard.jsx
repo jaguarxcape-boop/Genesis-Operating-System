@@ -2,6 +2,7 @@ import { useRef, useEffect, useState } from 'react';
 import { Check, X, ChevronDown, ChevronUp, Sparkles, Ban, Eye, EyeOff, HelpCircle, ArrowLeft, Zap, AlertTriangle, BookOpenText, Info } from 'lucide-react';
 import MathContent from '../MathContent';
 import QuestionVisual from '../QuestionVisual';
+import AnswerChallengePanel from '../AnswerChallenge/AnswerChallengePanel';
 
 function SubjectivePromptPart({ part, depth = 0 }) {
   const children = Array.isArray(part.sub_questions) ? part.sub_questions : [];
@@ -169,7 +170,11 @@ export default function ProjectionCard({
   onExitReview,
   // Timed Props
   timedSecondsLeft = null,
-  timedDuration = 45
+  timedDuration = 45,
+  // Challenge AI Props
+  challengeResult = null,
+  onChallengeResult,
+  challengeContext = null,
 }) {
   if (!question) return null;
 
@@ -526,6 +531,21 @@ export default function ProjectionCard({
             <div className="projection-explanation-content">
               <p><MathContent>{question.explanation}</MathContent></p>
             </div>
+          )}
+
+          {!isSubjective && !isTestTaking && (revealed || isReviewMode) && selectedOption && (
+            <AnswerChallengePanel
+              key={`${currentIndex}-${challengeContext?.generationId || 'local'}`}
+              question={question}
+              selectedOption={selectedOption}
+              subject={challengeContext?.subject || ''}
+              classLevel={challengeContext?.classLevel || ''}
+              indicatorCode={challengeContext?.indicatorCode || question.indicator_code || ''}
+              indicatorDescription={challengeContext?.indicatorDescription || ''}
+              generationId={challengeContext?.generationId || null}
+              initialResult={challengeResult}
+              onResult={onChallengeResult}
+            />
           )}
         </section>
       )}

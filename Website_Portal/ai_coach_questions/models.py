@@ -670,6 +670,9 @@ class PublicQuestionGeneration(models.Model):
     quantity_requested = models.PositiveSmallIntegerField(default=5)
     total_marks = models.PositiveSmallIntegerField(null=True, blank=True)
     quantity_generated = models.PositiveSmallIntegerField(default=0)
+    math_verified = models.PositiveSmallIntegerField(default=0)
+    math_corrected = models.PositiveSmallIntegerField(default=0)
+    math_dropped = models.PositiveSmallIntegerField(default=0)
     generation_feedback = models.JSONField(default=dict, blank=True, help_text="Structured count and curriculum coverage outcome")
     avg_quality_score = models.FloatField(null=True, blank=True, help_text="Average WAEC quality score (0-100)")
 
@@ -753,4 +756,74 @@ class PublicQuestionFeedback(models.Model):
     def __str__(self):
         sentiment = "Helpful" if self.helpful else "Not Helpful"
         return f"Question Feedback #{self.pk} - {sentiment} for Gen #{self.generation_id}"
+
+
+class PublicAnswerChallenge(models.Model):
+    """Audit record for a learner challenging a revealed answer. Stores no question text."""
+
+    VERDICT_ORIGINAL_CORRECT = 'original_correct'
+    VERDICT_LEARNER_CORRECT = 'learner_correct'
+    VERDICT_QUESTION_FLAWED = 'question_flawed'
+    VERDICT_INCONCLUSIVE = 'inconclusive'
+    VERDICT_CHOICES = [
+        (VERDICT_ORIGINAL_CORRECT, 'Original Answer Correct'),
+        (VERDICT_LEARNER_CORRECT, 'Learner Correct'),
+        (VERDICT_QUESTION_FLAWED, 'Question Flawed'),
+        (VERDICT_INCONCLUSIVE, 'Inconclusive'),
+    ]
+
+    CONFIDENCE_HIGH = 'high'
+    CONFIDENCE_MEDIUM = 'medium'
+    CONFIDENCE_LOW = 'low'
+    CONFIDENCE_CHOICES = [
+        (CONFIDENCE_HIGH, 'High'),
+        (CONFIDENCE_MEDIUM, 'Medium'),
+        (CONFIDENCE_LOW, 'Low'),
+    ]
+
+    EVIDENCE_WEB_SOURCES = 'web_sources'
+    EVIDENCE_WORKED_SOLUTION = 'worked_solution'
+    EVIDENCE_TYPE_CHOICES = [
+        (EVIDENCE_WEB_SOURCES, 'Web Sources'),
+        (EVIDENCE_WORKED_SOLUTION, 'Worked Solution'),
+    ]
+
+    generation = models.ForeignKey(
+        PublicQuestionGeneration,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='challenges',
+    )
+    question_hash = models.CharField(max_length=64, db_index=True)
+    subject = models.CharField(max_length=100, blank=True, db_index=True)
+    class_level = models.CharField(max_length=60, blank=True)
+    learner_choice = models.CharField(max_length=2)
+    original_answer = models.CharField(max_length=2)
+    verdict = models.CharField(max_length=24, choices=VERDICT_CHOICES, db_index=True)
+    confidence = models.CharField(max_length=10, choices=CONFIDENCE_CHOICES, default=CONFIDENCE_LOW)
+    source_count = models.PositiveSmallIntegerField(default=0)
+    evidence_type = models.CharField(
+        max_length=20,
+        choices=EVIDENCE_TYPE_CHOICES,
+        default=EVIDENCE_WEB_SOURCES,
+    )
+    provider = models.CharField(max_length=50, blank=True)
+    duration_ms = models.PositiveIntegerField(null=True, blank=True)
+    learner_accepted = models.BooleanField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'Public Answer Challenge'
+        verbose_name_plural = 'Public Answer Challenges'
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['question_hash', 'created_at']),
+            models.Index(fields=['verdict', 'created_at']),
+            models.Index(fields=['subject', 'verdict']),
+        ]
+
+    def __str__(self):
+        return f"Answer Challenge #{self.pk} ({self.verdict}) - {self.subject or 'Unknown'}"
 

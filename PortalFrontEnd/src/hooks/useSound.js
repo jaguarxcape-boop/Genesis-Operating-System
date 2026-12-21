@@ -1,6 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import {
   playSound,
+  playStreakChime,
+  playFanfare,
   isSoundMuted,
   setSoundMuted,
   toggleSound,
@@ -50,6 +52,8 @@ export function useSound() {
   const playNotify = useCallback(() => playSound('notify'), []);
   const playDuoCorrect = useCallback(() => playSound('duo_correct'), []);
   const playDuoIncorrect = useCallback(() => playSound('duo_incorrect'), []);
+  const playStreak = useCallback((streak) => playStreakChime(streak), []);
+  const playCelebration = useCallback(() => playFanfare(), []);
   const playAnswerFeedback = useCallback((isCorrect) => {
     playSound(isCorrect ? 'duo_correct' : 'duo_incorrect');
   }, []);
@@ -100,6 +104,8 @@ export function useSound() {
     playNotify,
     playDuoCorrect,
     playDuoIncorrect,
+    playStreak,
+    playCelebration,
     playAnswerFeedback,
   };
 }

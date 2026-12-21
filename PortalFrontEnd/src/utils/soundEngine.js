@@ -580,3 +580,65 @@ export function playSound(type) {
     // Non-blocking catch to ensure UI never fails on audio issues
   }
 }
+
+/**
+ * Plays an ascending pentatonic marimba chime pitched by the learner's streak.
+ */
+export function playStreakChime(streak = 1) {
+  if (soundMuted || soundCategories.feedback === false) return;
+  const ctx = getAudioContext();
+  if (!ctx || !masterGain) return;
+  const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+  const idx = Math.max(0, Math.min(scale.length - 1, (Number(streak) || 1) - 1));
+  const freq = scale[idx];
+  const now = ctx.currentTime;
+  try {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.11, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+    osc.connect(gain);
+    gain.connect(masterGain);
+    osc.start(now);
+    osc.stop(now + 0.22);
+  } catch {
+    // Non-blocking audio fallback
+  }
+}
+
+/**
+ * Plays a cheerful 4-note major arpeggio fanfare for completing a quiz or lesson.
+ */
+export function playFanfare() {
+  if (soundMuted || soundCategories.feedback === false) return;
+  const ctx = getAudioContext();
+  if (!ctx || !masterGain) return;
+  const now = ctx.currentTime;
+  const notes = [
+    { freq: 523.25, time: 0.0, dur: 0.14 },
+    { freq: 659.25, time: 0.08, dur: 0.14 },
+    { freq: 783.99, time: 0.16, dur: 0.16 },
+    { freq: 1046.5, time: 0.25, dur: 0.34 },
+  ];
+  try {
+    notes.forEach(({ freq, time, dur }) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const t = now + time;
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(0.09, t + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(gain);
+      gain.connect(masterGain);
+      osc.start(t);
+      osc.stop(t + dur);
+    });
+  } catch {
+    // Non-blocking audio fallback
+  }
+}

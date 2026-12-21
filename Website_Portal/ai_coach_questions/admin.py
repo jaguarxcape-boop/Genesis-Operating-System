@@ -10,6 +10,7 @@ from .models import (
     SystemRateLimitTracker,
     PublicQuestionGeneration,
     PublicQuestionFeedback,
+    PublicAnswerChallenge,
 )
 
 
@@ -228,6 +229,45 @@ class PublicQuestionFeedbackAdmin(SuperuserOnlyMetricsAdmin):
         return False
 
 
+class PublicAnswerChallengeAdmin(SuperuserOnlyMetricsAdmin):
+    list_display = (
+        'id',
+        'created_at',
+        'subject',
+        'class_level',
+        'original_answer',
+        'learner_choice',
+        'verdict',
+        'confidence',
+        'evidence_type',
+        'source_count',
+        'learner_accepted',
+        'provider',
+    )
+    list_filter = ('verdict', 'confidence', 'evidence_type', 'learner_accepted', 'subject', 'created_at')
+    search_fields = ('question_hash', 'subject', 'class_level')
+    readonly_fields = (
+        'generation',
+        'question_hash',
+        'subject',
+        'class_level',
+        'learner_choice',
+        'original_answer',
+        'verdict',
+        'confidence',
+        'source_count',
+        'evidence_type',
+        'provider',
+        'duration_ms',
+        'learner_accepted',
+        'created_at',
+        'updated_at',
+    )
+
+    def has_add_permission(self, request):
+        return False
+
+
 # Register models
 try:
     admin.site.register(QuestionGeneratorConfig, QuestionGeneratorConfigAdmin)
@@ -238,5 +278,6 @@ try:
     admin.site.register(SystemRateLimitTracker, SystemRateLimitTrackerAdmin)
     admin.site.register(PublicQuestionGeneration, PublicQuestionGenerationAdmin)
     admin.site.register(PublicQuestionFeedback, PublicQuestionFeedbackAdmin)
+    admin.site.register(PublicAnswerChallenge, PublicAnswerChallengeAdmin)
 except admin.sites.AlreadyRegistered:
     pass

@@ -19,7 +19,7 @@
 
 /* Atmospheric glows — reduced on small screens for perf */
 .pp-glow {
-  position: fixed;
+  position: absolute;
   border-radius: 50%;
   pointer-events: none;
   z-index: 0;

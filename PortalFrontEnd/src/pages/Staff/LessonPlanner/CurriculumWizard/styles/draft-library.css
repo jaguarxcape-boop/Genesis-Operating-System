@@ -48,7 +48,7 @@
   transform: translate(-50%, -14px);
   transition: opacity 240ms cubic-bezier(0.2, 0.75, 0.25, 1), transform 240ms cubic-bezier(0.2, 0.75, 0.25, 1);
   opacity: 0;
-  width: min(1040px, calc(100vw - 24px));
+  width: min(1040px, calc(100% - 24px));
 }
 
 .lesson-plan-draft-drawer[data-open='true'] .lesson-plan-draft-library {
@@ -256,7 +256,7 @@
 @media (max-width: 560px) {
   .lesson-plan-draft-library {
     max-height: calc(100dvh - max(12px, env(safe-area-inset-top, 0px)));
-    width: calc(100vw - 16px);
+    width: calc(100% - 16px);
   }
 
   .lesson-plan-draft-library-heading,

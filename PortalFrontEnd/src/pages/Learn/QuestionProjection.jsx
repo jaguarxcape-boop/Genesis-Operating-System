@@ -3,12 +3,14 @@ import { ChevronRight } from 'lucide-react';
 import ProjectionNavbar from './Projection/ProjectionNavbar';
 import ProjectionSettingsTray from './Projection/ProjectionSettingsTray';
 import ProjectionCard from './Projection/ProjectionCard';
+import AIGeneratedNotice from './AnswerChallenge/AIGeneratedNotice';
 import ProjectionFooter from './Projection/ProjectionFooter';
 import ProjectionBlackout from './Projection/ProjectionBlackout';
 import ProjectionTestSummary from './Projection/ProjectionTestSummary';
 import ProjectionLaunchpad from './Projection/ProjectionLaunchpad';
 import { useProjectionKeyboard } from './Projection/useProjectionKeyboard';
 import { playSound } from '../../utils/soundEngine';
+import { prefetchQuestionAudioWindow } from '../../utils/questionAudioCache';
 import ProjectionLeaveConfirm from './Projection/ProjectionLeaveConfirm';
 import ProjectionInteractiveCompletion from './Projection/ProjectionInteractiveCompletion';
 import ProjectionToast from './Projection/ProjectionToast';
@@ -82,6 +84,7 @@ export default function QuestionProjection({
   const [selectedOption, setSelectedOption] = useState(null);
   const [eliminatedOptions, setEliminatedOptions] = useState(new Set());
   const [revealedMap, setRevealedMap] = useState({});
+  const [challengeMap, setChallengeMap] = useState({});
 
   // Test & Assessment Mode State
   const testNavigationRef = useRef(null);
@@ -133,6 +136,21 @@ export default function QuestionProjection({
   });
 
   useEffect(() => () => clearTimeoutRef(mobileVoiceTutorActionTimeoutRef), []);
+
+  useEffect(() => {
+    if (mode !== 'interactive' || isReviewMode || isSubjective || !questions.length) {
+      return undefined;
+    }
+    const abortController = new AbortController();
+    prefetchQuestionAudioWindow({
+      batch,
+      questions,
+      startIndex: index,
+      lookahead: 2,
+      signal: abortController.signal,
+    });
+    return () => abortController.abort();
+  }, [batch, questions, index, mode, isReviewMode, isSubjective]);
 
   useEffect(() => {
     if (previousQuestionIndexRef.current === index) return;
@@ -569,6 +587,7 @@ export default function QuestionProjection({
     setSelectedOption(null);
     setEliminatedOptions(new Set());
     setRevealedMap({});
+    setChallengeMap({});
     setExplanationExpanded(settings.defaultExpandExplanation);
     playSound('generate');
   };
@@ -781,7 +800,10 @@ export default function QuestionProjection({
           testSkipped={testSkipped}
           durationSeconds={testElapsedSeconds}
           onStartReview={handleStartReview}
-          onRetakeTest={handleRetakeTest}
+          onRetakeTest={() => {
+            setChallengeMap({});
+            handleRetakeTest();
+          }}
           onChangeMode={() => {
             setIsTestSubmitted(false);
             setSessionStarted(false);
@@ -808,6 +830,9 @@ export default function QuestionProjection({
           />
         ) : (
           <>
+            {!(mode === 'test' && !isReviewMode) && !isSubjective && (
+              <AIGeneratedNotice variant="learner" banner className="mb-3" />
+            )}
             <ProjectionCard
               question={currentQuestion}
               currentIndex={index}
@@ -837,6 +862,16 @@ export default function QuestionProjection({
               // Timed Props
               timedSecondsLeft={timedSecondsLeft}
               timedDuration={settings.timedDuration || 60}
+              // Challenge AI Props
+              challengeResult={challengeMap[index] || null}
+              onChallengeResult={(result) => setChallengeMap((prev) => ({ ...prev, [index]: result }))}
+              challengeContext={{
+                subject: batch?.subject || batch?.indicator?.subject || '',
+                classLevel: batch?.level || batch?.indicator?.level || '',
+                indicatorCode: currentQuestion?.indicator_code || batch?.indicator?.code || '',
+                indicatorDescription: batch?.indicator?.description || '',
+                generationId: batch?.generation_id || null,
+              }}
             />
 
             {mode === 'interactive' && !isReviewMode && !isSubjective && (
@@ -854,6 +889,7 @@ export default function QuestionProjection({
                 isReviewMode={isReviewMode}
                 questionHelpRequestId={questionHelpRequestId}
                 mobileAction={mobileVoiceTutorAction}
+                autoReadOnNext={settings.autoReadOnNext}
                 voiceTutorEnabled={voiceTutorEnabled}
                 onStart={() => setVoiceTutorEnabled(true)}
                 onStop={() => setVoiceTutorEnabled(false)}

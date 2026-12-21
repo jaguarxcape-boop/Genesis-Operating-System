@@ -5,6 +5,14 @@ import {
   canSendTutorRequest, initialVoiceState, interpretLearnerUtterance,
   MAX_TUTOR_REQUESTS_PER_QUESTION, postTutorMessage, voiceTutorReducer,
 } from './voiceTutorCore';
+import {
+  buildQuestionNarrationParts,
+  buildQuestionSpeechText,
+  fetchAndCacheQuestionAudio,
+  getCachedQuestionAudio,
+  getInFlightQuestionAudio,
+  getQuestionBatchId,
+} from '../../../utils/questionAudioCache';
 
 const TUTOR_URL = '/api/ai-coach/question-generator/public/tutor/';
 const AI_VOICE_URL = '/api/ai-coach/question-generator/public/tutor/speech/';
@@ -207,7 +215,7 @@ function MicrophoneInputMeter({ stream }) {
 export default function InteractiveVoiceTutor({
   active, mode = 'interactive', isReviewMode = false, onStart, onStop, batch, question,
   questionIndex, selectedOption, revealed, onSelectOption, questionHelpRequestId = 0,
-  mobileAction = null, mobileSheetOpen = false,
+  mobileAction = null, mobileSheetOpen = false, autoReadOnNext = true,
 }) {
   const [voiceState, dispatch] = useReducer(voiceTutorReducer, initialVoiceState);
   const [input, setInput] = useState('');
@@ -345,12 +353,13 @@ export default function InteractiveVoiceTutor({
   useEffect(() => () => releaseRecordingResources(), [releaseRecordingResources]);
 
   const speak = useCallback(async (text, sessionId = sessionIdRef.current) => {
-    const speechText = (Array.isArray(text) ? text : [text]).map((part) => String(part || '').trim()).filter(Boolean).join(' ');
+    const speechText = buildQuestionSpeechText(text);
     if (!speechText || !controllerRef.current?.isCurrent(sessionId)) return false;
 
     cancelAiSpeech();
     controllerRef.current.stopSpeech(sessionId);
     const run = speechRunRef.current;
+    const batchId = getQuestionBatchId(batch);
     const requestStartedAt = performance.now();
     const clientRequestId = window.crypto?.randomUUID?.()
       || `tts-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -363,65 +372,55 @@ export default function InteractiveVoiceTutor({
     let httpStatus = null;
     const abort = new AbortController();
     speechRequestRef.current = abort;
-    controllerRef.current.setStatus(sessionId, VOICE_STATUS.RESPONDING, 'Preparing natural AI speech…');
-    logTtsTiming({
-      requestId,
-      clientRequestId,
-      stage: 'tts_request_initiated',
-      durationMs: 0,
-      elapsedMs: 0,
-      inputCharacters,
-    });
     try {
-      const response = await fetch(AI_VOICE_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          [TTS_CLIENT_REQUEST_ID_HEADER]: clientRequestId,
-        },
-        body: JSON.stringify({ input: speechText, voice: voiceSettingsRef.current.aiVoice }),
-        signal: abort.signal,
-      });
-      responseHeadersAt = performance.now();
-      requestId = response.headers.get(TTS_REQUEST_ID_HEADER);
-      httpStatus = response.status;
-      logTtsTiming({
-        requestId,
-        clientRequestId,
-        stage: 'tts_response_headers_received',
-        durationMs: responseHeadersAt - requestStartedAt,
-        elapsedMs: responseHeadersAt - requestStartedAt,
-        inputCharacters,
-        httpStatus,
-      });
-      if (!response.ok) {
+      let audioBlob = await getCachedQuestionAudio(batchId, speechText);
+      if (run !== speechRunRef.current || !controllerRef.current?.isCurrent(sessionId)) return false;
+      if (audioBlob) {
+        audioOutputBytes = audioBlob.size;
         logTtsTiming({
           requestId,
           clientRequestId,
-          stage: 'tts_http_error',
-          durationMs: responseHeadersAt - requestStartedAt,
-          elapsedMs: responseHeadersAt - requestStartedAt,
+          stage: 'tts_cache_hit',
+          durationMs: performance.now() - requestStartedAt,
+          elapsedMs: performance.now() - requestStartedAt,
           inputCharacters,
-          httpStatus,
-          providerErrorCategory: 'http_error',
+          audioOutputBytes,
         });
-        let message = 'AI voice could not be generated.';
-        try { message = (await response.json()).error || message; } catch { /* Keep the safe fallback message. */ }
-        throw new Error(message);
+      } else {
+        controllerRef.current.setStatus(sessionId, VOICE_STATUS.RESPONDING, 'Preparing natural AI speech…');
+        logTtsTiming({
+          requestId,
+          clientRequestId,
+          stage: 'tts_request_initiated',
+          durationMs: 0,
+          elapsedMs: 0,
+          inputCharacters,
+        });
+        const inFlight = getInFlightQuestionAudio(batchId, speechText);
+        const result = await (inFlight || fetchAndCacheQuestionAudio({
+          batchId,
+          speechText,
+          voice: voiceSettingsRef.current.aiVoice,
+          signal: abort.signal,
+          clientRequestId,
+        }));
+        audioBlob = result.blob;
+        requestId = result.requestId || null;
+        httpStatus = result.httpStatus || null;
+        responseHeadersAt = result.responseHeadersAt || performance.now();
+        const audioBlobReceivedAt = performance.now();
+        audioOutputBytes = audioBlob.size;
+        logTtsTiming({
+          requestId,
+          clientRequestId,
+          stage: 'tts_audio_blob_received',
+          durationMs: audioBlobReceivedAt - responseHeadersAt,
+          elapsedMs: audioBlobReceivedAt - requestStartedAt,
+          inputCharacters,
+          audioOutputBytes,
+          httpStatus,
+        });
       }
-      const audioBlob = await response.blob();
-      const audioBlobReceivedAt = performance.now();
-      audioOutputBytes = audioBlob.size;
-      logTtsTiming({
-        requestId,
-        clientRequestId,
-        stage: 'tts_audio_blob_received',
-        durationMs: audioBlobReceivedAt - responseHeadersAt,
-        elapsedMs: audioBlobReceivedAt - requestStartedAt,
-        inputCharacters,
-        audioOutputBytes,
-        httpStatus,
-      });
       if (run !== speechRunRef.current || !controllerRef.current?.isCurrent(sessionId)) return false;
       speechRequestRef.current = null;
       const audioUrl = URL.createObjectURL(audioBlob);
@@ -492,6 +491,9 @@ export default function InteractiveVoiceTutor({
       return true;
     } catch (error) {
       const failedAt = performance.now();
+      httpStatus = httpStatus ?? error.httpStatus ?? null;
+      requestId = requestId ?? error.requestId ?? null;
+      responseHeadersAt = responseHeadersAt ?? error.responseHeadersAt ?? null;
       logTtsTiming({
         requestId,
         clientRequestId,
@@ -513,15 +515,30 @@ export default function InteractiveVoiceTutor({
       cancelAiSpeech();
       return controllerRef.current?.speak(text, sessionId, 'AI voice is unavailable; using your device voice for this turn.');
     }
-  }, [cancelAiSpeech]);
+  }, [batch, cancelAiSpeech]);
 
   const questionNarrationKey = question
-    ? JSON.stringify([`Question ${questionIndex + 1}. ${question.question_text}`, ...Object.entries(question.options || {}).map(([key, value]) => `Option ${key}. ${value}.`)])
+    ? JSON.stringify(buildQuestionNarrationParts(question, questionIndex))
     : '[]';
   const questionNarration = useMemo(() => JSON.parse(questionNarrationKey), [questionNarrationKey]);
   const speakQuestion = useCallback(() => {
     if (questionNarration.length) speak(questionNarration);
   }, [questionNarration, speak]);
+
+  const handleReadQuestion = useCallback(() => {
+    if (autoReadOnNext && !autoReadQuestionsRef.current) {
+      autoReadQuestionsRef.current = true;
+      setAutoReadQuestions(true);
+    }
+    speakQuestion();
+  }, [autoReadOnNext, speakQuestion]);
+
+  useEffect(() => {
+    if (!autoReadOnNext && autoReadQuestionsRef.current) {
+      autoReadQuestionsRef.current = false;
+      setAutoReadQuestions(false);
+    }
+  }, [autoReadOnNext]);
 
   const stopRecording = useCallback((automatic = false) => {
     const recorder = mediaRecorderRef.current;
@@ -978,6 +995,10 @@ export default function InteractiveVoiceTutor({
     }
 
     if (mobileAction === 'read' && !active) {
+      if (autoReadOnNext && !autoReadQuestionsRef.current) {
+        autoReadQuestionsRef.current = true;
+        setAutoReadQuestions(true);
+      }
       onStart?.();
       return;
     }
@@ -993,11 +1014,14 @@ export default function InteractiveVoiceTutor({
     } else {
       setConversationExpanded(false);
       setSettingsExpanded(false);
-      if (mobileAction === 'read' && !autoReadQuestionsRef.current) speakQuestion();
+      if (mobileAction === 'read') {
+        if (autoReadOnNext && !autoReadQuestionsRef.current) handleReadQuestion();
+        else if (!autoReadQuestionsRef.current) speakQuestion();
+      }
     }
 
     if (!active) onStart?.();
-  }, [active, mobileAction, mobileSheetOpen, onStart, speakQuestion]);
+  }, [active, autoReadOnNext, handleReadQuestion, mobileAction, mobileSheetOpen, onStart, speakQuestion]);
 
   useEffect(() => {
     requestRef.current?.abort();
@@ -1324,17 +1348,17 @@ export default function InteractiveVoiceTutor({
   <section className={`projection-voice-tutor projection-voice-tutor--active${conversationExpanded || settingsExpanded ? ' is-expanded' : ''}`} aria-label="Interactive voice tutor">
     <div className="projection-voice-tutor-header">
       <div className="projection-voice-tutor-copy"><span className={`projection-voice-tutor-icon is-${status}`} aria-hidden="true">{status === VOICE_STATUS.RESPONDING ? <LoaderCircle size={19} className="projection-voice-spinner" /> : status === VOICE_STATUS.LISTENING ? <Mic size={19} /> : <MessageCircle size={19} />}</span>
-        <div className="projection-voice-tutor-status"><strong>{recordingPhase === 'recording' ? 'Recording' : recordingPhase === 'starting' ? 'Starting recording' : recordingPhase === 'stopping' ? 'Finishing recording' : recordingPhase === 'review' ? 'Review your recording' : recordingPhase === 'submitting' ? 'Sending voice message' : status === VOICE_STATUS.SPEAKING ? 'Tutor speaking' : status === VOICE_STATUS.PAUSED ? 'Read-aloud paused' : status === VOICE_STATUS.PROCESSING ? 'Processing' : status === VOICE_STATUS.RESPONDING ? 'Tutor responding' : status === VOICE_STATUS.ERROR ? 'Needs attention' : status === VOICE_STATUS.READY ? 'Ready to record' : 'Voice tutor'}</strong><p aria-live="polite">{statusMessage}</p>
+        <div className="projection-voice-tutor-status"><strong>{recordingPhase === 'recording' ? 'Recording' : recordingPhase === 'starting' ? 'Starting recording' : recordingPhase === 'stopping' ? 'Finishing recording' : recordingPhase === 'review' ? 'Review your recording' : recordingPhase === 'submitting' ? 'Sending voice message' : status === VOICE_STATUS.SPEAKING ? 'Tutor speaking' : status === VOICE_STATUS.PAUSED ? 'Read-aloud paused' : status === VOICE_STATUS.PROCESSING ? 'Processing' : status === VOICE_STATUS.RESPONDING ? 'Tutor responding' : status === VOICE_STATUS.ERROR ? 'Audio paused' : status === VOICE_STATUS.READY ? 'Ready to record' : 'Voice tutor'}</strong><p aria-live="polite">{statusMessage}</p>
           {recordingPhase === 'recording' && recordingStream && <MicrophoneInputMeter stream={recordingStream} />}
         </div>
       </div>
       <div className="projection-voice-tutor-actions">
         {['idle', 'starting', 'recording'].includes(recordingPhase) && <button type="button" className={`projection-voice-control projection-voice-mic-control${recordingPhase === 'recording' ? ' is-listening' : ''}`} onClick={requestRecording} aria-label={recordingPhase === 'recording' ? 'Stop recording' : recordingPhase === 'starting' ? 'Starting recording' : 'Record voice message'} aria-pressed={recordingPhase === 'recording'} title={recordingPhase === 'recording' ? 'Stop recording' : 'Record voice message'} disabled={recordingPhase === 'starting' || status === VOICE_STATUS.RESPONDING}>{recordingPhase === 'starting' ? <LoaderCircle size={18} className="projection-voice-spinner" aria-hidden="true" /> : recordingPhase === 'recording' ? <Square size={16} aria-hidden="true" /> : <Mic size={18} aria-hidden="true" />}<span>{recordingPhase === 'recording' ? 'Stop' : recordingPhase === 'starting' ? 'Starting' : 'Record'}</span></button>}
         {[VOICE_STATUS.SPEAKING, VOICE_STATUS.PAUSED].includes(status) && <button type="button" className="projection-voice-control" onClick={toggleNarrationPause} aria-label={status === VOICE_STATUS.PAUSED ? 'Resume narration' : 'Pause narration'} title={status === VOICE_STATUS.PAUSED ? 'Resume narration' : 'Pause narration'}>{status === VOICE_STATUS.PAUSED ? <Play size={17} aria-hidden="true" /> : <Pause size={17} aria-hidden="true" />}</button>}
-        <button type="button" className="projection-voice-control projection-voice-read-question-control" onClick={speakQuestion} aria-label="Read question aloud" title="Read question aloud"><Volume2 size={17} aria-hidden="true" /><span>Read question</span></button>
-        <button type="button" className={`projection-voice-control projection-voice-settings-toggle${settingsExpanded ? ' is-selected' : ''}`} onClick={() => { setSettingsExpanded((value) => !value); setConversationExpanded(false); }} aria-expanded={settingsExpanded} aria-controls="projection-voice-settings-panel" aria-label={settingsExpanded ? 'Hide voice settings' : 'Voice settings'} title={settingsExpanded ? 'Hide voice settings' : 'Voice settings'}><SlidersHorizontal size={17} aria-hidden="true" /></button>
-        <button type="button" className="projection-voice-control projection-voice-chat-toggle" onClick={() => { setConversationExpanded((value) => !value); setSettingsExpanded(false); }} aria-expanded={conversationExpanded} aria-controls="projection-voice-conversation-panel" aria-label={conversationExpanded ? 'Hide conversation' : 'Open conversation'} title={conversationExpanded ? 'Hide conversation' : 'Open conversation'}>{conversationExpanded ? <ChevronUp size={17} /> : <MessageCircle size={17} />}</button>
-        <button type="button" className="projection-voice-stop" onClick={stopTutor} aria-label="Stop voice tutor" title="Stop voice tutor"><Square size={14} aria-hidden="true" /><span>Stop</span></button>
+        <button type="button" className="projection-voice-control projection-voice-read-question-control" onClick={handleReadQuestion} aria-label="Read question aloud" title="Read question aloud"><Volume2 size={17} aria-hidden="true" /><span>Read question</span></button>
+        <button type="button" className={`projection-voice-control projection-voice-settings-toggle${settingsExpanded ? ' is-selected' : ''}`} onClick={() => { setSettingsExpanded((value) => !value); setConversationExpanded(false); }} aria-expanded={settingsExpanded} aria-controls="projection-voice-settings-panel" aria-label={settingsExpanded ? 'Hide voice settings' : 'Voice settings'} title={settingsExpanded ? 'Hide voice settings' : 'Voice settings'}><SlidersHorizontal size={17} aria-hidden="true" /><span>Voice</span></button>
+        <button type="button" className="projection-voice-control projection-voice-chat-toggle" onClick={() => { setConversationExpanded((value) => !value); setSettingsExpanded(false); }} aria-expanded={conversationExpanded} aria-controls="projection-voice-conversation-panel" aria-label={conversationExpanded ? 'Hide conversation' : 'Open conversation'} title={conversationExpanded ? 'Hide conversation' : 'Open conversation'}>{conversationExpanded ? <ChevronUp size={17} aria-hidden="true" /> : <MessageCircle size={17} aria-hidden="true" />}<span>{conversationExpanded ? 'Hide' : 'Chat'}</span></button>
+        {busy && <button type="button" className="projection-voice-stop" onClick={stopTutor} aria-label="Stop voice tutor" title="Stop voice tutor"><Square size={14} aria-hidden="true" /><span>Stop</span></button>}
       </div>
     </div>
     {recordingPhase === 'recording' && <div className="projection-voice-recording-active">

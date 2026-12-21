@@ -105,7 +105,7 @@ export default function ProjectionInteractiveCompletion({
                 <button type="button" onClick={closeDifficulty} disabled={preparing}>Cancel</button>
                 <button type="button" className="projection-completion-choice-button" onClick={prepareRetry}
                   disabled={!selectedDifficulty || preparing}>
-                  {preparing ? 'Preparing…' : 'Continue to options'} <ArrowRight size={16} aria-hidden="true" />
+                  {preparing ? 'Preparing…' : 'Regenerate Questions'} <ArrowRight size={16} aria-hidden="true" />
                 </button>
               </div>
             </div>

@@ -15,6 +15,7 @@ export default function ProjectionMobileVoiceSheet({
   isReviewMode,
   questionHelpRequestId,
   mobileAction,
+  autoReadOnNext = true,
   voiceTutorEnabled,
   onStart,
   onStop,
@@ -67,6 +68,7 @@ export default function ProjectionMobileVoiceSheet({
           questionHelpRequestId={questionHelpRequestId}
           mobileAction={mobileAction}
           mobileSheetOpen={open}
+          autoReadOnNext={autoReadOnNext}
         />
       </div>
     </dialog>

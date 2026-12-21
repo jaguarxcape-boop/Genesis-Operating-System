@@ -1,0 +1,270 @@
+/*
+ * Shared styles for the AI transparency notice and the Challenge AI panel.
+ * These components render inside Learner Practice (--learn-* tokens) and the
+ * Question Projection dialog (--qproj-* tokens), so every colour resolves
+ * through whichever token family is present, with neutral fallbacks.
+ */
+.ai-challenge-scope {
+  --challenge-text: var(--qproj-text-main, var(--learn-text, currentColor));
+  --challenge-muted: var(--qproj-text-muted, var(--learn-muted, #64748b));
+  --challenge-border: var(--qproj-border-subtle, var(--learn-border, rgba(100, 116, 139, 0.35)));
+  --challenge-surface: var(--qproj-bg-raised, var(--learn-surface-raised, transparent));
+  --challenge-accent: var(--qproj-accent, var(--learn-accent, #4f46e5));
+  --challenge-success: var(--qproj-success, var(--learner-success, #16a34a));
+  --challenge-danger: var(--qproj-danger, var(--learner-error, #dc2626));
+  --challenge-warning: var(--learner-warning, #d97706);
+  --challenge-info: var(--learner-calm, #0284c7);
+}
+
+/* ---------------------------------------------------------------- notice */
+.ai-generated-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  color: var(--challenge-muted);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.ai-generated-notice svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.ai-generated-notice strong {
+  color: var(--challenge-text);
+  font-weight: 700;
+}
+
+.ai-generated-notice--banner {
+  padding: 8px 12px;
+  border: 1px solid var(--challenge-border);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--challenge-info) 6%, transparent);
+}
+
+/* ------------------------------------------------------------ challenge */
+.ai-challenge {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--challenge-border);
+  color: var(--challenge-text);
+  text-align: left;
+}
+
+.ai-challenge-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.ai-challenge-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--challenge-border);
+  border-radius: 10px;
+  color: var(--challenge-text);
+  background: var(--challenge-surface);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.ai-challenge-btn:hover:not(:disabled) {
+  border-color: var(--challenge-accent);
+}
+
+.ai-challenge-btn:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--challenge-accent) 55%, transparent);
+  outline-offset: 2px;
+}
+
+.ai-challenge-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ai-challenge-btn--primary {
+  border-color: var(--challenge-accent);
+  color: #ffffff;
+  background: var(--challenge-accent);
+}
+
+.ai-challenge-label {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.ai-challenge-textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 84px;
+  padding: 10px 12px;
+  border: 1px solid var(--challenge-border);
+  border-radius: 10px;
+  color: var(--challenge-text);
+  background: transparent;
+  font: inherit;
+  /* 16px minimum prevents iOS focus zoom. */
+  font-size: 16px;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.ai-challenge-textarea:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--challenge-accent) 55%, transparent);
+  outline-offset: 1px;
+}
+
+.ai-challenge-hint {
+  margin: 0;
+  color: var(--challenge-muted);
+  font-size: 0.8rem;
+}
+
+.ai-challenge-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--challenge-muted);
+  font-size: 0.92rem;
+}
+
+.ai-challenge-spinner {
+  animation: ai-challenge-spin 0.9s linear infinite;
+}
+
+@keyframes ai-challenge-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-challenge-spinner { animation: none; }
+}
+
+.ai-challenge-error {
+  margin: 0;
+  color: var(--challenge-danger);
+  font-size: 0.9rem;
+}
+
+/* -------------------------------------------------------------- verdict */
+.ai-challenge-verdict {
+  --verdict-accent: var(--challenge-info);
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--verdict-accent) 40%, transparent);
+  border-left: 4px solid var(--verdict-accent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--verdict-accent) 8%, transparent);
+  overflow-wrap: anywhere;
+}
+
+.ai-challenge-verdict--original_correct { --verdict-accent: var(--challenge-success); }
+.ai-challenge-verdict--learner_correct { --verdict-accent: var(--challenge-accent); }
+.ai-challenge-verdict--question_flawed { --verdict-accent: var(--challenge-warning); }
+.ai-challenge-verdict--inconclusive { --verdict-accent: var(--challenge-muted); }
+
+.ai-challenge-verdict-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ai-challenge-verdict-title {
+  margin: 0;
+  color: var(--verdict-accent);
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.ai-challenge-confidence {
+  padding: 2px 8px;
+  border: 1px solid var(--challenge-border);
+  border-radius: 999px;
+  color: var(--challenge-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ai-challenge-summary {
+  margin: 0;
+  line-height: 1.55;
+}
+
+.ai-challenge-subhead {
+  margin: 0;
+  color: var(--challenge-muted);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.ai-challenge-evidence,
+.ai-challenge-sources {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 20px;
+  line-height: 1.5;
+}
+
+.ai-challenge-cite {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  margin-left: 4px;
+  padding: 0 5px;
+  border-radius: 6px;
+  color: var(--verdict-accent);
+  background: color-mix(in srgb, var(--verdict-accent) 14%, transparent);
+  font-size: 0.72rem;
+  font-weight: 800;
+  vertical-align: 1px;
+}
+
+.ai-challenge-sources a {
+  color: var(--challenge-accent);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.ai-challenge-domain {
+  margin-left: 6px;
+  color: var(--challenge-muted);
+  font-size: 0.8rem;
+}
+
+.ai-challenge-working {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--challenge-text) 5%, transparent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.9rem;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 480px) {
+  .ai-challenge-row > .ai-challenge-btn {
+    flex: 1 1 100%;
+  }
+}

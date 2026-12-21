@@ -29,6 +29,7 @@ function getStartedDate(record) {
 }
 
 export default function LearnerGoalHistory({ onClose, onOpen }) {
+  const [filterTab, setFilterTab] = useState('all');
   const [saved] = useState(() => {
     let records = [];
     let lessons = [];
@@ -56,8 +57,19 @@ export default function LearnerGoalHistory({ onClose, onOpen }) {
         if (!bySubject.has(subject)) bySubject.set(subject, []);
         bySubject.get(subject).push(record);
       });
-    return { ...status, subjects: [...bySubject.entries()] };
+    const total = [...bySubject.values()].reduce((sum, list) => sum + list.length, 0);
+    return { ...status, total, subjects: [...bySubject.entries()] };
   }), [saved.records]);
+
+  const visibleGroups = useMemo(() => {
+    if (filterTab === 'in_progress') {
+      return grouped.filter((g) => (g.id === GOAL_STATUS.STARTED || g.id === GOAL_STATUS.HALFWAY) && g.total > 0);
+    }
+    if (filterTab === 'finished') {
+      return grouped.filter((g) => g.id === GOAL_STATUS.FINISHED);
+    }
+    return grouped.filter((g) => g.total > 0);
+  }, [filterTab, grouped]);
 
   return (
     <section className="learner-practice" aria-labelledby="learner-goal-history-title">
@@ -76,46 +88,70 @@ export default function LearnerGoalHistory({ onClose, onOpen }) {
             <p>Start a goal and you can return here to continue it or review what you have completed.</p>
             <button type="button" className="learner-practice-primary" onClick={onClose}>Choose a learning goal <ArrowRight size={18} aria-hidden="true" /></button>
           </div>
-        ) : grouped.map((status) => (
-          <section className="learner-goal-status-section" key={status.id} aria-labelledby={`goal-status-${status.id}`}>
-            <div className="learner-goal-status-heading">
-              <div><h2 id={`goal-status-${status.id}`}>{status.title}</h2><p>{status.description}</p></div>
-              <span>{status.subjects.reduce((count, [, records]) => count + records.length, 0)}</span>
+        ) : (
+          <>
+            <div className="learner-goal-filter-tabs" role="tablist" aria-label="Filter progress">
+              {[
+                ['all', `All (${saved.records.length})`],
+                ['in_progress', `In progress (${grouped.filter((g) => g.id !== GOAL_STATUS.FINISHED).reduce((s, g) => s + g.total, 0)})`],
+                ['finished', `Finished (${grouped.find((g) => g.id === GOAL_STATUS.FINISHED)?.total || 0})`],
+              ].map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={filterTab === id}
+                  className={`learner-goal-filter-tab${filterTab === id ? ' is-active' : ''}`}
+                  onClick={() => setFilterTab(id)}
+                >
+                  {label}
+                </button>
+              ))}
             </div>
-            {status.subjects.length === 0 ? <p className="learner-goal-empty-status">No goals here yet.</p> : status.subjects.map(([subject, records]) => (
-              <section className="learner-goal-subject-group" key={subject} aria-label={`${subject} ${status.title.toLowerCase()} goals`}>
-                <h3>{subject}</h3>
-                <div className="learner-goal-attempt-list">
-                  {records.map((record) => {
-                    const lesson = record.activity === 'lesson'
-                      ? saved.lessons.filter((item) => (item.attemptId || item.choices?.attemptId) === record.id)
-                        .sort((a, b) => (b.objectiveIndex || 0) - (a.objectiveIndex || 0))[0]
-                      : null;
-                    const canOpen = Boolean(record.session || lesson || record.choices);
-                    return (
-                      <article className="learner-goal-attempt" key={record.id}>
-                        <div className="learner-goal-attempt-main">
-                          <span className={`learner-goal-status-icon is-${record.status}`} aria-hidden="true">
-                            {record.status === GOAL_STATUS.FINISHED ? <Check size={17} /> : record.status === GOAL_STATUS.HALFWAY ? <RotateCcw size={17} /> : <Clock3 size={17} />}
-                          </span>
-                          <div><h4>{record.topic}</h4><p>{GOAL_LABELS[record.goal] || 'Learning goal'} · {record.level} · {getStartedDate(record)}</p></div>
-                        </div>
-                        <div className="learner-goal-attempt-action">
-                          <span>{getProgress(record)}</span>
-                          <button type="button" className="learner-practice-secondary" disabled={!canOpen}
-                            aria-label={`${record.status === GOAL_STATUS.FINISHED ? 'Review' : 'Continue'} ${record.topic}`}
-                            onClick={() => onOpen(record, lesson)}>
-                            {record.status === GOAL_STATUS.FINISHED ? 'Review' : 'Continue'} <ArrowRight size={17} aria-hidden="true" />
-                          </button>
-                        </div>
-                      </article>
-                    );
-                  })}
+            {visibleGroups.length === 0 ? (
+              <p className="learner-goal-empty-status">No goals in this view yet.</p>
+            ) : visibleGroups.map((status) => (
+              <section className="learner-goal-status-section" key={status.id} aria-labelledby={`goal-status-${status.id}`}>
+                <div className="learner-goal-status-heading">
+                  <div><h2 id={`goal-status-${status.id}`}>{status.title}</h2><p>{status.description}</p></div>
+                  <span>{status.total}</span>
                 </div>
+                {status.subjects.map(([subject, records]) => (
+                  <section className="learner-goal-subject-group" key={subject} aria-label={`${subject} ${status.title.toLowerCase()} goals`}>
+                    <h3>{subject}</h3>
+                    <div className="learner-goal-attempt-list">
+                      {records.map((record) => {
+                        const lesson = record.activity === 'lesson'
+                          ? saved.lessons.filter((item) => (item.attemptId || item.choices?.attemptId) === record.id)
+                            .sort((a, b) => (b.objectiveIndex || 0) - (a.objectiveIndex || 0))[0]
+                          : null;
+                        const canOpen = Boolean(record.session || lesson || record.choices);
+                        return (
+                          <article className="learner-goal-attempt" key={record.id}>
+                            <div className="learner-goal-attempt-main">
+                              <span className={`learner-goal-status-icon is-${record.status}`} aria-hidden="true">
+                                {record.status === GOAL_STATUS.FINISHED ? <Check size={17} /> : record.status === GOAL_STATUS.HALFWAY ? <RotateCcw size={17} /> : <Clock3 size={17} />}
+                              </span>
+                              <div><h4>{record.topic}</h4><p>{GOAL_LABELS[record.goal] || 'Learning goal'} · {record.level} · {getStartedDate(record)}</p></div>
+                            </div>
+                            <div className="learner-goal-attempt-action">
+                              <span>{getProgress(record)}</span>
+                              <button type="button" className="learner-practice-secondary" disabled={!canOpen}
+                                aria-label={`${record.status === GOAL_STATUS.FINISHED ? 'Review' : 'Continue'} ${record.topic}`}
+                                onClick={() => onOpen(record, lesson)}>
+                                {record.status === GOAL_STATUS.FINISHED ? 'Review' : 'Continue'} <ArrowRight size={17} aria-hidden="true" />
+                              </button>
+                            </div>
+                          </article>
+                        );
+                      })}
+                    </div>
+                  </section>
+                ))}
               </section>
             ))}
-          </section>
-        ))}
+          </>
+        )}
         <p className="learner-goal-history-privacy">History is stored only in this browser. Anyone who uses this device may be able to see it.</p>
       </div><aside className="learner-aside"><div className="learner-goal-history-tip"><BookOpen size={20} aria-hidden="true" /><strong>Keep learning at your pace</strong><p>Started and halfway goals stay here so you can pick them up later.</p></div></aside></div>
     </section>

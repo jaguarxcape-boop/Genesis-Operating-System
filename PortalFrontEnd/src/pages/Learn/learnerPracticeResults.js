@@ -1,3 +1,8 @@
+export function isOverturnedChallenge(answer) {
+  const verdict = answer?.challenge?.verdict;
+  return verdict === 'learner_correct' || verdict === 'question_flawed';
+}
+
 export function practiceIllustrationTier(correctCount, answeredCount) {
   if (!answeredCount) return null;
   if (correctCount / answeredCount < 0.5) return 'keep-going';
@@ -14,11 +19,20 @@ export function filterPracticeAnswers(results, filter) {
 export function summarizePractice(session) {
   const answers = session.questions.flatMap((question, index) => {
     const answer = session.answers[index];
-    return answer?.revealed && question.options && Object.hasOwn(question.options, answer.choice)
-      ? [{ question, answer, index, correct: answer.choice === question.correct_answer }]
-      : [];
+    if (!(answer?.revealed && question.options && Object.hasOwn(question.options, answer.choice))) {
+      return [];
+    }
+    const overturned = isOverturnedChallenge(answer);
+    return [{
+      question,
+      answer,
+      index,
+      overturned,
+      correct: answer.choice === question.correct_answer || overturned,
+    }];
   });
   const missed = answers.filter((item) => !item.correct);
+  const overturnedCount = answers.filter((item) => item.overturned).length;
   const recommendation = missed.length
     ? 'A short guided lesson can help you work on these ideas.'
     : session.goal === 'exam'
@@ -30,6 +44,7 @@ export function summarizePractice(session) {
   return {
     answers,
     missed,
+    overturnedCount,
     correctCount: answers.length - missed.length,
     hasMissingAnswers: answers.length !== session.questions.length,
     recommendation,

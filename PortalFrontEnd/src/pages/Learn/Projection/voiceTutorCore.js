@@ -1,4 +1,4 @@
-﻿export const VOICE_STATUS = Object.freeze({
+export const VOICE_STATUS = Object.freeze({
   OFF: 'off',
   READY: 'ready',
   SPEAKING: 'speaking',
@@ -419,7 +419,7 @@ export class VoiceSessionController {
         this.speechPartIndex = 0;
         this._emitForOperation(sessionId, operation, 'error', event?.error === 'canceled'
           ? 'Speech was interrupted. Tap Replay or continue with the question.'
-          : 'The tutor could not read that aloud. Use the visible text or tap Replay.');
+          : 'Couldn’t play audio — read above or tap Read question.');
       };
 
       try {

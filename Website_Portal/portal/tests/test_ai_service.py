@@ -512,3 +512,63 @@ class GenerationBudgetTests(SimpleTestCase):
 		timeout = post.call_args.kwargs['timeout']
 		self.assertLessEqual(timeout, 30.0)
 		self.assertGreater(timeout, 0)
+
+
+class GroundedVerificationTests(SimpleTestCase):
+	def test_requires_gemini_api_key_without_falling_back(self):
+		config = _both_providers_configured()
+		config['gemini_api_key'] = ''
+
+		with patch.object(AIService, 'get_provider_config', return_value=config), \
+			patch('portal.services.ai_service.requests.post') as post:
+			parsed, sources, supports, error, provider = AIService.generate_grounded_json('p', 's')
+
+		self.assertIsNone(parsed)
+		self.assertEqual(sources, [])
+		self.assertEqual(supports, [])
+		self.assertIsNone(provider)
+		self.assertIn('GEMINI_API_KEY', error)
+		post.assert_not_called()
+
+	def test_uses_google_search_tool_and_extracts_valid_http_sources(self):
+		config = _both_providers_configured()
+		config['gemini_model'] = ''
+
+		gemini_raw = {
+			'candidates': [{
+				'content': {
+					'parts': [{
+						'text': '{"verdict":"learner_correct","confidence":"high","summary":"Ok","evidence":[]}'
+					}]
+				},
+				'groundingMetadata': {
+					'groundingChunks': [
+						{'web': {'uri': 'https://climate.nasa.gov/air', 'title': 'NASA Air'}},
+						{'web': {'uri': 'javascript:alert(1)', 'title': 'Bad'}},
+						{'web': {'uri': 'https://vertexaisearch.cloud.google.com/grounding-api-redirect/abc', 'title': 'britannica.com'}},
+					],
+					'groundingSupports': [
+						{'segment': {'text': 'Nitrogen is 78%.'}, 'groundingChunkIndices': [0, 1, 2]},
+					],
+				},
+			}]
+		}
+
+		with patch.object(AIService, 'get_provider_config', return_value=config), \
+			patch('portal.services.ai_service.requests.post') as post:
+			post.return_value = _FakeResponse(200, payload=gemini_raw)
+			parsed, sources, supports, error, provider = AIService.generate_grounded_json('p', 's')
+
+		self.assertIsNone(error)
+		self.assertEqual(provider, 'gemini')
+		self.assertEqual(parsed['verdict'], 'learner_correct')
+		self.assertEqual(len(sources), 2)
+		self.assertEqual(sources[0]['domain'], 'climate.nasa.gov')
+		self.assertEqual(sources[1]['domain'], 'britannica.com')
+		self.assertEqual(supports[0]['source_ids'], [0, 1])
+
+		sent_url = post.call_args.args[0]
+		sent_payload = post.call_args.kwargs['json']
+		self.assertIn(AIService.DEFAULT_GEMINI_GROUNDED_MODEL, sent_url)
+		self.assertEqual(sent_payload['tools'], [{'google_search': {}}])
+		self.assertNotIn('responseMimeType', sent_payload['generationConfig'])
