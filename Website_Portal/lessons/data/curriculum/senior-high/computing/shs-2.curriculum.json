@@ -1,0 +1,939 @@
+{
+  "subject": "Computing",
+  "subject_code": "COMP",
+  "level": "SHS 2",
+  "level_code": "SHS2",
+  "country": "Ghana",
+  "subject_type": "elective",
+  "programmes": [
+    "science",
+    "business",
+    "general-arts",
+    "technical",
+    "stem"
+  ],
+  "curriculum_framework": "NaCCA 2023",
+  "source": {
+    "title": "Computing Curriculum for Secondary Education (SHS 1-3)",
+    "publisher": "National Council for Curriculum and Assessment (NaCCA), Ministry of Education, Ghana",
+    "year": 2023,
+    "reference": "September 2023 edition, Year 2 sections (PDF pp. 50-75); source supplied by the user."
+  },
+  "curriculum_context": {
+    "scope": "Elective Computing for Senior High School Years 1-3 under the NaCCA 2023 standards-based curriculum. Offered across flexible pathways including Science, Business, General Arts, Technical, and STEM.",
+    "philosophy": "The next generation of ethical creators and developers of technology can be empowered through observation, curiosity, exposure to related computing concepts and opportunities that leverage hands-on activities in a learner-centred environment leading to local and global relevance.",
+    "vision": "To prepare learners with 21st Century skills and competencies to ethically design, develop and apply computing systems to solve real-world problems.",
+    "goal": "To equip learners with knowledge, skills and tools to create and develop technologies in a responsible manner that will solve problems in society and promote lifelong learning.",
+    "contextual_issues": "Addresses lack of ICT infrastructure in Ghanaian schools (high cost of computers, poor internet connectivity, intermittent power fluctuations, and limited teacher technical know-how), alongside security concerns, widening skill gaps, the rise of robotics, business continuity, and contemporary issues including cyberbullying, copyright infringement, green technology, and Internet addiction.",
+    "rationale": "The accelerated expansion of computing technologies and artificial intelligence requires learners to understand the principles and ethical/social role of computers in society, spanning digital electronics, computing technologies, and computational thinking. Organised into two strands: Computer Architecture and Organisation (data storage and manipulation, hardware and software, data communication and network systems) and Computational Thinking (Programming Logic) (algorithms and data structures, app development, web technologies and databases).",
+    "approach": [
+      "Standards-based progression across SHS 1-3 aligned to the Common Core Programme and flexible pathways.",
+      "Hands-on, learner-centred instruction combining Collaborative Learning, Problem-Based, Project-Based, Inquiry-Based, Demonstration, and Experiential approaches.",
+      "Universal Design for Learning (UDL) and differentiated mixed-ability/gender-sensitive group work.",
+      "Embeds 21st-century skills, GESI, SEL, digital ethics, and shared Ghanaian core values."
+    ],
+    "pedagogical_approaches": [
+      "Group Work / Collaborative Learning",
+      "Project-Based Learning",
+      "Problem-Based Learning",
+      "Inquiry-Based Learning",
+      "Experiential Learning",
+      "Talk for Learning",
+      "Think-Pair-Share",
+      "Diamond Nine",
+      "Interactive Multimedia Presentations and Video Analysis",
+      "Whole-Class Discussion and Brainstorming",
+      "Demonstration and Practical Lab Sessions",
+      "Universal Design for Learning (UDL)"
+    ],
+    "assessment": {
+      "approach": "Aligned with the National Pre-Tertiary Learning and Assessment Framework and Secondary Education Assessment Guide (SEAG): Assessment as Learning (AaL), Assessment for Learning (AfL), and Assessment of Learning (AoL), combining Revised Bloom's Taxonomy for instructional design with Webb's Depth of Knowledge (DoK) for assessment tasks.",
+      "depth_of_knowledge": [
+        "Level 1 Recall",
+        "Level 2 Skills of conceptual understanding",
+        "Level 3 Strategic reasoning",
+        "Level 4 Extended critical thinking and reasoning"
+      ],
+      "bloom_dok_mapping": [
+        "DoK Level 1 (Recall and Reproduction): Remembering, Understanding, Application, Analysis and Creation",
+        "DoK Level 2 (Basic Skills and Concepts): Understanding, Application, Analysis and Creation",
+        "DoK Level 3 (Strategic Thinking): Understanding, Application, Analysis, Evaluation and Creation",
+        "DoK Level 4 (Extended Reasoning): Understanding, Application, Analysis, Evaluation and Creation"
+      ]
+    },
+    "source_extraction_audit": {
+      "scope_and_sequence_reported": {
+        "content_standards": 6,
+        "learning_outcomes": 6,
+        "indicators": 15
+      },
+      "extracted_counts": {
+        "strands": 2,
+        "sub_strands": 6,
+        "content_standards": 6,
+        "learning_outcomes": 6,
+        "indicators": 15,
+        "teaching_resource_items": 82,
+        "nb_alerts": 0,
+        "projects": 3,
+        "assessment_tasks": 0,
+        "indicators_with_primary_dok": 15
+      },
+      "notes": [
+        "Scope & Sequence table (printed p. 21, PDF p. 23) reports Year 2: 6 CS, 6 LO, 15 LI (3+2+3+2+2+3=15); matches extracted counts.",
+        "Source PDF Sub-Strand 2.1 prints assessment codes 2.2.1AS.1 and 2.2.1AS.2 (missing dot before AS) next to indicators 2.2.1.LI.1 and 2.2.1.LI.2; preserved verbatim.",
+        "Garbled footnote text below the table border on PDF p. 50 (printed p. 48) was excluded via bottom horizontal border clipping.",
+        "Concatenated TLR artifact \"Productivity tools ix. Subject-based application software\" split cleanly into two items: \"Productivity tools\" and \"Subject-based application software\".",
+        "PDF p. 54 (printed p. 52) and PDF p. 75 (printed p. 73) are pure Teaching and Learning Resources continuation pages; merged into their parent sub-strands (2.1.1 and 2.2.3).",
+        "No NB:/NOTE: callouts or written assessment task prompts appear in the Year 2 Computing curriculum tables; right-hand assessment columns contain DoK levels only (bolded primary levels captured)."
+      ]
+    }
+  },
+  "strands": [
+    {
+      "code": "2.1",
+      "name": "Computer Architecture and Organisation",
+      "sub_strands": [
+        {
+          "code": "2.1.1",
+          "name": "Data Storage and Manipulation",
+          "learning_outcomes": [
+            {
+              "code": "2.1.1.LO.1",
+              "description": "Develop knowledge and skills in implementing and applying programme execution and logic instructions effectively.",
+              "context": "Critical Thinking and Problem-Solving: Learners exhibit the ability to analyse, evaluate, and solve complex problems using logical and creative thinking in the application of programme execution and logic instructions Digital Literacy: The competence to use digital technologies, navigate online information, and apply digital tools effectively and responsibly. GESI: Ensuring all learners in class irrespective of the diversity in ability, socio-cultural backgrounds, and gender and soliciting contributions from all learners ensures; • respect for individuals of varying beliefs, religions, backgrounds, and cultures. • knowledge of themselves and others’ peculiarities, strengths, and weaknesses. • tolerance for diversity and respect for all. SEL: Learners adopt and utilise knowledge, skills, and attitudes to: • cultivate a resilient and positive sense of self, fostering the growth of healthy identities. • skillfully manage their emotions, promoting overall emotional well-being and harmony. • set and achieve personal and collective goals, fostering continuous growth and accomplishment. • develop empathy for others, actively demonstrating understanding and compassion. • establish and...",
+              "core_competencies": [
+                "Critical Thinking and Problem-Solving",
+                "Communication and Collaboration",
+                "Digital Literacy",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, hands-on Computing instruction combining collaborative mixed-ability/gender-sensitive group work, project-based and problem-based activities, interactive multimedia demonstrations, and differentiated/UDL support.",
+            "core_competencies": [
+              "Critical Thinking and Problem-Solving",
+              "Communication and Collaboration",
+              "Digital Literacy",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), digital ethics, respect for diverse views, equity, and shared Ghanaian core values across all classroom activities."
+          },
+          "teaching_resources": [
+            "Notepad or exercise book",
+            "Pen",
+            "Smartphones",
+            "Laptops",
+            "Desktop computers",
+            "Tablets",
+            "TV and Radio",
+            "The iBox/iCampus (CENDLOS)",
+            "Productivity tools",
+            "Subject-based application software",
+            "Open Educational Resources (including YouTube, MOOCs - Udemy/Coursera, Khan Academy, and TESSA)",
+            "Instructional Laboratories (with multimedia equipment and smartboards)",
+            "Maintenance and repair workshops"
+          ],
+          "content_standards": [
+            {
+              "code": "2.1.1.CS.1",
+              "description": "Demonstrate knowledge and understanding of Programme Execution and Logic Instructions",
+              "indicators": [
+                {
+                  "code": "2.1.1.LI.1",
+                  "description": "Determine critical points of Logic Operations and apply them to solve problems efficiently.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Group Work / Collaborative Learning",
+                    "Video Analysis"
+                  ],
+                  "exemplars": [
+                    "Group Work/Collaborative Learning: Identifying and discussing Mass Storage Media: Engage in interactive presentations, video analysis, and debates by dividing the class into mixed-ability groups. Task the groups with identifying, classifying, and discussing three different Mass Storage Media. Ensure the group promotes inclusivity and equity, considering the needs of individuals with visual impairment, dyslexia, dysgraphia, and other diverse learning needs."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "2.1.1.AS.1"
+                  }
+                },
+                {
+                  "code": "2.1.1.LI.2",
+                  "description": "Apply the Concepts of Boolean Expressions to simplify complex circuits",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Group Work / Collaborative Learning",
+                    "Video Analysis"
+                  ],
+                  "exemplars": [
+                    "Group Work/Collaborative Learning: • Utilise interactive presentations, video analysis, and debates by dividing the class into mixed-ability groups. Task the groups with applying the Concepts of Boolean Expressions to simplify complex circuits. Ensure the groupings foster inclusivity and equity by considering the needs of individuals with visual impairment, dyslexia, dysgraphia, and other diverse learning needs."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.1.1.AS.2"
+                  }
+                },
+                {
+                  "code": "2.1.1.LI.3",
+                  "description": "Discuss 3 major Arithmetic Operations and apply them taking into consideration their various functions",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Group Work / Collaborative Learning",
+                    "Video Analysis"
+                  ],
+                  "exemplars": [
+                    "Group Work/Collaborative Learning: • Engage in interactive presentations, video analysis, and debates by dividing the class into mixed-ability groups. Task the groups with discussing the three major Arithmetic Operations and applying them, considering their various functions.",
+                    "• Similar to previous indicators, ensure the group division promotes inclusivity and equity, considering the needs of individuals with visual impairment, dyslexia, dysgraphia, and other diverse learning needs."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "2.1.1.AS.3"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "2.1.2",
+          "name": "Computer Hardware and Software",
+          "learning_outcomes": [
+            {
+              "code": "2.1.2.LO.1",
+              "description": "Apply acquired skills and knowledge to explain the functioning of input and output devices in relation to barcodes and QR codes, as well as the functionality of an Operating System.",
+              "context": "Critical Thinking and Problem-Solving: Learners exhibit the ability to analyse, evaluate, and solve complex problems using logical and creative thinking in explaining how input and output devices function with respect to bar-codes and QR codes and the functionality of an Operating System Creativity and Innovation: Learners exhibit the capacity to generate original ideas, think outside the box, and approach tasks with a fresh perspective with respect to the Application of Computer Architecture. Communication: The skill to effectively express ideas and information through various mediums and engage in active listening by peer-to-peer, presentation etc. Collaboration and Teamwork: The ability to work effectively in diverse groups, value different perspectives, and contribute collectively towards shared goals. Digital Literacy: The competence to use digital technologies, navigate online information, and apply digital tools effectively and responsibly. Flexibility and Adaptability: The willingness to embrace change, be open to new ideas, and adjust to evolving circumstances. GESI: Giving equal opportunities to all learners irrespective of their background and soliciting views from...",
+              "core_competencies": [
+                "Critical Thinking and Problem-Solving",
+                "Creativity and Innovation",
+                "Communication and Collaboration",
+                "Digital Literacy",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, hands-on Computing instruction combining collaborative mixed-ability/gender-sensitive group work, project-based and problem-based activities, interactive multimedia demonstrations, and differentiated/UDL support.",
+            "core_competencies": [
+              "Critical Thinking and Problem-Solving",
+              "Creativity and Innovation",
+              "Communication and Collaboration",
+              "Digital Literacy",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), digital ethics, respect for diverse views, equity, and shared Ghanaian core values across all classroom activities."
+          },
+          "teaching_resources": [
+            "Notepad or exercise book",
+            "Pen",
+            "Smartphones",
+            "Laptops",
+            "Desktop computers",
+            "Tablets",
+            "TV and Radio",
+            "Open Educational Resources (including YouTube, MOOCs - Udemy/Coursera, Khan Academy, and TESSA)",
+            "The iBox/iCampus (CENDLOS)",
+            "Productivity tools",
+            "Subject-based application software",
+            "Instructional Laboratories (with multimedia equipment and smartboards)",
+            "Maintenance and repair workshops"
+          ],
+          "content_standards": [
+            {
+              "code": "2.1.2.CS.1",
+              "description": "Demonstrate knowledge and understanding of components of Computer Hardware and types of Software",
+              "indicators": [
+                {
+                  "code": "2.1.2.LI.1",
+                  "description": "Demonstrate the creation and utilisation of barcodes and QR codes using various input and output devices, such as monitors, system unit, processors, motherboards, hard disks, clock, power unit, network interface cards, scanners, digital cameras, keyboards, microphones, mice, touchscreen sensors for control and monitoring.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Group Work / Collaborative Learning",
+                    "Problem-Based Learning",
+                    "Brainstorming"
+                  ],
+                  "exemplars": [
+                    "Problem-Based Learning Approach: Organise learners into mixed-ability groups and task them with brainstorming on the creation and use of barcodes and QR codes, using the listed devices in the learning indicator. Allow them to share their thoughts with the whole class while fostering an environment that tolerates different viewpoints."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "2.1.2.AS.1"
+                  }
+                },
+                {
+                  "code": "2.1.2.LI.2",
+                  "description": "Explain the types of Software and their functions.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Communication and Collaboration",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Problem-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Using Problem-Based Learning Approach: Task learners to identify and explain the types of software and state their functions. Using the Problem-Based Learning Approach: Group learners according to their mixed abilities and task them with downloading and installing simple everyday software, such as antivirus programs, games, media players, etc."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.1.2.AS.2"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "2.1.3",
+          "name": "Data Communication and Network Systems",
+          "learning_outcomes": [
+            {
+              "code": "2.1.3.LO.1",
+              "description": "Apply skills and knowledge to design and demonstrate simple Network Topologies.",
+              "context": "Critical Thinking and Problem-Solving: Learners exhibit the ability to analyse, evaluate, and solve complex problems using logical and creative thinking in designing simple Network Topology. Creativity and Innovation: Learners exhibit the capacity to generate original ideas, think outside the box, and approach tasks with a fresh perspective with respect to the Application of Computer Architecture concepts. Collaboration and Teamwork: The ability to work effectively in diverse groups, value different perspectives, and contribute collectively towards shared goals. Digital Literacy: The competence to use digital technologies, navigate online information, and apply digital tools effectively and responsibly. Flexibility and Adaptability: The willingness to embrace change, be open to new ideas, and adjust to evolving circumstances. GESI: Giving equal opportunities to all learners irrespective of their background and soliciting views from all learners ensures; • respect for individuals of varying beliefs, religions, backgrounds and cultures. • sensitivity to the inter-relatedness of the various spheres of life, groups and individuals • awareness of personal biases, peculiarities and...",
+              "core_competencies": [
+                "Critical Thinking and Problem-Solving",
+                "Creativity and Innovation",
+                "Communication and Collaboration",
+                "Digital Literacy",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, hands-on Computing instruction combining collaborative mixed-ability/gender-sensitive group work, project-based and problem-based activities, interactive multimedia demonstrations, and differentiated/UDL support.",
+            "core_competencies": [
+              "Critical Thinking and Problem-Solving",
+              "Creativity and Innovation",
+              "Communication and Collaboration",
+              "Digital Literacy",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), digital ethics, respect for diverse views, equity, and shared Ghanaian core values across all classroom activities."
+          },
+          "teaching_resources": [
+            "Notepad or exercise book",
+            "Pen",
+            "Smartphones",
+            "Laptops",
+            "Desktop computers",
+            "Tablets",
+            "TV and Radio",
+            "Open Educational Resources (including YouTube, MOOCs-Udemy/Coursera, Khan Academy, and TESSA)",
+            "The iBox/iCampus (CENDLOS)",
+            "Productivity tools",
+            "Subject-based application software",
+            "Instructional Laboratories (with multimedia equipment and smartboards)",
+            "Maintenance and repair workshops"
+          ],
+          "content_standards": [
+            {
+              "code": "2.1.3.CS.1",
+              "description": "Demonstrate knowledge and understanding of Components of a Network",
+              "indicators": [
+                {
+                  "code": "2.1.3.LI.1",
+                  "description": "Design and explain 2 Network Systems",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Group Work / Collaborative Learning"
+                  ],
+                  "exemplars": [
+                    "Interactive student-centred teaching and learning: Explaining network topologies: Utilise interactive teaching methods to engage students in explaining various network topologies such as Star, Ring, Bus, and Mesh. Foster student participation and facilitate group discussions to differentiate the concepts of LAN, MAN, WAN, and CAN."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.1.3.AS.1"
+                  }
+                },
+                {
+                  "code": "2.1.3.LI.2",
+                  "description": "Demonstrate how the system can connect to the Internet.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Communication and Collaboration",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning Approach: Connecting systems to the Internet: Divide learners into small groups to discuss and demonstrate how systems can be connected to the Internet. Encourage other groups to observe and provide objective feedback."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.1.3.AS.2"
+                  }
+                },
+                {
+                  "code": "2.1.3.LI.3",
+                  "description": "Discuss and compare at least three network topologies.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Communication and Collaboration",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning Approach: Contrasting Network Topologies: Use question-and-answer sessions to facilitate discussions among learners on the characteristics of three network topologies. Invite individual learners to demonstrate how to connect devices like hubs, routers, bridges, and switches, while others provide comments and feedback."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "2.1.3.AS.3"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "2.2",
+      "name": "Computational Thinking (Programming Logic)",
+      "sub_strands": [
+        {
+          "code": "2.2.1",
+          "name": "Algorithm and Data Structure",
+          "learning_outcomes": [
+            {
+              "code": "2.2.1.LO.1",
+              "description": "Apply skills in data storage processes to effectively manage and utilise data.",
+              "context": "Critical Thinking and Problem-Solving: Learners exhibit the ability to analyse, evaluate, and solve complex problems using logical and creative thinking in data storage processes. Creativity and Innovation: Learners exhibit the capacity to generate original ideas, think outside the box, and approach tasks with a fresh perspective with respect to the Application of Computer Architecture concepts Collaboration and Teamwork: The ability to work effectively in diverse groups, value different perspectives, and contribute collectively towards shared goals. Digital Literacy: The competence to use digital technologies, navigate online information, and apply digital tools effectively and responsibly. Flexibility and Adaptability: The willingness to embrace change, be open to new ideas, and adjust to evolving circumstances. GESI: Giving equal opportunities to all learners irrespective of their background and soliciting views from all learners ensures; • respect for individuals of varying beliefs, religions, backgrounds and cultures • sensitivity to the inter-relatedness of the various spheres of life, groups and individuals • awareness of personal biases, peculiarities and stereotypes •...",
+              "core_competencies": [
+                "Critical Thinking and Problem-Solving",
+                "Creativity and Innovation",
+                "Communication and Collaboration",
+                "Digital Literacy",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, hands-on Computing instruction combining collaborative mixed-ability/gender-sensitive group work, project-based and problem-based activities, interactive multimedia demonstrations, and differentiated/UDL support.",
+            "core_competencies": [
+              "Critical Thinking and Problem-Solving",
+              "Creativity and Innovation",
+              "Communication and Collaboration",
+              "Digital Literacy",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), digital ethics, respect for diverse views, equity, and shared Ghanaian core values across all classroom activities."
+          },
+          "teaching_resources": [
+            "Notepad or exercise book",
+            "Pen",
+            "Smartphones",
+            "Laptops",
+            "Desktop computers",
+            "Tablets",
+            "TV and Radio",
+            "Open Educational Resources (including YouTube, MOOCs - Udemy/Coursera, Khan Academy, and TESSA)",
+            "The iBox/iCampus (CENDLOS)",
+            "Productivity tools",
+            "Subject-based application software",
+            "Instructional laboratories (with multimedia equipment and smartboards)",
+            "Maintenance and repair workshops",
+            "Presentation and demonstration",
+            "Enquiry on critical infrastructure security",
+            "Application security",
+            "Network security",
+            "Cloud security, Internet of Things (IoT) security"
+          ],
+          "content_standards": [
+            {
+              "code": "2.2.1.CS.1",
+              "description": "Demonstrate knowledge and understanding of Data Storage",
+              "indicators": [
+                {
+                  "code": "2.2.1.LI.1",
+                  "description": "State and describe the functions of the Main Memory.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Group Work / Collaborative Learning",
+                    "Problem-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Problem-Based Learning: • In mixed-ability groups, learners must state and describe the steps to resolve a slow computer caused by Main Memory overload.",
+                    "• They must also collaboratively brainstorm and discuss strategies for managing Main Memory to improve computer performance."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.2.1AS.1"
+                  }
+                },
+                {
+                  "code": "2.2.1.LI.2",
+                  "description": "Explain real-life applications of Data Structures",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Communication and Collaboration",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Problem-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Problem-Based Learning: • In mixed-ability groups, learners must engage in discussions about Data Structures and their practical applications in solving specific problems.",
+                    "• They must also explore and analyse how different data structures can be utilised to address specific challenges in various fields."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.2.1AS.2"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "2.2.2",
+          "name": "App Development",
+          "learning_outcomes": [
+            {
+              "code": "2.2.2.LO.1",
+              "description": "Demonstrate an understanding of fundamental concepts in text-based programming and the programming process, and apply acquired skills to create new functions.",
+              "context": "Critical Thinking and Problem Solving: Learners exhibit the ability to analyse, evaluate, and solve complex problems using logical and creative thinking in text-based programming, programming process Creativity and Innovation: Learners exhibit the capacity to generate original ideas, think outside the box, and approach tasks with a fresh perspective with respect to the Application of computer Architecture concepts Communication: The skill to effectively express ideas and information through various mediums and engage in active listening by peer-to-peer, presentation etc. Collaboration and Teamwork: The ability to work effectively in diverse groups, value different perspectives, and contribute collectively towards shared goals. Digital Literacy: The competence to use digital technologies, navigate online information, and apply digital tools effectively and responsibly. Flexibility and Adaptability: The willingness to embrace change, be open to new ideas, and adjust to evolving circumstances. GESI: Using mixed-ability and mixed-gender pairings, special attention given to the catch-up, regular, gifted and talented learners leads to; • respecting individuals of varying abilities,...",
+              "core_competencies": [
+                "Critical Thinking and Problem-Solving",
+                "Creativity and Innovation",
+                "Communication and Collaboration",
+                "Digital Literacy",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, hands-on Computing instruction combining collaborative mixed-ability/gender-sensitive group work, project-based and problem-based activities, interactive multimedia demonstrations, and differentiated/UDL support.",
+            "core_competencies": [
+              "Critical Thinking and Problem-Solving",
+              "Creativity and Innovation",
+              "Communication and Collaboration",
+              "Digital Literacy",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), digital ethics, respect for diverse views, equity, and shared Ghanaian core values across all classroom activities."
+          },
+          "teaching_resources": [
+            "Notepad or exercise book",
+            "Pen",
+            "Smartphones",
+            "Laptops",
+            "Productivity tools",
+            "Subject-based application software",
+            "Desktop computers",
+            "Tablets",
+            "TV and radio",
+            "Open Educational Resources (including YouTube, MOOCs - Udemy/Coursera, Khan Academy, and TESSA)",
+            "The iBox/iCampus (CENDLOS)",
+            "Instructional laboratories (with multimedia equipment and smartboards)"
+          ],
+          "content_standards": [
+            {
+              "code": "2.2.2.CS.1",
+              "description": "Demonstrate knowledge and understanding of Computational Thinking (Programming)",
+              "indicators": [
+                {
+                  "code": "2.2.2.LI.1",
+                  "description": "Utilise a programming language to develop a program, such as a simple calculator.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Group Work / Collaborative Learning",
+                    "Problem-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Problem-Based Learning Approach: • Explain the concept of an expert system and its applications. • Identify and describe the essential steps involved in planning a programme.",
+                    "• Explain the concept of algorithms by drawing parallels to procedural instructions, including the selection of necessary actions and arranging them in the correct sequence."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "2.2.2.AS.1"
+                  }
+                },
+                {
+                  "code": "2.2.2.LI.2",
+                  "description": "Utilise simulation tools in Machine Learning to train a computer to perform specific actions or sets of actions.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Communication and Collaboration",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Problem-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Problem-Based Learning Approach: • Apply algorithms to design programmes for various tasks, such as calculating the sum of two numbers or computing the area of geometric shapes (rectangle, circle, triangle, etc.). Demonstrate the use of variables and different data types (integers, strings, etc.) in programming."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.2.2.AS.2"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "2.2.3",
+          "name": "Web Technologies and Databases",
+          "learning_outcomes": [
+            {
+              "code": "2.2.3.LO.1",
+              "description": "Apply acquired skills and knowledge to design and develop simple web pages",
+              "context": "Critical Thinking and Problem-Solving: Learners exhibit the ability to analyse, evaluate, and solve complex problems using logical and creative thinking in designing simple web pages Creativity and Innovation: Learners exhibit the capacity to generate original ideas, think outside the box, and approach tasks with a fresh perspective with respect to the Application of Computer Architecture concepts Collaboration and Teamwork: The ability to work effectively in diverse groups, value different perspectives, and contribute collectively towards shared goals. Digital Literacy: The competence to use digital technologies, navigate online information, and apply digital tools effectively and responsibly. Flexibility and Adaptability: The willingness to embrace change, be open to new ideas, and adjust to evolving circumstances. GESI: As all learners are supported in an inclusive environment and given equal opportunities they will; • appreciate, value, and embrace diversity as they are made to work in groups. • learn to amicably resolve conflicts and embrace differing opinions. • embrace tolerance and empathy among each other. • learn to resolve conflicts and embrace differing opinions...",
+              "core_competencies": [
+                "Critical Thinking and Problem-Solving",
+                "Creativity and Innovation",
+                "Communication and Collaboration",
+                "Digital Literacy",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, hands-on Computing instruction combining collaborative mixed-ability/gender-sensitive group work, project-based and problem-based activities, interactive multimedia demonstrations, and differentiated/UDL support.",
+            "core_competencies": [
+              "Critical Thinking and Problem-Solving",
+              "Creativity and Innovation",
+              "Communication and Collaboration",
+              "Digital Literacy",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), digital ethics, respect for diverse views, equity, and shared Ghanaian core values across all classroom activities."
+          },
+          "teaching_resources": [
+            "Notepad or exercise book",
+            "Pen",
+            "Smartphones",
+            "Laptops",
+            "Desktop computers",
+            "TV and Radio",
+            "Open Educational Resources (including YouTube, MOOCs - Udemy/Coursera, Khan Academy, and TESSA)",
+            "The iBox/iCampus (CENDLOS)",
+            "Tablets",
+            "Productivity tools",
+            "Subject-based application software",
+            "Instructional Laboratories (with multimedia equipment and smartboards)",
+            "Maintenance and repair workshops"
+          ],
+          "content_standards": [
+            {
+              "code": "2.2.3.CS.1",
+              "description": "Demonstrate knowledge and understanding of Web Development and Databases",
+              "indicators": [
+                {
+                  "code": "2.2.3.LI.1",
+                  "description": "Demonstrate the use of web page editors and design elements, including sections, text, images, GUI/UI/UX, and multimedia integration.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Group Work / Collaborative Learning",
+                    "Project-Based Learning",
+                    "Video Analysis",
+                    "Interactive Multimedia Presentation",
+                    "Whole-Class Discussion",
+                    "Practical Lab Sessions"
+                  ],
+                  "exemplars": [
+                    "Project-Based Learning Approach: • Engage in whole-class discussions to explore different web page editors and their features, such as Notepad, Atom, Visual Studio Code, Notepad++, etc. • Conduct practical sessions with individuals and in mixed-ability/gender-sensitive groups, utilising text editors' features. • Employ interactive multimedia presentations and video analysis to facilitate discussions and demonstrate techniques for creating web pages using various editors. Ensure inclusivity and equity by considering different learners' abilities and providing appropriate input devices for data analysis."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Project-Based Learning Approach: • Engage in whole-class discussions to explore different web page editors and their features, such as Notepad, Atom, Visual Studio Code, Notepad++, etc. • Conduct practical sessions with individuals and in mixed-ability/gender-sensitive groups, utilising text editors' features. • Employ interactive multimedia presentations and video analysis to facilitate discussions and demonstrate techniques for creating web pages using various editors. Ensure inclusivity and equity by considering different learners' abilities and providing appropriate input devices for data analysis."
+                  ],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "2.2.3.AS.1"
+                  }
+                },
+                {
+                  "code": "2.2.3.LI.2",
+                  "description": "Design an e-commerce web page for a selected company or organisation.",
+                  "core_competencies": [
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Group Work / Collaborative Learning",
+                    "Project-Based Learning",
+                    "Video Analysis",
+                    "Interactive Multimedia Presentation",
+                    "Practical Lab Sessions"
+                  ],
+                  "exemplars": [
+                    "Project-Based learning: • Participate in practical sessions, both individually and in mixed-ability/gender-sensitive group work, to create web pages using available tools. • Utilise interactive multimedia presentations and video analysis to explore concepts and techniques specific to e-commerce web page design."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Project-Based learning: • Participate in practical sessions, both individually and in mixed-ability/gender-sensitive group work, to create web pages using available tools. • Utilise interactive multimedia presentations and video analysis to explore concepts and techniques specific to e-commerce web page design."
+                  ],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.2.3.AS.2"
+                  }
+                },
+                {
+                  "code": "2.2.3.LI.3",
+                  "description": "Create a relational database model of a database.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Communication and Collaboration",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Group Work / Collaborative Learning",
+                    "Project-Based Learning",
+                    "Video Analysis",
+                    "Interactive Multimedia Presentation",
+                    "Whole-Class Discussion",
+                    "Practical Lab Sessions"
+                  ],
+                  "exemplars": [
+                    "Project-Based Learning Approach: • Engage in whole-class discussions to explore databases • Conduct practical sessions in individual and mixed-ability/gender-sensitive group work. • Employ interactive multimedia presentations and video analysis to facilitate discussions and demonstrate techniques for creating a relational database model"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Project-Based Learning Approach: • Engage in whole-class discussions to explore databases • Conduct practical sessions in individual and mixed-ability/gender-sensitive group work. • Employ interactive multimedia presentations and video analysis to facilitate discussions and demonstrate techniques for creating a relational database model"
+                  ],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.2.3.AS.3"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

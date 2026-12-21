@@ -1,0 +1,1807 @@
+{
+  "subject": "Chemistry",
+  "subject_code": "CHEM",
+  "level": "SHS 1",
+  "level_code": "SHS1",
+  "country": "Ghana",
+  "subject_type": "elective",
+  "programmes": [
+    "science",
+    "agricultural-science",
+    "home-economics",
+    "technical",
+    "stem"
+  ],
+  "curriculum_framework": "NaCCA 2023",
+  "source": {
+    "title": "Chemistry Curriculum for Secondary Education (SHS 1-3)",
+    "publisher": "National Council for Curriculum and Assessment (NaCCA), Ministry of Education, Ghana",
+    "year": 2023,
+    "reference": "September 2023 edition, Year 1 sections (PDF pp. 25-60); source supplied by the user."
+  },
+  "curriculum_context": {
+    "scope": "Elective Chemistry for Senior High School Years 1-3 under the NaCCA 2023 standards-based curriculum. Offered across flexible pathways including Science, Agricultural Science, Home Economics, Technical, and STEM.",
+    "philosophy": "All learners can engage in an exciting and fascinating learning experience in Chemistry, with inquiry and experimental skills and competencies for transition to further studies, lifelong learning or the world of work.",
+    "vision": "Learners who exhibit competencies in the critical evaluation of scientific and technological development, capable of developing products, processes in chemistry and related fields as well as further studies.",
+    "goal": "The Senior High School Chemistry curriculum develops learners' ability to creatively think and understand complex phenomena, productively engage in explanation, justification and reasoning that are supported with scientific evidence, as well as contribute to the success of the economy.",
+    "contextual_issues": "Addresses inadequate laboratory infrastructure, equipment and chemicals; fear of glassware breakages; \"chemophobia\" around chemical hazards; gender stereotypes in laboratory work and group projects; linguistic barriers with abstract concepts; chemical misconceptions arising from everyday terms (e.g., reduction, compound); abstractness of atomic/molecular models; weak linkage to everyday life and industry; unmet needs of learners with impairments or diverse learning styles; and system inequity from prior maths/physics prerequisites (such as calculus, indices, and logarithms in chemical kinetics).",
+    "rationale": "Chemistry is the study of matter, its properties and the transformations it undergoes through interactions. It enables learners to apply chemical models, reactions and processes to address 21st-century challenges including pollution, rusting, bush fires, global warming, flooding, food insecurity and energy shortages. Organised into three strands: Physical Chemistry (Matter and its Properties, Equilibria), Systematic Chemistry of the Elements (Periodicity, Bonding), and Chemistry of Carbon Compounds (Characterisation of Organic Compounds, Organic Functional Groups).",
+    "approach": [
+      "Standards-based progression across SHS 1-3 aligned to the Common Core Programme and flexible pathways.",
+      "Learner-centred, inquiry- and experiment-driven instruction integrating Collaborative Learning, Experiential Learning, Problem-Based, Project-Based, Talk for Learning, and Digital/Virtual Laboratory simulations.",
+      "Universal Design for Learning (UDL): multiple means of engagement, representation, and action/expression.",
+      "Embeds 21st-century skills, GESI, SEL, laboratory safety, and shared Ghanaian core values."
+    ],
+    "pedagogical_approaches": [
+      "Experiential Learning",
+      "Collaborative Learning / Group Work",
+      "Talk for Learning (Initiating, Building on What Others Say, Managing, Structuring)",
+      "Think-Pair-Share",
+      "Problem-Based Learning",
+      "Project-Based Learning",
+      "Inquiry-Based Learning",
+      "Digital Learning / Virtual Laboratory Simulations",
+      "Diamond Nine",
+      "Flipped Classroom",
+      "Concept Mapping",
+      "Universal Design for Learning (UDL)"
+    ],
+    "assessment": {
+      "approach": "Aligned with the National Pre-Tertiary Learning and Assessment Framework and Secondary Education Assessment Guide (SEAG): Assessment as Learning (AaL), Assessment for Learning (AfL), and Assessment of Learning (AoL), combining Revised Bloom's Taxonomy for instructional design with Webb's Depth of Knowledge (DoK) for assessment tasks.",
+      "depth_of_knowledge": [
+        "Level 1 Recall",
+        "Level 2 Skills of conceptual understanding",
+        "Level 3 Strategic reasoning",
+        "Level 4 Extended critical thinking and reasoning"
+      ],
+      "bloom_dok_mapping": [
+        "DoK Level 1 (Recall and Reproduction): Remembering, Understanding, Application, Analysis and Creation",
+        "DoK Level 2 (Basic Skills and Concepts): Understanding, Application, Analysis and Creation",
+        "DoK Level 3 (Strategic Thinking): Understanding, Application, Analysis, Evaluation and Creation",
+        "DoK Level 4 (Extended Reasoning): Understanding, Application, Analysis, Evaluation and Creation"
+      ]
+    },
+    "source_extraction_audit": {
+      "scope_and_sequence_reported": {
+        "content_standards": 9,
+        "learning_outcomes": 10,
+        "indicators": 36
+      },
+      "extracted_counts": {
+        "strands": 3,
+        "sub_strands": 6,
+        "content_standards": 9,
+        "learning_outcomes": 10,
+        "indicators": 36,
+        "teaching_resource_items": 120,
+        "nb_alerts": 3,
+        "projects": 4,
+        "assessment_tasks": 0,
+        "indicators_with_primary_dok": 36
+      },
+      "notes": [
+        "Scope & Sequence table (printed p. 21, PDF p. 23) reports Year 1: 9 CS, 10 LO, 36 LI (22+3+2+5+2+2=36); matches extracted counts.",
+        "Normalized Year 1 Sub-strand 1.3.1 heading typo \"CHARACTERISZATION OF ORGANIC COMPOUNDS\" (PDF p. 56) to \"Characterisation of Organic Compounds\" matching Year 2 (2.3.1).",
+        "Source PDF prints assessment code 1.1.1.AS.1.8 on indicator 1.1.1.LI.8 (PDF p. 32); preserved verbatim.",
+        "Source PDF prints indicator/assessment codes 1.1.1.LI.3 / 1.1.1.AS.3 under Content Standard 1.1.2.CS.1 (PDF p. 46); preserved verbatim.",
+        "Source PDF prints assessment code 1.X21.1.AS.2 on indicator 1.2.1.LI.2 (PDF p. 48); preserved verbatim.",
+        "Merged multi-page Teaching & Learning Resources continuation (PDF pp. 34-35) and stripped standalone bold TLR section headers (MATERIALS, WEBSITES, CHARTS).",
+        "Rejoined wrapped URLs in TLR sections (PDF pp. 34, 53) and cleaned chemical ion superscripts/subscripts (CO₃²⁻, SO₃²⁻, SO₄²⁻, NO₃⁻, NH₄⁺, Al³⁺, Ca²⁺, H₂SO₄, etc.)."
+      ]
+    }
+  },
+  "strands": [
+    {
+      "code": "1.1",
+      "name": "Physical Chemistry",
+      "sub_strands": [
+        {
+          "code": "1.1.1",
+          "name": "Matter and its Properties",
+          "learning_outcomes": [
+            {
+              "code": "1.1.1.LO.1",
+              "description": "Use the knowledge and understanding of the scientific practices in Chemistry to explain the structure of the atom as well as the stability of its nucleus.",
+              "context": "Digital Learning: • Use ICT devices to watch YouTube videos of violent reactions • By using simulations and videos of Rutherford and J.J. Thompson's experiment using laptop or tablet or smart phone and projector. • The use of Chemsketch to fill the orbitals and also watch videos of the process of filling the orbitals. • Highly proficient learners use Chemsketch to fill the orbitals and whole class may watch a video of the process of filling the orbitals. Collaboration and Communication: • To discuss the impact of chemistry and chemistry-related careers. • Discussing laboratory rules and hazard symbols. • Use think-pair-share approach to explain why chemicals should not be stored alphabetically and discuss how to put out small fires. Critical Thinking: • Learners engage in analysis of evidence gathered. • Evaluating and critiquing the postulates. • Relating measurement of atoms to C-12 scale. Creativity and Innovation: • Designing a model of Dalton's atom. • Learners construct models and draw them. • Using balloons, play dough or clay or modelling clay to model the shapes of s and p-orbitals. Problem-Solving Skill: Performing calculations using the problem-solving strategy....",
+              "core_competencies": [
+                "Critical Thinking and Problem-Solving",
+                "Creativity and Innovation",
+                "Communication and Collaboration",
+                "GESI",
+                "SEL"
+              ]
+            },
+            {
+              "code": "1.1.1.LO.2",
+              "description": "Use the mole concept to determine the amount and quantity of various substances involved in chemical reactions.",
+              "context": "Collaboration and Communication: • Mixed-ability groups engage in discussions. • Working together to prepare standard solutions. Critical Thinking and Problem Solving: • Relating measurement of atoms to Carbon -12 scale. • Comparing the actual mass of particles to one-twelfth the mass of the carbon-12 isotope. • Calculating amount of substances. • Calculating the various parameters using mathematical equations and giving a valid answer. • Calculating the moles of a given substance using the mass. Leadership and Personal Development: By playing different roles in group activities during the preparation of solutions and discussions on the mole concept. GESI: • Be aware be of individuals’ abilities as they undertake problem-solving activities. • Begin to ask questions of some of their stereotypes and biases as they prepare standard solutions. SEL: • Provide opportunities for learners to feel successful in performing calculations. • Offer learners with a range of strategies to help manage the steps in calculations involving the mole concept • Work together with other learners in preparing a standard solution. • Work to build learners’ confidence in the use of laboratory apparatus....",
+              "core_competencies": [
+                "Critical Thinking and Problem-Solving",
+                "Communication and Collaboration",
+                "GESI",
+                "SEL"
+              ]
+            },
+            {
+              "code": "1.1.1.LO.3",
+              "description": "Write mole ratios for chemical equations and apply it in quantitative analysis.",
+              "context": "Collaboration and Communication: • Use think-pair-share approach to write chemical formulae of compounds and balance equation. • Sharing ideas to determine mole rati o and performing the calculations Critical Thinking: Performing calculations to determine percentage composition. Problem Solving: Solving questions involving limiting reagents. Global Citizenship: By learning about the importance of the mole in the preparation of solutions across the globe by Chemists. GESI: • Respect individuals of different backgrounds as they share ideas to write chemical formulae of compounds and balance equations. • Appreciate individuals of different backgrounds as differentiated tasks are given to learners to perform the experiments. • Be aware of some misconceptions/myths about gender and disabilities as they role- play activities SEL: • Practice communication (e.g. dialoguing and listening to others). • Develop strategies for learners to write and balance chemical equations. • Provide opportunities for learners to express the various forms of writing mole ratios. • Develop the strategies for learners to complete the tasks in using the mole ratio in performing calculations. National Core...",
+              "core_competencies": [
+                "Critical Thinking and Problem-Solving",
+                "Communication and Collaboration",
+                "Cultural Identity and Global Citizenship",
+                "GESI",
+                "SEL"
+              ]
+            },
+            {
+              "code": "1.1.1.LO.4",
+              "description": "Use the kinetic theory of matter to explain the behaviour of solids, liquids and gases under different conditions and describe the laboratory preparation of gases as well as their uses in everyday life.",
+              "context": "Digital Learning: • Using video or simulation to observe the behaviour of particles in solids, liquids and gases. • Using ICT devices for virtual learning or watching videos. Creativity and Innovation: Using role-play to illustrate the behaviour of particles. Communication and Collaboration: • Planning and working together to prepare gases. • Learners share ideas on explanation of the effect of molecular mass on rate of diffusion. Critical Thinking and Problem Solving: • Analysing the observed relationships to sketch a graph and derive mathematical relationship and engage in problem solving. • Using think-pair-share approach to solve theoretical questions. Personal Development: Learners acquire and apply scientific manipulative skills in performing the experiment. GESI: • Notice individuals of different backgrounds as they collaborate to plan and work together to prepare gases. • Be aware of some misconceptions/myths about gender and disabilities as they role- play to illustrate the behaviour of particles. • Comfortably work with other learners as they undertake problem-solving activities. SEL: • To practice identifying how others may be feeling and using active listening...",
+              "core_competencies": [
+                "Critical Thinking and Problem-Solving",
+                "Creativity and Innovation",
+                "Communication and Collaboration",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, inquiry- and experiment-driven Chemistry instruction combining collaborative group work, experiential lab activities, Talk for Learning, problem- and project-based tasks, virtual labs/simulations, and differentiated/UDL support.",
+            "core_competencies": [
+              "Critical Thinking and Problem-Solving",
+              "Creativity and Innovation",
+              "Communication and Collaboration",
+              "GESI",
+              "SEL",
+              "Cultural Identity and Global Citizenship"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), laboratory safety, respect for diverse views, equity, and shared Ghanaian core values across all classroom activities."
+          },
+          "teaching_resources": [
+            "ICT devices",
+            "Household items with labels",
+            "Chemical containers with labels",
+            "Containers having chemical assay",
+            "Personal protective equipment (goggles, laboratory coat/apron, hand gloves etc)",
+            "Hydrogen peroxide",
+            "Hydrazine",
+            "Oxidising materials",
+            "Flammable materials",
+            "Acetic acid and nitric acid",
+            "Worksheets with incomplete nuclear reactions with prepared mark schemes",
+            "Worksheets of empty orbital diagram for learners to complete",
+            "Worksheets with blank column for numbers of proton, neutrons and electrons",
+            "Fire extinguisher",
+            "Fire blanket",
+            "Material for setting fire",
+            "Markers",
+            "Cardboard",
+            "Graph sheet",
+            "Models: Use One balloon per s orbital, two balloons joined at their knots per p-orbital, three (different coloured) pairs of balloons to make one subshell of P orbital",
+            "Chemsketch or simulation for filling atomic orbitals",
+            "http://www.kentchemistry.com/links/atomicstructure/PauliHundsRule.htm",
+            "http://www.youtube.com/watch?v=2AFPfg0come",
+            "http://www.khanacademy.com",
+            "https://www.youtube.com/watch?v=ZIAyNFLRFuw",
+            "https://phet.colorado.edu/en/simulations/rutherford-scattering",
+            "https://www.khanacademy.org/science/chemistry/electronic-structure-of-atoms/history-of-atomic-structure/a/discovery-of-the-electron",
+            "http://www.youtube.com/watch?v=PpOAlj7sOEc",
+            "https://www.khanacademy.org/science/chemistry/electronic-structure-of-atoms/history-of-atomic-structure/v/rutherfords-gold-foil-experiment",
+            "http://www.youtube.com/watch?v=m92QR7CBNoQ",
+            "Charts of hazard, prohibition and mandatory symbols",
+            "Videos or charts of wrong practices in the chemical laboratory",
+            "Chart of the mass spectrometer",
+            "Potassium permanganate and glycerol",
+            "Counters with up and down orientation to represent electron spin-pairing and boxes to represent orbitals",
+            "Modelling clay (plasticine)",
+            "Clay",
+            "Styrofoam",
+            "Calculator",
+            "Mass spectrogram for analyses",
+            "Charts of experimental set-up of J. J. Thompson's experiment and Rutherford's alpha particle scattering experiment",
+            "Charts of line and continuous spectra",
+            "Chart showing how the energy levels in the hydrogen give rise to spectral series",
+            "Worksheets with sample questions",
+            "Worksheets to record results.",
+            "Na₂CO₃",
+            "CaCl₂",
+            "Bolt and nuts",
+            "Resources for measuring volume and preparing solutions",
+            "Weighing scale",
+            "Periodic table containing the elements with their relative atomic masses",
+            "Beam balance or diagram of beam balance Substances of different weights",
+            "Apparatus for preparing solutions (beaker, funnel, stirrer, volumetric flask, weighing scale)",
+            "Worksheet with sample questions on the interconversion of amount of substance to number of entities and molar quantities.",
+            "Solid solutes (e.g., NaOH, NaCl) Liquid solutes (e.g., HCl) Solvent (e.g., water)",
+            "Charts showing interconversion between amount of substance and other quantities",
+            "Melting point determination",
+            "Chart to illustrate the behaviour of particles",
+            "[Simulations (PHET), video, virtual laboratory can be used here]",
+            "Graph board",
+            "Long cylindrical transparent glass tube",
+            "Small wads cotton wool",
+            "Forceps or bungs (to fit into the ends of the glass tube)",
+            "Conc. HCl and Conc. NH₃",
+            "Chemical goggles",
+            "Protective gloves",
+            "Retort stand with clamps",
+            "Strip of universal indicator paper",
+            "Worksheets with steps for the calculation",
+            "Gas preparation kits",
+            "Wooden splint",
+            "Lime water",
+            "Marble chips",
+            "Hydrochloric acid",
+            "Magnesium ribbon",
+            "Calcium hydroxide",
+            "Ammonium chloride etc.",
+            "Universal litmus paper"
+          ],
+          "content_standards": [
+            {
+              "code": "1.1.1.CS.1",
+              "description": "Demonstrate understanding of the scientific practices in chemistry using relevant acquired skills to solve problems as well as explaining the structure of the atom and its stability.",
+              "indicators": [
+                {
+                  "code": "1.1.1.LI.1",
+                  "description": "Describe chemical processes around us, and their applications in everyday life.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL",
+                    "Cultural Identity and Global Citizenship"
+                  ],
+                  "subject_specific_practices": [
+                    "Digital Learning"
+                  ],
+                  "exemplars": [
+                    "Digital Learning: • Watch a video or slides/pictures on a variety of natural and artificial phenomena that can be explained by Chemistry and make observations. • From the observations, deduce and discuss the meaning of Chemistry. • Through a group discussion, distinguish among the traditional branches of Chemistry: Pure Chemistry (physical, organic and inorganic) Applied Chemistry (Medicine, Pharmacy, Environmental Chemistry, Biochemistry, Chemical Engineering, Agriculture, Petrochemistry, etc.).",
+                    "• Discuss the centrality of Chemistry as a science discipline, which is related to other science subjects. • With the aid of charts and pictures, summarize ways in which Chemistry affects daily life under the following headings: (Food and Nutrition, Agriculture, Medicine, Transportation, Energy etc.)",
+                    "• In mixed-ability groups, discuss careers in Chemistry and Chemistry-related fields. • Discuss the education and training required for the careers."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "1.1.1.AS.1"
+                  }
+                },
+                {
+                  "code": "1.1.1.LI.2",
+                  "description": "Discuss and explain safety rules and hazard symbols in the laboratory.",
+                  "core_competencies": [
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Think-Pair-Share"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning: • In pairs or groups, watch videos or use charts to show wrong practices in the Chemistry laboratory and discuss the 'dos' and 'don’ts’ in the Chemistry laboratory, and hence the rules and regulations that should be followed in the Chemistry laboratory.",
+                    "• Examine the assay of chemical containers or reagents, electrical gadgets and other materials and identify the hazard symbols on them. Discuss a. chemical hazards under the following headings: (corrosive, toxic, oxidising, flammable, explosive, radioactive, irritant/harmful, biohazard) b. Prohibition signs under the following headings: (No naked flame, danger, No smoking, High voltage, etc) c. First aid sign (First aid, safety shower, eye wash station).",
+                    "• Sketch the hazard symbols and explain what they mean. • Through think-pair-share, exchange ideas on how to handle those materials safely using personal protective equipment (chemical goggles, hand gloves, apron/laboratory coat, respirator/gas mask etc) and safety equipment (eye shower station, fume chamber etc). Collaboration and Communication: Discussing laboratory rules and hazard symbols."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "1.1.1.AS.2"
+                  }
+                },
+                {
+                  "code": "1.1.1.LI.3",
+                  "description": "Explain why chemicals should be stored by compatibility and not alphabetically in the laboratory.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL",
+                    "Cultural Identity and Global Citizenship"
+                  ],
+                  "subject_specific_practices": [
+                    "Think-Pair-Share"
+                  ],
+                  "exemplars": [
+                    "Exploratory Learning: • Visit the school chemical store or Chemistry laboratory to observe how chemicals are stored. • In mixed ability groups, explain why chemicals should be stored by compatibility and not alphabetically in the laboratory. • Watch a video showing an uncontrollable or violent reaction between chemicals right next to each other. E.g., hydrogen peroxide and hydrazine, or, oxidising materials and flammable materials, acetic acid and nitric acid or reaction between potassium permanganate and glycerol.",
+                    "• U sing think-pair-share approach, discuss and practise how to put out small fire using fire blanket and fire extinguisher."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "1.1.1.AS.3"
+                  }
+                },
+                {
+                  "code": "1.1.1.LI.4",
+                  "description": "Investigate the scientific method of inquiry.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL",
+                    "Cultural Identity and Global Citizenship"
+                  ],
+                  "subject_specific_practices": [
+                    "Inquiry-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Inquiry-Based Learning: In mixed-gender groups, • Discuss the steps involved in the scientific method of inquiry. • Apply the scientific method to solve a named problem in the school environment or nearby community. • Design a poster outlining the method used and share with the class for discussion."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "1.1.1.AS.4"
+                  }
+                },
+                {
+                  "code": "1.1.1.LI.5",
+                  "description": "Identify the main postulates of Dalton's atomic theory and explain the weaknesses of the theory.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL",
+                    "Cultural Identity and Global Citizenship"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Project-Based Learning",
+                    "Group Work / Collaborative Learning"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning: Review the description of the atom and its sub–atomic particles from JHS syllabus.",
+                    "Group Work: In mixed-ability groups, • Discuss the Dalton's atomic theory. • Evaluate and critique each of the postulates of Dalton's atomic theory with the aid of relevant charts or other resources.",
+                    "Project–Based Learning: • Construct a model to represent the atom as a simple sphere with no internal structure. • Draw a diagram of the atom modelled. • Display the model and diagram for class discussion."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Project–Based Learning: • Construct a model to represent the atom as a simple sphere with no internal structure. • Draw a diagram of the atom modelled. • Display the model and diagram for class discussion."
+                  ],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "1.1.1.AS.5"
+                  }
+                },
+                {
+                  "code": "1.1.1.LI.6",
+                  "description": "Describe the cathode rays experiment and alpha particles scattering experiment and identify the weaknesses of J. J. Thompson and Rutherford's models of the atom.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL",
+                    "Cultural Identity and Global Citizenship"
+                  ],
+                  "subject_specific_practices": [
+                    "Project-Based Learning",
+                    "Activity-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Activity-Based Learning: In mixed-ability groups, • Use simulation or videos or charts to investigate the properties of cathode rays under the following headings: a. Effect in a magnetic field, b. Effect in electric field c. Effect on photographic plate. • Use simulation to investigate or chart to illustrate or video to show and describe J. J. Thompson's cathode ray experiment and Rutherford's alpha scattering experiment.",
+                    "• Describe the structure of the atom based on analysis of the evidence gathered from both experiments.",
+                    "Project-Based Learning: Individually or in groups, • Construct a model to represent the atom. • Draw a diagram of the atom modelled • Display the model and diagram for class discussion."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Project-Based Learning: Individually or in groups, • Construct a model to represent the atom. • Draw a diagram of the atom modelled • Display the model and diagram for class discussion."
+                  ],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "1.1.1.AS.6"
+                  }
+                },
+                {
+                  "code": "1.1.1.LI.7",
+                  "description": "State the main postulates of Bohr's planetary theory and explain the importance of the quantum numbers to the electron structure of the atom.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL",
+                    "Cultural Identity and Global Citizenship"
+                  ],
+                  "subject_specific_practices": [
+                    "Project-Based Learning",
+                    "Collaborative Learning"
+                  ],
+                  "exemplars": [
+                    "Collaborative Learning: In small mixed ability or mixed-gender (where applicable) groups, • Discuss the main postulates of Bohr’s planetary theory with the aid of books, charts or pictures on Bohr’s planetary theory. • Distinguish between a continuous spectrum and line spectrum and explain how the lines in the emission spectrum of hydrogen are related to electron energy levels.",
+                    "• Discuss the contribution of Quantum theories towards the development of atomic structure. • Distinguish between an orbit and an orbital with examples. Demonstrative Learning: • Discuss and undertake calculations on the following Quantum numbers: a) Principal quantum number b) Angular momentum quantum number or Azimuthal quantum number c) Magnetic quantum number d) Spin quantum number",
+                    "• Discuss the importance of quantum numbers to the electron structure of the atom.",
+                    "Project-Based Learning: • Model the shapes of s and p-orbitals using materials in the environment or clay or modelling clay or inflated balloons. • Draw the orbitals modelled and describe the s and p orbitals. • Discuss the number of orbitals making up the s, p, and d subshells and the number of electrons that occupy each. • Watch videos to reinforce the concept learnt."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Project-Based Learning: • Model the shapes of s and p-orbitals using materials in the environment or clay or modelling clay or inflated balloons. • Draw the orbitals modelled and describe the s and p orbitals. • Discuss the number of orbitals making up the s, p, and d subshells and the number of electrons that occupy each. • Watch videos to reinforce the concept learnt."
+                  ],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "1.1.1.AS.7"
+                  }
+                },
+                {
+                  "code": "1.1.1.LI.8",
+                  "description": "Apply Aufbaus principle, Pauli's exclusion principle and Hund's rule of maximum multiplicity to write electron configuration of the first thirty elements of the periodic table.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL",
+                    "Cultural Identity and Global Citizenship"
+                  ],
+                  "subject_specific_practices": [
+                    "Digital Learning",
+                    "Activity-Based Learning",
+                    "Demonstration"
+                  ],
+                  "exemplars": [
+                    "Group Learning: Research from the Internet, library, books and other sources about Aufbaus principle, Pauli's exclusion principle and Hund's rule of maximum multiplicity. In three large groups, do class presentations on the following: • Aufbaus Principle and the order in which orbitals are filled in a given element.",
+                    "• Pauli's exclusion principle and • Hund’s rule of maximum multiplicity. • How to express electron configurations using (a). s, p, d notation. (b). Electrons-in-boxes method.",
+                    "Activity-Based Learning: • Apply the rules and principles to write electron configuration of the first thirty elements of the periodic table and their ions. • Identify all the irregularities in writing electron configurations. • Explain the differences in stability between fully filled, half-filled and partially filled orbitals in subshells.",
+                    "Digital Learning: Watch videos or observe demonstrations of the process of filling orbitals (the shape and names of the orbitals of d subshells are not required)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "1.1.1.AS.1.8"
+                  }
+                },
+                {
+                  "code": "1.1.1.LI.9",
+                  "description": "Describe radioactivity, the properties of radiations and compare isotopes based on their stability as well as their applications in everyday life. Through a Class Discussion:",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL",
+                    "Cultural Identity and Global Citizenship"
+                  ],
+                  "subject_specific_practices": [
+                    "Think-Pair-Share",
+                    "Problem-Solving Approach",
+                    "Collaborative Learning"
+                  ],
+                  "exemplars": [
+                    "• Explain relative atomic mass and relative molecular mass. • Describe the principal parts of a mass spectrometer and explain how it works, using charts or pictures or models.",
+                    "Problem Solving Approach: • Identify peaks on a simple mass spectrum and use them to calculate the relative abundance and masses of isotopes. • Calculate the relative atomic mass of different elements from: (a). Mass spectrum (b). Percentage abundance data",
+                    "Collaborative Learning: • Discuss radioactivity and distinguish between nuclear reactions and chemical reactions. • Use simulations or charts to investigate and describe the properties of alpha, beta and gamma radiations • Complete and balance simple nuclear reaction equations.",
+                    "• Explain why certain nuclei are unstable in terms of neutron-to-proton ratio and binding energy per nucleon.",
+                    "Problem Solving Approach: • Define and determine the half-life of a nuclide from experimental data and by calculation. • Use half-life information to determine the amount of radioisotopes remaining at a given time. Using Think-Pair-Share Approach: Discuss the uses of radioisotopes and explain the principle behind each use as well as the risks associated with radioactivity."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "1.1.1.AS.9"
+                  }
+                }
+              ]
+            },
+            {
+              "code": "1.1.1.CS.2",
+              "description": "Demonstrate an understanding of the mole concept and its significance to the quantitative analysis of chemical reaction.",
+              "indicators": [
+                {
+                  "code": "1.1.1.LI.1",
+                  "description": "Explain relative atomic mass and relative molecular mass. Prior to the lesson:",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL",
+                    "Cultural Identity and Global Citizenship"
+                  ],
+                  "subject_specific_practices": [
+                    "Activity-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Find-out why carbon-12 isotope is used as a reference scale for measurement.",
+                    "Activity-Based learning: Use a beam balance to demonstrate the determination of the mass of an element/compound by placing the standard (Carbon-12) in one pan and the mass to be determined in the other pan."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "1.1.1.AS.1"
+                  }
+                },
+                {
+                  "code": "1.1.1.LI.2",
+                  "description": "Describe the atomic mass unit as an average mass.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL",
+                    "Cultural Identity and Global Citizenship"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Talk -for -Learning: Through a presentation by your teacher, explain how the atomic mass unit, (AMU) of an individual particle (atom or molecule) is obtained by comparing the actual mass of the particle to one-twelfth the mass of 1 atom of the carbon-12 isotope."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall"
+                    ],
+                    "tasks": [],
+                    "code": "1.1.1.AS.2"
+                  }
+                },
+                {
+                  "code": "1.1.1.LI.3",
+                  "description": "Describe the mole as a unit of amount of substance.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL",
+                    "Cultural Identity and Global Citizenship"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning: Through a class activity: • Explain the mole in relation to various elementary entities (atoms, ions, molecules, electrons, protons, neutrons). • Discuss the relationship between the Mole and Avogadro’s Constant."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall"
+                    ],
+                    "tasks": [],
+                    "code": "1.1.1.AS.3"
+                  }
+                },
+                {
+                  "code": "1.1.1.LI.4",
+                  "description": "Calculate different physical quantities (number of entities, mass and volume) based on the amount of substance.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL",
+                    "Cultural Identity and Global Citizenship"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Problem-Based Approach: • Describe how the amount of a substance (n) can be used to determine the number of entities (atoms, molecules or ions), mass (m) of a substance, volume (V) of a gas using mathematical equations that represent their interconversions. • Practice calculations involving the amount of substance, number of entities and molar quantities."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "1.1.1.AS.4"
+                  }
+                },
+                {
+                  "code": "1.1.1.LI.5",
+                  "description": "Explain the mole concept and its relevance in preparation of standard solutions.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL",
+                    "Cultural Identity and Global Citizenship"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Experiential Learning",
+                    "Brainstorming"
+                  ],
+                  "exemplars": [
+                    "Initiating Talk for Learning: Brainstorm on the need to know the concentration of solutions.",
+                    "Think-Pair Share: Use mass and relative molecular mass to determine number of moles of a given substance.",
+                    "Experiential Learning: • Identify the apparatus for preparing standard solutions from solid solutes or liquid solutes. • In small groups, apply the mole concept to prepare standard solutions in moldm⁻³ and gdm⁻³"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "1.1.1.AS.5"
+                  }
+                },
+                {
+                  "code": "1.1.1.LI.6",
+                  "description": "Use IUPAC nomenclature to name inorganic compounds, write the formulae of compounds based on the laws of chemical combination and write balanced chemical equations.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL",
+                    "Cultural Identity and Global Citizenship"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Problem-Based Learning",
+                    "Collaborative Learning",
+                    "Inquiry-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Group Presentations: In small groups, • Research and give class presentations on the IUPAC rules for naming various groups of inorganic compounds. • Apply the IUPAC rules to name binary and ternary compounds, oxoacids, salts and hydrated salts • Design a chart on the IUPAC rules for naming inorganic compounds to be posted in the classroom",
+                    "Problem-Based Learning: In a class activity, • Discuss the laws that are applied in writing or determining chemical formulae of various compounds. • Calculate the empirical and molecular formulae of various inorganic compounds. • Write chemical formulae for named binary and ternary compounds, oxoacids, oxosalts and hydrated salts.",
+                    "• Determine the percentage composition of elements in various compounds based on their formulae. E.g., MgO, Cu₂O and CuO.",
+                    "Collaborative Learning: • With the aid of a chart, discuss the rules to be followed in balancing chemical equations. • In pairs or groups, write and balance chemical equations for the following: a. Combustion b. Synthesis c. Displacement or replacement d. Decomposition e. Ionic equation",
+                    "Initiating Talk for Learning: Using relevant examples, discuss the laws of chemical combination namely: • Law of conservation of matter • Law of constant proportion • Law of multiple proportion",
+                    "Inquiry-Based Learning: • In pairs or groups, perform a simple experiment to show that mass is conserved in a chemical reaction. • Use the reaction between molar solutions of Na₂CO₃ and CaCl₂."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "1.1.1.AS.6"
+                  }
+                },
+                {
+                  "code": "1.1.1.LI.7",
+                  "description": "Perform calculations involving stoichiometric relationships.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL",
+                    "Cultural Identity and Global Citizenship"
+                  ],
+                  "subject_specific_practices": [
+                    "Experiential Learning"
+                  ],
+                  "exemplars": [
+                    "Experiential Learning: • Work in small mixed ability groups to perform experiments on some common reactions in the laboratory. • Based on the reactants used, write down balanced equations on each of the reactions. • In pairs or groups, determine the mole ratio of species in each of the chemical reactions.",
+                    "• Use the mole ratio to calculate the following quantities in chemical reactions: a. Number of entities b. Amount of substance c. Mass of substance d. Concentrations in gdm⁻³, moldm⁻³ and ppm e. Volume of substance • Determine the limiting and excess reagents in chemical reactions by comparing the available moles of each reactant to the moles required for complete reaction using the mole ratio.",
+                    "• Work individually to calculate the percentage yield of products."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "1.1.1.AS.7"
+                  }
+                }
+              ]
+            },
+            {
+              "code": "1.1.1.CS.3",
+              "description": "Demonstrate understanding of the use of the kinetic theory of matter to explain the behaviour of solids, liquids and gases under different conditions and describe the laboratory preparation of gases as well as their uses in everyday life.",
+              "indicators": [
+                {
+                  "code": "1.1.1.LI.1",
+                  "description": "Explain the kinetic theory of matter and apply it to distinguish between the properties of solids, liquids and gases.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL",
+                    "Cultural Identity and Global Citizenship"
+                  ],
+                  "subject_specific_practices": [
+                    "Experiential Learning",
+                    "Collaborative Learning"
+                  ],
+                  "exemplars": [
+                    "Collaborative Learning: • Review and recall chemical bonding and states of matter from JHS curriculum. • With the aid of simulation or videos or charts, investigate/illustrate the behaviour of the particles in solids, liquids and gases and record the observations.",
+                    "• In groups of three, draw sketches to represent the arrangement of particles in solid, liquid and gaseous substances. • Research about the kinetic theory of matter and use it to explain the properties which distinguish gases from liquids and solids under the following headings: a) Volume b) Shape c) Compressibility d) Density e) Spacing of particles f) Motion of particles g) Force of attraction between particles h) Arrangement of particles",
+                    "• In mixed-ability groups or in pairs use the kinetic theory to explain the various change of state processes.",
+                    "Experiential Learning: • Perform experiments to determine the melting point of a solid. • Perform experiment to determine the boiling point of a liquid."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "1.1.1.AS.1"
+                  }
+                },
+                {
+                  "code": "1.1.1.LI.2",
+                  "description": "State and perform calculations involving various gas laws and analyse graphs based on the laws.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL",
+                    "Cultural Identity and Global Citizenship"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Exploratory Learning: • In small mixed-ability groups, research from the Internet, library, books and other resources about the various gas laws (Boyle’s law, Charles’ law, Avogadro's law, Gay- Lussac's law in terms of: a) The formulae b) Variables c) Conditions required",
+                    "• Use simulation or charts to illustrate the relationships among the various variables. • Sketch graphs of the relationship and deduce the mathematical relationship between the variables. • Based on the Boyle’s, Charles’ and Gay-Lussac's laws, determine the expression for the combined gas law. Task-Based Learning: Perform calculations involving the various gas laws."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "1.1.1.AS.2"
+                  }
+                },
+                {
+                  "code": "1.1.1.LI.3",
+                  "description": "State Graham's law of diffusion/effusion and Dalton's law of partial pressures and apply them to perform calculations.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL",
+                    "Cultural Identity and Global Citizenship"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Experiential Learning",
+                    "Problem-Solving Approach"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning: In small mixed-ability groups, • Discuss Graham’s law of diffusion/effusion and use it to describe and explain the effect of relative molecular mass and/or density on the rate of diffusion/effusion of gases. • Explain Dalton’s law of partial pressures and its application in determining the total pressure of a mixture of gases or the partial pressure exerted by each component in a mixture of gases.",
+                    "Experiential Learning: • Design and perform an experiment to investigate the rate of diffusion of gaseous ammonia and hydrogen chloride. • Make deductions from the results of the experiment.",
+                    "Problem Solving Approach: Perform calculations involving diffusion/effusion as well as Dalton’s partial law of pressure."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "1.1.1.AS.3"
+                  }
+                },
+                {
+                  "code": "1.1.1.LI.4",
+                  "description": "Write the ideal gas equation and apply it in simple calculations using the different numerical values of R and units of pressure and volume.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL",
+                    "Cultural Identity and Global Citizenship"
+                  ],
+                  "subject_specific_practices": [
+                    "Problem-Solving Approach",
+                    "Collaborative Learning"
+                  ],
+                  "exemplars": [
+                    "Collaborative Learning: • Review previous knowledge on the Boyle’s law, Charles’ law and Avogadro’s law. • Work in groups to show how the laws above can be combined to give the ideal gas law. • Discuss each of the variables in the ideal gas Law.",
+                    "Problem Solving Approach: Practice using the ideal gas equation (PV = nRT) in solving theoretical tasks including determination of molar mass. In small mixed-ability groups: Use ideal gas equation to determine the molar mass of different gases."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "1.1.1.AS.4"
+                  }
+                },
+                {
+                  "code": "1.1.1.LI.5",
+                  "description": "Explain why gases show deviation from ideal behaviour and suggest how the ideal gas equation could be modified to describe gas behaviour more accurately.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL",
+                    "Cultural Identity and Global Citizenship"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Project-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Project-Based Learning: • Through various sources such as the internet, videos or books, explain qualitatively in terms of intermolecular forces and molecular size: a. The conditions necessary for a real gas to approach ideal behaviour. b. The limitations of ideality at very high pressure and very low temperature.",
+                    "Talk for Learning: In a whole class discussion, State and explain Van der Waals equation and discuss its applications."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Project-Based Learning: • Through various sources such as the internet, videos or books, explain qualitatively in terms of intermolecular forces and molecular size: a. The conditions necessary for a real gas to approach ideal behaviour. b. The limitations of ideality at very high pressure and very low temperature."
+                  ],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "1.1.1.AS.5"
+                  }
+                },
+                {
+                  "code": "1.1.1.LI.6",
+                  "description": "Design and perform experiments to prepare and test for gases (hydrogen, ammonia and carbon (IV) oxide gases).",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL",
+                    "Cultural Identity and Global Citizenship"
+                  ],
+                  "subject_specific_practices": [
+                    "Experiential Learning",
+                    "Collaborative Learning",
+                    "Virtual Laboratory / Simulation"
+                  ],
+                  "exemplars": [
+                    "Collaborative Learning: In small mixed-ability groups, • Discuss the properties of each of the following gases: hydrogen, carbon (IV) oxide and ammonia. • State their uses in everyday life.",
+                    "Experiential Learning: • Perform experiments to prepare hydrogen, ammonia and carbon (IV) oxide gas. • Create charts to illustrate the experimental setup for the preparation of each of the gases. • Make deductions on each practical activity."
+                  ],
+                  "nb_alerts": [
+                    "Where apparatus is not available, virtual laboratory or video can be used."
+                  ],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "1.1.1.AS.6"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "1.1.2",
+          "name": "Equilibria",
+          "learning_outcomes": [
+            {
+              "code": "1.1.2.LO.1",
+              "description": "Apply the solubility rules to analyse and predict the behaviour of common ionic compounds in qualitative analysis.",
+              "context": "Critical Thinking and Problem Solving: • Observing and constructing understanding on the behaviour of common ionic compounds based on the solubility rules. • Determine ions present in an unknown sample. Communication and Collaboration: • Sharing ideas on factors that affect solubility • Sharing ideas to explain solubility rules as well as testing and deducing the ions present Personal Development: • Learners acquire analytical skills through the activities on qualitative analysis of common ionic compounds. • Acquisition of skills in plotting of graphs and analysis of the curve. Leadership: Learners assume different roles in the group activities on qualitative analysis GESI: • Appreciate individuals of different backgrounds as they collaborate to share ideas on factors that affect solubility. • Interrogate their stereotypes and biases as they construct understanding on the behaviour of common ionic compounds based on the solubility rule. • Be aware of misconceptions/myths about gender and disabilities as they play different roles in the activities on qualitative analysis. SEL: • To work together in groups to share ideas on the factors that affect solubility. • Offer learners...",
+              "core_competencies": [
+                "Critical Thinking and Problem-Solving",
+                "Communication and Collaboration",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, inquiry- and experiment-driven Chemistry instruction combining collaborative group work, experiential lab activities, Talk for Learning, problem- and project-based tasks, virtual labs/simulations, and differentiated/UDL support.",
+            "core_competencies": [
+              "Critical Thinking and Problem-Solving",
+              "Communication and Collaboration",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), laboratory safety, respect for diverse views, equity, and shared Ghanaian core values across all classroom activities."
+          },
+          "teaching_resources": [
+            "Worksheets",
+            "Simulations (PHET), video, virtual laboratory can be used here.",
+            "Warm and cold water",
+            "Sugar",
+            "Common salt",
+            "Thermometer",
+            "Beaker",
+            "Tripod stand",
+            "Salts containing desired cations or anions",
+            "Test tubes",
+            "Wash bottle",
+            "Gauze",
+            "Source of heat",
+            "Excel sheet",
+            "Graph",
+            "Distilled water",
+            "Bench solutions",
+            "Dropper",
+            "Chart of the solubility rules",
+            "Chart on the solubility of different salts"
+          ],
+          "content_standards": [
+            {
+              "code": "1.1.2.CS.1",
+              "description": "Demonstrate knowledge and application of solubility and solubility rules.",
+              "indicators": [
+                {
+                  "code": "1.1.2.LI.1",
+                  "description": "Explain the term solubility and describe the factors that affect solubility of substances.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Inquiry-Based Learning",
+                    "Brainstorming",
+                    "Demonstration"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning: • Using sample solutions, brainstorm to explain the terms solute, solvent and solution. • With the aid of sample solutions such as sugar solution, mixture of kerosene and water, a mixture of coke and carbon dioxide, describe the various types of solutions based on the state of solute and solvent and give specific examples (solid-liquid, solid-gas, gas-liquid, solid-solid, liquid-liquid, gas-gas solutions).",
+                    "Demonstration: Watch a video or prepare samples of the various types of solutions (unsaturated, saturated and supersaturated).",
+                    "Inquiry-Based Learning: In groups, • Perform experiment to investigate the factors that affect solubility: temperature, pressure, nature of solute and solvent (molecular size and polarity)",
+                    "• Relate the factors to everyday life such as dissolution of salt in soup, sugar in hot and cold water, carbon (IV) oxide in fizzy drinks."
+                  ],
+                  "nb_alerts": [
+                    "Stirring or shaking increases the rate of solubility."
+                  ],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "1.1.2.AS.1"
+                  }
+                },
+                {
+                  "code": "1.1.2.LI.2",
+                  "description": "Determine the solubility of soluble and sparingly soluble substances.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Collaborative Learning",
+                    "Activity-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Activity-Based Learning: Perform an experiment to determine the solubility of a named salt at different temperatures.",
+                    "Collaborative Learning: In groups, analyse a given data on salts and determine their solubilities.",
+                    "Exploratory Learning: • Plot a graph of solubility curve using data from experiment. • Analyse and deduce information from the curve."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "1.1.2.AS.2"
+                  }
+                },
+                {
+                  "code": "1.1.1.LI.3",
+                  "description": "Perform tests on water-soluble compounds to identify ions based on the solubility rules.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Inquiry-Based Learning",
+                    "Brainstorming"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning: Brainstorm to explain the solubility rules and predict the effect of precipitating agents on some ions.",
+                    "Inquiry-Based Learning: In mixed gender grouping where applicable, • Design and perform experiment to test for the presence of the following cations (Al³⁺, Ca²⁺, Cu²⁺, Fe²⁺, Fe³⁺, Zn²⁺, Pb²⁺, NH₄⁺) using NaOH(aq) and NH₃(aq) as precipitating reagents, • Design and perform tests to identify and describe the behaviour of the following anions (CO₃²⁻, Cl⁻, Br⁻, I⁻, NO₃⁻, SO₃²⁻, SO₄²⁻, S²⁻)",
+                    "• Design and perform an experiment to determine the presence of salt using the grid method."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "1.1.1.AS.3"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "1.2",
+      "name": "Systematic Chemistry of the Elements",
+      "sub_strands": [
+        {
+          "code": "1.2.1",
+          "name": "Periodicity",
+          "learning_outcomes": [
+            {
+              "code": "1.2.1.LO.1",
+              "description": "Describe and explain the trends of periodic properties on the periodic table.",
+              "context": "Critical Thinking and Problem Solving: • Analysing the electron configuration to determine the position of each element on the periodic table and predict its properties. • Analyse and predict trends in each periodic property. Communication and Collaboration: • Working in groups to write the electron configuration of elements • Teaming up to classify and group different elements Digital Literacy: By watching videos and making online research on the periodic table GESI: • Accept individuals of different backgrounds as they work together to analyse the electron configurations and determine the position of each element in the periodic table. • Contribute meaningfully as learners team up to classify and group different elements. SEL: • Provide opportunities for learners to evaluate their work as they analyse and predict trends in each periodic property. • To work together in groups as they team up to classify and group different elements. National Core Values: • Tolerance • Respect for other’s views • Patience • Humility",
+              "core_competencies": [
+                "Critical Thinking and Problem-Solving",
+                "Communication and Collaboration",
+                "Digital Literacy",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, inquiry- and experiment-driven Chemistry instruction combining collaborative group work, experiential lab activities, Talk for Learning, problem- and project-based tasks, virtual labs/simulations, and differentiated/UDL support.",
+            "core_competencies": [
+              "Critical Thinking and Problem-Solving",
+              "Communication and Collaboration",
+              "Digital Literacy",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), laboratory safety, respect for diverse views, equity, and shared Ghanaian core values across all classroom activities."
+          },
+          "teaching_resources": [
+            "Videos on the periodic table",
+            "Worksheets to write the electronic configuration of the first thirty elements",
+            "Chart of the periodic table",
+            "Flipcharts for group presentations"
+          ],
+          "content_standards": [
+            {
+              "code": "1.2.1.CS.1",
+              "description": "Demonstrate knowledge and understanding of how periodic properties change with atomic number and principal quantum number.",
+              "indicators": [
+                {
+                  "code": "1.2.1.LI.1",
+                  "description": "Use the electron configuration of elements to determine their position on the periodic table.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Collaborative Learning",
+                    "Activity-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Activity-Based Learning: Independently, write the electron configuration of the first thirty elements based on the orbital notation.",
+                    "Collaborative Learning: In pairs, classify the elements according to the following categories: • The blocks (s, p, d) • Groups (IUPAC system and the roman numeral system). • The period in which the element belongs. • Metals, semi-metals and non-metals. • Describe the physical properties (hardness, density, melting point, boiling point and physical state) and chemical properties of some representative elements (groups 1, 2 and the noble gases).",
+                    "• Make a design of the periodic table in pairs."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "1.2.1.AS.1"
+                  }
+                },
+                {
+                  "code": "1.2.1.LI.2",
+                  "description": "Explain how periodic properties change with atomic number and principal quantum number.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Collaborative Learning"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning: State and explain the periodic law.",
+                    "Collaborative Learning: • Research and do presentations on each of the periodic properties (atomic size, ionic size, ionization energy, electron affinity and electronegativity). • The presentations on the periodic properties should cover the following headings: a) The meaning of each periodic property. b) Factors that affect each periodic property. c) The variation of the periodic property in the periodic table.",
+                    "• Account for discrepancies in the periodic properties with respect to beryllium, boron, oxygen and nitrogen."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "1.X21.1.AS.2"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "1.2.2",
+          "name": "Bonding",
+          "learning_outcomes": [
+            {
+              "code": "1.2.2.LO.1",
+              "description": "Predict and explain ionic, covalent and metallic bonding as well as their characteristic properties.",
+              "context": "Communication and Collaboration: • Discussing in groups and describing the formation of ionic bonds • Discussing among themselves how covalent bonds and metallic bonds are formed Critical Thinking and Problem Solving: Using the electron dot to illustrate simple, dative and polar covalent bonds. Personal Development and Leadership: • Ability to pursue self-directed learning with the desire to chart a path to become effective lifelong learners. • By playing various individual roles in group presentations and activities GESI: • Respect individuals of different backgrounds as they discuss among themselves how covalent, ionic and metallic bonds are formed. • Accept others as they play various roles in group presentations and activities. • Interrogate their stereotypes and biases as they use the electron dot to illustrate simple, dative and polar covalent bonds. SEL: • Provide opportunities for learners to work together in groups to discuss the formation of ionic and covalent bonds. • Work together with other learners to discuss the properties of ionic and covalent compounds. • To help learners accurately assess their own capabilities and qualities as they pursue self-directed...",
+              "core_competencies": [
+                "Critical Thinking and Problem-Solving",
+                "Communication and Collaboration",
+                "Personal Development and Leadership",
+                "GESI",
+                "SEL"
+              ]
+            },
+            {
+              "code": "1.2.2.LO.2",
+              "description": "Predict and describe the type of intermolecular bonds that will be formed between a group of compounds",
+              "context": "Critical Thinking: • Identifying and illustrating the various types of bonds under intermolecular bonding. • Critically examine the conditions that help in the formation of the Van der Waal's forces. Digital Learning: Using digital tools to watch the video animation of Hydrogen bonding Collaboration: Discussing in groups the factors that determine bond strength. Personal Development: Ability to pursue self-directed learning with the desire to chart a path to become effective lifelong learners. GESI: • Respect individuals of different backgrounds by giving equal opportunities to both males and females as they discuss the factors that determine bond strength. • Create opportunity to support diverse group to complete tasks that require critical thinking. SEL: • Work to build learners confidence in associating the type of intermolecular bonding with a particular molecule. • To help learners accurately assess their own capabilities and qualities as they pursue self-directed learning with the desire to chart a path to become effective lifelong learners. National Core Values: • Tolerance • Empathy • Discipline",
+              "core_competencies": [
+                "Critical Thinking and Problem-Solving",
+                "Communication and Collaboration",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, inquiry- and experiment-driven Chemistry instruction combining collaborative group work, experiential lab activities, Talk for Learning, problem- and project-based tasks, virtual labs/simulations, and differentiated/UDL support.",
+            "core_competencies": [
+              "Critical Thinking and Problem-Solving",
+              "Communication and Collaboration",
+              "Personal Development and Leadership",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), laboratory safety, respect for diverse views, equity, and shared Ghanaian core values across all classroom activities."
+          },
+          "teaching_resources": [
+            "https://study.com/academy/lesson/cation-definition-examples-quiz.html",
+            "atomic models, diagrams",
+            "https://www.khanacademy.org/science/in-in-class-10-chemistry-india/x87dd2847d57ee419:in-in-metals-and-non-metals/x87dd2847d57ee419:in-in-metals-reacting-with-nonmetals/v/ionic-bonds-reaction-of-metals-non-metals-metals-and-non-metals-chemistry-khan-academy",
+            "https://www.khanacademy.org/science/in-in-class-10-chemistry-india/x87dd2847d57ee419:in-in-carbon-and-its-compounds-coming-soon/x87dd2847d57ee419:in-in-bonding-in-carbon-covalent-bond/v/covalent-bond-and-lewis-dot-structure-h2o-co2-chemistry-khan-academy",
+            "Chart on ionic, covalent and metallic bonds",
+            "Chart illustrating the types of intermolecular bonds",
+            "Chart containing the trend of covalent compounds according to their physical properties",
+            "Charts of boiling points of hydrides of Group 15, 16 and 17 elements",
+            "Charts of boiling points of halogens Molecular models",
+            "Table of NH₃, H₂O and HF and their boiling points",
+            "https://www.youtube.com/watch?v=RSRiywp9v9w",
+            "https://www.youtube.com/watch?v=aH2IbYs_XjY"
+          ],
+          "content_standards": [
+            {
+              "code": "1.2.2.CS.1",
+              "description": "Demonstrate knowledge and understand of the formation and properties of inter-atomic bonding.",
+              "indicators": [
+                {
+                  "code": "1.2.2.LI.1",
+                  "description": "Explain ionic bonding, its formation and state the properties of ionic compounds.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Activity-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning: • Review the meaning of chemical bonding and the types of interatomic bonding (ionic, covalent and metallic) from JHS curriculum. • Discuss the factors that affect ionic bond formation (ionization energy, electron affinity, electronegativity difference and lattice energy).",
+                    "• Using illustrations, explain the formation of cations and anions and relate the charge on simple ions to the group number of the element on the periodic table.",
+                    "Activity-Based Learning: In mixed ability groups, • Use atomic models or simulations or electron dots to describe and explain the formation of ionic bonds between metals and non-metals. • Use models to illustrate and describe the formation of Sodium chloride crystals.",
+                    "• Discuss the properties of ionic compounds."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "1.2.2.AS.1"
+                  }
+                },
+                {
+                  "code": "1.2.2.LI.2",
+                  "description": "Explain covalent bonding, its formation and state the properties of covalent compounds",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning: • Review the previous knowledge on covalent bonding from the JHS curriculum through a class discussion. • Identify and distinguish between the types of covalent bonds (simple covalent, dative or co-ordinate and polar covalent bonds).",
+                    "Exploratory Learning: • Using atomic models, explain the formation of covalent bonds between different non- metals. • Use electron dot structures or models to illustrate the formation of simple (H₂), dative (NH₄⁺) and polar (HF) covalent bonds. Initiate Talk for Learning:",
+                    "• In groups, discuss and explain the following terms polarization, polarizability, polarizing power, ionic character and covalent character then state the factors that introduce ionic character in covalent bonds. • Predict bond type in terms of electronegativity difference between atoms.",
+                    "• Discuss the properties of covalent compounds."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "1.2.2.AS.2"
+                  }
+                },
+                {
+                  "code": "1.2.2.LI.3",
+                  "description": "Explain metallic bonding, its formation, factors that affect its formation and properties of metals Use of Digital Resources:",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Activity-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Watch a video or listen to a presentation (with the aid of relevant charts) on metallic bonding.",
+                    "Activity-Based Learning: • Based on the presentation, design a mind map on the explanation of metallic bonding, factors that affect its formation as well as its properties. • Work individually to design models to show metallic bonding (lattice of positive ions in a pool of electrons).",
+                    "Talk for Learning: • Explain each of the factors that affect metallic bond formation. • Discuss the properties of metallic solids and link the properties to metallic bonding."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "1.2.2.AS.3"
+                  }
+                }
+              ]
+            },
+            {
+              "code": "1.2.2.CS.2",
+              "description": "Demonstrate knowledge and understanding that, the type of chemical bond in a compound determines the physical and chemical properties of that compound.",
+              "indicators": [
+                {
+                  "code": "1.2.2.LI.1",
+                  "description": "Describe the types of intermolecular forces and explain how they arise from the structural features of molecules.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Think-Pair-Share",
+                    "Collaborative Learning"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning: • With the aid of charts, models or other resources, identify the different types of intermolecular forces found in compounds (ionic and covalent compounds).",
+                    "• Watch a video or use a chart to reinforce the types of intermolecular forces in molecules.",
+                    "Collaborative Learning: Using think-pair-share, • Deduce and describe: a. Dipole-dipole type of Van der Waal's forces. b. Induced-dipole-induced-dipole type of Van der Waal's forces. • Using charts of molecular mass (molecular size, number of electrons per molecule) of the halogens and their boiling points, deduce and explain the factors that affect the strength of Van der Waal's forces of attraction.",
+                    "• In pairs, and with the aid of charts or any other data, visualize and deduce the factors that affect the strength of hydrogen bond. a. Electronegativity and size of elements directly bonded to the hydrogen. b. Number of hydrogen bonds per molecule. c. Orientation of the hydrogen bond."
+                  ],
+                  "nb_alerts": [
+                    "Ionic compounds are linked by inter-ionic or electrostatic forces"
+                  ],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "1.2.2.AS.1"
+                  }
+                },
+                {
+                  "code": "1.2.2.LI.2",
+                  "description": "Explain how intermolecular forces affect physical properties of compounds.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Experiential Learning",
+                    "Inquiry-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning: Discuss and explain how intermolecular forces affect physical properties such as solubility, density, viscosity, enthalpy of vaporisation, volatility, surface tension, melting point and boiling points of compounds.",
+                    "Experiential Learning: Perform activities to demonstrate some physical properties of covalent and ionic compounds such as their solubility in different solvents, density, melting point etc.",
+                    "Inquiry-Based Learning: • Predict the physical properties of various compounds based on the types of intermolecular forces that exist in them. • Relate the physical properties of polar and non-polar compounds to their everyday life application."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "1.2.2.AS.2"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "1.3",
+      "name": "Chemistry of Carbon Compounds",
+      "sub_strands": [
+        {
+          "code": "1.3.1",
+          "name": "Characterisation of Organic Compounds",
+          "learning_outcomes": [
+            {
+              "code": "1.3.1.LO.1",
+              "description": "Apply the knowledge and understanding in science to describe qualitative and quantitative elemental analysis of organic compound.",
+              "context": "Digital Learning: • Using virtual laboratory or videos to demonstrate distillation, fractional distillation and chromatography where apparatus is not available. • Using calculators to perform calculations involving mass and percentage mass. Critical Thinking and Problem Solving: Critically analyse a chromatogram to deduce the component in a natural sample. Communication and Collaboration: Interacting to plan and execute the activity. Personal Development: Encouraging the acquisition of analytical skills as they analyse and interpret paper chromatograms. GESI: • Appreciate individuals of different background as they interact to plan and execute an activity. • Embrace diversity and practice inclusion as they critically analyse chromatograms to deduce the components in a natural sample. • Collectively use digital learning tools. SEL: • Provide opportunity for learners to make valid interpretations of chromatograms. • To work together in groups to share ideas to critically analyse chromatograms. National Core Values: • Patience • Tolerance",
+              "core_competencies": [
+                "Critical Thinking and Problem-Solving",
+                "Communication and Collaboration",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, inquiry- and experiment-driven Chemistry instruction combining collaborative group work, experiential lab activities, Talk for Learning, problem- and project-based tasks, virtual labs/simulations, and differentiated/UDL support.",
+            "core_competencies": [
+              "Critical Thinking and Problem-Solving",
+              "Communication and Collaboration",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), laboratory safety, respect for diverse views, equity, and shared Ghanaian core values across all classroom activities."
+          },
+          "teaching_resources": [
+            "Virtual laboratory can be used, laptop, smart phone, video",
+            "Distillation: fractionating column, Liebig condenser, round bottom flask, adapter, conical flask; thermometer, ethanol- water mixture, powdered charcoal, stirrer/hotplate and liquid paraffin Chromatography: beaker, chromatography paper, capillary tube, cardboard, glass or other green plant, ethanol for pigment extract, petroleum ether: propanone mixture to use as eluant",
+            "Test tubes, Bunsen burner, metal tong, pestle, mortar, gauze, filter paper, funnel, protective cloth and eye google",
+            "Organic compounds containing N, S, and halogens, sodium metal, dil NaOH, dil H₂SO₄, HNO₃, dil AgNO₃, FeSO₄, FeCl₃, sodium pentacyanonitrosyl ferrate (II)."
+          ],
+          "content_standards": [
+            {
+              "code": "1.3.1.CS.1",
+              "description": "Demonstrate knowledge and understanding of the general processes involved in qualitative and quantitative elemental analysis of organic compound.",
+              "indicators": [
+                {
+                  "code": "1.3.1.LI.1",
+                  "description": "Describe qualitative and quantitative elemental analysis of organic compounds.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Experiential Learning",
+                    "Inquiry-Based Learning",
+                    "Digital Learning",
+                    "Demonstration"
+                  ],
+                  "exemplars": [
+                    "Digital Learning: • Watch video clips or observe teacher demonstration of: a. Distillation b. Fractional distillation c. Crystallization • Discuss the key steps in the use of recrystallization, drying and distillation to purify a given impure organic compound.",
+                    "Inquiry-Based Learning: Explore the use of melting and boiling points to determine the purity of a given organic compound.",
+                    "Experiential Learning: • Demonstrate the determination of melting points of some organic solids (benzoic acid, oxalic acid, ethanamide). • Describe paper chromatography as an analytical technique that separates components in a mixture of organic compounds and state its uses in everyday life, such as in forensics, natural product, environmental analysis etc.",
+                    "• Analyse and interpret simple paper chromatograms including the use of Rf-values."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "1.3.1.AS.1"
+                  }
+                },
+                {
+                  "code": "1.3.1.LI.2",
+                  "description": "Design and perform experiment to test for the presence and mass composition of carbon, hydrogen, sulphur, nitrogen and halogens in organic compounds.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Experiential Learning",
+                    "Inquiry-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Experiential Learning: In small mixed-ability groups, design and conduct experiments to test for the presence of carbon, hydrogen, sulphur, nitrogen and halogens in organic compounds.",
+                    "Inquiry-Based Learning: • Describe how the mass of elements (C, H, X) is obtained. • Perform calculations involving percentage composition using secondary data and review the calculation of empirical and molecular formulae."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "1.3.1.AS.2"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "1.3.2",
+          "name": "Organic Functional Groups",
+          "learning_outcomes": [
+            {
+              "code": "1.3.2.LO.1",
+              "description": "Predict and classify organic compounds.",
+              "context": "Communication and Collaboration: • Learning and sharing ideas together on what organic chemistry is and the unique nature of carbon and types of organic compounds. • Learning and sharing ideas together on what homologous series is. Critical Thinking and Problem Solving: Through sharing of ideas and brainstorming sessions on why carbon forms many compounds as well as the features of compounds in a homologous series GESI: • Respect individuals of different backgrounds as learners share ideas on what organic chemistry and homologous series are. • Gain awareness of diversity and practice inclusion as learners brainstorm to come out with the reasons why carbon forms many compounds. SEL: • To work together in groups to share ideas on the unique nature of carbon. • To solve problems relating to homologous series. • Help learners to discuss why carbon forms many compounds. National Core Values: • Tolerance • Honesty",
+              "core_competencies": [
+                "Critical Thinking and Problem-Solving",
+                "Communication and Collaboration",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, inquiry- and experiment-driven Chemistry instruction combining collaborative group work, experiential lab activities, Talk for Learning, problem- and project-based tasks, virtual labs/simulations, and differentiated/UDL support.",
+            "core_competencies": [
+              "Critical Thinking and Problem-Solving",
+              "Communication and Collaboration",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), laboratory safety, respect for diverse views, equity, and shared Ghanaian core values across all classroom activities."
+          },
+          "teaching_resources": [
+            "Work sheet for learners to tabulate the differences of organic compounds.",
+            "Molecular models to represent organic functional groups"
+          ],
+          "content_standards": [
+            {
+              "code": "1.3.2.CS.1",
+              "description": "Demonstrate knowledge and understanding organic chemistry to classify organic compounds.",
+              "indicators": [
+                {
+                  "code": "1.3.2.LI.1",
+                  "description": "Distinguish between organic and inorganic compounds and classify organic compounds.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Collaborative Learning",
+                    "Inquiry-Based Learning",
+                    "Activity-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Inquiry-Based Learning: Prior to the lesson, investigate to find out answers to the following task: The meaning of organic chemistry and why carbon forms many compounds.",
+                    "Collaborative Learning: Through a class activity, differentiate between organic compounds and inorganic compounds, giving examples.",
+                    "Activity-based Learning: • With the aid of cut-outs on types and examples of organic compounds, classify different organic compounds into aliphatic hydrocarbons, alicyclic hydrocarbons, aromatic hydrocarbons and heterocyclics. • In small mixed-ability groups, model the various classes of organic compounds and draw their structures."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "1.3.2.AS.1"
+                  }
+                },
+                {
+                  "code": "1.3.2.LI.2",
+                  "description": "Explain homologous series and state their properties.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Inquiry-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning: Deduce the meaning of homologous series using the inductive approach.",
+                    "Inquiry-Based Learning: • Write down the homologous series for alkanes and alkenes. • Discuss the properties of homologous series based on the example. • Demonstrate ways of representing organic compounds (molecular formula, condensed formula and structural formula) with the aid of charts, models etc."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "1.3.2.AS.2"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

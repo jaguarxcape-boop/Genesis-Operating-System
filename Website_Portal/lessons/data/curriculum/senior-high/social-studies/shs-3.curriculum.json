@@ -1,0 +1,1366 @@
+{
+  "subject": "Social Studies",
+  "subject_code": "SOC",
+  "level": "SHS 3",
+  "level_code": "SHS3",
+  "country": "Ghana",
+  "subject_type": "core",
+  "curriculum_framework": "NaCCA 2023",
+  "source": {
+    "title": "Social Studies Curriculum for Secondary Education (SHS 1-3)",
+    "publisher": "National Council for Curriculum and Assessment (NaCCA), Ministry of Education, Ghana",
+    "year": 2023,
+    "reference": "September 2023 edition, Year 3 sections (printed pp. 87-111; PDF pp. 89-113); source supplied by the user."
+  },
+  "curriculum_context": {
+    "scope": "Core Social Studies curriculum for all Senior High School Years 1-3 learners across all SHS programmes under the NaCCA 2023 standards-based curriculum. Organised into six strands integrating history, geography, civics, governance, ethics, economics, entrepreneurship, consumer rights, financial literacy, environmental sustainability, and globalisation.",
+    "philosophy": "The philosophy of Social Studies underscores the cultivation of values and attitudes alongside acquiring knowledge of human experiences, empowering learners to address local and contemporary issues or challenges, and equipping them for adult life, work, and further studies.",
+    "vision": "The vision of Social Studies is to nurture learners who are creative problem solvers, critical thinkers, and entrepreneurially literate with the right values and attitudes to engage and address contemporary issues at local, national, and global levels.",
+    "goal": "The goal for Social Studies is to develop the full potential of the learner to compete nationally and globally by providing value and attitude-based solutions to contemporary societal issues and challenges.",
+    "contextual_issues": "Addresses gaps identified in the 2010 SHS Social Studies curriculum: (i) over-emphasis on memorisation of factual information rather than critical thinking and problem-solving; (ii) limited diversity in perspectives, including lack of GESI and Socio-Emotional Learning (SEL); (iii) inadequate coverage of contemporary issues such as climate change, globalisation, inequality, digital citizenship, and ethics; (iv) insufficient focus on social justice, systemic/political exclusion, and active citizenship; and (v) pedagogical approaches that did not adequately foster 21st-century skills and competencies. The 2023 curriculum emphasises critical thinking, positive attitudes and values, GESI/SEL-oriented and culturally responsive pedagogies, and ICT integration.",
+    "rationale": "Ghana is a multi-ethnic society facing contemporary local and global challenges including increasing indiscipline, waning patriotism, environmental pressures, civic illiteracy, economic mismanagement, GESI gaps, digitalisation, and rote measurement-driven instruction. SHS Social Studies arouses and sustains learner interest across socio-cultural backgrounds, moves from known to unknown across strands, and integrates entrepreneurial skills, civics, environmental issues, and career guidance to develop effective glocal citizens prepared for the world of work, adult life, and lifelong learning.",
+    "approach": [
+      "Standards-based, integrated progression across SHS 1-3 moving from known to unknown across six strands.",
+      "Learner-centred, active, GESI-responsive, SEL-oriented, and culturally responsive instruction connecting local and global (\"glocal\") contexts.",
+      "Integrates computer-assisted/technology-enhanced learning, field trips and virtual field trips, community walks, resource persons, dramatisation/role-play, games and simulations, and multi-sensory resources.",
+      "Embeds 21st-century skills, ICT/digital literacy, entrepreneurial skills, civics, environmental literacy, career guidance, and shared Ghanaian core values."
+    ],
+    "pedagogical_approaches": [
+      "Collaborative Learning / Cooperative Learning",
+      "Talk for Learning (Initiating, Building on What Others Say, Thought Shower, Pyramid Discussion, Socratic Seminar)",
+      "Think-Pair-Share",
+      "Experiential Learning (Role-Play, Drama, Simulations, Virtual Field Trips, Field Visits)",
+      "Problem-Based Learning",
+      "Project-Based Learning",
+      "Inquiry-Based Learning",
+      "Jigsaw Activity / Concentric Circles / Graffiti Wall / Gallery Walk",
+      "Technology-Enhanced / Technology-Based Learning",
+      "Differentiated Instruction / Universal Design for Learning (UDL)"
+    ],
+    "assessment": {
+      "approach": "Aligned with the National Pre-Tertiary Learning and Assessment Framework (NPLAF) and Secondary Education Assessment Guide (SEAG): Assessment as Learning (AaL), Assessment for Learning (AfL), and Assessment of Learning (AoL), combining authentic and performance-based assessment with Webb's Depth of Knowledge (DoK).",
+      "depth_of_knowledge": [
+        "Level 1 Recall",
+        "Level 2 Skills of conceptual understanding",
+        "Level 3 Strategic reasoning",
+        "Level 4 Extended critical thinking and reasoning"
+      ],
+      "bloom_dok_mapping": [
+        "DoK Level 1 (Recall and Reproduction): Remembering, Understanding, Application, Analysis and Creation",
+        "DoK Level 2 (Basic Skills and Concepts): Understanding, Application, Analysis and Creation",
+        "DoK Level 3 (Strategic Thinking): Understanding, Application, Analysis, Evaluation and Creation",
+        "DoK Level 4 (Extended Reasoning): Understanding, Application, Analysis, Evaluation and Creation"
+      ]
+    },
+    "source_extraction_audit": {
+      "scope_and_sequence_reported": {
+        "content_standards": 10,
+        "learning_outcomes": 10,
+        "indicators": 21
+      },
+      "extracted_counts": {
+        "strands": 5,
+        "sub_strands": 9,
+        "content_standards": 10,
+        "learning_outcomes": 10,
+        "indicators": 21,
+        "teaching_resource_items": 59,
+        "nb_alerts": 0,
+        "projects": 9,
+        "assessment_tasks": 0,
+        "indicators_with_primary_dok": 19
+      },
+      "notes": [
+        "Source PDF matches Scope and Sequence totals exactly (10 CS, 10 LO, 21 LI).",
+        "Source PDF prints footer \"SOCIAL STUDIES | 8765\" on PDF p. 89 (printed p. 87).",
+        "Garbled footnote encoding lines below table on PDF p. 102 (printed p. 100, under 3.4.2.LO.2) stripped completely.",
+        "Source PDF prints 3.4.2.L1.2 (\"L1\" typo instead of \"LI\") under 3.4.2.CS.1 (PDF p. 103); preserved verbatim.",
+        "Source PDF prints 3.6.6.LI.2 and 3.6.6.AS.2 under 3.6.4.CS.1 (Financial Literacy, PDF p. 111) instead of 3.6.4.LI.2 / 3.6.4.AS.2; preserved verbatim.",
+        "On PDF p. 111 (printed p. 109), neither 3.6.4.AS.1 (under 3.6.4.LI.1) nor 3.6.6.AS.2 (under 3.6.6.LI.2) has any bolded DoK level; primary_depth_of_knowledge is accurately set to [].",
+        "Sub-strand 3.6.2 TLR spans onto a borderless continuation page (PDF p. 109); merged cleanly.",
+        "PDF p.103 prints 3.4.2.CS.1, 3.4.2.LI.1, and 3.4.2.AS.1 on a merged header line; split into respective columns."
+      ]
+    }
+  },
+  "strands": [
+    {
+      "code": "3.2",
+      "name": "Environment and Sustainability",
+      "sub_strands": [
+        {
+          "code": "3.2.1",
+          "name": "Environmental Policies and Laws in Ghana",
+          "learning_outcomes": [
+            {
+              "code": "3.2.1.LO.1",
+              "description": "Explore the key laws and policies on environmental protection in Ghana",
+              "context": "Critical thinking and Problem-solving: Learners critically examine Ghana's environmental laws, engage in activities emphasizing the importance of the environment at individual, community, and national levels, and analyse and propose solutions to environmental degradation challenges Communication & Collaboration: Learners effectively collaborate, communicate, and engage in group discussions to understand, respect, and work with their peers on environmental laws and policies Creativity & Innovation: Learners develop creativity and innovation by proposing new sustainable approaches and solutions to address environmental challenges Digital literacy: Learners develop digital literacy using technology to access, analyse, and present environmental laws, building skills in research and digital communication GESI: Learners, having experienced different pedagogical strategies, will: develop respect for individuals of different backgrounds; examine and dispel misconceptions and myths in society that lead to discrimination SEL: Through different learning experiences and exposure, learners: ask for or provide assistance and support when needed; stand up for the rights of others and for the environment National Values: Tolerance; Friendliness; Open-mindedness; Patience; Commitment and integrity",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking and Problem Solving",
+                "Creativity and Innovation",
+                "Digital Literacy",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, active, GESI- and SEL-responsive Social Studies instruction combining Talk for Learning, collaborative inquiry, role-play, virtual/field trips, project-based tasks, and differentiated support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking and Problem Solving",
+              "Creativity and Innovation",
+              "Digital Literacy",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Socio-Emotional Learning (SEL), respect for diverse backgrounds, anti-bias reflection, and shared Ghanaian national values across all classroom activities."
+          },
+          "teaching_resources": [
+            "Resource person",
+            "Stationery",
+            "Standard textbooks",
+            "Copies of Environmental policies and laws"
+          ],
+          "content_standards": [
+            {
+              "code": "3.2.1.CS.1",
+              "description": "Demonstrate knowledge and understanding of key environmental laws and policies in Ghana",
+              "indicators": [
+                {
+                  "code": "3.2.1.LI.1",
+                  "description": "Discuss the key environmental laws and policies in Ghana",
+                  "core_competencies": [
+                    "SEL",
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "GESI"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Collaborative Learning",
+                    "Graffiti Wall"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning: In a graffiti wall activity, learners identify the key environmental laws and policies in Ghana, e.g., Environmental Protection Act, 1994 (Act 490), Environmental Sanitation Policy, Climate Change Policy, Mining and mineral laws, Environmental conservation and wildlife and Water resource policies; In pairs, learners explain the objectives of Act 490 in Ghana",
+                    "Collaborative learning: In mixed-ability groups, learners select one of the environmental policies or laws highlighting the key issues the policy seeks to address"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.2.1.AS.1"
+                  }
+                },
+                {
+                  "code": "3.2.1.LI.2",
+                  "description": "Identify the regulatory authorities responsible for enforcing the environmental laws and policies in Ghana and describe their responsibilities, e.g., EPA, Mineral Commission, Forestry Commission",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Initiating Talk for Learning",
+                    "Talk for Learning",
+                    "Project-Based Learning",
+                    "Differentiated Task Groups"
+                  ],
+                  "exemplars": [
+                    "Initiating Talk for Learning: In differentiated task groups, learners identify key regulatory bodies responsible for enforcing environmental laws and policies in Ghana; In mixed-ability groups, learners discuss the roles and responsibilities of the regulatory bodies responsible for enforcing environmental laws and policies in Ghana",
+                    "Project-based learning: Learners conduct research on the role of the youth in contributing towards environmental sustainability in Ghana"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Project-based learning: Learners conduct research on the role of the youth in contributing towards environmental sustainability in Ghana"
+                  ],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.2.1.AS.2"
+                  }
+                },
+                {
+                  "code": "3.2.1.LI.3",
+                  "description": "Outline the challenges environmental regulatory bodies face in enforcing environmental laws and policies and suggest ways of addressing the challenges",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Initiating Talk for Learning",
+                    "Talk for Learning",
+                    "Experiential Learning",
+                    "Think-Pair-Share",
+                    "Resource Persons"
+                  ],
+                  "exemplars": [
+                    "Initiating Talk for Learning: Learners listen to a resource person from any of the regulatory bodies, e.g., EPA, Minerals Commission, Forestry Commission on the challenges they face in enforcing environmental laws and policies in Ghana; In a think-pair-share activity, learners suggest ways to address the challenges faced by the regulatory bodies",
+                    "Experiential Learning: Learners embark on an outreach in their community to sensitise community members on the laws and policies governing environmental protection in Ghana"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.2.1.AS.3"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "3.3",
+      "name": "Law and Order in the Ghanaian Society",
+      "sub_strands": [
+        {
+          "code": "3.3.2",
+          "name": "Wars and Conflicts and their Implications",
+          "learning_outcomes": [
+            {
+              "code": "3.3.2.LO.1",
+              "description": "Analyse historical records to describe the causes, stages and impact of major world wars on the African continent",
+              "context": "Critical Thinking & Problem-Solving: Learners: evaluate diverse sources for accuracy, bias, and perspective; build arguments supported by evidence, considering multiple interpretations Communication & Collaboration: Learners: work effectively in groups to analyse complex information and perspectives; present findings clearly and persuasively in various formats (oral, written, visual) Global Citizenship & Social Responsibility: Learners: consider the human cost of war and diverse experiences across various groups within Africa; examine the global interconnectedness of conflicts and their impact on different regions Information and Media Literacy: Learners evaluate the credibility and relevance of diverse sources of information while effectively employing digital tools for research, analysis, and presentation Creativity & Innovation: Learners propose ways to address ongoing challenges arising from the historical legacies of war Historical Thinking: Learners understand and utilize historical concepts like periodisation, causality, and change over time Map Literacy: Learners interpret and analyse historical maps to understand spatial dimensions of the wars GESI: Learners, having experienced different pedagogical strategies, will: avoid portraying Africans solely as victims or perpetrators; refer to people with respectful and accurate terms, avoiding generalisations SEL: Through different learning experiences and exposure, learners: appreciate the human cost of war from...",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking and Problem Solving",
+                "Creativity and Innovation",
+                "Media Literacy",
+                "Map Literacy",
+                "Cultural Identity and Global Citizenship",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, active, GESI- and SEL-responsive Social Studies instruction combining Talk for Learning, collaborative inquiry, role-play, virtual/field trips, project-based tasks, and differentiated support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking and Problem Solving",
+              "Creativity and Innovation",
+              "Media Literacy",
+              "Map Literacy",
+              "Cultural Identity and Global Citizenship",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Socio-Emotional Learning (SEL), respect for diverse backgrounds, anti-bias reflection, and shared Ghanaian national values across all classroom activities."
+          },
+          "teaching_resources": [
+            "Historical map of the world",
+            "Videos/documentaries on the causes of WWI and WWII",
+            "A chronological timeline on major events that took place before and during WWI and WWII",
+            "Audio devices",
+            "Stationery",
+            "Internet access",
+            "Laptop/computer",
+            "Projector and screen"
+          ],
+          "content_standards": [
+            {
+              "code": "3.3.2.CS.1",
+              "description": "Demonstrate understanding of the major world wars in history and their impact, particularly on the African Continent",
+              "indicators": [
+                {
+                  "code": "3.3.2.LI.1",
+                  "description": "Analyse the causes and stages of the First and Second World Wars and their implications for Africa’s development",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Creativity and Innovation",
+                    "Media Literacy",
+                    "Map Literacy",
+                    "Cultural Identity and Global Citizenship",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Collaborative Learning",
+                    "Cooperative Learning",
+                    "Jigsaw Activity"
+                  ],
+                  "exemplars": [
+                    "Collaborative Learning: In pairs, learners analyse historical maps to identify continents and countries that were involved in the First and Second World Wars; In mixed-ability groups, learners explore different sources and discuss the immediate and remote causes of the First and Second World Wars; In small groups, learners research and create chronological charts showing key events before and during the World War I (WWI) and World War II (WWII)",
+                    "Talk for Learning: In a fishbowl strategy, learners discuss how different European powers formed alliances, e.g. Allied and Central Powers (WWI) or Allied and Axis Powers (WWII); Learners cite scenarios to discuss questions relating to joining and forming alliances: e.g., - Should you always support a friend, no matter what he or she does? - What might be the long-term consequences of refusing to help an ally?",
+                    "Cooperative Learning: In a jigsaw strategy, learners explore the global impact of the World Wars beyond Europe, highlighting how Africans were affected, e.g., how Ghanaians were affected; In pairs, learners reflect on the implications of the World Wars for present-day issues and potential actions for a more peaceful future"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.3.2.AS.1"
+                  }
+                },
+                {
+                  "code": "3.3.2.LI.2",
+                  "description": "Evaluate the origins and nature of the Cold War and assess its impact on the world today",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Creativity and Innovation",
+                    "Media Literacy",
+                    "Map Literacy",
+                    "Cultural Identity and Global Citizenship",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Collaborative Learning",
+                    "Project-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Collaborative learning: In pairs, learners explain the term “Cold War”; In a snowball activity, learners discuss the causes of the Cold War",
+                    "Project-based learning: Learners do oral or written presentations that describe the main stages of the Cold War; Learners research and present on how the Cold War's legacies continue to shape contemporary issues like nuclear proliferation, cyberwarfare, and proxy conflicts"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Project-based learning: Learners do oral or written presentations that describe the main stages of the Cold War; Learners research and present on how the Cold War's legacies continue to shape contemporary issues like nuclear proliferation, cyberwarfare, and proxy conflicts"
+                  ],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.3.2.AS.2"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "3.3.3",
+          "name": "Legal Frameworks",
+          "learning_outcomes": [
+            {
+              "code": "3.3.3.LO.1",
+              "description": "Assess the need for fairness and social justice in the Ghanaian society, and how to utilise appropriate legal channels to address human rights issues",
+              "context": "Critical thinking and problem-solving: Learners: engage in deep thinking processes on legal channels to address human rights issues; engage in thinking about the processes by which justice is enforced Communication and collaboration: Learners: communicate confidently, ethically and effectively in different legal contexts; communicate effectively and share their views on legal channels to address human rights issues Civic and ethical responsibility: Learners become empowered to contribute positively to society, make ethically informed decisions, and partake in the creation of a more just and sustainable world GESI: Learners, having experienced different pedagogical strategies, will: understand and promote gender equality; recognise and address social biases and prejudices; advocate for social inclusivity and diversity SEL: Through different learning experiences and exposure, learners: develop self-awareness and self- regulation; develop empathy and compassion; build healthy relationships National Values: Patriotism; Honesty and Integrity; Truthfulness; Respect; Diversity",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking and Problem Solving",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, active, GESI- and SEL-responsive Social Studies instruction combining Talk for Learning, collaborative inquiry, role-play, virtual/field trips, project-based tasks, and differentiated support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking and Problem Solving",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Socio-Emotional Learning (SEL), respect for diverse backgrounds, anti-bias reflection, and shared Ghanaian national values across all classroom activities."
+          },
+          "teaching_resources": [
+            "Standard textbooks",
+            "Documentary evidence of court proceedings",
+            "The 1992 Constitution"
+          ],
+          "content_standards": [
+            {
+              "code": "3.3.3.CS.1",
+              "description": "Demonstrate understanding of the role of the legal framework in addressing public concerns to ensure equitable outcomes in the Ghanaian society",
+              "indicators": [
+                {
+                  "code": "3.3.3.LI.1",
+                  "description": "Explore the processes by which justice is administered in Ghana",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Think-Pair-Share",
+                    "Jigsaw Activity",
+                    "Thought Shower"
+                  ],
+                  "exemplars": [
+                    "Collaborative Learning: In a jigsaw activity, learners explain the following legal framework concepts: Constitutional provision, Legislative Instrument (LI), Executive Instrument (EI) and Judicial Review",
+                    "Talk for Learning; In a thought shower activity, learners discuss the structure of the judicial system; In a think-pair-share activity, learners discuss legal proceedings and court hierarchy; In small groups, learners discuss the relevance of fair and impartial trials in addressing societal injustices in Ghana"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "3.3.3.AS.1"
+                  }
+                },
+                {
+                  "code": "3.3.3.LI.2",
+                  "description": "Analyse the role of the judiciary in overseeing administrative actions of the government and providing avenues for redress",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Collaborative Learning",
+                    "Think-Pair-Share",
+                    "Jigsaw Activity"
+                  ],
+                  "exemplars": [
+                    "Collaborative learning: In a snowball strategy, learners discuss the role of the judiciary in overseeing administrative actions of the government; In groups, learners explain the judicial remedies for abuse of ones right. e.g., habeas corpus, mandamus, prohibition, certiorari, quo warranto, injunction and declaration; In a jigsaw strategy, learners examine the conditions required for application for judicial remedies when one’s right is infringed upon; In a think-pair-share activity, learners discuss the limitations of legal frameworks and suggest ways of improving the framework"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.3.3.AS.2"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "3.4",
+      "name": "Nationalism and Nationhood",
+      "sub_strands": [
+        {
+          "code": "3.4.1",
+          "name": "European Encounter, Colonialism and Neo-Colonialism",
+          "learning_outcomes": [
+            {
+              "code": "3.4.1.LO.1",
+              "description": "Analyse the roots of neo- colonialism and its impact on Ghana",
+              "context": "Critical Thinking & Problem-Solving: Learners analyse diverse historical sources (textual, visual, oral) for bias, perspective, and context Communication & Collaboration: Learners communicate complex ideas clearly and concisely, both orally and in writing, using various media (presentations, debates, creative projects) Information Literacy & Media Literacy: Learners identify media bias and propaganda techniques used to perpetuate neo-colonial narratives Creativity & Innovation: Learners brainstorm novel solutions and resistance strategies against neo-colonialism Global Citizenship & Intercultural Competence: Learners: demonstrate empathy and understanding of diverse African experiences and perspectives; analyse the global context of neo-colonialism, its interconnectedness with other power structures GESI: Learners, having experienced different pedagogical strategies, will: understand a diverse range of historical sources that represent various genders, ethnicities, and social groups within Africa; highlight the differential impacts of neo- colonialism on different genders and social groups; showcase the importance of inclusivity and collective action in overcoming neo-colonialism SEL: Through different learning experiences and exposure, learners: reflect on their own biases and assumptions about Africa and neo- colonialism; analyse historical sources critically and challenge biases National Values: Patriotism; Honesty and Integrity; Truthfulness; Respect; Diversity; Unity",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking and Problem Solving",
+                "Creativity and Innovation",
+                "Information Literacy",
+                "Media Literacy",
+                "Cultural Identity and Global Citizenship",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, active, GESI- and SEL-responsive Social Studies instruction combining Talk for Learning, collaborative inquiry, role-play, virtual/field trips, project-based tasks, and differentiated support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking and Problem Solving",
+              "Creativity and Innovation",
+              "Information Literacy",
+              "Media Literacy",
+              "Cultural Identity and Global Citizenship",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Socio-Emotional Learning (SEL), respect for diverse backgrounds, anti-bias reflection, and shared Ghanaian national values across all classroom activities."
+          },
+          "teaching_resources": [
+            "Internet access",
+            "Laptops/Computer",
+            "Projector and screen",
+            "Audio device",
+            "Stationery",
+            "Primary sources",
+            "Old newspapers",
+            "News items/bulletins",
+            "Journals",
+            "Documentary on neo-colonialism in Africa"
+          ],
+          "content_standards": [
+            {
+              "code": "3.4.1.CS.1",
+              "description": "Demonstrate knowledge and understanding of neo-colonialism and its impact on Ghana",
+              "indicators": [
+                {
+                  "code": "3.4.1.LI.1",
+                  "description": "Trace the origins of neo-colonialism in Africa to the colonial period, identifying the economic and political structures that facilitated continued foreign influence after independence",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Creativity and Innovation",
+                    "Information Literacy",
+                    "Media Literacy",
+                    "Cultural Identity and Global Citizenship",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Collaborative Learning",
+                    "Project-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Collaborative learning: In pairs, learners explain the concept neo-colonialism including its roots; In an inquiry-based activity, learners research on international organisations such as the World Bank and the International Monetary Fund and their role in African economies",
+                    "Project-based learning: In differentiated-task groups, learners create multimedia presentations on the impact of neo-colonialism on Ghana’s development (e.g.,, economic dependency, socio-cultural Influence, political Interference, resource exploitation)"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Project-based learning: In differentiated-task groups, learners create multimedia presentations on the impact of neo-colonialism on Ghana’s development (e.g.,, economic dependency, socio-cultural Influence, political Interference, resource exploitation)"
+                  ],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.4.1.AS.1"
+                  }
+                },
+                {
+                  "code": "3.4.1.LI.2",
+                  "description": "Assess the potential for resistance in the face of neo-colonialism",
+                  "core_competencies": [
+                    "Social Justice",
+                    "SEL",
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Creativity and Innovation",
+                    "Information Literacy",
+                    "Media Literacy",
+                    "Cultural Identity and Global Citizenship",
+                    "GESI"
+                  ],
+                  "subject_specific_practices": [
+                    "Collaborative Learning",
+                    "Inquiry-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Inquiry-based learning: Learners explore different sources such as newspapers, news items, journals, etc. for examples of resistance movements against neo-colonialism in Ghana, such as anti- colonial protests, labour strikes, and calls for economic sovereignty",
+                    "Collaborative learning: In a fishbowl activity, learners discuss the role of social movements and activism in challenging neo-colonial structures and advocating for social justice; In groups, learners discuss the potential for Africa to break free from neo-colonial dependence and pursue a path of self-determination and sustainable development"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.4.1.AS.2"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "3.4.2",
+          "name": "Nationalism, Citizenship and Nation-building",
+          "learning_outcomes": [
+            {
+              "code": "3.4.2.LO.1",
+              "description": "Examine the sources and role of taxes in nation- building as well as the challenges of taxation and how these challenges can be addressed",
+              "context": "Communication and collaboration: Learners communicate confidently, ethically, and effectively in different social contexts Critical thinking and problem-solving: Learners engage in deep thinking processes and come up with sources of taxes Digital literacy: Learners exhibit a strong understanding of ICT and are confident in its application GESI: Learners, having experienced different pedagogical strategies, will: develop respect for individuals of different backgrounds; value and work in favour of an inclusive society; interrogate and eradicate their stereotypes and biases SEL: Through different learning experiences and exposure, learners: manage emotions, stress, self-discipline, motivation, goal-setting, organisation, leadership, and agency; develop understanding of others' perspectives, and consider different viewpoints National Values: Tolerance; Friendliness; Open mindedness; Patience; Commitment and hard work",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking and Problem Solving",
+                "Digital Literacy",
+                "Personal Development and Leadership",
+                "GESI",
+                "SEL"
+              ]
+            },
+            {
+              "code": "3.4.2.LO.2",
+              "description": "Analyse the principles of democratic governance and their relevance to national development",
+              "context": "Critical thinking and Problem-solving: Learners critically evaluate the functioning of democratic governance systems and their impact on national development Civic literacy and citizenship: Learners develop understanding of the rights, responsibilities, and mechanisms of democratic governance within the context of national development Communication and media literacy: Learners critically analyse and interpret information related to democratic governance and national development from various sources Ethical and moral reasoning: Learners consider the ethical implications and moral principles underlying democratic governance and its impact on national development Global awareness and cross-cultural understanding: Learners recognise the diverse ways democratic governance can manifest in different national contexts and understanding global perspectives on governance and development GESI: Learners, having experienced different pedagogical strategies, will be empowered to: promote awareness of the rich cultural heritage and achievements of all groups across different regions of Africa; challenge traditional narratives that exclude the perspectives of marginalised groups SEL: Through different learning experiences and exposure, learners: develop empathy; become self-aware; monitor and regulate emotions National Values: Patriotism; Respect for Diversity; Loyalty; National Cohesion",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking and Problem Solving",
+                "Media Literacy",
+                "Civic Literacy and Citizenship",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, active, GESI- and SEL-responsive Social Studies instruction combining Talk for Learning, collaborative inquiry, role-play, virtual/field trips, project-based tasks, and differentiated support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking and Problem Solving",
+              "Digital Literacy",
+              "Personal Development and Leadership",
+              "GESI",
+              "SEL",
+              "Media Literacy",
+              "Civic Literacy and Citizenship"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Socio-Emotional Learning (SEL), respect for diverse backgrounds, anti-bias reflection, and shared Ghanaian national values across all classroom activities."
+          },
+          "teaching_resources": [
+            "Internet access",
+            "Computer",
+            "Projectors",
+            "Smartphones",
+            "Standard textbooks",
+            "Stationery",
+            "Video clips",
+            "Resource person",
+            "Audio devices"
+          ],
+          "content_standards": [
+            {
+              "code": "3.4.2.CS.1",
+              "description": "Demonstrate knowledge and understanding of the sources and role of taxes in nation-building as well as the challenges of taxation and how these challenges can be addressed.",
+              "indicators": [
+                {
+                  "code": "3.4.2.LI.1",
+                  "description": "Discuss the concept of taxation and the sources of taxes in Ghana",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Digital Literacy",
+                    "Personal Development and Leadership",
+                    "GESI",
+                    "SEL",
+                    "Media Literacy",
+                    "Civic Literacy and Citizenship"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Problem-Based Learning",
+                    "Thought Shower"
+                  ],
+                  "exemplars": [
+                    "Talk for learning: Learners use thought shower to discuss the meaning of taxation",
+                    "Problem-Based Learning: Learners research on sources of taxes in Ghana and present their findings"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.4.2.AS.1"
+                  }
+                },
+                {
+                  "code": "3.4.2.L1.2",
+                  "description": "Examine the role taxes play in nation building, challenges of taxation, and how the challenges can be addressed",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Digital Literacy",
+                    "Personal Development and Leadership",
+                    "GESI",
+                    "SEL",
+                    "Media Literacy",
+                    "Civic Literacy and Citizenship"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Collaborative Learning",
+                    "Experiential Learning",
+                    "Problem-Based Learning",
+                    "Role-Play / Drama",
+                    "Pyramid Discussion",
+                    "Resource Persons"
+                  ],
+                  "exemplars": [
+                    "Talk for learning: Learners listen to a resource person on the role of taxes in Ghana",
+                    "Experiential learning: Learners role-play on the role of taxes in nation building",
+                    "Collaborative learning: Learners discuss the need for paying direct taxes in nation building",
+                    "Problem-based learning: Learners research on the problems of taxation in Ghana and discuss their findings using pyramid discussion"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.4.2.AS.2"
+                  }
+                }
+              ]
+            },
+            {
+              "code": "3.4.2.CS.2",
+              "description": "Demonstrate understanding of the principles of democratic governance, advocacy and community engagement and their relevance to national development",
+              "indicators": [
+                {
+                  "code": "3.4.2.LI.1",
+                  "description": "Discuss the democratic processes of decision making in Ghana",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Digital Literacy",
+                    "Personal Development and Leadership",
+                    "GESI",
+                    "SEL",
+                    "Media Literacy",
+                    "Civic Literacy and Citizenship"
+                  ],
+                  "subject_specific_practices": [
+                    "Problem-Based Learning",
+                    "Project-Based Learning",
+                    "Role-Play / Drama"
+                  ],
+                  "exemplars": [
+                    "Project-based learning: Learners research on the relevance of participating actively in local governance activities; In small group, learners discuss ways by which individuals can participate in democratic governance to promote development at the community level",
+                    "Problem-based Learning: Learners role-play activity that showcases a democratic process of decision making at the school level; Learners reflect on the benefits and challenges of democratic decision-making process"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Project-based learning: Learners research on the relevance of participating actively in local governance activities; In small group, learners discuss ways by which individuals can participate in democratic governance to promote development at the community level"
+                  ],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.4.2.AS.1"
+                  }
+                },
+                {
+                  "code": "3.4.2.LI.2",
+                  "description": "Examine the relevance of advocacy and community engagement to Ghana's development, recognising the impact of positive and peaceful collective action on societal development",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Digital Literacy",
+                    "Personal Development and Leadership",
+                    "GESI",
+                    "SEL",
+                    "Media Literacy",
+                    "Civic Literacy and Citizenship"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Project-Based Learning",
+                    "Socratic Seminar"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning/Project-based Learning: In a Socratic seminar strategy, learners discuss the relevance of advocacy and community engagement to Ghana's development; In groups, learners discuss the impact of positive and peaceful collective action on societal development"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Talk for Learning/Project-based Learning: In a Socratic seminar strategy, learners discuss the relevance of advocacy and community engagement to Ghana's development; In groups, learners discuss the impact of positive and peaceful collective action on societal development"
+                  ],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "3.4.2.AS.2"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "3.5",
+      "name": "Ethics and Human Development",
+      "sub_strands": [
+        {
+          "code": "3.5.2",
+          "name": "Ethics and Human Values",
+          "learning_outcomes": [
+            {
+              "code": "3.5.2.LO.1",
+              "description": "Analyse the influence of the media on democracy and civic engagement in Ghana",
+              "context": "Critical thinking & Problem-Solving: Learners think critically and articulate disparities between traditional and digital media and gather information on the challenges of the digital era Communication & Collaboration: Learners: create a safe environment for learners to freely share ideas and provide respectful feedback; share ideas and attentively observe discussions on media influences on democracy and civic engagement during lessons Leadership: Learners will learn to persuade, encourage, and address challenges during group tasks and learning activities, demonstrating honesty and determination in using influence and authority GESI: Learners, having experienced different pedagogical strategies, will: value and work in favour of an inclusive society; examine and dispel misconceptions and myths in society that lead to discrimination; appreciate the influence of socialisation in shaping gender roles and norms SEL: Through different learning experiences and exposure, learners: develop self-awareness by recognising assets, emotions and integrity National Values: Tolerance; Friendliness; Open mindedness; Patience; Commitment and integrity",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking and Problem Solving",
+                "Personal Development and Leadership",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, active, GESI- and SEL-responsive Social Studies instruction combining Talk for Learning, collaborative inquiry, role-play, virtual/field trips, project-based tasks, and differentiated support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking and Problem Solving",
+              "Personal Development and Leadership",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Socio-Emotional Learning (SEL), respect for diverse backgrounds, anti-bias reflection, and shared Ghanaian national values across all classroom activities."
+          },
+          "teaching_resources": [
+            "Digital media",
+            "Smartphones",
+            "Standard textbooks",
+            "Laptops/Computers",
+            "Projector",
+            "Stationery",
+            "Newspapers",
+            "Radio",
+            "Television"
+          ],
+          "content_standards": [
+            {
+              "code": "3.5.2.CS.1",
+              "description": "Demonstrate knowledge and understanding of the influence of the media on democracy and civic engagement in Ghana",
+              "indicators": [
+                {
+                  "code": "3.5.2.LI.1",
+                  "description": "Examine the influence of media on democracy and civic engagement in Ghana",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Personal Development and Leadership",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Jigsaw Activity"
+                  ],
+                  "exemplars": [
+                    "Collaborative learning: In pairs, learners identify examples of traditional media (Radio, Television, Newspaper) and digital media (Social Media, Websites, Online Podcasts); Working in pairs, learners discuss the influence of the media in democracy and civic engagement (how the media can inform and misinform citizens); In mixed-ability groups, learners outline the challenges of democracy and civic engagement in the era of digital media and suggest ways of overcoming these challenges; In a jigsaw activity, learners practise the use of different fact-checking strategies (5Ws1H, google fact-check) to verify the authenticity of media content",
+                    "PROJECT BASED LEARNING; Learners design posters to educate members of the community about how they can search for authentic information from the media"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "PROJECT BASED LEARNING; Learners design posters to educate members of the community about how they can search for authentic information from the media"
+                  ],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.5.2.AS.1"
+                  }
+                },
+                {
+                  "code": "3.5.2.LI.2",
+                  "description": "Analyse the impact of false information on the well-being of Ghanaians",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Personal Development and Leadership",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Project-Based Learning",
+                    "Concentric Circles",
+                    "Mind Mapping"
+                  ],
+                  "exemplars": [
+                    "Collaborative learning: Form concentric circles to discuss ways that misinformation, disinformation, fake news and falsified information can affect the individual’s well-being",
+                    "Project-based learning: Learners develop mind maps on the consequences of irresponsible use of the media and suggest remedies for victims affected by false information",
+                    "Talk for learning: In a fishbowl activity, learners discuss ways by which citizens (especially the youth) can use digital media responsibly and ethically"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Project-based learning: Learners develop mind maps on the consequences of irresponsible use of the media and suggest remedies for victims affected by false information"
+                  ],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.5.2.AS.2"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "3.6",
+      "name": "Production, Exchange and Creativity",
+      "sub_strands": [
+        {
+          "code": "3.6.2",
+          "name": "Entrepreneurship, Workplace Culture and Productivity",
+          "learning_outcomes": [
+            {
+              "code": "3.6.2.LO.1",
+              "description": "Explore ways of developing skills and techniques to generate and implement business ideas for nation building",
+              "context": "Creativity and Innovation Skills: Learners develop creativity and innovation skills through identification of business opportunities and generation of ideas Critical Thinking and Problem-Solving Skills: Learners develop critical thinking and problem-solving skills as they identify business opportunities provide solutions to societal problems through entrepreneurship Communication & Collaboration skills: Learners develop Collaborative and Communication skills by developing a simple business plan and effectively communicate their ideas GESI: Learners, having experienced different pedagogical strategies, will: promote awareness of the different economic backgrounds in Ghana; highlight gendered roles and activities by discussing how entrepreneurship influence the lives of women and men differently, considering access to resources, division of labour, and participation in trade and cultural practices SEL: Through different learning experiences and exposure, learners acknowledge the importance of personal development National Values: Hard work or determination; Honesty; Truthfulness; Respect; Diversity",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking and Problem Solving",
+                "Creativity and Innovation",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, active, GESI- and SEL-responsive Social Studies instruction combining Talk for Learning, collaborative inquiry, role-play, virtual/field trips, project-based tasks, and differentiated support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking and Problem Solving",
+              "Creativity and Innovation",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Socio-Emotional Learning (SEL), respect for diverse backgrounds, anti-bias reflection, and shared Ghanaian national values across all classroom activities."
+          },
+          "teaching_resources": [
+            "Stationery",
+            "Projector",
+            "Computers/ laptops",
+            "Internet access",
+            "Standard textbooks"
+          ],
+          "content_standards": [
+            {
+              "code": "3.6.2.CS.1",
+              "description": "Demonstrate knowledge and understanding of entrepreneurial idea generation and implementation for nation building",
+              "indicators": [
+                {
+                  "code": "3.6.2.LI.1",
+                  "description": "Identify business opportunities emanating from societal problems in Ghana",
+                  "core_competencies": [
+                    "Entrepreneurial Literacy",
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Creativity and Innovation",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Project-Based Learning",
+                    "Mind Mapping",
+                    "Case Studies"
+                  ],
+                  "exemplars": [
+                    "Collaborative Learning; In mixed-ability groups, learners: discuss the entrepreneurial mindset; discuss case studies of successful entrepreneurs; identify market gaps and pain points; conduct market research and trend analysis to discover business opportunities",
+                    "Project-Based Learning; In mind mapping and concept visualization, learners analyse business opportunities in Ghana; In class presentations, learners discuss the divergent and convergent nature of their ideas and validate the ideas"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Project-Based Learning; In mind mapping and concept visualization, learners analyse business opportunities in Ghana; In class presentations, learners discuss the divergent and convergent nature of their ideas and validate the ideas"
+                  ],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.6.2.AS.1"
+                  }
+                },
+                {
+                  "code": "3.6.2.LI.2",
+                  "description": "Examine the key components of the implementation of an entrepreneurial idea",
+                  "core_competencies": [
+                    "Personal Development and Leadership",
+                    "Entrepreneurial Literacy",
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Creativity and Innovation",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Project-Based Learning",
+                    "Thought Shower",
+                    "Differentiated Task Groups"
+                  ],
+                  "exemplars": [
+                    "Collaborative/Project-Based Learning: In thought shower, learners discuss the components of entrepreneurial idea implementation plan; In mixed ability groups, learners develop a plan that outlines their business concept, goals, strategies, marketing, operations, financial projections and how they will execute their ideas; In differentiated task groups, learners choose a legal structure for their business (e.g., sole proprietorship, partnership, LLC etc.); Learners watch videos and discuss leadership and team management skills needed for the implementation of their ideas; In a mixed ability group, learners explore ethical and sustainable..."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Collaborative/Project-Based Learning: In thought shower, learners discuss the components of entrepreneurial idea implementation plan; In mixed ability groups, learners develop a plan that outlines their business concept, goals, strategies, marketing, operations, financial projections and how they will execute their ideas; In differentiated task groups, learners choose a legal structure for their business (e.g., sole proprietorship, partnership, LLC etc.); Learners watch videos and discuss leadership and team management skills needed for the implementation of their ideas; In a mixed ability group, learners explore ethical and sustainable business practices"
+                  ],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.6.2.AS.2"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "3.6.4",
+          "name": "Financial Literacy",
+          "learning_outcomes": [
+            {
+              "code": "3.6.4.LO.1",
+              "description": "Examine how to take control of personal finances and make sound financial choices",
+              "context": "Financial Literacy Skills: Learners develop research skills through finding information on consumer protection Critical Thinking Skills: Learners develop critical thinking skills as they create their personal budgets to achieving their financial goals Digital Literacy Skills: Learners develop digital literacy skills through: usage of financial apps and online calculators to track their personal expenses; the using Microsoft Excel to create their personal budgets Communication & Collaboration skills: Learners develop Communication skills as they effectively communicate their budget GESI: Learners, having experienced different pedagogical strategies, will: highlight gendered roles and activities by discussing how consumer protection influence the lives of women and men differently, considering access to resources; value and promote patriotism, national cohesion and justice in society SEL: Through different learning experiences and exposure, learner acknowledge the importance of personal interest and the interest of others National Values: Honesty; Truthfulness; Respect; Diversity",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking and Problem Solving",
+                "Digital Literacy",
+                "Financial Literacy",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, active, GESI- and SEL-responsive Social Studies instruction combining Talk for Learning, collaborative inquiry, role-play, virtual/field trips, project-based tasks, and differentiated support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking and Problem Solving",
+              "Digital Literacy",
+              "Financial Literacy",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Socio-Emotional Learning (SEL), respect for diverse backgrounds, anti-bias reflection, and shared Ghanaian national values across all classroom activities."
+          },
+          "teaching_resources": [
+            "Stationery",
+            "Microsoft Excel Software",
+            "Computers/ laptops",
+            "ICT laboratory",
+            "Internet access",
+            "Standard textbooks"
+          ],
+          "content_standards": [
+            {
+              "code": "3.6.4.CS.1",
+              "description": "Demonstrate knowledge and understanding on how to take control of personal finances and make sound financial choices",
+              "indicators": [
+                {
+                  "code": "3.6.4.LI.1",
+                  "description": "Explain the concept of budgeting and its relevance to personal finance",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Digital Literacy",
+                    "Financial Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Role-Play / Drama"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning: In whole class discussions, learners discuss the concept of budgeting in relation to achieving financial goals Learners role-play the relevance of budgeting in achieving personal financial goals"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [],
+                    "tasks": [],
+                    "code": "3.6.4.AS.1"
+                  }
+                },
+                {
+                  "code": "3.6.6.LI.2",
+                  "description": "Create a personal budget based on income, expenses, and financial goals",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Digital Literacy",
+                    "Financial Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Technology-Based Learning: Learners utilize budgeting and personal finance apps, and digital tools to track their own expenses and create personal budgets Learners practice the use of Microsoft Excel to create their personal budget"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [],
+                    "tasks": [],
+                    "code": "3.6.6.AS.2"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "3.6.6",
+          "name": "Globalisation",
+          "learning_outcomes": [
+            {
+              "code": "3.6.6.LO.1",
+              "description": "Analyse globalisation and its impact on the growth and development of Ghana",
+              "context": "Collaboration: Learners collaborate to explore how individuals and nations become interdependent and receive feedback Communication: Learners share ideas orally, eg, through role-play, brainstorming, and group presentations for various assignments Creativity and Innovation: Learners develop independent, creative, and personalised approach to understanding interdependence Adaptability and Resourcefulness: Learners independently gather information, set criteria, select strategies, and evaluate outcomes for learning GESI: Learners, having experienced different pedagogical strategies, will: highlight gendered roles and activities by discussing how consumer protection influence the lives of women and men differently, considering access to resources; value and promote patriotism, national cohesion and justice in society; interrogate and eradicate their stereotypes and biases SEL: Through different learning experiences and exposure, learners the importance of personal interest and the interest of others National Values: Honesty; Truthfulness; Respect; Diversity; Tolerance; Friendliness; Open mindedness; Patience",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Creativity and Innovation",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, active, GESI- and SEL-responsive Social Studies instruction combining Talk for Learning, collaborative inquiry, role-play, virtual/field trips, project-based tasks, and differentiated support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Creativity and Innovation",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Socio-Emotional Learning (SEL), respect for diverse backgrounds, anti-bias reflection, and shared Ghanaian national values across all classroom activities."
+          },
+          "teaching_resources": [
+            "Standard textbooks",
+            "Stationery",
+            "Projector",
+            "Computer/Laptops",
+            "Internet access"
+          ],
+          "content_standards": [
+            {
+              "code": "3.6.6.CS.1",
+              "description": "Demonstrate knowledge and understanding of globalisation and its impact on the growth and development of Ghana",
+              "indicators": [
+                {
+                  "code": "3.6.6.LI.1",
+                  "description": "Explain globalisation and its relevance to national development",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity and Innovation",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Thought Shower",
+                    "Socratic Seminar"
+                  ],
+                  "exemplars": [
+                    "Initiate Talk for Learning: In a thought shower activity, learners explain the concept of globalisation, highlighting its significance in the context of individuals and nations",
+                    "Talk for Learning: In a Socratic seminar strategy, learners discuss the opportunities created by globalisation and explore how individuals and nations are connected; In groups, learners discuss specific global issues and how the issues impact on Ghana’s development"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.6.6.AS.1"
+                  }
+                },
+                {
+                  "code": "3.6.6.LI.2",
+                  "description": "Discuss how the benefits of globalisation can be maximised for Ghana’s development",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity and Innovation",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Initiating Talk for Learning",
+                    "Talk for Learning",
+                    "Think-Pair-Share"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning: In a whole class discussion, learners talk about opportunities and challenges of globalisation",
+                    "Initiating talk for learning and talk for learning: Through think-pair-share, learners discuss the benefits Ghana derives from globalisation; In small groups, learners discuss ways Ghana maximises the benefits, considering factors such as economic competitiveness, cultural preservation, and sustainable development"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "3.6.6.AS.2"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

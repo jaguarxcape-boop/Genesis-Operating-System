@@ -1,0 +1,656 @@
+{
+  "subject": "Ghanaian Language",
+  "level": "JHS 2",
+  "country": "Ghana",
+  "curriculum_framework": "Common Core Programme (CCP)",
+  "strands": [
+    {
+      "code": "B8.1",
+      "name": "CUSTOMS AND INSTITUTIONS",
+      "sub_strands": [
+        {
+          "code": "B8.1.1",
+          "name": "RITES OF PASSAGE: PUBERTY RITES",
+          "content_standards": [
+            {
+              "code": "B8.1.1.1",
+              "description": "Demonstrate understanding of how puberty rites are performed in their linguistic community, its significance and compare with other cultures of Ghana",
+              "indicators": [
+                {
+                  "code": "B8.1.1.1.1",
+                  "description": "Identify the processes involved in performing puberty rites in your culture.",
+                  "core_competencies": [
+                    "CC 7.4: Identify underlying themes, implications and issues when listening.",
+                    "CG 5.1: Show a strong sense of belongingness to one’s culture."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explain what puberty rites are.",
+                    "Talk about the items needed for the performance of puberty rites among their people and their significance.",
+                    "Discuss the processes involved in performing puberty rites for boys/girls among their people.",
+                    "Read and discuss a two-hundred-word passage on puberty rites.",
+                    "Explain the significance of puberty rites.",
+                    "Role play a puberty rite activity."
+                  ],
+                  "nb_alerts": [
+                    "NB: The facilitator should ensure equal participation of ALL learners."
+                  ],
+                  "projects": []
+                },
+                {
+                  "code": "B8.1.1.1.2",
+                  "description": "Compare and contrast the processes involved in performing puberty rites in their culture to other cultures of Ghana.",
+                  "core_competencies": [
+                    "CC 7.4: Identify underlying themes, implications and issues when listening.",
+                    "CG 5.3: Develop and express respect, recognition and appreciation of others’ culture."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Discuss the similarities in the performance of puberty rites among their people and those of other Ghanaian cultures.",
+                    "Discuss the differences in the performance of puberty rites among their people and those of other Ghanaian cultures.",
+                    "Write the summary of the similarities and differences."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B8.1.1.1.3",
+                  "description": "Discuss the changes that have occurred in puberty rites performance over time.",
+                  "core_competencies": [
+                    "CC 7.4: Identify underlying themes, implications and issues when listening.",
+                    "CG 5.5: Adjust to the demands of customs, traditions, values and attitudes of society."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Assess the current ways puberty rites are performed among his/her people.",
+                    "Compare the contemporary ways to the traditional ways by which your people were performing puberty rites. E.g. i. It is now done by the church. ii. Duration for the rites has changed. iii. Done for all ages.",
+                    "Identify the threats to puberty rites in contemporary times. E.g.: technology, migration, education and religion."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B8.1.2",
+          "name": "NAMING SYSTEMS — FAMILY NAMES, KINSHIP TERMS, PROVERBIAL AND INSINUATION NAMES",
+          "content_standards": [
+            {
+              "code": "B8.1.2.1",
+              "description": "Recognise and understand family names, kinship terms and proverbial and insinuation names.",
+              "indicators": [
+                {
+                  "code": "B8.1.2.1.1",
+                  "description": "Discuss the sources of family names in your language and use them appropriately.",
+                  "core_competencies": [
+                    "CC 9.1: Demonstrate behaviour and skills of working towards group goals.",
+                    "CG 5.4: Develop and exhibit the sense of cultural identity."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Read a text on names and their sources.",
+                    "Mention family names and their sources. E.g. clan, grand and great-grand parents, etc.",
+                    "Discuss the importance of family names.",
+                    "Make a documentation on family names for male and female and indicate their sources."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B8.1.2.1.2",
+                  "description": "Examine kinship terms in their community.",
+                  "core_competencies": [
+                    "CC 9.1: Demonstrate behaviour and skills of working towards group goals.",
+                    "CG 5.4: Develop and exhibit the sense of cultural identity."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Read a passage (200 words) on kinship terms.",
+                    "Cite the kinship terms that are used to address your family members. E.g. father, mother, uncle, aunt, niece, nephew, grandparents, etc.",
+                    "Discuss and document the importance of kinship terms."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B8.1.2.1.3",
+                  "description": "State and discuss the effects of the modern trends of naming on family names and kinship terms.",
+                  "core_competencies": [
+                    "CC 9.1: Demonstrate behaviour and skills of working towards group goals.",
+                    "CG 5.5: Adjust to the demands of customs, traditions, values and attitudes of society."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Identify and talk about modern ways of naming babies among your people. E.g. i. Naming is done after anybody instead of from the family line/lineage. ii. Naming from other cultures. iii. Giving Christian/Muslim names instead of names from the family lineage, etc.",
+                    "Explain how the modern ways of naming affect the family names among your people. E.g. i. Loss of identity. ii. Belittling the indigenous culture."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B8.1.2.1.4",
+                  "description": "Discuss proverbial and insinuation names.",
+                  "core_competencies": [
+                    "CC 9.1: Demonstrate behaviour and skills of working towards group goals.",
+                    "CG 5.5: Adjust to the demands of customs, traditions, values and attitudes of society."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explain proverbial and insinuation names.",
+                    "Discuss the characteristics of proverbial and insinuation names. E.g. they are one-word names that represent whole sentences.",
+                    "Identify situations that lead to proverbial and insinuation names. E.g. to cast insinuations; to show appreciation.",
+                    "Give examples of proverbial and insinuation names used among your people. E.g. Akan: Obimpɛ, Obinim."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B8.1.2.1.5",
+                  "description": "Explore and discuss appellations that go with names.",
+                  "core_competencies": [
+                    "CC 9.1: Demonstrate behaviour and skills of working towards group goals.",
+                    "CG 5.5: Adjust to the demands of customs, traditions, values and attitudes of society."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explain appellation.",
+                    "Give examples of day names and their appellations. E.g. Akan — Male: Kwadwo - Okoto; Female: Adwoa - Badwo.",
+                    "Identify and discuss appellations that go with family and other names where applicable. E.g. Akan — Name: Asante; Appellation: Korɔbea."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B8.1.3",
+          "name": "THE CLAN SYSTEM",
+          "content_standards": [
+            {
+              "code": "B8.1.3.1",
+              "description": "Exhibit knowledge of the clan system in their locality by discussing the importance and threats to the clan systems",
+              "indicators": [
+                {
+                  "code": "B8.1.3.1.1",
+                  "description": "Discuss the importance and threats to the clan system.",
+                  "core_competencies": [
+                    "CC 9.1: Demonstrate behaviour and skills of working towards group goals.",
+                    "CG 5.4: Develop and exhibit the sense of cultural identity."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Read and discuss a passage on clan system of their culture.",
+                    "Discuss and write the importance of the clan system of their culture.",
+                    "Discuss the threats to the clan system."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B8.1.4",
+          "name": "CHIEFTAINCY: DESTOOLMENT",
+          "content_standards": [
+            {
+              "code": "B8.1.4.1",
+              "description": "Discuss the processes involved in the destooling/deskinning of a chief or queenmother.",
+              "indicators": [
+                {
+                  "code": "B8.1.4.1.1",
+                  "description": "Examine some behaviours that can lead to the destoolment/deskinment of chiefs and queenmothers.",
+                  "core_competencies": [
+                    "CC 9.1: Demonstrate behaviour and skills of working towards group goals.",
+                    "CG 5.4: Develop and exhibit the sense of cultural identity."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Read and discuss a text on destoolment/deskinment in their traditional area.",
+                    "Examine and write behaviours that lead to the destoolment/deskinment of a chief or queenmother among their people. E.g. i. Misuse of property of the people. ii. Disrespect for kingmakers and subjects. iii. Neglect/abuse of tradition."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B8.1.4.1.2",
+                  "description": "Discuss the processes involved in the destoolment/deskinment of a chief or a queenmother.",
+                  "core_competencies": [
+                    "CC 9.1: Demonstrate behaviour and skills of working towards group goals.",
+                    "CG 5.5: Adjust to the demands of customs, traditions, values and attitudes of society."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Examine and write the process of destooling/deskinning a chief and queenmother among their people. E.g. i. Complaints by subjects. ii. Cautioning by kingmaker. iii. Summoning the chief/queenmother for arbitration, etc.",
+                    "Write the advantages and disadvantages of destoolment/deskinment.",
+                    "Role play destoolment/deskinment of a chief among their people."
+                  ],
+                  "nb_alerts": [
+                    "NB: The processes involved differ from culture to culture."
+                  ],
+                  "projects": []
+                },
+                {
+                  "code": "B8.1.4.1.3",
+                  "description": "Compare and contrast the destoolment/deskinment processes among their people and other cultures of Ghana.",
+                  "core_competencies": [
+                    "CC 7.4: Identify underlying themes, implications and issues when listening.",
+                    "CG 5.3: Develop and express respect, recognition and appreciation of others’ cultures."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Discuss and write the similarities and differences of the destoolment/deskinment process of your people and that of other Ghanaian cultures.",
+                    "Write the similarities and differences."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B8.2",
+      "name": "LISTENING AND SPEAKING",
+      "sub_strands": [
+        {
+          "code": "B8.2.1",
+          "name": "CONVERSATION/EVERYDAY DISCOURSE",
+          "content_standards": [
+            {
+              "code": "B8.2.1.1",
+              "description": "Demonstrate knowledge of presentational skills in listening, following daily conversation, speaking clearly and explaining ideas",
+              "indicators": [
+                {
+                  "code": "B8.2.1.1.1",
+                  "description": "Develop and modify their language in narrating some selected daily activities.",
+                  "core_competencies": [
+                    "CC 8.1: Speak clearly and explain ideas. Share a narrative or extended answer while speaking to a group."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Narrate what you do at home every Saturday.",
+                    "Describe what you saw on your last visit to a market.",
+                    "Draw and discuss a scenery on a given topic (e.g.: fishing, farming, weaving, etc.).",
+                    "Describe a visit to a hospital.",
+                    "Describe a scene at a lorry station."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B8.2.2",
+          "name": "LISTENING COMPREHENSION",
+          "content_standards": [
+            {
+              "code": "B8.2.2.1",
+              "description": "Demonstrate the ability to listen to extended reading and identify key information",
+              "indicators": [
+                {
+                  "code": "B8.2.2.1.1",
+                  "description": "Listen to a level-appropriate dialogue attentively and identify key information.",
+                  "core_competencies": [
+                    "CC 7.4: Identify underlying themes, implications and issues when listening."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Listen to and note important issues in a dialogue e.g. message, mood, tone.",
+                    "Listen and compare the issues noted in the dialogue with peers."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B8.2.2.1.2",
+                  "description": "Listen to and discuss the ideas and share opinions from a level-appropriate text.",
+                  "core_competencies": [
+                    "CC 7.4: Identify underlying themes, implications and issues when listening."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Listen and write down key information from texts/talk shows/news.",
+                    "Discuss the key information from texts and add opinions."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B8.2.4",
+          "name": "TONE",
+          "content_standards": [
+            {
+              "code": "B8.2.4.1",
+              "description": "Recognise changes in meaning due to tone contrast",
+              "indicators": [
+                {
+                  "code": "B8.2.4.1.1",
+                  "description": "Establish the meaning of words when the tone on the syllables in a word changes.",
+                  "core_competencies": [
+                    "CC 7.4: Identify underlying themes, implications and issues when listening.",
+                    "CC 7.1: Identify words or sentences in context appropriately."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Pronounce words with high tone.",
+                    "Pronounce words with mid-tone (where applicable).",
+                    "Pronounce words with low tone.",
+                    "Read same words with different tone in context.",
+                    "State the differences of those words as used in context."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B8.2.6",
+          "name": "PRESENTATION — EVERYDAY EXPERIENCE",
+          "content_standards": [
+            {
+              "code": "B8.2.6.1",
+              "description": "Demonstrate knowledge of presentational skills in listening, following daily conversation, speaking clearly and explaining ideas",
+              "indicators": [
+                {
+                  "code": "B8.2.6.1.1",
+                  "description": "Develop and modify their language in narrating some selected daily activities.",
+                  "core_competencies": [
+                    "CC 8.1: Speak clearly and explain ideas. Share a narrative or extended answer while speaking to a group."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Narrate what you do at home every Saturday.",
+                    "Describe what you saw on your last visit to a market.",
+                    "Draw and discuss a scenery on a given topic (e.g.: fishing, farming, weaving, etc.).",
+                    "Describe a visit to the hospital.",
+                    "Describe a scene at a lorry station."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B8.3",
+      "name": "READING",
+      "sub_strands": [
+        {
+          "code": "B8.3.1",
+          "name": "READING",
+          "content_standards": [
+            {
+              "code": "B8.3.1.1",
+              "description": "Understand the main ideas and supporting points in texts",
+              "indicators": [
+                {
+                  "code": "B8.3.1.1.1",
+                  "description": "Understand the main ideas and supporting points in a range of extended texts on familiar and unfamiliar topics.",
+                  "core_competencies": [
+                    "CC 8.3: Apply appropriate diction and structure sentences correctly for narrative, persuasive, imaginative and expository purposes."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Read a three-paragraph passage from different subject areas (Science, Social Studies, RME, ICT, etc.) and answer questions to identify specific information and details."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B8.3.1.1.2",
+                  "description": "Summarise long passages read.",
+                  "core_competencies": [
+                    "CC 8.5: Vary the level of detail and the language used when presenting to make it appropriate to the audience."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Read longer texts and summarise main and supporting ideas."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B8.3.2",
+          "name": "TRANSLATION",
+          "content_standards": [
+            {
+              "code": "B8.3.2.1",
+              "description": "Demonstrate knowledge of translating words, phrases and sentences.",
+              "indicators": [
+                {
+                  "code": "B8.3.2.1.1",
+                  "description": "Establish the meaning of words, phrases and sentences in their various languages.",
+                  "core_competencies": [
+                    "CC 8.3: Apply appropriate diction and structure sentences correctly for narrative, persuasive, imaginative and expository purposes."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Translate given words, phrases and sentences from source language to target language."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B8.4",
+      "name": "LANGUAGE AND USAGE",
+      "sub_strands": [
+        {
+          "code": "B8.4.2",
+          "name": "INTEGRATING GRAMMAR IN WRITTEN LANGUAGE (USE OF NOUNS, PRONOUNS AND ADJECTIVES)",
+          "content_standards": [
+            {
+              "code": "B8.4.2.1",
+              "description": "Demonstrate knowledge and understanding of nouns, pronouns and adjectives.",
+              "indicators": [
+                {
+                  "code": "B8.4.2.1.1",
+                  "description": "Explore the use of nouns and pronouns in an increasing range of texts and classify them.",
+                  "core_competencies": [
+                    "CC 8.2: Explain ideas in a clear order with relevant detail, using correct construction and structure of speech."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Write down nouns and pronouns in their language.",
+                    "Classify nouns under the various types (abstract, concrete, countable and uncountable).",
+                    "Construct compound sentences with nouns and pronouns in speech and in texts.",
+                    "Replace nouns with the appropriate pronouns in a given text."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B8.4.2.1.2",
+                  "description": "Determine and categorise adjectives under size, colour, shape, quantity, etc. in their language.",
+                  "core_competencies": [
+                    "CC 8.2: Explain ideas in a clear order with relevant detail, using correct construction and structure of speech."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Determine the role of an adjective in a variety of texts.",
+                    "Identify and classify adjectives in a given text."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B8.4.3",
+          "name": "INTEGRATING GRAMMAR IN WRITTEN LANGUAGE (VERBS, ADVERBS AND CONJUNCTIONS)",
+          "content_standards": [
+            {
+              "code": "B8.4.3.1",
+              "description": "Demonstrate knowledge and understanding of verbs, adverb, conjunctions.",
+              "indicators": [
+                {
+                  "code": "B8.4.3.1.1",
+                  "description": "Recognise and use the tense and aspectual (habitual, progressive, future) forms of verbs in sentences.",
+                  "core_competencies": [
+                    "CC 8.2: Explain ideas in a clear order with relevant detail, using correct construction and structure of speech."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Identify the types of tense and aspectual forms in their language.",
+                    "Form sentences with the various types of tense and aspectual forms."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B8.4.3.1.2",
+                  "description": "Identify and use adverbs appropriately in sentences.",
+                  "core_competencies": [
+                    "CC 8.2: Explain ideas in a clear order with relevant detail, using correct construction and structure of speech."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Determine the functions of adverbs in sentences.",
+                    "Identify and classify adverbs in a given text.",
+                    "Construct compound sentences using adverbs."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B8.4.3.1.3",
+                  "description": "Identify and use conjunctions in an increasing range of texts appropriately and correctly.",
+                  "core_competencies": [
+                    "CC 8.2: Explain ideas in a clear order with relevant detail, using correct construction and structure of speech."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Use appropriate conjunctions to link simple and compound sentences in texts."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B8.5",
+      "name": "COMPOSITION WRITING",
+      "sub_strands": [
+        {
+          "code": "B8.5.1",
+          "name": "STRUCTURE AND ORGANISE IDEAS IN COMPOSITION WRITING",
+          "content_standards": [
+            {
+              "code": "B8.5.1.1",
+              "description": "Demonstrate knowledge and understanding in the ability to write meaningful compositions on the various text types (persuasive/argumentative writing, informative/academic/expository and letter writing).",
+              "indicators": [
+                {
+                  "code": "B8.5.1.1.1",
+                  "description": "Develop coherent essays using the features of given text types.",
+                  "core_competencies": [
+                    "CC 8.3: Apply appropriate diction and structure sentences correctly for narrative, persuasive, imaginative and expository purposes."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Discuss the features of persuasive/argumentative writing, informative/academic/expository and letter writing.",
+                    "Write a composition on a topic on the text types above."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B8.6",
+      "name": "LITERATURE",
+      "sub_strands": [
+        {
+          "code": "B8.6.1",
+          "name": "PROVERBS, IDIOMS, PROSE, DRAMA, POETRY",
+          "content_standards": [
+            {
+              "code": "B8.6.1.1",
+              "description": "Demonstrate knowledge and understanding of proverbs and idioms.",
+              "indicators": [
+                {
+                  "code": "B8.6.1.1.1",
+                  "description": "Discuss the features of proverbs and idioms.",
+                  "core_competencies": [
+                    "CC 9.1: Demonstrate behaviour and skills of working towards group goals.",
+                    "CG 5.5: Adjust to the demands of customs, traditions, values and attitudes of society."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Describe the features of proverbs and idioms and give examples of each.",
+                    "Identify and interpret proverbs and idioms in your language.",
+                    "State the occasions and situations in which the given proverbs and idioms are used.",
+                    "State the importance of proverbs and idioms."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B8.6.1.2",
+              "description": "Demonstrate knowledge and understanding in the use of language in prose, poetry and drama texts.",
+              "indicators": [
+                {
+                  "code": "B8.6.1.2.1",
+                  "description": "Discuss how writers use language to create effect in prose, poetry and drama.",
+                  "core_competencies": [
+                    "CC 9.1: Demonstrate behaviour and skills of working towards group goals.",
+                    "CG 5.5: Adjust to the demands of customs, traditions, values and attitudes of society."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Discuss how writers use language to create character in prose, poetry and drama texts, giving examples from the text.",
+                    "Explore ways in which writers use a wide range of literary devices (simile, metaphor, repetition, idioms and proverbs) in a range of prose, poetry and drama texts.",
+                    "Discuss the ways writers use language to create settings for different effects in prose, poetry and drama.",
+                    "Discuss how writers use language to create mood and tone in prose, poetry and drama.",
+                    "Discuss the ways writers structure texts in prose, poetry and drama."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

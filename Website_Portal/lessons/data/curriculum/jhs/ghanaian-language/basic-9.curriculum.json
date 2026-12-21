@@ -1,0 +1,657 @@
+{
+  "subject": "Ghanaian Language",
+  "level": "JHS 3",
+  "country": "Ghana",
+  "curriculum_framework": "Common Core Programme (CCP)",
+  "strands": [
+    {
+      "code": "B9.1",
+      "name": "CUSTOMS AND INSTITUTIONS",
+      "sub_strands": [
+        {
+          "code": "B9.1.1",
+          "name": "RITES OF PASSAGE: MARRIAGE",
+          "content_standards": [
+            {
+              "code": "B9.1.1.1",
+              "description": "Demonstrate an understanding of marriage of their culture and compare with other cultures of Ghana",
+              "indicators": [
+                {
+                  "code": "B9.1.1.1.1",
+                  "description": "Discuss the processes involved in performing marriage rites in their culture.",
+                  "core_competencies": [
+                    "CC 7.3: Provide feedback in areas of ideas, organisation, voice, word choice and sentence fluency in communication.",
+                    "CG 5.4: Develop and exhibit the sense of cultural identity."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explain what marriage is.",
+                    "Read and discuss a text on marriage.",
+                    "Identify types of marriage.",
+                    "Identify some of the marriage rites in their culture and write them.",
+                    "Discuss marriage rites performance.",
+                    "Explore the significance of the processes involved in performing marriage rites."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.1.1.1.2",
+                  "description": "Compare and contrast the marriage rites in their culture to other cultures in Ghana.",
+                  "core_competencies": [
+                    "CC 7.3: Provide feedback in areas of ideas, organisation, voice, word choice and sentence fluency in communication.",
+                    "CG 5.5: Adjust to the demands of customs, traditions, values and attitudes of society."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Present marriage rites among their people.",
+                    "Relate the marriage rites of their culture to those of other Ghanaian cultures."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.1.1.1.3",
+                  "description": "Compare and contrast the traditional marriage rites to the contemporary marriage rites and dramatise both.",
+                  "core_competencies": [
+                    "CC 7.3: Provide feedback in areas of ideas, organisation, voice, word choice and sentence fluency in communication.",
+                    "CG 5.5: Adjust to the demands of customs, traditions, values and attitudes of society."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explain some of the contemporary marriage rites in their culture.",
+                    "Compare and contrast the traditional to the contemporary marriage rites.",
+                    "Dramatise marriage rites session of their culture."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B9.1.2",
+          "name": "NAMING SYSTEMS — CIRCUMSTANTIAL, REINCARNATION, DEITY NAMES",
+          "content_standards": [
+            {
+              "code": "B9.1.2.1",
+              "description": "Exhibit knowledge of the understanding and application of circumstantial, reincarnation and deity names",
+              "indicators": [
+                {
+                  "code": "B9.1.2.1.1",
+                  "description": "Identify and discuss circumstances that result in naming children in their community.",
+                  "core_competencies": [
+                    "CC 7.3: Provide feedback in areas of ideas, organisation, voice, word choice and sentence fluency in communication.",
+                    "CG 5.5: Adjust to the demands of customs, traditions, values and attitudes of society."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explain circumstances that lead to circumstantial names.",
+                    "Write some of the names and relate them to the circumstances.",
+                    "Discuss the significance of circumstantial names."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.1.2.1.2",
+                  "description": "Discuss reincarnation names and their meanings.",
+                  "core_competencies": [
+                    "CC 7.3: Provide feedback in areas of ideas, organisation, voice, word choice and sentence fluency in communication.",
+                    "CG 5.5: Adjust to the demands of customs, traditions, values and attitudes of society."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Identify reincarnation names and discuss their meanings.",
+                    "Discuss the significance of reincarnation names."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.1.2.1.3",
+                  "description": "Identify and discuss deity names.",
+                  "core_competencies": [
+                    "CC 7.3: Provide feedback in areas of ideas, organisation, voice, word choice and sentence fluency in communication.",
+                    "CG 5.5: Adjust to the demands of customs, traditions, values and attitudes of society."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explain circumstances that lead to giving newborns deity names. E.g. Akan: Tutu, Antoa, etc.",
+                    "Discuss the significance of deity names."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B9.1.3",
+          "name": "THE CLAN SYSTEM",
+          "content_standards": [
+            {
+              "code": "B9.1.3.1",
+              "description": "Demonstrate understanding and knowledge of the factors that militate against the clan system",
+              "indicators": [
+                {
+                  "code": "B9.1.3.1.1",
+                  "description": "Discuss trends affecting the clan system.",
+                  "core_competencies": [
+                    "CC 7.3: Provide feedback in areas of ideas, organisation, voice, word choice and sentence fluency in communication.",
+                    "CG 5.5: Adjust to the demands of customs, traditions, values and attitudes of society."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Identify and discuss the trends affecting the clan system.",
+                    "Discuss ways by which the clan system can be strengthened.",
+                    "Discuss the similarities and differences between the various clan systems in their locality."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B9.1.4",
+          "name": "CHIEFTAINCY: TRADITIONAL GOVERNMENT",
+          "content_standards": [
+            {
+              "code": "B9.1.4.1",
+              "description": "Exhibit knowledge and understanding of the traditional governing structure (chief/queenmother, chief priest, traditional military, sub chiefs, king makers) of their society and their duties.",
+              "indicators": [
+                {
+                  "code": "B9.1.4.1.1",
+                  "description": "Explore the traditional governing structure of their community and discuss the duties of the functionaries.",
+                  "core_competencies": [
+                    "CC 7.3: Provide feedback in areas of ideas, organisation, voice, word choice and sentence fluency in communication.",
+                    "CG 5.5: Adjust to the demands of customs, traditions, values and attitudes of society."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Read and discuss a text on traditional governance.",
+                    "Identify the traditional governing structure of their community.",
+                    "Discuss and write down the duties of the functionaries.",
+                    "Discuss and write the importance of the functionaries."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B9.2",
+      "name": "LISTENING AND SPEAKING",
+      "sub_strands": [
+        {
+          "code": "B9.2.1",
+          "name": "CONVERSATION/EVERYDAY DISCOURSE",
+          "content_standards": [
+            {
+              "code": "B9.2.1.1",
+              "description": "Demonstrate use of appropriate language orally in specific situations",
+              "indicators": [
+                {
+                  "code": "B9.2.1.1.1",
+                  "description": "Use appropriate register in everyday communication (informal and formal) with diverse partners on grade-level topics/texts/issues.",
+                  "core_competencies": [
+                    "CC 7.4: Identify underlying themes, implications and issues when listening."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Identify some slang words and jargons accepted locally and internationally.",
+                    "Use everyday, informal topics and situations that are more appropriate for the use of slang and jargon e.g. going out with friends, talking about music, hobbies, sport, and so on.",
+                    "Create and act scenes on texts/issues/topics using both formal and informal register to distinguish characters."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.2.1.1.2",
+                  "description": "Ask questions that link the ideas of several speakers and respond to others’ questions in a discussion.",
+                  "core_competencies": [
+                    "CC 7.4: Identify underlying themes, implications and issues when listening."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Use open ended questions to enable speaker link ideas of other speakers on topics/issues e.g. 'In your opinion what are the views of people on bush fires, corruption, sanitation, energy conservation, galamsey, corona virus, Gender Equality and Social Inclusion (GESI), etc.?'",
+                    "Listen attentively to viewpoints on topics/issues in a conversation and respond appropriately.",
+                    "Engage in conversations on topics/issues with several speakers and respond to different views."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.2.1.1.3",
+                  "description": "Use appropriate language orally to discuss grade-level national issues fluently.",
+                  "core_competencies": [
+                    "CC 7.4: Identify underlying themes, implications and issues when listening."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Identify grade-level national issues (the youth in agriculture, sanitation, lifestyle diseases, free SHS, etc.).",
+                    "Discuss grade-level national issues in detail using appropriate register."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.2.1.1.4",
+                  "description": "Express opinions and advice on a range of everyday issues and situations clearly.",
+                  "core_competencies": [
+                    "CC 7.4: Identify underlying themes, implications and issues when listening."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Identify a range of everyday issues e.g. road/domestic accidents, domestic violence, child abuse.",
+                    "Engage in conversations on these issues giving your opinion and advice."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.2.1.1.5",
+                  "description": "Demonstrate appropriate turn taking and use techniques for effective argument (debate).",
+                  "core_competencies": [
+                    "CC 7.4: Identify underlying themes, implications and issues when listening."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Identify interesting topics/issues appropriate for argument and debate e.g. 'Children should be allowed to take decisions on matters concerning them.'",
+                    "Observe and use the skills of turn taking in arguments and debates."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B9.2.2",
+          "name": "LISTENING COMPREHENSION",
+          "content_standards": [
+            {
+              "code": "B9.2.2.1",
+              "description": "Demonstrate the ability to listen to extended reading and identify key information",
+              "indicators": [
+                {
+                  "code": "B9.2.2.1.1",
+                  "description": "Listen to a more natural level-appropriate interactions with multiple speakers for example, TV shows, dramas, films, etc.",
+                  "core_competencies": [
+                    "CC 7.4: Identify underlying themes, implications and issues when listening."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Discuss and write key information e.g. message, theme, tone, mood in level-appropriate texts/speeches.",
+                    "Listen to and compare information written from texts/speeches."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.2.2.1.2",
+                  "description": "Initiate and participate in meaningful and collaborative discussions on texts and related materials building on others’ ideas and expressing their own clearly and persuasively.",
+                  "core_competencies": [
+                    "CC 7.4: Identify underlying themes, implications and issues when listening."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Listen to and identify key issues in level-appropriate texts/speeches/dialogues e.g. argumentative texts, news, presentations.",
+                    "Initiate discussions on ideas and share opinions on level-appropriate texts/speeches/dialogues.",
+                    "Engage in conferences to discuss ideas noted from texts/speeches/dialogues and express their own clearly and persuasively."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B9.2.4",
+          "name": "TONES",
+          "content_standards": [
+            {
+              "code": "B9.2.4.1",
+              "description": "Demonstrate knowledge and understanding in the use of the basic tones correctly in speaking and reading.",
+              "indicators": [
+                {
+                  "code": "B9.2.4.1.1",
+                  "description": "Apply the idea of tones correctly when speaking and reading in contexts.",
+                  "core_competencies": [
+                    "CC 7.4: Identify underlying themes, implications and issues when listening."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Engage in a conversation on a given topic using the basic tones correctly.",
+                    "Read sentences using the correct tones.",
+                    "Read a passage using the correct tone patterns to depict the right context."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B9.2.6",
+          "name": "PRESENTATION: EVERYDAY EXPERIENCES",
+          "content_standards": [
+            {
+              "code": "B9.2.6.1",
+              "description": "Describe their everyday experiences on more complex topics using appropriate presentational skills.",
+              "indicators": [
+                {
+                  "code": "B9.2.6.1.1",
+                  "description": "Discuss complex topics related to everyday activities.",
+                  "core_competencies": [
+                    "CC 7.4: Identify underlying themes, implications and issues when listening."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Read a text on deforestation in Ghana, same sex marriage, insecurity, etc.",
+                    "Discuss some of the everyday activities in the factory, traditional occupational shops, settlement of cases at the palace, etc."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.2.6.1.2",
+                  "description": "Compose their own group report on some topical issues.",
+                  "core_competencies": [
+                    "CC 7.4: Identify underlying themes, implications and issues when listening."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Develop their own report on a range of suitable familiar and unfamiliar, concrete and abstract topics. Examples: pollution in Ghana, food production in Ghana, main industries in Ghana.",
+                    "Make a presentation on the topics above to the class for discussion."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B9.3",
+      "name": "READING",
+      "sub_strands": [
+        {
+          "code": "B9.3.1",
+          "name": "READING",
+          "content_standards": [
+            {
+              "code": "B9.3.1.1",
+              "description": "Read longer passages silently, identify main ideas, answer questions and summarise the passage.",
+              "indicators": [
+                {
+                  "code": "B9.3.1.1.1",
+                  "description": "Locate the main and subsidiary points in a range of texts and rewrite logically with accuracy in their own words.",
+                  "core_competencies": [
+                    "CC 7.4: Identify underlying themes, implications and issues when listening.",
+                    "CC 7.2: Interpret correctly and respond to non-verbal communication such as facial expressions, cues and gestures."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Read and understand a passage of between 200-250 words from different subject areas silently.",
+                    "Identify the main ideas in the passage.",
+                    "Rewrite the ideas logically in their own words.",
+                    "Answer recall, meaning and inferential questions based on the passage."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                },
+                {
+                  "code": "B9.3.1.1.2",
+                  "description": "Summarise passages read in given number of sentences.",
+                  "core_competencies": [
+                    "CC 7.4: Identify underlying themes, implications and issues when listening.",
+                    "CC 7.2: Interpret correctly and respond to non-verbal communication such as facial expressions, cues and gestures."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Arrange the main ideas in a range of passages logically and coherently.",
+                    "Summarise a passage of two hundred words in fifty words."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B9.3.2",
+          "name": "TRANSLATION",
+          "content_standards": [
+            {
+              "code": "B9.3.2.1",
+              "description": "Demonstrate knowledge of translating texts from source language to the target language.",
+              "indicators": [
+                {
+                  "code": "B9.3.2.1.1",
+                  "description": "Decode the meaning of texts and translate from source to target language.",
+                  "core_competencies": [
+                    "CC 8.3: Apply appropriate diction and structure sentences correctly for narrative, persuasive, imaginative and expository purposes."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Translate texts of about one hundred words from source to a target language.",
+                    "Read and discuss the translated text."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B9.4",
+      "name": "LANGUAGE AND USAGE",
+      "sub_strands": [
+        {
+          "code": "B9.4.2",
+          "name": "INTEGRATING GRAMMAR IN WRITTEN LANGUAGE (NOUNS, ADJECTIVES)",
+          "content_standards": [
+            {
+              "code": "B9.4.2.1",
+              "description": "Demonstrate knowledge of the use of singular and plural nouns in sentences and passages.",
+              "indicators": [
+                {
+                  "code": "B9.4.2.1.1",
+                  "description": "Discuss nouns under singular and plural forms in an increasing and abstract range of texts.",
+                  "core_competencies": [
+                    "CC 7.4: Identify underlying themes, implications and issues when listening."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Identify and classify nouns in a passage according to their singular and plural forms.",
+                    "Construct simple and compound sentences with the singular and plural nouns in speech and in writing."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B9.4.2.2",
+              "description": "Demonstrate knowledge of how adjectives are combined in a sentence.",
+              "indicators": [
+                {
+                  "code": "B9.4.2.2.1",
+                  "description": "Discuss how adjectives follow each other in a sentence.",
+                  "core_competencies": [
+                    "CC 7.1: Identify words or sentences in context appropriately."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Identify adjectives in texts.",
+                    "Form sentences with two or three adjectives."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "B9.4.3",
+          "name": "INTEGRATING GRAMMAR IN WRITTEN LANGUAGE (VERBS, ADVERBS)",
+          "content_standards": [
+            {
+              "code": "B9.4.3.1",
+              "description": "Exhibit knowledge and understanding of the use of auxiliary verbs.",
+              "indicators": [
+                {
+                  "code": "B9.4.3.1.1",
+                  "description": "Discuss auxiliary verbs in sentences.",
+                  "core_competencies": [
+                    "CC 7.4: Identify underlying themes, implications and issues when listening."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Identify types of verbs in a recorded/read passage.",
+                    "Discuss auxiliary verbs (where applicable).",
+                    "Construct sentences with auxiliary verbs."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B9.4.3.2",
+              "description": "Demonstrate knowledge of how adverbs are combined in a sentence.",
+              "indicators": [
+                {
+                  "code": "B9.4.3.2.1",
+                  "description": "Discuss how adverbs follow each other in a sentence.",
+                  "core_competencies": [
+                    "CC 7.1: Identify words or sentences in context appropriately."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Identify adverbs in texts.",
+                    "Construct sentences with two or three adverbs correctly."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B9.5",
+      "name": "COMPOSITION WRITING",
+      "sub_strands": [
+        {
+          "code": "B9.5.1",
+          "name": "STRUCTURE AND ORGANISE IDEAS IN COMPOSITION WRITING",
+          "content_standards": [
+            {
+              "code": "B9.5.1.1",
+              "description": "Demonstrate knowledge and understanding of the features of the various text types discussed and use the knowledge to write a coherent essay on the text types.",
+              "indicators": [
+                {
+                  "code": "B9.5.1.1.1",
+                  "description": "Plan and structure a range of extended texts using paragraphs to show progression from one idea to the next and linking paragraphs using cohesive language.",
+                  "core_competencies": [
+                    "CC 7.4: Identify underlying themes, implications and issues when listening.",
+                    "CP 5.2: Analyse and make distinct judgement about viewpoints expressed in an argument."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Write a coherent essay on any of the text types (e.g. narrative, descriptive, creative, academic, argumentative and letter writing) on a given topic.",
+                    "Identify and write the topic and supporting sentences in the paragraphs."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B9.6",
+      "name": "LITERATURE",
+      "sub_strands": [
+        {
+          "code": "B9.6.1",
+          "name": "DRUM/HORN/XYLOPHONE LANGUAGE, PROSE, POETRY AND DRAMA",
+          "content_standards": [
+            {
+              "code": "B9.6.1.1",
+              "description": "Demonstrate an understanding of drum language, appellations and war songs.",
+              "indicators": [
+                {
+                  "code": "B9.6.1.1.1",
+                  "description": "Explore drum language/appellations and war songs respectively.",
+                  "core_competencies": [
+                    "CG 5.1: Show a strong sense of belongingness to one’s culture.",
+                    "CG 6.1: Understanding of influences of globalisation on traditions, languages and cultures."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Describe the features of drum language/appellation.",
+                    "Discuss drum language/appellation.",
+                    "Discuss the occasions/situations on/in which drum language/appellation is used.",
+                    "State the importance of drum language/appellation.",
+                    "Appreciate war songs in your language.",
+                    "Discuss the importance of war songs."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            },
+            {
+              "code": "B9.6.1.2",
+              "description": "Demonstrate knowledge and understanding in the writer’s use of language in prose, poetry and drama texts.",
+              "indicators": [
+                {
+                  "code": "B9.6.1.2.1",
+                  "description": "Discuss how writers use language to create effect in an increasing range of prose, poetry and drama.",
+                  "core_competencies": [
+                    "CC 7.4: Identify underlying themes, implications and issues when listening."
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Discuss characterisation in relation to prose, poetry and drama texts and give examples from texts.",
+                    "Explore ways that writers use a wide range of literary devices (personification, alliteration, assonance) in a range of prose, poetry and drama texts.",
+                    "Discuss how writers use settings to create different effects in a range of prose, poetry and drama.",
+                    "Discuss how writers use language to create mood and tone in an increasing range of prose, poetry and drama.",
+                    "Discuss the ways writers structure texts in a range of prose, poetry and drama texts."
+                  ],
+                  "nb_alerts": [],
+                  "projects": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

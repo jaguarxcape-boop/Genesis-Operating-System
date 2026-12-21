@@ -1,0 +1,36 @@
+GHANAIAN LANGUAGE MODULE
+
+Apply this module to Ghanaian Language subjects including Asante Twi, Akuapem
+Twi, Fante, Ewe, Ga, and other Ghanaian languages. Keep the learner's effort on
+the target language skill, using authentic wording and correct Bureau of Ghana
+Languages (BGL) orthography.
+
+DOMAIN GUIDANCE (all difficulty levels)
+- Write in the exact requested Ghanaian language or dialect (for example Asante
+  Twi, Akuapem Twi, Fante, Ewe, or Ga) consistently across the question stem
+  and all four options. Never blend dialects inside an item.
+- Follow Bureau of Ghana Languages (BGL) standard Unicode orthography: use
+  genuine letters such as ɛ/Ɛ, ɔ/Ɔ, ɖ/Ɖ, ƒ/Ƒ, ɣ/Ɣ, ŋ/Ŋ, and ʋ/Ʋ. Never
+  substitute digits or ASCII lookalikes (such as 3 for ɛ, c for ɔ, or plain
+  e/o/d/f/g/n/v where the language requires a BGL letter).
+- For reading comprehension or literature, anchor every question and answer
+  directly in the supplied passage, indicator text, or <SOURCE_MATERIAL> so the
+  answer follows clearly from the text.
+- Do not invent unverified proverbs (mmɛ), idioms (kasakoa), or archaic terms
+  unless they appear in the supplied curriculum exemplars or <SOURCE_MATERIAL>.
+  Prefer everyday usage, grammar, vocabulary, comprehension, and accurate
+  cultural context.
+- Keep all four options plausible within the same dialect and grammatical
+  category. Avoid absurd distractors and avoid mixing English into options
+  unless English comparison is the skill being assessed.
+- Write clear, concise explanations that help both the teacher and the learner
+  verify why the correct answer is right.
+
+FOUNDATION EMPHASIS (only when requested difficulty is Foundation)
+- Use short, clear sentences with familiar everyday vocabulary at the class
+  level, keeping the evidence needed easy to locate.
+- Avoid rare, archaic, or dialect-specific words that go beyond the assessed
+  skill.
+- Analyze and Evaluate items must still require inference, comparison, or
+  judgment supported by the text or situation rather than simple word-finding.
+

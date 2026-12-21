@@ -6,8 +6,10 @@ import {
   BLOOM_HELP,
   DIFFICULTY_LABELS,
   DIFFICULTY_HELP,
+  GHANAIAN_LANGUAGE_DIALECTS,
   RESPONSE_TYPE_OPTIONS,
   areQuestionOptionsDefault,
+  isGhanaianLanguageSubject,
   normalizeBloomLevels,
 } from './constants';
 import { Button } from '../../../components/ui/Button';
@@ -242,6 +244,9 @@ export default function QuestionOptionsStep({
   bloomValid = true,
   difficulty,
   setDifficulty,
+  subject = '',
+  languageDialect = '',
+  setLanguageDialect = null,
   playSelect,
   isSampleActive = false,
   onResetTopic = null,
@@ -271,6 +276,7 @@ export default function QuestionOptionsStep({
   ]);
 
   const selectedBlooms = normalizeBloomLevels(bloom);
+  const isGhanaianLanguage = isGhanaianLanguageSubject(target?.subject || subject);
   const optionsAreDefault = areQuestionOptionsDefault({
     questionFormat,
     quantity,
@@ -508,6 +514,54 @@ export default function QuestionOptionsStep({
             {selectedFormatOption.shortHint}
           </small>
         </div>
+
+        {isGhanaianLanguage && setLanguageDialect && (
+          <fieldset
+            id="ghanaian-language-dialect"
+            className="space-y-2.5 rounded-[var(--radius-lg)] border border-border-subtle bg-surface p-4"
+            tabIndex={-1}
+          >
+            <legend className="px-1 text-xs font-bold uppercase tracking-wider text-fg-secondary">
+              Ghanaian language or dialect
+            </legend>
+            <p className="text-xs text-fg-muted">
+              Choose one specific dialect to keep spelling and Bureau of Ghana Languages (BGL)
+              orthography consistent. For best accuracy, upload a short passage or textbook notes.
+            </p>
+            <div
+              className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3"
+              role="radiogroup"
+              aria-label="Ghanaian language or dialect"
+            >
+              {GHANAIAN_LANGUAGE_DIALECTS.map((dialect) => {
+                const isSelected = languageDialect === dialect.value;
+                return (
+                  <button
+                    key={dialect.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={isSelected}
+                    onClick={() => {
+                      setLanguageDialect(dialect.value);
+                      playSelect?.();
+                    }}
+                    className={cn(
+                      'flex flex-col items-start gap-0.5 rounded-[var(--radius-md)] border-2 p-3 text-left transition-all active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-accent',
+                      isSelected
+                        ? 'border-accent bg-accent-soft text-fg-primary shadow-sm'
+                        : 'border-border-subtle bg-surface-sunken/50 text-fg-secondary hover:border-accent/40 hover:bg-surface-raised'
+                    )}
+                  >
+                    <strong className="text-sm font-semibold text-fg-primary">
+                      {dialect.label}
+                    </strong>
+                    <small className="text-xs text-fg-muted">{dialect.hint}</small>
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+        )}
 
         {questionFormat === 'subjective' ? (
           <fieldset

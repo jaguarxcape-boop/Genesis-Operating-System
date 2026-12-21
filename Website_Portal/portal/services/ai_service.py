@@ -10,21 +10,61 @@ import requests
 
 from portal.services.question_balancer import QuestionBalancer
 from lessons.prompting import read_prompt_text
+from ai_coach_questions.ghanaian_language import (
+	build_dialect_prompt_block,
+	is_ghanaian_language_subject,
+	normalize_dialect,
+)
 
 
 logger = logging.getLogger('portal')
 
 QUESTION_SUBJECT_MODULES = {
 	'mathematics': 'mathematics', 'maths': 'mathematics', 'math': 'mathematics',
+	'additional mathematics': 'mathematics', 'additional maths': 'mathematics',
+	'elective mathematics': 'mathematics', 'elective maths': 'mathematics',
 	'english': 'language_reading', 'english language': 'language_reading',
-	'ghanaian language': 'language_reading', 'ghanaian languages': 'language_reading',
+	'literature-in-english': 'language_reading', 'literature in english': 'language_reading',
+	'arabic': 'language_reading',
+	'ghanaian language': 'ghanaian_language',
+	'ghanaian languages': 'ghanaian_language',
+	'ghanaian language and culture': 'ghanaian_language',
+	'twi': 'ghanaian_language',
+	'asante twi': 'ghanaian_language',
+	'akuapem twi': 'ghanaian_language',
+	'akan': 'ghanaian_language',
+	'fante': 'ghanaian_language',
+	'mfantse': 'ghanaian_language',
+	'ewe': 'ghanaian_language',
+	'eʋegbe': 'ghanaian_language',
+	'ga': 'ghanaian_language',
 	'french': 'language_reading',
 	'science': 'scientific_reasoning', 'integrated science': 'scientific_reasoning',
+	'general science': 'scientific_reasoning', 'physics': 'scientific_reasoning',
+	'chemistry': 'scientific_reasoning', 'biology': 'scientific_reasoning',
+	'agricultural science': 'scientific_reasoning', 'agriculture': 'scientific_reasoning',
 	'social studies': 'social_values', 'history': 'social_values',
 	'religious and moral education': 'social_values', 'rme': 'social_values',
+	'economics': 'social_values', 'government': 'social_values', 'geography': 'social_values',
+	'christian religious studies': 'social_values', 'islamic religious studies': 'social_values',
 	'computing': 'practical_applied', 'creative arts': 'practical_applied',
 	'career technology': 'practical_applied',
+	'business management': 'practical_applied', 'financial accounting': 'practical_applied',
+	'accounting': 'practical_applied', 'ict': 'practical_applied',
+	'home economics': 'practical_applied', 'visual arts': 'practical_applied',
+	'technical': 'practical_applied', 'engineering': 'practical_applied',
+	'robotics': 'practical_applied',
 }
+
+
+def _resolve_subject_module(subject_name):
+	"""Return the prompt module slug for ``subject_name``."""
+	normalized = str(subject_name or '').strip().casefold()
+	if normalized in QUESTION_SUBJECT_MODULES:
+		return QUESTION_SUBJECT_MODULES[normalized]
+	if is_ghanaian_language_subject(subject_name):
+		return 'ghanaian_language'
+	return 'general'
 
 
 def _env_seconds(name, default):
@@ -136,6 +176,11 @@ class AIService:
 	DEFAULT_OPENROUTER_MODEL = 'deepseek/deepseek-chat'
 	LESSON_SOURCE_IMAGE_MODEL = 'google/gemini-3.1-flash-lite'
 	DEFAULT_GEMINI_GROUNDED_MODEL = 'gemini-2.5-flash'
+	DEFAULT_GHANAIAN_LANGUAGE_GEMINI_MODEL = 'gemini-2.5-flash'
+	DEFAULT_GHANAIAN_LANGUAGE_OPENROUTER_MODELS = (
+		'google/gemini-2.5-flash',
+		'anthropic/claude-sonnet-4.5',
+	)
 	DEFAULT_TIMEOUT = 60
 	RATE_LIMIT_WAIT_RE = re.compile(
 		r'(?:please\s+)?try again in\s+([0-9]+(?:\.[0-9]+)?)\s*(?:s|sec(?:onds?)?)\b',
@@ -205,6 +250,15 @@ class AIService:
 			'openrouter_api_key': os.environ.get('OPENROUTER_API_KEY', '').strip(),
 			'openrouter_model': openrouter_model or cls.DEFAULT_OPENROUTER_MODEL,
 			'openrouter_models': openrouter_models,
+			'ghanaian_language_gemini_model': (
+				os.environ.get('GHANAIAN_LANGUAGE_GEMINI_MODEL', '').strip()
+				or cls.DEFAULT_GHANAIAN_LANGUAGE_GEMINI_MODEL
+			),
+			'ghanaian_language_openrouter_models': [
+				item.strip()
+				for item in os.environ.get('GHANAIAN_LANGUAGE_OPENROUTER_MODELS', '').split(',')
+				if item.strip()
+			] or list(cls.DEFAULT_GHANAIAN_LANGUAGE_OPENROUTER_MODELS),
 		}
 
 	@classmethod
@@ -247,6 +301,7 @@ class AIService:
 	def generate_chat_json(
 		cls, prompt, system_message, temperature=0.2, max_tokens=None,
 		budget_seconds=None, provider_override=None,
+		provider_order_override=None, model_overrides=None,
 	):
 		"""
 		Returns ``(parsed, error, provider)`` for a text request.
@@ -255,6 +310,11 @@ class AIService:
 		JSON. ``provider_override`` pins this request to one provider without
 		changing routing for other callers. When pinned, provider failure does not
 		fall through to another provider.
+
+		``provider_order_override`` lets capability-specific callers (such as
+		Ghanaian Language generation) supply a custom failover order when
+		``AI_PROVIDER`` is ``auto``. ``model_overrides`` overrides per-provider
+		model names for this call only.
 		"""
 		config = cls.get_provider_config()
 		errors = []
@@ -268,7 +328,38 @@ class AIService:
 		}
 		if provider_override is not None and provider_override not in valid_providers:
 			return None, f'Unsupported AI provider override: {provider_override}', None
-		provider_order = [provider_override] if provider_override else cls._provider_order(config)
+		if provider_override:
+			provider_order = [provider_override]
+		elif provider_order_override is not None:
+			order_list = list(provider_order_override)
+			invalid = [item for item in order_list if item not in valid_providers]
+			if invalid:
+				return None, f'Unsupported AI provider override: {invalid[0]}', None
+			if config.get('ai_provider', cls.PROVIDER_AUTO) != cls.PROVIDER_AUTO:
+				provider_order = cls._provider_order(config)
+			else:
+				provider_order = order_list
+		else:
+			provider_order = cls._provider_order(config)
+
+		if isinstance(model_overrides, dict):
+			config = dict(config)
+			gemini_override = model_overrides.get('gemini')
+			if isinstance(gemini_override, str) and gemini_override.strip():
+				config['gemini_model'] = gemini_override.strip()
+			openrouter_override = model_overrides.get('openrouter')
+			if isinstance(openrouter_override, (list, tuple)):
+				models_list = [
+					item.strip() for item in openrouter_override
+					if isinstance(item, str) and item.strip()
+				]
+				if models_list:
+					config['openrouter_models'] = models_list
+					config['openrouter_model'] = models_list[0]
+			elif isinstance(openrouter_override, str) and openrouter_override.strip():
+				model_name = openrouter_override.strip()
+				config['openrouter_models'] = [model_name]
+				config['openrouter_model'] = model_name
 
 		# One deadline for the whole walk, so a slow provider (or its retries) can
 		# never run this request past the worker's own timeout (GENERATION_BUDGET).
@@ -1015,10 +1106,17 @@ class AIService:
 			if source_material
 			else "Generate clear, curriculum-aligned multiple-choice questions grounded in the supplied NaCCA context."
 		)
+		level = curriculum_context.get('level', {})
+		level_name_str = str(level.get('name', '') or '').strip()
+		is_shs_level = level_name_str.upper().startswith('SHS')
 		school_audience_line = (
 			"You are an expert assessment designer for Ghanaian Basic and Senior High School learners."
 			if source_material
-			else "You are an expert assessment designer for Ghanaian Basic School learners."
+			else (
+				"You are an expert assessment designer for Ghanaian Senior High School (SHS / WASSCE) learners."
+				if is_shs_level
+				else "You are an expert assessment designer for Ghanaian Basic School learners."
+			)
 		)
 
 		system_prompt = f"""{school_audience_line}
@@ -1043,10 +1141,10 @@ OUTPUT REQUIREMENTS:
 - Ensure all options exist before setting correct_answer
 - Do not output question numbers, skill checks, difficulty checks, distractor rationales, or subject-module QA fields{multi_indicator_system_rule}{source_ref_system_rule}"""
 
-		# Build curriculum or uploaded-material context section
 		indicator = curriculum_context.get('indicator', {})
 		subject = curriculum_context.get('subject', {})
-		level = curriculum_context.get('level', {})
+		sub_strand = curriculum_context.get('sub_strand', {}) or {}
+		content_standard = curriculum_context.get('content_standard', {}) or {}
 		config = curriculum_context.get('config', {})
 
 		bloom_level = config.get('bloom_level', 3)
@@ -1057,12 +1155,15 @@ OUTPUT REQUIREMENTS:
 			bloom_levels = [int(bloom_level)]
 		difficulty = config.get('difficulty_level', 'core')
 		subject_name = subject.get('name', 'Science')
+		ghanaian_language = is_ghanaian_language_subject(subject_name)
+		resolved_dialect = (
+			normalize_dialect(config.get('language_dialect'), subject_name)
+			if ghanaian_language else None
+		)
 		difficulty_guidance = read_prompt_text(
 			'question_generation/difficulty_rules.txt'
 		).strip()
-		subject_module = QUESTION_SUBJECT_MODULES.get(
-			str(subject_name or '').strip().casefold(), 'general'
-		)
+		subject_module = _resolve_subject_module(subject_name)
 		difficulty_guidance += '\n\n' + read_prompt_text(
 			f'question_generation/subjects/{subject_module}.txt'
 		).strip()
@@ -1102,6 +1203,60 @@ Base every question on concepts, facts, examples, or reasoning present in <SOURC
 
 Generate {quantity} questions grounded in the source material above and {bloom_instruction}."""
 		else:
+			# Build optional enriched curriculum lines (emitted only when populated).
+			def _format_lo_lines(raw_los):
+				items = []
+				for lo in (raw_los or [])[:6]:
+					if isinstance(lo, dict):
+						desc = str(lo.get('description') or '').strip()
+						code = str(lo.get('code') or '').strip()
+						if desc:
+							items.append(f"{code}: {desc}" if code else desc)
+					elif isinstance(lo, str) and lo.strip():
+						items.append(lo.strip())
+				return items
+
+			def _format_task_lines(raw_tasks, limit=3):
+				items = []
+				for task in (raw_tasks or [])[:limit]:
+					if not isinstance(task, dict):
+						continue
+					prompt_txt = str(task.get('prompt') or '').strip()
+					if not prompt_txt:
+						continue
+					if len(prompt_txt) > 300:
+						prompt_txt = prompt_txt[:297].rstrip() + '...'
+					dok = str(task.get('dok_level') or '').strip()
+					items.append(f"[{dok}] {prompt_txt}" if dok else prompt_txt)
+				return items
+
+			lo_lines = _format_lo_lines(sub_strand.get('learning_outcomes'))
+			tlr_items = [str(r).strip() for r in (sub_strand.get('teaching_resources') or []) if str(r).strip()]
+			nb_alerts = [str(a).strip() for a in (indicator.get('nb_alerts') or []) if str(a).strip()]
+			ind_assessment = indicator.get('assessment') if isinstance(indicator.get('assessment'), dict) else {}
+			primary_dok = [
+				str(d).strip() for d in (ind_assessment.get('primary_depth_of_knowledge') or [])
+				if str(d).strip()
+			]
+			ref_tasks = _format_task_lines(ind_assessment.get('tasks'), limit=3)
+
+			extra_lines = []
+			cs_desc = str(content_standard.get('description') or '').strip()
+			if cs_desc:
+				cs_code = str(content_standard.get('code') or '').strip()
+				extra_lines.append(f"Content Standard: {cs_code} - {cs_desc}" if cs_code else f"Content Standard: {cs_desc}")
+			if lo_lines:
+				extra_lines.append("Learning Outcomes: " + " | ".join(lo_lines))
+			if tlr_items:
+				extra_lines.append("Teaching & Learning Resources: " + ", ".join(tlr_items[:12]))
+			if nb_alerts:
+				extra_lines.append("Curriculum Alerts (NB): " + " | ".join(nb_alerts[:4]))
+			if primary_dok:
+				extra_lines.append("Target Depth of Knowledge (DoK): " + ", ".join(primary_dok))
+			if ref_tasks:
+				extra_lines.append("Official NaCCA Reference Tasks:\n  - " + "\n  - ".join(ref_tasks))
+			extra_block = ("\n" + "\n".join(extra_lines)) if extra_lines else ""
+
 			curriculum_context_text = f"""CURRICULUM CONTEXT:
 Subject: {subject_name}
 Level: {level.get('name', 'Unknown')}
@@ -1110,30 +1265,58 @@ Indicator: {indicator.get('description', 'No description')}
 Target thinking skill(s): {bloom_summary}
 Difficulty: {difficulty}
 Core Competencies: {', '.join(indicator.get('core_competencies', []) or [])}
-Exemplars: {', '.join(indicator.get('exemplars', []) or [])}
+Exemplars: {', '.join(indicator.get('exemplars', []) or [])}{extra_block}
 
 Generate {quantity} questions that align with this indicator and {bloom_instruction}."""
 
 			if len(indicators) > 1:
-				indicator_details = [
-					{
+				indicator_details = []
+				for item in indicators:
+					detail = {
 						'id': item['id'],
 						'code': item['code'],
 						'description': item['description'],
 						'exemplars': item.get('exemplars', []),
 						'core_competencies': item.get('core_competencies', []),
 					}
-					for item in indicators
-				]
+					item_nb = [str(a).strip() for a in (item.get('nb_alerts') or []) if str(a).strip()]
+					if item_nb:
+						detail['nb_alerts'] = item_nb[:3]
+					item_assess = item.get('assessment') if isinstance(item.get('assessment'), dict) else {}
+					if item_assess:
+						compact_item_assess = {}
+						item_dok = [
+							str(d).strip() for d in (item_assess.get('primary_depth_of_knowledge') or [])
+							if str(d).strip()
+						]
+						if item_dok:
+							compact_item_assess['primary_depth_of_knowledge'] = item_dok
+						item_tasks = _format_task_lines(item_assess.get('tasks'), limit=2)
+						if item_tasks:
+							compact_item_assess['tasks'] = item_tasks
+						if compact_item_assess:
+							detail['assessment'] = compact_item_assess
+					indicator_details.append(detail)
+				shared_extra_lines = []
+				if lo_lines:
+					shared_extra_lines.append("Learning Outcomes: " + " | ".join(lo_lines))
+				if tlr_items:
+					shared_extra_lines.append("Teaching & Learning Resources: " + ", ".join(tlr_items[:12]))
+				shared_extra_block = ("\n" + "\n".join(shared_extra_lines)) if shared_extra_lines else ""
 				curriculum_context_text = f"""CURRICULUM CONTEXT:
 Subject: {subject_name}
 Level: {level.get('name', 'Unknown')}
 Target thinking skill(s): {bloom_summary}
 Difficulty: {difficulty}
-Selected indicators: {json.dumps(indicator_details, ensure_ascii=False)}
+Selected indicators: {json.dumps(indicator_details, ensure_ascii=False)}{shared_extra_block}
 
 Generate {quantity} questions across the selected indicators and {bloom_instruction}. Cover every indicator at least once.
 Each question must include indicator_ids as an array containing one or more exact numeric IDs from the selected indicators. A question may cover more than one indicator. Cover every selected indicator across the batch when possible."""
+
+		if ghanaian_language:
+			curriculum_context_text += '\n\n' + build_dialect_prompt_block(
+				resolved_dialect, subject_name
+			)
 
 		# Combine into final prompt
 		prompt = f"""{curriculum_context_text}
@@ -1160,6 +1343,16 @@ Every question's difficulty field must be exactly "{difficulty}"."""
 		# Call AIService
 		try:
 			config_data = cls.get_provider_config()
+			call_kwargs = {}
+			if ghanaian_language and provider_override is None:
+				call_kwargs['provider_order_override'] = [
+					cls.PROVIDER_GEMINI,
+					cls.PROVIDER_OPENROUTER,
+				]
+				call_kwargs['model_overrides'] = {
+					'gemini': config_data['ghanaian_language_gemini_model'],
+					'openrouter': config_data['ghanaian_language_openrouter_models'],
+				}
 			parsed, error_msg, provider = cls.generate_chat_json(
 				prompt=prompt,
 				system_message=system_prompt,
@@ -1167,6 +1360,7 @@ Every question's difficulty field must be exactly "{difficulty}"."""
 				max_tokens=max_tokens,
 				budget_seconds=budget_seconds,
 				provider_override=provider_override,
+				**call_kwargs,
 			)
 
 			if error_msg or parsed is None:

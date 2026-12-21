@@ -1,0 +1,982 @@
+{
+  "subject": "Chemistry",
+  "subject_code": "CHEM",
+  "level": "SHS 3",
+  "level_code": "SHS3",
+  "country": "Ghana",
+  "subject_type": "elective",
+  "programmes": [
+    "science",
+    "agricultural-science",
+    "home-economics",
+    "technical",
+    "stem"
+  ],
+  "curriculum_framework": "NaCCA 2023",
+  "source": {
+    "title": "Chemistry Curriculum for Secondary Education (SHS 1-3)",
+    "publisher": "National Council for Curriculum and Assessment (NaCCA), Ministry of Education, Ghana",
+    "year": 2023,
+    "reference": "September 2023 edition, Year 3 sections (PDF pp. 94-116); source supplied by the user."
+  },
+  "curriculum_context": {
+    "scope": "Elective Chemistry for Senior High School Years 1-3 under the NaCCA 2023 standards-based curriculum. Offered across flexible pathways including Science, Agricultural Science, Home Economics, Technical, and STEM.",
+    "philosophy": "All learners can engage in an exciting and fascinating learning experience in Chemistry, with inquiry and experimental skills and competencies for transition to further studies, lifelong learning or the world of work.",
+    "vision": "Learners who exhibit competencies in the critical evaluation of scientific and technological development, capable of developing products, processes in chemistry and related fields as well as further studies.",
+    "goal": "The Senior High School Chemistry curriculum develops learners' ability to creatively think and understand complex phenomena, productively engage in explanation, justification and reasoning that are supported with scientific evidence, as well as contribute to the success of the economy.",
+    "contextual_issues": "Addresses inadequate laboratory infrastructure, equipment and chemicals; fear of glassware breakages; \"chemophobia\" around chemical hazards; gender stereotypes in laboratory work and group projects; linguistic barriers with abstract concepts; chemical misconceptions arising from everyday terms (e.g., reduction, compound); abstractness of atomic/molecular models; weak linkage to everyday life and industry; unmet needs of learners with impairments or diverse learning styles; and system inequity from prior maths/physics prerequisites (such as calculus, indices, and logarithms in chemical kinetics).",
+    "rationale": "Chemistry is the study of matter, its properties and the transformations it undergoes through interactions. It enables learners to apply chemical models, reactions and processes to address 21st-century challenges including pollution, rusting, bush fires, global warming, flooding, food insecurity and energy shortages. Organised into three strands: Physical Chemistry (Matter and its Properties, Equilibria), Systematic Chemistry of the Elements (Periodicity, Bonding), and Chemistry of Carbon Compounds (Characterisation of Organic Compounds, Organic Functional Groups).",
+    "approach": [
+      "Standards-based progression across SHS 1-3 aligned to the Common Core Programme and flexible pathways.",
+      "Learner-centred, inquiry- and experiment-driven instruction integrating Collaborative Learning, Experiential Learning, Problem-Based, Project-Based, Talk for Learning, and Digital/Virtual Laboratory simulations.",
+      "Universal Design for Learning (UDL): multiple means of engagement, representation, and action/expression.",
+      "Embeds 21st-century skills, GESI, SEL, laboratory safety, and shared Ghanaian core values."
+    ],
+    "pedagogical_approaches": [
+      "Experiential Learning",
+      "Collaborative Learning / Group Work",
+      "Talk for Learning (Initiating, Building on What Others Say, Managing, Structuring)",
+      "Think-Pair-Share",
+      "Problem-Based Learning",
+      "Project-Based Learning",
+      "Inquiry-Based Learning",
+      "Digital Learning / Virtual Laboratory Simulations",
+      "Diamond Nine",
+      "Flipped Classroom",
+      "Concept Mapping",
+      "Universal Design for Learning (UDL)"
+    ],
+    "assessment": {
+      "approach": "Aligned with the National Pre-Tertiary Learning and Assessment Framework and Secondary Education Assessment Guide (SEAG): Assessment as Learning (AaL), Assessment for Learning (AfL), and Assessment of Learning (AoL), combining Revised Bloom's Taxonomy for instructional design with Webb's Depth of Knowledge (DoK) for assessment tasks.",
+      "depth_of_knowledge": [
+        "Level 1 Recall",
+        "Level 2 Skills of conceptual understanding",
+        "Level 3 Strategic reasoning",
+        "Level 4 Extended critical thinking and reasoning"
+      ],
+      "bloom_dok_mapping": [
+        "DoK Level 1 (Recall and Reproduction): Remembering, Understanding, Application, Analysis and Creation",
+        "DoK Level 2 (Basic Skills and Concepts): Understanding, Application, Analysis and Creation",
+        "DoK Level 3 (Strategic Thinking): Understanding, Application, Analysis, Evaluation and Creation",
+        "DoK Level 4 (Extended Reasoning): Understanding, Application, Analysis, Evaluation and Creation"
+      ]
+    },
+    "source_extraction_audit": {
+      "scope_and_sequence_reported": {
+        "content_standards": 7,
+        "learning_outcomes": 7,
+        "indicators": 16
+      },
+      "extracted_counts": {
+        "strands": 3,
+        "sub_strands": 3,
+        "content_standards": 7,
+        "learning_outcomes": 7,
+        "indicators": 16,
+        "teaching_resource_items": 116,
+        "nb_alerts": 2,
+        "projects": 0,
+        "assessment_tasks": 0,
+        "indicators_with_primary_dok": 16
+      },
+      "notes": [
+        "Scope & Sequence table (printed p. 21, PDF p. 23) reports Year 3: 7 CS, 7 LO, 16 LI (10+2+4=16); matches extracted counts.",
+        "Source PDF prints indicator/assessment codes 3.2.2.LI.2 / 3.2.2.AS.2 under Content Standard 3.3.2.CS.2 (PDF p. 115); preserved verbatim.",
+        "Mediabox clipping eliminated spread-bleed duplicate on PDF p. 113 showing 3.3.2.AS.3, retaining visible 3.3.2.AS.1 from PDF p. 112.",
+        "Merged multi-page Teaching & Learning Resources continuations (PDF pp. 105-106, 113-114) and stripped standalone bold TLR section headers.",
+        "Cleaned chemical formula/ion superscripts and subscripts (KMnO₄, C₂O₄²⁻, S₂O₃²⁻, Na₂S₂O₃, Cu²⁺, ΔG = -nFEcell, etc.).",
+        "Excluded LO footnote markers (⁵, ⁶ Gender Equality / Socio-Emotional Learning) from content fields."
+      ]
+    }
+  },
+  "strands": [
+    {
+      "code": "3.1",
+      "name": "Physical Chemistry",
+      "sub_strands": [
+        {
+          "code": "3.1.2",
+          "name": "Equilibria",
+          "learning_outcomes": [
+            {
+              "code": "3.1.2.LO.1",
+              "description": "Use the knowledge in pH to distinguish between solutions that are acidic, neutral or basic.",
+              "context": "Collaboration and Communication: Learners discuss the pH Scale in groups. Critical Thinking and Problem Solving: • Learners need to think through the best possible way to calculate the pH of specific solutions. • Learner will need to use pH as a case study to come up with a relationship between Ka and pKa. • By manipulating the Henderson-Hasselbalch equation to determine certain aspects of buffer solutions. • Glocal Citizenship • Learners will acquire knowledge on the relevance of pH an pOH on everyday life GESI: • Respect individuals of different backgrounds as they collaborate and communicate. • Examine and dispel misconceptions/myths about gender and disabilities as they manipulate the Henderson-Hasselbalch equation to determine some aspects of buffer solution. • Embrace diversity and practice inclusion as they determine the relationship between Ka and pKa. SEL: • To provide Learners with a range of options to calculate the pH of a specific solution. • To provide opportunity for learners to manipulate the Henderson-Hasselbalch equation to determine certain aspects of buffer solutions. National Core Values: • Discipline • Tolerance • Respect",
+              "core_competencies": [
+                "Critical Thinking and Problem-Solving",
+                "Communication and Collaboration",
+                "GESI",
+                "SEL"
+              ]
+            },
+            {
+              "code": "3.1.2.LO.2",
+              "description": "Use your knowledge and understanding of concepts in hydration and hydrolysis to determine the types of salts.",
+              "context": "Critical Thinking and Problem Solving: Learners will have to brainstorm to come out with the meaning of hydration and hydrolysis. GESI: Put up with individuals of different backgrounds as they brainstorm to come out with the meaning of hydration and hydrolysis. SEL: Provide opportunities for learners to practice communication skills to come out with the meaning of hydration and hydrolysis. National Core Values: • Tolerance • Discipline",
+              "core_competencies": [
+                "Critical Thinking and Problem-Solving",
+                "Communication and Collaboration",
+                "GESI",
+                "SEL"
+              ]
+            },
+            {
+              "code": "3.1.2.LO.3",
+              "description": "Use the understanding of hydrolysis of salts to decide on suitable indicator as well as plot and interpret titration curves.",
+              "context": "Collaboration and Communication: Learners will discuss in groups acid-base indicators and draw titration curves. Personal Development: By learning to draw and interpret titration curves GESI: • Embrace diversity and practice inclusion as communicate and collaborate. • Interrogate their stereotypes and biases about gender as they draw and interpret titration curves. SEL: • To provide opportunities for learners to practice communication skills to decide a suitable indicator for titration experiment. • To provide opportunities for learners to draw and interpret titration curves. National Core Value: Prudence",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "GESI",
+                "SEL"
+              ]
+            },
+            {
+              "code": "3.1.2.LO.4",
+              "description": "Describe oxidation and reduction reactions and apply their principles to electrochemical cells as well as their importance in everyday life.",
+              "context": "Communication and Collaboration: • Learners brainstorm and share ideas in discussing concepts of oxidation and reduction and also in planning and investigating reactivity of metals. • Learners brainstorm and share ideas in discussing the meaning of oxidizing and reducing agents. • Brainstorm and share ideas on electrochemistry and how voltaic cells are constructed. • Design and construct simple voltaic cell. • Learners brainstorm and share ideas of factors that affect selective. • Learners brainstorm and discuss economic impact of corrosion and also share ideas in performing their investigations. Critical Thinking and Problem Solving: • Learners analyse the results of the experimental investigation to deduce patterns of reactivity. • Learners analyse titre value and apply Mathematical skill to determine concentration of analytes. • Learners analyse and predict the various product of electrolysis • Learners analyse their results and discuss ways of preventing rusting • Learners will perform calculations to determine cell potential and predict feasibility of reaction. Innovation and Creativity: • Learners design and perform redox titration. • Learners roll components of...",
+              "core_competencies": [
+                "Critical Thinking and Problem-Solving",
+                "Communication and Collaboration",
+                "Personal Development and Leadership",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, inquiry- and experiment-driven Chemistry instruction combining collaborative group work, experiential lab activities, Talk for Learning, problem- and project-based tasks, virtual labs/simulations, and differentiated/UDL support.",
+            "core_competencies": [
+              "Critical Thinking and Problem-Solving",
+              "Communication and Collaboration",
+              "GESI",
+              "SEL",
+              "Personal Development and Leadership"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), laboratory safety, respect for diverse views, equity, and shared Ghanaian core values across all classroom activities."
+          },
+          "teaching_resources": [
+            "pH scale",
+            "pH meter",
+            "Universal indicator",
+            "Calculator",
+            "Worksheets",
+            "Acid-base indicators",
+            "Acidic substance",
+            "Basic substance",
+            "Graph board",
+            "Beaker",
+            "Test tubes in a rack",
+            "Strips of copper foil",
+            "Strips of zinc foil",
+            "Strip of silver wire",
+            "Emery paper",
+            "0.5 M copper sulphate solution",
+            "0.5 M zinc sulphate solution",
+            "Retort stands",
+            "KMnO₄",
+            "Iron (II) solution",
+            "Iodine solution",
+            "Potassium iodide",
+            "Na₂S₂O₃",
+            "Starch",
+            "Test tubes",
+            "Test tube rack",
+            "0.1 M Iron (III) chloride solution",
+            "0.02M potassium manganate (VII)",
+            "0.1M potassium bromide",
+            "ICT tools",
+            "Electrolysis cell",
+            "Power pack",
+            "1 M copper(II) chloride",
+            "Identical fresh nails",
+            "Test tube in test tube racks",
+            "Stoppers",
+            "Spatula",
+            "PH sensor",
+            "Temperature sensor",
+            "Stands and clamps",
+            "0.1 M silver nitrate solution",
+            "50 ml Burettes",
+            "25 ml pipettes",
+            "250 ml conical flasks",
+            "100 ml beakers",
+            "White tiles",
+            "Copper powder",
+            "Zinc powder",
+            "Bromine water",
+            "0.1 M potassium iodide solution",
+            "0.1 M potassium chloride solution",
+            "Connecting wires and clips",
+            "Clamps and stands",
+            "Cover slides",
+            "Wooden splint",
+            "Droppers",
+            "1 M tetraoxosulphate (VI) acid",
+            "1 M sodium chloride solution",
+            "Calcium chloride",
+            "Oil",
+            "Iron coated with zinc",
+            "Iron coated with tin",
+            "Iron filings",
+            "Salt"
+          ],
+          "content_standards": [
+            {
+              "code": "3.1.2.CS.1",
+              "description": "Demonstrate knowledge and understanding of the pH scale in determining the acidity and alkalinity of strong and weak acids, bases and aqueous solutions.",
+              "indicators": [
+                {
+                  "code": "3.1.2.LI.1",
+                  "description": "Explain and undertake calculations on the concepts of pH, and pOH and describe their significance in everyday life.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Collaborative Learning",
+                    "Inquiry-Based Learning",
+                    "Digital Learning"
+                  ],
+                  "exemplars": [
+                    "Digital Learning: Watch a video or listen to a presentation on pH and pOH, how they are calculated and their applications.",
+                    "Talk for Learning: In a teacher-led discussion, explain pH (as the negative logarithm to the base ten of the hydrogen ion concentration of a solution) and deduce the mathematical expression for it (pH =-log [H+])",
+                    "Collaborative Learning: • With the aid of relevant pictures or charts, describe the pH scale making emphasis on the various sections: a. Values below 7, is acidic. b. Values above 7, is basic. c. Exactly 7 is neutral. • Discuss the ionic product of water and deduce the relationship between pH, pOH and pKw",
+                    "• Calculate the pH and pOH of strong acids and strong bases.",
+                    "Inquiry-Based Learning: Research and discuss the significance of the values of pH in everyday life e.g. acid rain and its effect, pH of soil, blood, urine and saliva; shampoo and pharmaceutical products."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.1.2.AS.1"
+                  }
+                },
+                {
+                  "code": "3.1.2.LI.2",
+                  "description": "Explain the incomplete or partial ionization of weak acids and weak bases and calculate pKa and pKb.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Activity-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning: • Compare and contrast between a. Strong and weak acids b. Strong and weak bases • Explain the ionization constant Ka for weak acids and Kb for weak bases, relate Ka to pKa and Kb to pKb.",
+                    "Activity-Based Learning: Calculate pKa, pKb, pH and pOH for weak acids and weak bases."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.1.2.AS.2"
+                  }
+                },
+                {
+                  "code": "3.1.2.LI.3",
+                  "description": "Explain buffer solution, buffer action and their applications in everyday life.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [
+                    "Experiential Learning",
+                    "Collaborative Learning",
+                    "Inquiry-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Collaborative Learning: In mixed-gender groups, research and give class presentations on: a. Buffer solution, its composition and how it behaves. b. How to calculate the pH of a buffer solution and the concentration of the various component of the buffer.",
+                    "Experiential Learning: In mixed ability group, prepare a buffer solution of a specific pH, given a weak acid and its salt and weak base and its salt.",
+                    "Inquiry-Based Learning: Give specific examples of the application of buffer in everyday life in: a. Living systems b. Industries"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.1.2.AS.3"
+                  }
+                }
+              ]
+            },
+            {
+              "code": "3.1.2.CS.2",
+              "description": "Demonstrate knowledge and understanding of concepts of hydration and hydrolysis of salt.",
+              "indicators": [
+                {
+                  "code": "3.1.2.LI.1",
+                  "description": "Explain hydration and hydrolysis of salts and predict the acidity or alkalinity of aqueous salt solutions.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Collaborative Learning",
+                    "Brainstorming"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning: In mixed-ability groups, brainstorm to come out with the meaning of hydration",
+                    "Collaborative Learning: • Use chemical equations to illustrate hydration of salts. • Explain some key features of hydration (exothermic in nature, a physical process). • Discuss the factors that affect hydrated energy a. Size of ion b. Charge on the ion",
+                    "Talk for Learning: Brainstorm to come out with the meaning of hydrolysis and discuss the types of hydrolysis (cation and anion hydrolysis).",
+                    "Collaborative Learning: • Use chemical equations to illustrate the mechanisms hydrolysis of salts (cation and anion). • Explain why some salts do not undergo hydrolysis."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "3.1.2.AS.1"
+                  }
+                }
+              ]
+            },
+            {
+              "code": "3.1.2.CS.3",
+              "description": "Demonstrate understanding of concepts of hydrolysis of salt in the choice of indicators based on titration curves.",
+              "indicators": [
+                {
+                  "code": "3.1.2.LI.1",
+                  "description": "Explain acid-base indicator, determine a suitable indicator for a titration and draw graphs to represent titration.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [
+                    "Collaborative Learning",
+                    "Activity-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Collaborative Learning: • In mixed gender-based groups, discuss acid-base indicators, their nature and their respective working ranges. • Discuss the suitable indicator for an acid-base titration reaction taking into consideration the nature of the acid and base involved, the type of salt formed and the working range of acid-base indicators.",
+                    "Exploratory Learning: Work in groups to explore the use of different indicators for undertaking titrations in the laboratory.",
+                    "Activity-Based Learning: Draw or sketch an acid-base titration curve and indicate the appropriate indicator for: a. Strong acid against a strong base b. Strong acid against a weak base c. Weak acid against a strong base d. Weak acid against a weak base"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.1.2.AS.1"
+                  }
+                }
+              ]
+            },
+            {
+              "code": "3.1.2.CS.4",
+              "description": "Demonstrate knowledge and understanding of redox and apply its principles to electrochemical cells as well as their importance in everyday life.",
+              "indicators": [
+                {
+                  "code": "3.1.2.LI.1",
+                  "description": "Explain oxidation and reduction reactions and illustrate reactivity of metals experimentally.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Collaborative Learning"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning: Through a class session, explain oxidation and reduction reactions in terms of: a. Addition and removal of Oxygen and Hydrogen b. Electron transfer c. Changes in oxidation number",
+                    "Collaborative Learning: Working in groups of three, apply changes in oxidation state to deduce whether each of the following reactions are oxidation or reduction reactions: a. Combination reaction b. Decomposition reaction c. Combustion reaction d. Displacement reaction e. Disproportionation reaction f. Photosynthesis g. Respiration",
+                    "Exploratory Learning: • In small mixed ability or mixed gender groups, design and perform an experiment to illustrate the reactivity of metals. • Analyse results from the experiment and deduce patterns of reactivity of metals."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.1.2.AS.1"
+                  }
+                },
+                {
+                  "code": "3.1.2.LI.2",
+                  "description": "Explain the terms oxidizing agent, reducing agent, redox half equations and apply the principles in redox titrations.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Think-Pair-Share",
+                    "Problem-Solving Approach",
+                    "Inquiry-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Initiating Talk for Learning: • Using think-pair-share approach, discuss the meaning of oxidizing and reducing agents in terms of the three definitions of oxidation and reduction reactions. • Identify oxidizing and reducing agents from oxidation and reduction reactions based on changes in oxidation number of species involved.",
+                    "• Deduce simple oxidation and reduction half-equations given species involved in oxidation and reduction reactions and vice versa. • Explain the steps involved in balancing oxidation and reduction equations using medium method (in acidic and basic media).",
+                    "Inquiry-Based Learning: In small mixed-ability groups, design and perform oxidation and reduction titrations involving: • KMnO₄ versus Fe²⁺ • KMnO₄ versus C₂O₄²⁻ • I₂/KI versus S₂O₃²⁻",
+                    "Problem Solving Approach: Calculate the concentration of an analyte, analyse and interpret the results.",
+                    "Exploratory Learning: Perform experiment to qualitatively test for the presence of oxidizing agents and reducing agents.",
+                    "Talk for Learning: Use charts, pictures, videos, to discuss the application of oxidizing and reducing agents in: • Beautician industry • Motor traffic control • Catalytic converter • Extraction of iron using carbon (II) oxide as reducing agent. • Household and swimming pool disinfection."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.1.2.AS.2"
+                  }
+                },
+                {
+                  "code": "3.1.2.LI.3",
+                  "description": "Explain how redox is used to produce electricity in storage and fuel cells.",
+                  "core_competencies": [
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Problem-Solving Approach",
+                    "Collaborative Learning",
+                    "Digital Learning"
+                  ],
+                  "exemplars": [
+                    "Collaborative learning • In gender-based groups where applicable, describe how a potential is developed between an electrode placed in aqueous solution of its ions and discuss the factors that affect its value: a. Nature of electrode b. Temperature of electrolyte c. Concentration of electrolyte d. Pressure of gas species",
+                    "• Explain why it is impossible to obtain an absolute electrode potential for a single half – cell. • Describe the standard hydrogen electrode. • Describe how to measure standard electrode potentials relative to the standard hydrogen electrode. • Describe how standard electrode potentials are used to construct and represent voltaic cells by writing and drawing of: a. Metals or non-metals in contact with their ions in aqueous solution b. Ions of the same element in different oxidation states",
+                    "• Use video or simulation to illustrate and explain the operation of a voltaic cell",
+                    "Problem Solving Approach: • Calculate a standard cell potential by combining two half-cells. • Predict the feasibility of a reaction using: a. Standard cell potentials b. Gibbs free energy (ΔG = -nFEcell)",
+                    "Exploratory Learning: • Design and perform experiment to determine emf of voltaic cell. • Apply the principles of electrode potentials to modern storage cells: a. Lead-acid battery (wet cell) b. Alkaline cell (dry) c. Lithium-ion battery. d. Nickel-cadmium battery. e. Fuel cells",
+                    "• Write their simple half and overall equations",
+                    "Digital Learning: Watch videos on storage and fuel cells and how scientists in car industry are developing fuel cell vehicles fuelled by: a. Hydrogen gas b. Hydrogen-rich fuels and their advantages over conventional diesel powdered vehicles (STEM)"
+                  ],
+                  "nb_alerts": [
+                    "Limitations of predictions made using standard cell potentials in terms of kinetic energy and concentrations are not required."
+                  ],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.1.2.AS.3"
+                  }
+                },
+                {
+                  "code": "3.1.2.LI.4",
+                  "description": "Explain qualitatively and quantitatively the operations of electrolytic cell as well as their applications in everyday life.",
+                  "core_competencies": [
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Collaborative Learning",
+                    "Inquiry-Based Learning",
+                    "Activity-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Collaborative Learning: In small mixed-ability groups, describe using a diagram or simulations the essential components of an electrolytic cell.",
+                    "Activity-Based Learning: Use role-play to illustrate the two main transactions that occur at the bank (depositing and crediting), link them to the parts and functions of the components of electrolytic cells and describe how currents flow in an electrolytic cell.",
+                    "Talk for Learning: • Discuss the factors that influence the selective discharge of species at the electrodes during electrolysis. • Describe and predict the product of electrolysis of molten salts, dilute salt solution and concentrated salt solution (using inert and active electrode).",
+                    "Inquiry-Based Learning: Using circus activity, • Design and perform experiment to investigate electrolysis of various aqueous solutions in the laboratory. • Design and perform experiment to demonstrate electroplating as application of electrolysis.",
+                    "Talk for Learning: • Discuss extraction of aluminium and gold as application of electrolysis and the effect of illegal mining on the environment. • Discuss Faraday's laws of electrolysis and perform calculations based on the laws."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.1.2.AS.4"
+                  }
+                },
+                {
+                  "code": "3.1.2.LI.5",
+                  "description": "Explain the concept of corrosion of metals and its application in everyday life.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Think-Pair-Share",
+                    "Experiential Learning"
+                  ],
+                  "exemplars": [
+                    "Initiating Talk for Learning: • Using think-pair-share approach, explain the following terms: a. Corrosion b. Rusting • Use equations to explain electrochemical processes involved in rusting.",
+                    "Experiential Learning: • In mixed ability or mixed gender groups where applicable, conduct an experiment to investigate the conditions needed for rusting and conditions that also affect the rate of rusting. • Design experiments to investigate ways of preventing rusting.",
+                    "Talk for Learning: • Reflect on the results of the investigation and explain redox and non-redox methods of preventing rusting • Discuss the impact of rusting and corrosion in everyday life. • Watch a video of the lesson to reinforce the concept."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.1.2.AS.5"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "3.2",
+      "name": "Systematic Chemistry of the Elements",
+      "sub_strands": [
+        {
+          "code": "3.2.1",
+          "name": "Periodicity",
+          "learning_outcomes": [
+            {
+              "code": "3.2.1.LO.1",
+              "description": "Predict and describe the physical and chemical properties of the transition elements as well as their uses in everyday life.",
+              "context": "Communication and Collaboration: • Learners communicate as they discuss and write the detailed electron configuration of the transition elements. • Learners collaborate as they work together in mixed-ability groups to list and explain the characteristic properties of the transition elements. • Learners communicate as they deliberate on the differences and similarities between transition metals and representative metals based on their reactions Digital Learning: • By watching videos via the internet or on a computer. • Learners brainstorm, collaborate and communicate as they draw and create shapes of complex compounds. • Learners communicate and collaborate as they deliberate in consolidating their work in groups and with other groups. GESI: • Encourage learners of different backgrounds or abilities as they use digital tools for learning. • Discourage misconceptions/myths about gender and disabilities as they work together to explain the characteristic properties of transition elements. SEL: To enable learners to practice communication to predict and describe the physical and chemical properties of the transition elements National Core Values: • Tolerance • Respect • Appreciation",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, inquiry- and experiment-driven Chemistry instruction combining collaborative group work, experiential lab activities, Talk for Learning, problem- and project-based tasks, virtual labs/simulations, and differentiated/UDL support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), laboratory safety, respect for diverse views, equity, and shared Ghanaian core values across all classroom activities."
+          },
+          "teaching_resources": [
+            "Periodic table",
+            "Worksheets",
+            "Samples of transition elements; iron, copper, gold, etc.",
+            "Iron (III) trioxonitrate (V)",
+            "Sodium thiosulphate solution",
+            "Nickel (II) tetraoxosulphate (VI) catalyst",
+            "Copper (II) tetraoxosulphate (VI) Catalyst",
+            "Iron ( II) tetraoxosulphate (VI) catalyst",
+            "Cobalt (II) tetraoxosulphate (VI) catalyst Timer/clock",
+            "Dropper",
+            "Beakers",
+            "Reagent bottles containing the solutions of the catalysts",
+            "Iodine",
+            "Pot assium iodide solution",
+            "KOH",
+            "NaOH",
+            "Silver chloride and ammonia solution",
+            "Water",
+            "Materials from the environment such as styrofoam, wire, paper, beads"
+          ],
+          "content_standards": [
+            {
+              "code": "3.2.1.CS.1",
+              "description": "Demonstrate knowledge and understanding of the pattern of physical and chemical properties of the transition elements as well as their uses. Recognize the colour production, catalytic properties and many applications of transition elements.",
+              "indicators": [
+                {
+                  "code": "3.2.1.LI.1",
+                  "description": "State and describe properties of transition elements and perform an experiment to investigate some properties of transition elements.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Collaborative Learning"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning Approach: • In mixed-ability groups, discuss and list the names of the first-row transition elements and explain what transition elements are. • Discuss the characteristic properties of transition elements under the following headings: a. Variable oxidation states b. Paramagnetism c. Complex ion formation d. Coloured compounds formation e. Catalytic abilities",
+                    "Inquiry-Based Activity: Perform simple experiment(s) to show the catalytic behaviour of transition elements using: a. Decomposition of hydrogen peroxide using manganese (IV) oxide as Catalyst b. Any other suitable reagents",
+                    "Exploratory Learning: Conduct an experiment to explain the applications of complex formation by causing water- insoluble species to dissolve by converting them into soluble complexes. E.g., insoluble Cu²⁺ salt in excess dilute ammonia.",
+                    "Collaborative Learning • Discuss and use molecular models or materials from the environment to create shapes of some common complex compounds (tetrahedral, square planar and octahedral) from given formulae. • Draw and name the complex compounds modelled."
+                  ],
+                  "nb_alerts": [
+                    "Systematic naming of complexes should be treated."
+                  ],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.2.1.AS.1"
+                  }
+                },
+                {
+                  "code": "3.2.1.LI.2",
+                  "description": "Outline the similarities and differences between transition metals and main group metals and everyday uses of transition metals.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Collaborative Learning",
+                    "Brainstorming"
+                  ],
+                  "exemplars": [
+                    "Collaborative Learning: • In mixed ability groups, brainstorm to come out with the similarities and differences between transition metals and main group metals in terms of: a. Hardness b. Reaction with water and acids c. Variable oxidation states d. Complex ion formation e. Coloured compounds formation f. Catalytic properties",
+                    "• In mixed-ability groups, discuss the uses of transition metals in everyday life."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.2.1.AS.2"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "3.3",
+      "name": "Chemistry of Carbon Compounds",
+      "sub_strands": [
+        {
+          "code": "3.3.2",
+          "name": "Organic Functional Groups",
+          "learning_outcomes": [
+            {
+              "code": "3.3.2.LO.1",
+              "description": "Explain structure, preparation, properties of alkanoic acid derivatives and lipids as well as their uses in everyday life.",
+              "context": "Communication and Collaboration: Learners share ideas in planning and performing the experiment. Innovation and Creativity: • The ability to model and name the various structures of alkanoic acid derivatives. • Learners share ideas in planning and producing soap as well as discussing ways of improving the quality of soap. Critical Thinking and Problem Solving: The ability of learners to think and represent reaction mechanism of alkanoic acid derivatives, suggest reaction pathways as well as use concept map as a reflection tool. Critical Thinking and Problem Solving: Learners investigate ways of producing soap using various materials and modelling the structures of fats and oils. GESI: • Embrace diversity and practice inclusion as they share ideas to plan and perform experiments. • Interrogate their stereotypes and biases about gender as they model and name alkanoic acid derivatives. • Examine and dispel misconceptions/myths about gender and disabilities as they think critically to represent reaction mechanisms of alkanoic acid derivatives. SEL: To enable learners to practice communication to model and name the various structures of alkanoic acid derivatives National Core...",
+              "core_competencies": [
+                "Critical Thinking and Problem-Solving",
+                "Communication and Collaboration",
+                "GESI",
+                "SEL"
+              ]
+            },
+            {
+              "code": "3.3.2.LO.2",
+              "description": "Explain the structure, preparation, properties of polymers and their uses in everyday life.",
+              "context": "Communication and Collaboration: • Learners will share ideas to discuss and describe properties of amino acids and carbohydrates. • Learners will have to give the uses of plastics in everyday life as well as explain the differences between condensation and addition polymerisation. Innovation and Creativity: • Learners will use molecular models to model different amino acids • Learners will use chemicals to produce a nylon rope. GESI: • Embrace diversity and practice inclusion as they share ideas to discuss and describe properties of amino acids and carbohydrates. • Examine and dispel misconceptions / myths about gender and disabilities as they use molecular models to represent different amino acids. • Interrogate their stereotypes and biases about gender as they explain differences between condensation and addition polymerisation. SEL: To enable learners to confidently use molecular models to model different amino acids National Core Values: • Tolerance • Discipline • Honesty • Integrity",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, inquiry- and experiment-driven Chemistry instruction combining collaborative group work, experiential lab activities, Talk for Learning, problem- and project-based tasks, virtual labs/simulations, and differentiated/UDL support.",
+            "core_competencies": [
+              "Critical Thinking and Problem-Solving",
+              "Communication and Collaboration",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), laboratory safety, respect for diverse views, equity, and shared Ghanaian core values across all classroom activities."
+          },
+          "teaching_resources": [
+            "Molecular models",
+            "250 ml beakers",
+            "Concentrated tetraoxosulphate (VI) acid",
+            "Ethanoic acid",
+            "Brine",
+            "Heat source",
+            "500 ml beakers",
+            "Test tube racks",
+            "Test tubes",
+            "Ethanol",
+            "Worksheets on synthetic pathways suitable for the conversions of alkanol or carboxylic acids to alkanoic acid derivatives",
+            "Worksheets with a variety of carboxylic acid derivatives and scaffolding strategies for their reaction with nucleophilic reagents",
+            "Oil",
+            "Caustic soda",
+            "Wood ash or plantain peel ashes",
+            "Charts showing major commercial use of esters",
+            "Worksheets with scaffolding strategies of various amino acid structures",
+            "Benedict’s solution",
+            "Test tube in test tube racks",
+            "Droppers",
+            "Tollen’s reagent",
+            "Starch",
+            "Iodine",
+            "Reducing sugar",
+            "Nylon made materials",
+            "Animation/simulation",
+            "Beaker",
+            "Measuring cylinder",
+            "Glass rod",
+            "1,6-diaminohexane",
+            "Decanedioyl chloride",
+            "Cyclohexane",
+            "Fehling’s solution"
+          ],
+          "content_standards": [
+            {
+              "code": "3.3.2.CS.1",
+              "description": "Demonstrate knowledge and understanding of the concepts of organic chemistry to describe the structure and properties of alkanoic acid derivatives and lipids.",
+              "indicators": [
+                {
+                  "code": "3.3.2.LI.1",
+                  "description": "Explain the structure, preparation and properties of alkanoic acid derivatives and their uses in everyday life.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Collaborative Learning",
+                    "Digital Learning"
+                  ],
+                  "exemplars": [
+                    "Digital Learning: Watch videos, PowerPoint presentations or research on the internet and come out with the alkanoic acid derivatives (alkyl alkanoates, amides, acryl halide) and model structures of each alkanoic acid derivative.",
+                    "Collaborative Learning: • Write the structural formulae and give the IUPAC names of alkanoic acid derivatives modelled. • Discuss the formation of alkanoic acid derivative from alkanoic acids, given specific reagents conditions.",
+                    "Exploratory Learning: Design and perform experiment to prepare an alkyl alkanoate (ethyl ethanoate).",
+                    "Talk for Learning: In pairs, discuss the chemical properties of alkanoic acid derivatives given the appropriate reagents and conditions.",
+                    "Collaborative Learning: • In small mixed gender or mixed ability groups, give PowerPoint presentations that focus on: a. The mechanism for the reaction between alkanoic acid derivatives with nucleophilic reagents. b. Chemical equations for reduction of alkanoic acid derivatives c. Ways of testing for the presence of amide and alkyl alkanoate",
+                    "• Discuss and suggest synthetic pathways suitable for the conversions of alkanol or carboxylic acids to alkanoic acid derivatives. • Discuss the major use of alkyl alkanoates as solvents, perfumes and flavours."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.3.2.AS.1"
+                  }
+                },
+                {
+                  "code": "3.3.2.LI.2",
+                  "description": "Explain structure, properties and uses of fats and oils in everyday life.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Experiential Learning",
+                    "Collaborative Learning"
+                  ],
+                  "exemplars": [
+                    "Collaborative Learning: • In gender-based groups where applicable, write general molecular formula for a fat molecule. • Model the structures of saturated and unsaturated fat and state the differences in structure and physical properties between them. • State some sources of fats and oils",
+                    "• Explain why fats and oils are triglycerides and write an equation for the formation of a generalized glyceride molecule from long chain fatty acid and glycerol. • Apply the concept of iodine number to determine the unsaturation of a fat. • Discuss the reactions of fats and oils under the following headings: a. Hydrolysis using alkaline solution (saponification) or acidic b. Conditions or using enzymes c. Catalytic hydrogenation (margarine production) d. Rancidity",
+                    "Experiential Learning: • In small mixed-ability groups, carry out experiments to prepare soap using local materials and discuss ways of improving upon the quality of the soap prepared. • Write a generalized structure for soap and outline the processes used in soap production.",
+                    "Talk for Learning: • Distinguish between soapy detergent and soapless detergents and describe how they act as grease-removing agents. • State the advantages of a soapless detergent over soapy detergent."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.3.2.AS.2"
+                  }
+                }
+              ]
+            },
+            {
+              "code": "3.3.2.CS.2",
+              "description": "Demonstrate knowledge and understanding of the concepts of organic chemistry to describe the structure and properties of polymers.",
+              "indicators": [
+                {
+                  "code": "3.3.2.LI.1",
+                  "description": "Explain polymers and describe proteins and carbohydrates as natural polymers of amino acid and glucose respectively.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Experiential Learning",
+                    "Collaborative Learning"
+                  ],
+                  "exemplars": [
+                    "Collaborative Learning: • In small groups, discuss, model and draw the molecular structures of amino acids such as alanine, glycine, serine, cysteine and. lysine. • Apply IUPAC rule to name each amino acid modelled. • Describe how amino acids could be combined to form protein",
+                    "• Describe and explain the primary structure of proteins as natural polymer • Discuss hydrolysis of proteins. • Test for proteins • Discuss the composition and structural features of carbohydrates • Describe the properties of carbohydrates",
+                    "Experiential Learning: • Investigate sugar and other carbohydrates for reducing properties • Test for reducing sugars using Fehling’s solution, Benedict’s solution and Tollen’s reagent. • Explain the chemistry behind the observations made.",
+                    "Talk for Learning: • Classify carbohydrates into monosaccharide, disaccharide and polysaccharide giving examples of each. • Discuss starch as polymer of glucose and the test for starch. • Discuss the hydrolysis of disaccharide and polysaccharide to form monosaccharide."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.3.2.AS.1"
+                  }
+                },
+                {
+                  "code": "3.2.2.LI.2",
+                  "description": "Explain the formation, properties and uses of synthetic polymers as well as their environmental impact.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Collaborative Learning",
+                    "Digital Learning",
+                    "Brainstorming"
+                  ],
+                  "exemplars": [
+                    "Digital Learning: Through internet-based research, prepare and make PowerPoint presentations (in groups) on a. Polymerisation and types of polymerisation b. Discuss synthetic and natural polymers c. The structure of the polymer product from a given alkene (using polyethylene, polyvinyl chloride, polytrafluoroethene as an example) d. The formation of nylon (a polyamide) and Terylene (a polyester) by condensation polymerisation",
+                    "Collaborative Learning: • Brainstorm to come out with the meaning of plastics and discuss types of plastics • Describe the pollution problems caused by nonbiodegradable plastics in the environment."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.2.2.AS.2"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

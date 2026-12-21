@@ -7,6 +7,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from portal.services.ai_service import AIService
+from ..curriculum import format_shs_curriculum_enrichment
 from ..models import GeneratedLessonPlan, LessonSupportNote
 from ..prompting import read_prompt_text, render_prompt
 
@@ -53,7 +54,10 @@ def _curriculum_context(plan):
     content_standard = indicator.content_standard
     sub_strand = content_standard.sub_strand
     strand = sub_strand.strand
-    return (
+    enrichment = format_shs_curriculum_enrichment(
+        indicator, sub_strand=sub_strand, offering=strand.offering,
+    )
+    base = (
         f"Subject: {strand.subject.name}\n"
         f"Level: {strand.level.name}\n"
         f"Strand: {strand.code} - {strand.name}\n"
@@ -61,6 +65,7 @@ def _curriculum_context(plan):
         f"Content standard: {content_standard.code} - {content_standard.description}\n"
         f"Official indicator: {indicator.code} - {indicator.description}\n"
     )
+    return f"{base}{enrichment}\n" if enrichment else base
 
 
 def _teacher_context(payload):
@@ -85,6 +90,7 @@ class LessonSupportNotesView(APIView):
             return GeneratedLessonPlan.objects.select_related(
                 "indicator__content_standard__sub_strand__strand__subject",
                 "indicator__content_standard__sub_strand__strand__level",
+                "indicator__content_standard__sub_strand__strand__offering",
             ).get(pk=plan_id)
         except GeneratedLessonPlan.DoesNotExist:
             return None

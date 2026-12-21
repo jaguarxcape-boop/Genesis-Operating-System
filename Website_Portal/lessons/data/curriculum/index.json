@@ -532,6 +532,30 @@
       "taxonomy": "jhs/integrated-science/basic-nine.curriculum.json"
     },
     {
+      "department": "JHS",
+      "level": "JHS 1",
+      "subject": "Ghanaian Language",
+      "notes_mode": "exam",
+      "period_minutes": 50,
+      "taxonomy": "jhs/ghanaian-language/basic-7.curriculum.json"
+    },
+    {
+      "department": "JHS",
+      "level": "JHS 2",
+      "subject": "Ghanaian Language",
+      "notes_mode": "exam",
+      "period_minutes": 50,
+      "taxonomy": "jhs/ghanaian-language/basic-8.curriculum.json"
+    },
+    {
+      "department": "JHS",
+      "level": "JHS 3",
+      "subject": "Ghanaian Language",
+      "notes_mode": "exam",
+      "period_minutes": 50,
+      "taxonomy": "jhs/ghanaian-language/basic-9.curriculum.json"
+    },
+    {
       "department": "SHS",
       "level": "SHS 1",
       "subject": "Mathematics",
@@ -554,6 +578,132 @@
       "notes_mode": "exam",
       "period_minutes": 60,
       "taxonomy": "senior-high/mathematics/shs-3.curriculum.json"
-    }
+    },
+    {
+      "department": "SHS",
+      "level": "SHS 1",
+      "subject": "Additional Mathematics",
+      "notes_mode": "exam",
+      "period_minutes": 60,
+      "taxonomy": "senior-high/additional-mathematics/shs-1.curriculum.json"
+    },
+    {
+      "department": "SHS",
+      "level": "SHS 2",
+      "subject": "Additional Mathematics",
+      "notes_mode": "exam",
+      "period_minutes": 60,
+      "taxonomy": "senior-high/additional-mathematics/shs-2.curriculum.json"
+    },
+    {
+      "department": "SHS",
+      "level": "SHS 3",
+      "subject": "Additional Mathematics",
+      "notes_mode": "exam",
+      "period_minutes": 60,
+      "taxonomy": "senior-high/additional-mathematics/shs-3.curriculum.json"
+    },
+    {
+      "department": "SHS",
+      "level": "SHS 1",
+      "subject": "Religious and Moral Education",
+      "notes_mode": "exam",
+      "period_minutes": 60,
+      "taxonomy": "senior-high/religious-and-moral-education/shs-1.curriculum.json"
+    },
+    {
+      "department": "SHS",
+      "level": "SHS 2",
+      "subject": "Religious and Moral Education",
+      "notes_mode": "exam",
+      "period_minutes": 60,
+      "taxonomy": "senior-high/religious-and-moral-education/shs-2.curriculum.json"
+    },
+    {
+      "department": "SHS",
+      "level": "SHS 3",
+      "subject": "Religious and Moral Education",
+      "notes_mode": "exam",
+      "period_minutes": 60,
+      "taxonomy": "senior-high/religious-and-moral-education/shs-3.curriculum.json"
+    },
+    {
+      "department": "SHS",
+      "level": "SHS 1",
+      "subject": "Computing",
+      "notes_mode": "exam",
+      "period_minutes": 60,
+      "taxonomy": "senior-high/computing/shs-1.curriculum.json"
+    },
+    {
+      "department": "SHS",
+      "level": "SHS 2",
+      "subject": "Computing",
+      "notes_mode": "exam",
+      "period_minutes": 60,
+      "taxonomy": "senior-high/computing/shs-2.curriculum.json"
+    },
+    {
+      "department": "SHS",
+      "level": "SHS 3",
+      "subject": "Computing",
+      "notes_mode": "exam",
+      "period_minutes": 60,
+      "taxonomy": "senior-high/computing/shs-3.curriculum.json"
+    },
+    {
+      "department": "SHS",
+      "level": "SHS 1",
+      "subject": "Science",
+      "notes_mode": "exam",
+      "period_minutes": 60,
+      "taxonomy": "senior-high/science/shs-1.curriculum.json"
+    },
+    {
+      "department": "SHS",
+      "level": "SHS 2",
+      "subject": "Science",
+      "notes_mode": "exam",
+      "period_minutes": 60,
+      "taxonomy": "senior-high/science/shs-2.curriculum.json"
+    },
+    {
+      "department": "SHS",
+      "level": "SHS 3",
+      "subject": "Science",
+      "notes_mode": "exam",
+      "period_minutes": 60,
+      "taxonomy": "senior-high/science/shs-3.curriculum.json"
+    },
+    {
+      "department": "SHS",
+      "level": "SHS 1",
+      "subject": "Social Studies",
+      "notes_mode": "exam",
+      "period_minutes": 60,
+      "taxonomy": "senior-high/social-studies/shs-1.curriculum.json"
+    },
+    {
+      "department": "SHS",
+      "level": "SHS 2",
+      "subject": "Social Studies",
+      "notes_mode": "exam",
+      "period_minutes": 60,
+      "taxonomy": "senior-high/social-studies/shs-2.curriculum.json"
+    },
+    {
+      "department": "SHS",
+      "level": "SHS 3",
+      "subject": "Social Studies",
+      "notes_mode": "exam",
+      "period_minutes": 60,
+      "taxonomy": "senior-high/social-studies/shs-3.curriculum.json"
+    },
+    {"department": "SHS", "level": "SHS 1", "subject": "Biology", "notes_mode": "exam", "period_minutes": 60, "taxonomy": "senior-high/biology/shs-1.curriculum.json"},
+    {"department": "SHS", "level": "SHS 2", "subject": "Biology", "notes_mode": "exam", "period_minutes": 60, "taxonomy": "senior-high/biology/shs-2.curriculum.json"},
+    {"department": "SHS", "level": "SHS 3", "subject": "Biology", "notes_mode": "exam", "period_minutes": 60, "taxonomy": "senior-high/biology/shs-3.curriculum.json"},
+    {"department": "SHS", "level": "SHS 1", "subject": "Chemistry", "notes_mode": "exam", "period_minutes": 60, "taxonomy": "senior-high/chemistry/shs-1.curriculum.json"},
+    {"department": "SHS", "level": "SHS 2", "subject": "Chemistry", "notes_mode": "exam", "period_minutes": 60, "taxonomy": "senior-high/chemistry/shs-2.curriculum.json"},
+    {"department": "SHS", "level": "SHS 3", "subject": "Chemistry", "notes_mode": "exam", "period_minutes": 60, "taxonomy": "senior-high/chemistry/shs-3.curriculum.json"}
   ]
 }

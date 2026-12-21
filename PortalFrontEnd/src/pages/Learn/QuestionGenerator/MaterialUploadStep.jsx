@@ -59,6 +59,7 @@ const LEVEL_GROUPS = [
 
 const FALLBACK_SUBJECTS = [
   'English Language',
+  'Ghanaian Language',
   'Mathematics',
   'Science',
   'Social Studies',

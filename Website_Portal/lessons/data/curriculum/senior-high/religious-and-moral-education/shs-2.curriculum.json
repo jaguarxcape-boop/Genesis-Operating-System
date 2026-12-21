@@ -1,0 +1,506 @@
+{
+  "subject": "Religious and Moral Education",
+  "subject_code": "RME",
+  "level": "SHS 2",
+  "level_code": "SHS2",
+  "country": "Ghana",
+  "subject_type": "core",
+  "curriculum_framework": "NaCCA 2023",
+  "source": {
+    "title": "Religious and Moral Education Curriculum for Secondary Education (SHS 1-3)",
+    "publisher": "National Council for Curriculum and Assessment (NaCCA), Ministry of Education, Ghana",
+    "year": 2023,
+    "reference": "September 2023 edition, Year 2 sections (printed pp. 39-50; PDF pp. 40-52); source supplied by the user."
+  },
+  "curriculum_context": {
+    "scope": "Shared non-examinable, timetabled Religious and Moral Education activity for all Senior High School Years 1-3 learners, facilitated by the school's Religious and Moral Educators and Counsellors (RMEC) team across the three major religions in Ghana (Indigenous Religion of Africa, Christianity, and Islam).",
+    "philosophy": "Learning and teaching are non-confessional, integrated and harmoniously learner-centred. It is an inter-religious curriculum supported by skilled teachers that engages learners to critically examine religious beliefs, practices, and moral values for their own holistic self-development, for the world of work, adult life, and further studies.",
+    "vision": "Raise morally conscious and tolerant learners who are equipped with relevant skills and competencies to enable them to engage in a comprehensive examination of religious beliefs, practices and claims that lead to the acquisition and application of values for the promotion of peaceful co-existence and national development in adult life, world of work and lifelong learning.",
+    "goal": "Equip learners with relevant religious knowledge, holistic moral values and 21st Century skills and competencies to facilitate their transition to further study, world of work and adult life.",
+    "contextual_issues": "Grounded in Ghana's religious pluralism and Article 21(1)(c) of the 1992 Constitution guaranteeing freedom of religion. Addresses historical barriers including lack of multi-stakeholder involvement, overly confessional instruction, limited focus on disability, special needs and GATE learners, weak interdisciplinary links, and lack of seamless SHS-to-university transition. Aligns positive religious values with SDGs 5, 6, 8, 10, 12, 13 and 16.",
+    "rationale": "Develop critical thinking and discerning citizens who are able to respond to religious beliefs and practices in an informed, rational, and responsible manner to promote Ghanaian moral standards, religious tolerance, and peaceful co-existence.",
+    "implementation_structure": {
+      "institutional_arrangement": "Schools form a team of Religious and Moral Educators and Counsellors (RMEC) — minimum of 3 and maximum of 7 — to meet periodically, translate the curriculum into workable lessons/activities/programmes, and evaluate progress toward content standards.",
+      "lesson_schedule": "Learners are divided into convenient groupings, each facilitated by an RMEC team member, using case studies including video scenarios for post-viewing discussion.",
+      "award_scheme": "As a non-examinable timetabled activity, the RMEC team institutes an honour code system (which learners sign into) and honours learners exhibiting desired values and character qualities at the end of each semester."
+    },
+    "approach": [
+      "Non-confessional, inter-religious, learner-centred facilitation across Indigenous Religion of Africa (IRA), Christianity, and Islam.",
+      "Active pedagogies including case studies, video scenarios, drama/role play, Talk for Learning, Enquiry Route Learning, collaborative group work, debate, storytelling, and project-based learning.",
+      "Universal Design for Learning (UDL) with gender-sensitive, disability-inclusive, and GATE-aware instruction.",
+      "Embeds 21st-century skills, ICT/digital literacy, GESI, SEL, and shared Ghanaian national core values."
+    ],
+    "pedagogical_approaches": [
+      "Experiential Learning",
+      "Problem-Based Learning",
+      "Project-Based Learning",
+      "Talk for Learning (Initiating, Building on What Others Say, Managing, Structuring)",
+      "Think-Pair-Share",
+      "Diamond Nine",
+      "Group Work / Collaborative Learning",
+      "Inquiry-Based Learning / Enquiry Route Learning",
+      "Activity-Based Learning",
+      "Digital Learning / Digital Pedagogy",
+      "Story Telling",
+      "Debate",
+      "Resource Person",
+      "Gallery Walk",
+      "Case Studies and Video Scenarios",
+      "Universal Design for Learning (UDL)"
+    ],
+    "assessment": {
+      "approach": "Aligned with the National Pre-Tertiary Learning and Assessment Framework (NPLAF) and Secondary Education Assessment Guide (SEAG): Assessment as Learning (AaL), Assessment for Learning (AfL), and Assessment of Learning (AoL). Non-examinable timetabled activity using formative/character-focused evaluation and a semesterly Honour Code award scheme.",
+      "depth_of_knowledge": [
+        "Level 1 Recall",
+        "Level 2 Skills of conceptual understanding",
+        "Level 3 Strategic reasoning",
+        "Level 4 Extended critical thinking and reasoning"
+      ],
+      "bloom_dok_mapping": [
+        "DoK Level 1 (Recall and Reproduction): Remembering, Understanding, Application, Analysis and Creation",
+        "DoK Level 2 (Basic Skills and Concepts): Understanding, Application, Analysis and Creation",
+        "DoK Level 3 (Strategic Thinking): Understanding, Application, Analysis, Evaluation and Creation",
+        "DoK Level 4 (Extended Reasoning): Understanding, Application, Analysis, Evaluation and Creation"
+      ]
+    },
+    "source_extraction_audit": {
+      "scope_and_sequence_reported": {
+        "content_standards": 3,
+        "learning_outcomes": 3,
+        "indicators": 6
+      },
+      "extracted_counts": {
+        "strands": 3,
+        "sub_strands": 3,
+        "content_standards": 3,
+        "learning_outcomes": 3,
+        "indicators": 6,
+        "teaching_resource_items": 9,
+        "nb_alerts": 0,
+        "projects": 2,
+        "assessment_tasks": 0,
+        "indicators_with_primary_dok": 6
+      },
+      "notes": [
+        "Source PDF matches Scope and Sequence totals exactly (3 CS, 3 LO, 6 LI).",
+        "Source PDF prints Strand 2 heading as 'STEWARDSHIP AND RESPONSIBILTY' (missing 'I'); corrected to 'Stewardship and Responsibility'.",
+        "Minor prose typos in source PDF (e.g. 'shearing ideas', duplicate 'Teamwork' line under 2.1.2.LO.1) cleaned."
+      ]
+    }
+  },
+  "strands": [
+    {
+      "code": "2.1",
+      "name": "Work, Time Management and Leisure",
+      "sub_strands": [
+        {
+          "code": "2.1.2",
+          "name": "Time Management",
+          "learning_outcomes": [
+            {
+              "code": "2.1.2.LO.1",
+              "description": "Develop skills in managing time profitably.",
+              "context": "Critical Thinking and Problem Solving; Communication and Collaboration: Through think-pair-share. Teamwork: Through group discussion. Creativity and Innovation: Through drama. GESI: Accept diversity of opinions since time is conceived differently across cultures; value equal opportunities through good use of time; recognise individual differences affecting task completion time. SEL: Self-reflect on personal time use; understand links between thoughts, emotions and time management; show empathy and cooperation when abilities affect task duration. National Core Values: Patriotism, Sacrifice, Perseverance, Tolerance, Stewardship, Respect for time, Accuracy, Open-mindedness, Planning.",
+              "core_competencies": [
+                "Critical Thinking and Problem Solving",
+                "Communication and Collaboration",
+                "Teamwork",
+                "Creativity and Innovation",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Combine whole-group cultural inquiry, visual demonstrations of Ghanaian time concepts, Think-Pair-Share, dramatisation, and individual personal timetable design.",
+            "core_competencies": [
+              "Critical Thinking and Problem Solving",
+              "Communication and Collaboration",
+              "Teamwork",
+              "Creativity and Innovation",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Recognise cultural diversity in how time is conceived and individual differences affecting pace; foster empathy and cooperation."
+          },
+          "teaching_resources": [
+            "Clocks and watches",
+            "Pictures and charts on how time is conceptualised in Ghana",
+            "Materials for creating personal timetables (A4 Sheets)"
+          ],
+          "content_standards": [
+            {
+              "code": "2.1.2.CS.1",
+              "description": "Demonstrate an understanding of the concept of time and indicate how it can be used profitably.",
+              "indicators": [
+                {
+                  "code": "2.1.2.LI.1",
+                  "description": "Explain the concept of time and how it is conceptualised in Ghanaian society.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving",
+                    "Communication and Collaboration",
+                    "Teamwork",
+                    "Creativity and Innovation",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Case Studies & Video Scenarios",
+                    "Talk for Learning",
+                    "Collaborative Learning",
+                    "Enquiry Route Learning"
+                  ],
+                  "exemplars": [
+                    "General Learning Approach: In schools with large classes, the RMEC team should utilise case studies, watching videos (movie scenes), and drama/role play for discussion afterwards.",
+                    "Talk for Learning: Through whole-group discussion, explain the concept of time.",
+                    "Collaborative Learning: Using relevant pictures, work in groups to demonstrate ways time is measured in Ghanaian culture.",
+                    "Enquiry Route Learning: Explain the concept of time and how Ghanaian culture conceptualises time as cyclical rather than linear — measured by events such as the death of a great chief, farming seasons, harvesting periods, and festivals."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "code": "2.1.2.AS.1",
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": []
+                  }
+                },
+                {
+                  "code": "2.1.2.LI.2",
+                  "description": "Identify the various ways learners misuse their time and the benefits of proper time management.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving",
+                    "Communication and Collaboration",
+                    "Teamwork",
+                    "Creativity and Innovation",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Case Studies & Video Scenarios",
+                    "Talk for Learning",
+                    "Think-Pair-Share",
+                    "Activity-Based Learning",
+                    "Collaborative Learning",
+                    "Project-Based Learning",
+                    "Enquiry Route Learning"
+                  ],
+                  "exemplars": [
+                    "General Learning Approach: In schools with large classes, the RMEC team should utilise case studies, watching videos (movie scenes), and drama/role play for discussion afterwards.",
+                    "Talk for Learning: Through think-pair-share, identify ways learners misuse their time.",
+                    "Activity-Based Learning: Through dramatisation, demonstrate ways learners misuse their time.",
+                    "Collaborative Learning: Discuss the benefits of effective time management using books and internet sources.",
+                    "Enquiry Route: Ways learners misuse time (e.g. watching unnecessary programmes, excessive social media use) and benefits of time management (e.g. accomplishing more with less effort, making better choices)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Project-Based Learning: Work individually to design a personal timetable to help manage your time effectively as a student."
+                  ],
+                  "assessment": {
+                    "code": "2.1.2.AS.2",
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": []
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "2.2",
+      "name": "Stewardship and Responsibility",
+      "sub_strands": [
+        {
+          "code": "2.2.2",
+          "name": "Responsible Parenting and Parenthood",
+          "learning_outcomes": [
+            {
+              "code": "2.2.2.LO.1",
+              "description": "Justify the need for responsible parenting.",
+              "context": "Critical Thinking and Problem Solving; Communication and Collaboration: Think-pair-share and drama. Digital Literacy: Using the internet. Teamwork: Group activity and discussion. GESI: Appreciate roles both sexes play in the home; recognise unique and shared parenting roles; value equal opportunities; eliminate gender biases and stereotypes in parenting and society. SEL: Self-reflect on parental roles and challenges to build empathy; link good parenting to family peace and success; appreciate different parenting styles and supportive relationships. National Core Values: Tolerance, Sacrifice, Fairness, Open-mindedness, Respect for others.",
+              "core_competencies": [
+                "Critical Thinking and Problem Solving",
+                "Communication and Collaboration",
+                "Digital Literacy",
+                "Teamwork",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use inquiry-based research, word clouds, paired comparison tables with gallery walks, Think-Pair-Share, posters, and concept maps.",
+            "core_competencies": [
+              "Critical Thinking and Problem Solving",
+              "Communication and Collaboration",
+              "Digital Literacy",
+              "Teamwork",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Challenge gender stereotypes by emphasising that many parenting roles can be performed by both males and females; build empathy for parents and diverse family contexts."
+          },
+          "teaching_resources": [
+            "Materials for creating posters",
+            "Computers",
+            "Flip charts"
+          ],
+          "content_standards": [
+            {
+              "code": "2.2.2.CS.1",
+              "description": "Demonstrate knowledge and understanding of the concepts of parenting and parenthood, and the respective roles of parents and children.",
+              "indicators": [
+                {
+                  "code": "2.2.2.LI.1",
+                  "description": "Explain the concepts of parenting and parenthood.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving",
+                    "Communication and Collaboration",
+                    "Digital Literacy",
+                    "Teamwork",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Case Studies & Video Scenarios",
+                    "Inquiry-Based Learning",
+                    "Digital Learning",
+                    "Collaborative Learning",
+                    "Gallery Walk",
+                    "Enquiry Route Learning"
+                  ],
+                  "exemplars": [
+                    "General Learning Approach: In schools with large classes, the RMEC team should utilise case studies, video watching (movie scenes), and drama/role play for discussion afterwards.",
+                    "Inquiry-Based Learning: Prior to the lesson, work in groups to research the meanings and differences between parenting and parenthood using the internet and other sources.",
+                    "Digital Learning: Create word clouds with the concepts of parenting and parenthood.",
+                    "Collaborative Learning: In pairs, tabulate the differences and similarities between the two terms on flip charts for a gallery walk.",
+                    "Enquiry Routes: Parenting is the application of techniques, methods, and skills in raising a child; parenthood is the state of being a parent."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "code": "2.2.2.AS.1",
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": []
+                  }
+                },
+                {
+                  "code": "2.2.2.LI.2",
+                  "description": "Examine obligations of individuals to the family and the society.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving",
+                    "Communication and Collaboration",
+                    "Digital Literacy",
+                    "Teamwork",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Case Studies & Video Scenarios",
+                    "Talk for Learning",
+                    "Think-Pair-Share",
+                    "Exploratory Learning",
+                    "Activity-Based Learning",
+                    "Concept Mapping",
+                    "Enquiry Route Learning"
+                  ],
+                  "exemplars": [
+                    "General Learning Approach: In schools with large classes, the RMEC team should utilise case studies, video watching (movie scenes), and drama/role play for discussion afterwards.",
+                    "Talk for Learning: Through Think-Pair-Share, discuss the roles of parents and children.",
+                    "Exploratory Learning: Work in mixed-ability groups to create posters on the roles of parents.",
+                    "Activity-Based Learning: Create a concept map on the roles of parents and children and the effects of refusing to perform those roles; guide learners to realise many parenting roles can be done by both males and females.",
+                    "Enquiry Route Learning: Explain the roles of parents and children; discuss consequences of failure by parents or children to perform their respective roles."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "code": "2.2.2.AS.2",
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": []
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "2.3",
+      "name": "Ghanaian Values",
+      "sub_strands": [
+        {
+          "code": "2.3.2",
+          "name": "Character Values",
+          "learning_outcomes": [
+            {
+              "code": "2.3.2.LO.1",
+              "description": "Analyse Ghanaian character values as identity markers and desirable ideals for global citizenship.",
+              "context": "Critical Thinking and Problem Solving; Communication and Collaboration: Think-pair-share. Teamwork: Group discussion. Cultural Identity and Global Citizenship: Analyses of Ghanaian and western character values. Digital Literacy: Online search for information. GESI: Appreciate respect for both genders as a Ghanaian value; care for the vulnerable; accept individual differences in values; erode gender biases/stereotypes. SEL: Self-reflect on personal Ghanaian values and their influence on conduct; evaluate associates' values; build empathy and cooperation. National Core Values: Patriotism, Sacrifice, Perseverance, Tolerance, Stewardship, Respect for time, Accuracy, Open-mindedness, Planning, Accountability, Integrity, Honesty, Peace-loving.",
+              "core_competencies": [
+                "Critical Thinking and Problem Solving",
+                "Communication and Collaboration",
+                "Teamwork",
+                "Cultural Identity and Global Citizenship",
+                "Digital Literacy",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use indigenous storytelling/folktales, comparative film analysis, resource persons, online research, structured debate, and comparison-chart projects.",
+            "core_competencies": [
+              "Critical Thinking and Problem Solving",
+              "Communication and Collaboration",
+              "Teamwork",
+              "Cultural Identity and Global Citizenship",
+              "Digital Literacy",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Value both genders equally, highlight care for the vulnerable, and respect diverse cultural perspectives within global citizenship."
+          },
+          "teaching_resources": [
+            "Computers",
+            "Internet connectivity",
+            "Textbooks"
+          ],
+          "content_standards": [
+            {
+              "code": "2.3.2.CS.1",
+              "description": "Exhibit appreciation for Ghanaian character values as treasured part of our identity.",
+              "indicators": [
+                {
+                  "code": "2.3.2.LI.1",
+                  "description": "Explain Ghanaian character values as identity markers.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving",
+                    "Communication and Collaboration",
+                    "Teamwork",
+                    "Cultural Identity and Global Citizenship",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Case Studies & Video Scenarios",
+                    "Story Telling",
+                    "Experiential Learning",
+                    "Resource Person",
+                    "Enquiry Route Learning"
+                  ],
+                  "exemplars": [
+                    "General Learning Approach: In schools with large classes, the RMEC team should utilise case studies, video watching (movie scenes), and drama/role play for discussion afterwards.",
+                    "Story Telling: Narrate indigenous stories/folktales and analyse the Ghanaian character values in them.",
+                    "Experiential Learning: Watch episodes from a Ghanaian movie and a western movie and assess differences in the values exhibited.",
+                    "Resource Person: Invite Ghanaians who have returned from overseas to present on Ghanaian character values contrasted with western character values.",
+                    "Enquiry Route Learning: Ghanaian Character Values include integrity, communalism, tolerance, respect for the elderly, support for one another, duty consciousness, honesty and hard work, fair play, truthfulness, faithfulness and loyalty, humility, service, courage, sacrifice, sustainability, selflessness, good character, love for others, and compassion."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "code": "2.3.2.AS.1",
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": []
+                  }
+                },
+                {
+                  "code": "2.3.2.LI.2",
+                  "description": "Analyse relationship among Ghanaian character values, western character values, and universal character values.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem Solving",
+                    "Communication and Collaboration",
+                    "Teamwork",
+                    "Cultural Identity and Global Citizenship",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Case Studies & Video Scenarios",
+                    "Digital Pedagogy",
+                    "Debate",
+                    "Resource Person",
+                    "Project-Based Learning",
+                    "Enquiry Route Learning"
+                  ],
+                  "exemplars": [
+                    "General Learning Approach: In schools with large classes, the RMEC team should utilise case studies, video watching (movie scenes), and drama/role play for discussion afterwards.",
+                    "Digital Pedagogy: Search online for universal character values and assess them against Ghanaian character values.",
+                    "Debate: In mixed-ability groupings, debate the motion: 'Individualism has no place in the Ghanaian value system.'",
+                    "Resource Person: Invite a resource person to present on communalism as the philosophical basis for Ghanaian character values.",
+                    "Enquiry Route Learning: Universal values — truth, honesty, loyalty, love, peace, non-violence, and respect for human dignity."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Project Work: In mixed-ability groups, create a chart showing the relationship among Ghanaian character values, non-Ghanaian character values, and universal character values."
+                  ],
+                  "assessment": {
+                    "code": "2.3.2.AS.2",
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": []
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

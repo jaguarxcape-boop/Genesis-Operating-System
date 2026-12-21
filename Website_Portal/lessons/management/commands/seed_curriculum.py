@@ -192,6 +192,35 @@ def canonical_programme(value, catalog):
     return None, None
 
 
+def canonical_programmes(data, catalog):
+    """Returns deduplicated (slug, entry) tuples for programme/programmes fields."""
+    raw_values = []
+    many = data.get('programmes')
+    if isinstance(many, list):
+        raw_values.extend(many)
+    elif many:
+        raw_values.append(many)
+    single = data.get('programme')
+    if single:
+        raw_values.append(single)
+
+    resolved = []
+    seen = set()
+    for raw in raw_values:
+        text = str(raw or '').strip()
+        if not text:
+            continue
+        slug, entry = canonical_programme(text, catalog)
+        if not entry:
+            raise CommandError(
+                f'Unknown programme {raw!r}; add it to catalog.json first.'
+            )
+        if slug not in seen:
+            seen.add(slug)
+            resolved.append((slug, entry))
+    return resolved
+
+
 def validate_set_placement(taxonomy_path, level, subject, corpus_root, catalog):
     """Cross-checks folder placement against file contents and the catalog."""
     warnings = []
@@ -316,13 +345,17 @@ class Command(BaseCommand):
 
             if prune:
                 catalog = _load_catalog(DEFAULT_CATALOG)
-                programme_slug, _ = canonical_programme(
-                    taxonomy_data.get('programme'), catalog,
+                resolved_programmes = canonical_programmes(taxonomy_data, catalog)
+                single_programme_slug = (
+                    resolved_programmes[0][0] if len(resolved_programmes) == 1 else None
                 )
                 key = (
                     str(taxonomy_data.get('subject') or '').strip(),
                     str(taxonomy_data.get('level') or '').strip(),
-                    (str(taxonomy_data.get('subject_type') or '').strip().lower(), programme_slug),
+                    (
+                        str(taxonomy_data.get('subject_type') or '').strip().lower(),
+                        single_programme_slug,
+                    ),
                 )
                 bucket = expected_by_set.setdefault(key, self._empty_expected())
                 for name, codes in self._expected_codes(taxonomy_data).items():
@@ -642,19 +675,13 @@ class Command(BaseCommand):
                 raise CommandError(
                     f'Unknown subject_type {subject_type!r}; expected "core" or "elective".'
                 )
-            programme_slug, programme_entry = canonical_programme(
-                data.get('programme'), _load_catalog(DEFAULT_CATALOG),
-            )
-            if data.get('programme') and not programme_entry:
-                raise CommandError(
-                    f'Unknown programme {data.get("programme")!r}; add it to catalog.json first.'
-                )
-            if subject_type == CurriculumSubjectOffering.CORE and programme_slug:
-                raise CommandError('A core subject offering must apply to all programmes.')
-            if subject_type == CurriculumSubjectOffering.ELECTIVE and not programme_slug:
-                raise CommandError('An elective subject offering must declare a programme.')
-
             catalog = _load_catalog(DEFAULT_CATALOG)
+            resolved_programmes = canonical_programmes(data, catalog)
+            if subject_type == CurriculumSubjectOffering.CORE and resolved_programmes:
+                raise CommandError('A core subject offering must apply to all programmes.')
+            if subject_type == CurriculumSubjectOffering.ELECTIVE and not resolved_programmes:
+                raise CommandError('An elective subject offering must declare at least one programme.')
+
             for order, (slug, entry) in enumerate((catalog.get('programmes') or {}).items()):
                 if not isinstance(entry, dict):
                     continue
@@ -668,15 +695,18 @@ class Command(BaseCommand):
                         },
                     )
 
-            programme = None
-            if programme_slug and programme_entry:
-                programme, _ = CurriculumProgramme.objects.update_or_create(
-                    code=programme_slug,
+            programme_objs = []
+            for slug, entry in resolved_programmes:
+                prog_obj, _ = CurriculumProgramme.objects.update_or_create(
+                    code=slug,
                     defaults={
-                        'name': str(programme_entry.get('name') or programme_slug)[:120],
-                        'display_order': int(programme_entry.get('display_order', 0)),
+                        'name': str(entry.get('name') or slug)[:120],
+                        'display_order': int(entry.get('display_order', 0)),
                     },
                 )
+                programme_objs.append(prog_obj)
+
+            programme = programme_objs[0] if len(programme_objs) == 1 else None
 
             source = data.get('source') if isinstance(data.get('source'), dict) else {}
             source_year = source.get('year')
@@ -688,9 +718,9 @@ class Command(BaseCommand):
             offering, _ = CurriculumSubjectOffering.objects.update_or_create(
                 subject=subject,
                 level=level,
+                subject_type=subject_type,
                 programme=programme,
                 defaults={
-                    'subject_type': subject_type,
                     'framework': str(data.get('curriculum_framework') or '').strip()[:100],
                     'source_title': str(source.get('title') or '').strip()[:255],
                     'source_publisher': str(source.get('publisher') or '').strip()[:255],
@@ -702,6 +732,7 @@ class Command(BaseCommand):
                     ),
                 },
             )
+            offering.programmes.set(programme_objs)
 
         for strand_dict in data.get('strands', []):
             strand_code = str(strand_dict.get('code') or '').strip()[:50]
@@ -873,7 +904,9 @@ class Command(BaseCommand):
         ]
         kill_sub_strands = [
             row.pk for row in CurriculumSubStrand.objects.filter(
-                strand__subject=subject, strand__level=level, **strand_filter,
+                strand__in=CurriculumStrand.objects.filter(
+                    subject=subject, level=level, **strand_filter,
+                ),
             )
             if (row.strand.code, row.code) not in expected['sub_strands']
         ]

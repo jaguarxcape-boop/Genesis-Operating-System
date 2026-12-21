@@ -19,6 +19,7 @@ from .models import (
     QuestionUsageLog,
     PublicQuestionGeneration,
 )
+from .ghanaian_language import GHANAIAN_LANGUAGE_DIALECT_CHOICES
 from lessons.models import CurriculumIndicator
 
 
@@ -547,6 +548,13 @@ class PublicQuestionGenerationSerializer(serializers.Serializer):
         max_length=4,
     )
     difficulty_level = serializers.ChoiceField(choices=['foundation', 'core', 'extended'])
+    language_dialect = serializers.ChoiceField(
+        choices=GHANAIAN_LANGUAGE_DIALECT_CHOICES,
+        required=False,
+        allow_blank=True,
+        allow_null=True,
+        default='',
+    )
 
     def validate(self, attrs):
         if 'bloom_levels' in attrs:

@@ -1672,6 +1672,76 @@ class QuestionGeneratorConfigTests(TestCase):
         self.assertEqual(context['config']['bloom_level'], 4)
         self.assertEqual(context['config']['quantity'], 5)
 
+    def test_get_context_for_ai_includes_enriched_shs_fields(self):
+        """get_context_for_ai exposes rich SHS offering/sub-strand/indicator fields."""
+        from lessons.models import CurriculumProgramme, CurriculumSubjectOffering
+
+        shs_subject = CurriculumSubject.objects.create(name='Additional Mathematics', code='ADD-MATH')
+        shs_level = CurriculumLevel.objects.create(name='SHS 1', code='SHS1')
+        sci = CurriculumProgramme.objects.create(code='science', name='Science', display_order=3)
+        offering = CurriculumSubjectOffering.objects.create(
+            subject=shs_subject,
+            level=shs_level,
+            subject_type='elective',
+            framework='NaCCA 2023',
+            curriculum_context={'goal': 'Train critical thinkers in mathematical modelling.'},
+        )
+        offering.programmes.add(sci)
+        strand = CurriculumStrand.objects.create(
+            subject=shs_subject, level=shs_level, offering=offering,
+            code='1.1', name='Modelling with Algebra',
+        )
+        sub_strand = CurriculumSubStrand.objects.create(
+            strand=strand, code='1.1.1', name='Number and Algebraic Patterns',
+            learning_outcomes=[{'code': '1.1.1.LO.1', 'description': 'Solve binary operation problems.', 'context': 'Long GESI text'}],
+            teaching_resources=['GeoGebra', 'Graph sheets'],
+            instructional_context={'approach': 'Collaborative problem-based learning.'},
+        )
+        cs = CurriculumContentStandard.objects.create(
+            sub_strand=sub_strand, code='1.1.1.CS.1', description='Binary operations.',
+        )
+        ind = CurriculumIndicator.objects.create(
+            content_standard=cs,
+            code='1.1.1.LI.1',
+            description='Explain binary operations.',
+            nb_alerts=['Test closure property first.'],
+            projects=['Mini project: survey matrix patterns.'],
+            assessment={
+                'code': '1.1.1.AS.1',
+                'primary_depth_of_knowledge': ['Level 2 Skills of conceptual understanding'],
+                'tasks': [{'dok_level': 'Level 1 Recall', 'prompt': 'Define binary operation.'}],
+            },
+        )
+        config = QuestionGeneratorConfig.objects.create(
+            name='SHS Config',
+            indicator=ind,
+            difficulty_level='core',
+            question_type='MC',
+            quantity=5,
+            bloom_level=3,
+            created_by=self.user,
+        )
+
+        context = config.get_context_for_ai()
+
+        self.assertEqual(context['indicator']['nb_alerts'], ['Test closure property first.'])
+        self.assertEqual(context['indicator']['projects'], ['Mini project: survey matrix patterns.'])
+        self.assertEqual(
+            context['indicator']['assessment']['primary_depth_of_knowledge'],
+            ['Level 2 Skills of conceptual understanding'],
+        )
+        self.assertEqual(context['indicator']['assessment']['tasks'][0]['prompt'], 'Define binary operation.')
+        self.assertEqual(
+            context['sub_strand']['learning_outcomes'],
+            [{'code': '1.1.1.LO.1', 'description': 'Solve binary operation problems.'}],
+        )
+        self.assertEqual(context['sub_strand']['teaching_resources'], ['GeoGebra', 'Graph sheets'])
+        self.assertEqual(context['sub_strand']['instructional_approach'], 'Collaborative problem-based learning.')
+        self.assertEqual(context['subject']['framework'], 'NaCCA 2023')
+        self.assertEqual(context['subject']['subject_type'], 'elective')
+        self.assertEqual(context['subject']['programmes'], ['Science'])
+        self.assertEqual(context['subject']['goal'], 'Train critical thinkers in mathematical modelling.')
+
 
 class PublicQuestionRecentApiTests(TestCase):
     """Test suite for recent public question generations endpoint."""

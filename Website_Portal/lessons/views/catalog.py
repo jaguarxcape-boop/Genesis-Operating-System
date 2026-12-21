@@ -64,6 +64,7 @@ class CurriculumCatalogView(APIView):
             CurriculumStrand.objects
             .values('subject__name', 'level__name',
                     'subject__country', 'subject__framework',
+                    'offering_id',
                     'offering__subject_type', 'offering__programme__name',
                     'offering__framework', 'offering__source_title',
                     'offering__source_publisher', 'offering__source_year')
@@ -75,15 +76,32 @@ class CurriculumCatalogView(APIView):
             .order_by('level__name', 'subject__name')
         )
 
-        pairs = [
-            {
+        offering_ids = {row['offering_id'] for row in rows if row['offering_id']}
+        offerings_by_id = {
+            offering.id: offering
+            for offering in (
+                CurriculumSubjectOffering.objects
+                .filter(id__in=offering_ids)
+                .select_related('programme')
+                .prefetch_related('programmes')
+            )
+        }
+
+        pairs = []
+        for row in rows:
+            if _excluded_from_planner(row['level__name']):
+                continue
+            offering = offerings_by_id.get(row['offering_id'])
+            prog_names = offering.programme_names() if offering else []
+            pairs.append({
                 'subject': row['subject__name'],
                 'level': row['level__name'],
                 'country': row['subject__country'],
                 'framework': row['offering__framework'] or row['subject__framework'],
                 'department': _department_for_level(row['level__name']),
                 'subject_type': row['offering__subject_type'],
-                'programme': row['offering__programme__name'],
+                'programme': prog_names[0] if len(prog_names) == 1 else None,
+                'programmes': prog_names,
                 'source': {
                     'title': row['offering__source_title'],
                     'publisher': row['offering__source_publisher'],
@@ -94,10 +112,7 @@ class CurriculumCatalogView(APIView):
                     'sub_strands_count': row['sub_strands_count'],
                     'indicators_count': row['indicators_count'],
                 },
-            }
-            for row in rows
-            if not _excluded_from_planner(row['level__name'])
-        ]
+            })
 
         subjects = sorted({pair['subject'] for pair in pairs})
         levels = sorted({pair['level'] for pair in pairs})
@@ -172,11 +187,13 @@ class CurriculumTreeView(APIView):
         has_offerings = offering_scope.exists()
         if programme:
             offering_scope = offering_scope.filter(
-                Q(programme__isnull=True) | Q(programme=programme)
-            )
+                Q(subject_type=CurriculumSubjectOffering.CORE)
+                | Q(programme=programme)
+                | Q(programmes=programme)
+            ).distinct()
         if subject_type:
             offering_scope = offering_scope.filter(subject_type=subject_type)
-        offerings = list(offering_scope.select_related('programme'))
+        offerings = list(offering_scope.select_related('programme').prefetch_related('programmes'))
         if len(offerings) == 1:
             framework = offerings[0].framework or framework
 
@@ -273,10 +290,13 @@ class CurriculumTreeView(APIView):
                 strand_node["sub_strands"].append(sub_node)
             tree.append(strand_node)
 
-        selected_offerings = [
-            {
+        selected_offerings = []
+        for offering in offerings:
+            prog_names = offering.programme_names()
+            selected_offerings.append({
                 'subject_type': offering.subject_type,
-                'programme': offering.programme.name if offering.programme_id else None,
+                'programme': prog_names[0] if len(prog_names) == 1 else None,
+                'programmes': prog_names,
                 'source': {
                     'title': offering.source_title,
                     'publisher': offering.source_publisher,
@@ -284,9 +304,7 @@ class CurriculumTreeView(APIView):
                     'reference': offering.source_reference,
                 },
                 'curriculum_context': offering.curriculum_context,
-            }
-            for offering in offerings
-        ]
+            })
         return Response({
             "subject": subject_label,
             "level": level_label,
@@ -338,12 +356,21 @@ class CurriculumSearchIndexView(APIView):
         from django.core.cache import cache
         from django.http import JsonResponse
 
-        cache_key = 'curriculum_search_index_v2'
+        cache_key = 'curriculum_search_index_v3'
         cached_data = cache.get(cache_key)
         if cached_data:
             response = JsonResponse(cached_data, safe=False)
             response['Cache-Control'] = 'public, max-age=86400'
             return response
+
+        offering_programmes = {
+            offering.id: offering.programme_names()
+            for offering in (
+                CurriculumSubjectOffering.objects
+                .select_related('programme')
+                .prefetch_related('programmes')
+            )
+        }
 
         indicators = (
             CurriculumIndicator.objects
@@ -362,6 +389,7 @@ class CurriculumSearchIndexView(APIView):
                 'content_standard__sub_strand__strand__name',
                 'content_standard__sub_strand__strand__subject__name',
                 'content_standard__sub_strand__strand__level__name',
+                'content_standard__sub_strand__strand__offering_id',
                 'content_standard__sub_strand__strand__offering__subject_type',
                 'content_standard__sub_strand__strand__offering__programme__name',
             )
@@ -373,6 +401,8 @@ class CurriculumSearchIndexView(APIView):
             lvl = ind['content_standard__sub_strand__strand__level__name']
             if _excluded_from_planner(lvl):
                 continue
+            offering_id = ind['content_standard__sub_strand__strand__offering_id']
+            prog_names = offering_programmes.get(offering_id, [])
             index.append({
                 'id': ind['id'],
                 'code': ind['code'],
@@ -386,9 +416,8 @@ class CurriculumSearchIndexView(APIView):
                 'subject_type': ind[
                     'content_standard__sub_strand__strand__offering__subject_type'
                 ],
-                'programme': ind[
-                    'content_standard__sub_strand__strand__offering__programme__name'
-                ],
+                'programme': prog_names[0] if len(prog_names) == 1 else None,
+                'programmes': prog_names,
             })
 
         payload = {

@@ -1,0 +1,2318 @@
+{
+  "subject": "Additional Mathematics",
+  "subject_code": "ADD-MATH",
+  "level": "SHS 3",
+  "level_code": "SHS3",
+  "country": "Ghana",
+  "subject_type": "elective",
+  "programmes": [
+    "science",
+    "business",
+    "general-arts",
+    "agricultural-science",
+    "technical",
+    "stem"
+  ],
+  "curriculum_framework": "NaCCA 2023",
+  "source": {
+    "title": "Additional Mathematics Curriculum for Secondary Education (SHS 1-3)",
+    "publisher": "National Council for Curriculum and Assessment (NaCCA), Ministry of Education, Ghana",
+    "year": 2023,
+    "reference": "September 2023 edition, Year 3 sections (PDF pp. 433-564); source supplied by the user."
+  },
+  "curriculum_context": {
+    "scope": "Elective Additional Mathematics for Senior High School Years 1-3 under the NaCCA 2023 standards-based curriculum. Offered across flexible pathways including Science, Business, General Arts, Agricultural Science, Technical, and STEM.",
+    "philosophy": "Learners can develop their potential in Additional Mathematics through creative, innovative and interactive ways to become lifelong learners, apply mathematical skills and competencies to solve everyday problems, further their education to read mathematics-related courses and/or proceed to the world of work.",
+    "vision": "Learners enthusiastic about mathematics, capable of reasoning (quantitatively and abstractly), modelling, representing and using mathematical skills, tools and technology to solve real life problems, further their studies and/or proceed to the world of work.",
+    "goal": "Guide and train learners to be critical thinkers, proficient in problem-solving, effective in reasoning with concrete and abstract ideas, communicating mathematically and applying mathematical representations to model and interpret practical situations while developing 21st-century skills, competencies and GESI-responsive values.",
+    "contextual_issues": "Addresses historical gaps in SHS mathematics proficiency attributed to course overload (including duplication between Core and Additional Mathematics), insufficient Gender Equality and Social Inclusion (GESI) integration, limited real-world/local contextualisation, neglect of literacy/language diversity, and inefficient assessments.",
+    "rationale": "Foundation for higher studies in Computing, Engineering, Health Sciences, Data Science, Actuarial Science, Economics, Architecture, and Research. Organised into four strands: Modelling with Algebra (equations & real-world models), Geometric Reasoning and Measurement (spatial intuition & STEM/Arts/construction foundations), Calculus (modelling rates and real-life data), and Handling Data (data collection, analysis, decision-making and prediction).",
+    "approach": [
+      "Standards-based progression across SHS 1-3 aligned to the Common Core Programme and flexible pathways.",
+      "Learner-centred, active instruction integrating Experiential, Problem-Based, Project-Based, Inquiry-Based, Mastery-Based, and Flipped Classroom strategies.",
+      "Universal Design for Learning (UDL): multiple means of engagement, representation, and action/expression.",
+      "Embeds 21st-century skills, ICT/technology tools, GESI, SEL, and shared Ghanaian core values."
+    ],
+    "pedagogical_approaches": [
+      "Experiential Learning",
+      "Problem-Based Learning",
+      "Project-Based Learning",
+      "Talk for Learning (Initiating, Building on What Others Say, Managing, Structuring)",
+      "Think-Pair-Share",
+      "Diamond Nine",
+      "Group Work / Collaborative Learning",
+      "Inquiry-Based Learning",
+      "Flipped Classroom",
+      "Mastery-Based Learning",
+      "Gamification",
+      "Universal Design for Learning (UDL)"
+    ],
+    "assessment": {
+      "approach": "Aligned with the National Pre-Tertiary Learning and Assessment Framework and Secondary Education Assessment Guide (SEAG): Assessment as Learning (AaL), Assessment for Learning (AfL), and Assessment of Learning (AoL), combining Revised Bloom's Taxonomy for instructional design with Webb's Depth of Knowledge (DoK) for assessment tasks.",
+      "depth_of_knowledge": [
+        "Level 1 Recall",
+        "Level 2 Skills of conceptual understanding",
+        "Level 3 Strategic reasoning",
+        "Level 4 Extended critical thinking and reasoning"
+      ],
+      "bloom_dok_mapping": [
+        "DoK Level 1 (Recall and Reproduction): Remembering, Understanding, Application, Analysis and Creation",
+        "DoK Level 2 (Basic Skills and Concepts): Understanding, Application, Analysis and Creation",
+        "DoK Level 3 (Strategic Thinking): Understanding, Application, Analysis, Evaluation and Creation",
+        "DoK Level 4 (Extended Reasoning): Understanding, Application, Analysis, Evaluation and Creation"
+      ]
+    },
+    "source_extraction_audit": {
+      "scope_and_sequence_reported": {
+        "content_standards": 9,
+        "learning_outcomes": 14,
+        "indicators": 46
+      },
+      "extracted_counts": {
+        "strands": 4,
+        "sub_strands": 7,
+        "content_standards": 10,
+        "learning_outcomes": 13,
+        "indicators": 43,
+        "teaching_resource_items": 28,
+        "nb_alerts": 13,
+        "projects": 0,
+        "assessment_tasks": 5,
+        "indicators_with_primary_dok": 43
+      },
+      "math_font_recovery": "Decoded subsetted /BBNXUE+CambriaMath glyph runs and normalized doubled /BKDPBS+CambriaMath Unicode math italics via font-aware PDF extraction, with visual verification on representative pages.",
+      "notes": [
+        "Source PDF prints \"L1\" instead of \"LI\" in Year 3 Strands 2 and 3 (3.2.1.L1.*, 3.2.2.L1.*, 3.3.1.L1.*); preserved verbatim.",
+        "Source PDF printed pp. 508-509 (3.3.1.L1.1) contain blank equation expressions in the original NaCCA PDF; no formulas were fabricated.",
+        "Source PDF repeats 3.3.2.LI.4's heading text on 3.3.2.LI.3 (\"volume of a solid formed after rotation\"), whereas the body exemplars cover distance/net change via integration."
+      ]
+    }
+  },
+  "strands": [
+    {
+      "code": "3.1",
+      "name": "Modelling with Algebra",
+      "sub_strands": [
+        {
+          "code": "3.1.2",
+          "name": "Applications Of Algebra",
+          "learning_outcomes": [
+            {
+              "code": "3.1.2.LO.1",
+              "description": "Construct compound statements and truth tables using connectives. • • •",
+              "context": "Communication: Provide learners the opportunity to engage and participate in the mathematical talk, ensuring that learners are tolerant to listen to the views and perspectives of others and use appropriate vocabulary confidently and effectively to present their ideas. Collaboration: Create an atmosphere, environment and opportunity that fosters the spirit of team success where learners understand and respect the needs, contributions, perspectives, and actions of others whilst they embark on project works, classroom activities and presentations. Critical Thinking: Provide the atmosphere, environment and opportunity for learners to observe patterns and make predictions, gather and interpret data, draw conclusions based on relevant data or personal knowledge and experience, present and receive information with others verbally, nonverbally and in writing, and put together relevant sources of information (making connections) to solve problems. Learners should compare and contrast, evaluate, analyse, generate possibilities, make inferences and interpret phenomena (learners respond to “why, how, when, who, what, and where” questions. Personal and Leadership Skills: Provide the...",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking",
+                "Personal and Leadership Skills",
+                "Creativity and Innovation",
+                "Digital Literacy",
+                "Strategic Competency",
+                "GESI",
+                "SEL"
+              ]
+            },
+            {
+              "code": "3.1.2.LO.2",
+              "description": "Apply linear transformation in: • finding images of points and object points. • finding reflections and rotations of points and plane figures. • • •",
+              "context": "Communication: Provide learners the opportunity to engage and participate in the mathematical talk, ensuring that learners are tolerant to listen to the views and perspectives of others and use appropriate vocabulary confidently and effectively to present their ideas. Collaboration: Create an atmosphere, environment and opportunity that fosters the spirit of team success where learners understand and respect the needs, contributions, perspectives, and actions of others whilst they embark on project works, classroom activities and presentations. Critical Thinking: Provide the atmosphere, environment and opportunity for learners to observe patterns and make predictions, gather and interpret data, draw conclusions based on relevant data or personal knowledge and experience, present and receive information with others verbally, nonverbally and in writing, and put together relevant sources of information (making connections) to solve problems. Learners should compare and contrast, evaluate, analyse, generate possibilities, make inferences and interpret phenomena (learners respond to “why, how, when, who, what, and where” questions. Personal and Leadership Skills: Provide the...",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking",
+                "Personal and Leadership Skills",
+                "Creativity and Innovation",
+                "Digital Literacy",
+                "Strategic Competency",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, active Additional Mathematics instruction combining Talk for Learning, collaborative problem-solving, experiential activities, project-based exploration, and differentiated/UDL support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking",
+              "Personal and Leadership Skills",
+              "Creativity and Innovation",
+              "Digital Literacy",
+              "Strategic Competency",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), respect for diverse views, equity, and collaborative leadership across all classroom activities."
+          },
+          "teaching_resources": [
+            "SHS Curriculum",
+            "Graph boards",
+            "mathematical set",
+            "ICT tools"
+          ],
+          "content_standards": [
+            {
+              "code": "3.1.2.CS.1",
+              "description": "Appreciate the concepts of logic and apply the concept to draw valid conclusions and deductions from arguments.",
+              "indicators": [
+                {
+                  "code": "3.1.2.LI.1",
+                  "description": "Form statements including negation statements and comment on them.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "Personal and Leadership Skills",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "Strategic Competency",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Think-Pair-Share"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning, Think-Pair-Share, building on what others say.",
+                    "Learning Experience: Learners, in pairs, discuss statements and the associations in those statements.",
+                    "Activity 1: Mathematical statements Learners in groups bring out statements for the group to comment whether they are indeed statements and also whether those statements are true or false. A mathematical statement is a sentence which is either true or false. It may contain words and symbols.",
+                    "Activity 2: Negation of a Statement Learners in squares discuss and construct negation of a statement and share with the group for comments. Notes: The negation uses the word no, not. For a statement p, its negation is ~p. The negation of a given statement is the denial of a given statement.",
+                    "Example • Accra is the capital of Ghana. • There are three raining seasons in a year in the whole of Ghana. • Are there factories in every district of Ghana? Comments: From the example above, sentences a and b are statements, but sentence b is not true. Sentence c, however, is not a statement. Notation of Statements: In mathematics, statements are denoted by letters such as P, Q and R.",
+                    "Example P: 7 + 9 = 15, simply means P is the statement 7 + 9 = 15. P is obviously a false statement because 7 + 9 ≠15."
+                  ],
+                  "nb_alerts": [
+                    "Similar to sets, statements can be represented in Venn diagrams."
+                  ],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.1.2.AS.1"
+                  }
+                },
+                {
+                  "code": "3.1.2.LI.2",
+                  "description": "Draw implications from given statements and their converses.",
+                  "core_competencies": [
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Think-Pair-Share"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning, Think-Pair-Share, building on what others say.",
+                    "Learning Experience: Learners, in pairs, discuss statements and draw implications from those statements.",
+                    "Activity 1: Implicative statements Learners in groups discuss the concept of implications. Implication: Consider the following statements; • If it is a dog, then it is an animal with four legs. • If two triangles are congruent, then the two triangles are similar. • If a = b, then a2 = b2. • If he has passed the examination, then he is promoted. Each of these sentences consists of two clauses – the “if clause” and the “then clause”. Each of the two clauses is a statement in itself. Let us consider the “if clause” as statement P and the “then clause” as statement Q. It is observed that in each case, if statement P is true, then it implies...",
+                    "Activity 2: The Chain Rule of Implication Learners in groups discuss the chain rule of implications.",
+                    "Example 1: Which implications are true or false; • x2 > 4, then x > 2 • If a number is a perfect square, then it is positive Solution • False, (-3)2 > 4, (But -3 < 2) • True Converse of an Implication For all implications, the arrow “⇒” always points at the “then clause”, as shown in the following implications: • It is a dog⇒ It is an animal with 4 legs. • Two triangles are congruent ⇒ Two triangles are similar. • a = b, ⇒a2 = b2 If the arrow is reversed like this “⇐”, the implications appear as follows: It is...",
+                    "Example 1 Consider the statements that P, Q and R are defined by: P: x > 7, Q: x > 5, R: x > 3 and the implications P ⇒Q: x > 7 ⇒x > 5 Q ⇒R: x > 5 ⇒ x > 3 This can be represented in a venn diagram as shown below: ∪ = {numbers} A = {numbers > 7} B = {numbers > 5} C = {numbers > 3} It is observed that A ⊂ B ⊂ C ⇒ A ⊂ C. Thus, if a number is greater 7, then it is also greater than 3. Generally, if P ⇒ Q and Q ⇒ R, the conclusively, P ⇒ R. This is called the chain rule of implication, written as P ⇒ Q ⇒ R."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.1.2.AS.2"
+                  }
+                },
+                {
+                  "code": "3.1.2.LI.3",
+                  "description": "Identify and construct compound statements and form simple statements using the connectives.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "Personal and Leadership Skills",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "Strategic Competency",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning, Group work.",
+                    "Learning Experience: Learners in pairs discuss and construct compound and simple statements.",
+                    "Activity 1: Compound and simple statements Learners in groups discuss compound statements with examples.",
+                    "Example 1 A compound statement is a group of two or more statements connected using words such as 'or', 'and', 'if then', and 'if and only if'. Each statement of a compound statement is a component statement, which can be clearly decided as a true or false statement. The individual statements are represented as p, q, and the compound statements are represented as p v q, p ^ q, p ⇒ q, p ⇔ q. Examples of Compound Statements: • The grass is green and the sky is blue. • It is cold or it is sunny. • If a person is...",
+                    "Example 2: For the compound statement: If it is raining, then it will be very cold\", write the converse statement. Solution: Conditional Statement: P → Q: If it is raining, then it will be very cold. Converse Statement: Q → P: If it is very cold, then it will be raining."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.1.2.AS.3"
+                  }
+                },
+                {
+                  "code": "3.1.2.LI.4",
+                  "description": "Use conjunction, disjunctions, implications and negations to construct truth tables of compound statements.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "Personal and Leadership Skills",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "Strategic Competency",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning, and Group work.",
+                    "Learning Experience: Learners in squares discuss and construct truth tables of compound statements.",
+                    "Activity 1: Learners in groups discuss various types of compound statements and their connectives.",
+                    "Activity 2: Learners in groups construct the truth table of compound statements. Truth Tables of a Compound Statement: The truth value of a compound statement depends on the truth value of the individual statements and also on the connective used to form the compound statement.",
+                    "Example 1 Disjunction Statement: The connective used for two simple statements to form a compound statement, which is disjunction, is 'OR.' In a disjunction statement, any one of the statements must be true for the disjunction statement to be true. The two simple statements represented as P and Q can be connected using OR connective and are written as P V Q. Here, any of the two statements should be true for the compound statement to be true. Conjunction Statement: The compound statement of conjunction uses the...",
+                    "Example 1 Disjunction Truth Table uses the connective 'or' to form the compound statement. Here, even if one of the individual statements is true, then the compound statement also holds true. P Q P V Q T F T T T T F T T F F F Conjunction Truth Table uses the connective 'and' to form the compound statement. Here, the compound statement is true only if both the individual statements are true. Even if one of the individual statements is false, then the compound statement is considered a false statement. P Q P ^ Q..."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.1.2.AS.4"
+                  }
+                }
+              ]
+            },
+            {
+              "code": "3.1.2.CS.2",
+              "description": "Demonstrate the ability to use and apply knowledge of matrices in linear transformations and apply a linear transformation to solve problems in context.",
+              "indicators": [
+                {
+                  "code": "3.1.2.LI.1",
+                  "description": "Find the equation of the image of a line under a linear transformation.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "Personal and Leadership Skills",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "Strategic Competency",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Think-Pair-Share"
+                  ],
+                  "exemplars": [
+                    "Think-pair-share, Talk for Learning, and Building on what others say.",
+                    "Learning Experience: Learners in pairs discuss the concept of matrices in transformations.",
+                    "Activity 1 Concept of matrices in transformation Learners in convenient groups discuss the following ideas. The image of a point under transformation is generally denoted by A1, expressed as A → A1. The transformation T can also be represented by using the functional notation T(A) = A1. Given the linear transformation, x1 = ax + bb and b1 = cx + db, the matrix of the linear transformation is expressed as: M = Éa b c dÊ",
+                    "Activity 2: Equation of image of a line under a given transformation. Learners in small groups discuss and determine the equation of the image of a line under a given transformation. Linear Transformation of a Line: To find the equation of the image of a line under a translation, reflection, rotation, or enlargement: • Find the coordinates of any two points on the line. • Find the coordinates of the images of the two points from step 1. • Use the two image points from step 2 to find the slope of the image line. • Use one of the image points, the slope from step 3, and the equation of a line to find the equation of the image line.",
+                    "Example 1 Find the matrix of the linear transformation, x1 = 3x + y and y1 = 2x – 3y Solution x1 = 3x + b b1 = 2x– 3b 1 öx1÷ = É3 1 2 −3ÊÉx bÊ b The matrix transformation is M = É3 1 2 −3Ê",
+                    "Example: Find the equation of the image of the line in part (a) under a 90û anticlockwise rotation about the origin. Solution: To find the equation of the image line, we first start by finding two points that lie in the original line. Let us choose (0,6) and (2,10). Then, we find the image of these two points under the transformation (a 90û anticlockwise rotation). The image point of (0,6) under the rotation is (6,0), and the image point of (2,10) under the rotation is (10,2). We can now use the two image..."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.1.2.AS.1"
+                  }
+                },
+                {
+                  "code": "3.1.2.LI.2",
+                  "description": "Use linear transformation to determine image and object points.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "Personal and Leadership Skills",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "Strategic Competency",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Think-Pair-Share"
+                  ],
+                  "exemplars": [
+                    "Think-pair-share, Talk for Learning, and Building on what others say.",
+                    "Learning Experience: Learners in pairs discuss the concept of using linear transformation to determine image and object points.",
+                    "Activity 1: Image of a point under linear transformation Learners in convenient groups discuss and determine the Image of a point under a given Linear transformation. To find the image of a point under a given linear transformation; • Identify the given point or the position vector, Éx yÊ. • Identify the mapping represented by the 2×2 matrix Éa b c dÊ. • Multiply the position vector on the left by the mapping to obtain the image of the point. Éa b c dÊÉx yÊ = öax + by cx + dy ÷.",
+                    "Activity 2: Transformation given a matrix Learners in small groups find the transformation given the Matrix.",
+                    "Example 1 Find the image of A(1, 0), B(2, 0) and C(2, 2) under the mapping represented by the matrix É1 0 2 1Ê. Solution: A(1, 0), B(2, 0) and C(2, 2). 1 0 Mapping ÉÊ 2 1 Image of A (1, 0);",
+                    "Example 2: Find the image of the matrix where the point is (-2, 3) and the matrix B(x, y) → (3x + 5y, 2x + y)."
+                  ],
+                  "nb_alerts": [
+                    "Given the matrix É1 0 2 1Ê, the linear transformation T, represented by the matrix, is T(x, y) → (ax + by, cx + dy) Write down the linear transformation defined by the matrix É−1 2 3 −4Ê Let the matrix be M = É−1 2 3 −4Ê The linear transformation, T, defined by M, is T:(x, y) → (−x + 2y, 3x– 4y)."
+                  ],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.1.2.AS.2"
+                  }
+                },
+                {
+                  "code": "3.1.2.LI.3",
+                  "description": "Find the composition of linear transformations.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "Personal and Leadership Skills",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "Strategic Competency",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Think-Pair-Share"
+                  ],
+                  "exemplars": [
+                    "Think-pair-share, Talk for Learning, and Building on what others say.",
+                    "Learning Experience: Learners in convenient groups discuss and determine the composition of linear transformations.",
+                    "Activity 1: Composition of linear transformations This occurs when an object undergoes two or more transformations, one after the other. Thus, AA(x, y ). AA(x, y ) is defined as the transformation the matrix A, followed by the transformation of matrix A. This is calculated as follows: • Write the matrix A and A of the linear transformation. • Find the matrix product AA. • Write the linear transformation for AA. That is AA(x, y ). • Notice that the matrix that represents the first transformation, A, is placed on the right, and the second transformation, B, is placed on the left in the matrix product. 2 −3 1 3",
+                    "Example 1: Given the matrices A = É Ê and B = ÉÊ, find the matrix of the transformation 5 7 −1 4 A, followed by B.",
+                    "Example 2: Given that M = É2 1 2 3Ê and N = É−1 2 4 1Ê, find the image of the point (2, 3) under the transformation M ○ N."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.1.2.AS.3"
+                  }
+                },
+                {
+                  "code": "3.1.2.LI.4",
+                  "description": "Apply linear transformation in finding translation, reflections, rotations and enlargement of points and plane figures.",
+                  "core_competencies": [
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Think-Pair-Share"
+                  ],
+                  "exemplars": [
+                    "Think-pair-share, Talk for Learning, and Building on what others say.",
+                    "Learning Experience: Learners in convenient groups discuss the properties and use them to perform translation of points.",
+                    "Activity 1 Translation and its properties Learners in groups discuss the concept of translation and its properties.",
+                    "Properties of Translation • It requires a translation vector, T. • All points P map unto their images P1 so that P − P1 = T. • The vector gives the magnitude and direction of the translation. • There is no invariant point.",
+                    "Example 1: In a translation in the plane, the image of P1(5, 2) is (7, 3). Find the image of Q(−3, 0) under the translation.",
+                    "Example 1: Find the image of point A(−2, 5) on the x–axis. Solution: A(−2, 5) Reflection in the x-axis is represented by the matrix É1 0 0 −1Ê. A' = É1 0 0 −1ÊÉ−2 5 Ê A' = ö1(−2) + 0(5) 0(−2) − 1(5)÷ = É−2 + 0 0 + −5 Ê = É−2 −5Ê A′ = (−2, −5)"
+                  ],
+                  "nb_alerts": [
+                    "Under translation, every point of the plane moves the same distance in the same direction; for all points P(x y ), OP1 = OP + T, where T is the translation vector. If OP = (x, y) and T = (a, b), then: OP1 = (x, y) + (a, b) = (a + x b + y) IIIII = ObjIcc + T))",
+                    "Under isometrics, any figure maps onto a congruent figure. Translation and rotation produce directly congruent figures; reflection is inversely congruent."
+                  ],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.1.2.AS.4"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "3.2",
+      "name": "Geometric Reasoning and Measurement",
+      "sub_strands": [
+        {
+          "code": "3.2.1",
+          "name": "Spatial Reasoning",
+          "learning_outcomes": [
+            {
+              "code": "3.2.1.LO.1",
+              "description": "Construct a parabola of a given quadratic equation (y = ax2 + bx + c) and explain its key features • •",
+              "context": "Communication: Provide learners the opportunity to engage and participate in the mathematical talk, ensuring that learners are tolerant to listen to the views and perspectives of others and use appropriate vocabulary confidently and effectively to present their ideas. Collaboration: Create an atmosphere, environment and opportunity that fosters the spirit of team success where learners understand and respect the needs, contributions, perspectives, and actions of others whilst they embark on project works, classroom activities and presentations. Critical Thinking: Provide the atmosphere, environment and opportunity for learners to observe patterns and make predictions, gather and interpret data, draw conclusions based on relevant data or personal knowledge and experience, present and receive information with others verbally, nonverbally and in writing, and put together relevant sources of information (making connections) to solve problems. Learners should compare and contrast, evaluate, analyse, generate possibilities, make inferences and interpret phenomena (learners respond to “why, how, when, who, what, and where” questions. Personal and Leadership Skills: Provide the...",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking",
+                "Personal and Leadership Skills",
+                "Creativity and Innovation",
+                "Digital Literacy",
+                "Strategic Competency",
+                "GESI",
+                "SEL"
+              ]
+            },
+            {
+              "code": "3.2.1.LO.2",
+              "description": "Sketch a parabola and use it to deduce the relation y2 = 4aa • •",
+              "context": "Communication: Provide learners the opportunity to engage and participate in the mathematical talk, ensuring that learners are tolerant to listen to the views and perspectives of others and use appropriate vocabulary confidently and effectively to present their ideas. Collaboration: Create an atmosphere, environment and opportunity that fosters the spirit of team success where learners understand and respect the needs, contributions, perspectives, and actions of others whilst they embark on project works, classroom activities and presentations. Critical Thinking: Provide the atmosphere, environment and opportunity for learners to observe patterns and make predictions, gather and interpret data, draw conclusions based on relevant data or personal knowledge and experience, present and receive information with others verbally, nonverbally and in writing, and put together relevant sources of information (making connections) to solve problems. Learners should compare and contrast, evaluate, analyse, generate possibilities, make inferences and interpret phenomena (learners respond to “why, how, when, who, what, and where” questions. Personal and Leadership Skills: Provide the...",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking",
+                "Personal and Leadership Skills",
+                "Creativity and Innovation",
+                "Digital Literacy",
+                "Strategic Competency",
+                "GESI",
+                "SEL"
+              ]
+            },
+            {
+              "code": "3.2.1.LO.3",
+              "description": "Sketch a parabola given the directrix and focus. • •",
+              "context": "Communication: Provide learners the opportunity to engage and participate in the mathematical talk, ensuring that learners are tolerant to listen to the views and perspectives of others and use appropriate vocabulary confidently and effectively to present their ideas. Collaboration: Create an atmosphere, environment and opportunity that fosters the spirit of team success where learners understand and respect the needs, contributions, perspectives, and actions of others whilst they embark on project works, classroom activities and presentations. Critical thinking Provide the atmosphere, environment and opportunity for learners to observe patterns and make predictions, gather and interpret data, draw conclusions based on relevant data or personal knowledge and experience, present and receive information with others verbally, nonverbally and in writing, and put together relevant sources of information (making connections) to solve problems. Learners should compare and contrast, evaluate, analyse, generate possibilities, make inferences and interpret phenomena (learners respond to “why, how, when, who, what, and where” questions. Personal and Leadership Skills: Provide the...",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking",
+                "Personal and Leadership Skills",
+                "Creativity and Innovation",
+                "Digital Literacy",
+                "Strategic Competency",
+                "GESI",
+                "SEL"
+              ]
+            },
+            {
+              "code": "3.2.1.LO.4",
+              "description": "Deduce the equation of the tangent and normal to a parabola • •",
+              "context": "Communication: Provide learners the opportunity to engage and participate in the mathematical talk, ensuring that learners are tolerant to listen to the views and perspectives of others and use appropriate vocabulary confidently and effectively to present their ideas. Collaboration: Create an atmosphere, environment and opportunity that fosters the spirit of team success where learners understand and respect the needs, contributions, perspectives, and actions of others whilst they embark on project works, classroom activities and presentations. Critical Thinking: Provide the atmosphere, environment and opportunity for learners to observe patterns and make predictions, gather and interpret data, draw conclusions based on relevant data or personal knowledge and experience, present and receive information with others verbally, nonverbally and in writing, and put together relevant sources of information (making connections) to solve problems. Learners should compare and contrast, evaluate, analyse, generate possibilities, make inferences and interpret phenomena (learners respond to “why, how, when, who, what, and where” questions. Personal and Leadership Skills: Provide the...",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking",
+                "Personal and Leadership Skills",
+                "Creativity and Innovation",
+                "Digital Literacy",
+                "Strategic Competency",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, active Additional Mathematics instruction combining Talk for Learning, collaborative problem-solving, experiential activities, project-based exploration, and differentiated/UDL support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking",
+              "Personal and Leadership Skills",
+              "Creativity and Innovation",
+              "Digital Literacy",
+              "Strategic Competency",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), respect for diverse views, equity, and collaborative leadership across all classroom activities."
+          },
+          "teaching_resources": [
+            "SHS Curriculum",
+            "Graph boards",
+            "mathematical set",
+            "ICT tools"
+          ],
+          "content_standards": [
+            {
+              "code": "3.2.1.CS.1",
+              "description": "Demonstrate an understanding of Parabola and its properties.",
+              "indicators": [
+                {
+                  "code": "3.2.1.L1.1",
+                  "description": "Describe the shape of the graphs of quadratic functions.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "Personal and Leadership Skills",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "Strategic Competency",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Think-Pair-Share"
+                  ],
+                  "exemplars": [
+                    "Think-pair-share, Talk for Learning, Building on what others say.",
+                    "Learning Experience: Learners work in pairs to describe the shape of the graphs of a quadratic function and provide real life instances and uses.",
+                    "Activity 1: Shape of Quadratic functions Learners in pairs and recollect the shape of quadratic functions and state examples in real life objects or situations.",
+                    "Example • Kicking a ball upwards • Arc bridges • Satellite dishes"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall"
+                    ],
+                    "tasks": [],
+                    "code": "3.2.1.AS.1"
+                  }
+                },
+                {
+                  "code": "3.2.1.L1.2",
+                  "description": "Explore the graphs of quadratic functions with different parameters using technological tools such as GeoGebra, Geometer’s sketchpad, etc., other available materials, or by hand.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "Personal and Leadership Skills",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "Strategic Competency",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Think-Pair-Share"
+                  ],
+                  "exemplars": [
+                    "Think-pair-share, Talk for Learning, and Building on what others say.",
+                    "Learning Experience: Learners in groups explore the shapes of a parabola given various quadratic equations.",
+                    "Activity 1: Sketching graphs of parabola Learners in groups sketch a variety of parabolas using technological tools such as GeoGebra, Geometer’s sketchpad, etc., and other available materials or by hand and then investigate how the parabola shape transforms as parameters/coefficients change.",
+                    "Activity 2: Learners in other groups create a quadratics equation for other groups to sketch.",
+                    "Example 1: Sketch y = x2 − 4x + 5",
+                    "Example 2: Sketch y = −2x2 + 4"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall"
+                    ],
+                    "tasks": [],
+                    "code": "3.2.1.AS.2"
+                  }
+                },
+                {
+                  "code": "3.2.1.L1.3",
+                  "description": "Explore and describe the features of a parabola (Focus, directrix, axis of symmetry and vertex) using a technological tool and relate it to real life.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "Personal and Leadership Skills",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "Strategic Competency",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning, and Group Work.",
+                    "Learning Experience: Learners in groups sketch parabolas in the form y = x2 and y2 = x",
+                    "Activity 1: Parabola in the forms y = x2 and y2 = x Learners in groups choose an interval to sketch the graph of y = x2, y2 = x, y = −x2 and x = −y2 using an ITC tool and by hand and discussing the transformation of the parabolic shapes.",
+                    "Activity 2 Transformation of parabola form y = x2 and y2 = x Learners in groups compare and contrast the graphs of y = x2 and y2 = x and analyse how the graphs transform when x is positive or negative.",
+                    "Example 1: Sketch y = x2,",
+                    "Example 2: Sketch the curve Sketch y2 = x,"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall"
+                    ],
+                    "tasks": [],
+                    "code": "3.2.1.AS.3"
+                  }
+                },
+                {
+                  "code": "3.2.1.L1.4",
+                  "description": "Describe a given locus as a parabola.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "Personal and Leadership Skills",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "Strategic Competency",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Think-Pair-Share"
+                  ],
+                  "exemplars": [
+                    "Think-pair-share, Talk for Learning, and Building on what others will say.",
+                    "Learning Experience: Learners in mixed-ability groups define a parabola.",
+                    "Activity 1: Locus describing a parabola Learners brainstorm to define a parabola using their knowledge in locus and explain some keywords.",
+                    "Definition of Terms in a Parabola • A parabola is defined as the locus of a point that moves so that it is always the same distance from a fixed point (called the focus) and a given line (called the directrix). • The focus of a parabola is the fixed point located inside the parabola. • Directrix of a parabola is a line perpendicular to the axis of symmetry."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.2.1.AS.4"
+                  }
+                },
+                {
+                  "code": "3.2.1.L1.5",
+                  "description": "Apply the formula of distance between two points to find the general equation of a parabola.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "Personal and Leadership Skills",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "Strategic Competency",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Experiential Learning",
+                    "Project-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Experiential Learning, Talk for Learning, Group work, Building on what others say, and",
+                    "Project-based Learning.",
+                    "Learning Experience: Learners in mixed-ability groups derive the standard equations of a parabola with the vertex at the origin.",
+                    "Activity 1: Drawing Parabola Learners in mixed-ability draw a parabola and label the coordinates of the focus and directrix.",
+                    "Example: Find the equation of a parabola with a focus at (0, 4) and vertex at (0, 0). Solution • Learners observe that the given vertex at (0, 0) and focus at (0, 4) implies that the parabola opens up on the y – axis. Therefore, the equation of the parabola is given by x2 = 4aa Distance between the vertex and focus |a| = √(0 − 0)2 + (0 − 4)2 |a| = 4 If the equation of the parabola is x2 = 4aa Then x2 = 4(4)a x2 = 16a"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "3.2.1.AS.5"
+                  }
+                },
+                {
+                  "code": "3.2.1.L1.6",
+                  "description": "Deduce the directrix and focus from a parabolic equation and vice versa.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "Personal and Leadership Skills",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "Strategic Competency",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Experiential Learning"
+                  ],
+                  "exemplars": [
+                    "Experiential Learning, Talk for Learning, Group work, and Building on what others say.",
+                    "Learning Experience: Learners in mixed-ability groups deduce the directrix and focus of a parabola as well as write the equation of a parabola given its focus and directrix.",
+                    "Activity 1 Deducing the directrix and focus of a given parabola with vertex at the origin. Learners in their mixed-ability group brainstorm to deduce the directrix and focus of a given parabola with vertex at the origin.",
+                    "Activity 2: Learners in their mixed-ability groups create and solve questions on deducing the directrix and focus of a given parabola with vertex at the origin.",
+                    "Example: Find the focus and directrix of a2 = −8x Solution: Compare the equation given to the standard equation of a parabola, i.e. a2 = 4ax ∴ 4a = −8 a = −2 Therefore, the focus of the parabola is (0, −2), and the directrix is 2.",
+                    "Example: Find the directrix and focus of (y − 1)2 = −16(x + 3) Solution • Comparing the equation to (y − k)2 = 4p(x − h), h = −3 aaa k = 1) • Also 4p = −16, and p = −4 • Since p < 0, the parabola opens left, ∴ the cccacaatec co the occfc cc (h + p, k) ∴ occfc = (−3 − 4,1) (−7,1)"
+                  ],
+                  "nb_alerts": [
+                    "In general, the equation of the parabola with focus (a, b) and directrix y = c is (x − a)2 + b2 − c2 = 2(b − c)y"
+                  ],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.2.1.AS.6"
+                  }
+                },
+                {
+                  "code": "3.2.1.L1.7",
+                  "description": "Describe the appropriate orientation of the parabola to the given equation.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "Personal and Leadership Skills",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "Strategic Competency",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Experiential Learning",
+                    "Project-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Experiential Learning, Talk for Learning, Group Work, Building on what others say, and",
+                    "Project-based Learning. Learners in their mixed-ability groups associate the correct orientation of a parabola with its equation.",
+                    "Activity 1 Modelling parabolic situations Learners work in groups to create about 5 parabolas for a project in class. Learners, in groups, play a simple game of mapping given curves to given parabolic equations."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.2.1.AS.7"
+                  }
+                },
+                {
+                  "code": "3.2.1.L1.8",
+                  "description": "Use directrix and focus to sketch a parabola.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "Personal and Leadership Skills",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "Strategic Competency",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Experiential Learning",
+                    "Project-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Experiential Learning, Talk for Learning, Group work, Building on what others say and",
+                    "Project-based Learning.",
+                    "Learning Experience: Learners in mixed-ability groups sketch parabolas using directrix and focus.",
+                    "Activity 1: Learners in the various groups recall the equation of a parabola, its directrix, vertex, and focus."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.2.1.AS.8"
+                  }
+                },
+                {
+                  "code": "3.2.1.L1.9",
+                  "description": "Describe the equation of lines and derivatives of functions.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "Personal and Leadership Skills",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "Strategic Competency",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Think-Pair-Share"
+                  ],
+                  "exemplars": [
+                    "Think-pair-share, Talk for Learning, and Building on what others say.",
+                    "Learning Experience: Learners in pairs solve simultaneous equations.",
+                    "Activity 1: Learners, in pairs, recall how to solve simultaneous equations and create and pose problems in simultaneous equations for other groups to solve.",
+                    "Activity 2: Learners in pairs recall how to find derivatives of functions and create and pose problems in derivates."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall"
+                    ],
+                    "tasks": [],
+                    "code": "3.2.1.AS.9"
+                  }
+                },
+                {
+                  "code": "3.2.1.L1.10",
+                  "description": "Determine the equations of tangent and normal to a parabola.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "Personal and Leadership Skills",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "Strategic Competency",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Experiential Learning"
+                  ],
+                  "exemplars": [
+                    "Experiential Learning, Talk for Learning, Group work, and Building on what others say.",
+                    "Learning Experience: Learners in mixed-ability groups investigate the equation of the tangent and the equation of the normal to the parabola",
+                    "Activity 1: Learners in their mixed-ability groups apply their knowledge in finding derivatives and the equation of a line to investigate how to derive the equation of a tangent to the parabola y2 = 4aa at a point (a1, y1). dy • The slope of a tangent is given by dx ∴ differentiating y2 = 4aa on both sides with respect to a will be 2y dy da = 4a dy = 2a y da 2a y • Therefore, the slope (m) of the tangent to the parabola at the point (a1, y1) on it is $ Now, the equation of the tangent to the parabola at the point (a1, y1) on it is y − y1 = m(a − a1) ⇒ y − y1 = 2a y (a − a1) 1 ⟹ yy1 − y1 2 = 2aa − 2aa1 But y1 2 = 4aa1 yy1 − 4aa1 = 2aa −...",
+                    "Activity 2: Equation of normal to a parabola. Learners in mixed-ability groups apply their knowledge in finding derivatives and the equation of a line to explore and investigate how to derive the equation of normal to the parabola y2 = 4aa at a point (a1, y1). y • Learners establish that the slope (m) of the normal is −\n since normal and tangent are 2a perpendicular to each other. ∴ The equation of the normal y − y1 = m(a − a1) 1 ⇒ y − y1 = − y (a − a1) 2a ⟹ y1a − 2ay1 − a1y1 + 2ay = 0 is the equation of the normal at a point (a1, y1) on the parabola.",
+                    "Example: A Parabola y2 = 8a passes through the point P(1, 2). Find: equation of the tangent equation of the normal to the parabola at the point P Solution i. If y2 = 8x, then comparing it to y2 = 4ax a = 2 Equation of the tangent to the parabola is given as yy1 = 2a(x + x1) ⇒ √(2) = 2 ∙ 2(x + 1) y − 2x − 2 = 0 ii. y1x − 2ay1 − x1y1 + 2ay = 0 ⟹ 2x − 2(2)2 − (1)(1) + 2(2)y = 0 2x + 4y − 9 = 0"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.2.1.AS.10"
+                  }
+                },
+                {
+                  "code": "3.2.1.L1.11",
+                  "description": "Find the point of intersection for a line and a parabola.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "Personal and Leadership Skills",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "Strategic Competency",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning, Group work, and Building on what others say.",
+                    "Learning Experience: Learners extend knowledge by finding the point of intersection for a line and a parabola.",
+                    "Activity 1: The intersection of a line and a parabola Learners in groups brainstorm to find the intersection for a line and a parabola.",
+                    "Activity 2: Learners in groups create and pose problems on the intersection of a line and a parabola for other groups to solve.",
+                    "Example: The line 2y + 3x – 6 = 0 intersects the parabola y2 = 6x at K and M respectively. Find the coordinates of K and M. 2 Find the equation of the normal to the parabola at the point (, 2). 3 Solution: i) 2y + 3x − 6 = 0 ….. (1) y2 = 4ax … … … …. (2) 6-2y\ny! Equation (1)⟹ x =\n and Equation (2)⟹ x = 36 Since the line and parabola intersect, equation (1)=equation (2) 6 − 2y\n2 = y 3 6 y2 + 4y − 12 = 0 y = 2 oo 6 2 When y = 2, x =\n and y = −6, x = 6 3 2 ∴ K = (, 2) and M = (6, −6) 3 ii) 2ay − 2ay1 + xy1 − x1y1..."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.2.1.AS.11"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "3.2.2",
+          "name": "Measuring Triangles",
+          "learning_outcomes": [
+            {
+              "code": "3.2.2.LO.1",
+              "description": "Draw and analyse basic trigonometric graphs using values of the unit circle, maximum values and minimum values. • •",
+              "context": "Communication: Provide learners the opportunity to engage and participate in the mathematical talk, ensuring that learners are tolerant to listen to the views and perspectives of others and use appropriate vocabulary confidently and effectively to present their ideas. Collaboration: Create an atmosphere, environment and opportunity that fosters the spirit of team success where learners understand and respect the needs, contributions, perspectives, and actions of others whilst they embark on project works, classroom activities and presentations. Critical thinking Provide the atmosphere, environment and opportunity for learners to observe patterns and make predictions, gather and interpret data, draw conclusions based on relevant data or personal knowledge and experience, present and receive information with others verbally, nonverbally and in writing, and put together relevant sources of information (making connections) to solve problems. Learners should compare and contrast, evaluate, analyse, generate possibilities, make inferences and interpret phenomena (learners respond to “why, how, when, who, what, and where” questions. Personal and Leadership Skills: Provide the...",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking",
+                "Personal and Leadership Skills",
+                "Creativity and Innovation",
+                "Digital Literacy",
+                "Strategic Competency",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, active Additional Mathematics instruction combining Talk for Learning, collaborative problem-solving, experiential activities, project-based exploration, and differentiated/UDL support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking",
+              "Personal and Leadership Skills",
+              "Creativity and Innovation",
+              "Digital Literacy",
+              "Strategic Competency",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), respect for diverse views, equity, and collaborative leadership across all classroom activities."
+          },
+          "teaching_resources": [
+            "Scientific Calculator"
+          ],
+          "content_standards": [
+            {
+              "code": "3.2.2.CS.1",
+              "description": "Demonstrate understanding of graphs of trigonometric functions.",
+              "indicators": [
+                {
+                  "code": "3.2.2.L1.1",
+                  "description": "Sketch basic trigonometric graphs by hand and/or by technological tools, e.g. GeoGebra and analyse their properties in the unit circle.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "Personal and Leadership Skills",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "Strategic Competency",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Experiential Learning"
+                  ],
+                  "exemplars": [
+                    "Experiential Learning, Talk for Learning, Group work, and Building on what others say.",
+                    "Learning Experience: Learners in mixed-ability groups explore properties of trigonometric graphs using GeoGebra.",
+                    "Activity 1: Learners in groups use GeoGebra to sketch trigonometric graphs",
+                    "Activity 2: Transformations of graphs of trigonometric function. Learners in groups discuss how the graphs transform as the trigonometric function transforms.",
+                    "Example 1: Sketch y = sin θ",
+                    "Example 2: Sketch y = 2ssss"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.2.2.AS.1"
+                  }
+                },
+                {
+                  "code": "3.2.2.L1.2",
+                  "description": "Identify the maximum and minimum values of the trigonometric graphs.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "Personal and Leadership Skills",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "Strategic Competency",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Experiential Learning"
+                  ],
+                  "exemplars": [
+                    "Experiential Learning, Talk for Learning, Group work, and Building on what others say.",
+                    "Learning Experience: Learners in mixed-ability identify the maximum and minimum values of the trigonometric graphs.",
+                    "Activity 1: Turning point of trigonometric graphs Learners in groups explore the turning point of trigonometric graphs. • Learners observe that when the curve opens upwards, the curve has a minimum value. • Learners observe that when the curve opens downwards, the curve has a maximum value.",
+                    "Activity 2 Sketch the trigonometric graphs. Learners in groups create and sketch the trigonometric graphs and identify the minimum and maximum points."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "3.2.2.AS.2"
+                  }
+                }
+              ]
+            },
+            {
+              "code": "3.2.2.CS.2",
+              "description": "Demonstrate understanding of compound angles and multiple angles and solve related problems",
+              "indicators": [
+                {
+                  "code": "3.2.2.L1.1",
+                  "description": "Review compound identities",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "Personal and Leadership Skills",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "Strategic Competency",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning, Group work, and Building on what others say.",
+                    "Learning Experience: Learners in mixed-ability recollect compound angles.",
+                    "Activity 1 Recall of compound angle identity Learners in pairs recollect compound angle identity as; • ccc ccc (A + B) = cccAcccB − cssAcssB • ccc ccc (A − B) = cccAcccB + cssAcssB • css css (A + B) = cssAcccB + cccAcssB • css css (A − B) = cssAcccB − cccAcssB • tan (A + B) = tanC+tanB tanC-tanB • \n tan (A − B) = 1-tanCtanB 1+tanCtanB"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall"
+                    ],
+                    "tasks": [],
+                    "code": "3.2.2.AS.1"
+                  }
+                },
+                {
+                  "code": "3.2.2.L1.2",
+                  "description": "Use knowledge in compound angles to derive harmonic identities and find the maximum and minimum values of a trigonometric function.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "Personal and Leadership Skills",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "Strategic Competency",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning, Group work, and Building on what others say.",
+                    "Learning Experience: Learners in mixed-ability investigate the maximum and minimum values.",
+                    "Activity 1: Expression of tccca + bcssa as Rccc(a − α) Learners in mixed-ability groups brainstorm and learn how to express tccca + bcssa as Rccc(a − α)",
+                    "Activity 2: • Learners in groups use the addition formula for cosine to obtain the expansion of RRRR(θ − α) to obtain (x) RRR RRR (α) + R Rss Rss (x) Rss Rss (α) • Learners brainstorm to find R and α by comparing and equating expressions on both sides of the equations, that is • R RRR RRR (α) and R Rss Rss (α) = b • ∴ a2 + b2 = R2(α) + R2(α), Factorise R2 to obtain R2[(α) + (α) ] = a2 + b2, since [(α) + (α) = 1] 22 b a R = √a + b, R > 0 and tas tas (α) =",
+                    "Example 1: Express 4 RRR RRR (x) + 3 Rss Rss (x) in the form R RRR RRR (x − α). Solution: Let R RRR RRR (x + α) = 5 RRR RRR (x) − 12 Rss Rss (x) ⇒ (x) RRR RRR (α) − R Rss Rss (x) Rss Rss (α) = 5 RRR RRR (x) − 12 Rss Rss (x) By comparison, R RRR RRR (α) = 5 and R Rss Rss (α) = 12 R = √52 + 122 = 13 usstR 12 5 tas tas (α) = 12 ⇒ α = i\n j = 67.4° 5 ∴ 5 RRR RRR (x) − 12 Rss Rss (x) = 13 RRR RRR (x + 67.4°)"
+                  ],
+                  "nb_alerts": [
+                    "0 ≤ θ ≤ 90°"
+                  ],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "3.2.2.AS.2"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "3.3",
+      "name": "Calculus",
+      "sub_strands": [
+        {
+          "code": "3.3.1",
+          "name": "Principle Of Calculus",
+          "learning_outcomes": [
+            {
+              "code": "3.3.1.LO.1",
+              "description": "Identify and apply the integration rules to evaluate integrals. • •",
+              "context": "Communication: Provide learners the opportunity to engage and participate in the mathematical talk, ensuring that learners are tolerant to listen to the views and perspectives of others, and use appropriate vocabulary confidently and effectively to present their ideas. Collaboration: Create an atmosphere, environment and opportunity that fosters the spirit of team success where learners understand and respect the needs, contributions, perspectives, and actions of others whilst they embark on project works, classroom activities and presentations. Critical thinking Provide the atmosphere, environment and opportunity for learners to observe patterns and make predictions, gather and interpret data, draw conclusions based on relevant data or personal knowledge and experience, present and receive information with others verbally, nonverbally and in writing, and put together relevant sources of information (making connections) to solve problems. Learners should compare and contrast, evaluate, analyse, generate possibilities, make inferences and interpret phenomena (learners respond to “why, how, when, who, what, and where” questions. Personal and Leadership Skills: Provide the...",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking",
+                "Personal and Leadership Skills",
+                "Creativity and Innovation",
+                "Digital Literacy",
+                "Strategic Competency",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, active Additional Mathematics instruction combining Talk for Learning, collaborative problem-solving, experiential activities, project-based exploration, and differentiated/UDL support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking",
+              "Personal and Leadership Skills",
+              "Creativity and Innovation",
+              "Digital Literacy",
+              "Strategic Competency",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), respect for diverse views, equity, and collaborative leadership across all classroom activities."
+          },
+          "teaching_resources": [
+            "Reading resource",
+            "Graph sheets",
+            "Curriculum",
+            "colour pens",
+            "Mathematical sets",
+            "Card boards",
+            "Notebook",
+            "Technological tools"
+          ],
+          "content_standards": [
+            {
+              "code": "3.3.1.CS.1",
+              "description": "Demonstrate conceptual understanding of the rules and techniques of integration to select and apply them. appropriately to a function.",
+              "indicators": [
+                {
+                  "code": "3.3.1.L1.1",
+                  "description": "Identify and apply the integration rules to evaluate integrals.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "Personal and Leadership Skills",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "Strategic Competency",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Think-Pair-Share",
+                    "Experiential Learning",
+                    "Collaborative Learning"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning, Think-pair-share, Experiential Learning and Group Work/Collaborative Learning.",
+                    "Activity 1: With reference to a real life instances of derivative functions, learners work in mixed-ability groups to discuss the concept, importance and basic rules of integration.",
+                    "Rules of Integration • Power Rule • Sum rule • Difference rule • Multiplication by constant",
+                    "Theorem ( Integral Theorems) 15. If are two antiderivatives of the same function, then and differ by a constant. In other words, there is a constant such that 16. If for all, then for some constant. 17. Let be a continuous nonnegative function for. Let be the area of the region under the graph of the function from to the number. The is an antiderivative of",
+                    "Example 1: Which rule of integration is applicable and why? 5. 6. 7. 8.",
+                    "Example 2 Evaluate the antiderivative of the following; 9. 10. 11. 12. 13. Definite Integral: Learners should be aware that from the fundamental theorem of calculus, if is continuous on the interval, and let be an antiderivative of. Then 14. Where,"
+                  ],
+                  "nb_alerts": [
+                    "that for questions b and c, the length of the limits of integration for a) is 6-2=4 and that of the b) is 6-0=6. What is the integral value for questions b and c.? Are the same? Why?"
+                  ],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "3.3.1.AS.1"
+                  }
+                },
+                {
+                  "code": "3.3.1.L1.2",
+                  "description": "Identify and apply appropriate techniques for integration of a function.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "Personal and Leadership Skills",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "Strategic Competency",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Think-Pair-Share",
+                    "Experiential Learning",
+                    "Collaborative Learning"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning, Think-pair-share, Experiential Learning; and Group Work/Collaborative Learning.",
+                    "Activity 1: Methods of Substitution Learners in collaborative groups brainstorm and discuss special features of techniques or methods of integration. Methods of substitution If an integral could be written in the form ∫ f[g(x)]g'(x)dx then we can set u = g(x) and integrate ∫ f(u)du.",
+                    "Example 1 (Substitution) For each of the following integrals, learners are to rewrite each integral in the form. '(x)dx ∫ f[g(x)]g and clearly identify g(x) and g′(x). • ∫ sin(2x) dx • ∫ t√t2 + 4 dt • ∫(x2 + 1) ∙ 2xdx • ∫(x2 + 1)7 ∙ 2xdx 5x • ∫\n! dx √1+x",
+                    "Example 2 (Evaluation of definite integrals) Evaluate the following: 82 • ∫ t√t + 4 dt 4 52 • ∫ (x + 1). 2xdx 1 027 • ∫ (x + 1). 2xxx -1 45x • ∫! x²√1+x"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.3.1.AS.2"
+                  }
+                },
+                {
+                  "code": "3.3.1.L1.3",
+                  "description": "Identify and apply appropriate techniques of integration to solve transcendental functions.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "Personal and Leadership Skills",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "Strategic Competency",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Think-Pair-Share",
+                    "Experiential Learning",
+                    "Collaborative Learning"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning, Think-pair-share, Experiential Learning and Group Work/Collaborative Learning.",
+                    "Activity 1: Integration of exponential and natural logarithm functions. Learners in their mixed-ability groups distinguish among techniques of integration of exponential and natural logarithm functions. • elxdd, k a cccccacc ≠ 0 ∫ lx 1lx ∫ edd = e + C, k ≠ 0 l 1 • ∫\n dd =lc lc |d| + C, d ≠ 0 x g1(x) • ∫\n dd =lc lc |g(d| + C, d ≠ 0 g(x) • ∫ eh(x)dd k a cccccacc ≠ 0 h(x) 1 h'(x)h(x) ∫ edd = e + C, k ≠ 0",
+                    "Activity 2: Evaluation of exponential function Learners in small groups solve problems on techniques of integration and present to the class. -35x 4 x • Compute ∫ (d + 7e +) dd Solution: -35x 4 x-35x 4 x ∫ (d + 7e +) dd = ∫ ddd + ∫ 7e dd + ∫ dd -35x 1 4 = ∫ ddd + 7 ∫ e dd + 4 ∫ d d 1-2 75x = − d + e + 4 lc lc |d| + C 2 5",
+                    "Example 1: Find the antiderivative of the following; 1 • ∫\n dd x+8 6 • ∫\n dd 6x+8 2 • ∫\n dd x+8 x • ∫\n! dd (x+6) D] (x) • ∫\n dd x x! • ∫ de dd"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.3.1.AS.3"
+                  }
+                },
+                {
+                  "code": "3.3.1.L1.4",
+                  "description": "Solve problems involving integrals with no exact antiderivative (Trapezium rule).",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "Personal and Leadership Skills",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "Strategic Competency",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Think-Pair-Share",
+                    "Experiential Learning",
+                    "Collaborative Learning"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning, Think-pair-share, Experiential Learning; and Group Work/Collaborative Learning.",
+                    "Activity 1: Using the Trapezium rule Learners brainstorm by way of think-pair-share/square and debate on existence of the trapezium rule and why the need for it.",
+                    "Theorem Let f(x) be a continuous function on the interval[a, b]. Now divide the intervals [a, b] into n equal subintervals with each of width, b-a ∆x =, ∆x ii the ites iise ana ′n′ ii the nnnben of santitioni n b Tn ≈ î f(x)\nax a ∆x Tn =\n [f(x0) + 2f(x1) + 2f(x2) + ⋯ + f(xn-1) + f(xn)] 2",
+                    "Activity 2: Deriving Trapezium rule Learners work collaboratively on hands-on activity (learning by doing) to establish the trapezium rule for a given definite integral.",
+                    "Example 1 • Find the area under the curve, y = x2 using the trapezoidal rule where n = 5 and x ranges from 0 to 10 Solution: 10-0 ∆x x\n x2 5 2\n222222 T5 x\n [(0) + 2(2) + 2(4) + 2(6) + 2(8) + (10)] 2 x 340 uuuuu usussss • The table below shows the rate at which water flows through a pipe into a strange tank. This rate is measured every 10 minutes. Estimate the amount of water that will accumulate in the first hour using the trapezoidal rule. Time Rate (min) (gal/min) 0 3.8 10 4.5 20 6.2 30 7.0 40 7.5 50 6.9 60..."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.3.1.AS.4"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "3.3.2",
+          "name": "Application Of Calculus",
+          "learning_outcomes": [
+            {
+              "code": "3.3.2.LO.1",
+              "description": "Determine distance, area under curve and solid of volumes formed under revolution.",
+              "context": "Communication and Collaboration: As they work in groups, learners learn to share ideas and be sensitive to each other's views on integration, net, sign and total area. Critical Thinking: The activities that require learners to reason about to integrate graphs above the horizontal axis and those that have part above and below the horizontal axis with respect to net and total area under a curve. GESI: Learners having experienced a teaching approach that ensures gender equality and social inclusion, where they work with each other in an inclusive way; cross-sharing knowledge and understanding among groups and individuals lead them to: • Respect individuals of different backgrounds in their groups to appreciate and determine distance, area under curve and solid of volumes formed under revolution. • Interrogate their stereotypes and biases about the roles and abilities of different groups in learning and applying their mathematical knowledge to determine distance, area under curve, solid of voulmes formed under revolution and related fields. • Examine and dispel misconceptions/ myths about GESI as they relate to each other in determining distance, area under curve, solid of volumes...",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, active Additional Mathematics instruction combining Talk for Learning, collaborative problem-solving, experiential activities, project-based exploration, and differentiated/UDL support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), respect for diverse views, equity, and collaborative leadership across all classroom activities."
+          },
+          "teaching_resources": [
+            "Reading resource",
+            "Graph sheets",
+            "Curriculum colour pens",
+            "Mathematical sets",
+            "Cardboard Notebook",
+            "Technological tools"
+          ],
+          "content_standards": [
+            {
+              "code": "3.3.2.CS.1",
+              "description": "Demonstrate conceptual understanding of integration to find distances, areas under curve, volumes and other related real life problems.",
+              "indicators": [
+                {
+                  "code": "3.3.2.LI.1",
+                  "description": "Find the area under a constant function, curves and distinguish between total, net and signed area.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Think-Pair-Share",
+                    "Experiential Learning",
+                    "Collaborative Learning"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning, Think-pair-share, Experiential Learning; and Group Work/Collaborative Learning.",
+                    "Activity 1: Area under constant function Using a real life instances or scenario involving area under curve, Learners in small convenient groups (for instance, mixed gender, mixed-ability, etc.) investigate the total are, net area and signed area under a given function.",
+                    "Activity 2: Solving problems on Collaborative learning/Group work. Learners are to work in pairs to debate the expected solution(s) provided to a question and provide reasons for the approaches used. Question: Suppose an object moves so that its speed, or more properly velocity, is given by v(t) = −t2 + 5t in cm/sec. Assume that at time t=0, the position is 0. Find the position at t=6 Solution: Let us examine the motion of this object carefully. Let s(t) be the position of the particle at time t. Then, Approach 1 6 0 6 0 t\" 5t! s(t) = ∫ v(t) dt = ∫ −t2 + 5t dt = (− + + C)| t46 =18 3 2t40 Approach 2 6 0 6 02 s(t) = ∫ v(t) dt = ∫ −t + 5t dt...",
+                    "Example 1 • Compute the area under the curve y = x2 − 4x + 5 ffff x = −1 tf x = 3 Solution: 3x3 î (x2 − 4x + 5 )dx = ) − 2x2 + 5x* 3 − 1 -13 3\"\n 0-12\" = É\n − 2(3)2 + 5(3)Ê − É − 2(−1)2 + 5(−1)Ê 3 3 40 = 3",
+                    "Solution: The total area bounded by the curve is \"5 \\! A = ∫ sin t dt − ∫ sin t dt = 2 + 1 = 3 0\\ This means that the total distance travelled is 3 units. The overall or total change in position of the object is given by \"5 \\! A = ∫ sin t dt + ∫ sin t dt = 2 + (−1) = 1 0\\ So, if the object starts at position 0, it ends up at position 0 + 1 = 1"
+                  ],
+                  "nb_alerts": [
+                    "the function, f > 0, hence the integral represent the area. determine • An object moving along a straight line has velocity function v(t) = sss (t). If the object starts at position 0, the total distance travelled and the object’s position at time 3\\ t =. 2",
+                    "Learners should be aware of the concepts of “total” and “net.”"
+                  ],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [
+                      {
+                        "dok_level": "Level 4 Extended critical thinking and reasoning",
+                        "prompt": "thinking and"
+                      }
+                    ],
+                    "code": "3.3.2.AS.1"
+                  }
+                },
+                {
+                  "code": "3.3.2.LI.2",
+                  "description": "Find the area between two curves.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Think-Pair-Share",
+                    "Experiential Learning",
+                    "Collaborative Learning"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning, Think-pair-share, Experiential Learning, and Group Work/Collaborative Learning. If y = f(x) lies above y = g(x) ffff x = a tf x = b, the area of the region between f(x)aaa g(x) from x = a aaa x = b ii n A = t[f(ci) − g(ci)]\n∆x i41 b = î [f(x) − g(x)]\nax a y z",
+                    "Example 1 • Find the area of the region between y = 2x2 − 4x + 6 and y = −x2 + 2x + 1 from x = 1 to x = 2 Solution: 2 1222 12 ∫ [(2x − 4x + 5) − (−x + 2x + 1)] dx = ∫ (3x − 6x + 5) dx = [x3 − 3x2 + 5x] 1 2 = 3 The area enclosed by two graphs. • Find the area bounded by the graphs of y = x2 and y = 2 − x2 for 0 ≤ x ≤ 2. Solution: Graph of y = x2 and y = 2 − x2 Notice from Figure 2 that since the two curves intersect in the middle of the interval, we will need to compute two integrals, one on the interval where 2..."
+                  ],
+                  "nb_alerts": [
+                    "∫ [f(x) − g(x)] dx is valid only when f (x) ≥ g(x) on the interval [a, b]. In general, the area y between y = f (x) and y = g(x) for a ≤ x ≤ b is given by∫ | f (x) − g(x)|\n dx. Notice that to z { | evaluate this integral, you must evaluate ∫ [f (x) − g(x)] dx on all subintervals, where f (x) ≥ g(x), { | then evaluate ∫ [f (x) − g(x)] dx on all subintervals where g(x) ≥ f (x) and finally, add the integrals together."
+                  ],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [
+                      {
+                        "dok_level": "Level 4 Extended critical thinking and reasoning",
+                        "prompt": "thinking and"
+                      }
+                    ],
+                    "code": "3.3.2.AS.2"
+                  }
+                },
+                {
+                  "code": "3.3.2.LI.3",
+                  "description": "Find the volume of a solid formed after rotation about horizontal or vertical axis.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Think-Pair-Share",
+                    "Experiential Learning",
+                    "Collaborative Learning"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning, Think-pair-share, Experiential Learning; and Group Work/Collaborative Learning. • Suppose the downward velocity of a sky diver is given by v(t) = 30(1 − e-t)ft/s for the first 5 seconds of a jump. Compute the distance fallen. Solution: 5 0-t-t d = ∫ 30(1 − e) dt = [30t + 30e]5 0 = (150 + 30e-5) − (0 + 30e0) = 120 + 30e-5 ≈ 120.2feet",
+                    "• Suppose that water can flow in and out of a storage tank. The net rate of change of water is f(t) = 20(t2 − 1) gallons per minute. • For 0 ≤ t ≤ 3, determine when the water level is increasing and when the water level is decreasing. • If the tank has 200 gallons of water at time t = 0, determine how many gallons are in the tank at time t = 3. Solution:: Let √(t) be the number of gallons in the tank at time t.",
+                    "• Water level decreases if w'(t) = f(t) < 0. f(t) = 20(t2 − 1) < 0, if 0 ≤ t < 1 Water level increases if w'(t) = f(t) > 0. f(t) = 20(t2 − 1) > 0, if 1 < t ≤ 3 3 0'3 02 • ∫ √(t) dt = ∫ 20(t − 1) dt t\" √(3) − √(0) = 20 (− t) 3 0 3 Since we have √(0) = 200, thee √(3) − 200 = 20(9 − 3) = 120 Hence, √(3) = 200 + 120 = 320 The tank will have 320 gallons at time 3"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [
+                      {
+                        "dok_level": "Level 4 Extended critical thinking and reasoning",
+                        "prompt": "thinking and"
+                      }
+                    ],
+                    "code": "3.3.2.AS.3"
+                  }
+                },
+                {
+                  "code": "3.3.2.LI.4",
+                  "description": "Find the volume of a solid formed after rotation about horizontal or vertical axis.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Think-Pair-Share",
+                    "Experiential Learning",
+                    "Collaborative Learning"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning, Think-pair-share, Experiential Learning; and Group Work/Collaborative Learning. Inter-group competition: Learners from one group create two binary operations for the other group to investigate volume of solid formed after revolution about and axis. Volume: Method of Disks Suppose that f(x) ≥ 0 and f is continuous on the interval [a, b]. Take the region bounded by the curve y = f(x) and the x − axaa, for a ≤ x ≤ b and revolve it about the x − axaa generating a solid (figure 1a and 1b). We can find the volume of this solid by slicing it perpendicular to the x − axaa and Recognising that each cross section is a circular...",
+                    "d V = î π[g(y)]2 dy c Revolve about the y-axis",
+                    "Example • Revolve the region under the curve y = √x on the interval [0, 4] about the x − axaa and find the volume of the resulting solid of revolution. Solution: 4 V = î π[√x]2\n dx 0 4 = π î [√x]2\n dx 0 4 = π î x\n dx 0 x2 = π ) * 4 0 = 8π 2",
+                    "Example: Find the volume of the solid resulting from revolving the region bounded by the curve y = 4 − a2 and y = 1 from a = 0 to a = √3. Solution: By solving for a, we have a = w4 − y, y = 1 to y = 4 24\n4 V = î πlw4 − yn\n dy = î π(4 − y)\ndy 1\n1 2 = π )4y − y * 4 1 = π ö(16 − 8) − £4 − 1 2¤÷ = 9π 2 2 y = 4 − a2 x! Find the volume of the solid resulting from revolving the portion of the curve y = 2 − from a = 2 0 to y = 2 about the y-axis."
+                  ],
+                  "nb_alerts": [
+                    "In a similar way, suppose that g(y) ≥ 0 and g is continuous on the interval [c, d]. Then, revolving the region bounded by the curve x = g(y) and the y − axis, for c ≤ y ≤ d, about the y − axis generates a solid. (See Figures 3a and 3b.) Once again, notice from Figure 3b that the cross sections of the resulting solid of revolution are circular disks of radius r = g(y). All that has changed here is that we have interchanged the roles of the variables x and y. The volume of the solid is then given by"
+                  ],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [
+                      {
+                        "dok_level": "Level 4 Extended critical thinking and reasoning",
+                        "prompt": "thinking and"
+                      }
+                    ],
+                    "code": "3.3.2.AS.4"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "3.4",
+      "name": "Handling Data",
+      "sub_strands": [
+        {
+          "code": "3.4.1",
+          "name": "Organising And Representing And Interpreting Data",
+          "learning_outcomes": [
+            {
+              "code": "3.4.1.LO.1",
+              "description": "Describe the nature and strength of relationship between two given variables using scatter diagram and correlation coefficient. • •",
+              "context": "Communication: Provide learners the opportunity to engage and participate in the mathematical talk, ensuring that learners are tolerant to listen to the views and perspectives of others, and use appropriate vocabulary confidently and effectively to present their ideas. Collaboration: Create an atmosphere, environment and opportunity that fosters the spirit of team success where learners understand and respect the needs, contributions, perspectives, and actions of others whilst they embark on project works, classroom activities and presentations. Critical Thinking: Provide the atmosphere, environment and opportunity for learners to observe patterns and make predictions, gather and interpret data, draw conclusions based on relevant data or personal knowledge and experience, present and receive information with others verbally, nonverbally and in writing, and put together relevant sources of information (making connections) to solve problems. Learners should compare and contrast, evaluate, analyse, generate possibilities, make inferences and interpret phenomena (learners respond to “why, how, when, who, what, and where” questions. Personal and Leadership Skills: Provide the...",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking",
+                "Personal and Leadership Skills",
+                "Creativity and Innovation",
+                "Digital Literacy",
+                "Strategic Competency",
+                "GESI",
+                "SEL"
+              ]
+            },
+            {
+              "code": "3.4.1.LO.2",
+              "description": "Model and solve problems using regression analysis.",
+              "context": "GESI: Learners having experienced a teaching approach that ensures gender equality and social inclusion, where they work with each other in an inclusive way; cross-sharing knowledge and understanding among groups and individuals lead them to: • Respect individuals of different backgrounds in their groups to model and solve problems using regression analysis. • Interrogate their stereotypes and biases about the roles and abilities of different groups in learning and applying mathematics and related fields. • Examine and dispel misconceptions/ myths about gender as they relate to each other in a mathematics discourse. • Value and promote justice in the mathematics classroom and beyond. SEL: Creating opportunities for learners to build their Social Emotional Learning Competencies – Self-Awareness, Self- Management, Social Awareness, Relationship Skills and Responsible Decisions are integrated throughout all lessons to encourage inclusion. As part of achieving each learning outcome in the SHS Additional Mathematics curriculum, the teacher should apply the Social Emotional Learning strategies to ensure that learners are: • Self-reflecting and developing confidence • Exhibiting...",
+              "core_competencies": [
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, active Additional Mathematics instruction combining Talk for Learning, collaborative problem-solving, experiential activities, project-based exploration, and differentiated/UDL support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking",
+              "Personal and Leadership Skills",
+              "Creativity and Innovation",
+              "Digital Literacy",
+              "Strategic Competency",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), respect for diverse views, equity, and collaborative leadership across all classroom activities."
+          },
+          "teaching_resources": [
+            "ICT tools",
+            "Calculators",
+            "SHS curriculum"
+          ],
+          "content_standards": [
+            {
+              "code": "3.4.1.CS.1",
+              "description": "Demonstrate understanding of the nature and strength of relationship between two given variables.",
+              "indicators": [
+                {
+                  "code": "3.4.1.LI.1",
+                  "description": "Distinguish between univariate and bivariate data and give examples and explain the concept of correlation.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "Personal and Leadership Skills",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "Strategic Competency",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Think-Pair-Share",
+                    "Experiential Learning",
+                    "Collaborative Learning"
+                  ],
+                  "exemplars": [
+                    "Think-pair-share, Experiential Learning; and Group Work/Collaborative Learning.",
+                    "Learning Experience: Learners in groups discuss correlation.",
+                    "Activity 1: The Idea of Correlation Learners provide examples of univariate data they are familiar with and brainstorm on bivariate data. Learners share their ideas on the concept and the use of correlation. • Univariate means one variable (one type of data) and bivariate means two variables (two types of data). • With bivariate data we have two sets of related data we want to compare. Examples of Univariate data: Age of students, height of students, travel time etc. • With univariate data, you can find the central value using mean, median and mode or find how spread out the data is using range, quartiles and standard deviation. However,..."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "3.4.1.AS.1"
+                  }
+                },
+                {
+                  "code": "3.4.1.LI.2",
+                  "description": "Construct a scatter plot using given data sets and use it to describe the relationship between two variables.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "Personal and Leadership Skills",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "Strategic Competency",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Think-Pair-Share",
+                    "Experiential Learning",
+                    "Collaborative Learning"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning, Think-pair-share, Experiential Learning; and Group Work/Collaborative Learning.",
+                    "Learning Experience: Learners in groups discuss correlation. Learners establish that: • Correlation is statistical measurement that is used to describe the nature and strength of relationship between two variables. • Correlation can be used to determine how performance relates to number of hours used to study and also to make decision on the likelihood of rains in the dry season, likelihood of disease outbreak in a community, number of people in the house and amount of water used.",
+                    "Activity 1: Representation of bivariate Data in a scattered plot diagram Learners in pairs recollect how to plot coordinates in the x-y plane. Learners in groups create a bivariate data and construct a scatter plot to illustrate the relationship between the data.",
+                    "Activity 3: Learners in groups discuss and describe the nature of relationship between weight and height using the scatter plots. E.g. the scatter plot above shows positive slope indicating a positive correlation between weight and height, i.e. as the weight increases so is the height also increases. NB: this does not however mean that height is causing the weight to increase or vice versa.",
+                    "Example of Scatter plot A scatter plot showing weight versus height"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "3.4.1.AS.2"
+                  }
+                },
+                {
+                  "code": "3.4.1.LI.3",
+                  "description": "Analyse and describe visual data in a scatter plot by interpreting the relationship between given bivariate data sets.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "Personal and Leadership Skills",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "Strategic Competency",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Think-Pair-Share",
+                    "Experiential Learning",
+                    "Collaborative Learning"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning, Think-pair-share, Experiential Learning; and Group Work/Collaborative Learning.",
+                    "Learning Experience: Learners in groups analyse the data in scatter plot",
+                    "Activity 1: Analysis of bivariate data Learners in groups collect on two related variables (E.g. price of goods and quantities of goods, hours students spend studying and their test scores) and construct a scatter plot to illustrate the relationship between the variables.",
+                    "Activity 2: Kinds of relationships between two variables Learners in groups discuss how to describe the scatter plot to reflect the relationship between the data and to ascertain whether the relationship is linear or not. Learners in groups make generalisation of the relationship between data on a scatter diagram. The relationship between the data can be positive linear, negative linear, non-linear and no association. 2500 2000 1500 Car price (GHs)\n1000 500 0 0 2,000 4,000 6,000 8,000 10,000 12,000 Salary (Ghs) Scatter diagram showing positive linear relationship between salary earned by government workers in Ghana and the price of car..."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.4.1.AS.3"
+                  }
+                },
+                {
+                  "code": "3.4.1.LI.4",
+                  "description": "Describe the Spearman’s Rank correlation coefficient and interpret the results within a given situation.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "Personal and Leadership Skills",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "Strategic Competency",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Think-Pair-Share",
+                    "Experiential Learning",
+                    "Collaborative Learning"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning, Think-pair-share, Experiential Learning; and Group Work/Collaborative Learning.",
+                    "Learning Experience: Learners in groups calculate and interpret Spearman’s Rank correlation.",
+                    "Activity 1: Spearman’s Rank correlation Learners in groups discuss the type of data suitable for the use of Spearman’s rank correlation and, hence, 6kd! apply the formula rs = 1 −\n! to find the Spearman’s rank correlation coefficient. n(n-1) Where n is the sample size and Σd2 is the sum of the squares of the difference in ranks. Condition for use of Spearman’s rank correlation: When both variables are in ordinal scale or rank order form or when the data set can be converted to ordinal form. The data must be at least ordinal and the scores on one variable must be monotonically related to the other variable.",
+                    "Activity 2 Solving daily problems using Spearman’s Rank correlation Learners solve other examples and draw conclusions based on the value of Spearman’s rank coefficient. Conclusion: If the value of the coefficient is 1, it means there is perfect positive correlation between the two sets of data. If the coefficient is −1, then there is perfect negative correlation. If the coefficient is zero, it means there is no correlation between the two variables.",
+                    "Example 1: The following are scores obtained by 5 students in Physics and Biology Physics 98 67 93 90 83 Biology 91 65 92 93 85 Calculate the Spearman’s rank of correlation Solution Physics Biology Physics Biology difference Squared Rank Rank difference 98 91 1 3 -2 4 67 65 5 5 0 0 93 92 2 2 0 0 90 93 3 1 2 4 83 85 4 4 0 0 2 rs = 1 − 6Σd2 n(n − 1) = 1 − 6(8) 5(52 − 1) = 0.6 Conclusion: Since this value is positive, it indicates a positive correlation. Therefore, there is a positive correlation between the..."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "3.4.1.AS.4"
+                  }
+                }
+              ]
+            },
+            {
+              "code": "3.4.1.CS.2",
+              "description": "Demonstrate an understanding of relationship arising from cause and effect or contribution of one or more variables to another.",
+              "indicators": [
+                {
+                  "code": "3.4.1.LI.1",
+                  "description": "Describe the concept of regression and distinguish between correlation and regression, and describe situations that call for the use of regression.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "Personal and Leadership Skills",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "Strategic Competency",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Think-Pair-Share",
+                    "Experiential Learning",
+                    "Project-Based Learning",
+                    "Collaborative Learning"
+                  ],
+                  "exemplars": [
+                    "Project-based Learning; Talk for Learning, Think-pair-share, Experiential Learning; and",
+                    "Group Work/Collaborative Learning.",
+                    "Learning Experience: Learners in groups discuss regression and distinguish between correlation and regression.",
+                    "Activity 1: Simple linear regression Learners brainstorm and share ideas on the situations that require the use of simple linear regression analysis.",
+                    "Example: Consider a situation where we want determine what happens to students’ test scores when students increase the number hours they spend studying. Independent variable: Hours students spend sleeping Dependent variable: Test scores"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.4.1.AS.1"
+                  }
+                },
+                {
+                  "code": "3.4.1.LI.2",
+                  "description": "Fit a linear function to a given data and use the line of best fit to solve problems in the context of the data.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "Personal and Leadership Skills",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "Strategic Competency",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Think-Pair-Share",
+                    "Experiential Learning",
+                    "Collaborative Learning"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning, Think-pair-share, Experiential Learning; and Group Work/Collaborative Learning.",
+                    "Learning Experience: Learners in groups brainstorm to find the line of best fit for better accuracy using least square method.",
+                    "Activity 1: Line of best fit Learners in groups draw a tabular representation for a given data set. Learners in groups use the formula ∑# 67$ =x-x>dy-ye 66 m =\n# 67$! to estimate slope the line of best fit and use these to construct a table with the ∑ =x6-x> details in the formula. Learners work to obtain the y − iiiiiiiii using the formula of equation of a line.",
+                    "∴ 7 = (−1.1 × 6) + b b ≈ 14 Therefore, the equation of the best-fit line is y = −1.1x + 14",
+                    "Example 1: Use the least square method to determine the equation of best fit of the line for the given data and plot the graph. x 8 2 11 6 5 4 12 9 6 1 y 3 10 3 6 8 12 1 4 9 14 Solution"
+                  ],
+                  "nb_alerts": [
+                    "x = 6.4 and y = 7 x y 2 lxi − xn iylx − xniylx − xn 8 3 1.6 -4 -6.4 2.56 2 10 -4.4 3 -13.2 19.36 11 3 4.6 -4 -18.4 21.16 6 6 -0.4 -1 -0.4 0.16 5 8 -1.4 1 -1.4 1.97 4 12 -2.4 5 -12 5.76 12 1 5.6 -6 -33.6 31.36 9 4 2.6 -3 -7.8 6.76 6 9 -0.4 2 -0.8 0.16 1 14 -5.4 7 -37.8 29.16 Σ = -131 118.4 ∑n i41 lxi − xniyi − yj 131 ∴ m = 2 = ∑n i41 lx − xn 118.4 i = −1.1 To find the y − iiiiiiiii, the equation of the line is given as y = mx + b"
+                  ],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.4.1.AS.2"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "3.4.2",
+          "name": "Making Predictions With Data",
+          "learning_outcomes": [
+            {
+              "code": "3.4.2.LO.1",
+              "description": "Solve problems involving conditional probability using permutations and combinations. • •",
+              "context": "Communication: Provide learners the opportunity to engage and participate in the mathematical talk, ensuring that learners are tolerant to listen to the views and perspectives of others and use appropriate vocabulary confidently and effectively to present their ideas. Collaboration: Create an atmosphere, environment and opportunity that fosters the spirit of team success where learners understand and respect the needs, contributions, perspectives, and actions of others whilst they embark on project works, classroom activities and presentations. Critical Thinking: Provide the atmosphere, environment and opportunity for learners to observe patterns and make predictions, gather and interpret data, draw conclusions based on relevant data or personal knowledge and experience, present and receive information with others verbally, nonverbally and in writing, and put together relevant sources of information (making connections) to solve problems. Learners should compare and contrast, evaluate, analyse, generate possibilities, make inferences and interpret phenomena (learners respond to “why, how, when, who, what, and where” questions. Personal and Leadership Skills: Provide the...",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking",
+                "Personal and Leadership Skills",
+                "Creativity and Innovation",
+                "Digital Literacy",
+                "Strategic Competency",
+                "GESI",
+                "SEL"
+              ]
+            },
+            {
+              "code": "3.4.2.LO.2",
+              "description": "Use the concepts of permutation and combination to solve real life problems.",
+              "context": "GESI: Learners having experienced a teaching approach that ensures gender equality and social inclusion, where they work with each other in an inclusive way; cross-sharing knowledge and understanding among groups and individuals lead them to: • Respect individuals of different backgrounds in their groups as learners demonstrate the usefulness of permutation and combination to solve real life problems. • Interrogate their stereotypes and biases about the roles and abilities of different groups in learning and applying their knowledge of the mathematical concepts of permutation and combination to solve real life problem and related fields. • Examine and dispel misconceptions/ myths about GESI as they relate to each other in the concept of permutation and combination in mathematics discourse. • Value and promote justice in the mathematics classroom and beyond. SEL: Creating opportunities for learners to build their Social Emotional Learning Competencies – Self-Awareness, Self- Management, Social Awareness, Relationship Skills and Responsible Decisions are integrated throughout all lessons to encourage inclusion. As part of achieving each learning outcome in the Additional...",
+              "core_competencies": [
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, active Additional Mathematics instruction combining Talk for Learning, collaborative problem-solving, experiential activities, project-based exploration, and differentiated/UDL support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking",
+              "Personal and Leadership Skills",
+              "Creativity and Innovation",
+              "Digital Literacy",
+              "Strategic Competency",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), respect for diverse views, equity, and collaborative leadership across all classroom activities."
+          },
+          "teaching_resources": [
+            "SHS curriculum",
+            "calculators"
+          ],
+          "content_standards": [
+            {
+              "code": "3.4.2.CS.1",
+              "description": "Apply and extend the knowledge of the laws of probability and the concept of combination and permutation to solve real life problems involving conditional and binomial probability.",
+              "indicators": [
+                {
+                  "code": "3.4.2.LI.1",
+                  "description": "Explain the concepts that give rise to conditional probabilities.",
+                  "core_competencies": [
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Think-Pair-Share",
+                    "Experiential Learning",
+                    "Project-Based Learning",
+                    "Collaborative Learning"
+                  ],
+                  "exemplars": [
+                    "Project-based Learning, Talk for Learning, Think-pair-share, Experiential Learning and Group Work/Collaborative Learning.",
+                    "Learning Experience: Work individually/in pairs in mixed-ability gender groups to identify the set of real numbers with the aid of models, including the number line.",
+                    "Activity 1: Learners use Talk for Learning to discuss two events from the same experiment and also from two different experiments. Find the probability of two events both from the same experiment and also from two different experiments using the idea of combination or selection.",
+                    "Activity 2: Learners in groups model similar examples and solve them.",
+                    "Example 1: A bag contains 7 black and 2 white identical marbles. Another bag contains 1 white and 5 black of the same marbles. A boy selects one marble from the selected bag. Find the probability that a black marble is selected. Possible solution: P( BBBBB mBmmBm ) = = P(meehmm mBb) × [ P(mBBBB fmfm 1se mBb) ∪ P(mBBBB fmfm 2nn mBb) 11 = 1 2 × 7C + 5C 9C1 6C1 = 1 2 × [7 9 + 5 6] = 1 × 29 2 18 29 = 36"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.4.2.AS.1"
+                  }
+                },
+                {
+                  "code": "3.4.2.LI.2",
+                  "description": "Describe the probability of two equally likely events occurring from given experiments.",
+                  "core_competencies": [
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Think-Pair-Share",
+                    "Experiential Learning",
+                    "Project-Based Learning",
+                    "Collaborative Learning"
+                  ],
+                  "exemplars": [
+                    "Project-based learning; Talk for Learning, Think-pair-share, Experiential Learning, and Group Work/Collaborative Learning.",
+                    "Learning Experience: Learners work in mixed-ability gender groups to establish that, for any two equally likely events, A and B, the probability that B will occur given that A has occurred is given by P(B/A) = P(B ∩ A) P(A)",
+                    "Activity 1: Conditional Probability Learners work in groups to perform a simple activity or experiment and describe the probability of two likely events occurring. An example is the probability of a Aduana Star scoring better in the next match as they have a former Olympian for a coach.",
+                    "Definition: Given two events A and B, the probability of event B occurring, given that event A has occurred, is a conditional probability P(B/A), which is given by; P(B/A) = P(B ∩ A) P(A)",
+                    "Example 1: There are a total 40 students in a science class, out of which 15 are girls and 20% of the boys wear spectacles. Find the probability that a student selected at random from the class is a boy who wears spectacles. Solution: 25 40 P(selecting a boy) = P(A) = 20 P(spectacle/boy) =P(B/A) = 100 We want to find the probability of selecting a boy who wears spectacles, which is given by P(B ∩ A) = P(A) × P(B/A) 25 20 1 P(B ∩ A) = × = 40 100 8"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.4.2.AS.2"
+                  }
+                },
+                {
+                  "code": "3.4.2.LI.3",
+                  "description": "Model and solve real life problems involving conditional probabilities.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "Personal and Leadership Skills",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "Strategic Competency",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Think-Pair-Share",
+                    "Experiential Learning",
+                    "Project-Based Learning",
+                    "Collaborative Learning"
+                  ],
+                  "exemplars": [
+                    "Project-based Learning, Talk for Learning, Think-pair-share, Experiential Learning and Group Work/Collaborative Learning.",
+                    "Learning Experience: Learners work in mixed-ability groups to model conditional situations and solve examples of conditional probability.",
+                    "Activity 1: Solving problems on conditional probability Learners discuss situations where conditional probabilities could arise, model some likely probabilities and solve problems relating to conditional probability.",
+                    "Example: Two bags P and Q contain 3 white, 4 green and 5 white and 2 green identical balls respectively. A ball is picked at random from bag P and put into bag Q. A ball is then picked at random from bag Q. Find the probability that the ball drawn from bag Q is white. Solution: = P(W}/WU) or P(W}/GU) = 3 7 × 6 8 + 4 7 × 5 8 = 9 28 + 10 28 = 19 28"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.4.2.AS.3"
+                  }
+                },
+                {
+                  "code": "3.4.2.LI.4",
+                  "description": "3.4.2.AS.4",
+                  "core_competencies": [
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Think-Pair-Share",
+                    "Experiential Learning",
+                    "Project-Based Learning",
+                    "Collaborative Learning"
+                  ],
+                  "exemplars": [
+                    "Model and solve real life problems involving binomial probability.",
+                    "Project-based Learning; Talk for Learning, Think-pair-share, Experiential Learning; and Group Work/Collaborative Learning.",
+                    "Learning Experience: Learners work in mixed-ability gender groups, to solve binomial probability problems.",
+                    "Activity 1: Binomial probability Learners think pair and share ideas on situations or events involving likelihood of combining or selecting or succeeding in one out of two outcomes in a certain number of attempts and use the idea to solve binomial probability problems. E.g. The probability of passing 2 times in a semester examination in Add Mathematics after attempting 5 times.",
+                    "Example 1: A group of 4 SRC executives is to be selected from 5 males and 6 females of the SRC. Find the number of ways of selecting the group if: • There are no restrictions on its composition • There is an equal number of males and females • It consists of all males or all females. Solution: 11111×10×9×8 11C4 = = = 330 wwww 41714×3×2 5C2 × 6C2 = 10 × 15 = 150 wwww 5C2 + 6C2 = 10 × 15 = 25 wwww",
+                    "Solution: n = 6 p = p(dnonsttdn) = 3 12 = 1 4 q = q(non − dnonsttdn) = 1 − 1 4 6\n1\n1\n3\n5 • P(x = 1) = i\nji\nj\ni\nj 044 1243 = 6 × × = 0.355957 = 0.356 41024 • P(x ≤ 1) = P (x = 0) + P(x = 1) 61036 = + P(x = 1) 044 = 729 4096 + 0.355957 = 0.1779785 + 0.355957 = 0.534"
+                  ],
+                  "nb_alerts": [
+                    "• p + q = 1 • Success is what we are interested in • Failure is what we are not interested in."
+                  ],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": []
+                  }
+                },
+                {
+                  "code": "3.4.2.LI.5",
+                  "description": "3.4.2.AS.5",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "Personal and Leadership Skills",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "Strategic Competency",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning"
+                  ],
+                  "exemplars": [
+                    "Model and solve real life problems involving permutation and combination.",
+                    "Group work, Talk for Learning, and Building on what others say.",
+                    "Learning Experience: Learners in groups model and solve problems involving permutation and combination.",
+                    "Activity 1: Fundamental counting principles Learners in pairs describe the fundamental counting techniques and principles for the outcomes of some experiments and state the number of ways each can be performed.",
+                    "Example 1: If a sports club decides to elect a chairman and a secretary from 5 members, assuming the same person cannot hold both positions, find the number of ways this can be done? Solution: Thus, number of ways of choosing a chairman = 5 And the number of ways for choosing a secretary = 4 = 5 × 4 = 20",
+                    "Example 2: The Department of Vehicle and Licensing Authority designs the registration of each car with 2 letters from E, R, G, T and 3 digits from 1,4,5,6 on a given day. From the prescribed solution, how many cars can be registered on that day under the required arrangement? Solution: Firstly, how many 2-letter arrangements can be formed from the 4 letters, E, R, G, T? 41 This is 4P2 = 04-221 = 4! 2! = 12 Similarly, arranging 3 digits from the digits 1,4,5,6 is 4P3 4! 4P3 = (4 − 3)! 4! = 1! = 24"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": []
+                  }
+                },
+                {
+                  "code": "3.4.2.LI.6",
+                  "description": "3.4.2.AS.6",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Project-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Determine areas in business, commerce, industry, etc. where permutations and combinations can be applied to improve the systems.",
+                    "Group work and Project-Based Learning",
+                    "Learning Experience: Learners in groups conduct research on areas where permutation and combination can be applied.",
+                    "Activity 1 Application of Permutations and Combinations Learners in groups investigate the application of permutation and combination in business, commerce, industry, factory and games and present the findings from the research in class.",
+                    "Example: Arranging digits in passwords, alphabets in concatenation and colour schemes in clothing in factories are examples of permutations. The selection of menu, food, clothes, subjects and footballers for a match are examples of combinations. Other applications include communication networks, cryptography and network security, computer architecture, electrical engineering, computational molecular biology, languages, both natural and computer and pattern analysis."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [
+                      {
+                        "dok_level": "Level 4 Extended critical thinking and reasoning",
+                        "prompt": "thinking and"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

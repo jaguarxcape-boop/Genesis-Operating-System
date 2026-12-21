@@ -1,0 +1,1512 @@
+{
+  "subject": "Biology",
+  "subject_code": "BIO",
+  "level": "SHS 3",
+  "level_code": "SHS3",
+  "country": "Ghana",
+  "subject_type": "elective",
+  "programmes": [
+    "science",
+    "agricultural-science",
+    "home-economics",
+    "stem"
+  ],
+  "curriculum_framework": "NaCCA 2023",
+  "source": {
+    "title": "Biology Curriculum for Secondary Education (SHS 1-3)",
+    "publisher": "National Council for Curriculum and Assessment (NaCCA), Ministry of Education, Ghana",
+    "year": 2023,
+    "reference": "September 2023 edition, Year 3 sections (PDF pp. 90-120); source supplied by the user."
+  },
+  "curriculum_context": {
+    "scope": "Elective Biology for Senior High School Years 1-3 under the NaCCA 2023 standards-based curriculum. Offered across flexible pathways including Science, Agricultural Science, Home Economics, and STEM.",
+    "philosophy": "The next generation of scientists can be empowered through observation, curiosity, innovation, and exposure to practically related concepts and opportunities that leverage hands-on activities in a learner centred environment.",
+    "vision": "Biology learners equipped with 21st Century Skills and Competencies to explore, understand, and apply creative and critical thinking processes in nature inspired-situations for the conservation and sustenance of life and the environment.",
+    "goal": "That the SHS Biology learner is equipped with the requisite knowledge, processes, skills, and attitudes necessary to understand nature inspired-situations, conservation and sustenance of life and the environment and contribute to the \"Glocal\" body of knowledge and the field of work. It is also to nurture learners' interest and curiosity in biology, equip learners with scientific literacy, be familiar with the language of biology and to be able to communicate scientific ideas, embrace learning diversity, strengthen learners' ability to integrate and apply knowledge and skills including hands-on skills, recognise the economic, social, ethical and environmental implications of biological studies and develop an attitude for responsible citizenship as well as prepare learners for further studies, adult life and the world of work.",
+    "contextual_issues": "Biology education at the SHS level suffers from lack of practical activity and investigative work - emphasis is given to theory at the expense of the practical application of knowledge, broad scientific literacy and hands-on activities. Consequently, learners achieve limited understanding of how biological processes apply to nature inspired-situations, conservation and sustenance of life and the environment. The pedagogical approaches and strategies, including classroom assessment, hugely promote memorisation of concepts and ideas and do not encourage the acquisition of skills, competencies, scientific literacy and practical application.",
+    "rationale": "Enables learners to develop in-depth knowledge and understanding of the natural world and acquire critical thinking skills needed for sound approaches to daily decisions on issues of life. Emphasises engagement in the classroom, laboratory, field, and through virtual means using indigenous knowledge, local materials, mixed-ability practices, group projects, and presentations that address Gender Equality and Social Inclusion (GESI). Organised into four strands: Exploring Biology in Society, Life in the Fundamental Unit, Diversity of Living Things and Their Environment, and Systems of Life.",
+    "approach": [
+      "Standards-based progression across SHS 1-3 aligned to the Common Core Programme and flexible pathways.",
+      "Learner-centred, active, hands-on instruction across classroom, laboratory, field, and virtual environments.",
+      "Integrates indigenous knowledge, local biological materials, and nature-inspired problem solving.",
+      "Universal Design for Learning (UDL) and mixed-ability groupings embedding 21st-century skills, GESI, SEL, and shared Ghanaian core values."
+    ],
+    "pedagogical_approaches": [
+      "Group Work / Collaborative Learning",
+      "Project-Based Learning",
+      "Problem-Based Learning",
+      "Experiential Learning",
+      "Inquiry-Based Learning",
+      "Talk for Learning",
+      "Think-Pair-Share",
+      "Diamond Nine",
+      "Observational / Field Learning",
+      "Analytical-Based Learning",
+      "Demonstration and Laboratory Practicals",
+      "Universal Design for Learning (UDL)"
+    ],
+    "assessment": {
+      "approach": "Aligned with the National Pre-Tertiary Learning and Assessment Framework (NPLAF) and Secondary Education Assessment Guide (SEAG): Assessment as Learning (AaL), Assessment for Learning (AfL), and Assessment of Learning (AoL), combining Revised Bloom's Taxonomy for instructional design with Webb's Depth of Knowledge (DoK) for assessment tasks.",
+      "depth_of_knowledge": [
+        "Level 1 Recall",
+        "Level 2 Skills of conceptual understanding",
+        "Level 3 Strategic reasoning",
+        "Level 4 Extended critical thinking and reasoning"
+      ],
+      "bloom_dok_mapping": [
+        "DoK Level 1 (Recall and Reproduction): Remembering, Understanding, Application, Analysis and Creation",
+        "DoK Level 2 (Basic Skills and Concepts): Understanding, Application, Analysis and Creation",
+        "DoK Level 3 (Strategic Thinking): Understanding, Application, Analysis, Evaluation and Creation",
+        "DoK Level 4 (Extended Reasoning): Understanding, Application, Analysis, Evaluation and Creation"
+      ]
+    },
+    "source_extraction_audit": {
+      "scope_and_sequence_reported": {
+        "content_standards": 13,
+        "learning_outcomes": 13,
+        "indicators": 29
+      },
+      "extracted_counts": {
+        "strands": 4,
+        "sub_strands": 7,
+        "content_standards": 12,
+        "learning_outcomes": 12,
+        "indicators": 26,
+        "teaching_resource_items": 62,
+        "nb_alerts": 0,
+        "projects": 12,
+        "assessment_tasks": 0,
+        "indicators_with_primary_dok": 26
+      },
+      "notes": [
+        "Scope & Sequence mismatch: printed p. 21 (PDF p. 23) prints Year 3 totals as 13 CS, 13 LO, 29 LI even though its own Year 3 rows sum to 12 CS, 12 LO, 27 LI. Actual Year 3 curriculum tables contain 12 CS, 12 LO, 26 LI (Sub-Strand 3.4.2 prints 3 LIs: 3.4.2.LI.1-3 rather than 4).",
+        "Duplicate page PDF p. 100 (printed p. 98) is a strict subset of PDF p. 101 (printed p. 99) missing only the bottom TLR row; skipped p. 100 and deduplicated the repeated TLR row on p. 101 (3.2.1.CS.2 / 3.2.1.CS.3).",
+        "Preserved printed code typos verbatim: 3.2.2.LO.1 under Sub-Strand 3.2.1 (PDF p. 94); 3.2.2.LI.2 and 3.2.2.AS.2 under 3.2.1.CS.3 (PDF p. 101).",
+        "Note that 3.2.1.CS.1-5 and 3.3.2.CS.1-2 reset indicator codes to .LI.1 inside each Content Standard; valid because indicator uniqueness is per Content Standard.",
+        "Cleaned stray unpaired double quotes in 3.3.1.LI.1 (PDF p. 106) and 3.4.2.LO.1 (PDF p. 118).",
+        "No NB:/Note: alerts or written assessment task prompts appear in the Year 3 Biology curriculum tables; right-hand assessment columns contain DoK levels only (bolded primary levels captured)."
+      ]
+    }
+  },
+  "strands": [
+    {
+      "code": "3.1",
+      "name": "Exploring Biology in Society",
+      "sub_strands": [
+        {
+          "code": "3.1.2",
+          "name": "Biology and Entrepreneurship",
+          "learning_outcomes": [
+            {
+              "code": "3.1.2.LO.1",
+              "description": "Apply knowledge and skills in biotechnology to enhance the value of products that help improve human lives and the environment.",
+              "context": "Communication and Collaboration: • Learners discuss among themselves and agree on facts. • Learners discuss among themselves how gene editing (genetic recombinant DNA technology) is done. • Learners in groups carry out activities that employ clear speech in decision-making to agree on facts. Critical Thinking and Problem-Solving: • Learners develop deep thinking abilities in the application of modern technology in Biology, such as in tissue culturing. • In-depth knowledge is required to describe biological concepts to solve problems such as the treatment of polluted water. Digital Literacy: by conducting online research on modern biotechnological processes. GESI: • Respect individuals of different beliefs, religions, and cultures. • Embrace diversity and practice inclusion. • Be gender responsive and can tackle injustice. • Be aware of personal biases and stereotypes. • Be sensitive to the inter-relatedness of the various spheres of life, groups, and individuals. SEL: • Learners work together to build self- confidence. • Learners learn to listen to their peers’ opinions and express disagreement in constructive ways. • Learners practice managing their emotional reactions,...",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking and Problem-Solving",
+                "Digital Literacy",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, active, hands-on Biology instruction combining laboratory/field investigations, collaborative mixed-ability group work, project-based exploration, Talk for Learning, and differentiated/UDL support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking and Problem-Solving",
+              "Digital Literacy",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), respect for diverse views, equity, and shared Ghanaian core values across all classroom, laboratory, and field activities."
+          },
+          "teaching_resources": [
+            "Sugar",
+            "Yeast",
+            "Wheat flour water",
+            "fresh milk",
+            "Millet and corn dough",
+            "Sugar cane and distillation apparatus",
+            "Laptops",
+            "Videos",
+            "Photos and posters",
+            "Smart phones",
+            "Projectors",
+            "Production of bio-oils",
+            "Simulations",
+            "Photos and posters on tissue culture",
+            "Textbooks",
+            "Photos and posters on recombinant DNA technology, and production of GMOs",
+            "Photos and posters on the past and present state of inland water bodies in Ghana",
+            "Water treatment plants",
+            "Activities in gold mines",
+            "Use of bacteria culture in bioremediation of polluted water bodies"
+          ],
+          "content_standards": [
+            {
+              "code": "3.1.2.CS.1",
+              "description": "Demonstrate knowledge and skills of some basic concepts in biotechnology and their application to enhance the value of products that help improve human lives and the environment.",
+              "indicators": [
+                {
+                  "code": "3.1.2.LI.1",
+                  "description": "Describe the biological principles behind the preparation of some local foods and beverages",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Experiential Learning",
+                    "Project-Based Learning",
+                    "Differentiated Learning"
+                  ],
+                  "exemplars": [
+                    "Differential Project-Based Learning: • In mixed-ability, gender-responsive and all-inclusive differential tasked-based groups, identify some common local foods and beverages in the community (e.g., local yoghurt, kenkey, pito, bread, akpeteshie) and investigate how they are prepared; present a written report on how each is prepared by the local people in the community. Learners inculcate new cultures and shed off harmful and socially sensitive beliefs about some cultures and their eating habits. Learners learn to respect the positive beliefs of some cultures and develop the spirit of team working.",
+                    "• Identify some common biological principles employed in the preparation of local foods (e.g., fermentation in the preparation of yoghurt, kenkey, pito and bread), and describe in a written report how these biological processes are applied in preparing each food item. Learners develop self-confidence both in teamwork and in individual assigned roles during independent and group research.",
+                    "Experiential/Project Based Learning: collect different resources and raw materials and work in groups at the laboratory to produce some local foods and beverages such as yoghurt and kenkey: by this, learners connect to real-life scenarios and disconnect from harmful beliefs and taboos they ignorantly attach to. Learners learn to work to achieve results and offer emotional support and respect to peers they work with."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Differential Project-Based Learning: • In mixed-ability, gender-responsive and all-inclusive differential tasked-based groups, identify some common local foods and beverages in the community (e.g., local yoghurt, kenkey, pito, bread, akpeteshie) and investigate how they are prepared; present a written report on how each is prepared by the local people in the community. Learners inculcate new cultures and shed off harmful and socially sensitive beliefs about some cultures and their eating habits. Learners learn to respect the positive beliefs of some cultures and develop the spirit of team working.",
+                    "Experiential/Project Based Learning: collect different resources and raw materials and work in groups at the laboratory to produce some local foods and beverages such as yoghurt and kenkey: by this, learners connect to real-life scenarios and disconnect from harmful beliefs and taboos they ignorantly attach to. Learners learn to work to achieve results and offer emotional support and respect to peers they work with."
+                  ],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "3.1.2.AS.1"
+                  }
+                },
+                {
+                  "code": "3.1.2.LI.2",
+                  "description": "Describe the process of tissue culture and its application in food production.",
+                  "core_competencies": [
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [
+                    "Diamond Nine",
+                    "Experiential Learning",
+                    "Whole-Class / Group Discussion"
+                  ],
+                  "exemplars": [
+                    "Individual/Independent Learning Approach: research from textbooks, the internet, documentaries and other relevant sources, and make summary notes on tissue culture and the major processes involved in it: learners research on their own to develop the skill of independency and build confidence and strength. Learners also learn from their peers and seek personal collaboration with them, thereby developing respect for one another.",
+                    "Diamond Nine Learning Approach: in mixed–ability, all-inclusive groups, create flow charts on the processes involved in making tissue culture, and critique each group’s work in class discussions; learners learn the act of fair grading/judgment and to accept constructive criticisms. Learners also learn public speaking and learn from one another through critiquing.",
+                    "Experiential/Group Project Learning Approach: learners work in large groups to make sample plant tissue cultures with support and resources from the teacher and lab/resource personnel (e.g. from scientific resource centres in institutions and universities), with each group presenting a report on the project: Learners obtain real-world experience on study. Learners learn to help one another socially and emotionally in teamwork."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.1.2.AS.2"
+                  }
+                },
+                {
+                  "code": "3.1.2.LI.3",
+                  "description": "Describe how genetic recombinant technology is applied in biotechnology to produce GMOs.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Project-Based Learning",
+                    "Group Work / Collaborative Learning"
+                  ],
+                  "exemplars": [
+                    "Group-Based Learning: • In mixed ability, all-inclusive groups, listen to a presentation by a resource person or your teacher on genetic recombinant technology also known as Recombinant DNA technology (rDNA) and note down your observations and discuss them: Learners develop teamwork and involvement attitude.",
+                    "• Design a flow chart on the key processes involved in this technology. Learners contribute to assigned tasks, thereby building self-confidence and respect.",
+                    "Group Project-Based Learning: in mixed-ability, all-inclusive groups, learners read/research from textbooks, libraries, journals and newspapers to acquire further information on genetically modified crops and animals in Africa produced using recombinant DNA technology. Learners gain broader understanding on the socio-cultural and emotional concerns on genetically modified organisms and crops (GMOs and GMCs) and educate families and the masses on these beliefs. Learners share information and acknowledge the efforts of peers."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Group Project-Based Learning: in mixed-ability, all-inclusive groups, learners read/research from textbooks, libraries, journals and newspapers to acquire further information on genetically modified crops and animals in Africa produced using recombinant DNA technology. Learners gain broader understanding on the socio-cultural and emotional concerns on genetically modified organisms and crops (GMOs and GMCs) and educate families and the masses on these beliefs. Learners share information and acknowledge the efforts of peers."
+                  ],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.1.2.AS.3"
+                  }
+                },
+                {
+                  "code": "3.1.2.LI.4",
+                  "description": "Describe the application of biological concepts in the treatment of water, extraction of minerals (e.g., gold), and production of bio-oils",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Experiential Learning",
+                    "Project-Based Learning",
+                    "Collaborative Learning",
+                    "Group Work / Collaborative Learning",
+                    "Observational / Field Learning"
+                  ],
+                  "exemplars": [
+                    "Collaborative/Project Based Learning: In mixed-ability, gender-responsive and all-inclusive groups, read and share knowledge on the use of biological principles in treating polluted water, extracting minerals, and the production of biofuels: Learners share tasks and work with encourage one another socially and emotionally to complete tasks within a set time.",
+                    "Observational Learning Approach: listen to a presentation or watch a video on the types of microbes (bacteria) that are employed in the treatment of polluted water, extraction of minerals, and production of biofuels and make personal notes to be used in group work. Learners learn independent inquiry and learn to reach out to others for support when necessary.",
+                    "Experiential/Observational Learning Approach: in mixed-ability, all-inclusive groups, research on the biological activities involved in large-scale treatment of water and in the extraction of minerals and production of bio-oils. Design a laboratory method of biological treatment of water for group class presentations. Learners develop confidence in their abilities and learn from one another."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Collaborative/Project Based Learning: In mixed-ability, gender-responsive and all-inclusive groups, read and share knowledge on the use of biological principles in treating polluted water, extracting minerals, and the production of biofuels: Learners share tasks and work with encourage one another socially and emotionally to complete tasks within a set time."
+                  ],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.1.2.AS.4"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "3.2",
+      "name": "Life in the Fundamental Unit",
+      "sub_strands": [
+        {
+          "code": "3.2.1",
+          "name": "Cell Structure and Functions",
+          "learning_outcomes": [
+            {
+              "code": "3.2.2.LO.1",
+              "description": "Explain key terms in Genetics and their applications.",
+              "context": "Communication and Collaboration: learners communicate in their groups about terms essential in the study of genetics. Critical Thinking and Problem Solving: apply the knowledge of genetics to explain the acquisition of various traits and characteristics by off springs. Creativity and Innovation: through the application of genetic principles to predict the outcome of various crossings or physical characteristics of offspring. Digital Literacy: learners enhance their digital skills by researching for information on various genetic laws, principles and terminologies as well as preparation of PowerPoint presentations. GESI: • Respect individuals of different beliefs, religions, and cultures. • Embrace diversity and practise inclusion. • Be gender responsive and can tackle injustice. • Be aware of personal biases and stereotypes. • Be sensitive to the inter-relatedness of the various spheres of life, groups, and individuals. SEL: • Learners work together to build self-confidence. • Learners learn to listen to their peers’ opinions and express disagreement in constructive ways. National Core Values: • Respect for each member of the group • Integrity and honesty. • Selflessness and...",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking and Problem-Solving",
+                "Creativity and Innovation",
+                "Digital Literacy",
+                "GESI",
+                "SEL"
+              ]
+            },
+            {
+              "code": "3.2.1.LO.2",
+              "description": "Relate Mendel's laws and concepts of inheritance to human blood groups and their importance.",
+              "context": "Communication and Collaboration: • Learners communicate over issues and make collective decisions on facts concerning blood group and Rhesus factor. • Learners communicate in groups about the various types of human blood groups, the success of blood transfusion and its relevance. Critical Thinking and Problem-Solving: learners need to be analytical in assessing the understanding of the concepts of blood grouping and Rhesus factor. GESI: • Respect individuals of different beliefs, religions, and cultures. • Embrace diversity and practise inclusion. • Be gender responsive and have the ability to tackle injustice. • Be aware of personal biases and stereotypes. • Be sensitive to the inter-relatedness of the various spheres of life, groups, and individuals. SEL: • Learners work together to build self-confidence. • Learners learn to adjust to real-life situations and believe that their thoughts and opinions are valued • Learners practice managing their emotional reactions, thoughts and behaviours. National Core Values: • Respect for each member of the group • Integrity and honesty. • Selflessness and perseverance. • Time consciousness and commitment to achieving excellence.",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking and Problem-Solving",
+                "GESI",
+                "SEL"
+              ]
+            },
+            {
+              "code": "3.2.1.LO.3",
+              "description": "Explain the concept of variation, its causes, processes, and consequences in life.",
+              "context": "Communication and Collaboration: • Learners discuss among themselves and agree on specific issues in dealing with variation under genetics. • Learners discuss by speech, the theories of evolution and the evidence available to support the respective theories. Critical Thinking Problem-Solving: • Learners reflect deeply over the causes of variation, and factors that affect them. • Learners develop deep thinking abilities in examining the causes of variation and factors that influence these. GESI: • Respect individuals of different beliefs, religions, and cultures. • Embrace diversity and practise inclusion. • Be gender responsive and have the ability to tackle injustice. • Be aware of personal biases and stereotypes. • Be sensitive to the inter-relatedness of the various spheres of life, groups, and individuals. SEL: • Learners listen to their peers’ opinions and express disagreement in constructive ways. • Believe that their thoughts and opinions are valued. • Develop respectful relationships with one another and other people. National Core Values: • Respect for each member of the group • Integrity and honesty. • Selflessness and perseverance. • Time consciousness and commitment...",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking and Problem-Solving",
+                "GESI",
+                "SEL"
+              ]
+            },
+            {
+              "code": "3.2.1.LO.4",
+              "description": "Explain evolution and the factors leading to its occurrence in nature.",
+              "context": "• Communication and Collaboration: learners communicate, in describing and explaining theories of evolution and the pieces of evidence available to support them. GESI: • Respect individuals of different beliefs, religions, and cultures. • Embrace diversity and practise inclusion. • Be gender responsive and have the ability to tackle injustice. • Be aware of personal biases and stereotypes. • Be sensitive to the inter-relatedness of the various spheres of life, groups, and individuals. SEL: • Learners listen to their peers’ opinions and express disagreement in constructive ways. • Believe that their thoughts and opinions are valued. • Develop respectful relationships with one another and other people. National Core Values: • Respect for each member of the group • Integrity and honesty. • Selflessness and perseverance. • Time consciousness and commitment to achieving excellence.",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "GESI",
+                "SEL"
+              ]
+            },
+            {
+              "code": "3.2.1.LO.5",
+              "description": "Explain the cell cycle, cell division, and their relevance in living things.",
+              "context": "Communication and Collaboration: learners discuss together the background to the cell cycle and its various phases and processes. Personal Development and Leadership: learners enhance their practical skills and self-confidence by playing diverse roles within their respective groups GESI: • Respect individuals of different beliefs, religions, and cultures. • Embrace diversity and practise inclusion. • Be gender responsive and have the ability to tackle injustice. • Be aware of personal biases and stereotypes. • Be sensitive to the inter-relatedness of the various spheres of life, groups, and individuals. SEL: • Learners work together to build self-confidence. • Learners practice managing their emotional reactions, thoughts and behaviours. • Learners acknowledge the importance of self and peer evaluation. National Core Values: • Respect for each member of the group • Integrity and honesty. • Selflessness and perseverance. • Time consciousness and commitment to achieving excellence.",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Personal Development and Leadership",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, active, hands-on Biology instruction combining laboratory/field investigations, collaborative mixed-ability group work, project-based exploration, Talk for Learning, and differentiated/UDL support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking and Problem-Solving",
+              "Creativity and Innovation",
+              "Digital Literacy",
+              "GESI",
+              "SEL",
+              "Personal Development and Leadership"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), respect for diverse views, equity, and shared Ghanaian core values across all classroom, laboratory, and field activities."
+          },
+          "teaching_resources": [
+            "Simulations",
+            "Photos",
+            "Textbooks and posters on genetics terminologies, and outcomes of Mendel's experiments on inheritance",
+            "Pea plants and seeds",
+            "Four o'clock plant",
+            "Maize cob with grains of different colours",
+            "Albino rats",
+            "Textbooks and posters on variation in skin colour hair texture and shape of nose",
+            "Fingerprints of humans etc",
+            "Phenylthiocarbamide-PTC",
+            "Textbooks and posters on evolution and factors/ evidence of",
+            "The following should be made available for learners use in practical work",
+            "Onion root",
+            "Razor blade",
+            "Iodine stain",
+            "Microscope",
+            "Petri dish",
+            "Microscope slide and cover slip",
+            "Water",
+            "Photos and posters on Cell cycle and cell division"
+          ],
+          "content_standards": [
+            {
+              "code": "3.2.1.CS.1",
+              "description": "Demonstrate understanding of the concept of Genetics",
+              "indicators": [
+                {
+                  "code": "3.2.1.LI.1",
+                  "description": "Explain the application of the key terminologies in the study of Genetics",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning"
+                  ],
+                  "exemplars": [
+                    "Individual/Independent Learning Approach: Learner research from textbooks, the internet, libraries and other relevant sources, the background to the study of genetics, and terms used in describing genetic processes and activities; the learner believe in the capacity to work independently when required and learns diverse learning experiences from other peers in similar research assignments. Learners develop the necessary emotional and psychological strength to work that accompanies independent working.",
+                    "Talk for Learning: In mixed ability, all-inclusive groups, brainstorm and discuss the key terminologies used in genetics (e.g. heredity, traits, chromosomes, genotypes, etc.): Each member of a group is assigned at least a term to discuss before the class: Learner develops self-confidence by learning to speak before peers. Peers of the same group learn to offer the required social and emotional support to their members during the class discuss."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.2.1.AS.1"
+                  }
+                }
+              ]
+            },
+            {
+              "code": "3.2.1.CS.2",
+              "description": "Demonstrate knowledge and understanding of Mendel's laws and concepts of inheritance, blood groups and their applications in life.",
+              "indicators": [
+                {
+                  "code": "3.2.1.LI.1",
+                  "description": "Explain Mendel's laws of inheritance.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [
+                    "Experiential Learning",
+                    "Project-Based Learning",
+                    "Group Work / Collaborative Learning"
+                  ],
+                  "exemplars": [
+                    "Experiential, Project-Based Learning: in mixed ability, all-inclusive groups, learners research from textbooks and libraries on Mendel’s experiments with the pea plant, and the class embarks on a visit to a nearby farm (e.g. the school farm) where learners may observe common organisms used as models for genetic experiments. Equally, learners may observe charts and pictures showing the results of Mendel's experiments on monohybrid and dihybrid inheritance. Learners note their observations for presentation. Learners develop self and group emotional and social support in these activities.",
+                    "Task-Based Learning Approach: using marbles of different colours demonstrate the application of Mendel's first law (law of segregation), second law (law of independent assortment), and third law (the law of Dominance) of inheritance in mixed ability, all-inclusive groups. Learners acquire self-confidence and emotional satisfaction by experiencing genetic principles and how they work through such simple exercises. Talk-for-Learning Approach: using practical examples, discuss, based on the groups, how Mendel’s laws can be applied to ensure the breeding of off-springs with desired characteristics: Learners learn from one another in group presentations and boost their confidence in contributing to group work."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Experiential, Project-Based Learning: in mixed ability, all-inclusive groups, learners research from textbooks and libraries on Mendel’s experiments with the pea plant, and the class embarks on a visit to a nearby farm (e.g. the school farm) where learners may observe common organisms used as models for genetic experiments. Equally, learners may observe charts and pictures showing the results of Mendel's experiments on monohybrid and dihybrid inheritance. Learners note their observations for presentation. Learners develop self and group emotional and social support in these activities."
+                  ],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.2.1.AS.1"
+                  }
+                },
+                {
+                  "code": "3.2.1.LI.2",
+                  "description": "Discuss why it is necessary to know one's blood group and Rhesus factor classification.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [
+                    "Whole-Class / Group Discussion"
+                  ],
+                  "exemplars": [
+                    "Enquiry-Based Learning: research from textbooks, the internet, the library and other relevant sources, the background and importance of blood groups, blood transfusion and Rhesus factor in humans, and discuss your findings in class discussions; learners develop emotional and psychological satisfaction through their ability to find answers to questions through research.",
+                    "Task-Based Learning: Learners work in mixed-ability groups to create charts on the various blood groups and the associated blood donors and recipients, presenting their lessons in discussions; learners learn from one another during discussions, and express opinions in modest constructive and presentable tones."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.2.1.AS.2"
+                  }
+                }
+              ]
+            },
+            {
+              "code": "3.2.1.CS.3",
+              "description": "Demonstrate knowledge and understanding of the concept and consequences of Variation.",
+              "indicators": [
+                {
+                  "code": "3.2.1.LI.1",
+                  "description": "Discuss variation and its causes, stating the processes and factors affecting each.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [
+                    "Collaborative Learning",
+                    "Group Work / Collaborative Learning",
+                    "Differentiated Learning",
+                    "Whole-Class / Group Discussion"
+                  ],
+                  "exemplars": [
+                    "Collaborative Learning: in mixed-ability, all-inclusive groups, study pictures/videos or charts and documentaries on variation and discuss its causes and consequences in class group presentations: Learners learn from one another during discussions and develop tolerance in dealing with their emotions.",
+                    "Differential, Task-Based: In mixed-ability, all-inclusive, socially minded groups, develop various charts and maps on the concept of variation, its causes, processes and factors: Group based work ensure emotional and psychological support from group to each member. Contribution by members in group gives inner strength and satisfaction and confidence when the learner feels involved in the work."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.2.1.AS.1"
+                  }
+                },
+                {
+                  "code": "3.2.2.LI.2",
+                  "description": "Describe the application of principles of variation among humans to improve life.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Think-Pair-Share",
+                    "Whole-Class / Group Discussion"
+                  ],
+                  "exemplars": [
+                    "Think Pair Share: through think pair sharing, the learner research and share with another learner the advantages and disadvantages associated with genetic variation among humans. A general class discussion follows, think pair share allows many learners to share their thoughts, as it also fosters social and emotional well-being as thoughts are shared with the other learner. The strategy, together with class discussions, improves learner oratory.",
+                    "Task-Based/Talk for Learning Approaches: a mixed-ability, all-inclusive groups, share with the rest present learners present discussions on the application of variation to improve the well-being and health of humans: learners in group share common emotional and psychological thoughts, and support one another for a healthy academic exercise. Learners socially connect through mixed-ability class groupings."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.2.2.AS.2"
+                  }
+                }
+              ]
+            },
+            {
+              "code": "3.2.1.CS.4",
+              "description": "Demonstrate knowledge and understanding of evolution and factors leading to its occurrence in nature.",
+              "indicators": [
+                {
+                  "code": "3.2.1.LI.1",
+                  "description": "Describe various evidence of the processes of evolution and the factors affecting them.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Whole-Class / Group Discussion"
+                  ],
+                  "exemplars": [
+                    "Group/Individual-Based Project Learn: individually, learners collect pictures/videos/documentaries on different sources of evidence of evolution (such as fossil records, comparative anatomy, comparative embryology, geographical distribution, etc.) and study them. In mixed-ability, all-inclusive groups, learners brainstorm their findings, write and present group reports. These ensure that learners learn from one another and appreciate the efforts of each member in group discussions.",
+                    "Talk for Learning Approach: learners in mixed-ability groups discuss the unique features of the forms of evidence of evolution and create group posters for class discussions: learners become inquisitive in explaining charts and posters. Learners acknowledge the strength of each member and offer required psychological and emotional support to achieve group goals."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.2.1.AS.1"
+                  }
+                }
+              ]
+            },
+            {
+              "code": "3.2.1.CS.5",
+              "description": "Demonstrate knowledge and understanding of the process of the cell cycle and cell division in eukaryotic cells.",
+              "indicators": [
+                {
+                  "code": "3.2.1.LI.1",
+                  "description": "Describe the cell cycle and relate it to how mitosis and meiosis occur in a living cell.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Project-Based Learning",
+                    "Group Work / Collaborative Learning",
+                    "Inquiry-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Individual/Independent-Based Learning: each learner collects and study charts, maps and diagrams on mitosis and meiosis, and analyse them to understand the basic concepts of cell division; learner builds self-confidence and the ability to perform tasks independently. Learner becomes inquisitive and learns from others.",
+                    "Group Based-Talk for Learning: in mixed ability, all-inclusive groups, discuss the events that occur in the cell during division (i.e. the interphase and five stages of the cell cycle (gap 1/G1 stage, synthesis/S stage, gap 2/G2 stage and mitosis/M stage)). Groups compare mitosis and meiosis in living things. Learners become inquiry-based and learn from one another. Learners improve on their speaking skills. Learners are emotionally and psychologically connected during group work.",
+                    "Project-Based Learning: design charts on the stages of meiosis and mitosis."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Project-Based Learning: design charts on the stages of meiosis and mitosis."
+                  ],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.2.1.AS.1"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "3.3",
+      "name": "Diversity of Living Things and Their Environment",
+      "sub_strands": [
+        {
+          "code": "3.3.1",
+          "name": "Living Organisms",
+          "learning_outcomes": [
+            {
+              "code": "3.3.1.LO.1",
+              "description": "Relate the knowledge of the characteristic features and life processes of tilapia, toad, wall gecko and Domestic fowl to their economic importance.",
+              "context": "Communication and Collaboration: learners express themselves in speech in describing the characteristic features of the wall gecko, lizard and the domestic fowl. Observational Skills: learners need to critically observe features to analyse and describe them. Critical-Thinking and Problem-Solving: describing features of organisms require critical thinking ability to identify the named organisms. Cultural identity and global citizenship: learners examine the role of the wall gecko, lizard and domestic fowl in shaping the ecosystem GESI: • Respect individuals of different beliefs, religions, and cultures. • Embrace diversity and practise inclusion. • Be gender responsive and have the ability to tackle injustice. • Be aware of personal biases and stereotypes. • Be sensitive to the inter-relatedness of the various spheres of life, groups, and individuals. SEL: • Learners work together to build self- confidence. • Learners practice managing their emotional reactions, thoughts and behaviours. • Learners acknowledge the importance of self and peer evaluation. • Develop respectful relationships with one another and organisms of economic importance in their ecological environment...",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking and Problem-Solving",
+                "Cultural Identity and Global Citizenship",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, active, hands-on Biology instruction combining laboratory/field investigations, collaborative mixed-ability group work, project-based exploration, Talk for Learning, and differentiated/UDL support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking and Problem-Solving",
+              "Cultural Identity and Global Citizenship",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), respect for diverse views, equity, and shared Ghanaian core values across all classroom, laboratory, and field activities."
+          },
+          "teaching_resources": [
+            "Materials and specimens to be made available for use by learners in practical are wall gecko, Tilapia, domestic fowl, drawing paper, pencil and eraser"
+          ],
+          "content_standards": [
+            {
+              "code": "3.3.1.CS.1",
+              "description": "Demonstrate knowledge and understanding of the characteristic features and life processes of tilapia, frog, wall gecko and Domestic fowl and their economic importance.",
+              "indicators": [
+                {
+                  "code": "3.3.1.LI.1",
+                  "description": "Describe the characteristic features and life processes of the Wall gecko, Tilapia, and Domestic fowl",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving",
+                    "Cultural Identity and Global Citizenship",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Project-Based Learning",
+                    "Collaborative Learning"
+                  ],
+                  "exemplars": [
+                    "Project-Based Learning: Work in large groups to conduct research on the life cycle of the Tilapia, frog and domestic fowl, with particular emphasis on their general characteristics.",
+                    "Collaborative Learning: Examine the features and life processes of the wall gecko, lizards, Tilapia and domestic fowl by discussing in groups and making observations and notes on these. Talk-for-Learning Approach: Do group presentations with the aid of charts, pictures or PowerPoint slides on the various animals studied."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Project-Based Learning: Work in large groups to conduct research on the life cycle of the Tilapia, frog and domestic fowl, with particular emphasis on their general characteristics."
+                  ],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.3.1.AS.1"
+                  }
+                },
+                {
+                  "code": "3.3.1.LI.2",
+                  "description": "Discuss the economic importance of tilapia, frog, wall gecko and domestic fowl.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving",
+                    "Cultural Identity and Global Citizenship",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Whole-Class / Group Discussion"
+                  ],
+                  "exemplars": [
+                    "Talk-for-Learning Approach: based on the previous group activities on the selected common organisms, engage in a whole class discussion on the economic importance of each of the animals (tilapia, frog, wall gecko and domestic fowl)",
+                    "Task-based Learning: observe the suggested organisms (wall gecko, lizard and frogs) within your locality; make notes and discuss some of the unique attributes and perceptions the locals have on these organisms, and how this informs their approach and interactions with them (the common organisms)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.3.1.AS.2"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "3.3.2",
+          "name": "Ecology",
+          "learning_outcomes": [
+            {
+              "code": "3.3.2.LO.1",
+              "description": "Explain the interdependencies of living things and their environment and indicate the ecological importance of each.",
+              "context": "Communication and Collaboration: • Learners express themselves in speeches by describing the interdependencies and interactions of the living and non-living components of the ecosystem. • Learners discuss among themselves, the interdependencies and interactions of living things. Critical Thinking and Problem-Solving: learners need to be tactically thoughtful in analysing the interdependencies of the living and non-living components of the environment in ensuring a stable ecosystem. Cultural Identity and Global Citizenship: learners learn about how best to maintain the ecosystem for humans and other living organisms. Digital Literacy: through the conduct of online research and the preparation of PowerPoint presentations on interdependencies within an ecosystem. GESI • Respect individuals of different beliefs, religions, and cultures. • Embrace diversity and practise inclusion. • Be gender responsive and have the ability to tackle injustice. • Be aware of personal biases and stereotypes. • Be sensitive to the inter-relatedness of the various spheres of life, groups, and individuals. SEL: • Learners work together to build self-confidence. • Learners practice managing their...",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking and Problem-Solving",
+                "Digital Literacy",
+                "Cultural Identity and Global Citizenship",
+                "GESI",
+                "SEL"
+              ]
+            },
+            {
+              "code": "3.3.2.LO.2",
+              "description": "Accurately collect and analyse data, draw valid conclusions and inferences to address problems in the environment.",
+              "context": "Communication and Collaboration: Learners express in groups how data is collected, analysed and interpreted in biological lessons. Personal Development Skills: individual learners acquire skills on data gathering and analysis as well as interpretation Leadership Skills: by playing different roles within the group. GESI: • Respect individuals of different beliefs, religions, and cultures. • Embrace diversity and practise inclusion. • Be gender responsive and have the ability to tackle injustice. • Be aware of personal biases and stereotypes. • Be sensitive to the inter-relatedness of the various spheres of life, groups, and individuals. SEL: • Learners work together to build self-confidence. • Learners practice managing their emotional reactions, thoughts and behaviours. • Develop respectful relationships with one another and organisms of economic importance in their ecological environment National Core Values: • Respect for each member of the group • Integrity and honesty. • Selflessness and perseverance. • Time consciousness and commitment to achieving excellence",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, active, hands-on Biology instruction combining laboratory/field investigations, collaborative mixed-ability group work, project-based exploration, Talk for Learning, and differentiated/UDL support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking and Problem-Solving",
+              "Digital Literacy",
+              "Cultural Identity and Global Citizenship",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), respect for diverse views, equity, and shared Ghanaian core values across all classroom, laboratory, and field activities."
+          },
+          "teaching_resources": [
+            "Simulations and photos of different habitats of living organisms",
+            "Specimens of organisms specific to each habitat studied (e.g., mangroves in estuaries and lagoons, ghost crabs on sandy beaches) and how they interact",
+            "Root nodules of legumes",
+            "epiphytes, commensals",
+            "Symbionts",
+            "Saprophytes",
+            "Simulations and video clips on biological associations",
+            "Provide the following for use by learners: measuring tape, weighing balance, quadrat frames, line, field notebook",
+            "Provide the following for use by learners: measuring tape, weighing balance, Sweep and butterfly nets, pooter, rain gauge, thermometers, quadrat frames, line, field notebook, graph books etc"
+          ],
+          "content_standards": [
+            {
+              "code": "3.3.2.CS.1",
+              "description": "Demonstrate knowledge and understanding of the interaction between the living and non-living components of the environment to ensure the sustenance of life.",
+              "indicators": [
+                {
+                  "code": "3.3.2.LI.1",
+                  "description": "Describe the interdependency of living and non-living components of the environment.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving",
+                    "Digital Literacy",
+                    "Cultural Identity and Global Citizenship",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Project-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Project-Based Learning: embark on field trips to various habitats in and around your community to investigate the interdependencies and interactions among living things (e.g., how producers and consumers interact in nature, how decomposers bring about decomposition, etc.). Write down the types and explanations of the biological relationships observed in the various habitats visited. Talk-for-Learning: discuss how the living and non-living components of the environment interact and interdependent on each other to ensure successful living."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Project-Based Learning: embark on field trips to various habitats in and around your community to investigate the interdependencies and interactions among living things (e.g., how producers and consumers interact in nature, how decomposers bring about decomposition, etc.). Write down the types and explanations of the biological relationships observed in the various habitats visited. Talk-for-Learning: discuss how the living and non-living components of the environment interact and interdependent on each other to ensure successful living."
+                  ],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.3.2.AS.1"
+                  }
+                },
+                {
+                  "code": "3.3.2.LI.2",
+                  "description": "Explain the interdependency of Living things and its importance to life.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving",
+                    "Digital Literacy",
+                    "Cultural Identity and Global Citizenship",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Differentiated Learning"
+                  ],
+                  "exemplars": [
+                    "Task-Based Learning: in gender-responsive, mixed-ability and differential task-based groups, find out and document the various types of ecological/biological associations (e.g., symbiosis, parasitism, mutualism, commensalism, saprophytism, epiphytism) in the community with an emphasis on the ecological importance of such associations.",
+                    "Talk for Learning: discuss the importance of these interdependencies and interactions among living things and distinguish between the various types of ecological associations."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.3.2.AS.2"
+                  }
+                }
+              ]
+            },
+            {
+              "code": "3.3.2.CS.2",
+              "description": "Demonstrate knowledge and understanding of data collection, analysis, interpretation and making valid conclusions and inferences to address problems in the environment.",
+              "indicators": [
+                {
+                  "code": "3.3.2.LI.1",
+                  "description": "Accurately collect and analyse data on Body Mass Index of the learners and plant density on the school compound.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving",
+                    "Digital Literacy",
+                    "Cultural Identity and Global Citizenship",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Experiential Learning",
+                    "Project-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Experiential learning Approach: learners take turns to accurately measure the height and mass of every individual in their group and use the data to determine the mean BMI of the class.",
+                    "Project-Based Approach: research from books, the internet documentaries and related sources, (discuss) the various tools and methods (e.g., quadrat sampling, the pitfall trap, wicker net trap, direct count, the Lincoln index, etc.) used for biological sampling.",
+                    "Experiential learning Approach: learners go to the field and collect data to demonstrate how ecological tools are used to gather and record data."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Project-Based Approach: research from books, the internet documentaries and related sources, (discuss) the various tools and methods (e.g., quadrat sampling, the pitfall trap, wicker net trap, direct count, the Lincoln index, etc.) used for biological sampling."
+                  ],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.3.2.AS.1"
+                  }
+                },
+                {
+                  "code": "3.3.2.LI.2",
+                  "description": "Draw valid conclusions and inferences on the analysed data.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving",
+                    "Digital Literacy",
+                    "Cultural Identity and Global Citizenship",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning"
+                  ],
+                  "exemplars": [
+                    "Task-based Learning: organise the collected data for plotting of graphs, such as pie charts, histograms, bar charts, and frequency curves.",
+                    "Talk for Learning Approach: analyse the results, discuss and interpret to make valid deductions/conclusions and recommendations."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "3.3.2.AS.2"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "3.3.3",
+          "name": "Diseases and Infections",
+          "learning_outcomes": [
+            {
+              "code": "3.3.3.LO.1",
+              "description": "Examine and explain emerging diseases and infections and suggest how they can be prevented",
+              "context": "Communication and Collaboration: • Discussions on emerging and modern trends of human diseases require strong communication skills among members of groups. • Discussion on emerging plant diseases requires strong communication skills. Critical Thinking and Problem-Solving: learners develop the ability for deep thinking as they research current/emerging diseases and work out solutions to solve diseases and infection problems. Critical Thinking and Problem-Solving: examining the trends in emerging diseases and their effects on humans requires critical thinking. Innovation: innovative skills are required in dealing with the challenges posed by modern emerging diseases Digital Literacy: learners develop literal skills using the internet, projectors and simulators in research activities. GESI: • Respect individuals of different beliefs, religions, and cultures. • Embrace diversity and practise inclusion. • Be gender responsive and have the ability to tackle injustice. • Be aware of personal biases and stereotypes. • Be sensitive to the inter-relatedness of the various spheres of life, groups, and individuals. SEL: • Learners practice managing their emotional reactions, thoughts and...",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking and Problem-Solving",
+                "Digital Literacy",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, active, hands-on Biology instruction combining laboratory/field investigations, collaborative mixed-ability group work, project-based exploration, Talk for Learning, and differentiated/UDL support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking and Problem-Solving",
+              "Digital Literacy",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), respect for diverse views, equity, and shared Ghanaian core values across all classroom, laboratory, and field activities."
+          },
+          "teaching_resources": [
+            "Simulations",
+            "Videos and documentaries on emerging diseases"
+          ],
+          "content_standards": [
+            {
+              "code": "3.3.3.CS.1",
+              "description": "Explore some emerging diseases and infections and show their prevention methods.",
+              "indicators": [
+                {
+                  "code": "3.3.3.LI.1",
+                  "description": "Discuss how emerging human diseases (SARS-COVID-19, Ebola, Buruli ulcer, Swine flu/H1N1 flu and Monkey pox) are transmitted and suggest steps to prevent their spread.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Project-Based Learning",
+                    "Collaborative Learning",
+                    "Group Work / Collaborative Learning"
+                  ],
+                  "exemplars": [
+                    "Project-Based Learning: in mixed-ability, social and gender-responsive groups, research from textbooks, documentaries and other relevant sources, about emerging trends of diseases (e.g., SARS, Ebola, Covid-19, Swine flu/H1N1, etc.) and their threats to human life and present group reports on these diseases. Learners connect socially to various beliefs associated with emerging diseases and vaccination projects and, become better informed. Learners learn to be identified with local folks who are ignorant about the true nature of these diseases and support programmes to educate them.",
+                    "Group-Based/Collaborative Learning: learners discuss in mixed-ability and all-inclusion groups, the modes of transmission of emerging human diseases (SARS-COVID-19, Ebola, Buruli ulcer, Swine flu/H1N1 flu and Monkey pox) and the preventive and curative methods available to control them: learners learn from one another and appreciates the efforts of peers.",
+                    "Initiating Talk for Learning: learners prepare reports on emerging/contemporary diseases (e.g., SARS-COVID-19, Ebola, Buruli ulcer, Swine flu/H1N1 flu and Monkey pox) and present their findings and ways of combating and preventing them in class group presentations. Learners develop confidence for the knowledge obtained in emerging diseases: learners connect to victims both socially and emotionally and seek to support them through education and such other programmes."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Project-Based Learning: in mixed-ability, social and gender-responsive groups, research from textbooks, documentaries and other relevant sources, about emerging trends of diseases (e.g., SARS, Ebola, Covid-19, Swine flu/H1N1, etc.) and their threats to human life and present group reports on these diseases. Learners connect socially to various beliefs associated with emerging diseases and vaccination projects and, become better informed. Learners learn to be identified with local folks who are ignorant about the true nature of these diseases and support programmes to educate them."
+                  ],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.3.3.AS.1"
+                  }
+                },
+                {
+                  "code": "3.3.3.LI.2",
+                  "description": "Research on other diseases of plants and animals and suggest steps to prevent their spread.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Experiential Learning",
+                    "Collaborative Learning",
+                    "Whole-Class / Group Discussion"
+                  ],
+                  "exemplars": [
+                    "Field-Based Learning Approach (Experiential): learners are taking out on a farm plantations and livestock centres within the community to observe some common diseases of plants (e.g., blight and wilt diseases by bacteria) and animal-rearing centres to observe and study animal diseases (e.g., brucellosis, tuberculosis, etc.): learners are put into mixed-ability, all-inclusive groups to prepare group presentations. Learners obtain real world scenarios of lessons learnt in class, thereby boosting their morale.",
+                    "Collaborative Learning: learners discuss in mixed-ability, all-inclusive groups the transmission, symptoms and effects of common diseases of plants livestock; learners, through education, obtain the requisite knowledge to educate learners, thereby being self-assured through self-confidence. Learners also learn from one another.",
+                    "Talk for Learning: in mixed-ability, socially-inclusive groups, learners engage in timed sessions on the prevention and cure of plant and livestock diseases; learners learn from one another through the discussions. Members in groups are socially and emotionally connected to support one another to achieve the set target within the timeframe."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.3.3.AS.2"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "3.4",
+      "name": "Systems of Life",
+      "sub_strands": [
+        {
+          "code": "3.4.1",
+          "name": "Mammalian Systems",
+          "learning_outcomes": [
+            {
+              "code": "3.4.1.LO.1",
+              "description": "Explain how the mammalian respiratory, reproductive, musculoskeletal, nervous and hormonal systems are related in their functions to ensure the sustenance of life.",
+              "context": "Communication and Collaboration: discussion on the structure and functions of the respiratory system of mammals Skills of Observation and Accuracy: learners employ and develop these skills in making drawings of the specified organ system (the respiratory system of mammals). Critical Thinking and Problem-Solving: learners need critical mind reflections in describing the functioning of the respiratory system and its organs. GESI: • Respect individuals of different beliefs, religions, and cultures. • Embrace diversity and practise inclusion. • Be gender responsive and have the ability to tackle injustice. • Be aware of personal biases and stereotypes. • Be sensitive to the inter-relatedness of the various spheres of life, groups, and individuals. SEL: • Learners work together and build self- confidence. • Learners identify and express their opinions and feelings. National Core Values: • Respect for each member of the group • Integrity and honesty. • Selflessness and perseverance. • Time consciousness and commitment to achieving excellence",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking and Problem-Solving",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, active, hands-on Biology instruction combining laboratory/field investigations, collaborative mixed-ability group work, project-based exploration, Talk for Learning, and differentiated/UDL support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking and Problem-Solving",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), respect for diverse views, equity, and shared Ghanaian core values across all classroom, laboratory, and field activities."
+          },
+          "teaching_resources": [
+            "Models of main organ systems of humans",
+            "Appropriate textbooks",
+            "LCD/ TV",
+            "Posters",
+            "Photos and videos on organ systems of humans"
+          ],
+          "content_standards": [
+            {
+              "code": "3.4.1.CS.1",
+              "description": "Demonstrate knowledge and understanding of mammalian systems with specific emphasis on human Respiratory, Reproductive, musculoskeletal, Nervous and Hormonal systems and how they function to ensure sustenance of human life",
+              "indicators": [
+                {
+                  "code": "3.4.1.LI.1",
+                  "description": "Describe with labelled drawings, how the respiratory system in mammals function and work with other systems to ensure healthy living.",
+                  "core_competencies": [
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Experiential Learning"
+                  ],
+                  "exemplars": [
+                    "Group-Task-Based Learning: in mixed ability, all-inclusive groups, examine the respiratory system in a named mammal (e.g., humans, guinea pig, Rabbit, Albino rat, etc.) and its importance from textbooks, documentary videos, improvised lab specimens, etc., and note the various organs and their functions and draw and name parts of the excretory organs in humans: learners learn to appreciate the contribution of each member in the group and support themselves psychologically.",
+                    "Talk for Learning Approach: learners in groups discuss the forms and processes of respiration in mammals, with emphasis on the two types of cellular respiration, describing the various phases involved, especially glycolysis. Details of Kreb's cycle and the respiratory chain/electron carrier system are not needed: learners learn from each other, and every member of the group is encouraged to talk, thereby improving on the learners’ communication skills. Experimental/Experiential-Based Learning: use maize/groundnut seeds soaked in water to demonstrate that heat energy is released during aerobic respiration, and yeast to show how carbon dioxide is produced as a by-product and discuss and interpret your results with a conclusion. Learners obtain real world scenarios and first-hand knowledge to boost their confidence. Learners in group tasks are socially and emotionally linked to support..."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.4.1.AS.1"
+                  }
+                },
+                {
+                  "code": "3.4.1.LI.2",
+                  "description": "Describe with labelled drawings, how the reproductive system in mammal’s functions and works together with other systems to ensure the survival of all species.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Collaborative Learning"
+                  ],
+                  "exemplars": [
+                    "Collaborative Learning: learners in mixed-ability, all-inclusive groups collect charts, videos, documentaries and photos on the reproductive system of humans and study it, noting the functions of its various parts: learners learn from one another and present their views constructively. Learners become emotionally and psychologically connected.",
+                    "Initiating Talk for Learning: where possible, teacher may invite a resource person to give talks on some common diseases and problems of the reproductive system of humans, their causes, symptoms, prevention and treatment: learners acquire enhanced knowledge of the reproductive system and ask questions on unclear parts of the lesson, thereby improving on speaking ability: learners are also freed of some beliefs and practices associated with the reproductive system, thereby giving them emotional and psychological boost. Demonstrative Learning: use charts/diagrams and photos to explain common reproductive diseases such as gonorrhoea and syphilis, and show how to use contraceptive devices (e.g., condoms, and recommended medications) to control birth. Allow learners to ask questions and to contribute what they have read on the lesson: learners are allowed to express themselves freely;..."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.4.1.AS.2"
+                  }
+                },
+                {
+                  "code": "3.4.1.LI.3",
+                  "description": "Describe with labelled drawings how the musculoskeletal system in mammal’s functions and works together with other systems to ensure healthy living.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Differentiated Learning"
+                  ],
+                  "exemplars": [
+                    "Differential Task-Based Learning: in mixed-ability, all-inclusive groups, learners create an improvised structure of the mammalian skeleton (e.g. humans) and point out the various parts and discuss their importance in group presentation: Differential learning allows each member of the group to perform one task or another, thereby recognising the importance of each member in the group. Learners are also connected emotionally as they seek to achieve set goals in the group. Creative and Imaginative Learning: learners in mixed ability groups identify the major parts of the skeletal system and draw the structures, (the skull, vertebrae, the limbs with their girdles and the ribs with the sternum) with annotations on specific functions and adaptive features and discuss the drawings: learners acquire the skills of observation and exactness. Learners acknowledge the skills of peers and learn..."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.4.1.AS.3"
+                  }
+                },
+                {
+                  "code": "3.4.1.LI.4",
+                  "description": "Describe how the nervous and hormonal systems in mammals’ function and work together with other systems to ensure healthy living.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Differentiated Learning",
+                    "Whole-Class / Group Discussion"
+                  ],
+                  "exemplars": [
+                    "Individual/Independent -Based Learning: in mixed-ability, all-inclusive group, learners research from textbooks, the internet, documentary films and other relevant sources about coordination in mammals, noting down major aspects of the nervous and hormonal systems responsible for this process: learners support one another emotionally and psychologically to research on lessons.",
+                    "Talk for Learning: learners in mixed-ability groups discuss the functions and interactions of nerves and hormones in coordination: all learners have the opportunity to contribute to discussions to enrich their talking ability and boost their confidence in crowd.",
+                    "Differential Task-Based Learning Approach: learners in mixed-ability, all-inclusive groups choose any of the organs of coordination and the sensory organs (e.g. the brain, nerve, ear, eye, etc.) and make diagrams and charts for exhibition and demonstration; learners build confidence in themselves by carrying out complex tasks. Learners support each other emotionally and psychologically and tolerate one another in the group."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.4.1.AS.4"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "3.4.2",
+          "name": "Plant Systems",
+          "learning_outcomes": [
+            {
+              "code": "3.4.2.LO.1",
+              "description": "Describe reproduction and excretion and relate them to their importance in flowering plants.",
+              "context": "Communication and Collaboration: • Learners’ express methods of reproduction in flowering plants in groups by language communication. • Discussing the importance of reproduction in flowering plants in groups requires effective communication and collaborating with other group members. • Discussing excretion in flowering plants requires groups talking and reasoning among members in a group. Critical Thinking and Problem-Solving: • Learners require critical thoughts to explain the various processes involved in the method of reproduction in flowering plants, with emphasis on sexual reproduction. • Learners require tactically deep thoughts to examine the importance of reproduction in plants, with emphasis on sexual reproduction.  • Analysing excretion in flowering plants requires an appreciable level of deep thinking. GESI: • Respect individuals of different beliefs, religions, and cultures. • Embrace diversity and practise inclusion. • Be gender responsive and have the ability to tackle injustice. • Be aware of personal biases and stereotypes. • Be sensitive to the inter-relatedness of the various spheres of life, groups, and individuals. SEL: • Learners work together and build...",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking and Problem-Solving",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, active, hands-on Biology instruction combining laboratory/field investigations, collaborative mixed-ability group work, project-based exploration, Talk for Learning, and differentiated/UDL support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking and Problem-Solving",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), respect for diverse views, equity, and shared Ghanaian core values across all classroom, laboratory, and field activities."
+          },
+          "teaching_resources": [
+            "Flowers and fruits of the following plants: flamboyant, crotalaria/centrocema, pride of barbados",
+            "Tridax should be provided for practical exercises",
+            "Simulations",
+            "Videos",
+            "Posters and photos on reproduction and excretion in flowering plants"
+          ],
+          "content_standards": [
+            {
+              "code": "3.4.2.CS.1",
+              "description": "Demonstrate knowledge and understanding of excretion and reproduction in flowering plants.",
+              "indicators": [
+                {
+                  "code": "3.4.2.LI.1",
+                  "description": "Explain the methods of reproduction in flowering plants with emphasis on sexual reproduction.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Experiential Learning",
+                    "Collaborative Learning",
+                    "Differentiated Learning",
+                    "Whole-Class / Group Discussion"
+                  ],
+                  "exemplars": [
+                    "Collaborative Learning Approach: in mixed-ability, social-inclusive groups, learners research the two main types of reproduction in plants (sexual and asexual with both natural and artificial forms such as vegetative propagation and budding) and take notes on lessons learnt: learners in a group learn from other members and build teamwork confidence.",
+                    "Experiential Learning Approach: learners go on a tour in floral gardens around the school compound or an area of choice to study various forms of flowering plants to identify the whorls/floral parts (calyx, corolla, androecium and gynoecium); this offers the learner real-world scenarios, hence first-hand information of lessons. Initiate Talk for Learning Approach: in mixed-ability, all-inclusive groups, learners discuss with examples, various adaptations of flowering plants for self-pollination and cross pollination; learners analyse and make annotated diagrams of double fertilisation in flowering plants, types of fruits, and discuss seeds and fruit dispersal: learners learn to accept one another’s view and develop tolerance through discussions.",
+                    "Differential Task-Based Learning: Learners in their groups set up experiments to investigate the various factors necessary for seed germination and prepare a PowerPoint slide for class presentations and discussions: Laboratory and field experiments offer the learner first-hand experiences to understand lessons better. Learners boost confidence and obtain emotional satisfaction."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.4.2.AS.1"
+                  }
+                },
+                {
+                  "code": "3.4.2.LI.2",
+                  "description": "Discuss the importance of reproduction in flowering plants for the sustenance of life.",
+                  "core_competencies": [
+                    "Creativity and Innovation"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Project-Based Learning",
+                    "Collaborative Learning",
+                    "Differentiated Learning"
+                  ],
+                  "exemplars": [
+                    "Individual Project-Based Learning Approach: each learner is tasked to read and make summary notes on the importance of reproduction in flowering plants: learners build self-confidence and emotional satisfaction when they are to work on an assignment/project independently; learners learn from one another.",
+                    "Talk for Learning Approach: in mixed-ability, all-inclusive learner groups, draw and label the diagram of a flowering plant observed on the field, extracting its floral formula with explanations, and identifying the male and female reproductive parts (stamens, anther, pollen grains, style, stigma, etc.): learners learn from one another as quick learners support slow learners in their groups, thereby offering emotional boosting.",
+                    "Differential Task-Based Learning: learners in mixed-ability all-inclusive groups, create posters and album on different parts of the flower, their location and functions. This introduces creativity in learners and gives them positive outlook of their capabilities.",
+                    "Collaborative Learning Approach: in mixed-ability and all-inclusion, groups research from textbooks, journals and tape records how plant reproduction is important to the survival of other forms of life, especially animals. Based on the group research, develop flow charts in the key processes involved in sexual reproduction in flowering plants: learners develop creativity and develop diverse methods of performing the same task, thereby learning from one another and boosting their self- confidence."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Individual Project-Based Learning Approach: each learner is tasked to read and make summary notes on the importance of reproduction in flowering plants: learners build self-confidence and emotional satisfaction when they are to work on an assignment/project independently; learners learn from one another."
+                  ],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.4.2.AS.2"
+                  }
+                },
+                {
+                  "code": "3.4.2.LI.3",
+                  "description": "Discuss excretion in flowering plants.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Project-Based Learning",
+                    "Collaborative Learning",
+                    "Observational / Field Learning",
+                    "Whole-Class / Group Discussion"
+                  ],
+                  "exemplars": [
+                    "Project-Based/Collaborative and Observational Learning: take the whole class on an educational trip around the school compound to assess different forms of plants and how they excrete waste materials. Each class member makes personal notes on the project for class group discussions: learners work independently to build confidence and self-assurance; learners learn from one another and offer emotional support. Talk-for-Learning Approach Discuss: in their respective mixed-ability groups, learners discuss the importance of some named plant waste products (e.g., resins, latex, gum, carbon dioxide, water, oxygen, etc.) and how they are excreted. Groups discuss why, unlike animals, plants generally lack specialised excretory organs and structures for removing waste materials from their bodies."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Project-Based/Collaborative and Observational Learning: take the whole class on an educational trip around the school compound to assess different forms of plants and how they excrete waste materials. Each class member makes personal notes on the project for class group discussions: learners work independently to build confidence and self-assurance; learners learn from one another and offer emotional support. Talk-for-Learning Approach Discuss: in their respective mixed-ability groups, learners discuss the importance of some named plant waste products (e.g., resins, latex, gum, carbon dioxide, water, oxygen, etc.) and how they are excreted. Groups discuss why, unlike animals, plants generally lack specialised excretory organs and..."
+                  ],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.4.2.AS.3"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
