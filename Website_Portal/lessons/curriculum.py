@@ -51,6 +51,9 @@ LEVEL_PROFILES = {
     'JHS 1': {'notes_mode': NOTES_MODE_EXAM, 'period_minutes': 40, 'language_policy': 'english'},
     'JHS 2': {'notes_mode': NOTES_MODE_EXAM, 'period_minutes': 40, 'language_policy': 'english'},
     'JHS 3': {'notes_mode': NOTES_MODE_EXAM, 'period_minutes': 40, 'language_policy': 'english'},
+    'SHS 1': {'notes_mode': NOTES_MODE_EXAM, 'period_minutes': 60, 'language_policy': 'english'},
+    'SHS 2': {'notes_mode': NOTES_MODE_EXAM, 'period_minutes': 60, 'language_policy': 'english'},
+    'SHS 3': {'notes_mode': NOTES_MODE_EXAM, 'period_minutes': 60, 'language_policy': 'english'},
 }
 
 # Fields that describe the review, not the content. They are excluded from the
@@ -80,6 +83,95 @@ def get_profile(level_name, overrides=None):
         if value not in (None, ''):
             profile[key] = value
     return profile
+
+
+def format_shs_curriculum_enrichment(
+    indicator,
+    sub_strand=None,
+    offering=None,
+    *,
+    max_tasks=3,
+    max_task_chars=300,
+):
+    """
+    Formats optional rich SHS curriculum fields stored in Postgres into a
+    compact, token-budgeted prompt block. Returns '' when none of the enriched
+    fields are populated so Basic/JHS prompts stay unchanged.
+    """
+    if sub_strand is None:
+        cs = getattr(indicator, 'content_standard', None)
+        sub_strand = getattr(cs, 'sub_strand', None)
+    if offering is None and sub_strand is not None:
+        strand = getattr(sub_strand, 'strand', None)
+        offering = getattr(strand, 'offering', None)
+
+    lines = []
+
+    raw_outcomes = getattr(sub_strand, 'learning_outcomes', None) or []
+    lo_items = []
+    if isinstance(raw_outcomes, list):
+        for lo in raw_outcomes:
+            if not isinstance(lo, dict):
+                continue
+            desc = _text(lo.get('description'))
+            if not desc:
+                continue
+            code = _text(lo.get('code'))
+            lo_items.append(f'{code}: {desc}' if code else desc)
+    if lo_items:
+        lines.append('Official Learning Outcomes:')
+        for item in lo_items[:6]:
+            lines.append(f'  - {item}')
+
+    resources = getattr(sub_strand, 'teaching_resources', None) or []
+    clean_resources = [_text(r) for r in resources if _text(r)]
+    if clean_resources:
+        lines.append(f'Official Teaching & Learning Resources: {", ".join(clean_resources[:12])}')
+
+    inst_ctx = getattr(sub_strand, 'instructional_context', None) or {}
+    if isinstance(inst_ctx, dict):
+        approach = _text(inst_ctx.get('approach'))
+        if approach:
+            lines.append(f'Instructional Approach: {approach}')
+
+    assessment = getattr(indicator, 'assessment', None) or {}
+    if isinstance(assessment, dict):
+        primary_dok = [
+            _text(item) for item in (assessment.get('primary_depth_of_knowledge') or [])
+            if _text(item)
+        ]
+        if primary_dok:
+            lines.append(f'Target Depth of Knowledge (DoK): {", ".join(primary_dok)}')
+
+        raw_tasks = assessment.get('tasks') or []
+        task_lines = []
+        if isinstance(raw_tasks, list):
+            for task in raw_tasks[:max_tasks]:
+                if not isinstance(task, dict):
+                    continue
+                prompt = _text(task.get('prompt'))
+                if not prompt:
+                    continue
+                if len(prompt) > max_task_chars:
+                    prompt = prompt[: max_task_chars - 3].rstrip() + '...'
+                dok_level = _text(task.get('dok_level'))
+                task_lines.append(f'  - [{dok_level}] {prompt}' if dok_level else f'  - {prompt}')
+        if task_lines:
+            lines.append('Official NaCCA Sample Assessment Tasks:')
+            lines.extend(task_lines)
+
+    curr_ctx = getattr(offering, 'curriculum_context', None) or {}
+    if isinstance(curr_ctx, dict):
+        goal = _text(curr_ctx.get('goal'))
+        if goal:
+            lines.append(f'Curriculum Goal: {goal}')
+        assess_ctx = curr_ctx.get('assessment') or {}
+        if isinstance(assess_ctx, dict):
+            assess_approach = _text(assess_ctx.get('approach'))
+            if assess_approach:
+                lines.append(f'Assessment Framework: {assess_approach}')
+
+    return '\n'.join(lines)
 
 
 def content_revision(block):

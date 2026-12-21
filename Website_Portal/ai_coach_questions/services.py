@@ -16,6 +16,7 @@ from .models import (
     GeneratedQuestion,
     QuestionGeneratorConfig,
 )
+from .ghanaian_language import is_ghanaian_language_subject
 
 logger = logging.getLogger(__name__)
 
@@ -142,6 +143,16 @@ class QuestionApprovalService:
             question.approval_status = 'needs_refinement'
         else:
             question.approval_status = 'rejected'
+
+        # Ghanaian Language questions always require teacher review before full approval.
+        try:
+            subject_name = (
+                question.indicator.content_standard.sub_strand.strand.subject.name
+            )
+        except AttributeError:
+            subject_name = ''
+        if is_ghanaian_language_subject(subject_name) and question.approval_status == 'approved':
+            question.approval_status = 'approved_with_warnings'
 
         question.save()
         logger.info(f"Question {question.id} auto-approved as: {question.approval_status}")

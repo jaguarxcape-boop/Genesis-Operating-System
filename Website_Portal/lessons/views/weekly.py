@@ -1483,8 +1483,9 @@ class WeeklyPlanMixin:
         contexts = []
         for item in indicators:
             standard = item.content_standard
+            sub_strand = standard.sub_strand
             exemplars = list(item.exemplars or [])
-            contexts.append({
+            entry = {
                 'indicator_code': item.code,
                 'indicator_description': item.description,
                 'content_standard_code': standard.code,
@@ -1494,7 +1495,31 @@ class WeeklyPlanMixin:
                 'official_exemplars': exemplars,
                 'nb_alerts': item.nb_alerts or [],
                 'projects': item.projects or [],
-            })
+            }
+            if getattr(sub_strand, 'teaching_resources', None):
+                entry['teaching_resources'] = list(sub_strand.teaching_resources)[:8]
+            raw_los = getattr(sub_strand, 'learning_outcomes', None) or []
+            compact_los = [
+                f"{lo.get('code')}: {lo.get('description')}" if lo.get('code') else str(lo.get('description'))
+                for lo in raw_los
+                if isinstance(lo, dict) and str(lo.get('description') or '').strip()
+            ][:4]
+            if compact_los:
+                entry['learning_outcomes'] = compact_los
+            assess = item.assessment if isinstance(item.assessment, dict) else {}
+            if assess.get('primary_depth_of_knowledge'):
+                entry['primary_depth_of_knowledge'] = list(assess['primary_depth_of_knowledge'])
+            compact_tasks = [
+                {
+                    'dok_level': str(t.get('dok_level') or '').strip(),
+                    'prompt': str(t.get('prompt') or '').strip()[:240],
+                }
+                for t in (assess.get('tasks') or [])[:2]
+                if isinstance(t, dict) and str(t.get('prompt') or '').strip()
+            ]
+            if compact_tasks:
+                entry['sample_assessment_tasks'] = compact_tasks
+            contexts.append(entry)
         context_json = json.dumps(contexts, ensure_ascii=False)
         selected_indicators_json = json.dumps(
             [

@@ -52,6 +52,21 @@
       "name": "Home Economics",
       "display_order": 5,
       "aliases": []
+    },
+    "agricultural-science": {
+      "name": "Agricultural Science",
+      "display_order": 6,
+      "aliases": ["Agriculture", "Agric", "General Agriculture"]
+    },
+    "technical": {
+      "name": "Technical",
+      "display_order": 7,
+      "aliases": ["Applied Technology", "Technical Studies", "SHTS"]
+    },
+    "stem": {
+      "name": "STEM",
+      "display_order": 8,
+      "aliases": ["STEM Pathway", "Science Technology Engineering and Mathematics"]
     }
   },
   "level_aliases": {
@@ -80,26 +95,55 @@
     "science": {
       "name": "Science",
       "code": "SCI",
-      "aliases": ["Integrated Science"]
+      "aliases": ["Integrated Science", "General Science"]
     },
     "mathematics": {
       "name": "Mathematics",
       "code": "MATH",
       "aliases": ["Maths"]
     },
+    "additional-mathematics": {
+      "name": "Additional Mathematics",
+      "code": "ADD-MATH",
+      "aliases": ["Additional Maths", "Elective Mathematics", "Elective Maths", "Add Math"]
+    },
     "english-language": {
       "name": "English Language",
       "code": "ENG",
       "aliases": ["English"]
+    },
+    "ghanaian-language": {
+      "name": "Ghanaian Language",
+      "code": "GH-LANG",
+      "aliases": [
+        "Ghanaian Languages",
+        "Ghanaian Language and Culture",
+        "Akan",
+        "Twi",
+        "Asante Twi",
+        "Akuapem Twi",
+        "Fante"
+      ]
     },
     "career-technology": {
       "name": "Career Technology",
       "code": "CA-TECH",
       "aliases": ["CT"]
     },
+    "biology": {
+      "name": "Biology",
+      "code": "BIO",
+      "aliases": ["Elective Biology"]
+    },
+    "chemistry": {
+      "name": "Chemistry",
+      "code": "CHEM",
+      "aliases": ["Elective Chemistry"]
+    },
     "computing": {
       "name": "Computing",
-      "aliases": []
+      "code": "COMP",
+      "aliases": ["ICT", "Computer Science"]
     },
     "creative-arts": {
       "name": "Creative Arts",

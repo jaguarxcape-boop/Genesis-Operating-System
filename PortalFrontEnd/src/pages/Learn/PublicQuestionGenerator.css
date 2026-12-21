@@ -3812,9 +3812,10 @@
     max-width: 100vw;
     max-height: 92dvh;
     margin: 0 auto;
-    padding: 12px clamp(14px, 4vw, 20px) max(14px, env(safe-area-inset-bottom));
+    padding: 16px clamp(14px, 4vw, 20px) max(16px, env(safe-area-inset-bottom));
     overflow-y: auto;
     border-radius: 22px 22px 0 0;
+    translate: none;
     animation: publicQuestionsSheetEnter 280ms cubic-bezier(.2, .75, .25, 1) both;
   }
 

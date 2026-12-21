@@ -1,0 +1,1352 @@
+{
+  "subject": "Social Studies",
+  "subject_code": "SOC",
+  "level": "SHS 1",
+  "level_code": "SHS1",
+  "country": "Ghana",
+  "subject_type": "core",
+  "curriculum_framework": "NaCCA 2023",
+  "source": {
+    "title": "Social Studies Curriculum for Secondary Education (SHS 1-3)",
+    "publisher": "National Council for Curriculum and Assessment (NaCCA), Ministry of Education, Ghana",
+    "year": 2023,
+    "reference": "September 2023 edition, Year 1 sections (printed pp. 24-49; PDF pp. 26-51); source supplied by the user."
+  },
+  "curriculum_context": {
+    "scope": "Core Social Studies curriculum for all Senior High School Years 1-3 learners across all SHS programmes under the NaCCA 2023 standards-based curriculum. Organised into six strands integrating history, geography, civics, governance, ethics, economics, entrepreneurship, consumer rights, financial literacy, environmental sustainability, and globalisation.",
+    "philosophy": "The philosophy of Social Studies underscores the cultivation of values and attitudes alongside acquiring knowledge of human experiences, empowering learners to address local and contemporary issues or challenges, and equipping them for adult life, work, and further studies.",
+    "vision": "The vision of Social Studies is to nurture learners who are creative problem solvers, critical thinkers, and entrepreneurially literate with the right values and attitudes to engage and address contemporary issues at local, national, and global levels.",
+    "goal": "The goal for Social Studies is to develop the full potential of the learner to compete nationally and globally by providing value and attitude-based solutions to contemporary societal issues and challenges.",
+    "contextual_issues": "Addresses gaps identified in the 2010 SHS Social Studies curriculum: (i) over-emphasis on memorisation of factual information rather than critical thinking and problem-solving; (ii) limited diversity in perspectives, including lack of GESI and Socio-Emotional Learning (SEL); (iii) inadequate coverage of contemporary issues such as climate change, globalisation, inequality, digital citizenship, and ethics; (iv) insufficient focus on social justice, systemic/political exclusion, and active citizenship; and (v) pedagogical approaches that did not adequately foster 21st-century skills and competencies. The 2023 curriculum emphasises critical thinking, positive attitudes and values, GESI/SEL-oriented and culturally responsive pedagogies, and ICT integration.",
+    "rationale": "Ghana is a multi-ethnic society facing contemporary local and global challenges including increasing indiscipline, waning patriotism, environmental pressures, civic illiteracy, economic mismanagement, GESI gaps, digitalisation, and rote measurement-driven instruction. SHS Social Studies arouses and sustains learner interest across socio-cultural backgrounds, moves from known to unknown across strands, and integrates entrepreneurial skills, civics, environmental issues, and career guidance to develop effective glocal citizens prepared for the world of work, adult life, and lifelong learning.",
+    "approach": [
+      "Standards-based, integrated progression across SHS 1-3 moving from known to unknown across six strands.",
+      "Learner-centred, active, GESI-responsive, SEL-oriented, and culturally responsive instruction connecting local and global (\"glocal\") contexts.",
+      "Integrates computer-assisted/technology-enhanced learning, field trips and virtual field trips, community walks, resource persons, dramatisation/role-play, games and simulations, and multi-sensory resources.",
+      "Embeds 21st-century skills, ICT/digital literacy, entrepreneurial skills, civics, environmental literacy, career guidance, and shared Ghanaian core values."
+    ],
+    "pedagogical_approaches": [
+      "Collaborative Learning / Cooperative Learning",
+      "Talk for Learning (Initiating, Building on What Others Say, Thought Shower, Pyramid Discussion, Socratic Seminar)",
+      "Think-Pair-Share",
+      "Experiential Learning (Role-Play, Drama, Simulations, Virtual Field Trips, Field Visits)",
+      "Problem-Based Learning",
+      "Project-Based Learning",
+      "Inquiry-Based Learning",
+      "Jigsaw Activity / Concentric Circles / Graffiti Wall / Gallery Walk",
+      "Technology-Enhanced / Technology-Based Learning",
+      "Differentiated Instruction / Universal Design for Learning (UDL)"
+    ],
+    "assessment": {
+      "approach": "Aligned with the National Pre-Tertiary Learning and Assessment Framework (NPLAF) and Secondary Education Assessment Guide (SEAG): Assessment as Learning (AaL), Assessment for Learning (AfL), and Assessment of Learning (AoL), combining authentic and performance-based assessment with Webb's Depth of Knowledge (DoK).",
+      "depth_of_knowledge": [
+        "Level 1 Recall",
+        "Level 2 Skills of conceptual understanding",
+        "Level 3 Strategic reasoning",
+        "Level 4 Extended critical thinking and reasoning"
+      ],
+      "bloom_dok_mapping": [
+        "DoK Level 1 (Recall and Reproduction): Remembering, Understanding, Application, Analysis and Creation",
+        "DoK Level 2 (Basic Skills and Concepts): Understanding, Application, Analysis and Creation",
+        "DoK Level 3 (Strategic Thinking): Understanding, Application, Analysis, Evaluation and Creation",
+        "DoK Level 4 (Extended Reasoning): Understanding, Application, Analysis, Evaluation and Creation"
+      ]
+    },
+    "source_extraction_audit": {
+      "scope_and_sequence_reported": {
+        "content_standards": 11,
+        "learning_outcomes": 11,
+        "indicators": 21
+      },
+      "extracted_counts": {
+        "strands": 4,
+        "sub_strands": 10,
+        "content_standards": 11,
+        "learning_outcomes": 11,
+        "indicators": 21,
+        "teaching_resource_items": 50,
+        "nb_alerts": 1,
+        "projects": 6,
+        "assessment_tasks": 0,
+        "indicators_with_primary_dok": 21
+      },
+      "notes": [
+        "Source PDF matches Scope and Sequence totals exactly (11 CS, 11 LO, 21 LI).",
+        "Source PDF title page (PDF p. 3) carries leftover template text \"PHYSICAL AND HEALTH EDUCATION CURRICULUM REPUBLIC OF GHANA FOR BASIC 7 - 10\", and PDF p. 21 (printed p. 19) footer prints \"PHYSICAL EDUCATION & HEALTH (CORE) | 19\".",
+        "Source PDF prints Content Standard 1.6.1CS.1 without a dot before \"CS\" (PDF p. 44); preserved verbatim.",
+        "Source PDF prints 1.5.3.LI.1 and 1.5.3.AS.1 under BOTH 1.5.3.CS.1 and 1.5.3.CS.2 (PDF p. 39); preserved verbatim (distinct CS parents, so no intra-CS collision).",
+        "Extracted NB alert under 1.5.3.LI.1 (\"Teachers describe scenes of documentaries and pictures on the common features of African civilisation to learners with visual and hearing impairment\").",
+        "Sub-strand 1.6.4 TLR spans onto a borderless continuation page (PDF p. 51); merged cleanly."
+      ]
+    }
+  },
+  "strands": [
+    {
+      "code": "1.1",
+      "name": "Identity, Significance and Purpose",
+      "sub_strands": [
+        {
+          "code": "1.1.1",
+          "name": "A Geographical and Historical Sketch of Africa",
+          "learning_outcomes": [
+            {
+              "code": "1.1.1.LO.1",
+              "description": "Use maps to describe key geographical features of Africa and how they shaped Africa’s ancient societies",
+              "context": "Geographical Knowledge and Skills: Learners develop geographical skills as they: locate and identify key geographical features of Africa on a map.; analyse physical maps to understand variations in terrain, climate, and vegetation across different regions Critical Thinking and Problem-Solving Skills: Learners develop critical thinking skills as they: draw conclusions and make inferences about the relationship between geography and societal development; analyse historical maps showing the locations of ancient settlements, trade routes, and empires in relation to geographical features; debate potential challenges and opportunities presented by different geographical environments for early societies; formulate hypotheses about how specific features might have influenced social organisation, political systems, and cultural practices Communication & Collaboration skills: Learners develop Communication skills as they: effectively communicate geographical information and analysis using maps, visuals, and written explanations; present their findings to the class using visuals, maps, and clear explanations Historical Understanding and Inquiry Skills: Learners build historical understanding as they use historical evidence to understand the lives of people in ancient African societies GESI: Learners having experienced a teaching method that ensures gender equality and social inclusion, where they work with each other in an inclusive way through cross-sharing knowledge and...",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking and Problem Solving",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, active, GESI- and SEL-responsive Social Studies instruction combining Talk for Learning, collaborative inquiry, role-play, virtual/field trips, project-based tasks, and differentiated support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking and Problem Solving",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Socio-Emotional Learning (SEL), respect for diverse backgrounds, anti-bias reflection, and shared Ghanaian national values across all classroom activities."
+          },
+          "teaching_resources": [
+            "Maps of Ghana and Africa showing different geographical features",
+            "Pictures, videos and digital maps showing different geographical features and ecosystems in Africa",
+            "Age-appropriate texts exploring the impact of geography on agriculture, trade, and settlement patterns",
+            "Documentaries and educational videos exploring specific themes like the Nile River's role in Egyptian agriculture",
+            "Interactive maps and websites with historical and physical maps allowing students to explore geographical features, trade routes, and settlement patterns across Africa"
+          ],
+          "content_standards": [
+            {
+              "code": "1.1.1.CS.1",
+              "description": "Demonstrate understanding of the diverse geographical features and resources of Africa and their impact on early human development",
+              "indicators": [
+                {
+                  "code": "1.1.1.LI.1",
+                  "description": "Describe the major geographic features and ecosystems of Africa, e.g., rivers, deserts, mountains, coastlines, vegetations Interactive map exploration:",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "; With the aid of maps of Ghana, learners identify geographical features, e.g., rivers (Pra, Ankobra, Volta, etc.), mountains (Akwapim-Togo Range, Gambaga escarpment, etc.), vegetations (savannah, forest, coastal); With the aid of maps of Africa, learners identify the location of major geographic features and ecosystems of Africa, e.g., rivers (Nile, Niger, Congo), deserts (Sahara, Namib, Kalahari), mountains (Kilimanjaro, Guinea and Ethiopian Highlands), coastlines, vegetation; With the aid of maps, videos or pictures, learners explore these features interactively and describe them"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "1.1.1.AS.1"
+                  }
+                },
+                {
+                  "code": "1.1.1.LI.2",
+                  "description": "Analyse how geographical features and ecosystems influenced the development of agriculture, trade networks, and settlement patterns in early African societies",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Problem-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Problem-based learning: In small groups, formulate historical questions to analyse how River valleys, like the Nile and Niger, provided fertile soil and reliable water for irrigation, enabling the cultivation of crops and supporting dense populations; Use different sources to analyse how the highlands and vegetations of Africa offered diverse agro-ecological conditions and allowed the cultivation of a variety of crops e.g., Savanna (Groundnut, millet, etc.), Forest (kola nut, oil palm tree, etc.), Coastal (coconut, oil palm tree, etc.); Learners explore historical sources to explain how geographic features, such as rivers, coastlines,...",
+                    "Talk for learning: In pairs, learners discuss how Africa’s geographical features can be exploited to enhance Africa’s development, e.g., Rivers like the Nile, Congo, and Niger can be harnessed for clean and renewable energy"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "1.1.1.AS.2"
+                  }
+                },
+                {
+                  "code": "1.1.1.LI.3",
+                  "description": "Analyse how climate change influenced the movements and adaptations of early African populations, such as the transition from nomadic hunter-gatherer lifestyles to settled agricultural communities",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Experiential Learning",
+                    "Jigsaw Activity",
+                    "Role-Play / Drama"
+                  ],
+                  "exemplars": [
+                    "Experiential learning: In small groups, learners research how climatic conditions that influenced the distribution of resources, adoption of different lifestyles and patterns of settlement in Africa, e.g., unpredictable rainfall and unavailability of fertile lands caused movement of people; In a jigsaw activity, learners role-play different factors that influenced the transition from hunter-gatherer lifestyles to settled agricultural communities, e.g., technological advancements, discovery of fire, population growth, climate change"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "1.1.1.AS.3"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "1.3",
+      "name": "Law and Order in the Ghanaian Society",
+      "sub_strands": [
+        {
+          "code": "1.3.4",
+          "name": "Civic Ideals and Practices",
+          "learning_outcomes": [
+            {
+              "code": "1.3.4.LO.1",
+              "description": "Analyse the causes and consequences of road accidents in Ghana and propose effective interventions to enhance road safety",
+              "context": "Computer/ digital literacy: Learners will watch videos on the causes and impact of road accidents Critical Thinking and Problem-solving: Learners identify a given problem or task based on the outcome/indicator(s) of the lesson to formulate questions, collect data, analyse the data and draw conclusions Collaboration: Learners work in a safe/conducive environment to share ideas Communication: Learners share ideas/information orally during lessons, observe, listen attentively to the resource person and ask questions GESI: Learners, having experienced different pedagogical strategies, will: Show respect for individuals of different backgrounds; be sensitive to the inter-relatedness of the various spheres of life; value and work in favour of an inclusive society SEL: Through different learning experiences and exposure, learners: acknowledge injustices and their impact; collaborate effectively with diverse peers National Values: Tolerance; Friendliness; Open-mindedness; Commitment; Integrity",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking and Problem Solving",
+                "Digital Literacy",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, active, GESI- and SEL-responsive Social Studies instruction combining Talk for Learning, collaborative inquiry, role-play, virtual/field trips, project-based tasks, and differentiated support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking and Problem Solving",
+              "Digital Literacy",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Socio-Emotional Learning (SEL), respect for diverse backgrounds, anti-bias reflection, and shared Ghanaian national values across all classroom activities."
+          },
+          "teaching_resources": [
+            "Internet access",
+            "Computer",
+            "Phones",
+            "Standard textbooks",
+            "Projectors",
+            "Video clips on cases of road accidents"
+          ],
+          "content_standards": [
+            {
+              "code": "1.3.4.CS.1",
+              "description": "Recognise and appreciate the importance of being an informed, concerned, participatory and responsible road user in the Ghanaian society",
+              "indicators": [
+                {
+                  "code": "1.3.4.LI.1",
+                  "description": "Explain the meaning and purpose of road safety in the Ghanaian society",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Experiential Learning"
+                  ],
+                  "exemplars": [
+                    "Experiential learning: Learners conduct research to explain the meaning and purpose of road safety; Learners in groups, make a class presentation of their research findings"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "1.3.4.AS.1"
+                  }
+                },
+                {
+                  "code": "1.3.4.LI.2",
+                  "description": "Discuss the causes of road accidents, their socio-economic implications and how to minimise road accidents in Ghana",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Experiential Learning",
+                    "Project-Based Learning",
+                    "Resource Persons"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning: Invite a resource person (e.g., from the National Road Safety Authority [NRSA] / Motor Traffic and Transport Department [MTTD] of the Ghana police service) to give a talk on the causes and implications of road accidents",
+                    "Experiential learning: Learners watch or observe videos/pictures of cases of road accidents and discuss their causes and implications",
+                    "Project-based learning: Learners prepare oral or written presentations on ways of minimising road accidents in Ghana"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Project-based learning: Learners prepare oral or written presentations on ways of minimising road accidents in Ghana"
+                  ],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "1.3.4.AS.2"
+                  }
+                },
+                {
+                  "code": "1.3.4.LI.3",
+                  "description": "Describe road signs and markings and their implications for road safety in Ghana",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Collaborative Learning",
+                    "Experiential Learning"
+                  ],
+                  "exemplars": [
+                    "Experiential Learning: Search for materials (documentaries, videos, pictures) on road signs and markings and discuss their meanings",
+                    "Collaborative learning: In mixed-ability groups, learners discuss the implications of road signs and markings for their safety as road users"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "1.3.4.AS.3"
+                  }
+                },
+                {
+                  "code": "1.3.4.LI.4",
+                  "description": "Discuss the institutions responsible for maintaining road safety, the challenges they face and how these challenges can be addressed",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Initiating Talk for Learning",
+                    "Talk for Learning",
+                    "Collaborative Learning",
+                    "Project-Based Learning",
+                    "Differentiated Task Groups"
+                  ],
+                  "exemplars": [
+                    "Initiating Talk for Learning: Learners, in groups, identify the institutions responsible for the maintenance of road safety in the Ghanaian society",
+                    "Project-based learning: In differentiated task groups, learners research into the challenges confronting the institutions responsible for maintaining road safety",
+                    "Collaborative learning: In pairs, learners discuss how to address the challenges facing institutions responsible for maintaining road safety to make them effective"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Project-based learning: In differentiated task groups, learners research into the challenges confronting the institutions responsible for maintaining road safety"
+                  ],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "1.3.4.AS.4"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "1.5",
+      "name": "Ethics and Human Development",
+      "sub_strands": [
+        {
+          "code": "1.5.1",
+          "name": "Indigenous Knowledge Systems",
+          "learning_outcomes": [
+            {
+              "code": "1.5.1.LO.1",
+              "description": "Use historical sources to investigate the development and impact of indigenous technological advancements in Africa",
+              "context": "Critical Thinking & Problem-Solving: Learners: critically evaluate diverse sources like written documents, artefacts, oral traditions, and archaeological evidence to understand indigenous technologies; consider the challenges faced by African societies and evaluate how existing technologies addressed them, or imagine solutions based on historical understanding Communication & Collaboration: Learners: communicate and collaborate with peers to research, analyse, and present findings on indigenous technologies; create presentations, reports, or multimedia projects to share information effectively with diverse audiences Creativity & Innovation: Learners: consider how principles or components of historical technologies could be relevant to solving contemporary challenges; propose creative solutions or interpretations based on historical evidence and understanding Information Literacy & Digital Fluency: Learners integrate digital tools for research, communication, and presentation of findings. Global Citizenship & Responsibility: Learners share knowledge and appreciation of indigenous technologies with others to foster understanding and global citizenship. GESI: Learners: highlight the contributions of marginalized groups in developing and utilizing these technologies; create a safe and inclusive space where all learners feel comfortable sharing their thoughts and perspectives SEL: Through different learning experiences and exposure, learners: recognise personal biases; develop...",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking and Problem Solving",
+                "Creativity and Innovation",
+                "Information Literacy",
+                "Cultural Identity and Global Citizenship",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, active, GESI- and SEL-responsive Social Studies instruction combining Talk for Learning, collaborative inquiry, role-play, virtual/field trips, project-based tasks, and differentiated support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking and Problem Solving",
+              "Creativity and Innovation",
+              "Information Literacy",
+              "Cultural Identity and Global Citizenship",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Socio-Emotional Learning (SEL), respect for diverse backgrounds, anti-bias reflection, and shared Ghanaian national values across all classroom activities."
+          },
+          "teaching_resources": [
+            "Computers/Laptops",
+            "Audio devices",
+            "Stationery",
+            "Documentary on how early African societies mastered techniques in indigenous technologies",
+            "Pictures of irrigation methods",
+            "Pictures/Videos of the Shaduf",
+            "Pictures of artefacts produced from metalworking",
+            "Pictures/videos on modes of transportation in ancient Africa"
+          ],
+          "content_standards": [
+            {
+              "code": "1.5.1.CS.1",
+              "description": "Demonstrate understanding of indigenous technological advancement and its impact on African societies",
+              "indicators": [
+                {
+                  "code": "1.5.1.LI.1",
+                  "description": "Investigate the impact of indigenous technologies, such as metalworking, irrigation systems, and transportation, in ancient Africa",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Creativity and Innovation",
+                    "Information Literacy",
+                    "Cultural Identity and Global Citizenship",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Collaborative Learning",
+                    "Project-Based Learning",
+                    "Technology-Enhanced Learning",
+                    "Jigsaw Activity"
+                  ],
+                  "exemplars": [
+                    "Technology-enhanced learning: Learners create multimedia presentations on how the presence of copper, iron ore, and gold deposits across Africa stimulated the development of metalworking skills in various regions; Learners watch documentaries on how early African societies mastered techniques for smelting, forging, and shaping metals, creating tools, weapons, ornaments, and other objects that enhanced their daily activities",
+                    "Collaborative learning: In small groups, learners discuss how rainfall and the availability of water bodies shaped the advancement of irrigation systems in parts of Africa, e.g., the invention of the Shaduf in ancient Egypt; Use primary sources to explore how early African societies utilized various modes of transportation, e.g., canoes and boats for navigating waterways, camels for traversing deserts, and carts and wagons for transporting goods and people over land",
+                    "Project-based learning: In a jigsaw activity, learners discuss how indigenous technology can be blended with modern technologies to serve as a unique tool for solving problems in the community"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Project-based learning: In a jigsaw activity, learners discuss how indigenous technology can be blended with modern technologies to serve as a unique tool for solving problems in the community"
+                  ],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "1.5.1.AS.1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "1.5.2",
+          "name": "Ethics and Human Values",
+          "learning_outcomes": [
+            {
+              "code": "1.5.2.LO.1",
+              "description": "Discuss the relevance of ethics and ethical behaviour in the development of the individual and society 5 6",
+              "context": "Leadership: Learners take up leadership roles in class, school and in their communities Communication and Collaboration: Learners: communicate to enhance teamwork; share ideas confidently and ethically; learn from others and understand their perspectives Critical Thinking and Problem-solving: Learners think deeply on the ethics and ethical behaviour in the Ghanaian context and share their views with their peers GESI: Learners will be encouraged to: respect the views of individuals of different backgrounds; value and work in favour of an inclusive society; identify injustice in society and advocate for change SEL: Through different learning experiences and exposure, learners: recognise personal biases; develop strategies to manage strong emotions that may arise during discussions National Values: Tolerance; Friendliness; Open-mindedness; Patience; Commitment; Hard work and integrity",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking and Problem Solving",
+                "Personal Development and Leadership",
+                "Teamwork",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, active, GESI- and SEL-responsive Social Studies instruction combining Talk for Learning, collaborative inquiry, role-play, virtual/field trips, project-based tasks, and differentiated support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking and Problem Solving",
+              "Personal Development and Leadership",
+              "Teamwork",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Socio-Emotional Learning (SEL), respect for diverse backgrounds, anti-bias reflection, and shared Ghanaian national values across all classroom activities."
+          },
+          "teaching_resources": [
+            "Stationery",
+            "Smartphone/Tablets",
+            "Folktales",
+            "Standard textbooks"
+          ],
+          "content_standards": [
+            {
+              "code": "1.5.2.CS.1",
+              "description": "Appreciate the need for ethics and ethical behaviour in the Ghanaian society",
+              "indicators": [
+                {
+                  "code": "1.5.2.LI.1",
+                  "description": "Examine the place of ethics and ethical behaviour in the development of the individual and the Ghanaian society",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Personal Development and Leadership",
+                    "Teamwork",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Initiating Talk for Learning",
+                    "Talk for Learning",
+                    "Role-Play / Drama",
+                    "Thought Shower"
+                  ],
+                  "exemplars": [
+                    "Initiating Talk for Learning & Talk for Learning: Through thought shower, learners share ideas on the meanings of ethics and ethical behaviour and give examples; In groups, learners discuss the place of ethics and ethical behaviour in the development of the individual and the Ghanaian society Play-based learning: In groups, learners role-play the lessons learned from stories embedded with ethical issues (e.g., Ananse stories)"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "1.5.2.AS.1"
+                  }
+                },
+                {
+                  "code": "1.5.2.LI.2",
+                  "description": "Analyse the consequences of unethical behaviour",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Personal Development and Leadership",
+                    "Teamwork",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Collaborative Learning",
+                    "Experiential Learning",
+                    "Role-Play / Drama"
+                  ],
+                  "exemplars": [
+                    "Experiential Learning: Through role-play, learners enact a scenario that concludes with the statement, \"Had I known is always at last\"",
+                    "Collaborative Learning: In pairs, learners discuss the consequences of unethical behaviour and make a presentation"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "1.5.2.AS.2"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "1.5.3",
+          "name": "Civilisations of Africa",
+          "learning_outcomes": [
+            {
+              "code": "1.5.3.LO.1",
+              "description": "Use historical sources to analyse the common features of Ancient African civilisations",
+              "context": "Critical Thinking & Problem-Solving: Learners: critically evaluate and compare different historical sources to understand common features of ancient African civilisations; analyse historical information to identify common features across different civilisations, considering factors like political structures, social organisation, religion, economic systems, and cultural practices Communication & Collaboration: Learners: work effectively in teams to research, analyse, and debate various features of ancient African civilisations; clearly communicate findings and interpretations through presentations, discussions, and written work, using historical evidence to support claims Creativity & Innovation: Learners; utilize creative methods like mind maps, timelines, or visual models to represent and analyse common features across different civilisations; draw inferences and create narratives based on historical evidence to understand daily life and experiences in ancient African civilisations Information and Digital Literacy: Learners critically assess the accuracy, bias, and context of digital information related to ancient African civilisations Global Citizenship & Responsibility: Learners critically analyse and challenge Eurocentric narratives that may misrepresent or downplay the achievements of ancient African civilisations GESI: Learners will be encouraged to: highlight the diverse roles men and women played in leadership, trade, religion, and society; use gender-neutral...",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking and Problem Solving",
+                "Creativity and Innovation",
+                "Digital Literacy",
+                "Cultural Identity and Global Citizenship",
+                "Personal Development and Leadership",
+                "GESI",
+                "SEL"
+              ]
+            },
+            {
+              "code": "1.5.3.LO.2",
+              "description": "Trace the origins, rise and fall of empires in Western Sudan using historical sources",
+              "context": "Critical Thinking & Problem-Solving: Learners critically evaluate and compare diverse historical sources to understand the origins, rise, organisation, and fall of Western Sudanese empires Communication & Collaboration: Learners work effectively in teams to research, analyse, and debate different aspects of Western Sudanese empires Creativity & Innovation: Learners utilize creative methods like timelines, maps, or simulations to represent the rise, organisation, and fall of Western Sudanese empires Information and Digital Literacy: Learners critically assess the accuracy, bias, and context of digital information related to Western Sudanese empires Global Citizenship & Responsibility: Learners critically analyse narratives that may misrepresent or downplay the achievements of Western Sudanese empires GESI: Learners will: be mindful of how Western historical perspectives might have marginalized certain groups or downplayed their contributions; question simplistic narratives and consider the complexities of historical events from diverse perspectives SEL: Through different learning experiences and exposure, learners: explore their own identities and how they might connect to the history of Western Sudan; practice respectful dialogue and appreciation for diverse viewpoints National Values: Patriotism; Adaptability and Resilience; Respect and Diversity; Open-mindedness; National Cohesion; Responsibility and Integrity",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking and Problem Solving",
+                "Creativity and Innovation",
+                "Digital Literacy",
+                "Cultural Identity and Global Citizenship",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, active, GESI- and SEL-responsive Social Studies instruction combining Talk for Learning, collaborative inquiry, role-play, virtual/field trips, project-based tasks, and differentiated support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking and Problem Solving",
+              "Creativity and Innovation",
+              "Digital Literacy",
+              "Cultural Identity and Global Citizenship",
+              "Personal Development and Leadership",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Socio-Emotional Learning (SEL), respect for diverse backgrounds, anti-bias reflection, and shared Ghanaian national values across all classroom activities."
+          },
+          "teaching_resources": [
+            "Ancient map of Africa showing the Western Sudanese States",
+            "Internet access",
+            "A chronological timeline showing the origins of the Western Sudanese States",
+            "Primary sources on the emergence of the Western Sudanese States",
+            "Virtual Field Trips (VFTs), on arts, architectural and religious features of ancient African civilisations",
+            "Stationery"
+          ],
+          "content_standards": [
+            {
+              "code": "1.5.3.CS.1",
+              "description": "Demonstrate understanding of the common features of Ancient African civilisations",
+              "indicators": [
+                {
+                  "code": "1.5.3.LI.1",
+                  "description": "Discuss the common features of ancient African civilisations",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "Cultural Identity and Global Citizenship",
+                    "Personal Development and Leadership",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Collaborative Learning",
+                    "Experiential Learning",
+                    "Concentric Circles",
+                    "Virtual Field Trips (VFTs)",
+                    "Field Trips / Visits"
+                  ],
+                  "exemplars": [
+                    "Collaborative learning: In small groups, learners discuss common political features of ancient African civilisations, e.g., centralisation of political power, divine status of kings, bureaucracy, council of elders, military base; Learners form concentric circles to discuss common social features of ancient African civilisations, e.g., the existence of complex social hierarchies, strong communal bonds",
+                    "Experiential learning: Learners watch and discuss documentaries on common economic systems of ancient African civilisations, e.g., unique agricultural techniques, diversified economies, and craft specialisation; In small groups, learners observe pictures and watch documentaries on common intellectual and scientific advancements of ancient African civilisations, e.g., development of writing skills, calendar system, record keeping, preserving bodies (mummification), invention of the Shaduf; Learners embark on Virtual Field Trips (VFTs) and discuss common arts, architectural and religious features of ancient African civilisations, e.g.,...",
+                    "Collaborative learning: In mixed-ability groups, learners analyse how common features from ancient civilisations might have influenced or are reflected in contemporary African societies and cultures"
+                  ],
+                  "nb_alerts": [
+                    "Teachers describe scenes of documentaries and pictures on the common features of African civilisation to learners with visual and hearing impairment"
+                  ],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "1.5.3.AS.1"
+                  }
+                }
+              ]
+            },
+            {
+              "code": "1.5.3.CS.2",
+              "description": "Demonstrate knowledge and understanding of the rise and fall of major empires that existed in the Western Sudanese region of Africa",
+              "indicators": [
+                {
+                  "code": "1.5.3.LI.1",
+                  "description": "Examine the origins, rise and fall of empires in the Western Sudanese region of Africa",
+                  "core_competencies": [
+                    "Personal Development and Leadership",
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "Cultural Identity and Global Citizenship",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Collaborative Learning",
+                    "Cooperative Learning",
+                    "Project-Based Learning",
+                    "Jigsaw Activity",
+                    "Graffiti Wall",
+                    "Simulations"
+                  ],
+                  "exemplars": [
+                    "Collaborative learning: In a jigsaw activity, learners trace the origins of the ancient empires of Ghana, Mali, Songhai, and Kanem Bornu; In small groups, learners develop chronological timelines to show the origin of the empires of Western Sudanese States",
+                    "Project-based learning: Learners explore sources to analyse the factors that led to the rise and spread of the Western Sudanese States, e.g., leadership, role of religion, strategic location",
+                    "Cooperative learning: In a graffiti wall activity, learners discuss factors that led to the fall and eventual collapse of the Western Sudanese States",
+                    "Project-based learning: In a jigsaw activity, learners create charts, timelines and simulations on how the legacies of Western Sudanese empires are reflected in contemporary societies"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Project-based learning: Learners explore sources to analyse the factors that led to the rise and spread of the Western Sudanese States, e.g., leadership, role of religion, strategic location",
+                    "Project-based learning: In a jigsaw activity, learners create charts, timelines and simulations on how the legacies of Western Sudanese empires are reflected in contemporary societies"
+                  ],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "1.5.3.AS.1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "1.5.5",
+          "name": "Revolutions that Changed the World",
+          "learning_outcomes": [
+            {
+              "code": "1.5.5.LO.1",
+              "description": "Assess the impact of the Industrial Revolution of the eighteenth century on the African continent",
+              "context": "Communication & Collaboration: Learners work effectively in teams to research, analyse, and debate the multifaceted impact of the Industrial Revolution on different African regions and communities Creativity & Innovation: Learners use creative methods like timelines, maps, or simulations to depict the changing dynamics of African societies due to the Industrial Revolution Global Citizenship & Responsibility: Learners critically analyse narratives that downplay or misrepresent the agency and experiences of African communities during the Industrial Revolution GESI: Learners wil: acknowledge the diverse experiences of Africans during the Industrial Revolution; be mindful of how Western historical perspectives might have marginalized certain groups or downplayed their contributions; avoid perpetuating stereotypes about Africa or its people SEL: Through different learning experiences and exposure, learners: consider the experiences of people from different backgrounds during the industrial revolutions; cultivate a classroom environment where diverse viewpoints are heard and respected National Values: Adaptability and Resilience; Respect and Diversity; Open-mindedness; National Cohesion; Responsibility and Integrity",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Creativity and Innovation",
+                "Cultural Identity and Global Citizenship",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, active, GESI- and SEL-responsive Social Studies instruction combining Talk for Learning, collaborative inquiry, role-play, virtual/field trips, project-based tasks, and differentiated support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Creativity and Innovation",
+              "Cultural Identity and Global Citizenship",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Socio-Emotional Learning (SEL), respect for diverse backgrounds, anti-bias reflection, and shared Ghanaian national values across all classroom activities."
+          },
+          "teaching_resources": [
+            "Interactive maps/ World Map/ Globe",
+            "Internet access",
+            "Stationery",
+            "Pictures or videos showing the impact of Industrial Revolution on different sectors"
+          ],
+          "content_standards": [
+            {
+              "code": "1.5.5.CS.1",
+              "description": "Demonstrate knowledge and understanding of the industrial revolution of the eighteenth century and its impact on the African continent",
+              "indicators": [
+                {
+                  "code": "1.5.5.LI.1",
+                  "description": "Analyse the origin, the characteristics and impact of the Industrial Revolution on the African continent",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity and Innovation",
+                    "Cultural Identity and Global Citizenship",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Initiating Talk for Learning",
+                    "Talk for Learning",
+                    "Project-Based Learning",
+                    "Technology-Enhanced Learning",
+                    "Jigsaw Activity",
+                    "Concentric Circles"
+                  ],
+                  "exemplars": [
+                    "Initiating talk for learning: Learners form concentric circles to discuss the meaning and historical context of “Industrial Revolutions”",
+                    "Technology-enhanced learning: Using interactive maps, learners identify and examine the major centres of the Industrial Revolution and the factors that contributed to the spread of industrialisation in Africa",
+                    "Project-based learning: In a Jigsaw strategy, learners evaluate the impact of the Industrial Revolution on global trade, transportation, and communication systems, recognising both the opportunities and challenges it presented for Africa’s development"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Project-based learning: In a Jigsaw strategy, learners evaluate the impact of the Industrial Revolution on global trade, transportation, and communication systems, recognising both the opportunities and challenges it presented for Africa’s development"
+                  ],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "1.5.5.AS.1"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "1.6",
+      "name": "Production, Exchange and Creativity",
+      "sub_strands": [
+        {
+          "code": "1.6.1",
+          "name": "Economic Activities in Africa",
+          "learning_outcomes": [
+            {
+              "code": "1.6.1.LO.1",
+              "description": "Use historical sources to analyse earliest domestic and external forms of trade in Africa",
+              "context": "Critical Thinking & Problem-Solving: Learners: analyse complex trade dynamics, considering cultural motivations, political pressures, and environmental factors; propose solutions to address historical injustices or propose alternative trade models Global Collaboration & Awareness: Learners: recognise the interconnectedness of past trade networks and their influence on today's globalised world; collaborate with international peers to explore shared historical narratives and perspectives GESI: Learners: highlight the roles of marginalized groups in trade; use inclusive language and imagery SEL: Through different learning experiences and exposure, learners: foster empathy for the diverse individuals and communities involved in the trade; appreciate the diversity of trading practices and traditions across Africa National Values: Respect and Diversity; Open-mindedness; National Cohesion; Responsibility and Integrity; Equity; Accountability",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking and Problem Solving",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, active, GESI- and SEL-responsive Social Studies instruction combining Talk for Learning, collaborative inquiry, role-play, virtual/field trips, project-based tasks, and differentiated support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking and Problem Solving",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Socio-Emotional Learning (SEL), respect for diverse backgrounds, anti-bias reflection, and shared Ghanaian national values across all classroom activities."
+          },
+          "teaching_resources": [
+            "Pictures/documentaries showing the nature of trade in pre-colonial Africa",
+            "Pictures of different forms of early currencies such as cowry, gold dust, gold bars, etc",
+            "Internet access",
+            "Stationery",
+            "Computer/Laptop, Projector"
+          ],
+          "content_standards": [
+            {
+              "code": "1.6.1CS.1",
+              "description": "Demonstrate knowledge and understanding of earliest domestic and external forms of trade in Africa",
+              "indicators": [
+                {
+                  "code": "1.6.1.LI.1",
+                  "description": "Examine the origin and development of earliest domestic and external forms of trade in Africa",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Collaborative Learning",
+                    "Cooperative Learning",
+                    "Problem-Based Learning",
+                    "Technology-Enhanced Learning"
+                  ],
+                  "exemplars": [
+                    "Talk for learning: In a think-pair share activity, learners discuss the nature of trade in pre-colonial Africa, e.g., the forms of exchanges (barter), adoption of different legal tenders, items of trade",
+                    "Problem-based learning: Learners form hypothesis to examine domestic/internal trade and external/long-distance trade that existed in pre-colonial Africa",
+                    "Cooperative learning: In a fishbowl activity, learners discuss the reasons for the emergence of the Trans- Saharan trade",
+                    "Technology-enhanced learning: In mixed-ability groups, learners create multimedia presentations on the effects of the Trans-Saharan Trade on African kingdoms; Learners research on the factors responsible for the decline of the Trans-Saharan Trade",
+                    "Collaborative learning: In mixed-ability groups, learners discuss the legacies of early African trade on contemporary issues like fair trade and economic justice; In small groups, learners develop charts showing advocacy skills to promote responsible and equitable trade practices"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "1.6.1.AS.1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "1.6.2",
+          "name": "Entrepreneurship, Workplace Culture and Productivity",
+          "learning_outcomes": [
+            {
+              "code": "1.6.2.LO.1",
+              "description": "Analyse the importance of entrepreneurship and its relationship with self- employment",
+              "context": "Entrepreneurial Knowledge and Skills: Learners: develop knowledge in linking self-employment to entrepreneurship; acquire knowledge of the importance of entrepreneurship to their personal development Critical Thinking and Problem-Solving Skills: Learners develop critical thinking skills as they: identify the differences and similarities between self-employment and entrepreneurship; analyse the importance of entrepreneurship to their personal development Communication & Collaboration skills: Learners develop Collaborative and Communication skills as they: effectively communicate the link between self-employment and entrepreneurship; apply the importance of entrepreneurship to their personal development GESI: Learners will be encouraged to: promote awareness of the different economic backgrounds in Ghana; challenge traditional gendered roles and activities by discussing how entrepreneurship influences the lives of females and males differently SEL: Through different learning experiences and exposure, learners: acknowledge the importance of personal development National Values: Hard work and determination; Honesty; Truthfulness; Respect; Diversity; Accountability and Integrity",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking and Problem Solving",
+                "Entrepreneurial Literacy",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, active, GESI- and SEL-responsive Social Studies instruction combining Talk for Learning, collaborative inquiry, role-play, virtual/field trips, project-based tasks, and differentiated support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking and Problem Solving",
+              "Entrepreneurial Literacy",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Socio-Emotional Learning (SEL), respect for diverse backgrounds, anti-bias reflection, and shared Ghanaian national values across all classroom activities."
+          },
+          "teaching_resources": [
+            "Stationery",
+            "Computers/ laptops",
+            "Standard textbooks"
+          ],
+          "content_standards": [
+            {
+              "code": "1.6.2.CS.1",
+              "description": "Demonstrate understanding of the importance of entrepreneurship and its relationship with self- employment",
+              "indicators": [
+                {
+                  "code": "1.6.2.LI.1",
+                  "description": "Discuss the importance of entrepreneurship to personal development",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Entrepreneurial Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Think-Pair-Share",
+                    "Debate"
+                  ],
+                  "exemplars": [
+                    "Talk for learning: In a think-pair-share activity, learners discuss the meaning of entrepreneur and entrepreneurship; Learners debate the advantages and disadvantages of entrepreneurship to their personal development"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "1.6.2.AS.1"
+                  }
+                },
+                {
+                  "code": "1.6.2.LI.2",
+                  "description": "Analyse the similarities and differences between self-employment and entrepreneurship",
+                  "core_competencies": [
+                    "SEL",
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Entrepreneurial Literacy",
+                    "GESI"
+                  ],
+                  "subject_specific_practices": [
+                    "Collaborative Learning"
+                  ],
+                  "exemplars": [
+                    "Collaborative learning: In mixed-ability groups, learners analyse the similarities and differences between self-employment and entrepreneurship"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "1.6.2.AS.2"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "1.6.3",
+          "name": "Consumer Rights, Protection and Responsibilities",
+          "learning_outcomes": [
+            {
+              "code": "1.6.3.LO.1",
+              "description": "Explain the types of consumer rights and the importance of consumer protection",
+              "context": "Research Skills: Learners develop research skills through finding information on consumer protection Digital Literacy Skills: Learners develop digital literacy skills through consumer protection as they will acquire knowledge in being mindful of personal information shared online Communication & Collaboration skills: Learners develop Collaborative and Communication skills as they: highlight how the consumer can be protected; effectively communicate the types of consumer rights GESI: Learners will be encouraged to challenge traditional gendered roles and activities by discussing how consumer protection influences the lives of females and males differently SEL: Through different learning experiences and exposure, learners: acknowledge the importance of personal interest and the interest of others National Values: Honesty; Integrity; Truthfulness; Respect; Diversity",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Digital Literacy",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, active, GESI- and SEL-responsive Social Studies instruction combining Talk for Learning, collaborative inquiry, role-play, virtual/field trips, project-based tasks, and differentiated support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Digital Literacy",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Socio-Emotional Learning (SEL), respect for diverse backgrounds, anti-bias reflection, and shared Ghanaian national values across all classroom activities."
+          },
+          "teaching_resources": [
+            "Stationery",
+            "Computers/ laptops",
+            "Standard textbooks"
+          ],
+          "content_standards": [
+            {
+              "code": "1.6.3.CS.1",
+              "description": "Demonstrate understanding of the types of consumer rights and the importance of consumer protection",
+              "indicators": [
+                {
+                  "code": "1.6.3.LI.1",
+                  "description": "Examine the types and relevance of consumer rights",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Cooperative Learning",
+                    "Differentiated Task Groups"
+                  ],
+                  "exemplars": [
+                    "Cooperative learning: In differentiated task groups, learners examine the various types of consumer rights; In small groups, learners discuss the relevance of consumer rights"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "1.6.3.AS.1"
+                  }
+                },
+                {
+                  "code": "1.6.3.LI.2",
+                  "description": "Discuss the meaning, importance of consumer protection and how the consumer can be protected in Ghana",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Pyramid Discussion"
+                  ],
+                  "exemplars": [
+                    "Talk for learning: In a pyramid discussion, learners explain the meaning and importance of consumer protection; In a fishbowl activity, learners discuss ways in which a consumer can be protected, e.g., data protection, information transparency, consumer warranty, privacy protection, consumer education"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "1.6.3.AS.2"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "1.6.4",
+          "name": "Financial Literacy",
+          "learning_outcomes": [
+            {
+              "code": "1.6.4.LO.1",
+              "description": "Examine the concept of financial literacy and efficient ways of using individual and public finances and managing individual finances in ways that can ensure financial security",
+              "context": "Communication and collaboration: Learners communicate effectively and share their views on the meaning of financial literacy Computer/ digital literacy: Learners exhibit a strong understanding of ICT and confidence in its application in financial literacy GESI: Learners will be encouraged to: develop respect for individuals of different backgrounds; value and work in favour of an inclusive society SEL: Through different learning experiences and exposure, learners: acknowledge the importance of financial literacy National Values: Tolerance; Friendliness; Open mindedness; Patience; Commitment and hard work",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Digital Literacy",
+                "Financial Literacy",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, active, GESI- and SEL-responsive Social Studies instruction combining Talk for Learning, collaborative inquiry, role-play, virtual/field trips, project-based tasks, and differentiated support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Digital Literacy",
+              "Financial Literacy",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Socio-Emotional Learning (SEL), respect for diverse backgrounds, anti-bias reflection, and shared Ghanaian national values across all classroom activities."
+          },
+          "teaching_resources": [
+            "Stationery",
+            "Smartphone/Tablets",
+            "Computers/ laptops",
+            "Internet access",
+            "Standard textbooks",
+            "Resource person"
+          ],
+          "content_standards": [
+            {
+              "code": "1.6.4.CS.1",
+              "description": "Demonstrate understanding of the need to be financially literate and apply it in establishing a secure personal and public financial security",
+              "indicators": [
+                {
+                  "code": "1.6.4.LI.1",
+                  "description": "Discuss the concept and features of financial literacy",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Financial Literacy",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Differentiated Task Groups"
+                  ],
+                  "exemplars": [
+                    "Group work and collaboration: In differentiated task groups, learners discuss the meaning of financial literacy; Learners research on the features of financial literacy and discuss findings"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "1.6.4.AS.1"
+                  }
+                },
+                {
+                  "code": "1.6.4.LI.2",
+                  "description": "Examine strategies for ensuring financial security",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Digital Literacy",
+                    "Financial Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Collaborative Learning",
+                    "Problem-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Problem-Based Learning: Learners research and discuss strategies (budgeting, avoiding impulse buying, saving, etc.) to ensure financial security",
+                    "Collaborative learning: In small groups, learners discuss how lack of financial planning affects individual financial security"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "1.6.4.AS.2"
+                  }
+                },
+                {
+                  "code": "1.6.4.LI.3",
+                  "description": "Examine ways of ensuring sustainable use of public finances",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Digital Literacy",
+                    "Financial Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Collaborative Learning",
+                    "Experiential Learning",
+                    "Role-Play / Drama",
+                    "Case Studies",
+                    "Resource Persons"
+                  ],
+                  "exemplars": [
+                    "Collaborative Learning: In pairs, learners discuss how lack of financial planning affects public financial security",
+                    "Talk for learning: Invite a resource person to give a talk on avenues for financial security Case Study: Learners research on cases of financial risks and present findings",
+                    "Experiential learning: Learners role-play/ dramatize scenarios on the implications of bad and prudent financial decisions"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "1.6.4.AS.3"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

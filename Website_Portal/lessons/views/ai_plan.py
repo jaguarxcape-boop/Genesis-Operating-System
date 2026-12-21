@@ -14,6 +14,7 @@ from rest_framework.throttling import AnonRateThrottle
 from django.utils import timezone
 
 from portal.services.ai_service import AIService
+from ..curriculum import format_shs_curriculum_enrichment
 from ..models import (
     CurriculumIndicator,
     GeneratedLessonPlan,
@@ -208,7 +209,8 @@ class AILessonPlanView(WeeklyPlanMixin, PlanGuardsMixin, DeterministicPlanMixin,
 
         qs = CurriculumIndicator.objects.select_related(
             'content_standard__sub_strand__strand__subject',
-            'content_standard__sub_strand__strand__level'
+            'content_standard__sub_strand__strand__level',
+            'content_standard__sub_strand__strand__offering',
         ).filter(code__iexact=indicator_code)
 
         if subject_name:
@@ -472,6 +474,11 @@ class AILessonPlanView(WeeklyPlanMixin, PlanGuardsMixin, DeterministicPlanMixin,
         competencies_formatted = ", ".join(indicator_competencies) or "None specified"
         practices_formatted = ", ".join(indicator.subject_specific_practices) or "None specified"
 
+        enrichment_block = format_shs_curriculum_enrichment(
+            indicator, sub_strand=sub_strand, offering=strand.offering,
+        )
+        enrichment_section = f"\n{enrichment_block}" if enrichment_block else ""
+
         nacca_context = f"""
 ================ OFFICIAL NaCCA CURRICULUM CONTEXT (GROUND TRUTH) ================
 Subject: {subject.name}
@@ -485,7 +492,7 @@ Subject-Specific Practices: {practices_formatted}
 Official Exemplars:
 {exemplars_formatted}
 Important curriculum alerts: {json.dumps(indicator.nb_alerts or [], ensure_ascii=False)}
-Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_ascii=False)}
+Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_ascii=False)}{enrichment_section}
 =================================================================================
 """
 

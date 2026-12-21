@@ -116,6 +116,7 @@ from the curriculum subject name, with a general fallback.
 | [`question_generation/difficulty_rules.txt`](question_generation/difficulty_rules.txt) | Defines Foundation, Core, and Extended in subject-neutral, observable terms and preserves the selected Bloom skill. |
 | [`question_generation/subjects/mathematics.txt`](question_generation/subjects/mathematics.txt) | Adds Mathematics-specific number, calculation, units, representations, and distractor guidance. |
 | [`question_generation/subjects/language_reading.txt`](question_generation/subjects/language_reading.txt) | Guides language and reading questions while keeping text complexity subordinate to the target skill. |
+| [`question_generation/subjects/ghanaian_language.txt`](question_generation/subjects/ghanaian_language.txt) | Guides Ghanaian Language questions (Twi, Fante, Ewe, Ga) with dialect consistency and BGL Unicode orthography rules. |
 | [`question_generation/subjects/scientific_reasoning.txt`](question_generation/subjects/scientific_reasoning.txt) | Guides Science and Integrated Science questions about phenomena, evidence, and investigations. |
 | [`question_generation/subjects/social_values.txt`](question_generation/subjects/social_values.txt) | Guides source-based social science and values questions with respectful, balanced content. |
 | [`question_generation/subjects/practical_applied.txt`](question_generation/subjects/practical_applied.txt) | Guides applied questions for Computing, Creative Arts, Career Technology, and related subjects. |

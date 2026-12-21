@@ -15,6 +15,7 @@ import {
   isValidSubjectiveQuestion,
   updateSubjectivePart,
 } from './subjectiveQuestionUtils';
+import { getGhanaianDialectLabel, isGhanaianLanguageSubject } from './constants';
 import MathContent from '../MathContent';
 import QuestionVisual from '../QuestionVisual';
 import AIGeneratedNotice from '../AnswerChallenge/AIGeneratedNotice';
@@ -234,6 +235,11 @@ export default function QuestionReviewStep({
 }) {
   const requestedCount = batch.requested_count ?? batch.quantity;
   const remainingCount = Math.max(0, requestedCount - batch.questions.length);
+  const needsLanguageReview = Boolean(
+    batch.language_review_required
+      || isGhanaianLanguageSubject(batch.subject || batch.indicator?.subject)
+  );
+  const dialectLabel = getGhanaianDialectLabel(batch.language_dialect);
 
   return (
     <motion.div
@@ -321,6 +327,22 @@ export default function QuestionReviewStep({
           </div>
 
           <AIGeneratedNotice variant="teacher" banner />
+          {needsLanguageReview && (
+            <p
+              role="note"
+              className="flex items-start gap-2 rounded-[var(--radius-md)] border border-warning/35 bg-warning-soft px-3.5 py-2.5 text-xs text-fg-secondary"
+            >
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
+              <span>
+                <strong className="font-semibold text-fg-primary">
+                  Ghanaian language review required
+                  {dialectLabel ? ` (${dialectLabel})` : ''}:
+                </strong>{' '}
+                Check dialect consistency, natural wording, and Bureau of Ghana Languages (BGL)
+                Unicode letters (ɛ, ɔ, ɖ, ƒ, ɣ, ŋ, ʋ) before sharing these questions with learners.
+              </span>
+            </p>
+          )}
           <p
             role="note"
             className="flex items-start gap-2 rounded-[var(--radius-md)] border border-border-subtle bg-surface-sunken/70 px-3.5 py-2.5 text-xs text-fg-secondary"
@@ -606,6 +628,20 @@ export default function QuestionReviewStep({
                       <p className="font-mono text-xs text-fg-muted">
                         Source: {question.source_reference}
                       </p>
+                    )}
+
+                    {Array.isArray(question.language_warnings) && question.language_warnings.length > 0 && (
+                      <div
+                        role="note"
+                        className="flex items-start gap-2 rounded-[var(--radius-md)] border border-warning/35 bg-warning-soft px-3 py-2 text-xs text-fg-secondary"
+                      >
+                        <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning" aria-hidden="true" />
+                        <ul className="space-y-0.5">
+                          {question.language_warnings.map((warningText, warningIndex) => (
+                            <li key={warningIndex}>{warningText}</li>
+                          ))}
+                        </ul>
+                      </div>
                     )}
 
                     {batch.question_format === 'subjective' ? (

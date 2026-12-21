@@ -17,6 +17,11 @@ from decimal import Decimal
 from typing import Dict, Tuple, List
 from collections import Counter
 
+from .ghanaian_language import (
+    is_ghanaian_language_subject,
+    validate_ghanaian_language_question,
+)
+
 logger = logging.getLogger(__name__)
 
 
@@ -103,10 +108,15 @@ class WAECValidationService:
         issues.extend(content_issues)
         warnings.extend(content_warnings)
 
+        subject = question_data.get('subject', 'Science')
+        language_dialect = question_data.get('language_dialect')
+        is_ghanaian_lang = is_ghanaian_language_subject(subject)
+
         # 3. Wording Validation (20%)
         wording_score, wording_issues = WAECValidationService._validate_wording(
             question_data['question_text'],
-            question_data['options']
+            question_data['options'],
+            subject=subject,
         )
         breakdown['wording'] = wording_score
         issues.extend(wording_issues)
@@ -122,12 +132,25 @@ class WAECValidationService:
         issues.extend(bloom_issues)
 
         # 5. Subject-Specific Validation (15%)
-        subject = question_data.get('subject', 'Science')
         subject_score, subject_issues = WAECValidationService._validate_subject_specific(
             question_data['question_text'],
             question_data['options'],
-            subject
+            subject,
+            language_dialect=language_dialect,
+            explanation=question_data.get('explanation', ''),
         )
+        if is_ghanaian_lang:
+            lang_result = validate_ghanaian_language_question(
+                question_data['question_text'],
+                question_data['options'],
+                explanation=question_data.get('explanation', ''),
+                dialect=language_dialect,
+                subject=subject,
+            )
+            if lang_result.warnings:
+                warnings.extend(lang_result.warnings)
+            if lang_result.has_ascii_substitution:
+                subject_score = Decimal(max(0, float(subject_score) - 15))
         breakdown['subject'] = subject_score
         issues.extend(subject_issues)
 
@@ -160,6 +183,9 @@ class WAECValidationService:
             approval_status = 'needs_refinement'
         else:
             approval_status = 'rejected'
+
+        if is_ghanaian_lang and approval_status == 'approved':
+            approval_status = 'approved_with_warnings'
 
         return {
             'quality_score': Decimal(str(round(quality_score, 2))),
@@ -264,7 +290,7 @@ class WAECValidationService:
         return Decimal(max(0, score)), issues, warnings
 
     @staticmethod
-    def _validate_wording(question_text: str, options: Dict) -> Tuple[Decimal, List[str]]:
+    def _validate_wording(question_text: str, options: Dict, subject: str = '') -> Tuple[Decimal, List[str]]:
         """
         Rule 3: Wording Validation
         - Direct, clear language
@@ -282,12 +308,13 @@ class WAECValidationService:
                 issues.append(f"Negative stem detected: '{neg_word}' (should be capitalized if used)")
                 score -= 15
 
-        # Rule 3.2: Check reading ease (Flesch index approximation)
-        flesch_score = WAECValidationService._calculate_flesch_reading_ease(question_text)
-        if flesch_score < WAECValidationService.MIN_FLESCH_READING_EASE or \
-           flesch_score > WAECValidationService.MAX_FLESCH_READING_EASE:
-            issues.append(f"Reading level unclear (Flesch {flesch_score:.0f}, target 40-90)")
-            score -= 10
+        # Rule 3.2: Check reading ease (Flesch index approximation - English only)
+        if not is_ghanaian_language_subject(subject):
+            flesch_score = WAECValidationService._calculate_flesch_reading_ease(question_text)
+            if flesch_score < WAECValidationService.MIN_FLESCH_READING_EASE or \
+               flesch_score > WAECValidationService.MAX_FLESCH_READING_EASE:
+                issues.append(f"Reading level unclear (Flesch {flesch_score:.0f}, target 40-90)")
+                score -= 10
 
         # Rule 3.3: Check for repeated words between stem and options
         stem_words = set(question_text.lower().split())
@@ -357,10 +384,17 @@ class WAECValidationService:
         return Decimal(max(0, score)), issues
 
     @staticmethod
-    def _validate_subject_specific(question_text: str, options: Dict, subject: str) -> Tuple[Decimal, List[str]]:
+    def _validate_subject_specific(
+        question_text: str,
+        options: Dict,
+        subject: str,
+        language_dialect: str | None = None,
+        explanation: str = '',
+    ) -> Tuple[Decimal, List[str]]:
         """
         Rule 5: Subject-Specific Validation
         """
+        del language_dialect, explanation
         issues = []
         score = 100
 

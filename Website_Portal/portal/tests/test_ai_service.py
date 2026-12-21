@@ -572,3 +572,49 @@ class GroundedVerificationTests(SimpleTestCase):
 		self.assertIn(AIService.DEFAULT_GEMINI_GROUNDED_MODEL, sent_url)
 		self.assertEqual(sent_payload['tools'], [{'google_search': {}}])
 		self.assertNotIn('responseMimeType', sent_payload['generationConfig'])
+
+
+class GhanaianLanguageRoutingTests(SimpleTestCase):
+	def test_provider_order_override_and_model_overrides_apply_in_auto_mode(self):
+		config = _both_providers_configured()
+		config['openrouter_api_key'] = 'openrouter-test-key'
+		with patch.object(AIService, 'get_provider_config', return_value=config), \
+			patch('portal.services.ai_service.requests.post') as post:
+			post.return_value = _FakeResponse(200, payload=_gemini_payload('{"ok": true}'))
+			parsed, error, provider = AIService.generate_chat_json(
+				'p',
+				's',
+				provider_order_override=['gemini', 'openrouter'],
+				model_overrides={
+					'gemini': 'gemini-2.5-flash',
+					'openrouter': ['google/gemini-2.5-flash', 'anthropic/claude-sonnet-4.5'],
+				},
+			)
+
+		self.assertIsNone(error)
+		self.assertEqual(provider, 'gemini')
+		self.assertEqual(parsed, {'ok': True})
+		self.assertIn('gemini-2.5-flash', post.call_args.args[0])
+
+	def test_explicit_provider_pin_is_preserved_with_model_override(self):
+		config = _both_providers_configured()
+		config['ai_provider'] = 'openrouter'
+		config['openrouter_api_key'] = 'openrouter-test-key'
+		with patch.object(AIService, 'get_provider_config', return_value=config), \
+			patch('portal.services.ai_service.requests.post') as post:
+			post.return_value = _FakeResponse(200, payload=_groq_payload('{"ok": true}'))
+			parsed, error, provider = AIService.generate_chat_json(
+				'p',
+				's',
+				provider_order_override=['gemini', 'openrouter'],
+				model_overrides={
+					'gemini': 'gemini-2.5-flash',
+					'openrouter': ['google/gemini-2.5-flash', 'anthropic/claude-sonnet-4.5'],
+				},
+			)
+
+		self.assertIsNone(error)
+		self.assertEqual(provider, 'openrouter')
+		self.assertEqual(parsed, {'ok': True})
+		self.assertEqual(post.call_args.args[0], AIService.OPENROUTER_URL)
+		self.assertEqual(post.call_args.kwargs['json']['model'], 'google/gemini-2.5-flash')

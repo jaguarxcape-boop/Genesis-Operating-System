@@ -8,6 +8,7 @@ import {
   DIFFICULTY_LABELS,
   RESPONSE_TYPE_OPTIONS,
   formatBloomSummary,
+  getGhanaianDialectLabel,
   normalizeBloomLevels,
 } from './constants';
 import { SUBJECTIVE_PART_LAYOUT_LABELS } from './subjectiveQuestionUtils';
@@ -44,6 +45,7 @@ export default function PreGenerationReviewStep({
   setBloom,
   difficulty,
   setDifficulty,
+  languageDialect = '',
   quantityValid,
   subquestionPatternValid,
   generationOptionsValid,
@@ -112,6 +114,11 @@ export default function PreGenerationReviewStep({
                   <strong className="block text-sm font-semibold text-fg-primary">
                     {[target.subject || subject, target.level || level].filter(Boolean).join(' · ')}
                   </strong>
+                  {getGhanaianDialectLabel(languageDialect) && (
+                    <span className="block text-xs font-medium text-accent">
+                      Dialect: {getGhanaianDialectLabel(languageDialect)}
+                    </span>
+                  )}
                   {mode === 'upload' ? (
                     <span className="block text-xs text-fg-secondary">
                       <strong className="font-mono text-fg-primary">{target.code}</strong> ·{' '}

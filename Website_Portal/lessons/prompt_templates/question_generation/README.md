@@ -13,6 +13,7 @@ Subjective generation does not assign marks; teachers add marks after downloadin
 | [`difficulty_rules.txt`](difficulty_rules.txt) | Defines Foundation, Core, and Extended in subject-neutral terms while preserving the selected Bloom thinking skill and curriculum scope. |
 | [`subjects/mathematics.txt`](subjects/mathematics.txt) | Adds Mathematics-specific guidance about number load, calculation, units, representations, and misconception-based distractors. |
 | [`subjects/language_reading.txt`](subjects/language_reading.txt) | Guides language and reading questions while keeping text complexity subordinate to the target skill. |
+| [`subjects/ghanaian_language.txt`](subjects/ghanaian_language.txt) | Guides Ghanaian Language questions (Twi, Fante, Ewe, Ga) with dialect consistency and BGL Unicode orthography rules. |
 | [`subjects/scientific_reasoning.txt`](subjects/scientific_reasoning.txt) | Guides Science and Integrated Science questions about phenomena, evidence, and investigations. |
 | [`subjects/social_values.txt`](subjects/social_values.txt) | Guides source-based social science and values questions with respectful, balanced content. |
 | [`subjects/practical_applied.txt`](subjects/practical_applied.txt) | Guides applied questions for Computing, Creative Arts, Career Technology, and related subjects. |

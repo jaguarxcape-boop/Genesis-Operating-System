@@ -114,6 +114,9 @@ class QuestionGenerationDifficultyTests(unittest.TestCase):
         expected = {
             'Mathematics': 'mathematics',
             'English Language': 'language_reading',
+            'Ghanaian Language': 'ghanaian_language',
+            'Asante Twi': 'ghanaian_language',
+            'Ewe': 'ghanaian_language',
             'Science': 'scientific_reasoning',
             'Social Studies': 'social_values',
             'History': 'social_values',
@@ -132,3 +135,126 @@ class QuestionGenerationDifficultyTests(unittest.TestCase):
             QUESTION_SUBJECT_MODULES.get('early childhood education', 'general'),
             'general',
         )
+
+    @patch('portal.services.ai_service.AIService.generate_chat_json')
+    def test_ghanaian_language_uses_dedicated_module_and_multilingual_routing(self, generate):
+        twi_question = {
+            'question_text': 'Sɛ Kofi kɔ sukuu anɔpa a, dɛn na ɔyɛ kan?',
+            'options': {
+                'A': 'Ɔkyea kyerɛkyerɛni',
+                'B': 'Ɔdi dwuma no',
+                'C': 'Ɔkɔ fie ntɛm',
+                'D': 'Ɔda wɔ dan mu',
+            },
+            'correct_answer': 'A',
+            'explanation': 'Kofi greets his teacher politely.',
+            'difficulty': 'foundation',
+        }
+        generate.return_value = ({'questions': [twi_question]}, None, 'gemini')
+        context = {
+            'subject': {'name': 'Asante Twi'},
+            'level': {'name': 'Basic 4'},
+            'indicator': {'code': 'B4.1', 'description': 'Greetings and politeness'},
+            'config': {'bloom_level': 3, 'difficulty_level': 'foundation', 'language_dialect': 'asante_twi'},
+        }
+
+        questions, error, provider = AIService.generate_waec_questions(context, quantity=1)
+
+        self.assertIsNone(error)
+        self.assertEqual(provider, 'gemini')
+        self.assertEqual(len(questions), 1)
+        kwargs = generate.call_args.kwargs
+        self.assertIn('GHANAIAN LANGUAGE MODULE', kwargs['prompt'])
+        self.assertIn('Asante Twi', kwargs['prompt'])
+        self.assertIn('ɛ/Ɛ', kwargs['prompt'])
+        self.assertEqual(kwargs['provider_order_override'], ['gemini', 'openrouter'])
+        self.assertEqual(kwargs['model_overrides']['gemini'], AIService.DEFAULT_GHANAIAN_LANGUAGE_GEMINI_MODEL)
+        self.assertEqual(
+            kwargs['model_overrides']['openrouter'],
+            list(AIService.DEFAULT_GHANAIAN_LANGUAGE_OPENROUTER_MODELS),
+        )
+
+    def test_subject_module_map_covers_shs_subjects(self):
+        expected = {
+            'Additional Mathematics': 'mathematics',
+            'Elective Mathematics': 'mathematics',
+            'Physics': 'scientific_reasoning',
+            'Chemistry': 'scientific_reasoning',
+            'Biology': 'scientific_reasoning',
+            'Agricultural Science': 'scientific_reasoning',
+            'Economics': 'social_values',
+            'Geography': 'social_values',
+            'Financial Accounting': 'practical_applied',
+            'Business Management': 'practical_applied',
+            'ICT': 'practical_applied',
+        }
+        for subject, module in expected.items():
+            with self.subTest(subject=subject):
+                self.assertEqual(
+                    QUESTION_SUBJECT_MODULES.get(subject.casefold()),
+                    module,
+                )
+
+    @patch('portal.services.ai_service.AIService.generate_chat_json')
+    def test_shs_enriched_fields_and_audience_reach_question_prompt(self, generate):
+        shs_question = {
+            'question_text': 'Given a * b = 2a + b - 2ab, find the value of 3 * (-2).',
+            'options': {'A': '16', 'B': '12', 'C': '-8', 'D': '8'},
+            'correct_answer': 'A',
+            'explanation': 'Substitute a=3 and b=-2 to get 6 - 2 + 12 = 16.',
+            'difficulty': 'core',
+        }
+        generate.return_value = ({'questions': [shs_question]}, None, 'test')
+        shs_context = {
+            'subject': {'name': 'Additional Mathematics'},
+            'level': {'name': 'SHS 1'},
+            'content_standard': {'code': '1.1.1.CS.1', 'description': 'Binary operations and sets.'},
+            'sub_strand': {
+                'code': '1.1.1',
+                'name': 'Number and Algebraic Patterns',
+                'learning_outcomes': [
+                    {'code': '1.1.1.LO.1', 'description': 'Solve problems involving binary operations.'},
+                ],
+                'teaching_resources': ['GeoGebra', 'Scientific calculator'],
+            },
+            'indicator': {
+                'code': '1.1.1.LI.1',
+                'description': 'Explain binary operations and apply them.',
+                'nb_alerts': ['Check closure before testing commutativity.'],
+                'assessment': {
+                    'primary_depth_of_knowledge': ['Level 2 Skills of conceptual understanding'],
+                    'tasks': [
+                        {'dok_level': 'Level 1 Recall', 'prompt': 'Define a binary operation on R.'},
+                    ],
+                },
+            },
+            'config': {'bloom_level': 3, 'difficulty_level': 'core'},
+        }
+
+        questions, error, _ = AIService.generate_waec_questions(shs_context, quantity=1)
+
+        self.assertIsNone(error)
+        self.assertEqual(len(questions), 1)
+        kwargs = generate.call_args.kwargs
+        self.assertIn('Senior High School (SHS / WASSCE) learners', kwargs['system_message'])
+        self.assertIn('MATHEMATICS MODULE', kwargs['prompt'])
+        self.assertIn('Learning Outcomes:', kwargs['prompt'])
+        self.assertIn('Teaching & Learning Resources: GeoGebra, Scientific calculator', kwargs['prompt'])
+        self.assertIn('Curriculum Alerts (NB): Check closure before testing commutativity.', kwargs['prompt'])
+        self.assertIn('Target Depth of Knowledge (DoK): Level 2 Skills of conceptual understanding', kwargs['prompt'])
+        self.assertIn('Official NaCCA Reference Tasks:', kwargs['prompt'])
+        self.assertIn('Define a binary operation on R.', kwargs['prompt'])
+
+    @patch('portal.services.ai_service.AIService.generate_chat_json')
+    def test_basic_prompt_omits_empty_shs_labels(self, generate):
+        generate.return_value = ({'questions': [self.question]}, None, 'test')
+
+        AIService.generate_waec_questions(self.context, quantity=1)
+
+        kwargs = generate.call_args.kwargs
+        self.assertIn('Ghanaian Basic School learners', kwargs['system_message'])
+        self.assertNotIn('Learning Outcomes:', kwargs['prompt'])
+        self.assertNotIn('Teaching & Learning Resources:', kwargs['prompt'])
+        self.assertNotIn('Curriculum Alerts (NB):', kwargs['prompt'])
+        self.assertNotIn('Target Depth of Knowledge (DoK):', kwargs['prompt'])
+        self.assertNotIn('Official NaCCA Reference Tasks:', kwargs['prompt'])

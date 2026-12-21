@@ -1,0 +1,1216 @@
+{
+  "subject": "Science",
+  "subject_code": "SCI",
+  "level": "SHS 3",
+  "level_code": "SHS3",
+  "country": "Ghana",
+  "subject_type": "core",
+  "curriculum_framework": "NaCCA 2023",
+  "source": {
+    "title": "General Science Curriculum for Secondary Education (SHS 1-3)",
+    "publisher": "National Council for Curriculum and Assessment (NaCCA), Ministry of Education, Ghana",
+    "year": 2023,
+    "reference": "September 2023 edition, Year 3 sections (printed pp. 88-116; PDF pp. 90-118); source supplied by the user."
+  },
+  "curriculum_context": {
+    "scope": "Core General Science curriculum for all Senior High School Years 1-3 learners under the NaCCA September 2023 standards-based curriculum. Equips every SHS learner across all pathways with foundational scientific literacy, process skills, and practical understanding across four strands: Exploring Materials, Processes for Living, Vigour Behind Life, and Relationships with the Environment.",
+    "philosophy": "The next generation of learners can be empowered to acquire scientific knowledge and develop science process skills in scientific concepts through 21st Century Skills and Competencies that create opportunities that leverage practical activities in a learner-centred environment to make Science functional, leading to Glocal relevance.",
+    "vision": "A learner equipped with scientific knowledge through 21st Century Skills and Competencies who understands and applies scientific principles, solving daily scientific problems in an increasingly complex society.",
+    "goal": "Create and nurture a 21st Century generation of critical-thinking, self-motivated learners who appreciate their environment and self and apply 21st Century skills in solving Glocal scientific problems: nurture curiosity and interest in Science; develop simple enquiry and problem-solving skills; acquire scientific knowledge, process skills and 21st Century skills; integrate and apply knowledge; become familiar with the basic language of Science; recognise social, ethical, economic, environmental, political and technological implications of Science; develop responsible citizenship and commitment to personal and community health; and prepare for further studies and future careers.",
+    "contextual_issues": "Addresses key challenges in Ghanaian SHS Core Science including the need to enact honesty, critical thinking, problem-solving, creativity, collaboration and communication; science misconceptions and superstitious beliefs (such as the perception that only gifted students can study Science); poor Core Science results at WASSCE; limited integration of indigenous knowledge/practices and contextualised language; and limited awareness of the scientific consequences of environmental degradation, climate change, and associated health impacts.",
+    "rationale": "Scientific principles and techniques are utilised in daily life. Quality Core Science instruction enables learners to comprehend everyday scientific phenomena, builds the foundation for higher-level science and science-related studies and the world of work, and promotes sustainable development while embedding fundamental knowledge, skills, attitudes, and Gender Equality and Social Inclusion (GESI).",
+    "approach": [
+      "Standards-based progression across SHS 1-3 aligned with the National Pre-Tertiary Education Curriculum Framework (NPTECF) and flexible pathways.",
+      "Learner-centred, practical, contextualised instruction integrating indigenous knowledge and everyday Ghanaian examples.",
+      "Active pedagogies including Talk for Learning, Experiential, Inquiry-Based, Problem-Based, Project-Based, Collaborative, 3E (Engage-Explore-Explain), and differentiated/UDL instruction.",
+      "Embeds 21st-century skills, ICT/digital literacy, GESI, SEL, and shared Ghanaian national core values."
+    ],
+    "pedagogical_approaches": [
+      "Experiential Learning",
+      "Problem-Based Learning",
+      "Project-Based Learning",
+      "Talk for Learning",
+      "Think-Pair-Share",
+      "Diamond Nine",
+      "Group Work / Collaborative Learning",
+      "Inquiry-Based Learning",
+      "Guided Learning / Guided Discovery",
+      "3E Approach (Engage, Explore, Explain)",
+      "Differentiated Learning and Scaffolding",
+      "Concept Mapping",
+      "Universal Design for Learning (UDL)"
+    ],
+    "assessment": {
+      "approach": "Aligned with the National Pre-Tertiary Learning and Assessment Framework (NPLAF) and Secondary Education Assessment Guide (SEAG): Assessment as Learning (AaL), Assessment for Learning (AfL), and Assessment of Learning (AoL), combining Revised Bloom's Taxonomy for instructional design with Webb's Depth of Knowledge (DoK) for assessment tasks.",
+      "depth_of_knowledge": [
+        "Level 1 Recall",
+        "Level 2 Skills of conceptual understanding",
+        "Level 3 Strategic reasoning",
+        "Level 4 Extended critical thinking and reasoning"
+      ],
+      "bloom_dok_mapping": [
+        "DoK Level 1 (Recall and Reproduction): Remembering, Understanding, Application, Analysis and Creation",
+        "DoK Level 2 (Basic Skills and Concepts): Understanding, Application, Analysis and Creation",
+        "DoK Level 3 (Strategic Thinking): Understanding, Application, Analysis, Evaluation and Creation",
+        "DoK Level 4 (Extended Reasoning): Understanding, Application, Analysis, Evaluation and Creation"
+      ]
+    },
+    "source_extraction_audit": {
+      "scope_and_sequence_reported": {
+        "content_standards": 10,
+        "learning_outcomes": 10,
+        "indicators": 21
+      },
+      "extracted_counts": {
+        "strands": 4,
+        "sub_strands": 7,
+        "content_standards": 10,
+        "learning_outcomes": 10,
+        "indicators": 21,
+        "teaching_resource_items": 53,
+        "nb_alerts": 3,
+        "projects": 2,
+        "assessment_tasks": 0,
+        "indicators_with_primary_dok": 21
+      },
+      "notes": [
+        "Extracted counts match Scope & Sequence (printed p. 22; PDF p. 24) exactly: 10 CS, 10 LO, and 21 LI.",
+        "Printed Content Standard typo preserved verbatim: 3.1.1CS2 (PDF p. 95, missing dots before CS and 2).",
+        "Printed Assessment code typos preserved verbatim: 3.x.2.1.AS.3 (PDF p. 99, on 3.2.1.LI.3) and 3.x.2.1.AS.2 (PDF p. 101, on 3.2.1.LI.2).",
+        "Hidden draft bleed codes eliminated by mediabox clipping: 3.x.2.1.LI.3 / 3.x.2.1.AS.3 (PDF p. 98) and 3.x.2.1.LI.2 / 3.x.2.1.AS.2 (PDF p. 100) resided outside the visible page mediabox.",
+        "Source PDF duplicates two Year 3 Content Standard tables: 3.3.1.CS.1 appears on PDF pp. 103 (truncated copy, missing TLR, col1 leaking into col2) and 104 (complete copy with TLR); 3.3.3.CS.1 appears on PDF pp. 109 (complete copy with TLR) and 110 (duplicate without TLR). Kept the complete table in each pair (p. 104 and p. 109).",
+        "Source PDF prints \"indigenous texture production\" in 3.4.2.LO.1 (PDF p. 116) and 3.4.2.LI.1 (PDF p. 118) while 3.4.2.CS.1 and the exemplars cover local gari production. Preserved verbatim.",
+        "Cleaned chemical formula glyph corruption in 3.1.1.CS.1 resources (PDF p. 94): replaced corrupted U+A76B subscript glyph in CaCO3 formula with Unicode subscript 3 (\"CaCO₃\").",
+        "Extracted 3 NB/NOTE alerts verbatim under 3.2.1.LI.2, 3.3.2.LI.1, and 3.4.1.LI.2."
+      ]
+    }
+  },
+  "strands": [
+    {
+      "code": "3.1",
+      "name": "Exploring Materials",
+      "sub_strands": [
+        {
+          "code": "3.1.1",
+          "name": "Science and Materials in Nature",
+          "learning_outcomes": [
+            {
+              "code": "3.1.1.LO.1",
+              "description": "Explore the composition of air and the laboratory preparation and uses of oxygen and carbon dioxide.",
+              "context": "Communication and Collaboration: • Learners working in groups will foster collaboration among themselves, and as they interact verbally, their communication skills will be enhanced. • Learners develop collaboration and communication skills through classroom and laboratory interactions. Digital Skills and Personal Development: Exploring the internet and working in the laboratory, the learners will enhance their research skills and digital skills. Critical Thinking: It will take critical thinkers to make deductions from the experiments learners perform. Research skills are acquired in the process of manipulating materials and reagents and making inferences. Research skills and critical thinking are acquired in the process of manipulating materials and reagents and making inferences. GESI: Learners having experienced a science pedagogy that embeds or aligns gender equality and social inclusion and working in an inclusive way, cross-sharing knowledge and understanding among groups and individuals lead them to: • gain respect for individuals of different backgrounds • be sensitive to the inter-relatedness of the various spheres of life, groups, and individuals. • be aware of their...",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking",
+                "Research Skills",
+                "GESI",
+                "SEL"
+              ]
+            },
+            {
+              "code": "3.1.1.LO.2",
+              "description": "Describe and analyse the origin and composition of natural gas.",
+              "context": "• Communication and Collaboration: By working in groups, learners will interact and speak to each other to enhance collaboration and communication skills. • Digital Literacy: By surfing the internet and watching videos for information, learners will sharpen their digital literacy skills. GESI: Learners having experienced a science pedagogy that embeds or aligns gender equality and social inclusion and working in an inclusive way, cross-sharing knowledge and understanding among groups and individuals lead them to: • respect individuals of different opinions. • be sensitive to the inter-relatedness of the various spheres of life, groups, and individuals. • be aware of personal biases and stereotypes. embrace diversity and practice inclusion. SEL: Learners having experienced a science pedagogy that ensures social and emotional learning skills (SELS) and working with each other will lead to: • Providing opportunities for learners to listen to their peers' opinions and express disagreements in constructive ways through social awareness. • Providing opportunities for learners to practise communication skills (e.g., verbalising your message, listening to others • Encouraging learners...",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Digital Literacy",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, practical, contextualised Core Science instruction combining Talk for Learning, collaborative group work, experiential and inquiry-based activities, indigenous Ghanaian examples, and differentiated/UDL support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking",
+              "Research Skills",
+              "GESI",
+              "SEL",
+              "Digital Literacy"
+            ],
+            "inclusion_and_wellbeing": "Embed Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), mixed-sex and mixed-ability collaboration, leadership opportunities for all learners including females and learners with SEN, and shared Ghanaian national core values."
+          },
+          "teaching_resources": [
+            "Internet sources such as MOOCs (E.g. https://www.youtube.com/watch?v=4p_aoxLIzs0; https://www.youtube.com/watch?v=eLlRiJPpklM)",
+            "A trough or a big bowl",
+            "Candle",
+            "Matches",
+            "measuring cylinder",
+            "Plastic bowl/trough",
+            "delivery tubes",
+            "Dilute hydrochloric acid (HCl)",
+            "Calcium Carbonate (CaCO₃)/eggshell",
+            "Beakers",
+            "conical flasks",
+            "collecting jars",
+            "charts",
+            "pictures illustrating that air is a mixture",
+            "gas jar",
+            "thistle funnels or improvised forms of these materials",
+            "Hydrogen peroxide",
+            "Potassium Chlorate",
+            "water trough, etc.",
+            "Requisite glassware and reagents or improvised materials such as jugs",
+            "Books, videos, charts and pictures of oil and gas exploration"
+          ],
+          "content_standards": [
+            {
+              "code": "3.1.1.CS.1",
+              "description": "Explore the concept of 'Air' as a mixture of useful gases in nature and understand the preparation of oxygen and carbon dioxide and their uses in human life.",
+              "indicators": [
+                {
+                  "code": "3.1.1.LI.1",
+                  "description": "Identify air as a mixture and explain the uses of the components of air.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "Research Skills",
+                    "GESI",
+                    "SEL",
+                    "Digital Literacy"
+                  ],
+                  "subject_specific_practices": [
+                    "Experiential Learning",
+                    "Hands-on Experimentation"
+                  ],
+                  "exemplars": [
+                    "Experiential Learning: • Put learners in differentiated groups to explore, through laboratory activities, pictures, charts and videos from internet sources, air as a mixture, noting the various compositions of the gases, their relative abundance and their uses in nature.",
+                    "• Engage learners to perform simple experiments to test for the various components of air. • Provide an enabling environment for all learners to take part in all the activities to ensure the success of the lesson."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.1.1.AS.1"
+                  }
+                },
+                {
+                  "code": "3.1.1.LI.2",
+                  "description": "Prepare carbon dioxide and discuss its uses.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "Research Skills",
+                    "GESI",
+                    "SEL",
+                    "Digital Literacy"
+                  ],
+                  "subject_specific_practices": [
+                    "Differentiated Learning",
+                    "Practical Demonstration"
+                  ],
+                  "exemplars": [
+                    "Inclusive and Differentiated Learning: Put learners in different ability groups, guide them through demonstration in a laboratory or classroom on how to prepare carbon dioxide gas, and discuss its characteristics and uses and support learners who may react to the environment or materials (allergies)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.1.1.AS.2"
+                  }
+                },
+                {
+                  "code": "3.1.1.LI.3",
+                  "description": "Prepare oxygen and discuss its uses.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "Research Skills",
+                    "GESI",
+                    "SEL",
+                    "Digital Literacy"
+                  ],
+                  "subject_specific_practices": [
+                    "Experiential Learning",
+                    "Practical Demonstration"
+                  ],
+                  "exemplars": [
+                    "Experiential Learning: Put learners in different ability groups, guide them through demonstrations in a laboratory or classroom on how to prepare oxygen gas and discuss its characteristics and uses and also support learners who may react to the environment or materials (allergies)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.1.1.AS.3"
+                  }
+                }
+              ]
+            },
+            {
+              "code": "3.1.1CS2",
+              "description": "Know, understand and identify the origin and composition of natural gas.",
+              "indicators": [
+                {
+                  "code": "3.1.1.LI.1",
+                  "description": "Discuss the composition and uses of oil and natural gas.",
+                  "core_competencies": [
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Think-Pair-Share",
+                    "Inquiry-Based Learning",
+                    "Differentiated Learning"
+                  ],
+                  "exemplars": [
+                    "Collaborative and inquiry-based teaching approach: • Use think-pair-share to initiate a discussion on the composition, usefulness and need for oil and gas discoveries in Ghana's economy. Give learners a take-home assignment to collate the benefits and dangers associated with oil and gas exploration in Ghana for discussion in the next lesson.",
+                    "• Put learners in mixed-ability/differentiated learning groups and provide them with books, pictures, charts, internet sources, and videos on the process of oil and gas extraction for learners to critically explore and discuss in their groups. Guide learners to use the language of the content and respect all ideas.",
+                    "• Provide the groups with a checklist to guide them to focus on fracturing or fracking of fluids in their discussion to build learners' self-confidence."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.1.1.AS.1"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "3.2",
+      "name": "Processes for Living",
+      "sub_strands": [
+        {
+          "code": "3.2.1",
+          "name": "Essentials for Survival",
+          "learning_outcomes": [
+            {
+              "code": "3.2.1.LO.1",
+              "description": "Model the structure of the nervous system and describe the functions of the parts of the nervous system.",
+              "context": "Creativity and innovation: Using their imagination in role-playing the parts and functions of the central nervous system. Digital Literacy: • Learning with videos and internet resources supports the acquisition of digital literacy skills. • Surfing the internet for videos. Collaboration and Communication: Learners acquire collaborative and communication skills during interaction and discussion. GESI: Learners having experienced a science pedagogy that embeds or aligns gender equality and social inclusion and working in an inclusive way, cross-sharing knowledge and understanding among groups and individuals lead them to: • gain respect for individuals of different backgrounds. • be sensitive to the inter-relatedness of the various spheres of life, groups, and individuals. • be aware of their own biases and stereotypes • embrace diversity and practise inclusion. • identify and examine traditional gender roles and stereotypes. SEL: Learners having experienced a science pedagogy that ensures social and emotional learning skills (SELS) and working with each other will: • Provide opportunities for students to work together in groups or with partners. • Provide opportunities for...",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Creativity and Innovation",
+                "Digital Literacy",
+                "GESI",
+                "SEL"
+              ]
+            },
+            {
+              "code": "3.2.1.LO.2",
+              "description": "Demonstrate how movement occurs in parts of the human body.",
+              "context": "Collaboration and Communication: Learners interact in groups to develop collaboration and communication skills. Digital Literacy: Digital literacy is acquired when learners surf the internet in search of information. Global and Local Citizenship: Surfing the internet to gather information helps learners broaden their sphere of knowledge about the subject matter and understanding of their place in the world. Collaboration and Communication: Interactions in class will enable learners to acquire collaboration and communication skills GESI: Learners having experienced a science pedagogy that embeds or aligns gender equality and social inclusion and working in an inclusive way, cross-sharing knowledge and understanding among groups and individuals lead them to: • respect individuals of different opinions. • be sensitive to the inter-relatedness of the various spheres of life, groups, and individuals. • be aware of personal biases and stereotypes • embracing diversity and practising inclusion SEL: Learners having experienced a science pedagogy that ensures social and emotional learning skills (SELS) and working with each other will lead to: • Providing opportunities for learners to...",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Digital Literacy",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, practical, contextualised Core Science instruction combining Talk for Learning, collaborative group work, experiential and inquiry-based activities, indigenous Ghanaian examples, and differentiated/UDL support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Creativity and Innovation",
+              "Digital Literacy",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Embed Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), mixed-sex and mixed-ability collaboration, leadership opportunities for all learners including females and learners with SEN, and shared Ghanaian national core values."
+          },
+          "teaching_resources": [
+            "Models, Videos, books and Pictures of the central nervous system",
+            "Models",
+            "pictures",
+            "books",
+            "videos and the internet show the peripheral nervous system",
+            "Computer/internet, diagrams/video/pictures and drawing paper",
+            "Chart/picture/model of the general structure of the human skeleton",
+            "videos"
+          ],
+          "content_standards": [
+            {
+              "code": "3.2.1.CS.1",
+              "description": "Model and demonstrate understanding of the nervous system, its parts and uses.",
+              "indicators": [
+                {
+                  "code": "3.2.1.LI.1",
+                  "description": "Analyse the central nervous system.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Experiential Learning"
+                  ],
+                  "exemplars": [
+                    "Experiential Learning: Put learners in mixed groups to role-play the parts and functions of the central nervous system using models, videos and pictures."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.2.1.AS.1"
+                  }
+                },
+                {
+                  "code": "3.2.1.LI.2",
+                  "description": "Explain the peripheral nervous system.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Project-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Project-based Learning: Create different task groups and provide for groups the guidelines to work on the peripheral nervous system, such as examining the structure in relation to the functions using various models, pictures, videos, etc. and write reports. In the task groups, provide support to learners to reflect and present their reports."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Project-based Learning: Create different task groups and provide for groups the guidelines to work on the peripheral nervous system, such as examining the structure in relation to the functions using various models, pictures, videos, etc. and write reports. In the task groups, provide support to learners to reflect and present their reports."
+                  ],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "3.2.1.AS.2"
+                  }
+                },
+                {
+                  "code": "3.2.1.LI.3",
+                  "description": "Describe autonomic nervous system.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Collaborative Learning",
+                    "Group Work",
+                    "Differentiated Learning"
+                  ],
+                  "exemplars": [
+                    "Group work/collaborative Learning: In their differentiated learning groups, learners match the structure of neurons to their functions. Support groups to exchange and discuss their matchings and describe the structure and functions of the neuron."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.x.2.1.AS.3"
+                  }
+                },
+                {
+                  "code": "3.2.1.LI.4",
+                  "description": "Discuss the generation and transmission of nerve impulses.",
+                  "core_competencies": [
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Problem-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Problem-Based Learning and Initiating Talk for Learning: • Learners Think-pair and share in same-ability groups the pathways of communication within and between neurons using diagrams/video/pictures/simulation.",
+                    "• In a whole class discussion led by the teacher, guide learners to brainstorm on three of the major neurotransmitters and describe their functions."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.2.1.AS.4"
+                  }
+                }
+              ]
+            },
+            {
+              "code": "3.2.1.CS.2",
+              "description": "Develop an understanding of the relationships between bones, skeleton and muscles and the principles underlying the movement of various parts of the human body.",
+              "indicators": [
+                {
+                  "code": "3.2.1.LI.1",
+                  "description": "Model and discuss the structure of the skeleton and muscles",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Think-Pair-Share",
+                    "Collaborative Learning"
+                  ],
+                  "exemplars": [
+                    "Collaborative Learning: • Learners use think-pair-share in mixed-ability groups to model and describe the structure and functions of the parts of the skeleton. • Learners work in mixed-ability groups to describe the general structure and functions of human muscles and their attachment to skeletons human muscles' general structure and functions and share their ideas with peers using a model, picture or diagram.",
+                    "• Learners use think-pair-share in mixed-ability groups to model and describe the nature of the movement of muscles. Summarise the movement of muscles into categories."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.2.1.AS.1"
+                  }
+                },
+                {
+                  "code": "3.2.1.LI.2",
+                  "description": "Demonstrate and explain the structure and function of the movement of muscle tissues.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Think-Pair-Share"
+                  ],
+                  "exemplars": [
+                    "Initiating Talk for Learning: Let learners think-pair-share using video, pictures, and personal experience to describe how muscles bring about movement in humans. Discuss how challenges arise for human movement and encourage learners to appreciate the diversity in limb."
+                  ],
+                  "nb_alerts": [
+                    "Explain the sliding filament model of muscle."
+                  ],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "3.x.2.1.AS.2"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "3.3",
+      "name": "Vigour Behind Life",
+      "sub_strands": [
+        {
+          "code": "3.3.1",
+          "name": "Powering the Future with Energy Forms",
+          "learning_outcomes": [
+            {
+              "code": "3.3.1.LO.1",
+              "description": "Analyse light energy and its uses in nature.",
+              "context": "Communication and Collaboration: Learners work in groups to share ideas among themselves. Critical thinking and problem solving: Relating concepts of lenses and mirrors to life. e.g., vision, navigating in water bodies, etc. GESI: Learners having experienced a science pedagogy that embeds or aligns gender equality and social inclusion and working in an inclusive way, cross-sharing knowledge and understanding among groups and individuals lead them to: • gain respect for individuals of different backgrounds. • be sensitive to the inter-relatedness of the various spheres of life, groups, and individuals. • be aware of their own biases and stereotypes • embrace diversity and practise inclusion. • identify and challenge traditional gender roles and stereotypes. SEL: Learners having experienced a science pedagogy that ensures social and emotional learning skills (SELS) and working with each other will: • Give learners opportunities to explore how they learn through self-awareness. • Provide opportunities for learners to listen to their peers' opinions and express disagreements in constructive ways through social awareness. • Encourage learners to develop their own strategies for how...",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking and Problem Solving",
+                "Critical Thinking",
+                "Problem Solving",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, practical, contextualised Core Science instruction combining Talk for Learning, collaborative group work, experiential and inquiry-based activities, indigenous Ghanaian examples, and differentiated/UDL support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking and Problem Solving",
+              "Critical Thinking",
+              "Problem Solving",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Embed Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), mixed-sex and mixed-ability collaboration, leadership opportunities for all learners including females and learners with SEN, and shared Ghanaian national core values."
+          },
+          "teaching_resources": [
+            "Pictures",
+            "videos and charts showing the concept of light",
+            "PHET simulations",
+            "Simulations",
+            "Realia of lenses and mirrors",
+            "Videos, charts and models"
+          ],
+          "content_standards": [
+            {
+              "code": "3.3.1.CS.1",
+              "description": "Demonstrate understanding of light energy, its sources and generation.",
+              "indicators": [
+                {
+                  "code": "3.3.1.LI.1",
+                  "description": "Explain the concept of light energy and its uses.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Critical Thinking",
+                    "Problem Solving",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Group Work",
+                    "Differentiated Learning",
+                    "Brainstorming"
+                  ],
+                  "exemplars": [
+                    "Group work: Guide learners to revise through brainstorming (review from B7.4.1.3 in JHS curriculum) in differentiated learning groups, the concept of light energy and discuss the domestic and industrial uses of light."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.3.1.AS.1"
+                  }
+                },
+                {
+                  "code": "3.3.1.LI.2",
+                  "description": "Explore lenses and mirrors in relation to light energy in life.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Critical Thinking",
+                    "Problem Solving",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Diamond Nine",
+                    "Project-Based Learning",
+                    "Collaborative Learning"
+                  ],
+                  "exemplars": [
+                    "Project-based Learning: Let learners work in mixed-ability groups to discuss the types of mirrors and lenses using projects developed from mirrors and lenses.",
+                    "Diamond Nine: Let learners work according to different ability groups or pairs to discuss:",
+                    "1. Snell's law",
+                    "2. Total internal reflection",
+                    "3. Refractive index",
+                    "4. Differences between lasers and fibre optics"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Project-based Learning: Let learners work in mixed-ability groups to discuss the types of mirrors and lenses using projects developed from mirrors and lenses."
+                  ],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.3.1.AS.2"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "3.3.2",
+          "name": "Forces Acting on Substances and Mechanisms",
+          "learning_outcomes": [
+            {
+              "code": "3.3.2.LO.1",
+              "description": "Explain the concept of momentum and its application.",
+              "context": "Communication and Collaboration: Learners develop listening and communication skills as they present their findings for discussion and accept different opinions from their peers. Digital Literacy: Through the use of videos and simulations, learners improve their digital literacy skills. Critical Thinking: by analysing the effects of forces on simple machines. Problem-solving: Learners will apply the knowledge of reducing the effects of friction in simple machines to everyday life. GESI: Learners having experienced a science pedagogy that embeds or aligns gender equality and social inclusion and working in an inclusive way, cross-sharing knowledge and understanding among groups and individuals lead them to: • gain respect for individuals of different backgrounds • be sensitive to the inter-relatedness of the various spheres of life, groups, and individuals. • be aware of their own biases and stereotypes • embrace diversity and practise inclusion • identify and challenge traditional gender roles and stereotypes. SEL: Learners having experienced a science pedagogy that ensures social and emotional learning skills (SELS) and working with each other will lead to: • Building...",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking",
+                "Problem Solving",
+                "Digital Literacy",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, practical, contextualised Core Science instruction combining Talk for Learning, collaborative group work, experiential and inquiry-based activities, indigenous Ghanaian examples, and differentiated/UDL support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking",
+              "Problem Solving",
+              "Digital Literacy",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Embed Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), mixed-sex and mixed-ability collaboration, leadership opportunities for all learners including females and learners with SEN, and shared Ghanaian national core values."
+          },
+          "teaching_resources": [
+            "Charts, pictures, videos, simulations and realia of simple machines",
+            "Simulations/videos, and pictures"
+          ],
+          "content_standards": [
+            {
+              "code": "3.3.2.CS.1",
+              "description": "Recognise the various forms of forces and their effects on motion.",
+              "indicators": [
+                {
+                  "code": "3.3.2.LI.1",
+                  "description": "Identify different types of forces and their daily applications.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "Problem Solving",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Collaborative Learning",
+                    "Concept Mapping"
+                  ],
+                  "exemplars": [
+                    "Collaborative Learning: • Use concept maps to explain different types of forces. • Using 3E learning model, let learners engage, explore and explain the applications of forces.",
+                    "• Engage learners to discuss frictional force its effects and how to reduce it."
+                  ],
+                  "nb_alerts": [
+                    "Emphasise frictional forces, factors influencing fluid friction and increase or decrease of friction."
+                  ],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.3.2.AS.1"
+                  }
+                },
+                {
+                  "code": "3.3.2.LI.2",
+                  "description": "Examine the differences between elastic and inelastic collisions of moving objects.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "Problem Solving",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Inquiry-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Inquiry-based Teaching: • Let learners explore the differences between elastic and inelastic collisions and collision of moving objects. • Learners discuss measures of avoiding collision with moving objects in their mixed-ability groups."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "3.3.2.AS.2"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "3.3.3",
+          "name": "Consumer Electronics",
+          "learning_outcomes": [
+            {
+              "code": "3.3.3.LO.1",
+              "description": "Apply knowledge of electronic circuits to identify careers in electronics.",
+              "context": "Communication and Collaboration: • Learners share ideas among their peers. • Learners develop writing and listening skills from classroom interactions. Digital Literacy: The use of digital devices to give information. Personal development: Learners explain their individual views about their work. Leadership as learners take up the responsibility of sharing their thoughts with their peers. GESI: Learners having experienced a science pedagogy that embeds or aligns gender equality and social inclusion and working in an inclusive way, cross-sharing knowledge and understanding among groups and individuals lead them to: • gain respect for individuals of different backgrounds. • be sensitive to the inter-relatedness of the various spheres of life, groups, and individuals. • be aware of their own biases and stereotypes. • embrace diversity and practise inclusion. • identify and challenge traditional gender roles and stereotypes. SEL: Learners having experienced a science pedagogy that ensures social and emotional learning skills (SELS) and working with each other will lead to: • Working with learners to solve problems to develop responsible decision-making 87 • Creating an environment...",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Digital Literacy",
+                "Leadership",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, practical, contextualised Core Science instruction combining Talk for Learning, collaborative group work, experiential and inquiry-based activities, indigenous Ghanaian examples, and differentiated/UDL support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Digital Literacy",
+              "Leadership",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Embed Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), mixed-sex and mixed-ability collaboration, leadership opportunities for all learners including females and learners with SEN, and shared Ghanaian national core values."
+          },
+          "teaching_resources": [
+            "Mobile phones",
+            "Laptops",
+            "Television",
+            "videos and charts of consumer electronics devices and how they work in relation to electronic circuits",
+            "Resource person"
+          ],
+          "content_standards": [
+            {
+              "code": "3.3.3.CS.1",
+              "description": "Demonstrate knowledge and recognition of selected electronic components and their uses in household electronic devices.",
+              "indicators": [
+                {
+                  "code": "3.3.3.LI.1",
+                  "description": "Discuss consumer electronic devices and their components.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Digital Literacy",
+                    "Leadership",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Experiential Learning",
+                    "Differentiated Learning"
+                  ],
+                  "exemplars": [
+                    "Experiential Learning: Using inclusive and differentiated learning, engage learners to observe pictures, videos and drawings of consumer electronics devices and discuss their components."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "3.3.3.AS.1"
+                  }
+                },
+                {
+                  "code": "3.3.3.LI.2",
+                  "description": "Explore Consumer Electronic careers.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Digital Literacy",
+                    "Leadership",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Inquiry-Based Learning",
+                    "Concept Mapping"
+                  ],
+                  "exemplars": [
+                    "Inquiry-based Teaching: • Let learners explore and explain career opportunities available in the field of consumer electronics. • Assist learners to work in mixed-ability groups to use concept maps to illustrate the importance of consumer electronics and present their findings in class.",
+                    "• Address common misconceptions about electronic components and household appliances."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.3.3.AS.2"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "3.4",
+      "name": "Relationships with the Environment",
+      "sub_strands": [
+        {
+          "code": "3.4.1",
+          "name": "The Human Body and Health",
+          "learning_outcomes": [
+            {
+              "code": "3.4.1.LO.1",
+              "description": "Describe the various features of heredity.",
+              "context": "Collaboration and Communication: skills, accepting constructive feedback, and sharing through group work and accepting constructive feedback as well as sharing of ideas among learners. Digital Literacy skills using the internet to explore information. GESI: Learners having experienced a science pedagogy that embeds or aligns gender equality and social inclusion and working in an inclusive way, cross-sharing knowledge and understanding among groups and individuals lead them to: • gain respect for individuals of different backgrounds. • be sensitive to the inter-relatedness of the various spheres of life, groups, and individuals. • be aware of their own biases and stereotypes. • embrace diversity and practise inclusion. • identify and challenge traditional gender roles and stereotypes. SEL: Learners having experienced a teaching method that ensures social and emotional learning skills (SELS) and working with each other will lead to: Self-awareness: Learners accurately assess their own capabilities and qualities. 90 Self-Management: Learners manage their observations and conclusions from the experiments and discussion. Social Awareness: Learners listen to their peers' opinions and...",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Digital Literacy",
+                "GESI",
+                "SEL"
+              ]
+            },
+            {
+              "code": "3.4.1.LO.2",
+              "description": "Design mind maps and concept maps of some Mendelian crossing to sex determination in humans.",
+              "context": "Personal development: Through individual work based on their interest and abilities, learners enhance their personal development Critical thinking and problem solving: Applying the concept of Mendelian crossing to sex determination will enhance their critical thinking and solve problems skills. Collaboration and Communication: Through group discussion, learners will interact and talk to one another to enhance collaboration and communication skills. GESI: Working with each other in an inclusive way, cross-sharing of knowledge and understanding between and amongst groups and individuals, for instance, leads to: • respecting individuals of different beliefs, religions, and cultures. • being sensitive to the inter-relatedness of the various spheres of life, groups, and individuals. • being aware of personal biases and stereotypes • embracing diversity and practice inclusion. SEL: Learners having experienced a science pedagogy that ensures social and emotional learning skills (SELS) and working with each other will lead to: • Providing opportunities for learners to practise communication skills (e.g., verbalising your message, listening to others. • Encouraging learners to develop...",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking and Problem Solving",
+                "Critical Thinking",
+                "Problem Solving",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, practical, contextualised Core Science instruction combining Talk for Learning, collaborative group work, experiential and inquiry-based activities, indigenous Ghanaian examples, and differentiated/UDL support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Digital Literacy",
+              "GESI",
+              "SEL",
+              "Critical Thinking and Problem Solving",
+              "Critical Thinking",
+              "Problem Solving"
+            ],
+            "inclusion_and_wellbeing": "Embed Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), mixed-sex and mixed-ability collaboration, leadership opportunities for all learners including females and learners with SEN, and shared Ghanaian national core values."
+          },
+          "teaching_resources": [
+            "Pictures and wall charts",
+            "Models and videos",
+            "Computer with modem",
+            "Wall charts",
+            "Books",
+            "Pictures and videos on Mendelian crossing"
+          ],
+          "content_standards": [
+            {
+              "code": "3.4.1.CS.1",
+              "description": "Apply knowledge of human reproduction to understand heredity.",
+              "indicators": [
+                {
+                  "code": "3.4.1.LI.1",
+                  "description": "Discuss heredity using traits observed in humans.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL",
+                    "Critical Thinking and Problem Solving",
+                    "Critical Thinking",
+                    "Problem Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Think-Pair-Share",
+                    "Collaborative Learning"
+                  ],
+                  "exemplars": [
+                    "Collaborative Learning:",
+                    "1. Put learners in mixed-ability groups to review reproduction in humans (from year 2). • Allow learners to discuss, through a whole class session, traits and features that make humans, plants, and animals look similar or different.",
+                    "• Using think-pair-share and guide learners to describe features of hereditary in humans with the aid of pictures, videos and models."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "3.4.1.AS.1"
+                  }
+                },
+                {
+                  "code": "3.4.1.LI.2",
+                  "description": "Discuss hereditary diseases in humans.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL",
+                    "Critical Thinking and Problem Solving",
+                    "Critical Thinking",
+                    "Problem Solving"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Think-Pair-Share"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning and Exploratory Approach: • Using Think-Pair-Share, discuss hereditary traits. • Explore hereditary diseases/disorders: sickle cell, haemophilia, diabetes, cleft lip and palate."
+                  ],
+                  "nb_alerts": [
+                    "Ensure that the language of teaching and interaction is devoid of stereotypes. Encourage learners to share experiences."
+                  ],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.4.1.AS.2"
+                  }
+                }
+              ]
+            },
+            {
+              "code": "3.4.1.CS.2",
+              "description": "Explore and model sex determination in humans",
+              "indicators": [
+                {
+                  "code": "3.4.1.LI.1",
+                  "description": "Draw Mendelian crossings to explain sex determination in humans.",
+                  "core_competencies": [
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Diamond Nine"
+                  ],
+                  "exemplars": [
+                    "Diamond 9 approach: • Using the Diamond 9 Approach, allow learners to discuss their understanding of Mendelian crossing to show sex determination. • Get learners to compare individual drawings with drawings on pictures, videos or charts and critique themselves.",
+                    "• Using videos and pictures, put learners into groups to discuss and draw some Mendelian crossings and explain how this show exemplifies sex determination."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.4.1.AS.1"
+                  }
+                },
+                {
+                  "code": "3.4.1.LI.2",
+                  "description": "Explore selected traits in humans using applications of Mendelian crossing.",
+                  "core_competencies": [
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning: In mixed-ability groups, learners select genes represented by letters of the alphabet and use them to draw Mendelian crossings for the following traits: height, skin colour, baldness, etc."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.4.1.AS.2"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "3.4.2",
+          "name": "Technology in Our Local Industries",
+          "learning_outcomes": [
+            {
+              "code": "3.4.2.LO.1",
+              "description": "Evaluate the scientific processes involved in indigenous texture production and its economic importance.",
+              "context": "• Learners acquire digital literacy skills through the use of cameras and voice recording devices. • Communication and Collaboration skills are acquired through interactions with peers and industry workers. • Critical Thinking: Generation of ideas about the stages involved in gari processing. GESI: Learners having experienced a science pedagogy that embeds or aligns gender equality and social inclusion and working in an inclusive way, cross-sharing knowledge and understanding among groups and individuals lead them to: • gain respect for individuals of different backgrounds. • be sensitive to the inter-relatedness of the various spheres of life, groups, and individuals. • be aware of their own biases and stereotypes. • embrace diversity and practice inclusion. • identify and challenge traditional gender roles and stereotypes. SEL: Learners having experienced a science pedagogy that ensures social and emotional learning skills (SELS) and working with each other will lead to: • Helping expand learners' emotional vocabulary and their abilities to identify physical sensations related to feelings to create self-awareness. • Offering learners opportunities to set goals and work to...",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking",
+                "Digital Literacy",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, practical, contextualised Core Science instruction combining Talk for Learning, collaborative group work, experiential and inquiry-based activities, indigenous Ghanaian examples, and differentiated/UDL support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking",
+              "Digital Literacy",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Embed Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), mixed-sex and mixed-ability collaboration, leadership opportunities for all learners including females and learners with SEN, and shared Ghanaian national core values."
+          },
+          "teaching_resources": [
+            "Camera",
+            "Voice recording device",
+            "Pen",
+            "Notebooks/pads",
+            "Charts and pictures of people at a gari processing site"
+          ],
+          "content_standards": [
+            {
+              "code": "3.4.2.CS.1",
+              "description": "Demonstrate knowledge of the scientific processes involved in gari production.",
+              "indicators": [
+                {
+                  "code": "3.4.2.LI.1",
+                  "description": "Analyse the scientific processes involved in indigenous texture production.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Diamond Nine",
+                    "Experiential Learning",
+                    "Field Trip / Site Visit"
+                  ],
+                  "exemplars": [
+                    "Experiential Learning: • Visit a gari processing site in your locality to get first-hand information on how gari is produced. • Put learners in mixed-sex or mixed-ability groups to discuss their findings from the field trip and write reports. Provide opportunities for learners to actively listen to others' views.",
+                    "• Using diamond 9 discussion, learners enumerate the economic importance of gari and present ideas in class for discussion."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "3.4.2.AS.1"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -133,3 +133,32 @@ export const QUICK_START_STORAGE_KEY = 'genesis_dismissed_quick_start'
 export const choiceFlashStyle = (index = 0) => ({
   '--question-choice-flash-delay': `${Math.max(0, index) * 380}ms`,
 });
+
+export const GHANAIAN_LANGUAGE_DIALECTS = [
+  { value: 'asante_twi', label: 'Asante Twi', hint: 'Uses ɛ/Ɛ and ɔ/Ɔ' },
+  { value: 'akuapem_twi', label: 'Akuapem Twi', hint: 'Uses ɛ/Ɛ and ɔ/Ɔ' },
+  { value: 'fante', label: 'Fante (Mfantse)', hint: 'Uses ɛ/Ɛ and ɔ/Ɔ' },
+  { value: 'ewe', label: 'Ewe (Eʋegbe)', hint: 'Uses ɖ, ɛ, ƒ, ɣ, ŋ, ɔ, ʋ' },
+  { value: 'ga', label: 'Ga', hint: 'Uses ɛ/Ɛ, ŋ/Ŋ, and ɔ/Ɔ' },
+];
+
+const GHANAIAN_LANGUAGE_KEYWORD_RE = /\b(?:ghanaian language and culture|ghanaian languages|ghanaian language|asante twi|akuapem twi|mfantse|eʋegbe|dangme|dagbani|gonja|kasem|nzema|dagaare|kusaal|fante|akan|twi|ewe|ga)\b/i;
+
+export function isGhanaianLanguageSubject(subjectName = '') {
+  return GHANAIAN_LANGUAGE_KEYWORD_RE.test(String(subjectName || '').trim());
+}
+
+export function inferGhanaianLanguageDialect(subjectName = '') {
+  const normalized = String(subjectName || '').trim().toLowerCase();
+  if (!normalized) return '';
+  if (normalized.includes('asante twi') || normalized.includes('ashanti twi')) return 'asante_twi';
+  if (normalized.includes('akuapem twi') || normalized.includes('akwapem twi')) return 'akuapem_twi';
+  if (/\b(?:fante|mfantse)\b/i.test(normalized)) return 'fante';
+  if (/\b(?:ewe|eʋegbe)\b/i.test(normalized)) return 'ewe';
+  if (/\bga\b/i.test(normalized)) return 'ga';
+  return '';
+}
+
+export function getGhanaianDialectLabel(value = '') {
+  return GHANAIAN_LANGUAGE_DIALECTS.find((item) => item.value === value)?.label || '';
+}

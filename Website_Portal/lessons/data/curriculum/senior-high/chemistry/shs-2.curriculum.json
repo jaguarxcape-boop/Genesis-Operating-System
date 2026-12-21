@@ -1,0 +1,1533 @@
+{
+  "subject": "Chemistry",
+  "subject_code": "CHEM",
+  "level": "SHS 2",
+  "level_code": "SHS2",
+  "country": "Ghana",
+  "subject_type": "elective",
+  "programmes": [
+    "science",
+    "agricultural-science",
+    "home-economics",
+    "technical",
+    "stem"
+  ],
+  "curriculum_framework": "NaCCA 2023",
+  "source": {
+    "title": "Chemistry Curriculum for Secondary Education (SHS 1-3)",
+    "publisher": "National Council for Curriculum and Assessment (NaCCA), Ministry of Education, Ghana",
+    "year": 2023,
+    "reference": "September 2023 edition, Year 2 sections (PDF pp. 62-92); source supplied by the user."
+  },
+  "curriculum_context": {
+    "scope": "Elective Chemistry for Senior High School Years 1-3 under the NaCCA 2023 standards-based curriculum. Offered across flexible pathways including Science, Agricultural Science, Home Economics, Technical, and STEM.",
+    "philosophy": "All learners can engage in an exciting and fascinating learning experience in Chemistry, with inquiry and experimental skills and competencies for transition to further studies, lifelong learning or the world of work.",
+    "vision": "Learners who exhibit competencies in the critical evaluation of scientific and technological development, capable of developing products, processes in chemistry and related fields as well as further studies.",
+    "goal": "The Senior High School Chemistry curriculum develops learners' ability to creatively think and understand complex phenomena, productively engage in explanation, justification and reasoning that are supported with scientific evidence, as well as contribute to the success of the economy.",
+    "contextual_issues": "Addresses inadequate laboratory infrastructure, equipment and chemicals; fear of glassware breakages; \"chemophobia\" around chemical hazards; gender stereotypes in laboratory work and group projects; linguistic barriers with abstract concepts; chemical misconceptions arising from everyday terms (e.g., reduction, compound); abstractness of atomic/molecular models; weak linkage to everyday life and industry; unmet needs of learners with impairments or diverse learning styles; and system inequity from prior maths/physics prerequisites (such as calculus, indices, and logarithms in chemical kinetics).",
+    "rationale": "Chemistry is the study of matter, its properties and the transformations it undergoes through interactions. It enables learners to apply chemical models, reactions and processes to address 21st-century challenges including pollution, rusting, bush fires, global warming, flooding, food insecurity and energy shortages. Organised into three strands: Physical Chemistry (Matter and its Properties, Equilibria), Systematic Chemistry of the Elements (Periodicity, Bonding), and Chemistry of Carbon Compounds (Characterisation of Organic Compounds, Organic Functional Groups).",
+    "approach": [
+      "Standards-based progression across SHS 1-3 aligned to the Common Core Programme and flexible pathways.",
+      "Learner-centred, inquiry- and experiment-driven instruction integrating Collaborative Learning, Experiential Learning, Problem-Based, Project-Based, Talk for Learning, and Digital/Virtual Laboratory simulations.",
+      "Universal Design for Learning (UDL): multiple means of engagement, representation, and action/expression.",
+      "Embeds 21st-century skills, GESI, SEL, laboratory safety, and shared Ghanaian core values."
+    ],
+    "pedagogical_approaches": [
+      "Experiential Learning",
+      "Collaborative Learning / Group Work",
+      "Talk for Learning (Initiating, Building on What Others Say, Managing, Structuring)",
+      "Think-Pair-Share",
+      "Problem-Based Learning",
+      "Project-Based Learning",
+      "Inquiry-Based Learning",
+      "Digital Learning / Virtual Laboratory Simulations",
+      "Diamond Nine",
+      "Flipped Classroom",
+      "Concept Mapping",
+      "Universal Design for Learning (UDL)"
+    ],
+    "assessment": {
+      "approach": "Aligned with the National Pre-Tertiary Learning and Assessment Framework and Secondary Education Assessment Guide (SEAG): Assessment as Learning (AaL), Assessment for Learning (AfL), and Assessment of Learning (AoL), combining Revised Bloom's Taxonomy for instructional design with Webb's Depth of Knowledge (DoK) for assessment tasks.",
+      "depth_of_knowledge": [
+        "Level 1 Recall",
+        "Level 2 Skills of conceptual understanding",
+        "Level 3 Strategic reasoning",
+        "Level 4 Extended critical thinking and reasoning"
+      ],
+      "bloom_dok_mapping": [
+        "DoK Level 1 (Recall and Reproduction): Remembering, Understanding, Application, Analysis and Creation",
+        "DoK Level 2 (Basic Skills and Concepts): Understanding, Application, Analysis and Creation",
+        "DoK Level 3 (Strategic Thinking): Understanding, Application, Analysis, Evaluation and Creation",
+        "DoK Level 4 (Extended Reasoning): Understanding, Application, Analysis, Evaluation and Creation"
+      ]
+    },
+    "source_extraction_audit": {
+      "scope_and_sequence_reported": {
+        "content_standards": 8,
+        "learning_outcomes": 9,
+        "indicators": 29
+      },
+      "extracted_counts": {
+        "strands": 3,
+        "sub_strands": 6,
+        "content_standards": 8,
+        "learning_outcomes": 9,
+        "indicators": 29,
+        "teaching_resource_items": 105,
+        "nb_alerts": 3,
+        "projects": 1,
+        "assessment_tasks": 0,
+        "indicators_with_primary_dok": 29
+      },
+      "notes": [
+        "Scope & Sequence table (printed p. 21, PDF p. 23) reports Year 2: 8 CS, 9 LO, 29 LI (8+9+4+2+1+5=29); matches extracted counts.",
+        "Stripped standalone bold TLR section headers (MATERIALS, WEBSITES, CHARTS) and merged TLR blocks across all content standards in each sub-strand.",
+        "Cleaned chemical formula/ion superscripts and subscripts (CO₃²⁻, HCO₃⁻, NO₃⁻, H₂O₂, Na₂CO₃, sp³d², [Ni(CN)₄]²⁻, KMnO₄, LiAlH₄, etc.).",
+        "Excluded LO footnote markers (³, ⁴ Gender Equality / Socio-Emotional Learning) from content fields."
+      ]
+    }
+  },
+  "strands": [
+    {
+      "code": "2.1",
+      "name": "Physical Chemistry",
+      "sub_strands": [
+        {
+          "code": "2.1.1",
+          "name": "Matter and its Properties",
+          "learning_outcomes": [
+            {
+              "code": "2.1.1.LO.1",
+              "description": "Describe the different energy changes that occur as a result of reorganization of atoms.",
+              "context": "Communication and Collaboration: • Discussion of the meaning of enthalpy changes and uses of their values. • Sharing of ideas, planning, designing and performing experiment together. • Sharing ideas, and applying Hess’ Law. • Sharing ideas on differences between bond energy and bond dissociation energy. Critical Thinking and Problem Solving: • Use mathematical thinking skills to solve problems involving enthalpy changes. • Using mathematical thinking skills to calculate enthalpy changes and evaluate the experiment • Using mathematical thinking skills to calculate enthalpy of reaction • Using mathematical thinking skills to calculate enthalpy changes Creativity and Innovation: • Designing hot/cold packs. • Constructing energy cycles and Born-Haber cycles. Digital Learning: Watching video to reinforce concepts. Personal Development: Learners develop the skills necessary to conduct research and sustain this throughout their lives as they undertake various tasks. GESI: • Respect individuals of different backgrounds as learners share ideas, plan, design and perform experiment together. • Accept diversity and practice inclusion as learners collaborate and communicate scientific...",
+              "core_competencies": [
+                "Critical Thinking and Problem-Solving",
+                "Creativity and Innovation",
+                "Communication and Collaboration",
+                "GESI",
+                "SEL"
+              ]
+            },
+            {
+              "code": "2.1.1.LO.2",
+              "description": "Use the concept of chemical kinetics to explain that chemical reactions proceed at different rates depending on their conditions and design experiment to investigate these conditions.",
+              "context": "Communication and Collaboration: • Sharing ideas on rate of reaction • Sharing ideas, planning, and designing and perform experiment to investigate factors that affect the rate of reaction • Sharing ideas on rate constant, sketching and analyzing order of reactions Critical Thinking and Problem Solving: • Deducing the suitable method of monitoring reaction to determine the rate. • Analysing experimental results and evaluating experiment and give practical application of concepts. • Learners will apply the theory to explain effects of the factors • Deducing rate expressions, analyse graphs and calculate half- life Digital Learning: • Using virtual learning to perform suitable experimental procedure or may watch video to reinforce concept. • Learners watch video/use simulation to reinforce concepts. • Watching video on rate law and order of reaction • Watching video on rate law and order of reaction. Creativity and Innovation: Learners will role-play collision theory. GESI: • Appreciate individuals of different backgrounds as learners collaborate and share ideas on rate of reaction. • Interrogate their stereotypes and biases as they plan, design and perform experiments to...",
+              "core_competencies": [
+                "Critical Thinking and Problem-Solving",
+                "Creativity and Innovation",
+                "Communication and Collaboration",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, inquiry- and experiment-driven Chemistry instruction combining collaborative group work, experiential lab activities, Talk for Learning, problem- and project-based tasks, virtual labs/simulations, and differentiated/UDL support.",
+            "core_competencies": [
+              "Critical Thinking and Problem-Solving",
+              "Creativity and Innovation",
+              "Communication and Collaboration",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), laboratory safety, respect for diverse views, equity, and shared Ghanaian core values across all classroom activities."
+          },
+          "teaching_resources": [
+            "Worksheets: for drawing and labelling enthalpy profile diagram.",
+            "Worksheets for supporting calculation of standard enthalpy changes.",
+            "Worksheets with task on applying Hess’ law to calculate enthalpy of reaction.",
+            "Calculator",
+            "Hot water",
+            "Hydrochloric acid",
+            "Sodium hydroxide pellets",
+            "Thermometer",
+            "Copper sulphate",
+            "Zinc powder",
+            "Virtual lab on calorimetry",
+            "Use of gas syringe",
+            "Chemical balance",
+            "Calcium chloride",
+            "Probe",
+            "Beakers (100ml and 400ml)",
+            "Ammonium chloride",
+            "Calorimetry setup",
+            "Conical flask",
+            "Beakers",
+            "Marble chips",
+            "Kits for sulphur-clock experiment",
+            "Kits for investigating effect of catalyst on decomposition of H₂O₂",
+            "Graph sheets",
+            "Khan Academy videos: khanacademy.org"
+          ],
+          "content_standards": [
+            {
+              "code": "2.1.1.CS.1",
+              "description": "Demonstrate knowledge and understanding that energy changes occur in chemical reactions as a result of reorganization of atoms at different rates.",
+              "indicators": [
+                {
+                  "code": "2.1.1.LI.1",
+                  "description": "Explain the various standard enthalpy changes that occur and carry out calculations to determine them.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Collaborative Learning",
+                    "Activity-Based Learning",
+                    "Demonstration"
+                  ],
+                  "exemplars": [
+                    "Demonstration: Use hot water in a bottle to demonstrate and come out with the meaning of the terms chemical system, surrounding and distinguish between open, closed and isolated systems",
+                    "Collaborative Learning: • In small-mixed ability groups, (a). Discuss the meaning of chemical energy, enthalpy and enthalpy changes during chemical reaction. (b). Explain that chemical reactions are accompanied by enthalpy changes that can be exothermic or endothermic and give examples.",
+                    "• Watch video to reinforce the concept of endothermic and exothermic reactions.",
+                    "Activity-Based Learning: • Draw a simple enthalpy profile diagram to show endothermic and exothermic reactions. • Explain the following terms: standard enthalpy change of reaction, standard enthalpy change of formation, standard enthalpy change of combustion, standard enthalpy change of neutralization, standard enthalpy of solution and hydration.",
+                    "• Carry out calculations to determine their value and discuss their importance."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.1.1.AS.1"
+                  }
+                },
+                {
+                  "code": "2.1.1.LI.2",
+                  "description": "Determine the various enthalpy changes as well as the calorific value of common foods and fuels used in everyday life through calorimetry.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Inquiry-Based Learning",
+                    "Digital Learning",
+                    "Virtual Laboratory / Simulation"
+                  ],
+                  "exemplars": [
+                    "Inquiry-based learning: • In small mixed-ability groups, design and carry out circus experiments to determine c. Enthalpy change of combustion of alcohols and food substances, such as maize or groundnut. d. Enthalpy of neutralization of acid and base (HCl and NaOH)-enthalpy of solution (NH₄Cl and CaCl₂ solutes). e. Enthalpy of solution (Zn and CuSO₄ solutes)",
+                    "• Use the relationship, ΔH = mcΔT to calculate enthalpy changes from the experimental results. • Interpret the results and evaluate the experiment.",
+                    "Digital Learning: Watch video or use virtual laboratory to reinforce the measurement of energy content of food and fuels."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.1.1.AS.2"
+                  }
+                },
+                {
+                  "code": "2.1.1.LI.3",
+                  "description": "Explain Hess's law of constant heat summation and apply it to construct energy cycle diagrams as well as calculate relevant enthalpy changes.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Inquiry-Based Learning",
+                    "Digital Learning",
+                    "Activity-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Activity-Based Learning: State Hess’ law and apply it to construct simple energy cycle diagrams.",
+                    "Inquiry-Based Learning: • Carry out calculations involving-determination of enthalpy changes that cannot be found by direct experiment using thermochemical equations, energy cycles and given data. Examples: Enthalpy change of reaction from enthalpy change of combustion and enthalpy change of formation.",
+                    "• Use Born-Haber cycle to determine ionization energy and electron affinity, lattice energy, dissociation energy, atomization energy, sublimation energy, etc.",
+                    "Digital Learning: Watch videos to reinforce concept."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.1.1.AS.3"
+                  }
+                },
+                {
+                  "code": "2.1.1.LI.4",
+                  "description": "Explain bond energy and apply it to determine endothermic and exothermic reactions.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Think-Pair-Share",
+                    "Activity-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning Approach: Using think-pair-share approach, distinguish between bond dissociation energy and bond energy",
+                    "Activity-Based Learning: • Calculate the enthalpy change of reaction from bond energy values. • Discuss bond energy as a measure of energy content hence, bond strength. • Discuss that the amount of energy released per unit mass is a factor in choosing fuel used at home, transport and industry."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.1.1.AS.4"
+                  }
+                },
+                {
+                  "code": "2.1.1.LI.5",
+                  "description": "Explain the term rate of reaction and describe the suitable experimental procedures for measuring rates of reactions.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Think-Pair-Share",
+                    "Collaborative Learning",
+                    "Virtual Laboratory / Simulation"
+                  ],
+                  "exemplars": [
+                    "Collaborative Learning Approach: Using think-pair-share approach, discuss and explain the term rate of reaction and determine ways of expressing the rate (initial rate, average rate and instantaneous rate).",
+                    "Inquiry-Based Approach: In small mixed-ability group, discuss suitable methods or use virtual laboratory to determine suitable procedures for measuring rates of reaction. Examples colour change, changes in volume of gas evolved, formation of precipitate, change in mass, appearance, and disappearance of product etc."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.1.1.AS.5"
+                  }
+                },
+                {
+                  "code": "2.1.1.LI.6",
+                  "description": "Perform experiments to investigate the factors that affect the rate of reaction and analyse the data from the rate experiments.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Experiential Learning"
+                  ],
+                  "exemplars": [
+                    "Experiential Learning: • In small mixed-ability groups and using circus activities, design, and perform experiments to investigate the effect of the following on rate of reaction: a. Change in concentration (using gas syringe to measure the volume of CO₂ from HCl and CaCO₃ reaction with time). b. Changes in surface area (using balance to measure loss of mass or using gas syringe to measure volume of CO₂ produced from HCl and CaCO₃ reaction with time). c. Changes in temperature or concentration with respect to time (Sulphur-clock experiment). d. Catalyst (using gas syringe to measure the volume of oxygen gas produced from decomposition of...",
+                    "Talk for Learning: • In small mixed-ability and mixed-gender groups where applicable, analyse the experimental data and graphs of reactions and deduce patterns and hence the effect of the parameters on the rate of reaction. • Discuss practical applications of each outcome on everyday life (Example, surface area and safety of grain mill factories, why a glowing splint rekindles when it is put in a bottle of oxygen gas, why smoking is forbidden in areas where bottled oxygen is in use, burning of charcoal, the use of antioxidants as competitive inhibitors to preserve food etc.)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.1.1.AS.6"
+                  }
+                },
+                {
+                  "code": "2.1.1.LI.7",
+                  "description": "Describe the collision theory and use it to explain qualitatively, the effects of the factors that affect the rate of reaction.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Collaborative Learning",
+                    "Brainstorming",
+                    "Activity-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Collaborative Learning: • In a class session, brainstorm on the interactions occurring in a chemical reacting system and describe the collision theory. • Highlight the main points of the collision theory.",
+                    "Activity-Based Learning: • Role-play to simulate the collision theory. • Predict and explain using the collision theory, the qualitative effect of each factor on the rate of reaction. • Sketch and use the Maxwell-Boltzmann energy distribution curve to explain the effect of temperature change and catalyst on the rate of reactions."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.1.1.AS.7"
+                  }
+                },
+                {
+                  "code": "2.1.1.LI.8",
+                  "description": "Construct rate equations from experimental data, analyze graphs to deduce the order of reactions and solve problems involving the rate expression.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Think-Pair-Share",
+                    "Problem-Solving Approach",
+                    "Collaborative Learning",
+                    "Brainstorming"
+                  ],
+                  "exemplars": [
+                    "Collaborative Learning: • In mixed gender group where applicable, distinguish between the terms rate constant and order of reaction with respect to a particular reactant and overall order of reaction. • Brainstorm to come out with definition of rate determining step.",
+                    "Problem Solving Approach: • Deduce the rate expression for a reaction from experimental data. i.e., r=k[A]x[B]y • Using think-pair-share approach, sketch graphical representation for zero, first and second order reactions. • Use mathematical skills to solve problems involving the rate of reaction, including half-life of a reaction from first order and its significance as well as using half-life to predict the order of reaction."
+                  ],
+                  "nb_alerts": [
+                    "Calculations involving the Arrhenius equation and its interpretations are beyond the scope of this curriculum."
+                  ],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.1.1.AS.8"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "2.1.2",
+          "name": "Equilibria",
+          "learning_outcomes": [
+            {
+              "code": "2.1.2.LO.1",
+              "description": "Explain that dynamic equilibrium is attained when the rates of the forward and backward reactions are equal and this principle has industrial applications.",
+              "context": "Communication and Collaboration: Communicating ideas to establish the relationship between the equilibrium constant and the concentration of chemical entities in a chemical reaction. Critical Thinking and Problem Solving: • Thinking through to explain reversible processes. • Using the Le Chatelier's principle as the basis to predict the direction of a chemical reaction based on the type of stress that is imposed. • Using the Le Chatelier's principle as the basis to discuss how chemists increase their yields in the Haber and Contact processes. • Thinking through the idea of mass action to deduce an expression for equilibrium constant GESI: • Respect individuals of different backgrounds as they share ideas to establish the relationship between the equilibrium constant and concentration of the chemical entities in a reaction. • Embrace diversity and practice inclusion as learners think critically and solve problems. • Interrogate their stereotypes and biases about gender as they discuss how Chemists increase their yields in the Haber and Contact process. SEL: • To work together in groups to establish the relationship between the equilibrium constant and the concentration of...",
+              "core_competencies": [
+                "Critical Thinking and Problem-Solving",
+                "Communication and Collaboration",
+                "GESI",
+                "SEL"
+              ]
+            },
+            {
+              "code": "2.1.2.LO.2",
+              "description": "Apply your knowledge in acids and bases to classify and describe substances as acids and bases as well as determine the concentration of analyte through titration.",
+              "context": "Communication and Collaboration: • Working in groups and sharing ideas while brainstorming. • Learners will communicate their observations of the physical properties of acids and bases. • Learners will work in groups to explore the properties of acids and bases. • Learners will communicate their findings in the circus activity verbally and in written form. • Learners will investigate the strength of acids and bases in groups around the various stations of the circus activity. • Working in mixed-ability groups to undertake experiments. • Learners discuss the various types of salts. Critical Thinking and Problem-Solving Skills: • Learners will predict the strength of the acid or base used as the electrolyte based on the brightness of the bulb lit. • Learners brainstorm to differentiate among the different types of salts. • Determining concentration of an analyte, percentage purity of an impure sample, percentage of water of crystallization in a hydrated salt and relative atomic mass. Digital Literacy: Making online investigations and watching videos on reversible and irreversible reactions. Personal Development: Working individually to identify and write down the conditions that...",
+              "core_competencies": [
+                "Critical Thinking and Problem-Solving",
+                "Communication and Collaboration",
+                "Digital Literacy",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, inquiry- and experiment-driven Chemistry instruction combining collaborative group work, experiential lab activities, Talk for Learning, problem- and project-based tasks, virtual labs/simulations, and differentiated/UDL support.",
+            "core_competencies": [
+              "Critical Thinking and Problem-Solving",
+              "Communication and Collaboration",
+              "GESI",
+              "SEL",
+              "Digital Literacy"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), laboratory safety, respect for diverse views, equity, and shared Ghanaian core values across all classroom activities."
+          },
+          "teaching_resources": [
+            "Video on the topic.",
+            "Worksheet containing tables to be completed on the equilibrium factors.",
+            "Worksheet with scaffolding strategies in Kc, Kp and Ksp",
+            "Chart of the production line of the Haber and Contact processes.",
+            "Chart of processes that are reversible",
+            "Worksheets with illustrative examples of Arrhenius, Bronsted-Lowry and Lewis acids and bases for Learners to identify",
+            "Fruits",
+            "Vegetables",
+            "Common acids (HCl, HNO₃, H₂SO₄, CH₃COOH, H₂CO₃",
+            "Bases",
+            "Universal indicator with pH colour chart",
+            "Litmus papers",
+            "Ammonium compound (e.g., ammonium chloride)",
+            "Bases: NaOH(aq), KOH(aq), Ca(OH)₂, NH₃",
+            "Zinc chips, iron filings, magnesium ribbon",
+            "pH meter",
+            "A simple electric circuit with electric bulb/ lamp, beakers, wire, key/switch",
+            "Mixture of Na₂CO₃ and NaHCO₃",
+            "Methyl orange and phenolphthalein indicators",
+            "Burette",
+            "Pipette",
+            "Conical flask",
+            "Droppers",
+            "Retort stand and clamp",
+            "Pipette filler",
+            "White tile",
+            "Wash bottle with distilled water",
+            "Calculator"
+          ],
+          "content_standards": [
+            {
+              "code": "2.1.2.CS.1",
+              "description": "Demonstrate understanding that a balance of opposing reactions occur in chemical equilibrium systems to attain equilibrium and this principle is applied in chemical industrial processes.",
+              "indicators": [
+                {
+                  "code": "2.1.2.LI.1",
+                  "description": "Explain the terms reversible and irreversible reactions and dynamic equilibrium. Participatory Learning:",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL",
+                    "Digital Literacy"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "• Explain what reversible reactions are after watching a short video of reversible and irreversible reactions and apply them to physical, chemical, biological and environmental processes. • Use graphical method to explain the concept of dynamic equilibrium.",
+                    "Exploratory Learning: Conduct an experiment on the reversible reaction between anhydrous copper (II) tetraoxosulphate (VI) and water or any other workable reagent."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.1.2.AS.1"
+                  }
+                },
+                {
+                  "code": "2.1.2.LI.2",
+                  "description": "State Le Chatelier’s Principle and apply it to deduce qualitatively, the effects of various factors on the positions of equilibrium and on the value of the equilibrium constant.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL",
+                    "Digital Literacy"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Activity-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning Approach: • Identify the factors that affect chemical equilibrium and use Le Chatelier's principle to predict the direction of the shifting from various possible stress (these should include changes in concentration, temperature, pressure, volume and catalyst) on a system at equilibrium",
+                    "• In groups discuss and predict the effect of each of the factors on the position of equilibrium as well as the equilibrium constant.",
+                    "Activity-Based Learning: Individually, identify and write down a set of conditions that will optimize a desired outcome of a reaction, such as a product."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.1.2.AS.2"
+                  }
+                },
+                {
+                  "code": "2.1.2.LI.3",
+                  "description": "Apply the concepts of equilibrium and rates to industrial processes (Haber and Contact Process).",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL",
+                    "Digital Literacy"
+                  ],
+                  "subject_specific_practices": [
+                    "Collaborative Learning"
+                  ],
+                  "exemplars": [
+                    "Exploratory Approach: Investigate from the Internet and other sources about how Le Chatelier's principle is applied in industrial processes.",
+                    "Collaborative Learning: Give group presentations on how Chemists carry out reactions economically to get the highest yields in the shortest possible time using the Haber and Contact processes in the production of ammonia and sulphuric acid."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.1.2.AS.3"
+                  }
+                },
+                {
+                  "code": "2.1.2.LI.4",
+                  "description": "Deduce expressions for equilibrium constants in terms of concentrations and partial pressures and perform relevant calculations from appropriate data.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL",
+                    "Digital Literacy"
+                  ],
+                  "subject_specific_practices": [
+                    "Think-Pair-Share",
+                    "Activity-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Activity-Based Learning: • In mixed-ability groups, deduce expression for equilibrium constant using the law of mass action. • Using the think-pair-share approach, explain the significance of the equilibrium constant. • Perform calculations to determine equilibrium concentrations or partial pressures and equilibrium constant using experimental data and the initial quantities of reactants.",
+                    "• Establish the relationship between Kp and Kc using the ideal gas equation. • Perform calculations involving Ksp of sparingly soluble salts."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.1.2.AS.4"
+                  }
+                }
+              ]
+            },
+            {
+              "code": "2.1.2.CS.2",
+              "description": "Demonstrate knowledge and understanding of the concepts and properties of acids and bases to classify substances as well as determine concentration of analysis through titration.",
+              "indicators": [
+                {
+                  "code": "2.1.2.LI.1",
+                  "description": "Explain Arrhenius, Bronsted-Lowry and Lewis concepts of acids and bases.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL",
+                    "Digital Literacy"
+                  ],
+                  "subject_specific_practices": [
+                    "Collaborative Learning",
+                    "Brainstorming",
+                    "Activity-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Collaborative Learning: With the aid of charts or videos, brainstorm to find answers to the following tasks: • Arrhenius theory of acids and bases and give their strengths and limitations • Bronsted-Lowry theory of acids and bases and give their strengths and limitations.",
+                    "• Types of Bronsted-Lowry acids (simple acids, oxoacids and hydrated cations) and bases. • Lewis theory of Acids and Bases and give their strengths and limitations.",
+                    "Activity-Based Learning: • Deduce the conjugate acid-base pairs in a given acid-base reaction. • Classify household chemical, fruits, vegetables etc as acids or bases • Watch video to reinforce the concepts."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.1.2.AS.1"
+                  }
+                },
+                {
+                  "code": "2.1.2.LI.2",
+                  "description": "Describe the physical and chemical properties of acids and bases.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL",
+                    "Digital Literacy"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Experiential Learning",
+                    "Virtual Laboratory / Simulation"
+                  ],
+                  "exemplars": [
+                    "Exploratory Learning: In small mixed ability groups, • Explore using virtual laboratory or simulation or simple activities, the physical properties of acids and bases under the following headings: pH, feel, behaviour in indicators (including litmus paper)",
+                    "Experiential Learning: • Undertake experiments on acids such as: a) Reaction with metals like Zn, Fe and Mg. b) Reaction with bases (Neutralization). c) Reaction with trioxocarbonate(IV), (CO₃²⁻) or hydrogentrioxocarbonate(IV), (HCO₃⁻) d) Reaction with basic oxides.",
+                    "• Undertake experiments on bases such as: a. Reaction with acidic oxides. b. Reaction with ammonium salts to liberate ammonia gas c. Reaction with acids.",
+                    "Talk for Learning: Discuss application of neutralization in treating insect bites, stomach indigestion, treating soil and lake acidity."
+                  ],
+                  "nb_alerts": [
+                    "No chemicals should be tasted in the laboratory."
+                  ],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "2.1.2.AS.2"
+                  }
+                },
+                {
+                  "code": "2.1.2.LI.3",
+                  "description": "Distinguish between strong and weak acids, strong and weak bases in terms of the extent of dissociation, rate of reaction, electrical conductivity, pH value in aqueous solution and enthalpy change of neutralization value.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL",
+                    "Digital Literacy"
+                  ],
+                  "subject_specific_practices": [
+                    "Inquiry-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Inquiry-Based Learning: • Explain qualitatively, the differences between weak and strong acids and weak and strong bases in terms of dissociation. • Using a circus activity, investigate acid or base strengths based on the following methods: a. Conductivity measurement or using the acids or bases as electrolyte with electric bulb in a circuit. b. pH measurement using a pH meter or universal indicator method. c. Use of heat of neutralisation value.",
+                    "• Discuss basicity of acids and relate it to the strength of acids."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "2.1.2.AS.3"
+                  }
+                },
+                {
+                  "code": "2.1.2.LI.4",
+                  "description": "Explain the meaning of salt and classify salts.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL",
+                    "Digital Literacy"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Experiential Learning",
+                    "Brainstorming"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning: • Brainstorm to come out with the meaning of salt. • Differentiate among normal, acidic, basic, double, complex, hydrated, deliquescent, hygroscopic and efflorescent salts with examples.",
+                    "Experiential Learning: • In small mixed-ability groups, undertake experiments to prepare soluble and insoluble salts. • Discuss various uses of salts in everyday life. Field trip or Excursion: Take an industrial trip to a salt mining site to identify the processes involved in their operations."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.1.2.AS.4"
+                  }
+                },
+                {
+                  "code": "2.1.2.LI.5",
+                  "description": "Determine the quantity of analyte in a solution using acid-base titration.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL",
+                    "Digital Literacy"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Exploratory Learning: Perform titrations and use the data obtained to determine the concentration of an analyte in a solution. The titrations include: a. Simple acid-base titrations for determining percentage purity, percentage of water of crystallization in a hydrated salt, relative atomic mass. b. Back or Indirect titration. c. Double-indicator titration."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.1.2.AS.5"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "2.2",
+      "name": "Systematic Chemistry of the Elements",
+      "sub_strands": [
+        {
+          "code": "2.2.1",
+          "name": "Periodicity",
+          "learning_outcomes": [
+            {
+              "code": "2.2.1.LO.1",
+              "description": "Predict and describe the trends of chemical and physical properties of elements and their compounds in the periodic table.",
+              "context": "Collaboration and Communication and Critical Thinking: • Brainstorming to come out with the physical and chemical properties of the period 3 elements. • Watching a video on the reactivity of the elements to re- enforce the concept by searching on YouTube. • Using their mathematical thinking skills to plot graphs from data. From the graphs, deduce periodic trends in properties of the period 3 elements. • Brainstorming to come out with the physical and chemical properties of the period 3 compounds. Problem-Solving Skills: • Writing chemical equations on worksheets to show chemical reactions of the compounds. • Investigating the thermal stabilities of the specified carbonates by conducting heat tests on them. GESI: • Embrace diversity and practice inclusion as learners collaborate and think critically. • Examine and dispel misconceptions/myths about gender and disabilities as diverse groups are supported with scaffold worksheets to write chemical equations. • Interrogate their stereotypes and biases as they investigate the thermal stabilities of carbonates and nitrates SEL: Provide opportunities for learners to evaluate their own work on writing chemical equations National Core...",
+              "core_competencies": [
+                "Critical Thinking and Problem-Solving",
+                "Communication and Collaboration",
+                "GESI",
+                "SEL"
+              ]
+            },
+            {
+              "code": "2.2.1.LO.2",
+              "description": "Predict and describe the physical and chemical properties of the halogens as well as their uses in everyday life.",
+              "context": "Critical Thinking and Problem Solving: • Learners think critically and communicate as they discuss variations and anomalies in physical properties of the halogens. • Learners think critically as they discuss electron configurations and variable oxidation states of the halogens and link them to their chemical properties. • Learners brainstorm to deduce the differences in the reactivity of the halogens based on their electrode potential. Communication and Collaboration: • Learners communicate as they dialogue in pairs to explain the chemical basis for the uses of the reactions of halogens in everyday life. • Learners collaborate as they work in mixed-ability groups. • Learners communicate and think critically as they engage in discourse and write balanced chemical equations. • Demonstrations and carrying out investigations make learners creative. Digital Learning: Learners practice digital learning by watching a video on the reaction of the halogens with water. GESI: • Embrace diversity and practice inclusion as they communicate to explore the uses of the reactions of halogens in everyday life. • Interrogate their stereotypes and biases about gender as they deduce the differences...",
+              "core_competencies": [
+                "Critical Thinking and Problem-Solving",
+                "Communication and Collaboration",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, inquiry- and experiment-driven Chemistry instruction combining collaborative group work, experiential lab activities, Talk for Learning, problem- and project-based tasks, virtual labs/simulations, and differentiated/UDL support.",
+            "core_competencies": [
+              "Critical Thinking and Problem-Solving",
+              "Communication and Collaboration",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), laboratory safety, respect for diverse views, equity, and shared Ghanaian core values across all classroom activities."
+          },
+          "teaching_resources": [
+            "ICT tools",
+            "Textbooks",
+            "Graph sheets to plot given data",
+            "Worksheets",
+            "Samples of the carbonates and nitrates of Li, Na, K, Mg and Ca",
+            "Source of heat",
+            "Lime water",
+            "Delivery tube",
+            "Test tubes",
+            "Test tube holder",
+            "Periodic table showing atomic numbers, electron configuration of the elements as well as their fixed or variable oxidation states",
+            "KOH",
+            "NaOH",
+            "Bleach solution",
+            "Water",
+            "A piece of stained cloth"
+          ],
+          "content_standards": [
+            {
+              "code": "2.2.1.CS.1",
+              "description": "Demonstrate understanding of the regular patterns of chemical and physical properties of elements and their compounds in the periodic table.",
+              "indicators": [
+                {
+                  "code": "2.2.1.LI.1",
+                  "description": "Describe the patterns in physical and chemical properties of the period 3 elements.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Problem-Based Learning",
+                    "Digital Learning"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning: With the aid of charts, videos or books, discuss trends in the properties of period 3 elements including: a. Metallic property, b. Physical properties (density, melting point and boiling point, hardness). c. Chemical properties (reaction with some common reagents, example, water, acids, alkalis air or oxygen, chlorine)",
+                    "Digital Learning: Research on the internet or watch videos on the reactions of period 3 elements.",
+                    "Problem-Based Learning: Plot a graph of physical properties from given data and use it to deduce trends in physical properties of the elements in period 3."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "2.2.1.AS.1"
+                  }
+                },
+                {
+                  "code": "2.2.1.LI.2",
+                  "description": "Describe the patterns in physical and chemical properties of compound (hydrides, oxides, hydroxides and chlorides) of period 3 elements.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Think-Pair-Share",
+                    "Experiential Learning",
+                    "Collaborative Learning"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning Approach: Using think-pair-share approach, predict and describe the physical properties of the compounds of the period three elements. a. Hydrides: structure and bonding, acid-base characteristics, their reaction with water and air. b. Oxides: structure and bonding, acid-base characteristics, hydrolytic behaviour and solubility in water. c. Hydroxides: types, structure and bonding, acid-base characteristics. d. Chlorides: types, structure and bonding, acid base characteristics, reaction in water and air.",
+                    "Collaborative Learning: • In small groups, discuss the thermal stability of carbonates (CO₃²⁻) and nitrates (NO₃⁻) of period two and three elements to include Li, K and Ca and account for their differences. • Write chemical equations to show how the compounds decompose on heating.",
+                    "Experiential Learning: • Perform simple experiments to compare the thermal stabilities of Na₂CO₃, K₂CO₃ and CaCO₃. • Test for any gas that evolves. • Write balanced chemical equations of the reactions that take place."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.2.1.AS.2"
+                  }
+                }
+              ]
+            },
+            {
+              "code": "2.2.1.CS.2",
+              "description": "Demonstrate knowledge and understanding of the pattern of the physical and chemical properties of the halogens as well as their uses.",
+              "indicators": [
+                {
+                  "code": "2.2.1.LI.1",
+                  "description": "Explain the physical and chemical properties of the halogens (Group 17 elements).",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Collaborative Learning",
+                    "Digital Learning"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning Approach: • In mixed-ability groups, discuss the variations in the physical properties of the halogens under the following headings: a. Physical State b. Melting and Boiling points c. Bond energies • Discuss any anomalies in the bond energies.",
+                    "Collaborative Learning: • In mixed-ability groups, discuss the electron configurations and the exhibition of variable oxidation states of the halogens. • Discuss the similarities in chemical nature of the halogens. • Deduce the differences in the reactivity of the halogens based on their standard electrode potential values.",
+                    "• Use the following reactions for your discussions: a. Halogens with halide ions (displacement reactions). b. Halide ions with silver ions (precipitation reactions).",
+                    "Digital Learning: • In mixed-ability groups, watch videos and discuss the reagents, conditions and products formed when the halogens react with water and alkalis. • Write balanced chemical equations to show how the reactions occur."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.2.1.AS.1"
+                  }
+                },
+                {
+                  "code": "2.2.1.LI.2",
+                  "description": "Describe the reaction of halide salts and explain the differences in acid strength of the hydrogen halides as well as the uses of the halogens.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Think-Pair-Share",
+                    "Collaborative Learning"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning Approach: Using think-pair-share approach, • Explain the differences in reducing power of the halides. • Write chemical equations to illustrate the various reactions of halides salts with concentrated tetraoxosulphate (VI) acid.",
+                    "Collaborative Learning: In mixed-ability groups: • Discuss the acid strengths of hydrogen halides under the following headings: a. Relative bond strengths of HX, where X is F, Cl, Br and I. b. Ka values of HX • Discuss the thermal stability of the halogen halides in terms of their bond energies.",
+                    "• Explain the chemical basis for the uses of the reactions of halogens in everyday life under the following headings: a. Purification of water for drinking b. The use bleach to oxidise dyes and other coloured molecules c. Disinfecting toilets d. Use of halogenated hydrocarbons as solvents, refrigerants and in aerosols"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "2.2.1.AS.2"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "2.2.2",
+          "name": "Bonding",
+          "learning_outcomes": [
+            {
+              "code": "2.2.2.LO.1",
+              "description": "Describe the structure, chemical bonding and properties of molecular compounds.",
+              "context": "Critical Thinking and Problem Solving: • Using the molecular models to predict the shape of molecules. • Use diagrams to explain the formation of hybrid orbitals Communication and Collaboration: • Learners will work together in using the molecular models. • Learners will brainstorm to come out with the uses of diamond and graphite. • Work in small mixed-ability groups to discuss formation of orbitals. GESI: • Respect individuals of different backgrounds as they critically think and solve problems. • Practice inclusion and accept diverse opinions as they work together and use the molecular models. • Examine and dispel misconceptions/myths about gender and disabilities as they use diagrams to explain the formation of hybrid orbitals. SEL: To work together in groups to use molecular models in predicting the shape of molecules. National Core Values: Tolerance",
+              "core_competencies": [
+                "Critical Thinking and Problem-Solving",
+                "Communication and Collaboration",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, inquiry- and experiment-driven Chemistry instruction combining collaborative group work, experiential lab activities, Talk for Learning, problem- and project-based tasks, virtual labs/simulations, and differentiated/UDL support.",
+            "core_competencies": [
+              "Critical Thinking and Problem-Solving",
+              "Communication and Collaboration",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), laboratory safety, respect for diverse views, equity, and shared Ghanaian core values across all classroom activities."
+          },
+          "teaching_resources": [
+            "Molecular models",
+            "Toothpick",
+            "Modelling clay",
+            "Ball and stick models",
+            "Coloured balloon",
+            "Worksheets with orbital diagram",
+            "Balloons of different colours",
+            "Thread",
+            "Periodic table",
+            "Chart containing diagrams of molecular orbitals",
+            "Chart of the Lewis dot structures"
+          ],
+          "content_standards": [
+            {
+              "code": "2.2.2.CS.1",
+              "description": "Demonstrate knowledge and understanding of the role of modelling, evidence and theory in explaining the structure, bonding as well as properties of molecular compounds",
+              "indicators": [
+                {
+                  "code": "2.2.2.LI.1",
+                  "description": "Predict the shape and bond angles for species and distinguish between sigma and pi bonds.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Collaborative Learning"
+                  ],
+                  "exemplars": [
+                    "Collaborative Learning Approach: • Use electronegativity values to predict the relative polarity of bonds. • Predict the shape and bond angles for species with 4, 3, and 2 negative charge centres on the central atom using the Valence shell electron pair repulsion (VSEPR) theory.",
+                    "• Predict whether or not a molecule is polar from its molecular shape and bond polarities",
+                    "Talk for Learning: • Discuss in a small mixed-ability group, how orbital overlap of two atoms results in the formation of molecular orbital. • Describe and distinguish between sigma and pi bonds."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "2.2.2.AS.1"
+                  }
+                },
+                {
+                  "code": "2.2.2.LI.2",
+                  "description": "Explain hybridization and relate it to various structures.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Collaborative Learning",
+                    "Activity-Based Learning",
+                    "Diamond Nine"
+                  ],
+                  "exemplars": [
+                    "Collaborative Learning Approach: • Engage in a teacher led discussion on hybridization as the mixing of atomic orbitals of different energy and shape to obtain a set of new orbitals of equivalent energy and shape. • Explain the characteristics of hybrid orbitals.",
+                    "Activity-Based Learning: Working in pairs, use molecular models to identify and explain the various types of hybridization (sp, sp², sp³, sp³d, sp³d² and dsp²)",
+                    "Collaborative Learning: In small mixed ability groups, • Identify and explain the relationship between the Lewis dot structures and hybrid orbitals • Use the orbital diagram configuration to explain the formation of (sp, sp², sp³, sp³d, sp³d² and dsp²) hybrid orbitals and model it with the molecular orbitals models.",
+                    "• Predict shape and bond angles of molecules (CH₄, BeCl₂, BCl₃, NH₃, H₂O, PCl₅, SF₆, [Ni(CN)₄]²⁻) based on the hybrid orbitals of the central atom. Home Task: Research through the Internet, books or other sources to: • Describe and compare the structure and bonding in diamond and graphite using molecular models.",
+                    "• Come out with the uses of diamond and graphite based on their structures. • Describe structure and bonding of silicon (IV) oxide."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.2.2.AS.2"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "2.3",
+      "name": "Chemistry of Carbon Compounds",
+      "sub_strands": [
+        {
+          "code": "2.3.1",
+          "name": "Characterisation of Organic Compounds",
+          "learning_outcomes": [
+            {
+              "code": "2.3.1.LO.1",
+              "description": "Describe sigma and pi bonds of carbon compounds and explain their structure and bonding.",
+              "context": "Communication and Collaboration: Sharing ideas on the use of molecular model to construct multiple bonds. Creativity and Innovation: Manipulating models to represent multiple bonds. GESI: • Embrace diversity and practice inclusion as they share ideas on the use of molecular models to construct multiple bonds. • Examine and dispel misconceptions/myths about gender and disabilities as they manipulate models to represent multiple bonds. SEL: To work together in groups to share ideas in using molecular models to construct multiple bonds. National Core Values: Tolerance",
+              "core_competencies": [
+                "Creativity and Innovation",
+                "Communication and Collaboration",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, inquiry- and experiment-driven Chemistry instruction combining collaborative group work, experiential lab activities, Talk for Learning, problem- and project-based tasks, virtual labs/simulations, and differentiated/UDL support.",
+            "core_competencies": [
+              "Creativity and Innovation",
+              "Communication and Collaboration",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), laboratory safety, respect for diverse views, equity, and shared Ghanaian core values across all classroom activities."
+          },
+          "teaching_resources": [
+            "Molecular models",
+            "Worksheet on task on pi bond formation",
+            "Toothpicks and modelling clay",
+            "Khan Academy videos: khanacademy.org"
+          ],
+          "content_standards": [
+            {
+              "code": "2.3.1.CS.1",
+              "description": "Demonstrate knowledge and understanding of multiple bonds and use it to account for the structure of compounds.",
+              "indicators": [
+                {
+                  "code": "2.3.1.LI.1",
+                  "description": "Apply the concept of hybridization to explain sigma and pi bond of organic compounds and explain their structure and bonding.",
+                  "core_competencies": [
+                    "Creativity and Innovation",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Inquiry-Based Learning",
+                    "Brainstorming"
+                  ],
+                  "exemplars": [
+                    "Exploratory Learning: • In small mixed-ability groups, use molecular models to construct carbon-carbon double bond and carbon-carbon triple bond. • Use the models constructed to describe how carbon-carbon double bond and carbon- carbon triple bond are formed.",
+                    "Inquiry-Based Learning: With the aid of relevant videos, charts or pictures brainstorm to come out with the formation of pi and sigma bonds in unsaturated hydrocarbons either through the liner/co-axial or lateral/sideway overlap of orbitals."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.3.1.AS.1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "2.3.2",
+          "name": "Organic Functional Groups",
+          "learning_outcomes": [
+            {
+              "code": "2.3.2.LO.1",
+              "description": "Explain the source, structure, nomenclature, properties, uses of the various classes of organic compounds and the test for their functional groups.",
+              "context": "Communication and Collaboration: Sharing ideas on generating members of alkane series, applying IUPAC rules and discussing properties and uses of alkanes. Critical Thinking and Problem Solving: • Applying ideas on toxicity and environmental effects of products of reactions of alkanes. • Applying ideas on alkanols as biofuel on energy sustainability Digital Learning: Watch video to reinforce concept Creativity and Innovation: Designing alcohol breathalyser GESI: • Respect individuals of different backgrounds as they share ideas and apply IUPAC rules to name compounds, discuss properties and uses of alkanes. • Interrogate their stereotypes and biases about gender as they apply their ideas on toxicity and environmental effects of product of reactions of alkanes. • Examine and dispel misconceptions about gender and disabilities as they design alcohol breathalyser. SEL: To work together in groups to apply IUPAC rules in naming alkanes. National Core Values: • Tolerance • Discipline • Honesty • Integrity",
+              "core_competencies": [
+                "Critical Thinking and Problem-Solving",
+                "Creativity and Innovation",
+                "Communication and Collaboration",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, inquiry- and experiment-driven Chemistry instruction combining collaborative group work, experiential lab activities, Talk for Learning, problem- and project-based tasks, virtual labs/simulations, and differentiated/UDL support.",
+            "core_competencies": [
+              "Critical Thinking and Problem-Solving",
+              "Creativity and Innovation",
+              "Communication and Collaboration",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), laboratory safety, respect for diverse views, equity, and shared Ghanaian core values across all classroom activities."
+          },
+          "teaching_resources": [
+            "Molecular models",
+            "Video of greenhouse effect, toxicity of CO, acid rain",
+            "Worksheets with task on naming, isomer, and properties",
+            "Worksheets with tasks on naming, isomers, properties, uses of alkenes",
+            "Video of preparation of ethyne",
+            "Worksheets with tasks on naming, isomers, properties, uses of alkynes",
+            "Materials to design alcohol breath analyser Kit for esterification reactions",
+            "Na, NaHCO₃, PCl₅, C₂H₅OH, LiAlH₄",
+            "Worksheets on reactions of benzene",
+            "Virtual lab/video on laboratory and reactions of alkanoic acids",
+            "Virtual lab/video on laboratory and industrial preparation of alcohol",
+            "Virtual labs on preparation of alkene, test for alkenes",
+            "Virtual lab on preparation of alkynes",
+            "Khan Academy videos: khanacademy.org",
+            "Charts on homologous series of alkanes, fractionating column",
+            "Charts on uses of alkynes",
+            "Charts on uses of alkenes",
+            "Chart on uses of benzene",
+            "Chart on classes of alcohols, uses of alkanols",
+            "Chart on uses of alkanoic acids",
+            "Chart on molecular orbital theory of benzene"
+          ],
+          "content_standards": [
+            {
+              "code": "2.3.2.CS.1",
+              "description": "Demonstrate knowledge and understanding of source, structure, nomenclature, properties and uses of organic compounds as well as the characteristic test for their functional groups.",
+              "indicators": [
+                {
+                  "code": "2.3.2.LI.1",
+                  "description": "Explain the nomenclature, structure, properties and everyday uses of alkanes.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Collaborative Learning",
+                    "Inquiry-Based Learning",
+                    "Activity-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Activity-Based Learning: Prior to the lesson, find out about the general formula, properties and nomenclature of alkanes and other hydrocarbons.",
+                    "Talk for Learning: • In a whole class discussion, talk about organic reactants (saturated, unsaturated compounds, electrophiles, nucleophiles, free radicals), types of organic reactions, factors that affect organic reactions, homolytic and heterolytic fission, functional groups and isomerism (chain, position, functional group, geometrical isomerism)",
+                    "• Generate the formulae and structure of the first 10 members of the alkanes series using their general molecular formula.",
+                    "Activity-Based Learning: • Model each isomer of alkane (C4 and C5). • Apply IUPAC rules to name straight chain (C1 – C10) and branched chain alkanes up to C6.",
+                    "Inquiry-Based Learning: • Investigate the physical properties of alkanes such as melting points, boiling points, density, volatility and solubility. • Explain the low reactivity of alkanes in terms of bond enthalpies and bond polarity. • Describe using equations, complete and incomplete combustion reactions of alkanes and discuss the effect of their products to the environment (greenhouse effect and global warming), release of CO and the use of catalytic converter to minimize the pollution.",
+                    "Collaborative Learning: • Discuss the effect of other products of burning fuel (formation of acid rain). • Describe using equations, the reactions of methane with chlorine. Discuss the effect of the product (CFCs) on ozone layer. • Discuss free radical mechanism of the reaction of methane and chlorine.",
+                    "• Discuss cracking and reformation of alkanes. • Discuss the uses of alkanes. (i.e., Uses of the various petroleum fractions obtained from fractional distillation of crude oil)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.3.2.AS.1"
+                  }
+                },
+                {
+                  "code": "2.3.2.LI.2",
+                  "description": "Explain the nomenclature, structure, properties of alkenes and alkynes.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Think-Pair-Share",
+                    "Experiential Learning",
+                    "Collaborative Learning",
+                    "Activity-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Collaborative Learning Approach: Using think-pair-share, • Generate the formulae and structure of the first six alkenes series using their general molecular formula.",
+                    "Activity-Based Learning • Model each isomer of alkene (C4 and C5). • Apply IUPAC rules to name alkenes up to C6 (straight chain and branched chain). • Design a mind map to show the sources, the laboratory preparation and physical properties of alkenes • Write chemical equations to illustrate the reactions of symmetrical and unsymmetrical alkenes with: a. Hydrogen b. Halogens c. Steam d. Hydrogen halides e. KMnO₄",
+                    "Experiential Learning: Distinguish between alkanes and alkenes using bromine water or bromine in tetrachloromethane.",
+                    "Initiating Talk for Learning: • Outline the economic importance of the reactions of alkenes (production of margarine and alcohol). • Watch video to reinforce the concepts taught.",
+                    "Collaborative Learning Approach: • Generate the formulae and structure of the first six alkynes in their homologous series using their general molecular formula. • Determine structure of the isomers of C4 and C5 • Discuss the acidity of terminal alkynes and distinguish them chemically from non-terminal alkynes.",
+                    "• Describe the preparation of ethyne, • Write chemical equations to illustrate reactions of terminal and non-terminal reaction with a) Hydrogen, b) Halogen c) Hydrogen halide • Discuss the use of ethyne in welding (combustion reactions of alkynes) • Watching video to reinforce the concepts taught."
+                  ],
+                  "nb_alerts": [
+                    "Use Markornikov's rule for the unsymmetrical alkenes."
+                  ],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.3.2.AS.2"
+                  }
+                },
+                {
+                  "code": "2.3.2.LI.3",
+                  "description": "Describe the structure, bonding, properties of benzene and its uses in everyday life.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Collaborative Learning",
+                    "Inquiry-Based Learning",
+                    "Digital Learning",
+                    "Virtual Laboratory / Simulation",
+                    "Concept Mapping"
+                  ],
+                  "exemplars": [
+                    "Collaborative Learning Approach: In small groups, describe the structure, stability and bonding of Benzene (Kekule, resonance and molecular orbital theories).",
+                    "Digital Learning: Watch videos or use virtual laboratory to investigate and identify patterns of substitution reactions of benzene with halogens, conc. HNO₃, conc. H₂SO₄, alkyl halide and acyl halide.",
+                    "Inquiry-Based Learning: • Discuss addition reactions of benzene with hydrogen and Halogens. • Use concept map to summarise the reactions of benzene. • Discuss the importance of benzene in everyday life."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "2.3.2.AS.3"
+                  }
+                },
+                {
+                  "code": "2.3.2.LI.4",
+                  "description": "Explain the structure, nomenclature, preparation, properties and uses of alkanols as well as their characteristics test.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Think-Pair-Share",
+                    "Experiential Learning",
+                    "Project-Based Learning",
+                    "Collaborative Learning",
+                    "Virtual Laboratory / Simulation",
+                    "Activity-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Collaborative Learning Approach: • Through think-pair-share approach, generate the formulae of alkanols up to C6. • Describe the classes and isomers of alkanols. • Apply IUPAC rules to name Alkanols up to C6 and their isomers.",
+                    "Experiential Learning: • Prepare alkanols in the laboratory. • Compare and contract the preparation of ethanol by fermentation and hydration and discuss the physical properties of alkanols.",
+                    "Activity-Based Learning: • Watch video or use virtual laboratory to investigate or write the following reactions of alkanols; dehydration, esterification, substitution (reaction with phosphorus trihalides), metals, oxidation of primary and secondary alkanols, iodoform reaction and Lucas reaction.",
+                    "• Describe some synthetic pathways involving alkanols • Discuss the use of ethanol at home, hospital, pharmaceutical industries and research work in Chemistry and related science laboratories.",
+                    "Project-Based Learning: • In a small mixed-ability group, plan and design alcohol breath analyser using potassium dichromate. (STEM application) • Discuss energy efficiency by evaluating the advantages and disadvantages of biofuels."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Project-Based Learning: • In a small mixed-ability group, plan and design alcohol breath analyser using potassium dichromate. (STEM application) • Discuss energy efficiency by evaluating the advantages and disadvantages of biofuels."
+                  ],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.3.2.AS.4"
+                  }
+                },
+                {
+                  "code": "2.3.2.LI.5",
+                  "description": "Explain the structure, nomenclature, preparation, properties and uses of alkanoic acids as well as their characteristic test.",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Creativity and Innovation",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Experiential Learning",
+                    "Collaborative Learning",
+                    "Virtual Laboratory / Simulation"
+                  ],
+                  "exemplars": [
+                    "Collaborative Learning Approach: • Generate members of alkanoic acids (carboxylic acids) up to C6. • Apply IUPAC rules to name alkanoic acids up to C6 and their isomers. • Write chemical equations for the production of alkanoic acids (i.e., from primary alkanols, alkanals, alkyl benzene).",
+                    "• Discuss the biological way of producing ethanoic acid from acid fermentation. • Discuss the physical properties of alkanoic acids (solubility in water, boiling point, melting point, density, volatility). • Account for the acidity of alkanoic acids and state the factors that affect their acidity.",
+                    "Exploratory Learning: Plan and carry out simple test tube experiments or watch videos or use virtual laboratory to investigate the reactions of alkanoic acids with the following substances: Na, NaOH, NaHCO₃, Na₂CO₃, NH₃, ROH, LiAlH₄",
+                    "Experiential Learning: • Conduct an experiment to test for alkanoic acids through the reaction with alkanols to produce esters. • Talk about other ways of testing for the presence of alkanoic acids.",
+                    "Initiating Talk for Learning: • Describe some synthetic pathways of alkanoic acids. • Describe some uses of alkanoic acids (manufacture of synthetic flavouring, nylon, food preservatives, vinegar, terylene, brighteners)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.3.2.AS.5"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

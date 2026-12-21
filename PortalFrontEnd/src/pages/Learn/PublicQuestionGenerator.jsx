@@ -19,6 +19,7 @@ import {
 import {
   ACTIVE_BATCH_KEY, CORE_SUBJECTS, DEPARTMENTS, SINGLE_STAGES, STORAGE_KEY,
   SAMPLE_TOPIC_TARGET, QUICK_START_STORAGE_KEY, DEFAULT_BLOOM_LEVELS, normalizeBloomLevels,
+  isGhanaianLanguageSubject, inferGhanaianLanguageDialect,
 } from './QuestionGenerator/constants';
 import { useQuestionGeneratorNav } from './QuestionGenerator/useQuestionGeneratorNav';
 import QuestionProgressNav from './QuestionGenerator/QuestionProgressNav';
@@ -121,6 +122,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   });
   const [uploadedSource, setUploadedSource] = useState(null);
   const [focusNote, setFocusNote] = useState('');
+  const [languageDialect, setLanguageDialect] = useState('');
   const [singleStage, setSingleStage] = useState(() => {
     try {
       const search = new URLSearchParams(window.location.search);
@@ -230,6 +232,17 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   const [historySummaries, setHistorySummaries] = useState([]);
   const [historyLoading, setHistoryLoading] = useState(true);
   const historyInitRef = useRef(false);
+
+  useEffect(() => {
+    if (!isGhanaianLanguageSubject(subject)) {
+      setLanguageDialect('');
+      return;
+    }
+    const inferred = inferGhanaianLanguageDialect(subject);
+    if (inferred) {
+      setLanguageDialect(inferred);
+    }
+  }, [subject]);
 
   const [showQuickStart, setShowQuickStart] = useState(() => {
     try {
@@ -581,6 +594,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
       if (saved.question_format) {
         changeQuestionFormat(saved.question_format);
       }
+      setLanguageDialect(saved.language_dialect || '');
 
       if (isIndicator) {
         setMode('single');
@@ -1396,6 +1410,10 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     const requestDifficulty = recovery ? (recovery.difficulty || batch?.difficulty_level || difficulty) : difficulty;
     const requestPartLayout = recovery ? (batch?.part_layout || partLayout) : partLayout;
     const requestSubquestionCount = recovery ? (batch?.subquestion_count ?? resolvedSubquestionCount) : resolvedSubquestionCount;
+    const requestSubject = recovery ? (batch?.subject || subject) : subject;
+    const requestDialect = isGhanaianLanguageSubject(requestSubject)
+      ? (recovery ? (batch?.language_dialect || languageDialect) : languageDialect)
+      : '';
     if (recovery && !recovery.sourceMaterial && (!recoveryIndicators?.length || !requestedQuantity)) return;
     const safeQuantity = Math.min(Math.max(1, requestedQuantity || 1), 40);
     generationInFlightRef.current = true;
@@ -1434,6 +1452,9 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
                   : { indicators: selectedIndicators.map((item) => item.id) }),
           quantity: safeQuantity, bloom_level: requestBloom, bloom_levels: requestBloomLevels, difficulty_level: requestDifficulty,
           question_format: (recovery?.scope === 'uploaded_material' || mode === 'upload') ? 'multiple_choice' : requestFormat,
+          ...(isGhanaianLanguageSubject(requestSubject) && requestDialect
+            ? { language_dialect: requestDialect }
+            : {}),
           ...((recovery?.scope !== 'uploaded_material' && mode !== 'upload') && requestFormat === 'multiple_choice' && /\bmath/i.test((recovery ? (batch?.subject || subject) : subject) || '')
             ? { learner_visuals: true }
             : {}),
@@ -1492,6 +1513,10 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
         selectedIndicators: recovery ? (recovery.isSingle ? [] : (recoveryIndicators || batch?.selectedIndicators || selectedIndicators)) : selectedIndicators,
         subject: recovery ? (batch?.subject || subject) : subject,
         level: recovery ? (batch?.level || level) : level,
+        language_dialect: data.language_dialect || requestDialect || '',
+        language_review_required: Boolean(
+          data.language_review_required || isGhanaianLanguageSubject(requestSubject)
+        ),
         quantity: recovery?.append ? (batch?.quantity ?? safeQuantity) : safeQuantity,
         bloom_level: requestBloom,
         bloom_levels: requestBloomLevels,
@@ -1821,6 +1846,9 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             bloomValid={bloomValid}
             difficulty={difficulty}
             setDifficulty={setDifficulty}
+            subject={subject}
+            languageDialect={languageDialect}
+            setLanguageDialect={setLanguageDialect}
             playSelect={playSelect}
             isSampleActive={isSampleActive}
             onResetTopic={handleResetSampleTopic}
@@ -1859,6 +1887,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             setBloom={setBloom}
             difficulty={difficulty}
             setDifficulty={setDifficulty}
+            languageDialect={languageDialect}
             quantityValid={quantityValid}
             subquestionPatternValid={subquestionPatternValid}
             generationOptionsValid={generationOptionsValid}

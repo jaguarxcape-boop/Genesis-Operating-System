@@ -95,6 +95,11 @@ class CurriculumSubjectOffering(models.Model):
         blank=True,
         related_name='subject_offerings',
     )
+    programmes = models.ManyToManyField(
+        CurriculumProgramme,
+        blank=True,
+        related_name='multi_subject_offerings',
+    )
     subject_type = models.CharField(
         max_length=12,
         choices=SUBJECT_TYPE_CHOICES,
@@ -113,7 +118,7 @@ class CurriculumSubjectOffering(models.Model):
         ordering = ['level__name', 'subject__name', 'programme__name']
         constraints = [
             models.UniqueConstraint(
-                fields=['subject', 'level'],
+                fields=['subject', 'level', 'subject_type'],
                 condition=Q(programme__isnull=True),
                 name='unique_shared_curriculum_offering',
             ),
@@ -125,14 +130,24 @@ class CurriculumSubjectOffering(models.Model):
             models.CheckConstraint(
                 condition=(
                     Q(subject_type='core', programme__isnull=True)
-                    | Q(subject_type='elective', programme__isnull=False)
+                    | Q(subject_type='elective')
                 ),
                 name='curriculum_offering_type_matches_programme',
             ),
         ]
 
+    def programme_names(self):
+        """Returns ordered names of linked programmes (uses prefetched cache)."""
+        if not self.pk:
+            return [self.programme.name] if self.programme_id else []
+        names = [p.name for p in self.programmes.all()]
+        if not names and self.programme_id:
+            names = [self.programme.name]
+        return names
+
     def __str__(self):
-        programme = self.programme.name if self.programme_id else 'All programmes'
+        names = self.programme_names()
+        programme = ', '.join(names) if names else 'All programmes'
         return f'{self.level} {self.subject} ({self.get_subject_type_display()}: {programme})'
 
 

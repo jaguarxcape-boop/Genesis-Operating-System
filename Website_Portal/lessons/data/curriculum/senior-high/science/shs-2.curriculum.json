@@ -1,0 +1,1158 @@
+{
+  "subject": "Science",
+  "subject_code": "SCI",
+  "level": "SHS 2",
+  "level_code": "SHS2",
+  "country": "Ghana",
+  "subject_type": "core",
+  "curriculum_framework": "NaCCA 2023",
+  "source": {
+    "title": "General Science Curriculum for Secondary Education (SHS 1-3)",
+    "publisher": "National Council for Curriculum and Assessment (NaCCA), Ministry of Education, Ghana",
+    "year": 2023,
+    "reference": "September 2023 edition, Year 2 sections (printed pp. 62-86; PDF pp. 64-88); source supplied by the user."
+  },
+  "curriculum_context": {
+    "scope": "Core General Science curriculum for all Senior High School Years 1-3 learners under the NaCCA September 2023 standards-based curriculum. Equips every SHS learner across all pathways with foundational scientific literacy, process skills, and practical understanding across four strands: Exploring Materials, Processes for Living, Vigour Behind Life, and Relationships with the Environment.",
+    "philosophy": "The next generation of learners can be empowered to acquire scientific knowledge and develop science process skills in scientific concepts through 21st Century Skills and Competencies that create opportunities that leverage practical activities in a learner-centred environment to make Science functional, leading to Glocal relevance.",
+    "vision": "A learner equipped with scientific knowledge through 21st Century Skills and Competencies who understands and applies scientific principles, solving daily scientific problems in an increasingly complex society.",
+    "goal": "Create and nurture a 21st Century generation of critical-thinking, self-motivated learners who appreciate their environment and self and apply 21st Century skills in solving Glocal scientific problems: nurture curiosity and interest in Science; develop simple enquiry and problem-solving skills; acquire scientific knowledge, process skills and 21st Century skills; integrate and apply knowledge; become familiar with the basic language of Science; recognise social, ethical, economic, environmental, political and technological implications of Science; develop responsible citizenship and commitment to personal and community health; and prepare for further studies and future careers.",
+    "contextual_issues": "Addresses key challenges in Ghanaian SHS Core Science including the need to enact honesty, critical thinking, problem-solving, creativity, collaboration and communication; science misconceptions and superstitious beliefs (such as the perception that only gifted students can study Science); poor Core Science results at WASSCE; limited integration of indigenous knowledge/practices and contextualised language; and limited awareness of the scientific consequences of environmental degradation, climate change, and associated health impacts.",
+    "rationale": "Scientific principles and techniques are utilised in daily life. Quality Core Science instruction enables learners to comprehend everyday scientific phenomena, builds the foundation for higher-level science and science-related studies and the world of work, and promotes sustainable development while embedding fundamental knowledge, skills, attitudes, and Gender Equality and Social Inclusion (GESI).",
+    "approach": [
+      "Standards-based progression across SHS 1-3 aligned with the National Pre-Tertiary Education Curriculum Framework (NPTECF) and flexible pathways.",
+      "Learner-centred, practical, contextualised instruction integrating indigenous knowledge and everyday Ghanaian examples.",
+      "Active pedagogies including Talk for Learning, Experiential, Inquiry-Based, Problem-Based, Project-Based, Collaborative, 3E (Engage-Explore-Explain), and differentiated/UDL instruction.",
+      "Embeds 21st-century skills, ICT/digital literacy, GESI, SEL, and shared Ghanaian national core values."
+    ],
+    "pedagogical_approaches": [
+      "Experiential Learning",
+      "Problem-Based Learning",
+      "Project-Based Learning",
+      "Talk for Learning",
+      "Think-Pair-Share",
+      "Diamond Nine",
+      "Group Work / Collaborative Learning",
+      "Inquiry-Based Learning",
+      "Guided Learning / Guided Discovery",
+      "3E Approach (Engage, Explore, Explain)",
+      "Differentiated Learning and Scaffolding",
+      "Concept Mapping",
+      "Universal Design for Learning (UDL)"
+    ],
+    "assessment": {
+      "approach": "Aligned with the National Pre-Tertiary Learning and Assessment Framework (NPLAF) and Secondary Education Assessment Guide (SEAG): Assessment as Learning (AaL), Assessment for Learning (AfL), and Assessment of Learning (AoL), combining Revised Bloom's Taxonomy for instructional design with Webb's Depth of Knowledge (DoK) for assessment tasks.",
+      "depth_of_knowledge": [
+        "Level 1 Recall",
+        "Level 2 Skills of conceptual understanding",
+        "Level 3 Strategic reasoning",
+        "Level 4 Extended critical thinking and reasoning"
+      ],
+      "bloom_dok_mapping": [
+        "DoK Level 1 (Recall and Reproduction): Remembering, Understanding, Application, Analysis and Creation",
+        "DoK Level 2 (Basic Skills and Concepts): Understanding, Application, Analysis and Creation",
+        "DoK Level 3 (Strategic Thinking): Understanding, Application, Analysis, Evaluation and Creation",
+        "DoK Level 4 (Extended Reasoning): Understanding, Application, Analysis, Evaluation and Creation"
+      ]
+    },
+    "source_extraction_audit": {
+      "scope_and_sequence_reported": {
+        "content_standards": 8,
+        "learning_outcomes": 8,
+        "indicators": 18
+      },
+      "extracted_counts": {
+        "strands": 4,
+        "sub_strands": 7,
+        "content_standards": 8,
+        "learning_outcomes": 8,
+        "indicators": 18,
+        "teaching_resource_items": 69,
+        "nb_alerts": 2,
+        "projects": 4,
+        "assessment_tasks": 2,
+        "indicators_with_primary_dok": 18
+      },
+      "notes": [
+        "Extracted counts match Scope & Sequence (printed p. 22; PDF p. 24) exactly: 8 CS, 8 LO, and 18 LI.",
+        "No printed CS/LI/AS code typos found in Year 2.",
+        "Extracted 2 NB/NOTE alerts verbatim under 2.3.1.LI.1 and 2.3.3.LI.2.",
+        "Multi-column Teaching and Learning Resources continuations (PDF pp. 67, 76) parsed cleanly via vertical rule sub-column boundaries."
+      ]
+    }
+  },
+  "strands": [
+    {
+      "code": "2.1",
+      "name": "Exploring Materials",
+      "sub_strands": [
+        {
+          "code": "2.1.1",
+          "name": "Science and Materials in Nature",
+          "learning_outcomes": [
+            {
+              "code": "2.1.1.LO.1",
+              "description": "Describe the nature and uses of different liquids in the Lives of humans.",
+              "context": "Communication and Collaboration 1. Working together entails listening to each other and communicating in ways that are cordial. 2. Working together in small and mixed-ability groups. Metacognition: Think through their own understanding of the materials they see every day in the environment. Personal Development: Working and collecting materials in the environment and in groups helps learners to deepen their knowledge of personal development. Critical Thinking: Designing and conducting experiments. GESI: Learners having experienced a science pedagogy that embeds or aligns gender equality and social inclusion and working in an inclusive way, cross-sharing knowledge and understanding among groups and individuals lead them to: • gain respect for individuals of different backgrounds • be sensitive to the inter-relatedness of the various spheres of life, groups, and individuals. • be aware of their own biases and stereotypes • embrace diversity and practise inclusion • identify and examine traditional gender roles and stereotypes. SEL: Learners having experienced a science pedagogy that ensures social and emotional learning skills (SELS) and working with each other will lead to:...",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, practical, contextualised Core Science instruction combining Talk for Learning, collaborative group work, experiential and inquiry-based activities, indigenous Ghanaian examples, and differentiated/UDL support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Embed Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), mixed-sex and mixed-ability collaboration, leadership opportunities for all learners including females and learners with SEN, and shared Ghanaian national core values."
+          },
+          "teaching_resources": [
+            "Acid (HCl or any suitable one)",
+            "measuring cylinders",
+            "weighing scale",
+            "mineral acids",
+            "pH scale",
+            "base/Alkali (CaO, Na₂O/Ca(OH)₂, NaOH etc) reagents",
+            "conical flasks",
+            "white tiles",
+            "250ml beakers",
+            "indicators",
+            "1-litre volumetric flasks",
+            "alkali",
+            "stirrers",
+            "pipettes",
+            "distilled water"
+          ],
+          "content_standards": [
+            {
+              "code": "2.1.1.CS.1",
+              "description": "Demonstrate understanding of liquids in the Lives of humans.",
+              "indicators": [
+                {
+                  "code": "2.1.1.LI.1",
+                  "description": "Differentiate among acids, bases and water.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Collaborative Learning",
+                    "Hands-on Experimentation"
+                  ],
+                  "exemplars": [
+                    "Group/Collaborative Learning: Set up activities for different abilities and/or mix sex (where applicable) and supervise groups to perform experiments, observe and discuss the differences in acids, bases/alkalis, salts and water according to how they observe the activities individually and in groups."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.1.1.AS.1"
+                  }
+                },
+                {
+                  "code": "2.1.1.LI.2",
+                  "description": "Apply the knowledge of acids and bases in analysing the formation of salts and their uses.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Think-Pair-Share",
+                    "Collaborative Learning"
+                  ],
+                  "exemplars": [
+                    "Collaborative Learning: • Provide worksheets as guidelines for groups of learners and supervise them to explore the mixing of acids and bases/alkalis to form salts. Let learners represent the combinations with equations and cross-share.",
+                    "• Using think-pair-share, learners discuss the uses of salts. Pay attention to less assertive and other learners who need additional support."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.1.1.AS.2"
+                  }
+                },
+                {
+                  "code": "2.1.1.LI.3",
+                  "description": "Describe how to measure the concentration of solutions and how to use the pH scale to identify the concentration of acids and bases/alkalis.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Problem-Based Learning",
+                    "Hands-on Experimentation"
+                  ],
+                  "exemplars": [
+                    "Problem-Based Learning: In small mixed-ability groups, set up experiments for learners and supervise groups while providing support for learners who need extra support to prepare solutions of various concentrations and to identify acids, bases or alkalis using the pH scale."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.1.1.AS.3"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "2.2",
+      "name": "Processes for Living",
+      "sub_strands": [
+        {
+          "code": "2.2.1",
+          "name": "Essentials for Survival",
+          "learning_outcomes": [
+            {
+              "code": "2.2.1.LO.1",
+              "description": "Model and describe the structure and function of the human body parts that are responsible for the removal of waste.",
+              "context": "Collaboration and Communication: Learners work in mixed-sex groups to develop collaborative skills. Communication skills are developed when learners discuss in groups. Critical thinking and problem-solving: Give all learners equal opportunity to provide oral and/or written descriptions of the steps involved in the processes for the removal of waste from the human body system. GESI: Learners having experienced a science pedagogy that embeds or aligns gender equality and social inclusion and working in an inclusive way, cross-sharing knowledge and understanding among groups and individuals lead them to: • gain respect for individuals of different backgrounds • be sensitive to the inter-relatedness of the various spheres of life, groups, and individuals. • be aware of their own biases and stereotypes • embrace diversity and practice inclusion • identify and challenge traditional gender roles and stereotypes. National Core Values: Tolerance, friendliness, open-mindedness, patience, hard work, humility",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking and Problem Solving",
+                "Critical Thinking",
+                "Problem Solving",
+                "GESI"
+              ]
+            },
+            {
+              "code": "2.2.1.LO.2",
+              "description": "Recognise and explain that the energy released during respiration is used to drive processes in the human body.",
+              "context": "Digital Literacy: • Working with videos and the internet will develop learners' digital literacy skills. • Using internet resources and videos Collaborative and Communication skills: • Group work and discussions. • Using Talk For Learning in groups and whole class discussions. • Communication skills are developed as they share ideas in their various groups. Self-confidence: Learners work in mixed-ability groups, share ideas and build their confidence level. GESI: Learners having experienced a science pedagogy that embeds or aligns gender equality and social inclusion and working in an inclusive way, cross-sharing knowledge and understanding among groups and individuals lead them to: • gain respect for individuals of different backgrounds. • being sensitive to the inter-relatedness of the various spheres of life, groups, and individuals. • be aware of their own biases and stereotypes • embrace diversity and practise inclusion • identify and challenge traditional gender roles and stereotypes. SEL: Learners having experienced a science teaching pedagogy that ensures social and emotional learning skills (SELS) and working with each other will lead to: Responsible Decision Making:...",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Digital Literacy",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, practical, contextualised Core Science instruction combining Talk for Learning, collaborative group work, experiential and inquiry-based activities, indigenous Ghanaian examples, and differentiated/UDL support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking and Problem Solving",
+              "Critical Thinking",
+              "Problem Solving",
+              "GESI",
+              "Digital Literacy",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Embed Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), mixed-sex and mixed-ability collaboration, leadership opportunities for all learners including females and learners with SEN, and shared Ghanaian national core values."
+          },
+          "teaching_resources": [
+            "Models or videos (see the link below) (https://www.kenhub.com/en/library/anatomy/human-body- systems)",
+            "chart/picture, books",
+            "Books",
+            "Internet resources",
+            "Journals",
+            "Magazines",
+            "Models or videos",
+            "pictures/charts/books and internet resources showing aerobic respiration",
+            "Models/pictures/charts or videos and internet resources"
+          ],
+          "content_standards": [
+            {
+              "code": "2.2.1.CS.1",
+              "description": "Demonstrate an understanding of how waste substances are removed from the human body.",
+              "indicators": [
+                {
+                  "code": "2.2.1.LI.1",
+                  "description": "Analyse the structure and function of the excretory organs in the human body.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Critical Thinking",
+                    "Problem Solving",
+                    "GESI",
+                    "Digital Literacy",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Collaborative Learning",
+                    "Group Work"
+                  ],
+                  "exemplars": [
+                    "Group work/collaborative Learning: Using models or videos, put learners in mixed-ability groups and supervise groups to analyse the structure and function of excretory organs in the human body system."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.2.1.AS.1"
+                  }
+                },
+                {
+                  "code": "2.2.1.LI.2",
+                  "description": "Describe the processes for the removal of waste from the human body.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Critical Thinking",
+                    "Problem Solving",
+                    "GESI",
+                    "Digital Literacy",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Project-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Project-based Learning: • In mixed-ability groups, do a mini-investigation on the processes of removal of waste by the human excretory system using technological devices.",
+                    "• In mixed-ability/ mixed-sex groups, perform an activity to demonstrate the process for the removal of waste from the human body system."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Project-based Learning: • In mixed-ability groups, do a mini-investigation on the processes of removal of waste by the human excretory system using technological devices."
+                  ],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.2.1.AS.2"
+                  }
+                },
+                {
+                  "code": "2.2.1.LI.3",
+                  "description": "Evaluate disorders of the human excretory organ system.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Critical Thinking",
+                    "Problem Solving",
+                    "GESI",
+                    "Digital Literacy",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Project-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Project-based Learning:",
+                    "1. In mixed-ability groups, do a mini-investigation on disorders of the human excretory system using internet resources and library sources that should be available to learners in advance.",
+                    "2. Learners do group critiquing of their investigations."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.2.1.AS.3"
+                  }
+                }
+              ]
+            },
+            {
+              "code": "2.2.1.CS.2",
+              "description": "Demonstrate knowledge and ability to carry out research on how air moves in and out of humans.",
+              "indicators": [
+                {
+                  "code": "2.2.1.LI.1",
+                  "description": "Explain, with diagrams, the concept of the movement of air in humans and its importance. Initiating Talk for Learning and Collaborative Learning:",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Critical Thinking",
+                    "Problem Solving",
+                    "GESI",
+                    "Digital Literacy",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Collaborative Learning"
+                  ],
+                  "exemplars": [
+                    "• With the aid of charts, models, pictures, etc., learners discuss and ascertain in groups of mixed-ability the movement of air in humans from the nostrils to the lungs.",
+                    "• Learners brainstorm on the importance of the movement of air in humans from the nostrils to the lungs."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.2.1.AS.1"
+                  }
+                },
+                {
+                  "code": "2.2.1.LI.2",
+                  "description": "Describe the structure of the lungs and investigate the products of aerobic respiration.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Critical Thinking",
+                    "Problem Solving",
+                    "GESI",
+                    "Digital Literacy",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Think-Pair-Share",
+                    "Collaborative Learning",
+                    "Group Work",
+                    "Differentiated Learning"
+                  ],
+                  "exemplars": [
+                    "Group work/collaborative Learning: • With the aid of Models, videos, and charts, learners describe the structure of the human lungs in whole class discussion. • In differentiated learning groups, use think-pair-share to investigate the products of aerobic respiration, supported by models, books, pictures, videos and internet sources.",
+                    "• Learners reflect on the concepts of breathing and respiration and discuss the misconceptions between the two concepts."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.2.1.AS.2"
+                  }
+                },
+                {
+                  "code": "2.2.1.LI.3",
+                  "description": "Discuss disorders associated with the respiratory system. Initiating Talk for Learning and Group work/collaborative Learning:",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Critical Thinking",
+                    "Problem Solving",
+                    "GESI",
+                    "Digital Literacy",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Think-Pair-Share",
+                    "Collaborative Learning",
+                    "Group Work",
+                    "Differentiated Learning"
+                  ],
+                  "exemplars": [
+                    "• Put learners in differentiated learning groups to review the structure of the lungs after viewing videos/models or pictures of the human lungs with various disorders.",
+                    "• Through think-pair-share, learners assess the effects of smoking on the structure of the lungs aided by pictures/videos and models."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.2.1.AS.3"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "2.3",
+      "name": "Vigour Behind Life",
+      "sub_strands": [
+        {
+          "code": "2.3.1",
+          "name": "Powering the Future with Energy Forms",
+          "learning_outcomes": [
+            {
+              "code": "2.3.1.LO.1",
+              "description": "Construct and analyse electric circuits in determining resistance, potential difference, and current and distinguish between step-up and step-down transformers.",
+              "context": "Communication: Learners are given the opportunity to share their views through group work. Digital literacy skills will be enhanced as learners watch and operate videos and carry out simulations. Critical Thinking: Learners are encouraged to explore a variety of circuits and how they are used in homes and schools. Personal development and leadership as learners are given the opportunity to take up leadership roles in groups to explain their research findings. Learners use their roles assigned to them to express their views using their own language on the task. Critical thinking and problem-solving: Learners use the experiment to solve problems of electrocution among people when they touch electric appliances with wet hands. GESI: Learners having experienced a science pedagogy that embeds or aligns gender equality and social inclusion and working in an inclusive way, cross-sharing knowledge and understanding among groups and individuals lead them to: • gain respect for individuals of different backgrounds. • be sensitive to the inter-relatedness of the various spheres of life, groups, and individuals. • be aware of their own biases and stereotypes. • embrace diversity and...",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking and Problem Solving",
+                "Critical Thinking",
+                "Problem Solving",
+                "Digital Literacy",
+                "Personal Development and Leadership",
+                "Leadership",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, practical, contextualised Core Science instruction combining Talk for Learning, collaborative group work, experiential and inquiry-based activities, indigenous Ghanaian examples, and differentiated/UDL support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking and Problem Solving",
+              "Critical Thinking",
+              "Problem Solving",
+              "Digital Literacy",
+              "Personal Development and Leadership",
+              "Leadership",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Embed Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), mixed-sex and mixed-ability collaboration, leadership opportunities for all learners including females and learners with SEN, and shared Ghanaian national core values."
+          },
+          "teaching_resources": [
+            "PHET simulations",
+            "pictures",
+            "videos",
+            "charts and models showing sources of electrical energy",
+            "LEDs, bulbs, dry cells, connecting wires and switches",
+            "Meter, Videos, pictures and charts showing meter readings",
+            "Testers, sockets",
+            "Metal pins",
+            "rubber cap of injection bottle",
+            "connecting wires",
+            "distilled water",
+            "drinking water",
+            "vinegar",
+            "sugar solution and lemon juice",
+            "Pictures and charts of step-up and step-down transformers"
+          ],
+          "content_standards": [
+            {
+              "code": "2.3.1.CS.1",
+              "description": "Demonstrate understanding of electricity as a form of energy.",
+              "indicators": [
+                {
+                  "code": "2.3.1.LI.1",
+                  "description": "Explain the concept of electrical energy and power.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Critical Thinking",
+                    "Problem Solving",
+                    "Digital Literacy",
+                    "Personal Development and Leadership",
+                    "Leadership",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Collaborative Learning",
+                    "Group Work",
+                    "Differentiated Learning",
+                    "Hands-on Experimentation"
+                  ],
+                  "exemplars": [
+                    "• Review previous knowledge of sources of electrical energy through collaborative learning by using PHET simulations, pictures and videos. Ensure groups are manageable and supervised appropriately.",
+                    "• Put learners in mixed-ability groups to construct functional electric circuits and use them to calculate current, resistance and voltage while providing positive remarks to group work.",
+                    "• Demonstrate how meter reading is carried out and how to calculate energy consumed with meter reading and communicate their findings in groups. • Using inclusive and differentiated learning, the teacher demonstrates to learners how appliance troubleshooting at home or school is done and dispels misconceptions and stereotypes about males' and females' abilities in handling electricity.",
+                    "• Learners research on how to conduct energy audits, energy savings plans, and safety devices used in electrical circuits. • Through experiments, lead learners to demonstrate the electrical conductivity of different liquids (distilled water, drinking water, lemon juice, sugar solution, coconut oil, vinegar, and other appropriate liquids)",
+                    "• Use models, pictures and charts to help learners make their own cells through project- based teaching. • Assist learners to explain the heating effect of electric currents using Talk for Learning approaches."
+                  ],
+                  "nb_alerts": [
+                    "Learners should not taste the liquids during the activities."
+                  ],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.3.1.AS.1"
+                  }
+                },
+                {
+                  "code": "2.3.1.LI.2",
+                  "description": "Explain the principle of the transformer and its function.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Critical Thinking",
+                    "Problem Solving",
+                    "Digital Literacy",
+                    "Personal Development and Leadership",
+                    "Leadership",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Demonstrate the build-up and usage of step-up and step-down transformers using practical activities."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [
+                      {
+                        "dok_level": "Level 4 Extended critical thinking and reasoning",
+                        "prompt": "on how the transformer works."
+                      }
+                    ],
+                    "code": "2.3.1.AS.2"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "2.3.2",
+          "name": "Forces Acting on Substances and Mechanisms",
+          "learning_outcomes": [
+            {
+              "code": "2.3.2.LO.1",
+              "description": "Explain and apply the concept of upthrust and the law of floatation in real life.",
+              "context": "Communication and Collaboration: • Learners do group presentations about their findings. • Personal development and leadership • Learners take leadership roles in reporting their findings. Critical thinking and Problem-solving: Learners design and make prototype ships, canoes and other objects that use the law of floatation. Cultural identity: Learners use appropriate local materials to create their projects. GESI: Learners having experienced a science pedagogy that embeds or aligns gender equality and social inclusion and working in an inclusive way, cross-sharing knowledge and understanding among groups and individuals lead them to: • gain respect for individuals of different opinions. • be sensitive to the inter-relatedness of the various spheres of life, groups, and individuals. • be aware of their own biases and stereotypes • embrace diversity and practise inclusion • identify and examine traditional gender roles and stereotypes. SEL: Learners having experienced a teaching method that ensures social and emotional learning skills (SELS) and working with each other will lead to: • Self-Awareness: Help learners explore how they learn and assess their own capabilities and...",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking and Problem Solving",
+                "Critical Thinking",
+                "Problem Solving",
+                "Personal Development and Leadership",
+                "Leadership",
+                "Cultural Identity and Global Citizenship",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, practical, contextualised Core Science instruction combining Talk for Learning, collaborative group work, experiential and inquiry-based activities, indigenous Ghanaian examples, and differentiated/UDL support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking and Problem Solving",
+              "Critical Thinking",
+              "Problem Solving",
+              "Personal Development and Leadership",
+              "Leadership",
+              "Cultural Identity and Global Citizenship",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Embed Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), mixed-sex and mixed-ability collaboration, leadership opportunities for all learners including females and learners with SEN, and shared Ghanaian national core values."
+          },
+          "teaching_resources": [
+            "Beakers",
+            "water",
+            "simulations",
+            "videos. 2. Measuring cylinders",
+            "water and irregular objects"
+          ],
+          "content_standards": [
+            {
+              "code": "2.3.2.CS.1",
+              "description": "Recognise the various types of motions, their applications and the forms of forces which act on the body.",
+              "indicators": [
+                {
+                  "code": "2.3.2.LI.1",
+                  "description": "Discuss the relationship between upthrust and the law of floatation.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Critical Thinking",
+                    "Problem Solving",
+                    "Personal Development and Leadership",
+                    "Leadership",
+                    "Cultural Identity and Global Citizenship",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Diamond Nine",
+                    "Project-Based Learning"
+                  ],
+                  "exemplars": [
+                    "• Using diamond nine, learners explain the concept of upthrust and the Law of Floatation. • Using project-based approach, learners design and make prototype ships, canoes, and other objects which operate based on the Law of Floatation."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "• Using diamond nine, learners explain the concept of upthrust and the Law of Floatation. • Using project-based approach, learners design and make prototype ships, canoes, and other objects which operate based on the Law of Floatation."
+                  ],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [
+                      {
+                        "dok_level": "Level 4 Extended critical thinking and reasoning",
+                        "prompt": "that use the principle of flotation."
+                      }
+                    ],
+                    "code": "2.3.2.AS.1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "2.3.3",
+          "name": "Consumer Electronics",
+          "learning_outcomes": [
+            {
+              "code": "2.3.3.LO.1",
+              "description": "Apply the knowledge of doping to explain the formation and behaviour of a P- N junction diode.",
+              "context": "Collaboration: Learners work in mixed-ability groups to share their ideas with peers. Communication: Learners are given equal opportunities to provide both oral and written steps for classifying semiconductors. Digital Literacy: Learners observe a video of doping and simulate doping. Critical thinking and problem-solving: Learners create and apply ideas about how to build phone chargers. GESI: Learners having experienced a science pedagogy that embeds or aligns gender equality and social inclusion and working in an inclusive way, cross-sharing knowledge and understanding among groups and individuals lead them to: • gain respect for individuals of different opinions. • be sensitive to the inter-relatedness of the various spheres of life, groups, and individuals. • be aware of their own biases and stereotypes • embrace diversity and practise inclusion • identify and challenge traditional gender roles and stereotypes SEL: Learners having experienced a teaching method that ensures social and emotional learning skills (SELS) and working with each other will lead to: • Self-Awareness: help learners to expand their vocabulary, manage their feelings and expressions and develop self...",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking and Problem Solving",
+                "Critical Thinking",
+                "Problem Solving",
+                "Digital Literacy",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, practical, contextualised Core Science instruction combining Talk for Learning, collaborative group work, experiential and inquiry-based activities, indigenous Ghanaian examples, and differentiated/UDL support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking and Problem Solving",
+              "Critical Thinking",
+              "Problem Solving",
+              "Digital Literacy",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Embed Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), mixed-sex and mixed-ability collaboration, leadership opportunities for all learners including females and learners with SEN, and shared Ghanaian national core values."
+          },
+          "teaching_resources": [
+            "Simulations",
+            "Charts of solid materials",
+            "videos",
+            "P-N junction diodes",
+            "LEDs",
+            "Diodes",
+            "Resistors",
+            "Capacitors",
+            "Connecting wires",
+            "Circuit board",
+            "Breadboards",
+            "Plastic materials",
+            "Tester",
+            "Metal leads"
+          ],
+          "content_standards": [
+            {
+              "code": "2.3.3.CS.1",
+              "description": "Demonstrate knowledge and recognition of selected electronic components and their uses in household electronic devices.",
+              "indicators": [
+                {
+                  "code": "2.3.3.LI.1",
+                  "description": "Explain the principle of 'doping' behaviour in relation to semiconductors.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Critical Thinking",
+                    "Problem Solving",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Concept Mapping",
+                    "Practical Demonstration"
+                  ],
+                  "exemplars": [
+                    "• Engage learners through Talk For Learning strategies to classify solid materials into conductors, insulators and semiconductors using simulations, charts and videos. While managing the words/terms that look technical or may be perceived as 'masculine'.",
+                    "• Lead learners through demonstrations and group discussions using concept maps, practical activities and simulations to explain the concept of doping and its applications to the behaviour of P-N junction diode formation in consumer electronics."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "2.3.3.AS.1"
+                  }
+                },
+                {
+                  "code": "2.3.3.LI.2",
+                  "description": "Perform experiments using circuits containing LEDs and diodes to build phone chargers.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Critical Thinking",
+                    "Problem Solving",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Project-Based Learning",
+                    "Differentiated Learning",
+                    "Hands-on Experimentation"
+                  ],
+                  "exemplars": [
+                    "Project-based Learning: Put learners in mixed-ability groups while paying close attention to learners who need extra support for differentiated learning. Guide learners to build phone chargers using appropriate electronic components."
+                  ],
+                  "nb_alerts": [
+                    "In addition to phone chargers, any appropriate electronic device can be built"
+                  ],
+                  "projects": [
+                    "Project-based Learning: Put learners in mixed-ability groups while paying close attention to learners who need extra support for differentiated learning. Guide learners to build phone chargers using appropriate electronic components."
+                  ],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.3.3.AS.2"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "2.4",
+      "name": "Relationships with the Environment",
+      "sub_strands": [
+        {
+          "code": "2.4.1",
+          "name": "The Human Body and Health",
+          "learning_outcomes": [
+            {
+              "code": "2.4.1.LO.1",
+              "description": "Analyse pathogenic diseases, their symptoms, causes, effects and preventions.",
+              "context": "Communication and Personal Development: Learners develop written and oral communication skills as they write and read reports. Critical Thinking and Problem-Solving: Through the application of knowledge in common diseases. GESI: Learners having experienced a science pedagogy that embeds or aligns gender equality and social inclusion and working in an inclusive way, cross-sharing knowledge and understanding among groups and individuals lead them to: • gain respect for individuals of different backgrounds • be sensitive to the inter-relatedness of the various spheres of life, groups, and individuals. • be aware of their own biases and stereotypes • embrace diversity and practise inclusion SEL: Learners having experienced a teaching method that ensures social and emotional learning skills (SELS) and working with each other will lead to: • Self-Awareness:Practice identifying and expressing their feelings about stereotypes in infections and pathogenic infections through group work, discussions and reflections. • Self-Management/Social Awareness: Help learners to set targets in a bid to identify pathogenic diseases in the communities and describe them and explain the stereotypes for...",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking and Problem Solving",
+                "Critical Thinking",
+                "Problem Solving",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, practical, contextualised Core Science instruction combining Talk for Learning, collaborative group work, experiential and inquiry-based activities, indigenous Ghanaian examples, and differentiated/UDL support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking and Problem Solving",
+              "Critical Thinking",
+              "Problem Solving",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Embed Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), mixed-sex and mixed-ability collaboration, leadership opportunities for all learners including females and learners with SEN, and shared Ghanaian national core values."
+          },
+          "teaching_resources": [
+            "Charts of people showing symptoms of pathogenic diseases",
+            "Wall charts showing causes",
+            "symptoms and prevention of pathogenic diseases"
+          ],
+          "content_standards": [
+            {
+              "code": "2.4.1.CS.1",
+              "description": "Demonstrate knowledge and understanding of pathogenic diseases of humans.",
+              "indicators": [
+                {
+                  "code": "2.4.1.LI.1",
+                  "description": "Examine the characteristics, causes, symptoms and preventions of pathogenic diseases.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Critical Thinking",
+                    "Problem Solving",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning"
+                  ],
+                  "exemplars": [
+                    "Talk for Learning: Using mixed-ability groups while supervising groups to discuss symptoms and prevention of pathogenic diseases."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.4.1.AS.1"
+                  }
+                },
+                {
+                  "code": "2.4.1.LI.2",
+                  "description": "Examine specific pathogenic diseases within the community and describe their causes, symptoms and prevention.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Critical Thinking",
+                    "Problem Solving",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Problem-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Problem-based Learning: Assign learners in groups or individually to identify a pathogenic disease in the community, describe it and explain how it can be prevented. Encourage learners to identify the myths and misconceptions surrounding these diseases while helping them to appreciate the stereotypes associated with these infections."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.4.1.AS.2"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "2.4.2",
+          "name": "Technology in Our Local Industries",
+          "learning_outcomes": [
+            {
+              "code": "2.4.2.LO.1",
+              "description": "Describe the production process of indigenous beverages.",
+              "context": "Communication: Learners interact with resource persons and write a report. They also write down their observations. Digital Literacy: 1. Using voice recording gadgets and a camera. 2. Taking photographs and recording the processes involved. Critical Thinking through designing the flow charts. Personal development by doing individual design and experiment. Creativity and Innovation through designing the experiment GESI: Learners having experienced a science pedagogy that embeds or aligns gender equality and social inclusion and working in an inclusive way, cross-sharing knowledge and understanding among groups and individuals lead them to: • respect individuals of different beliefs, religions, and cultures • be sensitive to the inter-relatedness of the various spheres of life, groups, and individuals. • be aware of personal biases and stereotypes • embrace diversity and practise inclusion SEL: Learners having experienced a teaching method that ensures social and emotional learning skills (SELS) and working with each other will lead to • Self-Awareness: help learners acknowledge their strengths and develop self confidence in exploring indigenous production. • Social Awareness:...",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking",
+                "Creativity and Innovation",
+                "Digital Literacy",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, practical, contextualised Core Science instruction combining Talk for Learning, collaborative group work, experiential and inquiry-based activities, indigenous Ghanaian examples, and differentiated/UDL support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking",
+              "Creativity and Innovation",
+              "Digital Literacy",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Embed Gender Equality and Social Inclusion (GESI), Social-Emotional Learning (SEL), mixed-sex and mixed-ability collaboration, leadership opportunities for all learners including females and learners with SEN, and shared Ghanaian national core values."
+          },
+          "teaching_resources": [
+            "Voice recording gadgets",
+            "Camera",
+            "Writing materials",
+            "Raw materials for beverage production (sugarcane, maize, millet, etc.)",
+            "Plastic",
+            "Glass",
+            "Earthenware",
+            "energy source (Heat, electricity, solar)"
+          ],
+          "content_standards": [
+            {
+              "code": "2.4.2.CS.1",
+              "description": "Explore the production of indigenous Beverages.",
+              "indicators": [
+                {
+                  "code": "2.4.2.LI.1",
+                  "description": "Explain the science in the production of indigenous beverage.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Talk for Learning",
+                    "Project-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Project-based Learning: • Put learners in mixed-ability groups to visit a local industry where indigenous beverages are produced. Observe and document the processes involved in the production of indigenous beer/gin.",
+                    "• In mixed groups, initiate a Talk For Learning approach to cross-share their presentations from the study trip to the local industry."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Project-based Learning: • Put learners in mixed-ability groups to visit a local industry where indigenous beverages are produced. Observe and document the processes involved in the production of indigenous beer/gin."
+                  ],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.4.2.AS.1"
+                  }
+                },
+                {
+                  "code": "2.4.2.LI.2",
+                  "description": "Design an experiment to produce a local beverage.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking",
+                    "Creativity and Innovation",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Problem-Based Learning",
+                    "Hands-on Experimentation"
+                  ],
+                  "exemplars": [
+                    "Problem-based Learning: Guide learners to design a flow chart for the preparation of indigenous beverages and use it to prepare the beverages."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.4.2.AS.2"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

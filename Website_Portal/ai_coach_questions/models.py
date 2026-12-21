@@ -105,6 +105,58 @@ class QuestionGeneratorConfig(models.Model):
         content_standard = indicator.content_standard
         sub_strand = content_standard.sub_strand
         strand = sub_strand.strand
+        offering = getattr(strand, 'offering', None)
+
+        raw_assessment = indicator.assessment if isinstance(indicator.assessment, dict) else {}
+        compact_assessment = {}
+        if raw_assessment:
+            if raw_assessment.get('code'):
+                compact_assessment['code'] = raw_assessment['code']
+            primary_dok = [
+                str(item).strip() for item in (raw_assessment.get('primary_depth_of_knowledge') or [])
+                if str(item).strip()
+            ]
+            if primary_dok:
+                compact_assessment['primary_depth_of_knowledge'] = primary_dok
+            compact_tasks = []
+            for task in (raw_assessment.get('tasks') or [])[:3]:
+                if not isinstance(task, dict):
+                    continue
+                prompt = str(task.get('prompt') or '').strip()
+                if not prompt:
+                    continue
+                if len(prompt) > 300:
+                    prompt = prompt[:297].rstrip() + '...'
+                entry = {'prompt': prompt}
+                dok_level = str(task.get('dok_level') or '').strip()
+                if dok_level:
+                    entry['dok_level'] = dok_level
+                compact_tasks.append(entry)
+            if compact_tasks:
+                compact_assessment['tasks'] = compact_tasks
+
+        compact_learning_outcomes = [
+            {
+                'code': str(lo.get('code') or '').strip(),
+                'description': str(lo.get('description') or '').strip(),
+            }
+            for lo in (sub_strand.learning_outcomes or [])
+            if isinstance(lo, dict) and str(lo.get('description') or '').strip()
+        ]
+        inst_ctx = sub_strand.instructional_context if isinstance(sub_strand.instructional_context, dict) else {}
+        offering_ctx = offering.curriculum_context if (offering and isinstance(offering.curriculum_context, dict)) else {}
+
+        subject_payload = {
+            "name": strand.subject.name,
+            "code": strand.subject.code or "",
+            "framework": (offering.framework if offering and offering.framework else strand.subject.framework) or "",
+        }
+        if offering is not None:
+            subject_payload["subject_type"] = offering.subject_type
+            subject_payload["programmes"] = offering.programme_names()
+            goal = str(offering_ctx.get('goal') or '').strip()
+            if goal:
+                subject_payload["goal"] = goal
 
         return {
             "indicator": {
@@ -115,12 +167,11 @@ class QuestionGeneratorConfig(models.Model):
                 "learner_content": indicator.learner_content or {},
                 "core_competencies": indicator.core_competencies or [],
                 "subject_specific_practices": indicator.subject_specific_practices or [],
+                "nb_alerts": indicator.nb_alerts or [],
+                "projects": indicator.projects or [],
+                "assessment": compact_assessment,
             },
-            "subject": {
-                "name": strand.subject.name,
-                "code": strand.subject.code or "",
-                "framework": strand.subject.framework or "",
-            },
+            "subject": subject_payload,
             "level": {
                 "name": strand.level.name,
                 "code": strand.level.code or "",
@@ -132,6 +183,9 @@ class QuestionGeneratorConfig(models.Model):
             "sub_strand": {
                 "code": sub_strand.code,
                 "name": sub_strand.name,
+                "learning_outcomes": compact_learning_outcomes,
+                "teaching_resources": sub_strand.teaching_resources or [],
+                "instructional_approach": str(inst_ctx.get('approach') or '').strip(),
             },
             "content_standard": {
                 "code": content_standard.code,

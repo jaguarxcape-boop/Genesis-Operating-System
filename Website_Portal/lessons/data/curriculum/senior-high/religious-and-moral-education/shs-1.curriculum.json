@@ -1,0 +1,533 @@
+{
+  "subject": "Religious and Moral Education",
+  "subject_code": "RME",
+  "level": "SHS 1",
+  "level_code": "SHS1",
+  "country": "Ghana",
+  "subject_type": "core",
+  "curriculum_framework": "NaCCA 2023",
+  "source": {
+    "title": "Religious and Moral Education Curriculum for Secondary Education (SHS 1-3)",
+    "publisher": "National Council for Curriculum and Assessment (NaCCA), Ministry of Education, Ghana",
+    "year": 2023,
+    "reference": "September 2023 edition, Year 1 sections (printed pp. 24-37; PDF pp. 26-39); source supplied by the user."
+  },
+  "curriculum_context": {
+    "scope": "Shared non-examinable, timetabled Religious and Moral Education activity for all Senior High School Years 1-3 learners, facilitated by the school's Religious and Moral Educators and Counsellors (RMEC) team across the three major religions in Ghana (Indigenous Religion of Africa, Christianity, and Islam).",
+    "philosophy": "Learning and teaching are non-confessional, integrated and harmoniously learner-centred. It is an inter-religious curriculum supported by skilled teachers that engages learners to critically examine religious beliefs, practices, and moral values for their own holistic self-development, for the world of work, adult life, and further studies.",
+    "vision": "Raise morally conscious and tolerant learners who are equipped with relevant skills and competencies to enable them to engage in a comprehensive examination of religious beliefs, practices and claims that lead to the acquisition and application of values for the promotion of peaceful co-existence and national development in adult life, world of work and lifelong learning.",
+    "goal": "Equip learners with relevant religious knowledge, holistic moral values and 21st Century skills and competencies to facilitate their transition to further study, world of work and adult life.",
+    "contextual_issues": "Grounded in Ghana's religious pluralism and Article 21(1)(c) of the 1992 Constitution guaranteeing freedom of religion. Addresses historical barriers including lack of multi-stakeholder involvement, overly confessional instruction, limited focus on disability, special needs and GATE learners, weak interdisciplinary links (Science, Geography, Social Studies), and lack of seamless SHS-to-university transition. Aligns positive religious values with SDGs 5, 6, 8, 10, 12, 13 and 16.",
+    "rationale": "Develop critical thinking and discerning citizens who are able to respond to religious beliefs and practices in an informed, rational, and responsible manner to promote Ghanaian moral standards, religious tolerance, and peaceful co-existence.",
+    "implementation_structure": {
+      "institutional_arrangement": "Schools form a team of Religious and Moral Educators and Counsellors (RMEC) — minimum of 3 and maximum of 7 — to meet periodically, translate the curriculum into workable lessons/activities/programmes, and evaluate progress toward content standards.",
+      "lesson_schedule": "Learners are divided into convenient groupings, each facilitated by an RMEC team member, using case studies including video scenarios for post-viewing discussion.",
+      "award_scheme": "As a non-examinable timetabled activity, the RMEC team institutes an honour code system (which learners sign into) and honours learners exhibiting desired values and character qualities at the end of each semester: Integrity, Tolerance, Respect for the elderly, Support for one another, Duty consciousness, Honesty and hard work, Fair play, Truthfulness, Faithfulness and loyalty, Humility, Service, Courage, Sacrifice, Sustainability, Selflessness, Good character, Love for others, and Compassion."
+    },
+    "approach": [
+      "Non-confessional, inter-religious, learner-centred facilitation across Indigenous Religion of Africa (IRA), Christianity, and Islam.",
+      "Active pedagogies including case studies, video scenarios, drama/role play, Talk for Learning, Enquiry Route Learning, collaborative group work, and project-based learning.",
+      "Universal Design for Learning (UDL) with gender-sensitive, disability-inclusive, and GATE-aware instruction.",
+      "Embeds 21st-century skills, ICT/digital literacy, GESI, SEL, and shared Ghanaian national core values."
+    ],
+    "pedagogical_approaches": [
+      "Experiential Learning",
+      "Problem-Based Learning",
+      "Project-Based Learning",
+      "Talk for Learning (Initiating, Building on What Others Say, Managing, Structuring)",
+      "Think-Pair-Share",
+      "Diamond Nine",
+      "Group Work / Collaborative Learning",
+      "Inquiry-Based Learning / Enquiry Route Learning",
+      "Activity-Based Learning",
+      "Digital Learning / Digital Pedagogy",
+      "Role Play / Drama",
+      "Case Studies and Video Scenarios",
+      "Flipped Classroom",
+      "Mastery-Based Learning",
+      "Gamification",
+      "Universal Design for Learning (UDL)"
+    ],
+    "assessment": {
+      "approach": "Aligned with the National Pre-Tertiary Learning and Assessment Framework (NPLAF) and Secondary Education Assessment Guide (SEAG): Assessment as Learning (AaL), Assessment for Learning (AfL), and Assessment of Learning (AoL). Note: SHS RME is a non-examinable timetabled activity using formative/character-focused evaluation and a semesterly Honour Code award scheme, combining Revised Bloom's Taxonomy with Webb's Depth of Knowledge (DoK).",
+      "depth_of_knowledge": [
+        "Level 1 Recall",
+        "Level 2 Skills of conceptual understanding",
+        "Level 3 Strategic reasoning",
+        "Level 4 Extended critical thinking and reasoning"
+      ],
+      "bloom_dok_mapping": [
+        "DoK Level 1 (Recall and Reproduction): Remembering, Understanding, Application, Analysis and Creation",
+        "DoK Level 2 (Basic Skills and Concepts): Understanding, Application, Analysis and Creation",
+        "DoK Level 3 (Strategic Thinking): Understanding, Application, Analysis, Evaluation and Creation",
+        "DoK Level 4 (Extended Reasoning): Understanding, Application, Analysis, Evaluation and Creation"
+      ]
+    },
+    "source_extraction_audit": {
+      "scope_and_sequence_reported": {
+        "content_standards": 3,
+        "learning_outcomes": 3,
+        "indicators": 7
+      },
+      "extracted_counts": {
+        "strands": 3,
+        "sub_strands": 3,
+        "content_standards": 3,
+        "learning_outcomes": 3,
+        "indicators": 7,
+        "teaching_resource_items": 9,
+        "nb_alerts": 0,
+        "projects": 2,
+        "assessment_tasks": 0,
+        "indicators_with_primary_dok": 7
+      },
+      "notes": [
+        "Source PDF matches Scope and Sequence totals exactly (3 CS, 3 LO, 7 LI).",
+        "Source PDF prints Strand 2 heading as 'STEWARDSHIP AND RESPONSIBILTY' (missing 'I'); corrected to 'Stewardship and Responsibility'.",
+        "Source PDF TLR under 1.1.1.CS.1 lists 'Religious and Moral Education (RME) Textbook for Basic 7' (likely carried over from JHS/CCP naming); preserved verbatim.",
+        "Minor prose typos in source PDF (e.g. 'shearing ideas', 'honest leaving') cleaned to 'sharing ideas' and 'honest living'."
+      ]
+    }
+  },
+  "strands": [
+    {
+      "code": "1.1",
+      "name": "Work, Time Management and Leisure",
+      "sub_strands": [
+        {
+          "code": "1.1.1",
+          "name": "Work, Ethics and Honesty",
+          "learning_outcomes": [
+            {
+              "code": "1.1.1.LO.1",
+              "description": "Justify the need for positive, ethical work attitudes for the development of society.",
+              "context": "Teamwork: Through group discussions. Digital Literacy: Through the use of internet. Communication and Collaboration: Through think-pair-share and in groups. GESI: Respect individuals of different backgrounds; interrogate stereotypes and biases about gender, disability, and religion; identify injustice and advocate for change; form mixed-ability groups reflecting workplace, school and home; offer more time to slow learners. SEL: Build awareness of personal abilities, limitations, emotions and thoughts; relate constructively with diverse people, communicate clearly, cooperate, resist negative pressures and resolve conflicts. National Core Values: Tolerance, Respect, Hard work, Honesty, Selflessness, Co-operation, Perseverance, Contentment, Trustworthy, Integrity.",
+              "core_competencies": [
+                "Teamwork",
+                "Digital Literacy",
+                "Communication and Collaboration",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Non-confessional, active facilitation by the RMEC team using case studies, video scenes, drama/role play, exploratory research, Talk for Learning, collaborative group work, and Enquiry Route Learning.",
+            "core_competencies": [
+              "Teamwork",
+              "Digital Literacy",
+              "Communication and Collaboration",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Form mixed-ability and inclusive groups reflecting workplace, school and home; interrogate gender, disability and religious stereotypes; provide extra task time for slow learners; model emotional self-regulation."
+          },
+          "teaching_resources": [
+            "Religious and Moral Education (RME) Textbook for Basic 7",
+            "Computer",
+            "Internet"
+          ],
+          "content_standards": [
+            {
+              "code": "1.1.1.CS.1",
+              "description": "Demonstrate appreciation for hard work and working ethically.",
+              "indicators": [
+                {
+                  "code": "1.1.1.LI.1",
+                  "description": "Identify key work ethics and indicate how they can be applied at home, school and in the world of work.",
+                  "core_competencies": [
+                    "Teamwork",
+                    "Digital Literacy",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Case Studies & Video Scenarios",
+                    "Drama / Role Play",
+                    "Exploratory Learning",
+                    "Talk for Learning",
+                    "Activity-Based Learning",
+                    "Enquiry Route Learning"
+                  ],
+                  "exemplars": [
+                    "General Learning Approach: In schools with large classes, the RMEC team should utilise case studies, video watching (movie scenes), and drama/role play offering opportunities for post-activity discussion.",
+                    "Exploratory Learning: Prior to the lesson, research key workplace ethics and attitudes from the internet, books, library, and other sources.",
+                    "Talk for Learning: Through whole-group discussion, examine each workplace ethic and how it applies in the world of work.",
+                    "Activity-Based Learning: Work in mixed-ability groups to role play the exhibition of various work ethics through short dramas.",
+                    "Enquiry Route Learning: Relevance of work; provisions for livelihood, development and use of talent, and self-reliance; work ethics such as due diligence, hard work, grit, and punctuality."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "code": "1.1.1.AS.1",
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": []
+                  }
+                },
+                {
+                  "code": "1.1.1.LI.2",
+                  "description": "Explain the benefits of hard work.",
+                  "core_competencies": [
+                    "Teamwork",
+                    "Digital Literacy",
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Collaborative Learning",
+                    "Think-Pair-Share",
+                    "Activity-Based Learning",
+                    "Mind Mapping",
+                    "Enquiry Route Learning"
+                  ],
+                  "exemplars": [
+                    "Collaborative Learning: Through think-pair-share, explain the benefits of hard work.",
+                    "Activity-Based Learning: Work individually to create mind maps on the benefits of hard work.",
+                    "Enquiry Route Learning: Benefits of hard work — provision for livelihood, development and use of talent, and self-reliance."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "code": "1.1.1.AS.2",
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall"
+                    ],
+                    "tasks": []
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "1.2",
+      "name": "Stewardship and Responsibility",
+      "sub_strands": [
+        {
+          "code": "1.2.1",
+          "name": "The Environment and Climate Change",
+          "learning_outcomes": [
+            {
+              "code": "1.2.1.LO.1",
+              "description": "Explain the positive and negative impact of our daily activities on the environment and how we can ensure a sustainable environment.",
+              "context": "Teamwork: Group work and group discussion. Communication and Collaboration: Group discussion and Think-Pair-Share. Critical Thinking and Problem Solving: Think-Pair-Share. Creativity and Innovation: Creation of placards for awareness creation. GESI: Respect individuals of different beliefs, religions and cultures on the environment; mixed-ability and mixed-gender groups; combine diverse values to solve environmental problems; unlearn harmful practices; gender equity in environmental stewardship. SEL: Self-reflect on personal roles in destruction and preservation; SMART goal setting; empathy and cooperation; respect teachings of other religions and cultures. National Core Values: Patriotism, Sacrifice, Perseverance, Environmental Care, Cleanliness, Stewardship, Respect.",
+              "core_competencies": [
+                "Teamwork",
+                "Communication and Collaboration",
+                "Critical Thinking and Problem Solving",
+                "Creativity and Innovation",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Combine experiential observation, field trips, digital videos or resource persons, collaborative discussion, placard creation, and Enquiry Route Learning.",
+            "core_competencies": [
+              "Teamwork",
+              "Communication and Collaboration",
+              "Critical Thinking and Problem Solving",
+              "Creativity and Innovation",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Use mixed-ability and mixed-gender groups; examine how activities of both males and females affect the environment; promote respect for diverse religious and cultural environmental teachings."
+          },
+          "teaching_resources": [
+            "Computers and other electronic resources for screening videos",
+            "Pictures",
+            "Poster colours, markers, flip charts etc."
+          ],
+          "content_standards": [
+            {
+              "code": "1.2.1.CS.1",
+              "description": "Demonstrate an understanding of the impact of human activities on the environment, and the need to prevent destruction of the environment.",
+              "indicators": [
+                {
+                  "code": "1.2.1.LI.1",
+                  "description": "Explain human activities that impact on the environment.",
+                  "core_competencies": [
+                    "Teamwork",
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Creativity and Innovation",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Case Studies & Video Scenarios",
+                    "Experiential Learning",
+                    "Field Trip",
+                    "Collaborative Learning",
+                    "Enquiry Route Learning"
+                  ],
+                  "exemplars": [
+                    "General Learning Approach: In schools with large classes, the RMEC team should utilise case studies, video watching (movie scenes), and drama/role play offering opportunities for discussion afterwards.",
+                    "Experiential Learning: In groups, make a field trip to observe places where human activities have destroyed the environment or spot bad practices, and present findings for group discussion.",
+                    "Collaborative Learning: In groups, discuss the negative impact of human activities on climate.",
+                    "Enquiry Route Learning: Human activities that destroy the environment include indiscriminate felling of trees, illegal mining, sand winning, and improper farming methods. Negative impacts on climate include changes in rainfall patterns, floods, windstorms, drought, and famine."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "code": "1.2.1.AS.1",
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": []
+                  }
+                },
+                {
+                  "code": "1.2.1.LI.2",
+                  "description": "Explain ways of reversing and improving the negative impacts of human activities on the environment.",
+                  "core_competencies": [
+                    "Teamwork",
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Creativity and Innovation",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Case Studies & Video Scenarios",
+                    "Digital Learning",
+                    "Resource Person",
+                    "Collaborative Learning",
+                    "Think-Pair-Share",
+                    "Activity-Based Learning",
+                    "Enquiry Route Learning"
+                  ],
+                  "exemplars": [
+                    "General Learning Approach: In schools with large classes, the RMEC team should utilise case studies, video watching (movie scenes), and drama/role play for post-activity discussion.",
+                    "Digital Learning: Watch a video or listen to a presentation by a resource person on how to rejuvenate the environment.",
+                    "Collaborative Learning: Through think-pair-share, identify key points on repairing the environment based on the video or resource person's presentation.",
+                    "Activity-Based Learning: In groups, create placards to raise awareness on how to take good care of the environment.",
+                    "Enquiry Route Learning: Need to care for the environment (e.g. command from God, human life depends on it, healthy living) and ways to care (planting trees, proper farming methods, proper legal mining methods)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "code": "1.2.1.AS.2",
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": []
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "1.3",
+      "name": "Ghanaian Values",
+      "sub_strands": [
+        {
+          "code": "1.3.1",
+          "name": "Honesty and Nation Building",
+          "learning_outcomes": [
+            {
+              "code": "1.3.1.LO.1",
+              "description": "Appraise how honesty and selflessness contribute to national development.",
+              "context": "Communication and Collaboration: Think-pair-share and group discussion. Critical Thinking and Problem Solving: Think-pair-share. Teamwork: Group discussion. Digital Literacy: Use of internet to search for information on corruption. GESI: Appreciate selflessness for both males and females and for the socially disadvantaged; regard citizens' honesty as vital for nation building; speak boldly against corruption/injustice; dispel gender biases around dishonesty. SEL: Self-reflect on personal/collective roles in corruption; resist peer influences toward dishonesty; pursue aspirations honestly; cooperate with law enforcement against corruption; respect values of other religions/cultures enabling honest living. National Core Values: Patriotism, Sacrifice, Perseverance, Honesty, Hard work, Stewardship, Accountability, Integrity.",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking and Problem Solving",
+                "Teamwork",
+                "Digital Literacy",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use digital media, mixed-ability/inter-religious group enquiry, value-relationship charts, drama, resource persons, and community-honouring project work.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking and Problem Solving",
+              "Teamwork",
+              "Digital Literacy",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Form mixed-ability and mixed-religious groups; ensure gender equity in examining honesty/dishonesty and selflessness; encourage speaking up against injustice."
+          },
+          "teaching_resources": [
+            "Internet connectivity and computers/mobile phones",
+            "Textbooks",
+            "Cardboards and markers"
+          ],
+          "content_standards": [
+            {
+              "code": "1.3.1.CS.1",
+              "description": "Demonstrate knowledge and understanding of the causes and effects of corruption and defend honest ways of gaining wealth.",
+              "indicators": [
+                {
+                  "code": "1.3.1.LI.1",
+                  "description": "Discuss dishonesty as central to the causes and effects of corruption.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Teamwork",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Case Studies & Video Scenarios",
+                    "Digital Learning",
+                    "Collaborative Learning",
+                    "Enquiry Route Learning"
+                  ],
+                  "exemplars": [
+                    "General Learning Approach: In schools with large classes, the RMEC team should utilise case studies, video watching (movie scenes), and drama/role play for discussion afterwards.",
+                    "Digital Learning: Use internet sources to access stories and videos showing effects of corruption.",
+                    "Collaborative Learning: In small groups, discuss how the practice of corruption contradicts the Ghanaian value of honesty.",
+                    "Enquiry Route Learning: Explain honesty, bribery, and corruption; examine causes of bribery and corruption (e.g. get-rich-quick attitude, poor conditions of service, ineffective supervision)."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "code": "1.3.1.AS.1",
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": []
+                  }
+                },
+                {
+                  "code": "1.3.1.LI.2",
+                  "description": "Discuss the place of honesty at home, school, and society in general.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Teamwork",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Case Studies & Video Scenarios",
+                    "Inquiry-Based Learning",
+                    "Collaborative Learning",
+                    "Activity-Based Learning",
+                    "Drama / Role Play"
+                  ],
+                  "exemplars": [
+                    "General Teaching and Learning Approach: In schools with large classes, the RMEC team should utilise case studies, video watching (movie scenes), and drama/role play for post-activity discussion.",
+                    "Inquiry-Based Learning: In small mixed-ability/religious groups, identify religious references (quotations) and sayings that support honesty and present in class.",
+                    "Collaborative Learning: In mixed-ability/religious groups, create a chart showing relationships among honesty and other Ghanaian values: Integrity, Support for one another, Duty consciousness, Fair play, Truthfulness, Faithfulness and loyalty, Service, Sacrifice, Sustainability, Selflessness, Good character, Compassion.",
+                    "Activity-Based Learning: In large groups, create and act out a drama on the effects of bribery and corruption and how this can be prevented in Ghana."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "assessment": {
+                    "code": "1.3.1.AS.2",
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": []
+                  }
+                },
+                {
+                  "code": "1.3.1.LI.3",
+                  "description": "Analyse honest ways of gaining wealth.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem Solving",
+                    "Teamwork",
+                    "Digital Literacy",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Case Studies & Video Scenarios",
+                    "Digital Pedagogy",
+                    "Project-Based Learning",
+                    "Enquiry Route Learning"
+                  ],
+                  "exemplars": [
+                    "General Teaching and Learning Approach: In schools with large classes, the RMEC team should utilise case studies, video watching (movie scenes), and drama/role play for post-activity discussion.",
+                    "Digital Pedagogy: Watch a video or listen to a resource person on how to acquire wealth or make money honestly.",
+                    "Enquiry Route Learning: Honest ways of earning wealth — hard work, dedication, discipline, faithfulness, good investments, and inheritance."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [
+                    "Project-Based Learning: Work in groups to develop write-ups on how young people can make money or acquire wealth honestly.",
+                    "Project Work: In groups, identify community hero(ine)s who have gained wealth honestly and create citations to be framed and presented to honour them."
+                  ],
+                  "assessment": {
+                    "code": "1.3.1.AS.3",
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": []
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
