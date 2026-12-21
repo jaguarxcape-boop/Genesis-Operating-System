@@ -92,6 +92,28 @@ the alert states the correct source.
 Tests live in `marketing/test_lead_notifications.py` (uses `SalesApiTestBase` and
 `mail.outbox`).
 
+### Challenge AI & Maths Checker (`ai_coach_questions`)
+
+- **Endpoints** (mounted under `/api/ai-coach/question-generator/`):
+  `public/challenge/` (POST, throttled by `public_question_challenge`, default `10/hour`)
+  and `public/challenge/<id>/response/` (POST, records `learner_accepted` and logs
+  `PublicQuestionFeedback` on continued disagreement).
+- **Maths checker** (`ai_coach_questions/math_checker.py`): safe `ast` + `Fraction`
+  evaluator (no `eval()`); runs at generation time for Maths (`math_verified`,
+  `math_corrected`, `math_dropped` on `PublicQuestionGeneration`) and before web search
+  at challenge time (`evidence_type='worked_solution'`).
+- **Gemini-only grounding** (`AIService.generate_grounded_json`): uses
+  `tools: [{"google_search": {}}]` with no `responseMimeType` and never falls back to
+  ungrounded providers. Sources come strictly from `groundingMetadata.groundingChunks`;
+  no sources forces `verdict='inconclusive'`.
+- **Feature flag**: `ANSWER_CHALLENGE_ENABLED` (default `True`), exposed via
+  `window.__GENESIS_CONFIG__.answerChallengeEnabled`.
+- **Audit privacy**: `PublicAnswerChallenge` stores `question_hash` only, never question text.
+- **Frontend**: `PortalFrontEnd/src/pages/Learn/AnswerChallenge/` (`AIGeneratedNotice.jsx`,
+  `AnswerChallengePanel.jsx`, `challengeApi.js`, `AnswerChallenge.css`), wired into
+  `LearnerPractice.jsx`, `LearnerPracticeReview.jsx`, `QuestionProjection.jsx`,
+  `ProjectionCard.jsx`, and `QuestionReviewStep.jsx`.
+
 ### Frontend Structure
 - State: Zustand stores (`authStore`, `tenantStore`, `academicStore`, `themeStore`, `archiveStore`)
 - API calls: Raw `fetch` (no Axios/React Query)

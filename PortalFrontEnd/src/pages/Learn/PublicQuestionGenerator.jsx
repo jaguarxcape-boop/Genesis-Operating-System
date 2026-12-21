@@ -1228,48 +1228,59 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     const requestId = ++projectionPreparationRef.current;
     const batchSubject = batch?.subject || batch?.indicator?.subject;
     const batchLevel = batch?.level || batch?.indicator?.level;
-    const isSingle = batch?.scope !== 'mock' && (batch?.selectedIndicators?.length || 0) <= 1
+    const isUploadedMaterial = batch?.scope === 'uploaded_material';
+    const isSingle = !isUploadedMaterial && batch?.scope !== 'mock' && (batch?.selectedIndicators?.length || 0) <= 1
       && Boolean(batch?.indicator?.code);
     const savedIndicators = isSingle ? [batch.indicator] : batch?.selectedIndicators || [];
     const savedQuantity = Number(batch?.requested_count ?? batch?.quantity ?? batch?.questions?.length);
-    if (!batchSubject || !batchLevel || !savedIndicators.length) {
+    if (!batchSubject || !batchLevel || (!isUploadedMaterial && !savedIndicators.length)) {
       throw new Error('This set does not include enough curriculum details to prepare another set.');
     }
     if (!Number.isInteger(savedQuantity) || savedQuantity < 1 || savedQuantity > 40) {
       throw new Error('This set has an invalid question count. Open question options to choose a new count.');
     }
-
-    let retryTree = treeContext?.subject === batchSubject && treeContext?.level === batchLevel ? tree : null;
-    if (!retryTree) retryTree = await fetchCurriculumTree({ subject: batchSubject, level: batchLevel });
-    if (requestId !== projectionPreparationRef.current) return;
-    const available = curriculumIndicatorsInOrder(retryTree, batchSubject, batchLevel);
-    const restoredIndicators = savedIndicators.map((saved) => available.find((item) => (
-      (saved.id != null && String(item.id) === String(saved.id))
-      || (saved.code && item.code === saved.code)
-    )));
-    if (restoredIndicators.some((item) => !item)) {
-      throw new Error('Some indicators from this set are no longer available. Choose the topics again to continue.');
-    }
-    const restoredIds = restoredIndicators.map((item) => item.id);
-    const restoredStrands = (retryTree.strands || [])
-      .filter((strand) => indicatorIdsForStrand(strand).some((id) => restoredIds.includes(id)))
-      .map((strand) => String(strand.id));
-    if (!isSingle && !restoredStrands.length) {
-      throw new Error('Could not restore the topics in this set. Choose the topics again to continue.');
+    if (isUploadedMaterial && !uploadedSource?.content?.trim()) {
+      throw new Error('Uploaded material text is no longer in memory. Upload the materials again to regenerate.');
     }
 
-    const format = batch.question_format === 'subjective' ? 'subjective' : 'multiple_choice';
+    let restoredIndicators = [];
+    let restoredIds = [];
+    let restoredStrands = [];
+    if (!isUploadedMaterial) {
+      let retryTree = treeContext?.subject === batchSubject && treeContext?.level === batchLevel ? tree : null;
+      if (!retryTree) retryTree = await fetchCurriculumTree({ subject: batchSubject, level: batchLevel });
+      if (requestId !== projectionPreparationRef.current) return;
+      const available = curriculumIndicatorsInOrder(retryTree, batchSubject, batchLevel);
+      restoredIndicators = savedIndicators.map((saved) => available.find((item) => (
+        (saved.id != null && String(item.id) === String(saved.id))
+        || (saved.code && item.code === saved.code)
+      )));
+      if (restoredIndicators.some((item) => !item)) {
+        throw new Error('Some indicators from this set are no longer available. Choose the topics again to continue.');
+      }
+      restoredIds = restoredIndicators.map((item) => item.id);
+      restoredStrands = (retryTree.strands || [])
+        .filter((strand) => indicatorIdsForStrand(strand).some((id) => restoredIds.includes(id)))
+        .map((strand) => String(strand.id));
+      if (!isSingle && !restoredStrands.length) {
+        throw new Error('Could not restore the topics in this set. Choose the topics again to continue.');
+      }
+      setTree(retryTree);
+      setTreeContext({ subject: batchSubject, level: batchLevel });
+    }
+
+    const format = isUploadedMaterial
+      ? 'multiple_choice'
+      : (batch.question_format === 'subjective' ? 'subjective' : 'multiple_choice');
     const partCount = Number(batch.subquestion_count);
-    setTree(retryTree);
-    setTreeContext({ subject: batchSubject, level: batchLevel });
     setSubject(batchSubject);
     setLevel(batchLevel);
     setDepartment(batch.department || '');
-    setMode(isSingle ? 'single' : 'mock');
+    setMode(isUploadedMaterial ? 'upload' : (isSingle ? 'single' : 'mock'));
     setSingleStage('indicator');
     setIndicator(isSingle ? restoredIndicators[0] : null);
-    setSelectedIds(isSingle ? [] : restoredIds);
-    setWholeStrandIds(isSingle ? [] : restoredStrands);
+    setSelectedIds(isSingle || isUploadedMaterial ? [] : restoredIds);
+    setWholeStrandIds(isSingle || isUploadedMaterial ? [] : restoredStrands);
     setQuantity(savedQuantity);
     setQuantityEdited(true);
     setCustomQuestionRange(![5, 10, 15].includes(savedQuantity));
@@ -1290,18 +1301,20 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
       next.delete('strand');
       next.delete('sub_strand');
       next.delete('standard');
-      next.set('step', '2');
-      next.set('mode', isSingle ? 'single' : 'mock');
-      next.set('subject', batchSubject);
-      next.set('level', batchLevel);
-      if (batch.department) next.set('department', batch.department);
-      else next.delete('department');
-      if (isSingle) {
-        next.set('stage', 'indicator');
-        next.set('indicator', restoredIndicators[0].code);
-      } else {
-        next.delete('stage');
-        next.delete('indicator');
+      next.set('step', '3');
+      next.set('mode', isUploadedMaterial ? 'upload' : (isSingle ? 'single' : 'mock'));
+      if (!isUploadedMaterial) {
+        next.set('subject', batchSubject);
+        next.set('level', batchLevel);
+        if (batch.department) next.set('department', batch.department);
+        else next.delete('department');
+        if (isSingle) {
+          next.set('stage', 'indicator');
+          next.set('indicator', restoredIndicators[0].code);
+        } else {
+          next.delete('stage');
+          next.delete('indicator');
+        }
       }
       if (format === 'subjective') next.set('format', 'subjective');
       else next.delete('format');
@@ -1309,6 +1322,30 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     });
     setProjecting(false);
     playNavigate?.();
+
+    await generate(
+      isUploadedMaterial
+        ? {
+          scope: 'uploaded_material',
+          sourceMaterial: {
+            content: uploadedSource.content,
+            files: uploadedSource.files || [],
+            subject: batchSubject.trim(),
+            level: batchLevel.trim(),
+            ...(focusNote.trim() ? { focus_note: focusNote.trim() } : {}),
+          },
+          quantity: savedQuantity,
+          difficulty: nextDifficulty,
+        }
+        : {
+          indicators: restoredIndicators,
+          indicatorIds: restoredIds,
+          isSingle,
+          scope: isSingle ? 'indicator' : 'mock',
+          quantity: savedQuantity,
+          difficulty: nextDifficulty,
+        },
+    );
   }
 
   async function refreshHistorySummaries() {
@@ -1342,11 +1379,13 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
 
   async function generate(recovery = null) {
     if (generationInFlightRef.current || (!target && !recovery) || (!recovery && (!selectionValid || !generationOptionsValid))) return;
-    const recoveryIndicators = recovery?.indicatorIds
-      ? [...allIndicators, ...(batch?.selectedIndicators || [])]
-        .filter((item, index, items) => items.findIndex((candidate) => String(candidate.id) === String(item.id)) === index)
-        .filter((item) => recovery.indicatorIds.map(String).includes(String(item.id)))
-      : null;
+    const recoveryIndicators = recovery?.indicators?.length
+      ? recovery.indicators
+      : (recovery?.indicatorIds
+        ? [...allIndicators, ...(batch?.selectedIndicators || [])]
+          .filter((item, index, items) => items.findIndex((candidate) => String(candidate.id) === String(item.id)) === index)
+          .filter((item) => recovery.indicatorIds.map(String).includes(String(item.id)))
+        : null);
     const requestedQuantity = recovery?.quantity || Number(quantity);
     const requestFormat = recovery ? (batch?.question_format || questionFormat) : questionFormat;
     const requestBloomLevels = normalizeBloomLevels(
@@ -1354,10 +1393,10 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
       [4],
     );
     const requestBloom = requestBloomLevels[0];
-    const requestDifficulty = recovery ? (batch?.difficulty_level || difficulty) : difficulty;
+    const requestDifficulty = recovery ? (recovery.difficulty || batch?.difficulty_level || difficulty) : difficulty;
     const requestPartLayout = recovery ? (batch?.part_layout || partLayout) : partLayout;
     const requestSubquestionCount = recovery ? (batch?.subquestion_count ?? resolvedSubquestionCount) : resolvedSubquestionCount;
-    if (recovery && (!recoveryIndicators?.length || !requestedQuantity)) return;
+    if (recovery && !recovery.sourceMaterial && (!recoveryIndicators?.length || !requestedQuantity)) return;
     const safeQuantity = Math.min(Math.max(1, requestedQuantity || 1), 40);
     generationInFlightRef.current = true;
     playGenerate();
@@ -1374,24 +1413,28 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          ...(recoveryIndicators
-            ? { indicators: recoveryIndicators.map((item) => item.id) }
-            : mode === 'upload'
-              ? {
-                source_material: {
-                  content: uploadedSource.content,
-                  files: uploadedSource.files || [],
-                  subject: subject.trim(),
-                  level: level.trim(),
-                  ...(focusNote.trim() ? { focus_note: focusNote.trim() } : {}),
-                },
-              }
-              : mode === 'single'
-                ? { indicator: indicator.id }
-                : { indicators: selectedIndicators.map((item) => item.id) }),
+          ...(recovery?.sourceMaterial
+            ? { source_material: recovery.sourceMaterial }
+            : recoveryIndicators
+              ? (recovery?.isSingle
+                ? { indicator: recoveryIndicators[0].id }
+                : { indicators: recoveryIndicators.map((item) => item.id) })
+              : mode === 'upload'
+                ? {
+                  source_material: {
+                    content: uploadedSource.content,
+                    files: uploadedSource.files || [],
+                    subject: subject.trim(),
+                    level: level.trim(),
+                    ...(focusNote.trim() ? { focus_note: focusNote.trim() } : {}),
+                  },
+                }
+                : mode === 'single'
+                  ? { indicator: indicator.id }
+                  : { indicators: selectedIndicators.map((item) => item.id) }),
           quantity: safeQuantity, bloom_level: requestBloom, bloom_levels: requestBloomLevels, difficulty_level: requestDifficulty,
-          question_format: mode === 'upload' ? 'multiple_choice' : requestFormat,
-          ...(mode !== 'upload' && requestFormat === 'multiple_choice' && /\bmath/i.test(subject || '')
+          question_format: (recovery?.scope === 'uploaded_material' || mode === 'upload') ? 'multiple_choice' : requestFormat,
+          ...((recovery?.scope !== 'uploaded_material' && mode !== 'upload') && requestFormat === 'multiple_choice' && /\bmath/i.test((recovery ? (batch?.subject || subject) : subject) || '')
             ? { learner_visuals: true }
             : {}),
           ...(requestFormat === 'subjective' ? {
@@ -1438,15 +1481,15 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
         generation_runs: recovery?.append
           ? [...(batch?.generation_runs || []), generationRun]
           : [generationRun],
-        indicator: recovery ? (batch?.indicator || target) : target,
-        scope: recovery ? (batch?.scope || 'mock') : mode === 'single' ? 'indicator' : mode === 'upload' ? 'uploaded_material' : 'mock',
+        indicator: recovery ? (recovery.isSingle ? recoveryIndicators?.[0] : (batch?.indicator || target)) : target,
+        scope: recovery ? (recovery.scope || batch?.scope || 'mock') : mode === 'single' ? 'indicator' : mode === 'upload' ? 'uploaded_material' : 'mock',
         question_format: requestFormat,
         ...(requestFormat === 'subjective' ? {
           part_layout: requestPartLayout,
           subquestion_count: requestSubquestionCount,
           exam_metadata: data.exam_metadata,
         } : {}),
-        selectedIndicators: recovery ? (batch?.selectedIndicators || selectedIndicators) : selectedIndicators,
+        selectedIndicators: recovery ? (recovery.isSingle ? [] : (recoveryIndicators || batch?.selectedIndicators || selectedIndicators)) : selectedIndicators,
         subject: recovery ? (batch?.subject || subject) : subject,
         level: recovery ? (batch?.level || level) : level,
         quantity: recovery?.append ? (batch?.quantity ?? safeQuantity) : safeQuantity,

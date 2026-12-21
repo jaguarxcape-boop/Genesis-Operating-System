@@ -97,6 +97,7 @@ VOICE_TUTOR_STREAMING_DIAGNOSTIC_ENABLED = env_bool(
 )
 LEARNER_TOPIC_PILOT_ENABLED = env_bool("LEARNER_TOPIC_PILOT_ENABLED", default=False)
 LEARNER_QUESTION_VISUALS_ENABLED = env_bool("LEARNER_QUESTION_VISUALS_ENABLED", default=True)
+ANSWER_CHALLENGE_ENABLED = env_bool("ANSWER_CHALLENGE_ENABLED", default=True)
 
 SENTRY_DSN = os.environ.get("SENTRY_DSN", "").strip()
 if SENTRY_DSN and not TESTING:
@@ -486,8 +487,9 @@ REST_FRAMEWORK = {
         "public_learner_objectives": env_str("THROTTLE_PUBLIC_LEARNER_OBJECTIVES", "40/hour"),
         "public_question_timing": "10/hour",
         "public_question_tutor": "60/hour",
+        "public_question_challenge": env_str("THROTTLE_PUBLIC_QUESTION_CHALLENGE", "10/hour"),
         "public_question_transcription": "20/hour",
-        "public_question_speech": "30/hour",
+        "public_question_speech": env_str("THROTTLE_PUBLIC_QUESTION_SPEECH", "120/hour"),
         "voice_tutor_streaming_diagnostic": "5/hour",
         "public_quick_help": env_str("THROTTLE_PUBLIC_QUICK_HELP", "60/hour"),
         "public_weekly_plan_steps": env_str("THROTTLE_PUBLIC_WEEKLY_PLAN_STEPS", "120/hour"),

@@ -1,0 +1,18 @@
+Verify the following disputed multiple-choice question using Google Search retrieval.
+
+Subject: [[SUBJECT]]
+Class level: [[CLASS_LEVEL]]
+Curriculum indicator: [[INDICATOR_CODE]] - [[INDICATOR_DESCRIPTION]]
+
+Question:
+[[QUESTION_TEXT]]
+
+Options:
+[[OPTIONS_JSON]]
+
+Original answer key: [[ORIGINAL_ANSWER]]
+Learner's chosen option: [[LEARNER_CHOICE]]
+Original explanation: [[EXPLANATION]]
+Learner's reason for challenging: [[LEARNER_REASON]]
+
+Search for authoritative, accurate facts to check whether the original answer key is right, the learner is right, the question is flawed, or the evidence is inconclusive. Return only the JSON object specified in the system instructions.

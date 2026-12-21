@@ -4,6 +4,7 @@ import os
 import re
 import time
 from typing import Any
+from urllib.parse import urlsplit
 
 import requests
 
@@ -134,6 +135,7 @@ class AIService:
 	DEFAULT_GROQ_MODEL = 'openai/gpt-oss-20b'
 	DEFAULT_OPENROUTER_MODEL = 'deepseek/deepseek-chat'
 	LESSON_SOURCE_IMAGE_MODEL = 'google/gemini-3.1-flash-lite'
+	DEFAULT_GEMINI_GROUNDED_MODEL = 'gemini-2.5-flash'
 	DEFAULT_TIMEOUT = 60
 	RATE_LIMIT_WAIT_RE = re.compile(
 		r'(?:please\s+)?try again in\s+([0-9]+(?:\.[0-9]+)?)\s*(?:s|sec(?:onds?)?)\b',
@@ -734,6 +736,129 @@ class AIService:
 		if not text:
 			raise ValueError('OpenRouter returned no text output.')
 		return ''.join(text)
+
+	@classmethod
+	def generate_grounded_json(
+		cls,
+		prompt,
+		system_message,
+		temperature=0.15,
+		max_tokens=900,
+		budget_seconds=25,
+	):
+		"""
+		Run a Google-Search-grounded Gemini request and parse JSON plus citations.
+
+		Returns ``(parsed, sources, supports, error, provider)``.
+		Deliberately Gemini-only: never falls back to an ungrounded provider.
+		Sources are extracted strictly from ``groundingMetadata.groundingChunks``.
+		"""
+		config = cls.get_provider_config()
+		if not config['gemini_api_key']:
+			return (
+				None,
+				[],
+				[],
+				'Gemini API key is not configured (GEMINI_API_KEY); grounded verification requires Gemini.',
+				None,
+			)
+
+		model = config.get('gemini_model') or cls.DEFAULT_GEMINI_GROUNDED_MODEL
+		try:
+			try:
+				budget = float(budget_seconds) if budget_seconds is not None else cls.GENERATION_BUDGET
+			except (TypeError, ValueError):
+				budget = cls.GENERATION_BUDGET
+			budget = max(1.0, min(budget, cls.GENERATION_BUDGET))
+
+			payload = {
+				'systemInstruction': {'parts': [{'text': system_message}]},
+				'contents': [{'role': 'user', 'parts': [{'text': prompt}]}],
+				'tools': [{'google_search': {}}],
+				'generationConfig': {
+					'temperature': temperature,
+					**({'maxOutputTokens': max_tokens} if max_tokens else {}),
+				},
+			}
+			# Do NOT set responseMimeType: application/json alongside google_search.
+			raw = cls._post_with_retry(
+				f'Gemini grounded ({model})',
+				cls.GEMINI_URL.format(model=model),
+				params={'key': config['gemini_api_key']},
+				json_payload=payload,
+				extract=lambda response: response.json(),
+				deadline=time.monotonic() + budget,
+			)
+			candidates = raw.get('candidates') if isinstance(raw, dict) else None
+			candidate = candidates[0] if isinstance(candidates, list) and candidates else {}
+			parts = (candidate.get('content') or {}).get('parts') or []
+			text = ''.join(part.get('text', '') for part in parts if isinstance(part, dict))
+			parsed = cls._parse_json(text)
+			if parsed is None:
+				raise ValueError('Gemini grounded verification returned invalid or unparseable JSON.')
+
+			grounding_metadata = candidate.get('groundingMetadata') or {}
+			sources = []
+			chunk_index_map = {}
+			for chunk_idx, chunk in enumerate(grounding_metadata.get('groundingChunks') or []):
+				if not isinstance(chunk, dict):
+					continue
+				web = chunk.get('web') or {}
+				if not isinstance(web, dict):
+					continue
+				uri = (web.get('uri') or '').strip()
+				if not uri:
+					continue
+				parsed_uri = urlsplit(uri)
+				if parsed_uri.scheme not in ('http', 'https') or not parsed_uri.netloc:
+					continue
+				title = (web.get('title') or '').strip()
+				domain = parsed_uri.netloc.lower().removeprefix('www.')
+				if (
+					domain == 'vertexaisearch.cloud.google.com'
+					and title
+					and '.' in title
+					and ' ' not in title
+				):
+					domain = title.lower().removeprefix('www.')
+				new_id = len(sources)
+				sources.append({
+					'id': new_id,
+					'title': title or domain,
+					'url': uri,
+					'domain': domain,
+				})
+				chunk_index_map[chunk_idx] = new_id
+
+			supports = []
+			for sup in grounding_metadata.get('groundingSupports') or []:
+				if not isinstance(sup, dict):
+					continue
+				raw_indices = sup.get('groundingChunkIndices') or []
+				mapped_ids = []
+				for idx in raw_indices:
+					if idx in chunk_index_map and chunk_index_map[idx] not in mapped_ids:
+						mapped_ids.append(chunk_index_map[idx])
+				if mapped_ids:
+					segment = sup.get('segment') or {}
+					supports.append({
+						'text': (segment.get('text') or '') if isinstance(segment, dict) else '',
+						'source_ids': mapped_ids,
+					})
+
+			return parsed, sources, supports, None, cls.PROVIDER_GEMINI
+		except AIProviderRateLimitError as exc:
+			safe_error = cls._redact_error(exc)
+			logger.warning('AI provider Gemini grounded rate limited: %s', safe_error)
+			marker = '[RATE_LIMITED'
+			if exc.retry_after_seconds:
+				marker += f' retry_after_seconds={exc.retry_after_seconds:g}'
+			marker += '] '
+			return None, [], [], f'{marker}Gemini grounded failed: {safe_error}', None
+		except Exception as exc:
+			safe_error = cls._redact_error(exc)
+			logger.warning('AI provider Gemini grounded failed: %s', safe_error)
+			return None, [], [], f'Gemini grounded failed: {safe_error}', None
 
 	@classmethod
 	def _gemini_request(cls, api_key, model, system_prompt, base64_image, mime_type, temperature, deadline=None):

@@ -686,6 +686,56 @@ class PublicQuestionTutorSerializer(serializers.Serializer):
         return attrs
 
 
+class PublicAnswerChallengeSerializer(serializers.Serializer):
+    """Request payload for challenging a revealed objective answer."""
+    subject = serializers.CharField(max_length=100, trim_whitespace=True)
+    class_level = serializers.CharField(
+        max_length=60, trim_whitespace=True, required=False, allow_blank=True, default='',
+    )
+    indicator_code = serializers.CharField(
+        max_length=80, required=False, allow_blank=True, default='',
+    )
+    indicator_description = serializers.CharField(
+        max_length=1500, required=False, allow_blank=True, default='',
+    )
+    question_text = serializers.CharField(max_length=3000, trim_whitespace=True)
+    options = serializers.DictField(
+        child=serializers.CharField(max_length=500, trim_whitespace=True),
+    )
+    selected_option = serializers.ChoiceField(choices=['A', 'B', 'C', 'D'])
+    correct_answer = serializers.ChoiceField(choices=['A', 'B', 'C', 'D'])
+    explanation = serializers.CharField(
+        max_length=2000, required=False, allow_blank=True, default='',
+    )
+    learner_reason = serializers.CharField(
+        max_length=400, required=False, allow_blank=True, default='', trim_whitespace=True,
+    )
+    generation_id = serializers.IntegerField(min_value=1, required=False, allow_null=True)
+
+    def validate_options(self, value):
+        if set(value) not in ({'A', 'B', 'C'}, {'A', 'B', 'C', 'D'}):
+            raise serializers.ValidationError('Provide exactly options A, B, and C, with optional D.')
+        return value
+
+    def validate(self, attrs):
+        options = attrs.get('options') or {}
+        if attrs['selected_option'] not in options:
+            raise serializers.ValidationError({
+                'selected_option': 'Selected option must match one of the supplied options.'
+            })
+        if attrs['correct_answer'] not in options:
+            raise serializers.ValidationError({
+                'correct_answer': 'The revealed answer must match one of the supplied options.'
+            })
+        return attrs
+
+
+class PublicAnswerChallengeResponseSerializer(serializers.Serializer):
+    """Learner follow-up recording acceptance or continued disagreement with a verdict."""
+    accepted = serializers.BooleanField()
+    comment = serializers.CharField(max_length=1000, required=False, allow_blank=True, default='')
+
+
 class PublicQuestionTranscriptionSerializer(serializers.Serializer):
     MAX_AUDIO_BYTES = 8 * 1024 * 1024
     AUDIO_FORMATS = {

@@ -721,3 +721,21 @@ If indicator is not found during validation:
 **Last Updated:** December 14, 2024  
 **Version:** 1.0  
 **Status:** Ready for Phase 1 Development
+
+---
+
+## 9. Maths Checker & Answer Challenge (Safeguards A & B)
+
+### Code-Based Maths Checker (`ai_coach_questions/math_checker.py`)
+- Evaluates pure arithmetic expressions using Python's `ast` and `fractions.Fraction` (no `eval()` and no external dependencies).
+- Handles `+`, `−`, `×`, `÷`, brackets, powers, decimals, fractions, mixed numbers (`2 1/2`), and percentages (`15% of 240`). Anything ambiguous returns `not_checkable`.
+- Runs inside `PublicQuestionGenerationView` for Mathematics subjects: auto-corrects mismatched keys when a single option matches, drops questions matching zero or multiple options, and logs `math_verified`, `math_corrected`, and `math_dropped` on `PublicQuestionGeneration`.
+- Runs first during Challenge AI requests so checkable arithmetic is verified deterministically without an AI call.
+
+### Answer Challenge (`POST public/challenge/`)
+- Anonymous, throttled (`public_question_challenge`, default `10/hour`), feature-flagged via `ANSWER_CHALLENGE_ENABLED`.
+- For non-checkable maths and all non-maths questions, calls `AIService.generate_grounded_json()` (Gemini-only with `tools: [{"google_search": {}}]`).
+- Citations come strictly from Gemini `groundingMetadata.groundingChunks`; model-written URLs are stripped and unlinked evidence points are dropped. Missing sources force `verdict = "inconclusive"`.
+- Results are cached for 24 hours and audited in `PublicAnswerChallenge` (hashed question only — no question text stored).
+- Follow-up endpoint `POST public/challenge/<id>/response/` records `learner_accepted`; continued disagreement also files a `PublicQuestionFeedback(helpful=False, reason='accuracy')` row.
+

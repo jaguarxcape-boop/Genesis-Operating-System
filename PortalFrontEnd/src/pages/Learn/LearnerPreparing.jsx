@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { BookOpen, ChevronDown, Sparkles, Volume2, VolumeX } from 'lucide-react';
-import { focusWithScroll } from '../../utils/scrollUtils';
+import { getScrollBehavior } from '../../utils/scrollUtils';
 import { LEARNER_FAMILIARITY, LEARNER_GOALS } from './learnerLessonApi';
 import { LEARNER_STRINGS } from './learnerStrings';
 import LearnerPath from './LearnerPath';
@@ -21,7 +21,8 @@ export default function LearnerPreparing({ kind, choices, slow, focusQuestion, o
   const lessonDetailsText = `${lessonDetails.slice(0, -1).join(', ')} and ${lessonDetails.at(-1)}`;
 
   useLayoutEffect(() => {
-    focusWithScroll(headingRef.current);
+    window.scrollTo({ top: 0, behavior: getScrollBehavior() });
+    headingRef.current?.focus({ preventScroll: true });
   }, []);
 
   useEffect(() => {
@@ -47,8 +48,8 @@ export default function LearnerPreparing({ kind, choices, slow, focusQuestion, o
             <div className="learner-preparing-art" aria-hidden="true">
               <span className="learner-preparing-orbit" />
               <span className="learner-preparing-page learner-preparing-page-back" />
-              <span className="learner-preparing-page learner-preparing-page-front"><BookOpen size={37} strokeWidth={1.7} /></span>
-              <Sparkles className="learner-preparing-sparkle" size={23} />
+              <span className="learner-preparing-page learner-preparing-page-front"><BookOpen size={26} strokeWidth={1.8} /></span>
+              <Sparkles className="learner-preparing-sparkle" size={18} />
             </div>
             <p className="learner-preparing-eyebrow">{LEARNER_STRINGS.preparing.eyebrow}</p>
             <h1 id="learner-preparing-title" ref={headingRef} tabIndex={-1}>{title}</h1>
@@ -62,7 +63,6 @@ export default function LearnerPreparing({ kind, choices, slow, focusQuestion, o
                 max={100}
               />
             </div>
-            <div className="learner-preparing-dots" aria-hidden="true"><span /><span /><span /></div>
             <p className="learner-preparing-status" role="status" aria-live="polite">
               {slow ? LEARNER_STRINGS.preparing.statusSlow : LEARNER_STRINGS.preparing.statusInitial}
             </p>
