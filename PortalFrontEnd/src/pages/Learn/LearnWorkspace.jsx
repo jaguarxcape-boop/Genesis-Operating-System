@@ -52,6 +52,7 @@ import BlogList from './BlogList';
 import BlogDetail from './BlogDetail';
 import PublicQuestionGenerator from './PublicQuestionGenerator';
 import LearnerPractice from './LearnerPractice';
+const PracticeMockup = React.lazy(() => import('./PracticeMockup'));
 import { LEARNER_STRINGS } from './learnerStrings';
 import useLearnerTapFeedback from './useLearnerTapFeedback';
 import useLearnerMusic from './useLearnerMusic';
@@ -1492,6 +1493,7 @@ export default function LearnWorkspace() {
                 <Route path={LEARN_PATHS.BLOG_POST} element={<BlogDetail />} />
                 <Route path={LEARN_PATHS.AI_COACH} element={<PublicQuestionGenerator onWorkflowStateChange={setHasQuestionDraft} />} />
                 <Route path={LEARN_PATHS.PRACTICE} element={<LearnerPractice onUnsavedStateChange={setLearnerUnsaved} />} />
+                <Route path={LEARN_PATHS.PRACTICE_MOCKUP} element={<React.Suspense fallback={null}><PracticeMockup /></React.Suspense>} />
                 <Route path={LEARN_PATHS.LEGACY_PLAN} element={<Navigate to={LEARN_PATHS.CREATE} replace />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>

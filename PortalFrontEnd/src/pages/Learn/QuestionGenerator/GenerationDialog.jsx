@@ -24,7 +24,7 @@ export default function GenerationDialog({ dialogRef, quantity, loading, phase, 
   return (
     <dialog
       ref={dialogRef}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-[var(--radius-xl)] border border-border-subtle bg-surface-raised p-7 text-center text-fg-primary shadow-overlay backdrop:bg-[var(--bg-overlay)] backdrop:backdrop-blur-sm"
+      className="public-questions-generation-dialog m-auto w-[calc(100%-2rem)] max-w-md rounded-[var(--radius-xl)] border border-border-subtle bg-surface-raised p-7 text-center text-fg-primary shadow-overlay backdrop:bg-[var(--bg-overlay)] backdrop:backdrop-blur-sm"
       aria-labelledby="question-generation-title"
       aria-describedby="question-generation-description"
       tabIndex={-1}

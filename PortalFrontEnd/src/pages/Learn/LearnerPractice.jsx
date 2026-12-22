@@ -20,6 +20,7 @@ import AIGeneratedNotice from './AnswerChallenge/AIGeneratedNotice';
 import AnswerChallengePanel from './AnswerChallenge/AnswerChallengePanel';
 import LearnerPreparing from './LearnerPreparing';
 import LearnerPath from './LearnerPath';
+import KofiStar from './KofiStar';
 import LearnerPracticeReview from './LearnerPracticeReview';
 import LearnerGoalHistory from './LearnerGoalHistory';
 import { clearLessonDraft, readLessonDraft, saveLesson, saveLessonDraft } from './learnerLessonStorage';
@@ -61,10 +62,30 @@ const PRACTICE_ILLUSTRATIONS = {
   'well-done': practiceWellDone,
 };
 const GOAL_PRESENTATION = {
-  understand: { Icon: BookOpen, description: LEARNER_STRINGS.setup.goalDescriptions.understand },
-  practice: { Icon: Target, description: LEARNER_STRINGS.setup.goalDescriptions.practice },
-  exam: { Icon: Award, description: LEARNER_STRINGS.setup.goalDescriptions.exam },
-  improve: { Icon: Rocket, description: LEARNER_STRINGS.setup.goalDescriptions.improve },
+  understand: {
+    Icon: BookOpen,
+    description: LEARNER_STRINGS.setup.goalDescriptions.understand,
+    badgeClass: 'bg-sky-500/15 text-sky-500',
+    activeClass: 'border-sky-600 bg-sky-500 text-white shadow-md',
+  },
+  practice: {
+    Icon: Target,
+    description: LEARNER_STRINGS.setup.goalDescriptions.practice,
+    badgeClass: 'bg-emerald-500/15 text-emerald-500',
+    activeClass: 'border-emerald-600 bg-emerald-500 text-white shadow-md',
+  },
+  exam: {
+    Icon: Award,
+    description: LEARNER_STRINGS.setup.goalDescriptions.exam,
+    badgeClass: 'bg-amber-500/15 text-amber-500',
+    activeClass: 'border-amber-600 bg-amber-500 text-white shadow-md',
+  },
+  improve: {
+    Icon: Rocket,
+    description: LEARNER_STRINGS.setup.goalDescriptions.improve,
+    badgeClass: 'bg-purple-500/15 text-purple-500',
+    activeClass: 'border-purple-600 bg-purple-500 text-white shadow-md',
+  },
 };
 const SETUP_STEPS = ['goal', 'class', 'subject', 'topic', 'familiarity', 'ready'];
 const SETUP_LABELS = {
@@ -1272,24 +1293,22 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
       aria-labelledby="learner-practice-title"
     >
       {!session && (
-        <div className="mb-2.5 flex flex-col justify-between gap-1.5 rounded-2xl border-2 border-b-4 border-accent/25 bg-gradient-to-br from-accent/15 via-surface to-surface-raised px-3.5 py-2.5 shadow-surface sm:mb-4 sm:flex-row sm:items-center sm:gap-4 sm:rounded-3xl sm:px-6 sm:py-3.5">
-          <div className="space-y-0.5">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent-soft px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em] text-accent">
-              <Sparkles size={12} aria-hidden="true" /> {LEARNER_STRINGS.hero.eyebrow}
+        <div className="mb-3 flex items-center gap-3 rounded-2xl border-2 border-b-4 border-accent/25 bg-gradient-to-r from-accent/15 via-surface to-surface-raised px-3.5 py-2.5 shadow-surface sm:mb-4 sm:gap-4 sm:px-5 sm:py-3">
+          <KofiStar mood={setupStep === 'ready' ? 'cheer' : 'idle'} size={50} reducedMotion={reduceMotion} />
+          <div className="min-w-0 flex-1">
+            <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-[0.08em] text-accent">
+              <Sparkles size={11} aria-hidden="true" /> {LEARNER_STRINGS.hero.eyebrow}
             </span>
             <h1
               id="learner-practice-title"
-              className="!m-0 font-display !text-[1.2rem] !leading-tight font-extrabold tracking-tight text-fg-primary sm:!text-2xl"
+              className="!m-0 font-display !text-[1.05rem] !leading-tight font-extrabold tracking-tight text-fg-primary sm:!text-xl"
             >
               <span>{LEARNER_STRINGS.hero.titleLine1}</span>{' '}
               <span className="text-accent">{LEARNER_STRINGS.hero.titleLine2}</span>
             </h1>
-            <p className="hidden max-w-xl text-xs text-fg-secondary sm:block sm:text-sm">
+            <p className="hidden truncate text-xs text-fg-secondary sm:block">
               {LEARNER_STRINGS.hero.subtitle}
             </p>
-          </div>
-          <div className="hidden shrink-0 sm:block sm:scale-75 sm:origin-right">
-            <LearnerHeroArt />
           </div>
         </div>
       )}
@@ -1305,70 +1324,77 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
         {requestNotice && <LearnerNotice type="info" role="status" focusRef={requestFeedbackRef}>{requestNotice}</LearnerNotice>}
         {!session && (
           <form
-            className="learner-practice-card space-y-3 rounded-3xl border-2 border-b-4 border-border-subtle bg-surface p-3.5 shadow-surface sm:space-y-4 sm:p-6"
+            className="learner-practice-card space-y-3 rounded-2xl border-2 border-b-4 border-border-subtle bg-surface p-3.5 shadow-surface sm:space-y-4 sm:rounded-3xl sm:p-5"
             onSubmit={startPractice}
             noValidate
           >
-            <div className="flex flex-nowrap items-center justify-between gap-2">
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  {setupPosition === 0 && (
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent sm:h-9 sm:w-9">
-                      <Compass size={18} aria-hidden="true" />
-                    </span>
-                  )}
-                  <h2 className="!m-0 font-display !text-[1.05rem] !leading-snug font-bold text-fg-primary sm:!text-xl">{LEARNER_STRINGS.setup.title}</h2>
-                </div>
-                {setupPosition === 0 && <p className="mt-0.5 hidden text-xs text-fg-muted sm:block sm:text-sm">{LEARNER_STRINGS.setup.subtitle}</p>}
-              </div>
-              <LearnerPathDrawer
-                stepPosition={setupPosition}
-                totalSteps={SETUP_STEPS.length}
-                compact={setupPosition > 0}
-              />
-            </div>
-            <div className="flex flex-nowrap items-center justify-between gap-2">
-              <div className="flex min-w-0 flex-nowrap items-center gap-2">
+            {/* Single-Row Card Header: Back + Step Dots on left, Controls on right */}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex shrink-0 items-center gap-2">
                 {setupPosition > 0 && (
                   <button
                     type="button"
-                    className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border-2 border-b-4 border-border-subtle bg-surface-raised px-3 py-1.5 text-xs font-bold text-fg-primary transition-all hover:border-accent/50 active:translate-y-[2px] active:border-b-2 sm:text-sm"
+                    className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border-2 border-b-4 border-border-subtle bg-surface-raised text-fg-primary transition-all hover:border-accent/50 active:translate-y-[2px] active:border-b-2"
                     aria-label={`Back to ${SETUP_LABELS[SETUP_STEPS[setupPosition - 1]].toLowerCase()}`}
                     onClick={() => goToSetupStep(SETUP_STEPS[setupPosition - 1])}
                   >
-                    <ArrowLeft size={16} aria-hidden="true" /> {LEARNER_STRINGS.setup.back}
+                    <ArrowLeft size={16} aria-hidden="true" />
                   </button>
                 )}
+                <div className="flex items-center gap-1.5" aria-label={`Step ${setupPosition + 1} of ${SETUP_STEPS.length}`}>
+                  {SETUP_STEPS.map((s, idx) => (
+                    <span
+                      key={s}
+                      className={`h-2.5 rounded-full transition-all duration-200 ${
+                        idx === setupPosition
+                          ? 'w-6 bg-accent'
+                          : idx < setupPosition
+                          ? 'w-2.5 bg-success'
+                          : 'w-2.5 bg-border-subtle'
+                      }`}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex shrink-0 items-center gap-1.5">
                 <button
                   type="button"
-                  className="inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-xl border-2 border-b-4 border-border-subtle bg-surface-raised px-2.5 py-1.5 text-xs font-bold text-fg-primary transition-all hover:border-accent/50 active:translate-y-[2px] active:border-b-2 sm:px-3 sm:text-sm"
+                  aria-label="My learning progress"
+                  className="inline-flex min-h-[44px] items-center gap-1 whitespace-nowrap rounded-xl border-2 border-b-4 border-border-subtle bg-surface-raised px-2.5 py-1.5 text-xs font-bold text-fg-primary transition-all hover:border-accent/50 active:translate-y-[2px] active:border-b-2"
                   onClick={() => setGoalHistoryOpen(true)}
                 >
-                  <span className="sm:hidden">My progress</span>
+                  <span className="sm:hidden">Progress</span>
                   <span className="hidden sm:inline">My learning progress</span>
-                  <ArrowRight size={15} aria-hidden="true" />
+                  <ArrowRight size={14} aria-hidden="true" />
                 </button>
+                {speech.supported && setupStep !== 'topic' && (
+                  <>
+                    <button
+                      type="button"
+                      className={`inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border-2 border-b-4 px-2.5 py-1.5 text-xs font-bold transition-all active:translate-y-[2px] active:border-b-2 ${
+                        speech.speaking
+                          ? 'border-accent bg-accent text-fg-inverse'
+                          : 'border-border-subtle bg-surface-sunken text-fg-secondary hover:border-accent/40 hover:text-fg-primary'
+                      }`}
+                      aria-label={speech.speaking ? LEARNER_STRINGS.setup.stopReading : LEARNER_STRINGS.setup.readItToMe}
+                      aria-pressed={speech.speaking}
+                      onClick={() => (speech.speaking ? speech.stop() : speech.speak(getSetupSpeechText()))}
+                    >
+                      {speech.speaking ? <VolumeX size={16} aria-hidden="true" /> : <Volume2 size={16} aria-hidden="true" />}
+                      <span className="hidden sm:inline">{speech.speaking ? LEARNER_STRINGS.setup.stopReading : LEARNER_STRINGS.setup.readItToMe}</span>
+                    </button>
+                    <span className="learner-sr-only" aria-live="polite">
+                      {speech.speaking ? 'Reading aloud' : ''}
+                    </span>
+                  </>
+                )}
+                <LearnerPathDrawer
+                  stepPosition={setupPosition}
+                  totalSteps={SETUP_STEPS.length}
+                  compact={false}
+                />
               </div>
-              {speech.supported && setupStep !== 'topic' && (
-                <>
-                  <button
-                    type="button"
-                    className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border-2 border-b-4 px-2.5 py-1.5 text-xs font-bold transition-all active:translate-y-[2px] active:border-b-2 sm:px-3 sm:text-sm ${
-                      speech.speaking
-                        ? 'border-accent bg-accent text-fg-inverse'
-                        : 'border-border-subtle bg-surface-sunken text-fg-secondary hover:border-accent/40 hover:text-fg-primary'
-                    }`}
-                    aria-pressed={speech.speaking}
-                    onClick={() => (speech.speaking ? speech.stop() : speech.speak(getSetupSpeechText()))}
-                  >
-                    {speech.speaking ? <VolumeX size={16} aria-hidden="true" /> : <Volume2 size={16} aria-hidden="true" />}
-                    {speech.speaking ? LEARNER_STRINGS.setup.stopReading : LEARNER_STRINGS.setup.readItToMe}
-                  </button>
-                  <span className="learner-sr-only" aria-live="polite">
-                    {speech.speaking ? 'Reading aloud' : ''}
-                  </span>
-                </>
-              )}
             </div>
             <AnimatePresence mode="wait" initial={false}>
               <SetupPanel key={setupStep} step={setupStep} direction={setupDirection} reduceMotion={reduceMotion} onEntered={(element) => {
@@ -1394,58 +1420,60 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                     if (!curriculumLoading || source === 'student') topicScrollPendingRef.current = false;
                     const topicContainer = source === 'student'
                       ? (topicCustomRef.current || topicStepRef.current || element)
-                      : (topicStepRef.current || topicListRef.current || element);
-                    const topicFocus = target === 'topic'
-                      ? (source === 'student' ? topicInputRef.current : topicListRef.current?.querySelector('button, input'))
-                      : topicContainer;
+                      : (topicStepRef.current || element);
                     scrollComponentIntoView(topicContainer, {
-                      focusElement: topicFocus || topicContainer,
+                      focusElement: source === 'student' ? topicInputRef.current : topicContainer,
                     });
                     return;
                   }
                   scrollComponentIntoView(element);
                 }
               }}>
-                {setupStep === 'goal' && <fieldset className="space-y-2.5 border-0 p-0 sm:space-y-3">
-                  <legend className="text-xs font-bold uppercase tracking-wider text-fg-secondary">{LEARNER_STRINGS.setup.goalLegend}</legend>
+                {setupStep === 'goal' && <fieldset className="space-y-2.5 border-0 p-0">
+                  <div>
+                    <legend className="font-display text-base font-extrabold text-fg-primary sm:text-lg">{LEARNER_STRINGS.setup.goalLegend}</legend>
+                    <p className="text-xs text-fg-muted">Pick one quick choice to start.</p>
+                  </div>
                   <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
                     {GOALS.map(([value, label], index) => {
-                      const { Icon, description } = GOAL_PRESENTATION[value];
+                      const { Icon, description, badgeClass, activeClass } = GOAL_PRESENTATION[value];
                       const isSelected = goal === value;
                       return (
                         <motion.button
                           type="button"
                           key={value}
                           aria-pressed={isSelected}
-                          initial={reduceMotion ? false : { opacity: 0, y: 10, scale: 0.96 }}
+                          initial={reduceMotion ? false : { opacity: 0, y: 12, scale: 0.96 }}
                           animate={{ opacity: 1, y: 0, scale: 1 }}
-                          transition={reduceMotion ? { duration: 0 } : { delay: index * 0.045, type: 'spring', stiffness: 420, damping: 26 }}
+                          transition={reduceMotion ? { duration: 0 } : { delay: index * 0.04, type: 'spring', stiffness: 420, damping: 26 }}
                           whileTap={reduceMotion ? undefined : { scale: 0.97 }}
                           onClick={() => { playSelect(); setGoal(value); goToSetupStep('class'); }}
-                          className={`group flex flex-col items-start gap-2 rounded-2xl border-2 border-b-4 p-3 text-left transition-all duration-150 hover:-translate-y-0.5 active:translate-y-[2px] active:border-b-2 focus-visible:outline-2 focus-visible:outline-accent sm:flex-row sm:gap-3.5 sm:p-4 ${
+                          className={`group flex min-h-[112px] flex-col items-start gap-2 rounded-2xl border-2 border-b-4 p-3 text-left transition-all duration-150 hover:-translate-y-0.5 active:translate-y-[2px] active:border-b-2 focus-visible:outline-2 focus-visible:outline-accent sm:p-4 ${
                             isSelected
-                              ? 'border-accent bg-accent-soft text-fg-primary shadow-sm'
+                              ? activeClass
                               : 'border-border-subtle bg-surface-raised text-fg-primary hover:border-accent/50'
                           }`}
                         >
                           <span
-                            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-transform duration-150 group-hover:scale-105 sm:h-11 sm:w-11 ${
-                              isSelected ? 'bg-accent text-fg-inverse scale-105' : 'bg-accent-soft text-accent'
+                            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-transform duration-150 group-hover:scale-105 ${
+                              isSelected ? 'bg-white/25 text-white scale-105' : badgeClass
                             }`}
                             aria-hidden="true"
                           >
                             <Icon size={20} />
                           </span>
                           <span className="min-w-0 space-y-0.5">
-                            <span className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                              <strong className="font-display text-xs font-bold leading-snug text-fg-primary sm:text-base">{label}</strong>
+                            <span className="flex flex-wrap items-center gap-1.5">
+                              <strong className={`font-display text-sm font-extrabold leading-tight ${isSelected ? 'text-white' : 'text-fg-primary'}`}>{label}</strong>
                               {value === 'improve' && trickyQueue.questions.length > 0 && (
-                                <span className="rounded-full border border-danger/40 bg-danger/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-danger">
+                                <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                                  isSelected ? 'bg-white/25 text-white' : 'border border-danger/40 bg-danger/15 text-danger'
+                                }`}>
                                   {trickyQueue.questions.length} to fix
                                 </span>
                               )}
                             </span>
-                            <small className="block text-[11px] leading-snug text-fg-muted sm:text-xs">{description}</small>
+                            <small className={`block text-[11px] leading-tight ${isSelected ? 'text-white/90' : 'text-fg-muted'}`}>{description}</small>
                           </span>
                         </motion.button>
                       );
@@ -1453,10 +1481,13 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                   </div>
                 </fieldset>}
 
-                {setupStep === 'class' && <fieldset className="learner-level-fieldset" ref={levelGroupRef} tabIndex={-1}>
-                  <legend>{LEARNER_STRINGS.setup.classHeading}</legend>
+                {setupStep === 'class' && <fieldset className="space-y-3 border-0 p-0" ref={levelGroupRef} tabIndex={-1}>
+                  <div>
+                    <legend className="font-display text-base font-extrabold text-fg-primary sm:text-lg">{LEARNER_STRINGS.setup.classHeading}</legend>
+                    <p className="text-xs text-fg-muted">{LEARNER_STRINGS.setup.classHint}</p>
+                  </div>
                   {goal === 'improve' && trickyQueue.questions.length > 0 && (
-                    <div className="mb-4 space-y-3 rounded-2xl border-2 border-danger/30 bg-danger/10 p-4">
+                    <div className="space-y-3 rounded-2xl border-2 border-danger/30 bg-danger/10 p-3.5">
                       <div className="flex items-start gap-3">
                         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-danger text-fg-inverse">
                           <Lightbulb size={18} aria-hidden="true" />
@@ -1489,23 +1520,23 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                             requestedCount: trickyQueue.questions.length,
                           });
                         }}
-                        className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-b-4 border-accent bg-accent px-4 py-2.5 font-display text-sm font-bold text-fg-inverse transition-all hover:brightness-105 active:translate-y-0.5"
+                        className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border-2 border-b-4 border-accent bg-accent px-4 py-2.5 font-display text-sm font-extrabold text-fg-inverse transition-all hover:brightness-105 active:translate-y-[2px] active:border-b-2"
                       >
                         Fix my {trickyQueue.questions.length} tricky spot{trickyQueue.questions.length === 1 ? '' : 's'} now <ArrowRight size={17} aria-hidden="true" />
                       </button>
                     </div>
                   )}
                   {level && !classPickerOpen ? (
-                    <div className="learner-saved-class-step">
-                      <div className="learner-class-summary">
-                        <span>
+                    <div className="space-y-2.5 rounded-2xl border-2 border-border-subtle bg-surface-sunken/70 p-3.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-sm font-bold text-fg-primary">
                           {LEARNER_STRINGS.setup.classSelectedSummary(
                             LEVEL_OPTIONS.find((item) => item.value === level)?.shortLabel || level,
                           )}
                         </span>
                         <button
                           type="button"
-                          className="learner-class-change-btn"
+                          className="inline-flex min-h-[44px] items-center rounded-xl border-2 border-b-4 border-border-subtle bg-surface-raised px-3 py-1.5 text-xs font-bold text-fg-primary transition-all hover:border-accent/50 active:translate-y-[2px] active:border-b-2"
                           onClick={() => {
                             setClassPickerOpen(true);
                             window.requestAnimationFrame(() => scrollComponentIntoView(levelGroupRef.current));
@@ -1516,7 +1547,7 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                       </div>
                       <button
                         type="button"
-                        className="learner-practice-primary learner-setup-full-btn"
+                        className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border-2 border-b-4 border-accent bg-accent px-4 py-2.5 font-display text-sm font-extrabold text-fg-inverse shadow-sm transition-all hover:brightness-105 active:translate-y-[2px] active:border-b-2"
                         onClick={() => chooseClassAndAdvance(level)}
                       >
                         {LEARNER_STRINGS.setup.continueWithClass(
@@ -1525,33 +1556,41 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                       </button>
                     </div>
                   ) : (
-                    <>
-                      <p className="learner-helper-text">{LEARNER_STRINGS.setup.classHint}</p>
-                      <div className="learner-level-chips" role="group" aria-label={LEARNER_STRINGS.setup.classLabel}>
-                        {LEVEL_OPTIONS.map((item) => {
-                          const selected = level === item.value;
-                          return (
-                            <button
-                              type="button"
-                              key={item.value}
-                              className="learner-level-chip"
-                              aria-pressed={selected}
-                              aria-label={item.value}
-                              onClick={() => chooseClassAndAdvance(item.value)}
-                            >
-                              {selected && <Check size={16} aria-hidden="true" />}
-                              <span>{item.shortLabel}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </>
+                    <div className="grid grid-cols-3 gap-2.5" role="group" aria-label={LEARNER_STRINGS.setup.classLabel}>
+                      {LEVEL_OPTIONS.map((item, idx) => {
+                        const selected = level === item.value;
+                        return (
+                          <motion.button
+                            type="button"
+                            key={item.value}
+                            initial={reduceMotion ? false : { opacity: 0, y: 10, scale: 0.96 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            transition={reduceMotion ? { duration: 0 } : { delay: idx * 0.03, type: 'spring', stiffness: 420, damping: 26 }}
+                            whileTap={reduceMotion ? undefined : { scale: 0.97 }}
+                            aria-pressed={selected}
+                            aria-label={item.value}
+                            onClick={() => chooseClassAndAdvance(item.value)}
+                            className={`flex min-h-[54px] items-center justify-center gap-1.5 rounded-2xl border-2 border-b-4 px-2 font-display text-sm font-extrabold transition-all active:translate-y-[2px] active:border-b-2 ${
+                              selected
+                                ? 'border-accent bg-accent text-fg-inverse shadow-md'
+                                : 'border-border-subtle bg-surface-raised text-fg-primary hover:border-accent/50'
+                            }`}
+                          >
+                            {selected && <Check size={15} aria-hidden="true" />}
+                            <span>{item.shortLabel}</span>
+                          </motion.button>
+                        );
+                      })}
+                    </div>
                   )}
                   {setupErrors.level && <LearnerNotice id="learner-level-error" type="calm" title="" role="status">{setupErrors.level}</LearnerNotice>}
                 </fieldset>}
 
-                {setupStep === 'subject' && <div className="learner-subject-step" ref={subjectStepRef} tabIndex={-1}>
-                  <h3>{LEARNER_STRINGS.setup.subjectHeading}</h3>
+                {setupStep === 'subject' && <div className="space-y-3" ref={subjectStepRef} tabIndex={-1}>
+                  <div>
+                    <h3 className="!m-0 font-display text-base font-extrabold text-fg-primary sm:text-lg">{LEARNER_STRINGS.setup.subjectHeading}</h3>
+                    {level && <p className="text-xs text-fg-muted">{level} · Pick a subject</p>}
+                  </div>
                   {curriculumLoading ? (
                     <p className="learner-helper-text" role="status">{LEARNER_STRINGS.setup.curriculumLoading}</p>
                   ) : curriculumError ? (
@@ -1559,7 +1598,7 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                   ) : classTopics.length === 0 ? (
                     <p className="learner-helper-text">{LEARNER_STRINGS.setup.curriculumEmptyForClass(level)}</p>
                   ) : (
-                    <div className="learner-subject-section space-y-4">
+                    <div className="space-y-2.5">
                       {goal === 'practice' && (
                         <button
                           type="button"
@@ -1580,13 +1619,13 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                               familiarity: familiarity || 'some',
                             });
                           }}
-                          className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-b-4 border-accent bg-accent px-4 py-3 font-display text-sm font-bold text-fg-inverse shadow-sm transition-all hover:brightness-105 active:translate-y-0.5 disabled:opacity-50"
+                          className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-b-4 border-accent bg-accent px-4 py-2.5 font-display text-sm font-extrabold text-fg-inverse shadow-sm transition-all hover:brightness-105 active:translate-y-[2px] active:border-b-2 disabled:opacity-50"
                         >
                           <Zap size={18} aria-hidden="true" />
                           <span>Quick 5-question sprint (pick a topic for me)</span>
                         </button>
                       )}
-                      <div className="learner-subject-grid" role="group" aria-label={LEARNER_STRINGS.setup.subjectHeading}>
+                      <div className="grid grid-cols-2 gap-2" role="group" aria-label={LEARNER_STRINGS.setup.subjectHeading}>
                         {classSubjects.map((subject, index) => {
                           const { fullLabel, shortLabel, icon, tone } = getSubjectMeta(subject);
                           const SubjectIcon = SUBJECT_ICON_MAP[icon] || BookOpen;
@@ -1595,7 +1634,6 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                             <motion.button
                               type="button"
                               key={subject}
-                              className="learner-subject-tile"
                               aria-pressed={isSelected}
                               aria-label={fullLabel}
                               initial={reduceMotion ? false : { opacity: 0, y: 8, scale: 0.96 }}
@@ -1611,18 +1649,27 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                                 setExpandedTopicIds({});
                                 goToSetupStep('topic');
                               }}
+                              className={`flex min-h-[54px] items-center gap-2 rounded-2xl border-2 border-b-4 px-2 py-2 text-left transition-all active:translate-y-[2px] active:border-b-2 ${
+                                isSelected
+                                  ? 'border-accent bg-accent-soft text-fg-primary shadow-sm'
+                                  : 'border-border-subtle bg-surface-raised text-fg-primary hover:border-accent/50'
+                              }`}
                             >
-                              <span className={`learner-subject-badge is-${tone}`} aria-hidden="true">
-                                <SubjectIcon size={20} />
+                              <span className={`learner-subject-badge is-${tone} flex h-8 w-8 shrink-0 items-center justify-center rounded-xl sm:h-9 sm:w-9`} aria-hidden="true">
+                                <SubjectIcon size={17} />
                               </span>
-                              <span className="learner-subject-name">{shortLabel}</span>
+                              <span className="min-w-0 font-display text-[11px] font-extrabold leading-tight sm:text-sm">{shortLabel}</span>
                             </motion.button>
                           );
                         })}
                       </div>
                       <button
                         type="button"
-                        className="learner-subject-all-btn"
+                        className={`inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border-2 border-b-4 px-3 text-xs font-bold transition-all active:translate-y-[2px] active:border-b-2 ${
+                          selectedSubject === 'ALL'
+                            ? 'border-accent bg-accent-soft text-accent'
+                            : 'border-border-subtle bg-surface-raised text-fg-primary hover:border-accent/50'
+                        }`}
                         aria-pressed={selectedSubject === 'ALL'}
                         onClick={() => {
                           setSource('curriculum');
@@ -1639,7 +1686,7 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                   )}
                   <button
                     type="button"
-                    className="learner-practice-secondary learner-type-own-btn"
+                    className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border-2 border-dashed border-border-subtle bg-transparent px-3 text-xs font-bold text-fg-secondary transition-colors hover:border-accent/50 hover:text-fg-primary"
                     onClick={() => {
                       setSource('student');
                       setTopicError(false);
@@ -1716,7 +1763,31 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                           {showTopicList && (
                             <div className="learner-topic-list-region" aria-live="polite">
                               {filteredClassTopics.length === 0 ? (
-                                <p className="learner-helper-text">{LEARNER_STRINGS.setup.curriculumEmptySearch}</p>
+                                <div className="rounded-2xl border-2 border-warning/40 bg-warning/10 p-3.5 text-center space-y-2.5">
+                                  <p className="text-xs font-bold leading-snug text-fg-primary">
+                                    {topicFilter.trim()
+                                      ? `We didn’t spot “${topicFilter.trim()}” in ${level || 'your class'} yet, and that’s totally okay — you can still learn it!`
+                                      : LEARNER_STRINGS.setup.curriculumEmptySearch}
+                                  </p>
+                                  {topicFilter.trim() && (
+                                    <button
+                                      type="button"
+                                      className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border-2 border-b-4 border-success bg-success px-4 py-2 font-display text-sm font-extrabold text-fg-inverse transition-all hover:brightness-105 active:translate-y-[2px] active:border-b-2"
+                                      onClick={() => {
+                                        playSelect();
+                                        setSource('student');
+                                        setIndicator(null);
+                                        setTopic(topicFilter.trim());
+                                        setError('');
+                                        setTopicError(false);
+                                        goToSetupStep('familiarity');
+                                      }}
+                                    >
+                                      <span>Continue</span>
+                                      <ArrowRight size={17} aria-hidden="true" />
+                                    </button>
+                                  )}
+                                </div>
                               ) : (
                                 <>
                                   <div className="learner-topic-cards">
@@ -1787,21 +1858,23 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                       )}
                       {topicError && <LearnerNotice id="learner-curriculum-error" type="calm" title="" role="status">{LEARNER_STRINGS.setup.selectTopicError}</LearnerNotice>}
                       {indicator && <p className="learner-practice-selection">{LEARNER_STRINGS.setup.selectedTopicPrefix} {getKidTopicTitle(indicator)} ({indicator.level})</p>}
-                      <button
-                        type="button"
-                        className="learner-practice-secondary learner-type-own-btn"
-                        onClick={() => {
-                          setSource('student');
-                          setTopicError(false);
-                          window.requestAnimationFrame(() => {
-                            scrollComponentIntoView(topicCustomRef.current || topicInputRef.current, {
-                              focusElement: topicInputRef.current,
+                      {!(filteredClassTopics.length === 0 && topicFilter.trim()) && (
+                        <button
+                          type="button"
+                          className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border-2 border-dashed border-border-subtle bg-transparent px-3 text-xs font-bold text-fg-secondary transition-colors hover:border-accent/50 hover:text-fg-primary"
+                          onClick={() => {
+                            setSource('student');
+                            setTopicError(false);
+                            window.requestAnimationFrame(() => {
+                              scrollComponentIntoView(topicCustomRef.current || topicInputRef.current, {
+                                focusElement: topicInputRef.current,
+                              });
                             });
-                          });
-                        }}
-                      >
-                        {LEARNER_STRINGS.setup.cantFindTypeOwn}
-                      </button>
+                          }}
+                        >
+                          {LEARNER_STRINGS.setup.cantFindTypeOwn}
+                        </button>
+                      )}
                     </div>
                   ) : (
                     <div className="learner-custom-topic" ref={topicCustomRef} tabIndex={-1}>
@@ -1918,69 +1991,93 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                     </button>
                   )}
                 </div>}
-                {setupStep === 'familiarity' && <fieldset>
-                  <legend>{LEARNER_STRINGS.setup.familiarityLegend}</legend>
-                  <div className="learner-setup-choices">
-                    {FAMILIARITY.map(([value, label]) => <button type="button" key={value} aria-pressed={familiarity === value}
-                      onClick={() => { setFamiliarity(value); goToSetupStep('ready'); }}>
-                      <span className="learner-choice-with-emoji">
-                        <span className="learner-choice-emoji" aria-hidden="true">{FAMILIARITY_EMOJIS[value]}</span>
-                        <span>{label}</span>
-                      </span>
-                      <ArrowRight size={18} aria-hidden="true" />
-                    </button>)}
+                {setupStep === 'familiarity' && <fieldset className="space-y-3 border-0 p-0">
+                  <div>
+                    <legend className="font-display text-base font-extrabold text-fg-primary sm:text-lg">{LEARNER_STRINGS.setup.familiarityLegend}</legend>
+                    <p className="text-xs text-fg-muted">Pick what feels closest right now.</p>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {FAMILIARITY.map(([value, label], idx) => {
+                      const selected = familiarity === value;
+                      return (
+                        <motion.button
+                          type="button"
+                          key={value}
+                          aria-pressed={selected}
+                          initial={reduceMotion ? false : { opacity: 0, y: 10, scale: 0.96 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          transition={reduceMotion ? { duration: 0 } : { delay: idx * 0.04, type: 'spring', stiffness: 420, damping: 26 }}
+                          whileTap={reduceMotion ? undefined : { scale: 0.97 }}
+                          onClick={() => { playSelect(); setFamiliarity(value); goToSetupStep('ready'); }}
+                          className={`flex min-h-[64px] items-center justify-between gap-2 rounded-2xl border-2 border-b-4 px-3 py-2.5 text-left transition-all active:translate-y-[2px] active:border-b-2 ${
+                            selected
+                              ? 'border-accent bg-accent-soft text-fg-primary shadow-sm'
+                              : 'border-border-subtle bg-surface-raised text-fg-primary hover:border-accent/50'
+                          }`}
+                        >
+                          <span className="flex min-w-0 items-center gap-2">
+                            <span className="text-lg leading-none" aria-hidden="true">{FAMILIARITY_EMOJIS[value]}</span>
+                            <span className="font-display text-xs font-extrabold leading-tight sm:text-sm">{label}</span>
+                          </span>
+                          <ArrowRight size={15} className="shrink-0 text-fg-muted" aria-hidden="true" />
+                        </motion.button>
+                      );
+                    })}
                   </div>
                 </fieldset>}
-                {setupStep === 'ready' && <>
-                  <h3 className="learner-ready-heading">
+                {setupStep === 'ready' && <div className="space-y-3">
+                  <h3 className="!m-0 font-display text-base font-extrabold leading-snug text-fg-primary sm:text-lg">
                     {(source === 'student' ? topic.trim() : indicator?.description)
                       ? LEARNER_STRINGS.setup.readyHeading(source === 'student' ? topic.trim() : formatTopicDescription(indicator.description))
                       : LEARNER_STRINGS.setup.readyHeadingFallback}
                   </h3>
-                  <dl className="learner-ready-summary">
-                    <div className="learner-ready-row--topic"><dt>{LEARNER_STRINGS.setup.summaryTopic}</dt><dd><span>{source === 'student' ? topic.trim() : formatTopicDescription(indicator?.description)}</span>
-                      <button type="button" className="learner-ready-edit" aria-label="Edit topic"
-                        onClick={() => goToSetupStep('topic', 'topic')}><PencilLine size={16} aria-hidden="true" /> {LEARNER_STRINGS.setup.editButton}</button></dd></div>
-                    <div><dt>{LEARNER_STRINGS.setup.summaryClass}</dt><dd><span>{source === 'student' ? level : indicator?.level}</span>
-                      <button type="button" className="learner-ready-edit" aria-label="Edit class"
-                        onClick={() => goToSetupStep('class', 'class')}><PencilLine size={16} aria-hidden="true" /> {LEARNER_STRINGS.setup.editButton}</button></dd></div>
-                    <div><dt>{LEARNER_STRINGS.setup.summaryKnow}</dt><dd><span>{FAMILIARITY_SUMMARY[familiarity]}</span>
-                      <button type="button" className="learner-ready-edit" aria-label="Edit how familiar you are"
-                        onClick={() => goToSetupStep('familiarity')}><PencilLine size={16} aria-hidden="true" /> {LEARNER_STRINGS.setup.editButton}</button></dd></div>
+                  <dl className="space-y-2 rounded-2xl border border-border-subtle bg-surface-sunken/70 p-3.5 text-xs sm:text-sm">
+                    <div className="flex items-center justify-between gap-2">
+                      <dt className="font-bold text-fg-muted">{LEARNER_STRINGS.setup.summaryTopic}</dt>
+                      <dd className="flex items-center gap-2 font-bold text-fg-primary">
+                        <span className="line-clamp-1 text-right">{source === 'student' ? topic.trim() : formatTopicDescription(indicator?.description)}</span>
+                        <button type="button" className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg border border-border-subtle bg-surface-raised px-2 py-1 text-xs font-bold text-accent hover:border-accent/50" aria-label="Edit topic"
+                          onClick={() => goToSetupStep('topic', 'topic')}><PencilLine size={13} aria-hidden="true" /> {LEARNER_STRINGS.setup.editButton}</button>
+                      </dd>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <dt className="font-bold text-fg-muted">{LEARNER_STRINGS.setup.summaryClass}</dt>
+                      <dd className="flex items-center gap-2 font-bold text-fg-primary">
+                        <span>{source === 'student' ? level : indicator?.level}</span>
+                        <button type="button" className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg border border-border-subtle bg-surface-raised px-2 py-1 text-xs font-bold text-accent hover:border-accent/50" aria-label="Edit class"
+                          onClick={() => goToSetupStep('class', 'class')}><PencilLine size={13} aria-hidden="true" /> {LEARNER_STRINGS.setup.editButton}</button>
+                      </dd>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <dt className="font-bold text-fg-muted">{LEARNER_STRINGS.setup.summaryKnow}</dt>
+                      <dd className="flex items-center gap-2 font-bold text-fg-primary">
+                        <span>{FAMILIARITY_SUMMARY[familiarity]}</span>
+                        <button type="button" className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg border border-border-subtle bg-surface-raised px-2 py-1 text-xs font-bold text-accent hover:border-accent/50" aria-label="Edit how familiar you are"
+                          onClick={() => goToSetupStep('familiarity')}><PencilLine size={13} aria-hidden="true" /> {LEARNER_STRINGS.setup.editButton}</button>
+                      </dd>
+                    </div>
                   </dl>
                   {renderRecoveryNotice()}
-                  {(goal || 'practice') === 'understand' && <div className="learner-ready-action">
-                    <button className="learner-practice-primary" type="submit" value="lesson" disabled={loading || cooldown} aria-describedby="learner-ready-lesson-help">
+                  {(goal || 'practice') === 'understand' && <div className="space-y-1.5">
+                    <button className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-b-4 border-accent bg-accent px-5 py-3 font-display text-sm font-extrabold text-fg-inverse shadow-sm transition-all hover:brightness-105 active:translate-y-[2px] active:border-b-2 disabled:opacity-50 sm:text-base" type="submit" value="lesson" disabled={loading || cooldown} aria-describedby="learner-ready-lesson-help">
                       {loading ? LEARNER_STRINGS.preparing.titles.lesson : LEARNER_STRINGS.setup.startLesson} <ArrowRight size={18} aria-hidden="true" />
                     </button>
-                    <p id="learner-ready-lesson-help">{LEARNER_STRINGS.setup.startLessonHelp}</p>
+                    <p id="learner-ready-lesson-help" className="text-center text-xs text-fg-muted">{LEARNER_STRINGS.setup.startLessonHelp}</p>
                   </div>}
-                  {(goal || 'practice') !== 'understand' && <div className="learner-ready-action">
-                    <button className="learner-practice-primary" type="submit" value="practice" disabled={loading || cooldown} aria-describedby="learner-ready-practice-help">
+                  {(goal || 'practice') !== 'understand' && <div className="space-y-1.5">
+                    <button className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-b-4 border-accent bg-accent px-5 py-3 font-display text-sm font-extrabold text-fg-inverse shadow-sm transition-all hover:brightness-105 active:translate-y-[2px] active:border-b-2 disabled:opacity-50 sm:text-base" type="submit" value="practice" disabled={loading || cooldown} aria-describedby="learner-ready-practice-help">
                       {loading ? LEARNER_STRINGS.preparing.titles.practice : LEARNER_STRINGS.setup.startPractice} <ArrowRight size={18} aria-hidden="true" />
                     </button>
-                    <p id="learner-ready-practice-help">{LEARNER_STRINGS.setup.startPracticeHelp}</p>
+                    <p id="learner-ready-practice-help" className="text-center text-xs text-fg-muted">{LEARNER_STRINGS.setup.startPracticeHelp}</p>
                   </div>}
                   <details className="learner-privacy-disclosure">
                     <summary>{LEARNER_STRINGS.setup.privacyDisclosureSummary} <ChevronDown size={18} aria-hidden="true" /></summary>
                     <p>{LEARNER_STRINGS.setup.privacyDisclosureBody}</p>
                     {source === 'student' && <p>{LEARNER_STRINGS.setup.syllabusNote}</p>}
                   </details>
-                </>}
+                </div>}
               </SetupPanel>
             </AnimatePresence>
-            {setupStep === 'goal' && (
-              <button
-                type="button"
-                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-b-4 border-accent bg-accent px-5 py-3 font-display text-sm font-bold text-fg-inverse shadow-sm transition-all hover:brightness-105 active:translate-y-0.5 sm:text-base"
-                onClick={() => {
-                  setSource('curriculum');
-                  goToSetupStep('class');
-                }}
-              >
-                {LEARNER_STRINGS.setup.seeTopicsForMyClass} <ArrowRight size={18} aria-hidden="true" />
-              </button>
-            )}
           </form>
         )}
 
@@ -2044,8 +2141,13 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                 )}
               </div>
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border-subtle bg-surface-sunken/70 p-3">
-              <div className="min-w-[180px] flex-1 space-y-1.5" role="progressbar"
+            <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border-subtle bg-surface-sunken/70 p-3">
+              <KofiStar
+                mood={!isExamMode && answer?.revealed ? (answer.choice === question.correct_answer ? 'cheer' : 'encourage') : 'idle'}
+                size={46}
+                reducedMotion={reduceMotion}
+              />
+              <div className="min-w-[160px] flex-1 space-y-1.5" role="progressbar"
                 aria-label="Practice question progress"
                 aria-valuemin={1} aria-valuemax={session.questions.length} aria-valuenow={session.index + 1}
                 aria-valuetext={`Question ${session.index + 1} of ${session.questions.length}`}>
@@ -2232,7 +2334,7 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
               <>
                 <LearnerNotice type="warning">This question refers to a figure that is unavailable. Skip it or start a new practice set.</LearnerNotice>
                 <button type="button" className="learner-practice-primary" onClick={() => {
-                  if (session.index === session.questions.length - 1) playSuccess();
+                  if (session.index === session.questions.length - 1) playCelebration();
                   else playClick();
                   focusAfterAction.current = 'question';
                   reportToken.current += 1;
@@ -2270,7 +2372,7 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                   <button
                     type="button"
                     onClick={() => {
-                      playSuccess();
+                      playCelebration();
                       const finalized = session.questions.map((_, idx) => {
                         const prev = session.answers[idx];
                         return prev?.choice ? { ...prev, revealed: true } : { choice: '', revealed: false };
@@ -2385,7 +2487,16 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
                   disabled={!answer?.choice}
                   onClick={() => {
                     const isCorrect = answer.choice === question.correct_answer;
-                    playAnswerFeedback(isCorrect);
+                    if (isCorrect) {
+                      let streakCount = 1;
+                      for (let i = session.index - 1; i >= 0; i -= 1) {
+                        if (session.answers[i]?.choice === session.questions[i]?.correct_answer) streakCount += 1;
+                        else break;
+                      }
+                      playStreak(streakCount);
+                    } else {
+                      playAnswerFeedback(false);
+                    }
                     const answers = [...session.answers];
                     answers[session.index] = { ...answer, revealed: true };
                     const shouldQueueRetry =
@@ -2420,22 +2531,54 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
             variants={fadeSlideUp}
             initial="initial"
             animate="animate"
-            className="learner-practice-card learner-results-card"
+            className="learner-practice-card learner-results-card space-y-4 rounded-3xl border-2 border-b-4 border-border-subtle bg-surface p-4 shadow-surface sm:p-6"
           >
             {renderRecoveryNotice()}
             <Link className="learner-back-link" to={LEARN_PATHS.HOME} onClick={(event) => {
               if ((storageError || draftError) && !window.confirm('Some learning progress could not be saved in this browser. Leave anyway?')) event.preventDefault();
             }}><ArrowLeft size={17} aria-hidden="true" /> Learning home</Link>
-            <div className="learner-results-heading">
-              <div>
-                <h1 id="learner-practice-title" ref={resultHeadingRef} tabIndex={-1}>Practice complete!</h1>
-                <p>You gave it a go! Every question is a chance to learn.</p>
-              </div>
-              {results.answers.length > 0 && <img className="learner-results-illustration"
-                src={PRACTICE_ILLUSTRATIONS[practiceIllustrationTier(results.correctCount, results.answers.length)]}
-                alt="" width="220" height="160" />}
+
+            {/* Celebration Hero with Confetti + KofiStar */}
+            <div className="relative flex flex-col items-center overflow-hidden rounded-2xl border border-border-subtle bg-surface-sunken/60 px-4 py-5 text-center">
+              {!reduceMotion && (
+                <svg viewBox="0 0 300 56" className="pointer-events-none -mt-3 mb-1 h-12 w-full max-w-xs" aria-hidden="true">
+                  <circle cx="40" cy="20" r="5" fill="#fbbf24" className="animate-bounce" />
+                  <rect x="90" y="10" width="8" height="8" rx="2" fill="#38bdf8" className="animate-ping" />
+                  <circle cx="150" cy="14" r="6" fill="#10b981" className="animate-bounce" />
+                  <rect x="210" y="16" width="8" height="8" rx="2" fill="#f472b6" className="animate-pulse" />
+                  <circle cx="260" cy="24" r="5" fill="#a78bfa" className="animate-bounce" />
+                </svg>
+              )}
+              <KofiStar
+                mood={results.answers.length > 0 && (results.correctCount / results.answers.length) >= 0.5 ? 'cheer' : 'encourage'}
+                size={84}
+                reducedMotion={reduceMotion}
+              />
+              <h1 id="learner-practice-title" ref={resultHeadingRef} tabIndex={-1} className="!mt-2 !mb-0 font-display !text-2xl font-extrabold text-fg-primary">
+                {results.answers.length > 0 && results.correctCount === session.questions.length
+                  ? 'Clean sweep! Awesome!'
+                  : 'Practice complete!'}
+              </h1>
+              <p className="mt-1 text-xs font-semibold text-fg-secondary sm:text-sm">
+                {session.topic} · {session.level}
+              </p>
+              {results.answers.length > 0 && (
+                <div className="mt-3 flex flex-wrap items-center justify-center gap-2.5">
+                  <div className="rounded-2xl border border-border-subtle bg-surface px-4 py-2 text-center">
+                    <div className="font-display text-xl font-extrabold text-success">{results.correctCount}/{session.questions.length}</div>
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-fg-muted">Score</div>
+                  </div>
+                  <div className="rounded-2xl border border-border-subtle bg-surface px-4 py-2 text-center">
+                    <div className="font-display text-xl font-extrabold text-accent">{Math.round((results.correctCount / session.questions.length) * 100)}%</div>
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-fg-muted">Readiness</div>
+                  </div>
+                  <div className="rounded-2xl border border-border-subtle bg-surface px-4 py-2 text-center">
+                    <div className="font-display text-xl font-extrabold text-gold">{earnedPoints}</div>
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-fg-muted">Points</div>
+                  </div>
+                </div>
+              )}
             </div>
-            <p className="learner-practice-kicker">{session.topic} · {session.level}</p>
             {session.goal === 'improve' && session.questions.length > 0 && (
               <div className="flex items-center gap-3 rounded-2xl border-2 border-success/40 bg-success/15 p-4 text-success">
                 <ShieldCheck size={24} className="shrink-0" aria-hidden="true" />

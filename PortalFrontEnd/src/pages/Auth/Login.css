@@ -167,13 +167,16 @@
 }
 
 .input-with-icon input:focus {
-  outline: none;
+  outline: 2px solid var(--primary-accent);
+  outline-offset: 2px;
   box-shadow: inset 6px 6px 12px var(--neu-dark), inset -6px -6px 12px var(--neu-light), 0 0 0 2px var(--primary-accent) !important;
 }
 
 .password-toggle-btn {
   position: absolute;
-  right: 1rem;
+  right: 0.25rem;
+  width: 44px;
+  height: 44px;
   background: none;
   border: none;
   color: var(--text-muted);

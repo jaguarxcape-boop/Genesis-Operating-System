@@ -4,7 +4,7 @@ import { API_BASE_URL } from '../../api/config';
 import { fetchCurriculumCatalog, fetchCurriculumTree } from '../../api/staff/lessons';
 import { useSound } from '../../hooks/useSound';
 import { Button } from '../../components/ui/Button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from '../../components/ui/Dialog';
+import BottomSheet from '../../components/ui/BottomSheet';
 import QuestionProjection from './QuestionProjection';
 import CurriculumSearchEngine from './CurriculumSearchEngine';
 import {
@@ -33,6 +33,7 @@ import QuestionReviewStep from './QuestionGenerator/QuestionReviewStep';
 import QuestionActionBar from './QuestionGenerator/QuestionActionBar';
 import GenerationDialog from './QuestionGenerator/GenerationDialog';
 import QuestionHistory from './QuestionGenerator/QuestionHistory';
+import GenerationSuccessModal from './QuestionGenerator/GenerationSuccessModal';
 import {
   clearQuestionHistory, deleteQuestionHistoryBatch, findQuestionHistoryByGenerationId,
   getQuestionHistoryBatch, getQuestionHistorySummaries, saveQuestionHistoryBatch,
@@ -211,6 +212,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState('');
   const [showGenerationConfirm, setShowGenerationConfirm] = useState(false);
+  const [showGenerationSuccess, setShowGenerationSuccess] = useState(false);
   const [advancedOptionsOpen, setAdvancedOptionsOpen] = useState(false);
   const [formattingOptionsOpen, setFormattingOptionsOpen] = useState(false);
 
@@ -508,6 +510,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   const showHistory = searchParams.get('view') === 'history';
 
   function openQuestionHistory() {
+    setShowGenerationSuccess(false);
     setError('');
     setSearchParams((previous) => {
       const next = new URLSearchParams(previous);
@@ -838,6 +841,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   }
 
   function resetSetup() {
+    setShowGenerationSuccess(false);
     setIsSampleActive(false);
     setShowSelectionErrors(false);
     setShowQuantityError(false);
@@ -1550,6 +1554,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
         });
       }
       playSuccess();
+      setShowGenerationSuccess(true);
       moveTo(4);
     } catch (err) {
       console.error('Could not create questions.', err);
@@ -1589,6 +1594,25 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   function confirmGeneration() {
     setShowGenerationConfirm(false);
     generate();
+  }
+
+  function closeGenerationSuccess() {
+    setShowGenerationSuccess(false);
+  }
+
+  function reviewGeneratedQuestions() {
+    closeGenerationSuccess();
+    window.requestAnimationFrame(() => headingRef.current?.focus());
+  }
+
+  function answerGeneratedQuestions() {
+    closeGenerationSuccess();
+    handleOpenProjection();
+  }
+
+  function generateRemainingFromSuccess() {
+    closeGenerationSuccess();
+    generateRemainingQuestions();
   }
 
   function focusSelectionSummary() {
@@ -1996,33 +2020,47 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
         phase={generationPhase}
         startedAt={generationStartedAt}
       />
-      <Dialog open={showGenerationConfirm} onOpenChange={(open) => setShowGenerationConfirm(open)}>
-        <DialogContent className="public-questions-bulk-dialog public-questions-generation-confirm">
-          <DialogTitle id="generation-confirm-title">Generate this question set?</DialogTitle>
-          <DialogDescription id="generation-confirm-description">
-            <div className="public-questions-bulk-summary">
-              <strong>{questionFormat === 'subjective' ? `Questions 1–${quantity}` : `${quantity} questions`} across {selectedIndicators.length} indicators</strong>
-              <p>Larger batches use more AI generation capacity. An exact cost is not available in this flow.</p>
-              <ul className="public-questions-confirm-coverage">
-                {selectedCoverage.map((group) => (
-                  <li key={group.strand}>
-                    <strong>{group.strand}</strong>
-                    <span>{group.subStrands.map((sub) => `${sub.name} (${sub.count})`).join(' · ')}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </DialogDescription>
-          <DialogFooter className="public-questions-bulk-actions">
-            <Button type="button" variant="outline" onClick={() => setShowGenerationConfirm(false)}>
+      <GenerationSuccessModal
+        open={showGenerationSuccess}
+        batch={batch}
+        exporting={exporting}
+        exportError={exportError}
+        onClose={closeGenerationSuccess}
+        onReview={reviewGeneratedQuestions}
+        onInteractive={answerGeneratedQuestions}
+        onDownload={exportQuestions}
+        onGenerateRemainder={generateRemainingFromSuccess}
+        generatingRemainder={loading}
+      />
+      <BottomSheet
+        isOpen={showGenerationConfirm}
+        onClose={() => setShowGenerationConfirm(false)}
+        title="Generate this question set?"
+        description="Review the AI generation details before continuing."
+        footer={
+          <div className="public-questions-bulk-actions flex w-full gap-2">
+            <Button type="button" variant="outline" className="flex-1" onClick={() => setShowGenerationConfirm(false)}>
               Go back
             </Button>
-            <Button type="button" onClick={confirmGeneration}>
+            <Button type="button" className="flex-1" onClick={confirmGeneration}>
               {questionFormat === 'subjective' ? `Generate ${quantity}-question paper` : `Generate ${quantity} questions`}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </div>
+        }
+      >
+        <div className="public-questions-bulk-summary">
+          <strong>{questionFormat === 'subjective' ? `Questions 1–${quantity}` : `${quantity} questions`} across {selectedIndicators.length} indicators</strong>
+          <p>Larger batches use more AI generation capacity. An exact cost is not available in this flow.</p>
+          <ul className="public-questions-confirm-coverage">
+            {selectedCoverage.map((group) => (
+              <li key={group.strand}>
+                <strong>{group.strand}</strong>
+                <span>{group.subStrands.map((sub) => `${sub.name} (${sub.count})`).join(' · ')}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </BottomSheet>
     </section>
   );
 }

@@ -251,7 +251,7 @@ export default function QuestionReviewStep({
       {/* Toolbar */}
       <Card>
         <CardContent className="space-y-4 p-5">
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div className="question-review-toolbar">
             <div className="space-y-1">
               {batch.question_format === 'subjective' && (
                 <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-accent">
@@ -281,48 +281,54 @@ export default function QuestionReviewStep({
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="question-review-actions">
               <Button
                 variant="secondary"
                 size="sm"
                 disabled={editingIndex !== null}
                 onClick={onReturnToGenerator}
+                className="question-review-action"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 <span>Question generator</span>
               </Button>
 
-              <Button
-                variant="primary"
-                size="sm"
-                disabled={!batch.questions.length || editingIndex !== null}
-                onClick={handleOpenProjection}
-              >
-                <Presentation className="h-4 w-4" aria-hidden="true" />
-                <span>Show questions</span>
-              </Button>
+              <span className="question-review-radiant-control">
+                <Button
+                  variant="primary"
+                  size="sm"
+                  disabled={!batch.questions.length || editingIndex !== null}
+                  onClick={handleOpenProjection}
+                  className="question-review-action"
+                >
+                  <Presentation className="h-4 w-4" aria-hidden="true" />
+                  <span>Show questions</span>
+                </Button>
+              </span>
 
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="sm">
-                    <span>More</span>
-                    <ChevronDown className="h-4 w-4" aria-hidden="true" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem
-                    disabled={!batch.questions.length || editingIndex !== null || exporting}
-                    onSelect={() => exportQuestions()}
-                  >
-                    <Download className="h-4 w-4" aria-hidden="true" />
-                    <span>{exporting ? 'Making your Word file...' : 'Download Word file'}</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => onOpenHistory()}>
-                    <Archive className="h-4 w-4" aria-hidden="true" />
-                    <span>Past questions</span>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <span className="question-review-radiant-control">
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="outline" size="sm" className="question-review-action">
+                      <span>More</span>
+                      <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem
+                      disabled={!batch.questions.length || editingIndex !== null || exporting}
+                      onSelect={() => exportQuestions()}
+                    >
+                      <Download className="h-4 w-4" aria-hidden="true" />
+                      <span>{exporting ? 'Making your Word file...' : 'Download Word file'}</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => onOpenHistory()}>
+                      <Archive className="h-4 w-4" aria-hidden="true" />
+                      <span>Past questions</span>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </span>
             </div>
           </div>
 

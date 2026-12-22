@@ -12,6 +12,7 @@ export const LEARN_PATHS = Object.freeze({
   BLOG_POST: '/blog/:slug',
   AI_COACH: '/ai-coach',
   PRACTICE: '/practice',
+  PRACTICE_MOCKUP: '/practice-mockup',
   LEGACY_PLAN: '/plan',
 });
 
@@ -110,6 +111,14 @@ export const LEARN_ROUTES = Object.freeze([
     title: 'Practice Questions | GenesisOs',
     heading: 'Practice',
     description: 'Practice questions on a curriculum or student-chosen topic.',
+    robots: 'noindex,nofollow',
+  },
+  {
+    id: 'practice-mockup',
+    path: LEARN_PATHS.PRACTICE_MOCKUP,
+    title: 'Practice Interactive Mockup | GenesisOs',
+    heading: 'Practice Mockup',
+    description: 'Interactive Kofi Star, Story-Beat, and AI Voice Tutor prototype.',
     robots: 'noindex,nofollow',
   },
   {
