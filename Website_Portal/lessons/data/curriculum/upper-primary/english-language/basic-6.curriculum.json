@@ -2067,30 +2067,30 @@
                   ]
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "code": "B6.4.15",
+          "name": "Letter Writing",
+          "content_standards": [
             {
-              "code": "B6.4.15",
-              "name": "Letter Writing",
-              "content_standards": [
+              "code": "B6.4.15.1",
+              "description": "Write informal letters on given topics",
+              "indicators": [
                 {
-                  "code": "B6.4.15.1",
-                  "description": "Write informal letters on given topics",
-                  "indicators": [
-                    {
-                      "code": "B6.4.15.1.1",
-                      "description": "Write to friends to express their views on given topics using appropriate letter formats",
-                      "core_competencies": [
-                        "Creativity and Innovation",
-                        "Communication and Collaboration",
-                        "Personal Development and Leadership",
-                        "Critical Thinking and Problem Solving"
-                      ],
-                      "exemplars": [
-                        "Discuss structural features of informal letters (writer's address, date, informal salutation, body, sign-off).",
-                        "Compare formal versus informal letter layouts.",
-                        "Brainstorm topics, map ideas using mind maps, write group letters, and exchange across groups for feedback."
-                      ]
-                    }
+                  "code": "B6.4.15.1.1",
+                  "description": "Write to friends to express their views on given topics using appropriate letter formats",
+                  "core_competencies": [
+                    "Creativity and Innovation",
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "Critical Thinking and Problem Solving"
+                  ],
+                  "exemplars": [
+                    "Discuss structural features of informal letters (writer's address, date, informal salutation, body, sign-off).",
+                    "Compare formal versus informal letter layouts.",
+                    "Brainstorm topics, map ideas using mind maps, write group letters, and exchange across groups for feedback."
                   ]
                 }
               ]

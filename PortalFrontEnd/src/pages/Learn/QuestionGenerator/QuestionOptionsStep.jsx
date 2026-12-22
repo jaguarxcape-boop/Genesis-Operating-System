@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Check, ClipboardList, Lock, Minus, Plus } from 'lucide-react';
+import CurriculumCodeTooltip from '../CurriculumCodeTooltip';
 import {
   BLOOM_LABELS,
   BLOOM_HELP,
@@ -440,7 +441,7 @@ export default function QuestionOptionsStep({
               <ClipboardList className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
               <div className="min-w-0">
                 <strong className="block font-semibold text-fg-primary">
-                  {target.code} · {target.subject} · {target.level}
+                  <CurriculumCodeTooltip code={target.code} /> · {target.subject} · {target.level}
                 </strong>
                 <span className="line-clamp-1 text-fg-muted">{target.description}</span>
                 {mode === 'mock' && (

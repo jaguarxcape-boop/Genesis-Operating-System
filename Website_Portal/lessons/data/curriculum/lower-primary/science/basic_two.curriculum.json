@@ -3,11 +3,11 @@
   "level": "Basic 2",
   "strands": [
     {
-      "code": "1",
+      "code": "B2.1",
       "name": "DIVERSITY OF MATTER",
       "sub_strands": [
         {
-          "code": "1.1",
+          "code": "B2.1.1",
           "name": "Living and Non-Living Things",
           "content_standards": [
             {
@@ -69,7 +69,7 @@
           ]
         },
         {
-          "code": "1.2",
+          "code": "B2.1.2",
           "name": "Materials",
           "content_standards": [
             {

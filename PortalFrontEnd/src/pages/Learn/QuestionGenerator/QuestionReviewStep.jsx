@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import CurriculumCodeTooltip from '../CurriculumCodeTooltip';
 import {
   AlertCircle,
   Archive,
@@ -277,7 +278,7 @@ export default function QuestionReviewStep({
                 {' · '}
                 {batch.indicator.subject}
                 {' · Code '}
-                <span className="font-mono">{batch.indicator.code}</span>
+                <CurriculumCodeTooltip code={batch.indicator.code} />
               </p>
             </div>
 

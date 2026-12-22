@@ -635,6 +635,17 @@ class Command(BaseCommand):
 
         counts = {'strands': 0, 'sub_strands': 0, 'content_standards': 0, 'indicators': 0}
 
+        from lessons.management.commands.repair_curriculum_codes import validate_curriculum_payload
+        code_errors = validate_curriculum_payload({
+            'level': level_name,
+            'strands': data.get('strands', []),
+        })
+        if code_errors:
+            raise CommandError(
+                f'Invalid B1-B9 curriculum codes in {subject_name}/{level_name}: '
+                + '; '.join(code_errors[:5])
+            )
+
         if dry_run:
             for strand_dict in data.get('strands', []):
                 counts['strands'] += 1

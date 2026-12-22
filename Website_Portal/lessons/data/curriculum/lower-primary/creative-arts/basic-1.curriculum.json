@@ -5,20 +5,20 @@
   "curriculum_framework": "NaCCA 2019",
   "strands": [
     {
-      "code": "B1 1",
+      "code": "B1.1",
       "name": "Visual Arts",
       "sub_strands": [
         {
-          "code": "B1 1.1",
+          "code": "B1.1.1",
           "name": "Thinking and Exploring Ideas",
           "content_standards": [
             {
-              "code": "B1 1.1.1",
+              "code": "B1.1.1.1",
               "name": "",
               "description": "Demonstrate understanding of how to generate own ideas for artistic expressions on the people, based on their history and culture, the environment and the topical local/national/global issues",
               "indicators": [
                 {
-                  "code": "B1 1.1.1.1",
+                  "code": "B1.1.1.1.1",
                   "description": "Think about the people who live in the local community and describe what you know about their history and their culture or way of life",
                   "core_competencies": [
                     "Critical Thinking",
@@ -39,7 +39,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B1 1.1.1.2",
+                  "code": "B1.1.1.1.2",
                   "description": "Think about and describe the different visual artworks that are produced or found in the local community",
                   "core_competencies": [
                     "Critical Thinking",
@@ -59,7 +59,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B1. 1.1.1.3",
+                  "code": "B1.1.1.1.3",
                   "description": "Reflect on own experiences and talk about how the visual artworks produced or found in the local community reflect the natural environment",
                   "core_competencies": [
                     "Critical Thinking",
@@ -81,7 +81,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B1 1.1.1.4",
+                  "code": "B1.1.1.1.4",
                   "description": "Explore own experiences and talk about how the visual artworks produced or found in the local community reflect local topical issues",
                   "core_competencies": [
                     "Critical Thinking",
@@ -104,16 +104,16 @@
           ]
         },
         {
-          "code": "B1 1.2",
+          "code": "B1.1.2",
           "name": "Planning, Making and Composing",
           "content_standards": [
             {
-              "code": "B1 1.2.2",
+              "code": "B1.1.2.2",
               "name": "",
               "description": "Demonstrate understanding of how to organise own ideas through experimenting with available media and techniques for creating/composing artworks, based on the history and culture, the environment and the topical local/national/global issues of other communities.",
               "indicators": [
                 {
-                  "code": "B1 1.2.2.1",
+                  "code": "B1.1.2.2.1",
                   "description": "Reflect on own experiences of visual artworks produced or found in the local community to plan for making own artworks from imagination to reflect the history and culture or way of life of the people",
                   "core_competencies": [
                     "Critical Thinking",
@@ -131,7 +131,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B1 1.2.2.2",
+                  "code": "B1.1.2.2.2",
                   "description": "Develop ideas for making own visual artworks that express own understanding of visual artworks produced or found in the local community",
                   "core_competencies": [
                     "Critical Thinking",
@@ -150,7 +150,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B1 1.2.2.3",
+                  "code": "B1.1.2.2.3",
                   "description": "Explore available means of using relevant visual arts making tools, materials and methods to make own artworks that reflect the natural and man-made environments of the local community",
                   "core_competencies": [
                     "Critical Thinking",
@@ -169,7 +169,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B1 1.2.2.4",
+                  "code": "B1.1.2.2.4",
                   "description": "Make firm decisions on the relevant visual arts making tools, materials and methods for creating own visual artworks that reflect local topical issues in the local community",
                   "core_competencies": [
                     "Critical Thinking",
@@ -189,12 +189,12 @@
               ]
             },
             {
-              "code": "B1 1.2.3",
+              "code": "B1.1.2.3",
               "name": "",
               "description": "Demonstrate understanding of how to create expressive artworks based on own ideas by applying knowledge of media and methods of production to reflect other cultures in Africa, the visual artists, their culture, the environment and emerging topical issues",
               "indicators": [
                 {
-                  "code": "B1 1.2.3.1",
+                  "code": "B1.1.2.3.1",
                   "description": "Create own artworks from imagination using available tools, materials and methods to represent visual artworks produced or found in the local community that reflect the history and culture or way of life of the people",
                   "core_competencies": [
                     "Decision Making",
@@ -211,7 +211,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B1 1.2.3.2",
+                  "code": "B1.1.2.3.2",
                   "description": "Create own artworks from imagination to express own ideas of the visual artworks produced or found in the local community that reflect the natural and manmade environments",
                   "core_competencies": [
                     "Decision Making",
@@ -228,7 +228,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B1 1.2.3.3",
+                  "code": "B1.1.2.3.3",
                   "description": "Create own visual artworks to express own views, knowledge and understanding of topical issues in the local community",
                   "core_competencies": [
                     "Decision Making",
@@ -256,16 +256,16 @@
           ]
         },
         {
-          "code": "B1 1.3",
+          "code": "B1.1.3",
           "name": "Displaying and Sharing",
           "content_standards": [
             {
-              "code": "B1 1.3.4.",
+              "code": "B1.1.3.4",
               "name": "",
               "description": "Demonstrate understanding of how to plan a display/presentation of a portfolio of own artworks by identifying, and preparing a venue, selecting and grouping of artworks and inviting target audience for the planned display/performance.",
               "indicators": [
                 {
-                  "code": "B1 1.3.4.1",
+                  "code": "B1.1.3.4.1",
                   "description": "Plan a display of own artworks to share creative experiences based on visual artworks produced or found in the local community that reflect the history and culture of the people",
                   "core_competencies": [
                     "Decision Making",
@@ -282,7 +282,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B1 1.3.4.2",
+                  "code": "B1.1.3.4.2",
                   "description": "Plan for a display of own visual artworks to share creative experiences based on ideas that reflect the natural and manmade environments in the local community",
                   "core_competencies": [
                     "Decision Making",
@@ -298,7 +298,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B1 1.3.4.3",
+                  "code": "B1.1.3.4.3",
                   "description": "Plan a display of own visual artworks to share own creative experiences based on ideas that reflect topical issues in the local community",
                   "core_competencies": [
                     "Decision Making",
@@ -316,12 +316,12 @@
               ]
             },
             {
-              "code": "B1 1.3.5.",
+              "code": "B1.1.3.5",
               "name": "",
               "description": "Demonstrate understanding of how to display/present a portfolio of art works that share own knowledge, concepts, ideas and experiences with audience through display/presentation; and using senses/manual/digital applications where necessary, to record for reporting on the events",
               "indicators": [
                 {
-                  "code": "B1 1.3.5.1",
+                  "code": "B1.1.3.5.1",
                   "description": "Exhibit own artworks to share own creative experiences of visual artworks that reflect the history and culture or way of life of people in the local community",
                   "core_competencies": [
                     "Decision Making",
@@ -347,7 +347,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B1 1.3.5.2",
+                  "code": "B1.1.3.5.2",
                   "description": "Exhibit own artworks to share own creative experiences of visual artworks that reflect the natural and manmade environments of the local community",
                   "core_competencies": [
                     "Decision Making",
@@ -363,7 +363,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B1 1.3.5.3",
+                  "code": "B1.1.3.5.3",
                   "description": "Exhibit own artworks to share own creative experiences of visual artworks that reflect topical issues in the local community",
                   "core_competencies": [
                     "Decision Making",
@@ -383,16 +383,16 @@
           ]
         },
         {
-          "code": "B1 1.4",
+          "code": "B1.1.4",
           "name": "Appreciation and Appraisal",
           "content_standards": [
             {
-              "code": "B1.1.4.6.",
+              "code": "B1.1.4.6",
               "name": "",
               "description": "Demonstrate understanding of how to analyse, appreciate, appraise/critique and present report on own works and that of others based on established guide for judging artworks (the theme, subject matter, media, techniques, elements and principles of design, social, aesthetic, cultural and functional values), the recordings and reports",
               "indicators": [
                 {
-                  "code": "B1 1.4.6.1",
+                  "code": "B1.1.4.6.1",
                   "description": "Agree on guidelines for viewing and expressing feelings and thoughts about own and others’ displayed visual artworks",
                   "core_competencies": [
                     "Decision Making",
@@ -415,7 +415,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B1 1.4.6.2",
+                  "code": "B1.1.4.6.2",
                   "description": "Use the agreed guidelines to examine and derive meaning from own and others’ displayed visual artworks",
                   "core_competencies": [
                     "Decision Making",
@@ -440,12 +440,12 @@
               ]
             },
             {
-              "code": "B1 1.4.7.",
+              "code": "B1.1.4.7",
               "name": "",
               "description": "Demonstrate understanding of how to make informed decisions on displays, presentations, performances, recordings and/or reports based on established guide for judging artworks (the theme, subject matter, media, techniques, elements and principles of design, social, aesthetic, cultural and functional values) for correlation, correction and future modifications",
               "indicators": [
                 {
-                  "code": "B1 1.4.7.1",
+                  "code": "B1.1.4.7.1",
                   "description": "Examine the displayed performing artworks and make decisions on the beauty and usefulness of each artwork based on the agreed guidelines",
                   "core_competencies": [
                     "Decision Making",
@@ -465,7 +465,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B1 1.4.7.2",
+                  "code": "B1.1.4.7.2",
                   "description": "Report own views and feelings about the displayed visual artworks and suggest how the artworks can be modified or improved",
                   "core_competencies": [
                     "Decision Making",
@@ -498,20 +498,20 @@
       ]
     },
     {
-      "code": "B1 2",
+      "code": "B1.2",
       "name": "Performing Arts",
       "sub_strands": [
         {
-          "code": "B1 2.1",
+          "code": "B1.2.1",
           "name": "Thinking and Exploring Ideas",
           "content_standards": [
             {
-              "code": "B1 2.1.1",
+              "code": "B1.2.1.1",
               "name": "",
               "description": "Demonstrate understanding of how to generate own ideas for artistic expressions on the people, based on their history and culture, the environment and the topical local/national/global issues",
               "indicators": [
                 {
-                  "code": "B1 2.1.1.1",
+                  "code": "B1.2.1.1.1",
                   "description": "Think about the people who live in the local community and describe what you know about their history and their culture or way of life",
                   "core_competencies": [
                     "Critical Thinking",
@@ -531,7 +531,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B1 2.1.1.2",
+                  "code": "B1.2.1.1.2",
                   "description": "Think about and describe the different performing artworks that are produced or performed in the local community",
                   "core_competencies": [
                     "Critical Thinking",
@@ -551,7 +551,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B1 2.1.1.3",
+                  "code": "B1.2.1.1.3",
                   "description": "Reflect on own experiences and talk about how the performing artworks produced or performed in the local community reflect the natural environment",
                   "core_competencies": [
                     "Creativity and Innovation",
@@ -573,7 +573,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B1 2.1.1.4",
+                  "code": "B1.2.1.1.4",
                   "description": "Explore own experiences and talk about how performing artworks produced or performed in the local community reflect local topical issues",
                   "core_competencies": [
                     "Critical thinking",
@@ -595,16 +595,16 @@
           ]
         },
         {
-          "code": "B1 2.2",
+          "code": "B1.2.2",
           "name": "Planning, Making and Composing",
           "content_standards": [
             {
-              "code": "B1 2.2.2",
+              "code": "B1.2.2.2",
               "name": "",
               "description": "Demonstrate understanding of how to organise own ideas through experimenting with available media and techniques for creating/composing artworks, based on the history and culture, the environment and the topical local/national/global issues of other communities.",
               "indicators": [
                 {
-                  "code": "B1 2.2.2.1",
+                  "code": "B1.2.2.2.1",
                   "description": "Reflect on own experiences of performing artworks that are produced or performed in the local community to plan for creating own artworks that will reflect the history and culture or way of life of people in the local community",
                   "core_competencies": [
                     "Decision Making",
@@ -622,7 +622,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B1 2.2.2.2",
+                  "code": "B1.2.2.2.2",
                   "description": "Develop ideas for making own artworks that express own understanding of performing artworks produced or performed in the local community",
                   "core_competencies": [
                     "Decision Making",
@@ -641,7 +641,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B1 2.2.2.3",
+                  "code": "B1.2.2.2.3",
                   "description": "Explore available means of using relevant performing arts instruments, resources and methods to create own artworks that reflect the natural and manmade environments of the local community",
                   "core_competencies": [
                     "Decision Making",
@@ -660,7 +660,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B1 2.2.2.4",
+                  "code": "B1.2.2.2.4",
                   "description": "Make firm decisions on the relevant performing arts instruments, resources and methods for making own artworks that will reflect topical issues in the local community",
                   "core_competencies": [
                     "Decision Making",
@@ -680,12 +680,12 @@
               ]
             },
             {
-              "code": "B1 2.2.3",
+              "code": "B1.2.2.3",
               "name": "",
               "description": "Demonstrate understanding of how to create expressive artworks based on own ideas by applying knowledge of media and methods of production to reflect other cultures in Africa, the visual artists, their culture, the environment and emerging topical issues",
               "indicators": [
                 {
-                  "code": "B1 2.2.3.1",
+                  "code": "B1.2.2.3.1",
                   "description": "Create own artworks based on performing artworks produced or performed in the local community that reflect the history and culture or way of life of the people",
                   "core_competencies": [
                     "Decision Making",
@@ -702,7 +702,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B1 2.2.3.2",
+                  "code": "B1.2.2.3.2",
                   "description": "Create own artworks to express own ideas of performing artworks produced or found in the local community that reflect the natural and manmade environments",
                   "core_competencies": [
                     "Decision Making",
@@ -719,7 +719,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B1 2.2.3.3",
+                  "code": "B1.2.2.3.3",
                   "description": "Create own performing artworks to express own views, knowledge and understanding of artworks that reflect topical issues in the local community",
                   "core_competencies": [
                     "Decision Making",
@@ -747,16 +747,16 @@
           ]
         },
         {
-          "code": "B1 2.3",
+          "code": "B1.2.3",
           "name": "Displaying and Sharing",
           "content_standards": [
             {
-              "code": "B1 2.3.4.",
+              "code": "B1.2.3.4",
               "name": "",
               "description": "Demonstrate understanding of how to plan a display/presentation of a portfolio of own artworks by identifying, and preparing a venue, selecting and grouping of artworks and inviting target audience for the planned display/performance.",
               "indicators": [
                 {
-                  "code": "B1 2.3.4.1",
+                  "code": "B1.2.3.4.1",
                   "description": "Plan a display of own artworks to share own creative experiences based on performing artworks that reflect the history and culture or way of life of the people",
                   "core_competencies": [
                     "Decision Making",
@@ -774,7 +774,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B1 2.3.4.2",
+                  "code": "B1.2.3.4.2",
                   "description": "Plan for a display of own performing artworks to share own creative experiences based on ideas that reflect the natural and manmade environments in the local community",
                   "core_competencies": [
                     "Decision Making",
@@ -792,7 +792,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B1 2.3.4.3",
+                  "code": "B1.2.3.4.3",
                   "description": "Plan a display of own performing artworks to share own creative experiences based on ideas that reflect topical issues in the local community",
                   "core_competencies": [
                     "Decision Making",
@@ -824,12 +824,12 @@
               ]
             },
             {
-              "code": "B1 2.3.5.",
+              "code": "B1.2.3.5",
               "name": "",
               "description": "Demonstrate understanding of how to display/present a portfolio of art works that share own knowledge, concepts, ideas and experiences with audience through display/presentation; and using senses/manual/digital applications where necessary, to record for reporting on the events",
               "indicators": [
                 {
-                  "code": "B1 2.3.5.1",
+                  "code": "B1.2.3.5.1",
                   "description": "Perform or present own artworks to share own creative experiences of performing artworks that reflect the history and culture or way of life of people in the local community",
                   "core_competencies": [
                     "Decision Making",
@@ -847,7 +847,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B1 2.3.5.2",
+                  "code": "B1.2.3.5.2",
                   "description": "Perform own artworks to share own creative experiences of performing artworks that reflect the natural and manmade environments in the local community",
                   "core_competencies": [
                     "Decision Making",
@@ -864,7 +864,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B1 2.3.5.3",
+                  "code": "B1.2.3.5.3",
                   "description": "Perform own artworks to share own creative experiences of performing artworks that reflect topical issues in the local community",
                   "core_competencies": [
                     "Decision Making",
@@ -893,16 +893,16 @@
           ]
         },
         {
-          "code": "B1 2.4",
+          "code": "B1.2.4",
           "name": "Appreciating and Appraising",
           "content_standards": [
             {
-              "code": "B1.2.4.6.",
+              "code": "B1.2.4.6",
               "name": "",
               "description": "Demonstrate understanding of how to analyse, appreciate, appraise/critique and present report on own works and that of others based on established guide for judging artworks (the theme, subject matter, media, techniques, elements and principles of design, social, aesthetic, cultural and functional values), the recordings and reports",
               "indicators": [
                 {
-                  "code": "B1 2.4.6.1",
+                  "code": "B1.2.4.6.1",
                   "description": "Agree on guidelines for viewing and expressing feelings and thoughts about own and others’ displayed performing artworks",
                   "core_competencies": [
                     "Decision making",
@@ -926,7 +926,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B1 2.4.6.2",
+                  "code": "B1.2.4.6.2",
                   "description": "Use the agreed guidelines to examine and derive meaning from own and others’ displayed performing artworks",
                   "core_competencies": [
                     "Decision making",
@@ -950,12 +950,12 @@
               ]
             },
             {
-              "code": "B1 2.4.7.",
+              "code": "B1.2.4.7",
               "name": "",
               "description": "Demonstrate understanding of how to make informed decisions on displays, presentations, performances, recordings and/or reports based on established guide for judging artworks (the theme, subject matter, media, techniques, elements and principles of design, social, aesthetic, cultural and functional values) for correlation, correction and future modifications",
               "indicators": [
                 {
-                  "code": "B1 2.4.7.1",
+                  "code": "B1.2.4.7.1",
                   "description": "Examine the displayed performing artworks and make decisions on the beauty and usefulness of each artwork based on the agreed guidelines",
                   "core_competencies": [
                     "Decision Making",
@@ -974,7 +974,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B1 2.4.7.2",
+                  "code": "B1.2.4.7.2",
                   "description": "Report own views and feelings about the displayed performing artworks and suggest how the artworks can be modified or improved",
                   "core_competencies": [
                     "Decision Making",

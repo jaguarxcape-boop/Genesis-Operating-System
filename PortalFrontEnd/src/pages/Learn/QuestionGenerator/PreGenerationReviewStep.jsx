@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { AlertCircle, ClipboardList } from 'lucide-react';
+import CurriculumCodeTooltip from '../CurriculumCodeTooltip';
 import {
   BLOOM_HELP,
   BLOOM_LABELS,
@@ -121,12 +122,12 @@ export default function PreGenerationReviewStep({
                   )}
                   {mode === 'upload' ? (
                     <span className="block text-xs text-fg-secondary">
-                      <strong className="font-mono text-fg-primary">{target.code}</strong> ·{' '}
+                      <CurriculumCodeTooltip code={target.code} /> ·{' '}
                       {target.description}
                     </span>
                   ) : mode !== 'mock' && (
                     <span className="block text-xs text-fg-secondary">
-                      <strong className="font-mono text-fg-primary">{target.code}</strong> ·{' '}
+                      <CurriculumCodeTooltip code={target.code} /> ·{' '}
                       {target.description}
                     </span>
                   )}
