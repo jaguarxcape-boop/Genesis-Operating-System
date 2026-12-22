@@ -88,7 +88,7 @@ from .services import (
 )
 from .validators import WAECValidationService
 from .question_visuals import usable_question_visual
-from .math_checker import check_math_question, is_math_subject
+from .math_checker import check_math_question, is_math_subject, repair_question_latex
 from .ghanaian_language import (
     is_ghanaian_language_subject,
     normalize_dialect,
@@ -1049,6 +1049,7 @@ class PublicQuestionGenerationView(APIView):
         for question in questions:
             if not isinstance(question, dict) or not isinstance(question.get('question_text'), str) or not isinstance(question.get('options'), dict):
                 continue
+            question = repair_question_latex(question)
             if learner_request and not usable_question_visual(question, visuals_enabled):
                 continue
             if math_check_enabled and isinstance(question.get('correct_answer'), str):
@@ -1283,7 +1284,8 @@ class LearnerTopicGenerationView(APIView):
             'difficulty matching the requested value. Exactly one answer must be correct. '
             'Explain concepts without referring to option letters, which may be rearranged. '
             'For mathematical expressions in questions, options and explanations, use LaTeX '
-            'inside single dollar signs, keeping prose outside them. Escape LaTeX backslashes '
+            'inside single dollar signs, keeping prose outside them. Use ° or \\\\circ for '
+            'angles and degrees (never \\\\bullet). Escape LaTeX backslashes '
             'as required for valid JSON. '
             'Use simple language appropriate to the class and familiarity; do not claim '
             'curriculum or examination alignment. Return JSON only.'
@@ -1527,7 +1529,8 @@ class LearnerLessonGenerationView(APIView):
             'each option (250) and check explanation (700). Do not use arrays for those strings. '
             'For mathematical expressions in content, examples, check questions, options, '
             'explanations and summaries, use LaTeX inside single dollar signs, keeping prose '
-            'outside them. Escape LaTeX backslashes as required for valid JSON. '
+            'outside them. Use ° or \\\\circ for angles and degrees (never \\\\bullet). '
+            'Escape LaTeX backslashes as required for valid JSON. '
             'Use simple text appropriate to the learner; do not claim independent review or '
             'curriculum alignment. If a focus question is supplied, use it only as a learning '
             'context, not as evidence of ability. Teach only the single learner-approved '

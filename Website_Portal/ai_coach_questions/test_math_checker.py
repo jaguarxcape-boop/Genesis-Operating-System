@@ -19,6 +19,8 @@ from .math_checker import (
     extract_arithmetic_expression,
     is_math_subject,
     parse_numeric_option,
+    repair_corrupted_latex,
+    repair_question_latex,
     safe_eval_expression,
 )
 from .models import PublicQuestionGeneration
@@ -188,3 +190,30 @@ class MathCheckerGenerationPipelineTests(TestCase):
         self.assertEqual(gen.math_verified, 1)
         self.assertEqual(gen.math_corrected, 1)
         self.assertEqual(gen.math_dropped, 1)
+
+
+class LatexRepairTests(SimpleTestCase):
+    def test_repair_corrupted_latex_escapes(self):
+        self.assertEqual(
+            repair_corrupted_latex('Angle is $140^\x08ullet$.'),
+            r'Angle is $140^\circ$.',
+        )
+        self.assertEqual(
+            repair_corrupted_latex(r'Angle is $140^\ullet$ and $90^\bullet$.'),
+            r'Angle is $140^\circ$ and $90^\circ$.',
+        )
+        self.assertEqual(
+            repair_corrupted_latex('$\x0crac{1}{2} \x09imes \x09heta$'),
+            r'$\frac{1}{2} \times \theta$',
+        )
+
+    def test_repair_question_latex_repairs_all_fields(self):
+        repaired = repair_question_latex({
+            'question_text': 'Angle is $140^\x08ullet$.',
+            'options': {'A': '$140^\\ullet$', 'B': '$90^\\bullet$'},
+            'explanation': '$\x0crac{360}{40} = 9$',
+        })
+        self.assertEqual(repaired['question_text'], r'Angle is $140^\circ$.')
+        self.assertEqual(repaired['options']['A'], r'$140^\circ$')
+        self.assertEqual(repaired['options']['B'], r'$90^\circ$')
+        self.assertEqual(repaired['explanation'], r'$\frac{360}{40} = 9$')

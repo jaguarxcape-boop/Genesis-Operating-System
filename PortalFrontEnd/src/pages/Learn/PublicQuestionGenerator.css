@@ -11,6 +11,15 @@
   .learn-app-root .public-questions button.public-questions-compat-action {
     transition: none;
   }
+
+  .learn-app-root .public-questions,
+  .learn-app-root .public-questions *,
+  .learn-app-root .public-questions *::before,
+  .learn-app-root .public-questions *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 .public-questions-header {
@@ -43,6 +52,135 @@
   font-weight: 800;
   letter-spacing: .08em;
   text-transform: uppercase;
+}
+
+.question-review-toolbar {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.question-review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.question-review-action {
+  min-height: 44px;
+}
+
+.question-review-radiant-control {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  border-radius: var(--radius-md);
+  isolation: isolate;
+}
+
+.question-review-radiant-control::before,
+.question-review-radiant-control::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+
+.question-review-radiant-control::before {
+  z-index: -1;
+  inset: -2px;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(
+    from var(--question-border-angle, 0deg),
+    transparent 0deg,
+    var(--learn-accent) 58deg,
+    rgba(255, 255, 255, 0.95) 82deg,
+    var(--learn-accent) 108deg,
+    transparent 155deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: question-radiant-spin 2.8s linear infinite;
+}
+
+.question-review-radiant-control::after {
+  z-index: -2;
+  inset: -5px;
+  border-radius: inherit;
+  background: var(--learn-accent);
+  filter: blur(7px);
+  opacity: 0.38;
+  animation: question-radiant-pulse 1.8s ease-in-out infinite;
+}
+
+.question-review-radiant-control > button {
+  position: relative;
+  z-index: 1;
+  min-height: 44px;
+}
+
+@property --question-border-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes question-radiant-spin {
+  to {
+    --question-border-angle: 360deg;
+  }
+}
+
+@keyframes question-radiant-pulse {
+  0%, 100% {
+    opacity: 0.26;
+  }
+  50% {
+    opacity: 0.58;
+  }
+}
+
+@media (min-width: 768px) {
+  .question-review-toolbar {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .question-review-actions {
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 767px) {
+  .question-review-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .question-review-action,
+  .question-review-radiant-control {
+    width: 100%;
+  }
+
+  .question-review-radiant-control > button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 420px) {
+  .question-review-actions {
+    grid-template-columns: 1fr;
+  }
 }
 
 .public-questions-footer {
@@ -5247,5 +5385,145 @@
 
   .public-questions-generation-feedback button {
     width: 100%;
+  }
+
+  .public-questions-generation-dialog {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-width: none;
+    margin: auto 0 0;
+    border-right: 0;
+    border-bottom: 0;
+    border-left: 0;
+    border-radius: 24px 24px 0 0;
+    padding-bottom: calc(28px + env(safe-area-inset-bottom));
+  }
+
+  .public-questions-generation-dialog::before {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 5px;
+    margin: -10px auto 16px;
+    border-radius: 999px;
+    background: var(--learn-border);
+  }
+}
+
+.generation-success-content {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  width: 100%;
+}
+
+.generation-success-icon {
+  position: relative;
+  display: grid;
+  width: 56px;
+  height: 56px;
+  place-items: center;
+  color: var(--learn-accent);
+  background: var(--learn-accent-soft);
+  border: 1px solid color-mix(in srgb, var(--learn-accent) 38%, transparent);
+  border-radius: 18px;
+  box-shadow: 0 16px 36px -18px color-mix(in srgb, var(--learn-accent) 75%, transparent);
+}
+
+.generation-success-grid {
+  display: grid;
+  width: 100%;
+  gap: 8px;
+}
+
+.generation-success-action {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 68px;
+  padding: 10px 12px;
+  color: var(--learn-text);
+  background: transparent;
+  border: 1px solid var(--learn-border);
+  border-radius: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 140ms cubic-bezier(0.2, 0.75, 0.25, 1),
+    border-color 210ms cubic-bezier(0.2, 0.75, 0.25, 1),
+    background 210ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.generation-success-action:hover {
+  background: var(--learn-accent-soft);
+  border-color: color-mix(in srgb, var(--learn-accent) 55%, var(--learn-border));
+  transform: translateY(-2px);
+}
+
+.generation-success-action:active {
+  transform: scale(0.985);
+}
+
+.generation-success-action:disabled {
+  cursor: wait;
+  opacity: 0.72;
+  transform: none;
+}
+
+.generation-success-action-icon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  color: var(--learn-accent);
+  background: var(--learn-surface);
+  border: 1px solid var(--learn-border);
+  border-radius: 12px;
+}
+
+.generation-success-action > span:nth-child(2) {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.generation-success-action strong {
+  font-size: 0.95rem;
+  line-height: 1.25;
+}
+
+.generation-success-action small {
+  color: var(--learn-muted);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.generation-success-action-arrow {
+  color: var(--learn-muted);
+}
+
+.generation-success-error {
+  width: 100%;
+  margin: 0;
+  color: #ef4444;
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .generation-success-modal {
+    max-height: 88dvh;
+  }
+
+  .generation-success-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .generation-success-action {
+    min-height: 64px;
   }
 }

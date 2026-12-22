@@ -89,6 +89,52 @@ def is_math_subject(subject: str | None) -> bool:
     return 'math' in (subject or '').casefold()
 
 
+_CONTROL_LATEX_REPAIRS = (
+    (re.compile(r'\x08ullet\b'), r'\\circ'),
+    (re.compile(r'\\ullet\b'), r'\\circ'),
+    (re.compile(r'\x0crac(?=\s*\{)'), r'\\frac'),
+    (re.compile(r'\x09imes\b'), r'\\times'),
+    (re.compile(r'\x09heta\b'), r'\\theta'),
+    (re.compile(r'\x09frac(?=\s*\{)'), r'\\tfrac'),
+    (re.compile(r'\x09an\b'), r'\\tan'),
+    (re.compile(r'\x09ext(?=\s*\{)'), r'\\text'),
+    (re.compile(r'\x0dight\b'), r'\\right'),
+    (re.compile(r'\x0dho\b'), r'\\rho'),
+    (re.compile(r'\x0aabla\b'), r'\\nabla'),
+    (re.compile(r'\x0aeq\b'), r'\\neq'),
+)
+_ANGLE_BULLET_RE = re.compile(r'(\d+)\s*\^\s*(?:\{\s*(?:\\bullet|\\ullet|o)\s*\}|(?:\\bullet|\\ullet|o)\b)')
+_STRAY_CONTROL_RE = re.compile(r'[\x08\x0c]')
+
+
+def repair_corrupted_latex(raw: str) -> str:
+    """Repair LaTeX commands corrupted by JSON escape decoding (e.g. \\b -> \\x08)."""
+    if not isinstance(raw, str) or not raw:
+        return raw
+    text = raw
+    for pattern, replacement in _CONTROL_LATEX_REPAIRS:
+        text = pattern.sub(replacement, text)
+    text = _ANGLE_BULLET_RE.sub(r'\1^\\circ', text)
+    text = _STRAY_CONTROL_RE.sub('', text)
+    return text
+
+
+def repair_question_latex(question: dict) -> dict:
+    """Return a copy of a generated question dict with repaired LaTeX strings."""
+    if not isinstance(question, dict):
+        return question
+    updated = dict(question)
+    for field in ('question_text', 'correct_answer', 'explanation', 'solution', 'hint', 'marking_guide'):
+        if isinstance(updated.get(field), str):
+            updated[field] = repair_corrupted_latex(updated[field])
+    if isinstance(updated.get('options'), dict):
+        updated['options'] = {
+            k: repair_corrupted_latex(v) if isinstance(v, str) else v
+            for k, v in updated['options'].items()
+        }
+    return updated
+
+
 def _normalize_latex_and_symbols(raw: str) -> str:
     text = raw.strip()
     text = text.replace('$', '')

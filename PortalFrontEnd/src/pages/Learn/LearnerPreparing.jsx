@@ -1,13 +1,16 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { BookOpen, ChevronDown, Sparkles, Volume2, VolumeX } from 'lucide-react';
+import { useReducedMotion } from 'framer-motion';
+import { ChevronDown, Sparkles, Volume2, VolumeX } from 'lucide-react';
 import { getScrollBehavior } from '../../utils/scrollUtils';
 import { LEARNER_FAMILIARITY, LEARNER_GOALS } from './learnerLessonApi';
 import { LEARNER_STRINGS } from './learnerStrings';
 import LearnerPath from './LearnerPath';
+import KofiStar from './KofiStar';
 import MathContent from './MathContent';
 import useLearnerSpeech from './useLearnerSpeech';
 
 export default function LearnerPreparing({ kind, choices, slow, focusQuestion, objective, objectiveLabel, onStop, onGoalHistory }) {
+  const reduceMotion = useReducedMotion();
   const headingRef = useRef(null);
   const [progress, setProgress] = useState(14);
   const [factIndex, setFactIndex] = useState(0);
@@ -47,8 +50,7 @@ export default function LearnerPreparing({ kind, choices, slow, focusQuestion, o
           <div className="learner-preparing-card">
             <div className="learner-preparing-art" aria-hidden="true">
               <span className="learner-preparing-orbit" />
-              <span className="learner-preparing-page learner-preparing-page-back" />
-              <span className="learner-preparing-page learner-preparing-page-front"><BookOpen size={26} strokeWidth={1.8} /></span>
+              <KofiStar mood="thinking" size={62} reducedMotion={reduceMotion} />
               <Sparkles className="learner-preparing-sparkle" size={18} />
             </div>
             <p className="learner-preparing-eyebrow">{LEARNER_STRINGS.preparing.eyebrow}</p>

@@ -1,8 +1,8 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { X } from 'lucide-react';
-import { bottomSheet, fadeIn } from '../../motion/presets';
+import { bottomSheet, fadeIn, modalPanel } from '../../motion/presets';
 import { cn } from '../../lib/utils';
 
 /**
@@ -17,22 +17,77 @@ export function BottomSheet({
   children,
   footer,
   className,
+  presentation = 'sheet',
 }) {
+  const titleId = useId();
+  const descriptionId = useId();
+  const panelRef = useRef(null);
+  const previousActiveRef = useRef(null);
+  const prefersReducedMotion = useReducedMotion();
+  const [isDesktop, setIsDesktop] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 640px)').matches
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const media = window.matchMedia('(min-width: 640px)');
+    const update = () => setIsDesktop(media.matches);
+    update();
+    media.addEventListener?.('change', update);
+    return () => media.removeEventListener?.('change', update);
+  }, []);
+
   useEffect(() => {
     if (!isOpen) return undefined;
+    previousActiveRef.current = document.activeElement;
+    const focusFrame = window.requestAnimationFrame(() => {
+      panelRef.current?.focus();
+    });
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') onClose?.();
+      if (e.key !== 'Tab' || !panelRef.current) return;
+      const focusable = Array.from(
+        panelRef.current.querySelectorAll(
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((element) => !element.hasAttribute('hidden'));
+      if (!focusable.length) {
+        e.preventDefault();
+        panelRef.current.focus();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      window.cancelAnimationFrame(focusFrame);
+      window.removeEventListener('keydown', handleKeyDown);
+      previousActiveRef.current?.focus?.();
+    };
   }, [isOpen, onClose]);
 
   if (typeof document === 'undefined') return null;
+  const responsiveMode = presentation === 'responsive'
+    ? (isDesktop ? 'modal' : 'sheet')
+    : presentation;
+  const isModal = responsiveMode === 'modal';
+  const surfaceVariants = isModal ? modalPanel : bottomSheet;
 
   return createPortal(
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
+        <div className={cn(
+          'fixed inset-0 z-50 flex justify-center',
+          isModal ? 'items-center p-4' : 'items-end sm:items-center sm:p-4'
+        )}>
           <motion.div
             variants={fadeIn}
             initial="initial"
@@ -44,23 +99,30 @@ export function BottomSheet({
           />
 
           <motion.div
+            ref={panelRef}
             role="dialog"
             aria-modal="true"
-            aria-label={typeof title === 'string' ? title : 'Dialog'}
-            variants={bottomSheet}
-            initial="initial"
-            animate="animate"
-            exit="exit"
-            drag="y"
-            dragConstraints={{ top: 0 }}
-            dragElastic={{ top: 0.06, bottom: 0.45 }}
+            aria-labelledby={title ? titleId : undefined}
+            aria-describedby={description ? descriptionId : undefined}
+            aria-label={!title ? 'Dialog' : undefined}
+            tabIndex={-1}
+            variants={prefersReducedMotion ? undefined : surfaceVariants}
+            initial={prefersReducedMotion ? { opacity: 0 } : 'initial'}
+            animate={prefersReducedMotion ? { opacity: 1, transition: { duration: 0.1 } } : 'animate'}
+            exit={prefersReducedMotion ? { opacity: 0, transition: { duration: 0.1 } } : 'exit'}
+            drag={!isModal && !prefersReducedMotion ? 'y' : false}
+            dragConstraints={!isModal ? { top: 0 } : undefined}
+            dragElastic={!isModal ? { top: 0.06, bottom: 0.45 } : undefined}
             onDragEnd={(_, info) => {
               if (info.offset.y > 100 || info.velocity.y > 500) {
                 onClose?.();
               }
             }}
             className={cn(
-              'relative z-10 flex max-h-[90dvh] w-full flex-col rounded-t-[var(--radius-xl)] border border-border-subtle bg-surface text-fg-primary shadow-overlay sm:max-w-lg sm:rounded-[var(--radius-xl)]',
+              'relative z-10 flex max-h-[90dvh] w-full flex-col border border-border-subtle bg-surface text-fg-primary shadow-overlay',
+              isModal
+                ? 'max-w-xl rounded-[var(--radius-xl)]'
+                : 'rounded-t-[var(--radius-xl)] sm:max-w-lg sm:rounded-[var(--radius-xl)]',
               className
             )}
           >
@@ -71,8 +133,8 @@ export function BottomSheet({
             {(title || onClose) && (
               <div className="flex items-start justify-between gap-4 border-b border-border-subtle px-5 py-4">
                 <div className="min-w-0">
-                  {title && <h2 className="font-display text-base font-semibold text-fg-primary">{title}</h2>}
-                  {description && <p className="mt-0.5 text-sm text-fg-muted">{description}</p>}
+                  {title && <h2 id={titleId} className="font-display text-base font-semibold text-fg-primary">{title}</h2>}
+                  {description && <p id={descriptionId} className="mt-0.5 text-sm text-fg-muted">{description}</p>}
                 </div>
                 {onClose && (
                   <button
