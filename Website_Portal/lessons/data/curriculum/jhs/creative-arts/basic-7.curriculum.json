@@ -5,20 +5,20 @@
   "curriculum_framework": "NaCCA 2020 Common Core Programme (CCP)",
   "strands": [
     {
-      "code": "1",
+      "code": "B7.1",
       "name": "DESIGN",
       "sub_strands": [
         {
-          "code": "1.1",
+          "code": "B7.1.1",
           "name": "DESIGN IN NATURE AND MANMADE ENVIRONMENT",
           "content_standards": [
             {
-              "code": "B7/JHS1 1.1.1",
+              "code": "B7.1.1.1",
               "name": "",
               "description": "Demonstrate understanding of design as a concept in relation to the elements (dots, lines, and shapes) and principles (balance, rhythm, repetition) of design and as a medium for creative expression of design in nature and the manmade environment.",
               "indicators": [
                 {
-                  "code": "B7/JHS1 1.1.1.1",
+                  "code": "B7.1.1.1.1",
                   "description": "Demonstrate understanding of design as a concept and its importance and role as a medium for creative expression of design in nature and the manmade environment.",
                   "core_competencies": [
                     "Communication and Collaboration (CC)",
@@ -39,7 +39,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B7/JHS1 1.1.1.2",
+                  "code": "B7.1.1.1.2",
                   "description": "Research to identify and record what constitutes the ‘elements of design’ in nature and as building blocks for creative expression of design ideas.",
                   "core_competencies": [
                     "CC7.5: Identify and analyse different points of views of speaker",
@@ -57,7 +57,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B7/JHS1 1.1.1.3",
+                  "code": "B7.1.1.1.3",
                   "description": "Research to identify and record in writing what constitutes the principles of design and describe how they are used to organise the elements of design into building blocks for creative expression of design in nature and the manmade environment.",
                   "core_competencies": [
                     "CC8.2: Explain ideas in a clear order with relevant detail, using correct construction and structure of speech.",
@@ -79,16 +79,16 @@
           ]
         },
         {
-          "code": "1.2",
+          "code": "B7.1.2",
           "name": "DRAWING, SHADING, COLOURING AND MODELLING FOR DESIGN",
           "content_standards": [
             {
-              "code": "B7/JHS1 1.2.1",
+              "code": "B7.1.2.1",
               "name": "Design",
               "description": "Demonstrate understanding and use of (outline drawing, shading, colouring) and modelling media and techniques for creative expression of design ideas.",
               "indicators": [
                 {
-                  "code": "B7/JHS1 1.2.1.1",
+                  "code": "B7.1.2.1.1",
                   "description": "Explore available manual and digital tools, materials and techniques for outline drawing, shading and colouring to create designs from lines and simple shapes.",
                   "core_competencies": [
                     "Communication and Collaboration (CC)",
@@ -115,7 +115,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B7/JHS1 1.2.1.2",
+                  "code": "B7.1.2.1.2",
                   "description": "Demonstrate skills in using available digital tools, materials and techniques for freehand and outline drawing, shading and colouring to create designs from lines, simple shapes and forms.",
                   "core_competencies": [
                     "CP 5.1: Ability to combine Information and ideas from several sources to reach a conclusion",
@@ -138,7 +138,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B7/JHS1 1.2.1.3",
+                  "code": "B7.1.2.1.3",
                   "description": "Demonstrate ability to generate design ideas and develop models of simple shapes and forms for appreciation and display.",
                   "core_competencies": [
                     "CP 5.6: Demonstrate a thorough understanding of a generalised concept and facts specific to task or situation",
@@ -159,16 +159,16 @@
           ]
         },
         {
-          "code": "1.3",
+          "code": "B7.1.3",
           "name": "CREATIVITY, INNOVATION AND THE DESIGN PROCESS",
           "content_standards": [
             {
-              "code": "B7/JHS1 1.3.1",
+              "code": "B7.1.3.1",
               "name": "Design",
               "description": "Demonstrate understanding of creativity and innovation in terms of the design process, and its application in developing design solutions to identified problems in society.",
               "indicators": [
                 {
-                  "code": "B7/JHS1 1.3.1.1",
+                  "code": "B7.1.3.1.1",
                   "description": "Distinguish between creativity and innovation and their application for developing design solutions to problems in society.",
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)",
@@ -188,7 +188,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B7/JHS1 1.3.1.2",
+                  "code": "B7.1.3.1.2",
                   "description": "Demonstrate understanding of the design process in relation to creativity and innovations in design.",
                   "core_competencies": [
                     "CP 6.5: Ability to select alternative(s) that adequately meet selected criteria",
@@ -205,7 +205,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B7/JHS1 1.3.1.3",
+                  "code": "B7.1.3.1.3",
                   "description": "Demonstrate ability to apply the design process to create artefacts that solve specific problems in the local community.",
                   "core_competencies": [
                     "CP 6.5: Ability to select alternative(s) that adequately meet selected criteria",
@@ -228,20 +228,20 @@
       ]
     },
     {
-      "code": "2",
+      "code": "B7.2",
       "name": "CREATIVE ARTS",
       "sub_strands": [
         {
-          "code": "2.1",
+          "code": "B7.2.1",
           "name": "MEDIA AND TECHNIQUES",
           "content_standards": [
             {
-              "code": "B7/JHS1. 2.1.1",
+              "code": "B7.2.1.1",
               "name": "Visual Arts",
               "description": "Demonstrate understanding of relevant Visual Arts media and techniques and their application to still-life drawing, shading, pattern making and modelling.",
               "indicators": [
                 {
-                  "code": "B7/JHS1 2.1.1.1.",
+                  "code": "B7.2.1.1.1",
                   "description": "Identify and determine the nature and uses of tools, materials and techniques needed for still-life drawing and shading, pattern making and modelling",
                   "core_competencies": [
                     "Communication and Collaboration (CC)",
@@ -265,7 +265,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B7/JHS1 2.1.1.2",
+                  "code": "B7.2.1.1.2",
                   "description": "Apply techniques of still-life drawing and shading to make own visual artworks",
                   "core_competencies": [
                     "CC8.2: Explain ideas in a clear order with relevant detail, using correct construction and structure of speech.",
@@ -283,7 +283,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B7/JHS1 2.1.1.3",
+                  "code": "B7.2.1.1.3",
                   "description": "Experiment by using the techniques to test and prepare clay, pulp paper (papier-mâché) for modelling",
                   "core_competencies": [
                     "CC9.4: Help group work on relevant activities.",
@@ -301,7 +301,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B7/JHS1 2.1.1.4",
+                  "code": "B7.2.1.1.4",
                   "description": "Apply the techniques in pattern making using available media to create visual artworks",
                   "core_competencies": [
                     "CC8.5: Vary the level of detail and the language used when presenting to make it appropriate to the audience.",
@@ -323,12 +323,12 @@
               ]
             },
             {
-              "code": "B7/JHS1. 2.1.2.",
+              "code": "B7.2.1.2",
               "name": "Performing Arts - Music",
               "description": "Demonstrate understanding and apply scale, note durational values and simple time beat patterns in music.",
               "indicators": [
                 {
-                  "code": "B7/JHS1 2.1.2.5",
+                  "code": "B7.2.1.2.5",
                   "description": "Sing in pitch the diatonic major scale when playing theJohn Curwen’s Hand Sign Game by Lahing or using solfege",
                   "core_competencies": [
                     "Communication and Collaboration (CC)",
@@ -349,7 +349,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B7/JHS1 2.1.2.6",
+                  "code": "B7.2.1.2.6",
                   "description": "Identify durational symbols and move/perform their value in relation to the semibreve",
                   "core_competencies": [
                     "CC9.1: Demonstrate behaviour and skills of working towards group goals",
@@ -365,7 +365,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B7/JHS1 2.1.2.7",
+                  "code": "B7.2.1.2.7",
                   "description": "Conduct songs in simple duple, triple and quadruple time",
                   "core_competencies": [
                     "CC7.2: Interpret correctly and respond to non-verbal communication such as facial expressions, cues and gestures.",
@@ -386,12 +386,12 @@
               ]
             },
             {
-              "code": "B7/JHS1. 2.1.3.",
+              "code": "B7.2.1.3",
               "name": "Dance and Drama",
               "description": "Demonstrate understanding and apply media, voice and movement techniques in dance and drama.",
               "indicators": [
                 {
-                  "code": "B7/JHS1.2.1.3.8",
+                  "code": "B7.2.1.3.8",
                   "description": "Identify and demonstrate the various Ghanaian dance/body movements, positions and voice projection patterns",
                   "core_competencies": [
                     "Communication and Collaboration (CC)",
@@ -413,7 +413,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B7/JHS1.2.1.3.9",
+                  "code": "B7.2.1.3.9",
                   "description": "Explore and experiment with techniques of dance, body movements and voice projections in the Ghanaian performance space",
                   "core_competencies": [
                     "CP 5.6: Demonstrate a thorough understanding of generalised concept and facts specific to a task or situation.",
@@ -437,16 +437,16 @@
           ]
         },
         {
-          "code": "2.2",
+          "code": "B7.2.2",
           "name": "CREATIVE AND AESTHETIC EXPRESSION",
           "content_standards": [
             {
-              "code": "B7/JHS1. 2.2.1",
+              "code": "B7.2.2.1",
               "name": "Visual Arts",
               "description": "Demonstrate the ability to use concept of the design process (idea development) to produce, display and appraise own creative artworks that reflect in the range of different times and cultures.",
               "indicators": [
                 {
-                  "code": "B7/JHS1. 2.2.1.1.",
+                  "code": "B7.2.2.1.1",
                   "description": "Design and produce own visual artworks that reflect the history and culture of the people of the local community",
                   "core_competencies": [
                     "Communication and Collaboration (CC)",
@@ -470,7 +470,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B7/JHS1. 2.2.1.2.",
+                  "code": "B7.2.2.1.2",
                   "description": "Plan a display of own and others’ artworks that reflect the history and culture of the people in the community",
                   "core_competencies": [
                     "CC9.6: Ability to work with all group members to complete a task successfully.",
@@ -488,7 +488,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B7/JHS1. 2.2.1.3.",
+                  "code": "B7.2.2.1.3",
                   "description": "Organise an appreciation and appraisal of own and others artworks that reflect the history and culture of the people in the community",
                   "core_competencies": [
                     "CC8.1: Speak clearly and explain ideas. Share a narrative or extended answer while speaking to a group.",
@@ -507,12 +507,12 @@
               ]
             },
             {
-              "code": "B7/JHS1. 2.2.2",
+              "code": "B7.2.2.2",
               "name": "Performing Arts - Music",
               "description": "Demonstrate the ability to use concept of the design process (idea development) to create and display own creative musical art works that reflect the range of different times and cultures.",
               "indicators": [
                 {
-                  "code": "B7/JHS1. 2.2.2.4.",
+                  "code": "B7.2.2.2.4",
                   "description": "Create and produce own musical art works that reflect the history and culture of the people of the community",
                   "core_competencies": [
                     "Critical thinking and Problem Solving (CP)",
@@ -535,7 +535,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B7/JHS1. 2.2.2.5.",
+                  "code": "B7.2.2.2.5",
                   "description": "Plan a display of own and others’ musical works that reflect the history and culture of the people in the community",
                   "core_competencies": [
                     "PL5.2: Demonstrate a sense of belongingness to a group",
@@ -551,7 +551,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B7/JHS1. 2.2.2.6.",
+                  "code": "B7.2.2.2.6",
                   "description": "Organise an appreciation and appraisal of own and others’ musical works that reflect the history and culture of the people in the community",
                   "core_competencies": [
                     "CP 5.2: Analyse and make distinct judgement about viewpoints expressed in an argument",
@@ -571,12 +571,12 @@
               ]
             },
             {
-              "code": "B7/JHS1. 2.2.3",
+              "code": "B7.2.2.3",
               "name": "Dance and Drama",
               "description": "Demonstrate the ability to use concepts of design process (idea development) to produce and display own creative and expressive art-forms that reflect in the range of different times and cultures in dance and drama.",
               "indicators": [
                 {
-                  "code": "B7/JHS1.2.2.3.7",
+                  "code": "B7.2.2.3.7",
                   "description": "Design and produce own artworks in dance and drama that reflect the history and culture of the people in the community",
                   "core_competencies": [
                     "Creativity and Innovation (CI)",
@@ -595,7 +595,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B7/JHS1.2.2.3.8",
+                  "code": "B7.2.2.3.8",
                   "description": "Plan a display of own and others’ artwork in dance and drama that reflect the history and culture of the community",
                   "core_competencies": [
                     "CC 8.3: Apply appropriate diction",
@@ -612,7 +612,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B7/JHS1.2.2.3.9",
+                  "code": "B7.2.2.3.9",
                   "description": "Organise an appreciation and appraisal of own and others’ artworks in dance and drama that reflect the history and culture of the people of the community",
                   "core_competencies": [
                     "CP 6.7: Implement strategies with accuracy",
@@ -631,16 +631,16 @@
           ]
         },
         {
-          "code": "2.3",
+          "code": "B7.2.3",
           "name": "CONNECTIONS IN LOCAL AND GLOBAL CULTURES",
           "content_standards": [
             {
-              "code": "B7/JHS1. 2.3.1",
+              "code": "B7.2.3.1",
               "name": "Visual Arts",
               "description": "Demonstrate the ability to correlate and generate ideas from visual artworks in the community that reflect a range of different times, cultures and topical issues.",
               "indicators": [
                 {
-                  "code": "B7/JHS1. 2.3.1.1.",
+                  "code": "B7.2.3.1.1",
                   "description": "Narrate own views of the history, culture, environment and topical issues in the community",
                   "core_competencies": [
                     "Communication and Collaboration (CC)",
@@ -664,7 +664,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B7/JHS1. 2.3.1.2.",
+                  "code": "B7.2.3.1.2",
                   "description": "Identify visual artworks that reflect the history, culture, environment and topical issues in the community",
                   "core_competencies": [
                     "CC8.1: Speak clearly and explain ideas. Share a narrative or extended answer while speaking to a group.",
@@ -685,12 +685,12 @@
               ]
             },
             {
-              "code": "B7/JHS1. 2.3.2.",
+              "code": "B7.2.3.2",
               "name": "Performing Arts - Music",
               "description": "Demonstrate the ability to correlate and generate ideas from indigenous creative musical forms and art musicians in the immediate community that reflect a range of different times, cultures and topical issues.",
               "indicators": [
                 {
-                  "code": "B7/JHS1. 2.3.2.3.",
+                  "code": "B7.2.3.2.3",
                   "description": "Identify indigenous and art musicians in the community whose works reflect the history, culture, environment and topical issues",
                   "core_competencies": [
                     "Communication and Collaboration (CC)",
@@ -710,7 +710,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B7/JHS1. 2.3.2.4",
+                  "code": "B7.2.3.2.4",
                   "description": "Appreciate and appraise an indigenous and a neotraditional group within the community based on their style, instruments, song themes, dance movements, etc.",
                   "core_competencies": [
                     "PL6.1: Ability to serve group members effectively.",
@@ -729,12 +729,12 @@
               ]
             },
             {
-              "code": "B7/JHS1. 2.3.3.",
+              "code": "B7.2.3.3",
               "name": "Dance and Drama",
               "description": "Demonstrate the ability to correlate and generate ideas from creative artworks of dancers and actors in the community that reflect a range of different times, cultures and topical issues.",
               "indicators": [
                 {
-                  "code": "B7/JHS1. 2.3.3.5",
+                  "code": "B7.2.3.3.5",
                   "description": "Select artworks of dance and drama artistes in the community or other places, and identify the history, culture, environment and topical issues that are reflected in them",
                   "core_competencies": [
                     "Digital Literacy (DL)",
@@ -752,7 +752,7 @@
                   "projects": []
                 },
                 {
-                  "code": "B7/JHS1. 2.3.3.6",
+                  "code": "B7.2.3.3.6",
                   "description": "Analyse works of other dance and drama artistes based on the history, culture, environment and topical issues in and around their communities",
                   "core_competencies": [
                     "DL5.3: Ability to find and utilise digital content.",

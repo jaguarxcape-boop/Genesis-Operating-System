@@ -5,11 +5,11 @@
   "curriculum_framework": "Standards-based Curriculum",
   "strands": [
     {
-      "code": "1",
+      "code": "B3.1",
       "name": "Oral Language",
       "sub_strands": [
         {
-          "code": "1.1",
+          "code": "B3.1.1",
           "name": "Songs",
           "content_standards": [
             {
@@ -41,7 +41,7 @@
           ]
         },
         {
-          "code": "1.2",
+          "code": "B3.1.2",
           "name": "Rhymes",
           "content_standards": [
             {
@@ -75,7 +75,7 @@
           ]
         },
         {
-          "code": "1.3",
+          "code": "B3.1.3",
           "name": "Story Telling",
           "content_standards": [
             {
@@ -129,7 +129,7 @@
           ]
         },
         {
-          "code": "1.4",
+          "code": "B3.1.4",
           "name": "Dramatisation and Role-Play",
           "content_standards": [
             {
@@ -161,7 +161,7 @@
           ]
         },
         {
-          "code": "1.6",
+          "code": "B3.1.6",
           "name": "Conversation - Talking about Oneself, Family, People, Places, Greetings, Customs, Events, Social/Cultural Values, Manners and other Themes",
           "content_standards": [
             {
@@ -312,7 +312,7 @@
           ]
         },
         {
-          "code": "1.7",
+          "code": "B3.1.7",
           "name": "Listening Comprehension",
           "content_standards": [
             {
@@ -365,7 +365,7 @@
           ]
         },
         {
-          "code": "1.8",
+          "code": "B3.1.8",
           "name": "Asking and Answering Questions",
           "content_standards": [
             {
@@ -412,7 +412,7 @@
           ]
         },
         {
-          "code": "1.9",
+          "code": "B3.1.9",
           "name": "Giving and Responding to Commands/Instructions and Making Requests",
           "content_standards": [
             {
@@ -457,7 +457,7 @@
           ]
         },
         {
-          "code": "1.10",
+          "code": "B3.1.10",
           "name": "Presentation",
           "content_standards": [
             {
@@ -506,11 +506,11 @@
       ]
     },
     {
-      "code": "2",
+      "code": "B3.2",
       "name": "Reading",
       "sub_strands": [
         {
-          "code": "2.2",
+          "code": "B3.2.2",
           "name": "Phonics",
           "content_standards": [
             {
@@ -566,7 +566,7 @@
           ]
         },
         {
-          "code": "2.3",
+          "code": "B3.2.3",
           "name": "Word Families, Rhyming Endings and Common Digraphs",
           "content_standards": [
             {
@@ -605,7 +605,7 @@
           ]
         },
         {
-          "code": "2.4",
+          "code": "B3.2.4",
           "name": "Diphthongs",
           "content_standards": [
             {
@@ -632,7 +632,7 @@
           ]
         },
         {
-          "code": "2.5",
+          "code": "B3.2.5",
           "name": "Blends and Consonant Clusters",
           "content_standards": [
             {
@@ -659,7 +659,7 @@
           ]
         },
         {
-          "code": "2.6",
+          "code": "B3.2.6",
           "name": "Vocabulary",
           "content_standards": [
             {
@@ -722,7 +722,7 @@
           ]
         },
         {
-          "code": "2.7",
+          "code": "B3.2.7",
           "name": "Comprehension",
           "content_standards": [
             {
@@ -846,7 +846,7 @@
           ]
         },
         {
-          "code": "2.9",
+          "code": "B3.2.9",
           "name": "Fluency",
           "content_standards": [
             {
@@ -900,11 +900,11 @@
       ]
     },
     {
-      "code": "4",
+      "code": "B3.4",
       "name": "Writing",
       "sub_strands": [
         {
-          "code": "4.2",
+          "code": "B3.4.2",
           "name": "Penmanship",
           "content_standards": [
             {
@@ -931,7 +931,7 @@
           ]
         },
         {
-          "code": "4.3",
+          "code": "B3.4.3",
           "name": "Writing Letters - Small and Capital",
           "content_standards": [
             {
@@ -957,7 +957,7 @@
           ]
         },
         {
-          "code": "4.4",
+          "code": "B3.4.4",
           "name": "Labelling Items",
           "content_standards": [
             {
@@ -985,7 +985,7 @@
           ]
         },
         {
-          "code": "4.5",
+          "code": "B3.4.5",
           "name": "Writing Simple Words and Sentences",
           "content_standards": [
             {
@@ -1058,7 +1058,7 @@
           ]
         },
         {
-          "code": "4.8",
+          "code": "B3.4.8",
           "name": "Guided Composition",
           "content_standards": [
             {
@@ -1086,7 +1086,7 @@
           ]
         },
         {
-          "code": "4.9",
+          "code": "B3.4.9",
           "name": "Writing as a Process",
           "content_standards": [
             {
@@ -1191,7 +1191,7 @@
           ]
         },
         {
-          "code": "4.10",
+          "code": "B3.4.10",
           "name": "Narrative Writing",
           "content_standards": [
             {
@@ -1235,7 +1235,7 @@
           ]
         },
         {
-          "code": "4.12",
+          "code": "B3.4.12",
           "name": "Descriptive Writing",
           "content_standards": [
             {
@@ -1265,7 +1265,7 @@
           ]
         },
         {
-          "code": "4.13",
+          "code": "B3.4.13",
           "name": "Persuasive/Argumentative Writing",
           "content_standards": [
             {
@@ -1292,7 +1292,7 @@
           ]
         },
         {
-          "code": "4.14",
+          "code": "B3.4.14",
           "name": "Informative/ Academic Writing",
           "content_standards": [
             {
@@ -1337,11 +1337,11 @@
       ]
     },
     {
-      "code": "5",
+      "code": "B3.5",
       "name": "Using Writing Convention/Grammar Usage",
       "sub_strands": [
         {
-          "code": "5.1",
+          "code": "B3.5.1",
           "name": "Using Capitalisation",
           "content_standards": [
             {
@@ -1381,7 +1381,7 @@
           ]
         },
         {
-          "code": "5.2",
+          "code": "B3.5.2",
           "name": "Using Punctuation",
           "content_standards": [
             {
@@ -1432,7 +1432,7 @@
           ]
         },
         {
-          "code": "5.4",
+          "code": "B3.5.4",
           "name": "Using Action Words",
           "content_standards": [
             {
@@ -1483,7 +1483,7 @@
           ]
         },
         {
-          "code": "5.5",
+          "code": "B3.5.5",
           "name": "Using Qualifying Words - Adjectives",
           "content_standards": [
             {
@@ -1510,7 +1510,7 @@
           ]
         },
         {
-          "code": "5.6",
+          "code": "B3.5.6",
           "name": "Using Qualifying Words – Adverbs",
           "content_standards": [
             {
@@ -1549,7 +1549,7 @@
           ]
         },
         {
-          "code": "5.7",
+          "code": "B3.5.7",
           "name": "Using Simple Prepositions",
           "content_standards": [
             {
@@ -1577,7 +1577,7 @@
           ]
         },
         {
-          "code": "5.9",
+          "code": "B3.5.9",
           "name": "Using Simple and Compound Sentences",
           "content_standards": [
             {
@@ -1606,7 +1606,7 @@
           ]
         },
         {
-          "code": "5.10",
+          "code": "B3.5.10",
           "name": "Spelling",
           "content_standards": [
             {
@@ -1637,11 +1637,11 @@
       ]
     },
     {
-      "code": "6",
+      "code": "B3.6",
       "name": "Extensive Reading",
       "sub_strands": [
         {
-          "code": "6.1",
+          "code": "B3.6.1",
           "name": "Building the Love and Culture of Reading",
           "content_standards": [
             {
