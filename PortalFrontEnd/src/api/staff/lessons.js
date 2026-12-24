@@ -6,20 +6,39 @@
 import { apiDelete, apiGet, apiPatch, apiPost, apiPut } from '../auth/client';
 import { postWeeklyLessonPlanStep } from '../lessonPlanRequests';
 
+let memoryCatalogCache = null;
+let inFlightCatalogPromise = null;
+
 /**
  * Fetch every seeded (subject, level) pair with indicator counts.
  * Drives the subject/level dropdowns so no pair is hardcoded.
+ * Deduplicates concurrent requests and caches in memory.
  * @returns {Promise<{pairs: Array, subjects: Array, levels: Array}>}
  */
 export async function fetchCurriculumCatalog() {
-  return await apiGet('/lessons/catalog/', { skipAuth: true });
+  if (memoryCatalogCache) {
+    return memoryCatalogCache;
+  }
+  if (!inFlightCatalogPromise) {
+    inFlightCatalogPromise = apiGet('/lessons/catalog/', { skipAuth: true })
+      .then((data) => {
+        memoryCatalogCache = data;
+        return data;
+      })
+      .finally(() => {
+        inFlightCatalogPromise = null;
+      });
+  }
+  return await inFlightCatalogPromise;
 }
 
 let memoryIndexCache = null;
+let inFlightIndexPromise = null;
 
 /**
  * Fetch the complete, compact list of all curriculum indicators for high-speed
- * in-memory searching on the client. Cached in memory and sessionStorage.
+ * in-memory searching on the client. Cached in memory and sessionStorage, and
+ * deduplicated across concurrent callers.
  * @returns {Promise<Array<object>>}
  */
 export async function fetchCurriculumSearchIndex() {
@@ -41,23 +60,30 @@ export async function fetchCurriculumSearchIndex() {
     console.warn('Could not read curriculum search index from sessionStorage', err);
   }
 
-  try {
-    const data = await apiGet('/lessons/search-index/', { skipAuth: true });
-    if (Array.isArray(data?.indicators)) {
-      memoryIndexCache = data.indicators;
-      try {
-        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-      } catch (err) {
-        // QuotaExceededError or private browsing
-      }
-      return memoryIndexCache;
-    }
-  } catch (err) {
-    console.error('Failed to fetch curriculum search index', err);
-    throw err;
+  if (!inFlightIndexPromise) {
+    inFlightIndexPromise = apiGet('/lessons/search-index/', { skipAuth: true })
+      .then((data) => {
+        if (Array.isArray(data?.indicators)) {
+          memoryIndexCache = data.indicators;
+          try {
+            sessionStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+          } catch (err) {
+            // QuotaExceededError or private browsing
+          }
+          return memoryIndexCache;
+        }
+        return [];
+      })
+      .catch((err) => {
+        console.error('Failed to fetch curriculum search index', err);
+        throw err;
+      })
+      .finally(() => {
+        inFlightIndexPromise = null;
+      });
   }
 
-  return [];
+  return await inFlightIndexPromise;
 }
 
 /**

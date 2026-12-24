@@ -13,6 +13,8 @@ export default function BlogList() {
   const [stats, setStats] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
 
+  const activeTag = new URLSearchParams(location.search).get('tag') || '';
+
   const pageMeta = getLearnPageMetadata(location.pathname);
 
   useEffect(() => {
@@ -42,9 +44,6 @@ export default function BlogList() {
   if (loading) {
     return (
       <div className="learn-page learn-blog-list">
-        <a href="#main-content" className="skip-link">
-          Skip to main content
-        </a>
         <Helmet>
           <title>{pageMeta.title}</title>
           <meta name="description" content={pageMeta.description} />
@@ -52,20 +51,20 @@ export default function BlogList() {
           <link rel="canonical" href={`${window.location.origin}${pageMeta.canonicalPath}`} />
         </Helmet>
         <div className="learn-page-intro">
-          <h1>{pageMeta.title}</h1>
+          <h1>GenesisOs AI Coach Blog</h1>
           <p>Loading posts…</p>
         </div>
       </div>
     );
   }
 
-  const postCount = stats?.published_post_count ?? posts.length;
+  const visiblePosts = activeTag
+    ? posts.filter((post) => Array.isArray(post.tags) && post.tags.some((t) => t.slug === activeTag))
+    : posts;
+  const postCount = activeTag ? visiblePosts.length : (stats?.published_post_count ?? posts.length);
 
   return (
     <div className="learn-page learn-blog-list">
-      <a href="#main-content" className="skip-link">
-        Skip to main content
-      </a>
       <Helmet>
         <title>{pageMeta.title}</title>
         <meta name="description" content={pageMeta.description} />
@@ -81,11 +80,19 @@ export default function BlogList() {
         <meta name="twitter:description" content={pageMeta.description} />
       </Helmet>
       <div className="learn-page-intro">
-        <h1>{pageMeta.title}</h1>
+        <h1>GenesisOs AI Coach Blog</h1>
         <p>{pageMeta.description}</p>
-        <p style={{ marginTop: '0.5rem', color: '#6b7280' }}>
+        <p style={{ marginTop: '0.5rem', color: 'var(--learn-muted)' }}>
           {postCount} published post{postCount !== 1 ? 's' : ''}
+          {activeTag ? ` tagged #${activeTag}` : ''}
         </p>
+        {activeTag && (
+          <p style={{ marginTop: '0.5rem' }}>
+            <Link to={LEARN_PATHS.BLOG} className="blog-tag-pill">
+              Clear tag filter ×
+            </Link>
+          </p>
+        )}
       </div>
 
       {error && (
@@ -98,10 +105,19 @@ export default function BlogList() {
       )}
 
       <section id="main-content" className="blog-post-grid">
-        {posts.length === 0 && !error && (
-          <p>No blog posts available yet. Check back soon.</p>
+        {visiblePosts.length === 0 && !error && (
+          <div className="learn-empty-state">
+            <p>
+              {activeTag
+                ? `No blog posts found for tag #${activeTag}.`
+                : 'No blog posts available yet. Check back soon.'}
+            </p>
+            <Link to={activeTag ? LEARN_PATHS.BLOG : LEARN_PATHS.HOME} className="blog-tag-pill">
+              {activeTag ? 'Show all posts' : 'Back to AI Coach'}
+            </Link>
+          </div>
         )}
-        {posts.map((post) => (
+        {visiblePosts.map((post) => (
           <article key={post.slug || post.id} className="blog-post-card">
             {post.featured_image && (
               <img

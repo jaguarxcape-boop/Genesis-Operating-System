@@ -4,13 +4,11 @@ import { playSound } from '../../../../utils/soundEngine';
 const PROGRESS_LABELS = {
   1: 'Material type',
   2: 'Class & subject',
-  3: 'School week',
-  4: 'Term & stream',
-  5: 'Topic',
-  6: 'Indicators',
-  7: 'Lesson time',
-  8: 'Class details',
-  9: 'Review & create',
+  3: 'Topic',
+  4: 'Indicators',
+  5: 'Lesson time',
+  6: 'Class details',
+  7: 'Review & create',
 };
 
 export default function WizardNavigationDock({
@@ -182,7 +180,7 @@ export default function WizardNavigationDock({
                   <Sparkles size={16} />
                   <span>
                     {docType === 'lesson_plan'
-                      ? 'Generate weekly lesson plan'
+                      ? 'Generate lesson plan'
                       : docType === 'coverage_plan'
                         ? isExemplarCoveragePlan
                           ? 'Generate full exemplar coverage'

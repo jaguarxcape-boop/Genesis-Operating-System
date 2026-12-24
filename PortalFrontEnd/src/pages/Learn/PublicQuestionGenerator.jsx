@@ -200,6 +200,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   });
   const [bloom, setBloom] = useState(() => [...DEFAULT_BLOOM_LEVELS]);
   const [difficulty, setDifficulty] = useState('core');
+  const [visualMode, setVisualMode] = useState('auto');
   const [loading, setLoading] = useState(false);
   const [generationPhase, setGenerationPhase] = useState('generating');
   const [generationQuantity, setGenerationQuantity] = useState(0);
@@ -1459,8 +1460,11 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
           ...(isGhanaianLanguageSubject(requestSubject) && requestDialect
             ? { language_dialect: requestDialect }
             : {}),
-          ...((recovery?.scope !== 'uploaded_material' && mode !== 'upload') && requestFormat === 'multiple_choice' && /\bmath/i.test((recovery ? (batch?.subject || subject) : subject) || '')
-            ? { learner_visuals: true }
+          ...((recovery?.scope !== 'uploaded_material' && mode !== 'upload') && requestFormat === 'multiple_choice'
+            ? {
+              visual_mode: visualMode,
+              learner_visuals: visualMode !== 'none',
+            }
             : {}),
           ...(requestFormat === 'subjective' ? {
             part_layout: requestPartLayout,
@@ -1870,6 +1874,8 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             bloomValid={bloomValid}
             difficulty={difficulty}
             setDifficulty={setDifficulty}
+            visualMode={visualMode}
+            setVisualMode={setVisualMode}
             subject={subject}
             languageDialect={languageDialect}
             setLanguageDialect={setLanguageDialect}
@@ -1884,6 +1890,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
               changeQuestionFormat('multiple_choice');
               setBloom([...DEFAULT_BLOOM_LEVELS]);
               setDifficulty('core');
+              setVisualMode('auto');
               setShowQuantityError(false);
               playNavigate();
             }}
@@ -2007,7 +2014,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
           <span>Generated questions are saved only in this browser.</span>
           {step === 1 && !mode && batch && (
             <button type="button" className="public-questions-saved" onClick={() => moveTo(4)}>
-              View last saved batch
+              View last saved set
             </button>
           )}
         </footer>

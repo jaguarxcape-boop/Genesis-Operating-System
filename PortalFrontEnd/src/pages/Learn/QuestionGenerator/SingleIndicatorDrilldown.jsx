@@ -65,7 +65,7 @@ export default function SingleIndicatorDrilldown({
       <div className="space-y-2">
         <Badge variant="accent">
           <Target className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>{`Stage ${singleStageIndex + 1} of ${SINGLE_STAGES.length}`}</span>
+          <span>{`Topic ${singleStageIndex + 1} of ${SINGLE_STAGES.length}`}</span>
         </Badge>
 
         <h2

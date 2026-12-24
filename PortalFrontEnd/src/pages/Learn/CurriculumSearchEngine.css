@@ -1,4 +1,4 @@
-﻿/* test */
+/* test */
 /* CurriculumSearchEngine.css
    Uses the existing Genesis Learn theme tokens. No new colour palette is introduced.
 */
@@ -52,6 +52,7 @@
 .curriculum-search-input {
   flex: 1;
   min-width: 0;
+  min-height: 44px;
   width: 100%;
   padding: 0.25rem 0;
   border: 0;
@@ -76,9 +77,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex: 0 0 36px;
-  width: 36px;
-  height: 36px;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 0;
   border-radius: 8px;
@@ -446,7 +447,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  min-height: 36px;
+  min-height: 44px;
   margin-top: 0.25rem;
   padding: 0.35rem 0.65rem;
   border: 1px solid var(--learn-border);
@@ -773,8 +774,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 38px;
-    height: 38px;
+    width: 44px;
+    height: 44px;
     border: 1px solid var(--learn-border);
     border-radius: 9px;
     background: var(--learn-surface);
@@ -821,7 +822,7 @@
   }
 
   .curriculum-sheet-footer button {
-    min-height: 40px;
+    min-height: 44px;
     padding: 0.45rem 1rem;
     border: 1px solid var(--learn-border);
     border-radius: 8px;

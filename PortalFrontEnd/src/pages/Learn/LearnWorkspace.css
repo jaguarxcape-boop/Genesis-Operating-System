@@ -1580,6 +1580,7 @@
   .learn-sidebar.is-expanded .learn-nav-subheading { opacity: 1; visibility: visible; transform: translateX(0); transition-delay: 120ms, 120ms, 0s; }
   .learn-sidebar.is-expanded .learn-nav-link { justify-content: flex-start; padding-inline: 11px; }
   .learn-sidebar.is-expanded .learn-sidebar-footnote { justify-content: flex-start; padding-inline: 9px; }
+  .learn-app-root { scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
   .learn-main-content { min-height: calc(100vh - 108px); gap: 18px; padding: 14px 12px calc(104px + env(safe-area-inset-bottom, 0px)); }
   .learn-welcome-card { min-height: 0; grid-template-columns: 1fr; gap: 22px; padding: 22px 18px; border-radius: 16px; }
   .learn-welcome-card h1 { font-size: 1.5rem; }
@@ -1744,7 +1745,8 @@
   .learn-saved-bottom-option:hover,
   .learn-saved-bottom-option:focus-visible {
     background: var(--learn-surface-raised);
-    outline: none;
+    outline: 2px solid var(--learn-accent);
+    outline-offset: -2px;
   }
   .learn-saved-bottom-option.is-active {
     background: var(--learn-accent-soft);

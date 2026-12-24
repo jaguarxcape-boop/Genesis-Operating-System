@@ -75,9 +75,7 @@ export default function Step8ReviewGenerate({
         <dl className="weekly-final-review-list">
           <div><dt>Material</dt><dd>{docType === 'learner_notes' ? 'Study notes' : docType === 'coverage_plan' ? (isExemplarCoveragePlan ? 'Full exemplar coverage' : 'Indicator-based lesson sequence') : 'Weekly lesson plan'}</dd></div>
           <div><dt>Class and subject</dt><dd>{selectedLevel}, {selectedSubject}<button type="button" className="weekly-final-review-edit" onClick={() => goToStep(2)}>Edit class &amp; subject</button></dd></div>
-          {!isLearnerNotes && <div><dt>Week</dt><dd>Week {weekNumber}{dateRangeStart && dateRangeEnd ? ` (${dateRangeStart} to ${dateRangeEnd})` : ''}<button type="button" className="weekly-final-review-edit" onClick={() => goToStep(3)}>Edit academic week</button></dd></div>}
-          {!isLearnerNotes && <div><dt>Academic term</dt><dd>{term || 'Not specified'}<button type="button" className="weekly-final-review-edit" onClick={() => goToStep(4)}>Edit term</button></dd></div>}
-          <div><dt>Curriculum area</dt><dd>{currentStrand?.name || 'No strand selected'}{currentSubStrand ? `, ${currentSubStrand.name}` : ''}<button type="button" className="weekly-final-review-edit" onClick={() => goToStep(5)}>Edit topic</button></dd></div>
+          <div><dt>Curriculum area</dt><dd>{currentStrand?.name || 'No strand selected'}{currentSubStrand ? `, ${currentSubStrand.name}` : ''}<button type="button" className="weekly-final-review-edit" onClick={() => goToStep(3)}>Edit topic</button></dd></div>
           <div className="weekly-final-review-indicators">
             <dt>NaCCA indicators</dt>
             <dd>
@@ -87,7 +85,7 @@ export default function Step8ReviewGenerate({
                   <ul>{selectedIndicators.map((indicator) => <li key={indicator.code}><strong>{indicator.code}:</strong> {indicator.description}</li>)}</ul>
                 </details>
               ) : 'No indicators selected'}
-              <button type="button" className="weekly-final-review-edit" onClick={() => goToStep(6)}>Edit indicators</button>
+              <button type="button" className="weekly-final-review-edit" onClick={() => goToStep(4)}>Edit indicators</button>
             </dd>
           </div>
           {(requiresPerformanceIndicators || Boolean(targetPerformanceIndicator.trim())) && (
@@ -105,7 +103,7 @@ export default function Step8ReviewGenerate({
                     </details>
                   </>
                 ) : <ul>{targetPerformanceIndicator.split('\n').map((item) => item.trim()).filter(Boolean).map((item, index) => <li key={`${index}-${item}`}>{item}</li>)}</ul>}
-                <button type="button" className="weekly-final-review-edit" onClick={() => goToStep(6)}>Edit performance indicators</button>
+                <button type="button" className="weekly-final-review-edit" onClick={() => goToStep(4)}>Edit performance indicators</button>
               </dd>
             </div>
           )}
@@ -114,6 +112,7 @@ export default function Step8ReviewGenerate({
               <dt>Teaching time</dt>
               <dd>
                 <span>{durationMinutes} minutes per lesson</span>
+                {' · '}
                 <span className="weekly-final-review-detail">
                   {docType === 'coverage_plan'
                     ? isIndicatorBasedLesson
@@ -124,11 +123,11 @@ export default function Step8ReviewGenerate({
                       : `${requestedLessonCount} ${Number(requestedLessonCount) === 1 ? 'lesson' : 'lessons'}`}
                   {docType !== 'coverage_plan' && teachingDays.length ? `, ${teachingDays.join(', ')}` : ''}
                 </span>
-                <button type="button" className="weekly-final-review-edit" onClick={() => goToStep(7)}>Edit teaching time</button>
+                <button type="button" className="weekly-final-review-edit" onClick={() => goToStep(5)}>Edit teaching time</button>
               </dd>
             </div>
           )}
-          {!isLearnerNotes && <div><dt>Number of learners</dt><dd>{classSize}<button type="button" className="weekly-final-review-edit" onClick={() => goToStep(8)}>Edit class details</button></dd></div>}
+          {!isLearnerNotes && <div><dt>Number of learners</dt><dd>{classSize}<button type="button" className="weekly-final-review-edit" onClick={() => goToStep(6)}>Edit class details</button></dd></div>}
         </dl>
       </div>
 

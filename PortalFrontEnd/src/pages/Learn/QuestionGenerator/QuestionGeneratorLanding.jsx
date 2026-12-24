@@ -66,7 +66,7 @@ export default function QuestionGeneratorLanding({
         >
           {questionFormat === 'subjective'
             ? 'Choose topics for your written-response paper'
-            : 'What would you like to check?'}
+            : 'How would you like to create questions?'}
         </h2>
 
         {!showQuickStart && questionFormat !== 'subjective' && (
@@ -92,6 +92,7 @@ export default function QuestionGeneratorLanding({
             <Button
               variant="secondary"
               size="sm"
+              className="min-h-[44px]"
               aria-label={`Recent classes (${recentClasses.length})`}
               aria-expanded={recentClasses.length > 0 && recentClassesOpen}
               aria-controls={
@@ -119,6 +120,7 @@ export default function QuestionGeneratorLanding({
             <Button
               variant="secondary"
               size="sm"
+              className="min-h-[44px]"
               onClick={onOpenHistory}
               aria-label={`Question history (${historyCount} saved)`}
               title="Question history"
@@ -205,10 +207,10 @@ export default function QuestionGeneratorLanding({
             </div>
             <div className="space-y-1.5">
               <strong className="block font-display text-lg font-semibold text-fg-primary">
-                Questions on one topic
+                Single-topic questions
               </strong>
               <p className="text-sm text-fg-secondary">
-                Create questions about one topic.
+                Generate focused questions from one NaCCA indicator.
               </p>
               <p className="text-xs text-fg-muted">
                 <strong className="font-semibold text-fg-secondary">Good for:</strong> class checks,
@@ -245,10 +247,10 @@ export default function QuestionGeneratorLanding({
             </div>
             <div className="space-y-1.5">
               <strong className="block font-display text-lg font-semibold text-fg-primary">
-                Questions on several topics
+                Multi-topic test
               </strong>
               <p className="text-sm text-fg-secondary">
-                Choose topics for one test. Keep to one class and subject.
+                Combine multiple indicators from one class and subject into a single test.
               </p>
               <p className="text-xs text-fg-muted">
                 <strong className="font-semibold text-fg-secondary">Good for:</strong> topic tests,

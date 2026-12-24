@@ -174,7 +174,7 @@ function AssessmentDashboard() {
         to={LEARN_PATHS.AI_COACH}
         icon={ClipboardCheck}
         title="Question Generator"
-        description="Build curriculum-aligned practice and written-response assessments."
+        description="Create curriculum-aligned objective quizzes, topic tests, and written-response papers."
         action="Open question generator"
       />
     </CategoryDashboard>
@@ -484,7 +484,7 @@ function GettingStartedPage() {
                       <span className="learn-timeline-badge">{badge}</span>
                       {isActive && <span className="learn-timeline-pill-active">Active</span>}
                     </div>
-                    <h2 className="learn-timeline-title">{title}</h2>
+                    <strong className="learn-timeline-title">{title}</strong>
                     <span className="learn-timeline-mobile-label" aria-hidden="true">{mobileLabel}</span>
                     <p className="learn-timeline-detail">{detail}</p>
                     <div className="learn-timeline-tags" aria-hidden="true">
@@ -647,11 +647,21 @@ function GettingStartedPage() {
                     </div>
 
                     <div className="learn-sim-sheet-actions">
-                      <button type="button" className="learn-sim-action-btn" onClick={() => playClick()}>
-                        <Sparkles size={13} aria-hidden="true" /> Edit Content
-                      </button>
-                      <button type="button" className="learn-sim-action-btn" onClick={() => playClick()}>
-                        <Printer size={13} aria-hidden="true" /> Print Sheet
+                      <Link
+                        to={`${LEARN_PATHS.CREATE}?type=lesson_plan`}
+                        className="learn-sim-action-btn"
+                        onClick={() => playClick()}
+                      >
+                        <Sparkles size={13} aria-hidden="true" /> Try in Generator
+                      </Link>
+                      <button
+                        type="button"
+                        className="learn-sim-action-btn"
+                        aria-disabled="true"
+                        title="Available after generating a lesson plan"
+                        onClick={() => playClick()}
+                      >
+                        <Printer size={13} aria-hidden="true" /> Print Preview
                       </button>
                       <Link to="/create?type=lesson_plan" className="learn-sim-action-btn is-accent" onClick={() => playNavigate()}>
                         <FileCheck size={13} aria-hidden="true" /> DOCX / PDF
@@ -748,7 +758,7 @@ function MaterialsLibrary({ onReviewStateChange }) {
   );
 }
 
-function WorkspaceNav({ isCollapsed, isMobileOpen, isMobileViewport, isLearnerPractice, onBeforeNavigate, onNavigate, onOpenNavigation, onExpandNavigation, sidebarRef }) {
+function WorkspaceNav({ isCollapsed, isMobileOpen, isMobileViewport, isLearnerPractice, isCreateWizardDockActive = false, onBeforeNavigate, onNavigate, onOpenNavigation, onExpandNavigation, sidebarRef }) {
   const { playNavigate, playClick } = useSound();
   const location = useLocation();
   const currentSearchParams = new URLSearchParams(location.search);
@@ -757,9 +767,12 @@ function WorkspaceNav({ isCollapsed, isMobileOpen, isMobileViewport, isLearnerPr
     && currentSearchParams.get('view') === 'history';
   const isSavedActive = isSavedLessonPlansActive || isSavedAssessmentToolsActive;
 
+  const isLearnerSingleCoach = location.pathname === LEARN_PATHS.AI_COACH
+    && currentSearchParams.get('mode') === 'single';
   const [isCreateExpanded, setIsCreateExpanded] = useState(() => (
     [LEARN_PATHS.CREATE, LEARN_PATHS.ASSESSMENT, LEARN_PATHS.LEARNING, LEARN_PATHS.AI_COACH].includes(location.pathname)
     && !isSavedAssessmentToolsActive
+    && !isLearnerSingleCoach
   ));
   const [isSavedExpanded, setIsSavedExpanded] = useState(() => isSavedActive);
   const [isMoreExpanded, setIsMoreExpanded] = useState(false);
@@ -770,7 +783,7 @@ function WorkspaceNav({ isCollapsed, isMobileOpen, isMobileViewport, isLearnerPr
 
   const createPaths = [LEARN_PATHS.CREATE, LEARN_PATHS.ASSESSMENT, LEARN_PATHS.LEARNING, LEARN_PATHS.AI_COACH];
   const morePaths = [LEARN_PATHS.GUIDE, LEARN_PATHS.BLOG, LEARN_PATHS.TEAM, LEARN_PATHS.PRIVACY];
-  const isCreateActive = createPaths.includes(location.pathname) && !isSavedAssessmentToolsActive;
+  const isCreateActive = createPaths.includes(location.pathname) && !isSavedAssessmentToolsActive && !isLearnerSingleCoach;
   const isMoreActive = morePaths.some((path) => location.pathname === path || location.pathname.startsWith(`${path}/`));
   const isCreateSubnavExpanded = !isCollapsed && isCreateExpanded;
   const isSavedSubnavExpanded = !isCollapsed && isSavedExpanded;
@@ -849,9 +862,10 @@ function WorkspaceNav({ isCollapsed, isMobileOpen, isMobileViewport, isLearnerPr
     const [targetPath, targetQuery = ''] = path.split('?');
     const targetParams = new URLSearchParams(targetQuery);
     const currentParams = new URLSearchParams(location.search);
+    const normalizedPathname = location.pathname.replace(/\/+$/, '') || LEARN_PATHS.HOME;
     const isSelected = targetQuery
-      ? location.pathname === targetPath && [...targetParams.entries()].every(([key, value]) => currentParams.get(key) === value)
-      : location.pathname === targetPath || (!end && location.pathname.startsWith(`${targetPath}/`));
+      ? normalizedPathname === targetPath && [...targetParams.entries()].every(([key, value]) => currentParams.get(key) === value)
+      : normalizedPathname === targetPath || (!end && normalizedPathname.startsWith(`${targetPath}/`));
     return (
       <Link
         key={`${id}-${path}`}
@@ -1001,7 +1015,7 @@ function WorkspaceNav({ isCollapsed, isMobileOpen, isMobileViewport, isLearnerPr
         aria-hidden="true"
         onClick={() => onNavigate()}
       />
-      {!isLearnerPractice && <nav className="learn-mobile-nav" aria-label="Mobile navigation">
+      {!isLearnerPractice && !isCreateWizardDockActive && <nav className="learn-mobile-nav" aria-label="Mobile navigation">
         {renderNavLink({ id: 'home', label: 'Home', path: LEARN_PATHS.HOME, className: 'learn-mobile-nav-link' })}
         <button
           type="button"
@@ -1256,6 +1270,7 @@ export default function LearnWorkspace() {
   }, [location.pathname, location.search]);
 
   const isCreateWorkflow = (location.pathname.replace(/\/+$/, '') || '/') === LEARN_PATHS.CREATE;
+  const isCreateWizardDockActive = isCreateWorkflow && Boolean(new URLSearchParams(location.search).get('type'));
   const isQuestionWorkflow = (location.pathname.replace(/\/+$/, '') || '/') === LEARN_PATHS.AI_COACH;
   const confirmLearnerNavigation = (event) => {
     if (learnerUnsaved && !window.confirm('Some learning progress could not be saved in this browser. Leave anyway?')) event.preventDefault();
@@ -1451,10 +1466,11 @@ export default function LearnWorkspace() {
 
       <div className={`learn-workspace-layout${isSidebarCollapsed && !isMobileNavOpen ? ' is-sidebar-collapsed' : ''}`}>
         <WorkspaceNav
-          isCollapsed={isSidebarCollapsed && !isMobileNavOpen}
+          isCollapsed={isMobileViewport ? !isMobileNavOpen : isSidebarCollapsed}
           isMobileOpen={isMobileNavOpen}
           isMobileViewport={isMobileViewport}
           isLearnerPractice={isLearnerPractice}
+          isCreateWizardDockActive={isCreateWizardDockActive}
           onBeforeNavigate={isLearnerPractice ? confirmLearnerNavigation : undefined}
           sidebarRef={sidebarRef}
           onNavigate={({ focusMain = false } = {}) => {
@@ -1485,17 +1501,18 @@ export default function LearnWorkspace() {
                 <Route path={LEARN_PATHS.TEAM} element={<TeamPage />} />
                 <Route path={LEARN_PATHS.GUIDE} element={<GettingStartedPage />} />
                 <Route path={LEARN_PATHS.MATERIALS} element={<MaterialsLibrary onReviewStateChange={setIsReviewingSavedSequence} />} />
+                <Route path={LEARN_PATHS.HOMEPAGE} element={<Navigate to={LEARN_PATHS.HOME} replace />} />
                 <Route
                   path={LEARN_PATHS.PRIVACY}
-                  element={<PrivacyPolicy canonicalUrl="https://learn.genesisengine.org/privacy" />}
+                  element={<PrivacyPolicy canonicalUrl={`${window.location.origin}${LEARN_PATHS.PRIVACY}`} embedded={true} />}
                 />
                 <Route path={LEARN_PATHS.BLOG} element={<BlogList />} />
                 <Route path={LEARN_PATHS.BLOG_POST} element={<BlogDetail />} />
                 <Route path={LEARN_PATHS.AI_COACH} element={<PublicQuestionGenerator onWorkflowStateChange={setHasQuestionDraft} />} />
                 <Route path={LEARN_PATHS.PRACTICE} element={<LearnerPractice onUnsavedStateChange={setLearnerUnsaved} />} />
-                <Route path={LEARN_PATHS.PRACTICE_MOCKUP} element={<React.Suspense fallback={null}><PracticeMockup /></React.Suspense>} />
-                <Route path={LEARN_PATHS.LEGACY_PLAN} element={<Navigate to={LEARN_PATHS.CREATE} replace />} />
-                <Route path="*" element={<NotFound />} />
+                <Route path={LEARN_PATHS.PRACTICE_MOCKUP} element={<React.Suspense fallback={<div className="learn-page" aria-busy="true">Loading practice experience…</div>}><PracticeMockup /></React.Suspense>} />
+                <Route path={LEARN_PATHS.LEGACY_PLAN} element={<Navigate to={{ pathname: LEARN_PATHS.CREATE, search: location.search }} replace />} />
+                <Route path="*" element={<NotFound homePath={LEARN_PATHS.HOME} homeLabel="Return to AI Coach" embedded={true} />} />
               </Routes>
             </motion.div>
           </AnimatePresence>

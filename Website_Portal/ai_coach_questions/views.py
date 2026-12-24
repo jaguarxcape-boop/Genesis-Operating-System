@@ -867,11 +867,19 @@ class PublicQuestionGenerationView(APIView):
             config_quantity = config.quantity
             config_bloom_level = config.bloom_level
             config_difficulty_level = config.difficulty_level
-            learner_request = data['learner_visuals'] and data['question_format'] == 'multiple_choice'
+            requested_visual_mode = data.get('visual_mode')
+            if requested_visual_mode == 'none':
+                learner_request = False
+            elif requested_visual_mode in ('auto', 'more'):
+                learner_request = data['question_format'] == 'multiple_choice'
+            else:
+                learner_request = data['learner_visuals'] and data['question_format'] == 'multiple_choice'
             visuals_enabled = learner_request and settings.LEARNER_QUESTION_VISUALS_ENABLED
             if learner_request:
                 context['config']['learner_visuals'] = visuals_enabled
                 context['config']['learner_practice'] = True
+                if requested_visual_mode in ('auto', 'more'):
+                    context['config']['visual_mode'] = requested_visual_mode
             if len(indicators) > 1:
                 context['indicators'] = []
                 for indicator in indicators:

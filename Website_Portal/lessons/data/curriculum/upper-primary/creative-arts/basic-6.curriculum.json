@@ -1,6 +1,8 @@
 {
   "subject": "Creative Arts",
   "level": "Basic 6",
+  "country": "Ghana",
+  "curriculum_framework": "NaCCA 2019",
   "strands": [
     {
       "code": "B6.1",
@@ -8,19 +10,108 @@
       "sub_strands": [
         {
           "code": "B6.1.1",
-          "name": "Thinking and Making Processes",
+          "name": "Thinking and Exploring Ideas",
           "content_standards": [
             {
               "code": "B6.1.1.1",
-              "description": "Demonstrate understanding of research and conceptualization processes to generate innovative visual arts solutions.",
+              "description": "Demonstrate understanding of how to generate own ideas for artistic expressions on the people based on their history and culture, the environment and topical local/national/global issues.",
               "indicators": [
                 {
                   "code": "B6.1.1.1.1",
-                  "description": "Investigate and select local and recycled materials, tools, and equipment safely for advanced visual arts project creation."
+                  "description": "Explore and study the artworks of some international visual artists and analyse how their artworks reflect the history and culture of some communities in the world",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Problem Solving",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration"
+                  ],
+                  "exemplars": [
+                    "use OERs (e.g. library, videos, Facebook, internet) to study and share the artworks of some international visual artists (e.g. Meshack Asare, Zingaro, Leonardo, Michelangelo, Picasso, El-Anatsui, Kara Walker, Ibrahim Mahama, Rebecca Horn);",
+                    "discuss the works of the international artists studied in relation to the history and cultures of some communities in the world. For example, Ibrahim Mahama uses the transformation of materials to explore among other themes the issue of migration and the socio-economic and cultural heritage of a people;",
+                    "writing a brief about their choice of artist using the following guidelines: - Name - Country of origin - Training - Type of artworks - Title of some works - Preferred Media - Contribution to the development of art."
+                  ]
                 },
                 {
                   "code": "B6.1.1.1.2",
-                  "description": "Experiment with combined visual arts techniques (drawing, painting, sculpture, and textile design) to address contemporary issues."
+                  "description": "Study how the artworks of the international visual artists studied reflect the history and culture of some communities in the world and generate own ideas for creating own artworks",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Problem Solving",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration"
+                  ],
+                  "exemplars": [
+                    "select the work of any of the international artists studied;",
+                    "reflect on the themes or purposes of the works;",
+                    "make an analytical study of artworks to identify the materials, tools, equipment, methods and styles used in designing and making them;",
+                    "use the experience gained to generate ideas for own artworks that will reflect the history and culture of some communities in the world."
+                  ]
+                },
+                {
+                  "code": "B6.1.1.1.3",
+                  "description": "Study some artworks created by international visual artists that reflect the physical and social environments of some communities in the world",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Problem Solving",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration"
+                  ],
+                  "exemplars": [
+                    "select the designs and works of any international visual artist that reflect ideas from the physical and social environments of any community in the world; A bed designed from the A building structure based The seat of the government concept of a vehicle on the concept of a canoe of Ghana developed from and sail the concept of a stool",
+                    "appreciate: discuss the selected artworks in groups and share findings with the rest of the class while focusing on the type of artwork, theme/purpose, the idea from the physical and social environment that it reflects, materials and methods/approaches used, etc.;",
+                    "select and compare any two of the artworks in terms type, material, method, finishing, function and suitability, etc."
+                  ]
+                },
+                {
+                  "code": "B6.1.1.1.4",
+                  "description": "Generate own ideas for designing and creating own visual artworks based on the physical and social environments of some communities in the world",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Problem Solving",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration"
+                  ],
+                  "exemplars": [
+                    "use OERs to study the physical and social environments of some communities in the world and select objects/ideas that interest them and what they want to do using spidergrams. Vase Ideas Tray Pendant",
+                    "present and share selected ideas using the prepared spidergrams.",
+                    "reflect and generate ideas from the spidergrams into ‘thumbnail’ sketches."
+                  ]
+                },
+                {
+                  "code": "B6.1.1.1.5",
+                  "description": "Study the artworks of some international visual artists that reflect topical issues in some communities in the world",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Problem Solving",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration"
+                  ],
+                  "exemplars": [
+                    "select works of international visual artists that reflect emerging topical national issues (e.g. war, racism, terrorism, corruption, rights and responsibilities of road users, counterfeiting, intellectual property etc. digital fraud or ‘sakawa’);",
+                    "discuss the works in relation to the topical global issues (concepts);",
+                    "appreciate: talk about the works based on the type, theme/purpose, technique, style, materials, tools, etc."
+                  ]
+                },
+                {
+                  "code": "B6.1.1.1.6",
+                  "description": "Brainstorm and generate ideas for creating own visual artworks that will reflect topical issues in some communities in the world",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Problem Solving",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration"
+                  ],
+                  "exemplars": [
+                    "use available OERs (e.g. libraries, videos, documentaries, internet, Facebook) to research current topical issues of much concern in some communities in the world;",
+                    "document results of findings in the forms of notes, statements, downloads and recordings for presentations and class discussions;",
+                    "reflect on feedback from class discussions and peer reviews to generate concepts for designing and making own artworks that will reflect current topical issues of much concern in the world."
+                  ]
                 }
               ]
             }
@@ -32,15 +123,122 @@
           "content_standards": [
             {
               "code": "B6.1.2.2",
-              "description": "Demonstrate advanced technical skills in producing functional and decorative 2-D and 3-D visual artworks.",
+              "description": "Demonstrate understanding of how to organise own ideas through experimenting with available media and techniques for creating/composing artworks based on the history, culture, environment and topical local/national/global issues of other communities.",
               "indicators": [
                 {
                   "code": "B6.1.2.2.1",
-                  "description": "Design and construct multi-media visual artworks that integrate cultural symbols, aesthetics, and social themes."
+                  "description": "Experiment with available visual arts media and methods to create visual artworks based on own views, knowledge and understanding of the artworks of some international visual artists",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Problem Solving",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "critically examine the works of some international artists;",
+                    "make similar works of the international artists studied using available materials and tools from the local environment. e.g. - clay, plasticine, papier mâché (paper pulp) etc. for modelling and casting; - straw, yarn, paper etc. for weaving; - odds and ends for constructing and assembling; - brushes and paint for painting; - craft tools for perforating, shaping and punching; - folding and shaping paper to make origami and quilling; - spatula and scooping tools for modelling; - needle for sewing, etc.",
+                    "discuss, compare and share their experiences through jury and peer review."
+                  ]
                 },
                 {
                   "code": "B6.1.2.2.2",
-                  "description": "Apply elements and principles of design to solve functional problems in school and community contexts."
+                  "description": "Brainstorm and generate designs for creating own visual artworks that reflect the physical and social environments of some communities in the world",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Problem Solving",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "study the ideas, forms and structures that constitute the physical and social environments of some communities in the world;",
+                    "make analytical study (sketches) of the ideas, forms or structures that interest them;",
+                    "develop images from the ideas, forms and structures studied;",
+                    "make comprehensive (comp) sketches or final designs for reproduction in artworks;",
+                    "present designs for peer review;",
+                    "use the ideas or feedback from the peer review to improve upon the designs for reproduction;",
+                    "experiment with available materials and tools to reproduce the comp (e.g. - clay, plasticine, papier mâché (paper pulp) etc. for modelling and casting; - odds and ends for constructing and assembling; - brushes and paint for painting; - craft tools for perforating, shaping and punching; - folding and shaping paper to make origami and quilling; - spatula and scooping tools for modelling; - needle for sewing, etc.;",
+                    "discuss, compare and share their experiences through jury and peer review."
+                  ]
+                },
+                {
+                  "code": "B6.1.2.2.3",
+                  "description": "Brainstorm and generate designs for making own visual artworks that reflect topical issues in the world",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Problem Solving",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "reflect on current topical/global issues using available learning resources such as internet, libraries, videos, pictures, etc.;",
+                    "come out with design concepts that is good for making a two or three dimensional artworks to educate and sensitise the public on the advantages and disadvantages of the current topical/global issues;",
+                    "develop the concepts into comprehensive designs for reproduction.",
+                    "present designs for peer review;",
+                    "experiment with available materials and tools to reproduce the designs (e.g. - clay, plasticine, papier mâché (paper pulp) etc. for modelling and casting; - straw, yarn, paper etc. for weaving; - odds and ends for constructing and assembling; - brushes and paint for painting; - craft tools for perforating, shaping and punching; - folding and shaping paper to make origami and quilling; - spatula and scooping tools for modelling; - needle, for sewing, etc.",
+                    "discuss, compare and share their experiences through jury and peer review."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B6.1.2.3",
+              "description": "Demonstrate understanding of how to create expressive artworks based on own ideas by applying knowledge of media and methods of production to reflect other cultures in Africa, the visual artists, their culture, the environment and emerging topical issues",
+              "indicators": [
+                {
+                  "code": "B6.1.2.3.1",
+                  "description": "Create functional and decorative visual artworks based on own views, knowledge and understanding of the medium and style of some international visual artists studied",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "present and share design concepts that reflect knowledge and understanding of the history and culture of some communities in the world;",
+                    "demonstrate embedded knowledge, skill and experience in the application and use of selected medium and style of an international artist: e.g.",
+                    "elements and principles of art",
+                    "media: materials (oil paint, clay, paper, cement, stone, yarns, fabric etc.), tools (craft tools, carving tools, brushes, modelling tools, etc.)",
+                    "methods and techniques: painting, modelling, casting, carving, slabbing, pinching, coiling, sewing, stitching, printing, weaving, dyeing, embossing, quilling, etc.;",
+                    "make own artworks similar to the works and style of the international artists studied using available materials and tools from the local environment;",
+                    "discuss, compare and share experiences through jury and peer review."
+                  ]
+                },
+                {
+                  "code": "B6.1.2.3.2",
+                  "description": "Create own visual artworks that reflect the physical and social environments of some communities in the world",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "present and share design concepts that reflect knowledge and understanding of the physical and social environments in the world;",
+                    "demonstrate embedded knowledge, skill and experience in the application and use of selected media, technique etc. to make own creative and functional artworks (e.g. - clay, plasticine, papier mâché (paper pulp) etc. for modelling and casting; - straw, yarn, paper, cane, bamboo stakes, etc. for weaving; - odds and ends for construction and assemblage; - brushes and paint for painting; - dyes for dyeing - craft tools for perforating, shaping and punching; - folding and shaping paper to make origami and quilling; - spatula and scooping tools for modelling;",
+                    "needle for sewing, etc.;",
+                    "discuss, compare and share experiences through jury and peer review."
+                  ]
+                },
+                {
+                  "code": "B6.1.2.3.3",
+                  "description": "Create own symbolic visual artworks that communicate, educate or sensitise the public on some topical issues in the world",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "present and share design concepts intended to communicate, educate or sensitise the public on the advantages and disadvantages of current topical issues of much concern in the world. For example: - Graphic arts: posters, hand bills, flyers, banners, wall-hanging, T-shirts, brochure, cartoons, etc. - Picture-Making: painting, collage, montage, mosaic, marquetry. - Textiles: woven fabric, printed fabrics, macramé, dyed fabric, appliqué, tassels, fringes, etc. - Sculpture: plaque, shield, statuette, stools, staffs, panels, reliefs, in-the round, trophies, etc. - Jewellery: pendant, badge, beads, bracelet, brooch. - Leatherworks: bags, amulet, etc. - Ceramics/Pottery: ceremonial pots. - Basketry: containers, etc.",
+                    "demonstrate embedded knowledge, skill and experience in the application and use of selected media, technique etc. to make own creative and functional artworks (e.g. - clay, plasticine, papier mâché (paper pulp) etc. for modelling and casting; - straw, yarn, paper, cane, bamboo stakes etc. for weaving; - odds and ends for construction and assemblage; - brushes and paint for painting; - dyes for dyeing - craft tools for perforating, shaping and punching; - folding and shaping paper to make origami and quilling; - spatula and scooping tools for modelling; - needle for sewing, etc.",
+                    "discuss, compare and share experiences through jury and peer review."
+                  ]
                 }
               ]
             }
@@ -48,19 +246,144 @@
         },
         {
           "code": "B6.1.3",
-          "name": "Displaying and Presenting",
+          "name": "Displaying and Sharing",
           "content_standards": [
             {
-              "code": "B6.1.3.3",
-              "description": "Demonstrate proficiency in curating, organizing, and managing visual art exhibitions.",
+              "code": "B6.1.3.4",
+              "description": "Demonstrate understanding of how to plan a display/presentation of a portfolio of own artworks by identifying, and preparing a venue, selecting and grouping of artworks and inviting target audience for the planned display/performance.",
               "indicators": [
                 {
-                  "code": "B6.1.3.3.1",
-                  "description": "Curate an exhibition space by systematically organizing, mounting, and cataloging visual artworks."
+                  "code": "B6.1.3.4.1",
+                  "description": "Plan an exhibition of own functional and decorative visual artworks that reflect the medium and style of some international visual artists studied",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "watch a short video on an exhibition or visit an exhibition centre, preferably during the circuit, district or regional cultural festival of the cultural education unit of the Ghana Education Service);",
+                    "discuss the need for displaying portfolio of own visual artworks;",
+                    "develop a roadmap for the exhibition by: - fixing a date - selecting a venue - inviting an audience",
+                    "brainstorm to agree on a theme for the exhibition;",
+                    "send manual and/or electronic invitations (e.g. letters, postcards, WhatsApp, E-mail, Twitter, Instagram, Facebook, announcements, posters, jingles) to target audience, for example parents, PTA/SMC members, stakeholders, colleague learners);",
+                    "select works for the exhibition by considering factors such as creativity and originality, finishing and decoration, relevance of the works to the theme, social and cultural importance);",
+                    "decide on mode of display (e.g. by hanging, draping, spreading);",
+                    "plan the layout of the exhibition hall, prepare labels for the works (e.g. title, name of artist, date);",
+                    "clean and prepare the hall and its environment and make it ready for the exhibition;",
+                    "plan for post-exhibition activities."
+                  ]
                 },
                 {
-                  "code": "B6.1.3.3.2",
-                  "description": "Present and defend the artistic concepts, choices, and processes of exhibited artworks to an audience."
+                  "code": "B6.1.3.4.2",
+                  "description": "Plan an exhibition of own functional and decorative visual artworks that reflect the physical and social environments of some communities in the world",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "watch a short video on an exhibition or visit an exhibition centre, preferably during the circuit, district or regional cultural festival of the cultural education unit of the Ghana Education Service);",
+                    "discuss the need for displaying portfolio of own visual artworks;",
+                    "develop a roadmap for the exhibition by: - fixing a date - selecting a venue",
+                    "inviting an audience",
+                    "brainstorm to agree on a theme for the exhibition;",
+                    "send manual and/or electronic invitations (e.g. letters, postcards, WhatsApp, E-mail, Twitter, Instagram, Facebook, announcements, posters, jingles) to target audience, for example parents, PTA/SMC members, stakeholders, colleague learners);",
+                    "select works for the exhibition by considering (e.g. creativity and originality, finishing and decoration, relevance of the works to the theme, social and cultural importance);",
+                    "decide on mode of display (e.g. hanging, draping, spreading);",
+                    "plan the layout of the exhibition hall, prepare labels for the works (e.g. title, name of artist, date),",
+                    "clean and prepare the hall and its environment and make it ready for the exhibition;",
+                    "plan for post-exhibition activities."
+                  ]
+                },
+                {
+                  "code": "B6.1.3.4.3",
+                  "description": "Plan an exhibition of own functional and decorative visual artworks that communicate, educate or sensitise the public on topical issues in the world",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "watch a short video on an exhibition or visit an exhibition centre, preferably during the circuit, district or regional cultural festival of the cultural education unit of the Ghana Education Service);",
+                    "discuss the need for displaying portfolio of own visual artworks;",
+                    "develop a roadmap for the exhibition by: - fixing a date - selecting a venue - inviting an audience",
+                    "brainstorm to agree on a theme for the exhibition;",
+                    "send manual and/or electronic invitations (e.g. letters, postcards, WhatsApp, E-mail, Twitter, Instagram, Facebook, announcements, posters, jingles) to target audience, for example parents, PTA/SMC members, stakeholders, colleague learners);",
+                    "select works for the exhibition by considering e.g. creativity and originality, finishing and decoration, relevance of the works to the theme, social and cultural importance;",
+                    "decide on mode of display, e.g. hanging, draping, spreading;",
+                    "plan the layout of the exhibition hall, prepare labels for the works (e.g. title, name of artist, date);",
+                    "clean and prepare the hall and its environment and make it ready for the exhibition;",
+                    "plan for post-exhibition activities."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B6.1.3.5",
+              "description": "Demonstrate understanding of how to display/present a portfolio of art works that share own knowledge, concepts, ideas and experiences with audience through display/presentation; and using senses/manual/digital applications where necessary, to record for reporting on the events.",
+              "indicators": [
+                {
+                  "code": "B6.1.3.5.1",
+                  "description": "Exhibit own visual artworks to share creative experiences based on ideas, knowledge and understanding of the medium and style of some international artists studied",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "decide on the types and number of artworks (2-dimensional and 3-dimansional) to exhibit and mount them based on the space available to suit the theme for the exhibition (e.g. artworks that reflect the medium and style of international artists studied);",
+                    "display artworks by hanging, draping, placing, spreading, leaning, using plinths to raise or add height and depth to some exhibits;",
+                    "label the works using manual (calligraphy writing) or ICT (computer prints): name of artist, title of work, size of work, date of production;",
+                    "assign tasks and responsibilities to themselves (individually or in groups) and ensure they are carried out successfully (e.g. leading visitors through the exhibition space, explaining the concepts/title of the artworks and the theme for the exhibition, writing of comments and signing of visitors’ books).",
+                    "check/monitor visitors from improper practices e.g. touching, lifting, handling and/or taking away some of the exhibits;",
+                    "organise opening and closing ceremonies for the exhibition."
+                  ]
+                },
+                {
+                  "code": "B6.1.3.5.2",
+                  "description": "Exhibit own visual artworks to share creative experiences based on ideas, knowledge and understanding of the physical and social environments of some communities in the world",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "decide on the types and number of artworks to exhibit and mount them based on the space available to suit the theme for the exhibition (e.g. artworks that reflect the physical and social environments of some communities in the world);",
+                    "display artworks by hanging, draping, placing, spreading, leaning, using plinths to raise or add height and depth to some exhibits;",
+                    "label the works using manual (calligraphy writing) or ICT (computer prints): name of artist, title of work, size of work, date of production;",
+                    "assign tasks and responsibilities to themselves (individually or in groups) and ensure they are carried out successfully (e.g. leading visitors through the exhibition space, explaining the concepts/title of the artworks and the theme for the exhibition, writing of comments and signing of visitors’ books). Note",
+                    "check/monitor visitors from improper practices (e.g. touching, lifting, handling and/or taking away some of the exhibits);",
+                    "organise opening and closing ceremonies for the exhibition."
+                  ]
+                },
+                {
+                  "code": "B6.1.3.5.3",
+                  "description": "Exhibit own visual artworks to share creative experiences that communicate, educate or sensitise the public on topical issues in the world",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "decide on the types and number of artworks to exhibit and mount them based on the space available to suit the theme for the exhibition (e.g. artworks that reflect the medium and style of international artists studied);",
+                    "display artworks by hanging, draping, placing, spreading, leaning, using plinths to raise or add height and depth to some exhibits;",
+                    "label the works using manual (calligraphy writing) or ICT (computer prints): name of artist, title of work, size of work, date of production;",
+                    "assign tasks and responsibilities to themselves (individually or in groups) and ensure they are carried out successfully (e.g. leading visitors through the exhibition space, explaining the concepts/title of the artworks and the theme for the exhibition, writing of comments and signing of visitors’ books).",
+                    "check/monitor visitors from improper practices (e.g. touching, lifting, handling and/or taking away some of the exhibits);",
+                    "organise opening and closing ceremonies for the exhibition."
+                  ]
                 }
               ]
             }
@@ -71,16 +394,132 @@
           "name": "Appreciating and Appraising",
           "content_standards": [
             {
-              "code": "B6.1.4.4",
-              "description": "Demonstrate critical thinking in analyzing and evaluating visual artworks in terms of socio-cultural impact.",
+              "code": "B6.1.4.6",
+              "description": "Demonstrate understanding of how to analyse, appreciate, appraise/critique and present report on own works and that of others based on established guide for judging artworks (the theme, subject matter, media, techniques, elements and principles of design, social, aesthetic, cultural and functional values), the recordings and reports",
               "indicators": [
                 {
-                  "code": "B6.1.4.4.1",
-                  "description": "Conduct comprehensive aesthetic evaluations of personal, peer, and professional artworks using formal visual art vocabulary."
+                  "code": "B6.1.4.6.1",
+                  "description": "Develop guidelines for appreciating and appraising own and others’ visual artworks that reflect the medium and style of the international visual artists studied",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "discuss and accept a guide for appreciating and appraising own and/or others’ visual artworks based on the guidelines suggested below;",
+                    "identify the correct vocabulary to use for appreciating and appraising artworks;",
+                    "agree on what to use the appraisal report for and how to share it;",
+                    "agree on the approach/method (manual/digital) to use in recording/documenting the appraisal process;",
+                    "fix a day/date for the appreciation/appraisal/jury. Suggested Guidelines",
+                    "Description of the work: The elements in the work (e.g. dots, lines, shapes, forms, colour, texture, tone), materials used (e.g. paper, pencil, clay, wood), size of the work, number of objects/items in the work,",
+                    "Subject matter: Meaning, message, topic, mood, feelings, history, religion, environment, global warming",
+                    "Appraisal: What the work can be used for, likes, good things in the work, beauty, social and cultural value, correlation (connecting to other areas of learning).",
+                    "Experiences to share: the design process through thinking and composing, planning and making, displaying and sharing, etc."
+                  ]
                 },
                 {
-                  "code": "B6.1.4.4.2",
-                  "description": "Assess the economic, social, and historical value of traditional Ghanaian and global visual arts forms."
+                  "code": "B6.1.4.6.2",
+                  "description": "Develop guidelines for appreciating and appraising own and others’ visual artworks that reflect the physical and social environments of some communities in the world",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "discuss and accept a guide for appreciating and appraising own and/or others’ visual artworks based on the guidelines suggested below;",
+                    "identify the correct vocabulary to use for appreciating and appraising artworks;",
+                    "agree on what to use the appraisal report for and how to share it;",
+                    "agree on the approach/method (manual/digital) to use in recording/documenting",
+                    "the appraisal process;",
+                    "fix a day/date for the appreciation/appraisal/jury. Suggested Guidelines",
+                    "Description of the work: The elements in the work (e.g. dot, lines, shapes, forms, colour, texture, tone), materials used (e.g. paper, pencil, clay, wood), size of the work, number of objects/items in the work.",
+                    "Subject matter: Meaning, message, topic, mood, feelings, history, religion, environment, global warming.",
+                    "Appraisal: What the work can be used for, likes, good things in the work, beauty, social and cultural value, correlation (connecting to other areas of learning).",
+                    "Experiences to share: the design process through thinking and composing, planning and making, displaying and sharing, etc."
+                  ]
+                },
+                {
+                  "code": "B6.1.4.6.3",
+                  "description": "Develop guidelines for appreciating and appraising own and others’ visual artworks that communicate, educate and sensitise the public on topical issues in the world",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "discuss and accept a guide for appreciating and appraising own and/or others’ visual artworks based on the guidelines suggested below;",
+                    "identify the correct vocabulary to use for appreciating and appraising artworks;",
+                    "agree on what to use the appraisal report for and how to share it;",
+                    "agree on the approach/method (manual/digital) to use in recording/documenting the appraisal process;",
+                    "fix a day/date for the appreciation/appraisal/jury. Suggested Guidelines",
+                    "Description of the work: The elements in the work (e.g. dot, lines, shapes, forms, colour, texture, tone), materials used (e.g. paper, pencil, clay, wood), size of the work, number of objects/items in the work,",
+                    "Subject matter: Meaning, message, topic, mood, feelings, history, religion, environment, global warming",
+                    "Appraisal: What the work can be used for, likes, good things in the work, beauty, social and cultural value, correlation (connecting to other areas of learning)",
+                    "Experiences to share: The design process through thinking and composing, planning and making, displaying and sharing, etc."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B6.1.4.7",
+              "description": "Demonstrate understanding of how to make informed decisions on displays, presentations, performances, recordings and/or reports based on established guide for judging artworks (the theme, subject matter, media, techniques, elements and principles of design, social, aesthetic, cultural and functional values) for correlation, correction and future modifications",
+              "indicators": [
+                {
+                  "code": "B6.1.4.7.1",
+                  "description": "Analyse and appreciate own or others’ artworks and present reports as feedback on artworks that reflect the medium and style of international performing artists studied",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Technology"
+                  ],
+                  "exemplars": [
+                    "display (real/photographs/video) selected works (own or that of others) that depict the medium and style of international performing artists studied;",
+                    "talk about the works dispassionately using agreed guidelines;",
+                    "use the outcome of the appreciation/appraisal to modify the product or to produce similar or another artwork;",
+                    "record/document the activity and share using an accepted social media by the class/group e.g. Facebook, Twitter, Instagram, WhatsApp, etc. ."
+                  ]
+                },
+                {
+                  "code": "B6.1.4.7.2",
+                  "description": "Analyse and appreciate own or others’ performing artworks and present reports as feedback on artworks that reflect the physical and social environments of some communities in the world",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Technology"
+                  ],
+                  "exemplars": [
+                    "display (real/photographs/video) selected works (own or that of others) that reflect the physical and social environment of some communities in the world;",
+                    "talk about the works dispassionately using agreed guidelines;",
+                    "use the outcome of the appreciation/appraisal to modify the product or to produce similar or another artwork;",
+                    "record/document the activity and share using an accepted social media by the class/group (e.g. Facebook, Twitter, Instagram, WhatsApp). . ."
+                  ]
+                },
+                {
+                  "code": "B6.1.4.7.3",
+                  "description": "Analyse and appreciate own or others’ performing artworks and present reports as feedback on artworks that communicate, educate or sensitise public on topical issues in the world",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Technology"
+                  ],
+                  "exemplars": [
+                    "display (real/photographs/video) selected works (own or that of others) that communicate, educate or sensitise the public on the advantages and disadvantages of emerging topical/global issues.",
+                    "talk about the works dispassionately using agreed guidelines.",
+                    "use the outcome of the appreciation/appraisal to modify the product or to produce similar or another artwork.",
+                    "record/document the activity and share using an accepted social media by the class/group (e.g. Facebook, Twitter, Instagram, WhatsApp)."
+                  ]
                 }
               ]
             }
@@ -94,19 +533,108 @@
       "sub_strands": [
         {
           "code": "B6.2.1",
-          "name": "Thinking and Making Processes",
+          "name": "Thinking and Exploring Ideas",
           "content_standards": [
             {
               "code": "B6.2.1.1",
-              "description": "Demonstrate mastery in researching and experimenting with elements of music, dance, and drama for artistic production.",
+              "description": "Demonstrate understanding of how to generate own ideas for artistic expressions on the people based on their history and culture, the environment and topical local/national/global issues.",
               "indicators": [
                 {
                   "code": "B6.2.1.1.1",
-                  "description": "Analyze and combine traditional Ghanaian rhythm, choreography, and dramatic dialogue to formulate creative performance themes."
+                  "description": "Explore and study performing artworks of some international performing artists and analyse how their compositions reflect the history and culture of some communities in the world",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Problem Solving",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration"
+                  ],
+                  "exemplars": [
+                    "use OERs (e.g. library, videos, Facebook, internet) to study and share the artworks of some international performing artists (e.g. Michael Jackson, Fred Astaire, Elton John, Bright Okpocha (Basket Mouth), Osei Boateng, Fela Ransome Kuti, Bob Marley, Kojo Antwi, Seidou Keita, Eddie Murphy);",
+                    "discuss the works of the international artists studied in relation to the history and cultures of some communities in the world. For example, ‘Exodus’ by Bob Marley;",
+                    "write briefs about choice of artists using the following guidelines: - Name - Country of origin - Training - Type of artworks - Title of some works - Preferred compositions and performances - Contribution to the development of the performing arts industry."
+                  ]
                 },
                 {
                   "code": "B6.2.1.1.2",
-                  "description": "Improvise complex musical compositions, dance routines, and dramatic scripts based on real-world challenges."
+                  "description": "Study how the artworks of the international performing artists studied reflect the history and culture of some communities in the world and generate own ideas for creating own performing artworks",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Problem Solving",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration"
+                  ],
+                  "exemplars": [
+                    "select the work of any of the international artists studied in B6. 2.1.1.1;",
+                    "reflect on the themes or purposes of the works;",
+                    "make an analytical study of compositions and performances to identify the musicality, vocabulary, movement patterns, costuming, time, rhythm, speed, energy, space, etc.;",
+                    "use the information gained to generate ideas for own artworks that will reflect the history and culture of some communities in the world."
+                  ]
+                },
+                {
+                  "code": "B6.2.1.1.3",
+                  "description": "Study how the artworks of the international performing artists studied reflect the physical and social environments of some communities in the world",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Problem Solving",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration"
+                  ],
+                  "exemplars": [
+                    "select the compositions and performances of any international performing artist that reflect ideas from the physical and social environments of any community in the world;",
+                    "appreciate: discuss the selected artworks in groups and share findings with the rest of the class focusing on the type of composition or performance, theme/purpose, the idea from the physical and social environment that it reflects, vocabulary used, rhythm, etc.;",
+                    "select and compare any two of the compositions and performances in terms of type, material, method, finishing, function and suitability, etc."
+                  ]
+                },
+                {
+                  "code": "B6.2.1.1.4",
+                  "description": "Generate own ideas for creating own performing artworks based on the physical and social environments of some communities in the world",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Problem Solving",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration"
+                  ],
+                  "exemplars": [
+                    "use OERs to study the physical and social environments of some communities in the world and select objects/ideas that interest them and what they want to do using concept notes;",
+                    "present and share selected ideas using the prepared concept notes;",
+                    "reflect and generate ideas from the concept notes into poems, songs, dance patterns and drama."
+                  ]
+                },
+                {
+                  "code": "B6.2.1.1.5",
+                  "description": "Study how the artworks of the international performing artists studied reflect topical issues in some communities in the world",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Problem Solving",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration"
+                  ],
+                  "exemplars": [
+                    "select compositions and performance of international performing artists that reflect current topical issues of much concern in the world (e.g. war, racism, terrorism, corruption, rights and responsibilities of road users, counterfeiting, intellectual property rights, sakawa or digital fraud);",
+                    "discuss the works in relation to the topical global issues (concepts);",
+                    "appreciate: talk about the works based on the type, theme/purpose, technique, rhythm, style, instruments, movement patterns, costumes, etc."
+                  ]
+                },
+                {
+                  "code": "B6.2.1.1.6",
+                  "description": "Brainstorm and generate ideas for creating own performing artworks that reflect topical issues in some communities in the world",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Problem Solving",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration"
+                  ],
+                  "exemplars": [
+                    "use available OERs (e.g. libraries, videos, documentaries, internet, Facebook) to research current topical issues of much concern in some communities in the world;.",
+                    "document results of findings in the forms of notes, statements, downloads and recordings for presentations and class discussions;",
+                    "reflect on feedback from class discussions and peer reviews to generate concepts for composing music, dance, drama, poem etc. on current topical issues of much concern in the world. For example: Choice, Choice, Choice! Choice, Choice, Choice Choice, Choice, Choice We can make a choice, Take a stand, brother On the world we want, This is our time, Take a stand, sister On the way we learn When to make choices, When to make choices We can make choices"
+                  ]
                 }
               ]
             }
@@ -118,15 +646,117 @@
           "content_standards": [
             {
               "code": "B6.2.2.2",
-              "description": "Demonstrate ability to compose, direct, and refine integrated multi-disciplinary performing arts presentations.",
+              "description": "Demonstrate understanding of how to organise own ideas through experimenting with available media and techniques for creating/composing artworks based on the history, culture, environment and topical local/national/global issues of other communities",
               "indicators": [
                 {
                   "code": "B6.2.2.2.1",
-                  "description": "Structure and rehearse original musical pieces, dance compositions, and theatrical plays incorporating proper pacing and dynamics."
+                  "description": "Experiment with available performing arts media and techniques to create performing artworks based on own views, knowledge and understanding of artworks produced by some international performing artists",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Problem Solving",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "critically examine the compositions and performances of some international artists;",
+                    "make similar compositions or performances of the international artists studied using available media, techniques, elements, instruments, melodies etc. for example: - Dance by Michael Jackson - Jokes by Bright Okpocha (Basket Mouth) - Song by Bob Marley - Film by Eddie Murphy",
+                    "discuss and share their experiences through peer review."
+                  ]
                 },
                 {
                   "code": "B6.2.2.2.2",
-                  "description": "Perform complex ensemble compositions demonstrating technical proficiency, emotional expression, and group unity."
+                  "description": "Brainstorm and generate ideas for creating own performing artworks that reflect the physical and social environments of some communities in the world",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Problem Solving",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "study the ideas, forms and structures that constitute the physical and social environments of some communities in the world;",
+                    "make analytical study of the ideas, forms, movement patterns, rhythms, sounds etc. that interest them;",
+                    "develop, arrange and compose own movement patterns, lyrics, sounds, rhythms, melodies from the ideas studied in the physical and social environments.",
+                    "present concepts for peer review;",
+                    "use the ideas or feedback from the peer review to improve upon the arrangements for own compositions."
+                  ]
+                },
+                {
+                  "code": "B6.2.2.2.3",
+                  "description": "Generate ideas for creating own performing artworks that reflect topical issues in the world",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Problem Solving",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "reflect on current topical issues of much concern in the world using available learning resources such as internet, libraries, videos, pictures, etc.;",
+                    "come out with concepts that are good for composing music, dance, drama and poems, etc. to educate and sensitise the public on the advantages and disadvantages of current topical issues of much concern in the world;",
+                    "present concepts for peer review;",
+                    "discuss, compare and share their experiences through jury and peer review;",
+                    "use the ideas or feedback from the peer review to improve upon the arrangements for own compositions."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B6.2.2.3",
+              "description": "Demonstrate understanding of how to create expressive artworks based on own ideas by applying knowledge of media and methods of production to reflect other cultures in Africa, the visual artists, their culture, the environment and emerging topical issues",
+              "indicators": [
+                {
+                  "code": "B6.2.2.3.1",
+                  "description": "Create own performing artworks based on own views, knowledge and understanding of the techniques and styles of some international performing artists studied",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Technology"
+                  ],
+                  "exemplars": [
+                    "present and share concepts that reflect knowledge and understanding of the history and culture of some communities in the world;",
+                    "demonstrate embedded knowledge, skill and experience in the application and use of techniques and style of an international artist to compose own music, dance, drama, poetry, etc.;",
+                    "compose and share own music, dance, drama and poems similar to the works and style of the international artists studied using available media, instruments, etc. from the local environment.",
+                    "Discuss compositions through peer review."
+                  ]
+                },
+                {
+                  "code": "B6.2.2.3.2",
+                  "description": "Create own performing artworks that reflect the physical and social environments of some communities in the world",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Technology"
+                  ],
+                  "exemplars": [
+                    "present and share concepts that reflect knowledge and understanding of the physical and social environments of some communities in the world;",
+                    "demonstrate embedded knowledge, skill and experience in the application and use of selected media, techniques, styles, movement patterns, rhythms, melodies etc. to compose music, dance, drama, poems etc. that reflect the physical and social environment of some communities in the world;",
+                    "discuss, compare and share composition and experiences through peer review."
+                  ]
+                },
+                {
+                  "code": "B6.2.2.3.3",
+                  "description": "Create own performing artworks that communicate, educate or sensitise the public on topical issues in the world",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Technology"
+                  ],
+                  "exemplars": [
+                    "present and share their concepts intended to communicate, educate or sensitise the public on the advantages and disadvantages of current topical issues of much concern in the world;",
+                    "demonstrate embedded knowledge, skill and experience in the application and use of performing arts skills, knowledge, experience, techniques, movement patterns, melodies, elements, rhythms etc. to compose own creative and expressive artworks.",
+                    "discuss, compare and share composition and experiences through peer review."
+                  ]
                 }
               ]
             }
@@ -134,19 +764,142 @@
         },
         {
           "code": "B6.2.3",
-          "name": "Displaying and Presenting",
+          "name": "Displaying and Sharing",
           "content_standards": [
             {
-              "code": "B6.2.3.3",
-              "description": "Demonstrate expertise in technical production and staging for full performing arts productions.",
+              "code": "B6.2.3.4",
+              "description": "Demonstrate understanding of how to plan a display/presentation of a portfolio of own artworks by identifying, and preparing a venue, selecting and grouping of artworks and inviting target audience for the planned display/performance.",
               "indicators": [
                 {
-                  "code": "B6.2.3.3.1",
-                  "description": "Manage stage production elements including set designs, sound, costume, props, and lighting for live performances."
+                  "code": "B6.2.3.4.1",
+                  "description": "Plan a display of own performing artworks to share creative experiences of the techniques and styles of some international performing artists studied",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Technology"
+                  ],
+                  "exemplars": [
+                    "watch a short video or live performances (preferably during the circuit, district or regional cultural festival of the cultural education unit of the Ghana Education Service) that reflect emerging topical issues in Ghana;",
+                    "discuss the need for performing compositions of own music, dance, drama, poetry etc.;",
+                    "develop a roadmap for the performances by: - fixing a date - selecting a venue - inviting an audience",
+                    "brainstorm to agree on a theme for the performance;",
+                    "send manual and/or electronic invitations (e.g. letters, postcards, WhatsApp, E-mail, Twitter, Instagram, Facebook, announcements, posters, jingles) to target audience, for example parents, PTA/SMC members, stakeholders, colleague learners);",
+                    "select compositions by considering e.g. creativity and originality, lyrics, movement patterns, dynamics and relevance of the message to the theme, social and cultural importance;",
+                    "decide on mode and arrangement of performances (e.g. monologue/solo/group, costumes, props, etc.);",
+                    "getting ready: plan the sequence of events, stage/site plan identifying the positions of all facilities (e.g. PA system, lightings, performance zone, entry, exit, changing and makeup rooms/corners), characters, directors, stage managers, audience, health and security personnel);",
+                    "clean and prepare the venue and its environment and make it ready for the performance;",
+                    "Plan for post-performance activities such as cleaning, appreciation, appraisal, evaluation and reporting."
+                  ]
                 },
                 {
-                  "code": "B6.2.3.3.2",
-                  "description": "Execute public performing arts presentations for school and community audiences showing professional stage etiquette."
+                  "code": "B6.2.3.4.2",
+                  "description": "Plan a display of own performing artworks to share experiences that reflect own knowledge and understanding of the physical and social environments of some communities in the world",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Technology"
+                  ],
+                  "exemplars": [
+                    "watch a short video or live performances (preferably during the circuit, district or regional cultural festival of the cultural education unit of the Ghana Education Service) that reflect emerging topical issues in Ghana;",
+                    "discuss the need for performing compositions of own music, dance, drama, poetry etc.; - develop a roadmap for the performances by; - fixing a date - selecting a venue - inviting an audience",
+                    "brainstorm to agree on a theme for the performance;",
+                    "send manual and/or electronic invitations (e.g. letters, postcards, WhatsApp, E-mail, Twitter, Instagram, Facebook, announcements, posters, jingles) to target audience, for example parents, PTA/SMC members, stakeholders, colleague learners);",
+                    "select compositions by considering e.g. creativity and originality, lyrics, movement patterns, dynamics and relevance of the message to the theme, social and cultural importance;",
+                    "decide on mode and arrangement of performances (e.g. monologue/solo/group, costumes, props, etc.);",
+                    "getting ready: plan the sequence of events, stage/site plan identifying the positions of all facilities (e.g. PA system, lightings, performance zone, entry, exit, changing and makeup rooms/corners), characters, directors, stage managers, audience, health and security personnel);",
+                    "clean and prepare the venue and its environment and make it ready for the performance.",
+                    "plan for post-performance activities such as cleaning, appreciation, appraisal, evaluation and reporting. ."
+                  ]
+                },
+                {
+                  "code": "B6.2.3.4.3",
+                  "description": "Plan a display of own performing artworks to communicate, educate or sensitise the public on topical issues in the world",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Technology"
+                  ],
+                  "exemplars": [
+                    "watch a short video or live performances (preferably during the circuit, district or regional cultural festival of the cultural education unit of the Ghana Education Service) that reflect emerging topical issues in Ghana;",
+                    "discuss the need for performing compositions of own music, dance, drama, poetry etc.;",
+                    "develop a roadmap for the performances by: - fixing a date - selecting a venue - inviting an audience",
+                    "brainstorm to agree on a theme for the performance;",
+                    "send manual and/or electronic invitations (e.g. letters, postcards, WhatsApp, E-mail, Twitter, Instagram, Facebook, announcements, posters, jingles) to target audience, for example parents, PTA/SMC members, stakeholders, colleague learners).",
+                    "select compositions by considering e.g. creativity and originality, lyrics, movement patterns, dynamics and relevance of the message to the theme, social and cultural importance;",
+                    "decide on mode and arrangement of performances (e.g. monologue/solo/group, costumes, props);",
+                    "getting ready: plan the sequence of events, stage/site plan identifying the positions of all facilities (e.g. PA system, lightings, performance zone, entry, exit, changing and makeup rooms/corners), characters, directors, stage managers, audience, health and security personnel);",
+                    "clean and prepare the venue and its environment and make it ready for the performance;",
+                    "Plan for post-performance activities such as cleaning, appreciation, appraisal, evaluation and reporting. ."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B6.2.3.5",
+              "description": "Demonstrate understanding of how to display/present a portfolio of art works that share own knowledge, concepts, ideas and experiences with audience through display/presentation; and using senses/manual/digital applications where necessary, to record for reporting on the events.",
+              "indicators": [
+                {
+                  "code": "B6.2.3.5.1",
+                  "description": "Stage a display of own performing artworks to share creative experiences of the techniques and style of international performing artists studied",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Technology"
+                  ],
+                  "exemplars": [
+                    "decide on the types and number of compositions to be performed during the event to reflect medium and style of the international artists studied based on the selected theme, time available and the expected audience;",
+                    "assign individual and group tasks and responsibilities and ensure they are carried out successfully e.g. master of ceremony, ushering and introduction of special guests and other dignitaries to the show (e.g. explaining the concepts/title of the compositions, performances and the theme for the event, recording of comments and suggestions);",
+                    "arrange the sequence of performances to best tell the story of the event from the beginning to the end;",
+                    "follow the programme of the day: opening, performances and closing.",
+                    "prepare template for appreciating, appraising, evaluating and reporting, etc.;",
+                    "clean the hall after the performance."
+                  ]
+                },
+                {
+                  "code": "B6.2.3.5.2",
+                  "description": "Stage a display of own performing artworks to share creative experiences of the physical and social environments of some communities in the world",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Technology"
+                  ],
+                  "exemplars": [
+                    "decide on the types and number of compositions to be performed during the event to reflect the physical and social environments of some communities in the world based on the selected theme, time available and the expected audience;",
+                    "assign individual and group tasks and responsibilities and ensure they are carried out successfully e.g. master of ceremony, ushering and introduction of special guests and other dignitaries to the show (e.g. explaining the concepts/title of the compositions, performances and the theme for the event, recording of comments and suggestions);",
+                    "arrange the sequence of performances to best tell the story of the event from the beginning to the end;",
+                    "follow the programme of the day: opening, performances and closing.",
+                    "prepare template for appreciating, appraising, evaluating and reporting, etc.;",
+                    "clean the hall after the performance."
+                  ]
+                },
+                {
+                  "code": "B6.2.3.5.3",
+                  "description": "Stage a display of own performing artworks to share creative experiences that communicate, educate and sensitise the public on topical issues in the world",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Technology"
+                  ],
+                  "exemplars": [
+                    "decide on the types and number of compositions to be performed during the event to communicate, educate and sensitise the public on the advantages and disadvantages of current topical issues of much concern in the world based on the selected theme, time available and the expected audience;",
+                    "assign individual and group tasks and responsibilities and ensure they are carried out successfully (e.g. master of ceremony, ushering and introduction of special guests and other dignitaries to the show for explaining the concepts/title of the compositions, performances and the theme for the event, recording of comments and suggestions);",
+                    "arrange the sequence of performances to best tell the story of the event from the beginning to the end;",
+                    "follow the programme of the day: opening, performances and closing.",
+                    "prepare template for appreciating, appraising, evaluating and reporting, etc.;",
+                    "clean the hall after the performance."
+                  ]
                 }
               ]
             }
@@ -157,16 +910,128 @@
           "name": "Appreciating and Appraising",
           "content_standards": [
             {
-              "code": "B6.2.4.4",
-              "description": "Demonstrate critical analysis and evaluation of local and international performing arts productions.",
+              "code": "B6.2.4.6",
+              "description": "Demonstrate understanding of how to analyse, appreciate, appraise/critique and present report on own works and that of others based on established guide for judging artworks (the theme, subject matter, media, techniques, elements and principles of design, social, aesthetic, cultural and functional values), the recordings and reports",
               "indicators": [
                 {
-                  "code": "B6.2.4.4.1",
-                  "description": "Critique complex performances using established parameters of melody, rhythm, movement, stagecraft, and message delivery."
+                  "code": "B6.2.4.6.1",
+                  "description": "Develop guidelines for analysing and appreciating own and others’ performing artworks that reflect the technique and style of international performing artists studied",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Technology"
+                  ],
+                  "exemplars": [
+                    "discuss and accept a guide for analysing and appreciating/appraising own and/or others’ compositions and performances on the guide guidelines suggested below;",
+                    "identify the correct vocabulary to use for appreciating and appraising music, dance and drama, poetry, etc.;",
+                    "agree on what to use the appraisal report for and how to share it;",
+                    "agree on the approach/method (manual/digital) to use in recording/documenting the appraisal process;",
+                    "fix a day/date for the appreciation/appraisal/jury. Suggested guidelines",
+                    "Music: Theme, voice production and diction, harmony and blending of parts, interpretation, the elements and knowledge of music",
+                    "Dance: Theme, entrance/exit, movement variation, gestures, creativity, makeup, movement in relation to singing and drumming, costume, props, energy, stage use, stage setting and dynamics",
+                    "Drama: Characterisation, makeup, gestures, voice projection, diction, use of space, aesthetics, creativity,"
+                  ]
                 },
                 {
-                  "code": "B6.2.4.4.2",
-                  "description": "Formulate structured reflections and actionable recommendations to elevate performance quality in future productions."
+                  "code": "B6.2.4.6.2",
+                  "description": "Develop guidelines for appreciating and appraising own and others’ compositions and performances that reflect the physical and social environments of some communities in the world",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Technology"
+                  ],
+                  "exemplars": [
+                    "discuss and accept a guide for analysing and appreciating/appraising own and/or others compositions and performances on the guide guidelines suggested below;",
+                    "identify the correct vocabulary to use for appreciating and appraising music, dance and drama, poetry, etc.;",
+                    "agree on what to use the appraisal report for and how to share it;",
+                    "agree on the approach/method (manual/digital) to use in recording/documenting the appraisal process;",
+                    "fix a day/date for the appreciation/appraisal/jury. Suggested guidelines",
+                    "Music: Theme, voice production and diction, harmony and blending of parts, interpretation, the elements and knowledge of music",
+                    "Dance: Theme, entrance/exit, movement variation, gestures, creativity, makeup, movement in relation to singing and drumming, costume, props, energy, stage use, stage setting and dynamics",
+                    "Drama: Characterisation, makeup, gestures, voice projection, diction, use of space, aesthetics, creativity,"
+                  ]
+                },
+                {
+                  "code": "B6.2.4.6.3",
+                  "description": "Develop guidelines for appreciating and appraising own and others’ performing artworks that communicate, educate or sensitise the public on topical issues in the world",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Technology"
+                  ],
+                  "exemplars": [
+                    "discuss and accept a guide for analysing and appreciating/appraising own and/or others’ compositions and performances on the guide guidelines suggested below;",
+                    "identify the correct vocabulary to use for appreciating and appraising music, dance and drama, poetry etc.;",
+                    "agree on what to use the appraisal report for and how to share it;",
+                    "agree on the approach/method (manual/digital) to use in recording/documenting the appraisal process;",
+                    "fix a day/date for the appreciation/appraisal/jury. Suggested guidelines",
+                    "Music: Theme, voice production and diction, harmony and blending of parts, interpretation, the elements and knowledge of music.",
+                    "Dance: Theme, entrance/exit, movement variation, gestures, creativity, makeup, movement in relation to singing and drumming, costume, props, energy, stage use, stage setting and dynamics.",
+                    "Drama: Characterisation, makeup, gestures, voice projection, diction, use of space, aesthetics, creativity."
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "B6.2.4.7",
+              "description": "Demonstrate understanding of how to make informed decisions on displays, presentations, performances, recordings and/or reports based on established guide for judging artworks (the theme, subject matter, media, techniques, elements and principles of design, social, aesthetic, cultural and functional values) for correlation, correction and future modifications",
+              "indicators": [
+                {
+                  "code": "B6.2.4.7.1",
+                  "description": "Analyse and appreciate own or others’ performing artworks and present reports as feedback on artworks that reflect the techniques and styles of the international performing artists studied",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "display (photographs/video) of selected performances (own or that of others) that depict techniques and styles of some international artists studied;",
+                    "talk about the performances dispassionately using agreed guidelines;",
+                    "use the outcome of the appreciation/appraisal to modify the product or to produce similar or another composition and performance;",
+                    "record/document the activity and share using an accepted social media by the class/group (e.g. Facebook, Twitter, Instagram, WhatsApp)."
+                  ]
+                },
+                {
+                  "code": "B6.2.4.7.2",
+                  "description": "Analyse and appreciate/appraise own or others’ music, dance and drama compositions and performances and present reports/feedback on works that reflect the physical and social environments of some communities in the world",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "display (photographs/video) of selected performances (own or that of others) that reflect the physical and social environments of some communities in the world;",
+                    "talk about the performances dispassionately using agreed guidelines;",
+                    "use the outcome of the appreciation/appraisal to modify the product or to produce similar or another composition and performance;",
+                    "record/document the activity and share using an accepted social media by the class/group (e.g. Facebook, Twitter, Instagram, WhatsApp)."
+                  ]
+                },
+                {
+                  "code": "B6.2.4.7.3",
+                  "description": "Analyse and appreciate own or others’ performing artworks and present reports as feedback on artworks that communicate, educate or sensitise the pubic on topical issues in the world",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "display (photographs/video) of selected performances (own or that of others) that communicate, educate or sensitise the advantages and disadvantages of current topical issues of much concern in the world;",
+                    "talk about the performances dispassionately using agreed guidelines;",
+                    "use the outcome of the appreciation/appraisal to modify the product or to produce similar or another composition and performance;",
+                    "record and document the activity and share using an accepted social media by the class/group (e.g. Facebook, Twitter, Instagram, WhatsApp)."
+                  ]
                 }
               ]
             }

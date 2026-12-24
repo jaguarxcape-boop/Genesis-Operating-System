@@ -516,6 +516,12 @@ class PublicQuestionSourceMaterialSerializer(serializers.Serializer):
 class PublicQuestionGenerationSerializer(serializers.Serializer):
     visitor_id = serializers.UUIDField(required=False, allow_null=True)
     learner_visuals = serializers.BooleanField(required=False, default=False)
+    visual_mode = serializers.ChoiceField(
+        choices=['auto', 'more', 'none'],
+        required=False,
+        allow_null=True,
+        default=None,
+    )
     is_regeneration = serializers.BooleanField(required=False, default=False)
     question_format = serializers.ChoiceField(choices=['multiple_choice', 'subjective'], required=False, default='multiple_choice')
     part_layout = serializers.ChoiceField(choices=['lettered', 'nested'], required=False, default='nested')

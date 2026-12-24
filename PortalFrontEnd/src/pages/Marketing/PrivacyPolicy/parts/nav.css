@@ -17,6 +17,12 @@
   overflow-x: hidden;
 }
 
+.pp-root.is-embedded {
+  min-height: 0;
+  background-color: transparent;
+  color: var(--learn-text, hsl(var(--text-primary)));
+}
+
 /* Atmospheric glows — reduced on small screens for perf */
 .pp-glow {
   position: absolute;

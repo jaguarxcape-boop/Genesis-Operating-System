@@ -38,7 +38,7 @@ const fadeUp = {
   }),
 };
 
-export default function PrivacyPolicy({ canonicalUrl = 'https://genesisengine.org/privacy' } = {}) {
+export default function PrivacyPolicy({ canonicalUrl = 'https://genesisengine.org/privacy', embedded = false } = {}) {
   const navigate = useNavigate();
   const [isTocOpen, setIsTocOpen] = useState(false);
   const [markdown, setMarkdown] = useState('');
@@ -61,6 +61,7 @@ export default function PrivacyPolicy({ canonicalUrl = 'https://genesisengine.or
     };
 
     loadMarkdown();
+    if (embedded) return undefined;
     window.scrollTo({ top: 0, behavior: 'smooth' });
     const prevTitle = document.title;
     document.title = 'Privacy Policy | GenesisOs';
@@ -81,7 +82,7 @@ export default function PrivacyPolicy({ canonicalUrl = 'https://genesisengine.or
       if (metaDesc) metaDesc.setAttribute('content', prevDesc);
       if (canonical) canonical.setAttribute('href', prevCanonical);
     };
-  }, [canonicalUrl]);
+  }, [canonicalUrl, embedded]);
 
   const scrollTo = (id) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -139,41 +140,51 @@ export default function PrivacyPolicy({ canonicalUrl = 'https://genesisengine.or
     a: ({ node, ...props }) => <a {...props} className="pp-markdown-link" />,
   };
 
-  return (
-    <div className="pp-root">
-      <Helmet>
-        <title>Privacy Policy | GenesisOs</title>
-        <meta name="description" content="Read the GenesisOs Privacy Policy. Learn how we collect, use, and protect data for Ghanaian educational institutions." />
-        <link rel="canonical" href={canonicalUrl} />
-      </Helmet>
-      <div className="pp-glow pp-glow-1" />
-      <div className="pp-glow pp-glow-2" />
+  const MainTag = embedded ? 'div' : 'main';
 
-      <nav className="pp-topbar">
-        <button className="pp-back-btn" onClick={() => navigate(PATHS.MARKETING.HOME)} id="pp-back-btn">
-          <ArrowLeft size={16} />
-          <span className="pp-back-label">Back to Home</span>
-        </button>
-        <div className="pp-topbar-brand">
-          <Globe className="pp-brand-icon" size={18} />
-          <span>GenesisOs</span>
-        </div>
-        <div className="pp-topbar-actions">
-          <button className="pp-download-btn" onClick={handleDownloadPdf} disabled={loading}>
-            <Download size={18} />
-            <span>Download PDF</span>
+  return (
+    <div className={`pp-root${embedded ? ' is-embedded' : ''}`}>
+      {!embedded && (
+        <Helmet>
+          <title>Privacy Policy | GenesisOs</title>
+          <meta name="description" content="Read the GenesisOs Privacy Policy. Learn how we collect, use, and protect data for Ghanaian educational institutions." />
+          <link rel="canonical" href={canonicalUrl} />
+        </Helmet>
+      )}
+      {!embedded && (
+        <>
+          <div className="pp-glow pp-glow-1" />
+          <div className="pp-glow pp-glow-2" />
+        </>
+      )}
+
+      {!embedded && (
+        <nav className="pp-topbar">
+          <button className="pp-back-btn" onClick={() => navigate(PATHS.MARKETING.HOME)} id="pp-back-btn">
+            <ArrowLeft size={16} />
+            <span className="pp-back-label">Back to Home</span>
           </button>
-          <button
-            className="pp-toc-toggle"
-            onClick={() => setIsTocOpen(true)}
-            id="pp-toc-toggle-btn"
-            aria-label="Open table of contents"
-          >
-            <List size={18} />
-            <span>Sections</span>
-          </button>
-        </div>
-      </nav>
+          <div className="pp-topbar-brand">
+            <Globe className="pp-brand-icon" size={18} />
+            <span>GenesisOs</span>
+          </div>
+          <div className="pp-topbar-actions">
+            <button className="pp-download-btn" onClick={handleDownloadPdf} disabled={loading}>
+              <Download size={18} />
+              <span>Download PDF</span>
+            </button>
+            <button
+              className="pp-toc-toggle"
+              onClick={() => setIsTocOpen(true)}
+              id="pp-toc-toggle-btn"
+              aria-label="Open table of contents"
+            >
+              <List size={18} />
+              <span>Sections</span>
+            </button>
+          </div>
+        </nav>
+      )}
 
       {isTocOpen && (
         <div className="pp-toc-overlay" onClick={() => setIsTocOpen(false)}>
@@ -217,7 +228,7 @@ export default function PrivacyPolicy({ canonicalUrl = 'https://genesisengine.or
           </div>
         </aside>
 
-        <main className="pp-main">
+        <MainTag className="pp-main">
           {loading ? (
             <div className="pp-markdown-loading" style={{ minHeight: '400px', position: 'relative' }}>
               <GenesisLoader loading={true} message="Loading Privacy Policy..." />
@@ -227,7 +238,7 @@ export default function PrivacyPolicy({ canonicalUrl = 'https://genesisengine.or
               <ReactMarkdown components={markdownComponents}>{markdown}</ReactMarkdown>
             </article>
           )}
-        </main>
+        </MainTag>
       </div>
     </div>
   );

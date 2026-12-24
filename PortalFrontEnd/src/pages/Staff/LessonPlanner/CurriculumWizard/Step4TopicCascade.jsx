@@ -139,8 +139,8 @@ export default function Step4TopicCascade({
                             <span className="topic-title-text">{sub.name}</span>
                             <span className="topic-indicator-count">
                               {contentStandardCount > 0
-                                ? `${contentStandardCount} ${contentStandardCount === 1 ? 'content standard' : 'content standards'} · ${indicatorCount} indicators`
-                                : `${indicatorCount} indicators`}
+                                ? `${contentStandardCount} ${contentStandardCount === 1 ? 'content standard' : 'content standards'} · ${indicatorCount} ${indicatorCount === 1 ? 'indicator' : 'indicators'}`
+                                : `${indicatorCount} ${indicatorCount === 1 ? 'indicator' : 'indicators'}`}
                             </span>
                           </div>
                         </div>
@@ -161,7 +161,7 @@ export default function Step4TopicCascade({
                 </div>
               </>
             ) : (
-              <p className="topic-muted-hint">Choose a strand on the left to see its sub-strands.</p>
+              <p className="topic-muted-hint">Select a strand to view its sub-strands.</p>
             )}
           </div>
         </div>

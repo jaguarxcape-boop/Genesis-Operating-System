@@ -8,12 +8,16 @@ import { fadeSlideUp } from '../../motion/presets';
 import { Card, CardContent } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 
-export default function NotFound() {
+export default function NotFound({
+  homePath = PATHS.COMMON.DASHBOARD,
+  homeLabel = 'Return to Dashboard',
+  embedded = false,
+} = {}) {
   useTitle('Page Not Found');
   const navigate = useNavigate();
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-canvas px-4 py-12">
+    <div className={`flex items-center justify-center bg-canvas px-4 py-12 ${embedded ? 'min-h-[60vh]' : 'min-h-screen'}`}>
       <motion.div
         variants={fadeSlideUp}
         initial="initial"
@@ -38,10 +42,10 @@ export default function NotFound() {
             </div>
             <Button
               className="mt-2 w-full sm:w-auto"
-              onClick={() => navigate(PATHS.COMMON.DASHBOARD)}
+              onClick={() => navigate(homePath)}
             >
               <MoveLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-              Return to Dashboard
+              {homeLabel}
             </Button>
           </CardContent>
         </Card>

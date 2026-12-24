@@ -36,7 +36,7 @@ export default function QuickStartBanner({
             <span>QUICK START</span>
           </Badge>
           <span className="text-xs font-medium text-fg-muted">
-            Prepared Ghanaian Curriculum Example
+            Sample NaCCA Topic
           </span>
         </div>
 
