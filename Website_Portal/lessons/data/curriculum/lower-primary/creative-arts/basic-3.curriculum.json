@@ -15,7 +15,7 @@
             {
               "code": "B3.1.1.1",
               "name": "",
-              "description": "Demonstrate understanding of how to generate own ideas for artistic expressions about the people, based on their history and culture, the environment and topical local/national/global issues",
+              "description": "Demonstrate understanding of how to generate own ideas for artistic expressions on the people, based on their history and culture, the environment and the topical local/national/global issues",
               "indicators": [
                 {
                   "code": "B3.1.1.1.1",
@@ -188,16 +188,9 @@
                   "subject_specific_practices": [],
                   "exemplars": [
                     "Create own artworks based on the history and culture of the people from other countries in Africa (e.g. beliefs, customs, religion, festivals, rites of passage);",
-                    "Create own artworks based on what is produced in other countries in Africa (e.g. masks, sculptures, paintings, pottery wares, woven, printed and dyed fabrics; leather products; beads).",
-                    "select and use suitable and appropriate materials available (e.g. clay for modelling and casting, paper for drawing and painting, colour for painting and spraying, wood and other solid materials for carving, glue for bonding, yarn for weaving);",
-                    "select and use suitable and appropriate tools and equipment available (e.g. brush for painting; scissors and cutting knives for cutting; spray diffuser for spraying);",
-                    "select and use suitable and appropriate manual/mechanical production methods/techniques (e.g. painting, printing, weaving, knotting, trimming, doodling, modelling, casting, carving, construction, assemblage, folding, quilling);",
-                    "select and use suitable and appropriate manual/mechanical finishing and decorating techniques (e.g. firing, painting, burnishing, spraying);",
-                    "demonstrate basic knowledge and skills in the use and application of the elements and principles of art and design, media, methods and techniques freely in creative and expressive ways to produce own 2-Dimensional and 3-Dimensional artworks based on own ideas and experiences."
+                    "Create own artworks based on what is produced in other countries in Africa (e.g. masks, sculptures, paintings, pottery wares, woven, printed and dyed fabrics; leather products; beads)."
                   ],
-                  "nb_alerts": [
-                    "Note: produce own artworks by drawing, doodling, spraying, blowing, colouring, printing, lettering, patternmaking, modelling, casting, carving, construction and assembling."
-                  ],
+                  "nb_alerts": [],
                   "projects": []
                 },
                 {
@@ -227,9 +220,16 @@
                   ],
                   "subject_specific_practices": [],
                   "exemplars": [
-                    "select ideas from topical issues in Africa and come out with own design concepts to educate or sensitise the public on the importance or dangers of the issues."
+                    "select ideas from topical issues in Africa and come out with own design concepts to educate or sensitise the public on the importance or dangers of the issues.",
+                    "select and use suitable and appropriate materials available (e.g. clay for modelling and casting, paper for drawing and painting, colour for painting and spraying, wood and other solid materials for carving, glue for bonding, yarn for weaving);",
+                    "select and use suitable and appropriate tools and equipment available (e.g. brush for painting; scissors and cutting knives for cutting; spray diffuser for spraying);",
+                    "select and use suitable and appropriate manual/mechanical production methods/techniques (e.g. painting, printing, weaving, knotting, trimming, doodling, modelling, casting, carving, construction, assemblage, folding, quilling);",
+                    "select and use suitable and appropriate manual/mechanical finishing and decorating techniques (e.g. firing, painting, burnishing, spraying);",
+                    "demonstrate basic knowledge and skills in the use and application of the elements and principles of art and design, media, methods and techniques freely in creative and expressive ways to produce own 2-Dimensional and 3-Dimensional artworks based on own ideas and experiences."
                   ],
-                  "nb_alerts": [],
+                  "nb_alerts": [
+                    "Note: produce own artworks by drawing, doodling, spraying, blowing, colouring, printing, lettering, patternmaking, modelling, casting, carving, construction and assembling."
+                  ],
                   "projects": []
                 }
               ]
@@ -292,9 +292,18 @@
                   "subject_specific_practices": [],
                   "exemplars": [
                     "talk about how to display artworks e.g. mounting, hanging and spreading to reflect other African communities;",
-                    "plan the arrangement of own artworks to share, educate and inform the public on the topical issues of other parts of Africa."
+                    "plan the arrangement of own artworks to share, educate and inform the public on the topical issues of other parts of Africa.",
+                    "discuss the need to display portfolio of own and/or others’ visual artworks.",
+                    "develop a roadmap for the exhibition by: - fixing a date - selecting a venue - inviting an audience",
+                    "select and agree on a theme for the exhibition by brainstorming, discussing and reaching a consensus.",
+                    "send manual and/or electronic invitations (e.g. letters, postcards, WhatsApp) to target audience",
+                    "select works for the exhibition by considering criteria like creativity and originality, finishing and decoration, relevance of the works to the theme, social and cultural importance, mode of display: hanging, spreading, etc.;",
+                    "getting ready: plan the layout of the exhibition, prepare labels for the works (e.g. title, name of artist, date), clean and tidy up the exhibition hall and environment;",
+                    "post exhibition/display activities: cleaning, appreciation, appraisal, evaluation, reporting, etc."
                   ],
-                  "nb_alerts": [],
+                  "nb_alerts": [
+                    "Note: plan a display of portfolio of own visual artworks to share with, educate and inform the public on people in other African communities."
+                  ],
                   "projects": []
                 }
               ]
@@ -315,17 +324,9 @@
                   ],
                   "subject_specific_practices": [],
                   "exemplars": [
-                    "display portfolio of own visual artworks to educate and inform the public on artworks that reflect the history and culture of other African people;",
-                    "decide on the types and number of artworks to exhibit and mount them based on the space available and the theme of the exhibition;",
-                    "assign individual and group tasks and responsibilities and ensure they are carried out successfully (e.g. leading visitors through the exhibition space and writing of comments and signing of visitors books);",
-                    "display artworks by hanging, draping, placing, spreading, leaning and, labelling them using manual penmanship (calligraphy) or ICT (computer) prints: name of artist, title of work, size of work, date of production;",
-                    "check/monitor visitors to prevent improper practices (e.g. touching, lifting, handling and/or taking away some of the exhibits);",
-                    "opening and closing of exhibition;",
-                    "cleaning, appreciation, appraisal, evaluation, reporting, etc."
+                    "display portfolio of own visual artworks to educate and inform the public on artworks that reflect the history and culture of other African people;"
                   ],
-                  "nb_alerts": [
-                    "Note: display portfolio of own visual artworks to document, educate and inform the public."
-                  ],
+                  "nb_alerts": [],
                   "projects": []
                 },
                 {
@@ -355,9 +356,17 @@
                   ],
                   "subject_specific_practices": [],
                   "exemplars": [
-                    "display portfolio of own visual artworks to educate and inform the public on visual artworks that reflect the topical issues in the local community."
+                    "display portfolio of own visual artworks to educate and inform the public on visual artworks that reflect the topical issues in the local community.",
+                    "decide on the types and number of artworks to exhibit and mount them based on the space available and the theme of the exhibition;",
+                    "assign individual and group tasks and responsibilities and ensure they are carried out successfully (e.g. leading visitors through the exhibition space and writing of comments and signing of visitors books);",
+                    "display artworks by hanging, draping, placing, spreading, leaning and, labelling them using manual penmanship (calligraphy) or ICT (computer) prints: name of artist, title of work, size of work, date of production;",
+                    "check/monitor visitors to prevent improper practices (e.g. touching, lifting, handling and/or taking away some of the exhibits);",
+                    "opening and closing of exhibition;",
+                    "cleaning, appreciation, appraisal, evaluation, reporting, etc."
                   ],
-                  "nb_alerts": [],
+                  "nb_alerts": [
+                    "Note: display portfolio of own visual artworks to document, educate and inform the public."
+                  ],
                   "projects": []
                 }
               ]

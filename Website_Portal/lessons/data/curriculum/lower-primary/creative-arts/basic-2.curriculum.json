@@ -34,14 +34,7 @@
                     "interview and interact with leaders of the community such as ethnic groups and associations (e.g. Ga, Ewe, Akan, Dagaare), heads of institutions and traditional leaders;",
                     "visit historical sites, museums, galleries, etc;",
                     "document and record the visits by taking photographs, making videos, making line sketches and collecting objects of historical importance to develop a ‘historical learning corner’ in the classroom;",
-                    "draw concepts and ideas from the culture of the different groups of people for designing symbolic and functional visual artworks.",
-                    "discuss the materials and tools that were/are used in making these artworks, the processes and production techniques, and how they are used",
-                    "discuss the theme of the artworks and its social and cultural importance;",
-                    "identify those who make artworks;",
-                    "study the subject matter of the different artworks;",
-                    "examine the type of materials used in making the artworks;",
-                    "probe how the artworks are made, the safety rules that are observed, taboos (if any) associated with the visual artworks;",
-                    "explore the symbolism, function and uses of these artworks."
+                    "draw concepts and ideas from the culture of the different groups of people for designing symbolic and functional visual artworks."
                   ],
                   "nb_alerts": [],
                   "projects": []
@@ -58,7 +51,14 @@
                   ],
                   "subject_specific_practices": [],
                   "exemplars": [
-                    "talk about the visual artworks produced or found in other parts of Ghana (e.g. pots, wood carvings, woven baskets, woven/printed and dyed fabrics, leather products, canoes, cane/wood furniture, road signs, posters, jewellery, billboards)"
+                    "talk about the visual artworks produced or found in other parts of Ghana (e.g. pots, wood carvings, woven baskets, woven/printed and dyed fabrics, leather products, canoes, cane/wood furniture, road signs, posters, jewellery, billboards)",
+                    "discuss the materials and tools that were/are used in making these artworks, the processes and production techniques, and how they are used",
+                    "discuss the theme of the artworks and its social and cultural importance;",
+                    "identify those who make artworks;",
+                    "study the subject matter of the different artworks;",
+                    "examine the type of materials used in making the artworks;",
+                    "probe how the artworks are made, the safety rules that are observed, taboos (if any) associated with the visual artworks;",
+                    "explore the symbolism, function and uses of these artworks."
                   ],
                   "nb_alerts": [],
                   "projects": []
@@ -351,18 +351,9 @@
                   ],
                   "subject_specific_practices": [],
                   "exemplars": [
-                    "display portfolio of own visual artworks to educate and inform the public on artworks that reflect the history and culture of people in other parts of Ghana.",
-                    "decide on the types and number of artworks to exhibit and mount them based on the space available and the theme for the exhibition (e.g. artworks that best tell the story of the exhibition or theme);",
-                    "assign individual and group tasks and responsibilities and ensure they are carried out successfully (e.g. leading visitors through the exhibition space, explaining the concepts/title of the artworks and the theme for the exhibition, writing of comments and signing of visitors books);",
-                    "display artworks by hanging, draping, placing, spreading, leaning, adding height and depth to some exhibits, etc.;",
-                    "label the works using manual penmanship (calligraphy) or ICT (computer) prints: name of artist, title of work, size of work, date of production;",
-                    "check/monitor visitors to prevent improper practices (e.g. touching, lifting, handling and/or taking away some of the exhibits);",
-                    "opening and closing of exhibition;",
-                    "cleaning, appreciation, appraisal, evaluation, reporting, etc."
+                    "display portfolio of own visual artworks to educate and inform the public on artworks that reflect the history and culture of people in other parts of Ghana."
                   ],
-                  "nb_alerts": [
-                    "Note: display portfolio of own visual artworks in order to document them as well as to educate and inform the public on people in other parts of Ghana."
-                  ],
+                  "nb_alerts": [],
                   "projects": []
                 },
                 {
@@ -392,9 +383,18 @@
                   ],
                   "subject_specific_practices": [],
                   "exemplars": [
-                    "display portfolio of own visual artworks to educate and inform the public on visual artworks that reflect topical issues experienced in other parts of Ghana."
+                    "display portfolio of own visual artworks to educate and inform the public on visual artworks that reflect topical issues experienced in other parts of Ghana.",
+                    "decide on the types and number of artworks to exhibit and mount them based on the space available and the theme for the exhibition (e.g. artworks that best tell the story of the exhibition or theme);",
+                    "assign individual and group tasks and responsibilities and ensure they are carried out successfully (e.g. leading visitors through the exhibition space, explaining the concepts/title of the artworks and the theme for the exhibition, writing of comments and signing of visitors books);",
+                    "display artworks by hanging, draping, placing, spreading, leaning, adding height and depth to some exhibits, etc.;",
+                    "label the works using manual penmanship (calligraphy) or ICT (computer) prints: name of artist, title of work, size of work, date of production;",
+                    "check/monitor visitors to prevent improper practices (e.g. touching, lifting, handling and/or taking away some of the exhibits);",
+                    "opening and closing of exhibition;",
+                    "cleaning, appreciation, appraisal, evaluation, reporting, etc."
                   ],
-                  "nb_alerts": [],
+                  "nb_alerts": [
+                    "Note: display portfolio of own visual artworks in order to document them as well as to educate and inform the public on people in other parts of Ghana."
+                  ],
                   "projects": []
                 }
               ]

@@ -266,11 +266,10 @@ class AILessonPlanView(WeeklyPlanMixin, PlanGuardsMixin, DeterministicPlanMixin,
         # that it happened — exactly how a Week-2 lesson can end up labelled
         # Week 1 with no signal anywhere in the payload.
         week_number_provided = 'week_number' in request.data
-        week_number = request.data.get('week_number', 1)
+        week_number = request.data.get('week_number') if week_number_provided else None
         if not week_number_provided:
             logger.warning(
-                "week_number not supplied for indicator %s; defaulting to 1. "
-                "Confirm the intended week before this document is used.",
+                "week_number not supplied for indicator %s; leaving template metadata blank.",
                 indicator.code,
             )
 
@@ -329,17 +328,17 @@ class AILessonPlanView(WeeklyPlanMixin, PlanGuardsMixin, DeterministicPlanMixin,
                 )
             raw_duration = request.data.get('duration_minutes', 60)
             raw_class_size = request.data.get('class_size', 35)
-            raw_week = request.data.get('week_number', 1)
+            raw_week = request.data.get('week_number')
             if (
                 not str(raw_duration).isdigit()
                 or not str(raw_class_size).isdigit()
-                or not str(raw_week).isdigit()
+                or (raw_week is not None and not str(raw_week).isdigit())
             ):
                 return Response(
                     {'error': 'Week number, available lesson minutes, and class size must be whole numbers.'},
                     status=status.HTTP_400_BAD_REQUEST,
                 )
-            week_number_int = int(raw_week)
+            week_number_int = int(raw_week) if raw_week is not None else None
             return self._generate_weekly_plan(
                 request=request,
                 primary_indicator=indicator,

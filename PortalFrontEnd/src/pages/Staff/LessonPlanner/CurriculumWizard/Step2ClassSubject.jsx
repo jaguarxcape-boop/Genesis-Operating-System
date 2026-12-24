@@ -72,7 +72,7 @@ export default function Step2ClassSubject({
 
       <aside className="class-subject-tip">
         <BookOpen size={18} aria-hidden="true" />
-        <p><strong>Helpful tip</strong> Choose the subject you’re teaching this week. You can create plans for other subjects later.</p>
+        <p><strong>Helpful tip</strong> Choose the class and subject for this material. You can create materials for other subjects anytime.</p>
       </aside>
 
     </div>

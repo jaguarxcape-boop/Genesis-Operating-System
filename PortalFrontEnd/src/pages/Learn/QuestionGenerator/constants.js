@@ -12,6 +12,25 @@ export const BLOOM_HELP = {
   6: 'Design a solution or plan.',
 }
 
+export const VISUAL_MODE_OPTIONS = [
+  {
+    value: 'auto',
+    label: 'Auto',
+    badge: 'Recommended',
+    help: 'Include diagrams only when a question genuinely needs one (graphs, maps, geometry).',
+  },
+  {
+    value: 'more',
+    label: 'More diagrams',
+    help: 'Aim for ~40–50% diagram-based questions where the topic supports visuals.',
+  },
+  {
+    value: 'none',
+    label: 'Text only',
+    help: 'No diagrams. Best for quick oral drills or low-ink printing.',
+  },
+]
+
 export const DEFAULT_BLOOM_LEVELS = [3, 4, 5]
 
 export const RESPONSE_TYPE_OPTIONS = [
@@ -40,11 +59,19 @@ export function normalizeBloomLevels(value, fallback = []) {
   return normalized.length ? normalized : [...fallback]
 }
 
-export function areQuestionOptionsDefault({ questionFormat, quantity, difficulty, bloom, defaultQuestionQuantity }) {
+export function areQuestionOptionsDefault({
+  questionFormat,
+  quantity,
+  difficulty,
+  bloom,
+  visualMode = 'auto',
+  defaultQuestionQuantity,
+}) {
   const selectedBlooms = normalizeBloomLevels(bloom)
   return questionFormat === 'multiple_choice'
     && Number(quantity) === defaultQuestionQuantity
     && difficulty === 'core'
+    && visualMode === 'auto'
     && selectedBlooms.length === DEFAULT_BLOOM_LEVELS.length
     && selectedBlooms.every((level, index) => level === DEFAULT_BLOOM_LEVELS[index])
 }

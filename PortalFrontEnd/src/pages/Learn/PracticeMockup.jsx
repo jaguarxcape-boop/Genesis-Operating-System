@@ -569,7 +569,7 @@ export default function App() {
                 playPop();
                 setScreen(tab.id);
               }}
-              className={`px-3 py-2 rounded-xl text-xs font-bold border-b-2 transition cursor-pointer ${
+              className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold border-b-2 transition cursor-pointer ${
                 screen === tab.id
                   ? 'bg-sky-500 text-white border-sky-700'
                   : 'bg-slate-800 text-slate-300 border-slate-950 hover:bg-slate-700'
@@ -584,38 +584,38 @@ export default function App() {
         <div className="flex flex-wrap items-center gap-1.5">
           <button
             onClick={() => { playPop(); setDevice(device === 'mobile' ? 'desktop' : 'mobile'); }}
-            className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 cursor-pointer"
+            className="min-h-[44px] inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 cursor-pointer"
             title="Switch Viewport"
           >
-            {device === 'mobile' ? <Smartphone className="w-3.5 h-3.5 text-sky-400" /> : <Monitor className="w-3.5 h-3.5 text-sky-400" />}
+            {device === 'mobile' ? <Smartphone className="w-3.5 h-3.5 text-sky-400 pointer-events-none" aria-hidden="true" /> : <Monitor className="w-3.5 h-3.5 text-sky-400 pointer-events-none" aria-hidden="true" />}
             <span>{device === 'mobile' ? 'Mobile (375×667)' : 'Desktop (1280×800)'}</span>
           </button>
 
           <button
             onClick={() => { playPop(); setDark(!dark); }}
-            className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 cursor-pointer"
+            className="min-h-[44px] inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 cursor-pointer"
           >
-            {dark ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-sky-400" />}
+            {dark ? <Sun className="w-3.5 h-3.5 text-amber-400 pointer-events-none" aria-hidden="true" /> : <Moon className="w-3.5 h-3.5 text-sky-400 pointer-events-none" aria-hidden="true" />}
             <span>{dark ? 'Light' : 'Dark'}</span>
           </button>
 
           <button
             onClick={() => setSoundOn(!soundOn)}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold border cursor-pointer ${
+            className={`min-h-[44px] inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold border cursor-pointer ${
               soundOn ? 'bg-emerald-600/20 text-emerald-300 border-emerald-500/40' : 'bg-slate-800 text-slate-400 border-slate-700'
             }`}
           >
-            {soundOn ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+            {soundOn ? <Volume2 className="w-3.5 h-3.5 pointer-events-none" aria-hidden="true" /> : <VolumeX className="w-3.5 h-3.5 pointer-events-none" aria-hidden="true" />}
             <span>Sound {soundOn ? 'ON' : 'OFF'}</span>
           </button>
 
           <button
             onClick={() => { playPop(); setReducedMotion(!reducedMotion); }}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold border cursor-pointer ${
+            className={`min-h-[44px] inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold border cursor-pointer ${
               reducedMotion ? 'bg-amber-600/20 text-amber-300 border-amber-500/40' : 'bg-slate-800 text-slate-400 border-slate-700'
             }`}
           >
-            <Zap className="w-3.5 h-3.5" />
+            <Zap className="w-3.5 h-3.5 pointer-events-none" aria-hidden="true" />
             <span>{reducedMotion ? 'Motion Reduced' : 'Full Motion'}</span>
           </button>
         </div>
@@ -624,7 +624,7 @@ export default function App() {
       {/* ==========================================
           AUTHENTIC DEVICE FRAME VIEWPORT
           ========================================== */}
-      <div className="w-full flex justify-center overflow-x-auto pb-4">
+      <div className="w-full flex justify-center overflow-x-auto pb-24 sm:pb-6">
         <div
           className={`relative rounded-[28px] border-[6px] border-slate-700 shadow-2xl overflow-hidden flex flex-col transition-all duration-300 ${appBg}`}
           style={{
@@ -653,7 +653,7 @@ export default function App() {
               )}
               <button
                 onClick={() => { playPop(); setScreen('setup'); setStep(1); }}
-                className={`min-h-[36px] px-2.5 rounded-xl text-xs font-bold border-b-2 keycap-press cursor-pointer ${
+                className={`min-h-[44px] px-3 rounded-xl text-xs font-bold border-b-2 keycap-press cursor-pointer ${
                   dark ? 'bg-slate-800 border-slate-950 text-slate-200' : 'bg-slate-100 border-slate-300 text-slate-700'
                 }`}
               >
@@ -716,22 +716,25 @@ export default function App() {
 
                       <div className="flex items-center gap-1.5">
                         <button
+                          type="button"
+                          aria-label="Read it to me"
                           onClick={playPop}
-                          className={`min-h-[44px] px-3 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 border-b-4 keycap-press cursor-pointer ${
+                          className={`min-h-[44px] min-w-[44px] px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 border-b-4 keycap-press cursor-pointer ${
                             dark ? 'bg-slate-800 border-slate-950 text-sky-300' : 'bg-sky-50 border-sky-200 text-sky-700'
                           }`}
                         >
-                          <Volume2 className="w-3.5 h-3.5" />
+                          <Volume2 className="w-3.5 h-3.5 pointer-events-none" aria-hidden="true" />
                           <span className={isDesktop ? '' : 'hidden'}>Read it to me</span>
                         </button>
                         {!isDesktop && (
                           <button
+                            type="button"
                             onClick={() => { playPop(); setDrawerOpen(true); }}
                             className={`min-h-[44px] px-3 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 border-b-4 keycap-press cursor-pointer ${
                               dark ? 'bg-slate-800 border-slate-950 text-amber-300' : 'bg-amber-50 border-amber-200 text-amber-800'
                             }`}
                           >
-                            <Map className="w-3.5 h-3.5" />
+                            <Map className="w-3.5 h-3.5 pointer-events-none" aria-hidden="true" />
                             <span>My path</span>
                           </button>
                         )}

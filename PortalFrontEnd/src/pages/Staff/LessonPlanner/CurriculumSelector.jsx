@@ -36,8 +36,6 @@ import NetlifyErrorBar from './components/NetlifyErrorBar';
 import Step2ClassSubject from './CurriculumWizard/Step2ClassSubject';
 import WizardNavigationDock from './CurriculumWizard/WizardNavigationDock';
 import Step1MaterialType from './CurriculumWizard/Step1MaterialType';
-import Step3AcademicWeek from './CurriculumWizard/Step3AcademicWeek';
-import StepTermStream from './CurriculumWizard/StepTermStream';
 import Step4TopicCascade from './CurriculumWizard/Step4TopicCascade';
 import Step5Indicators from './CurriculumWizard/Step5Indicators';
 import TeacherSourceUpload from './CurriculumWizard/TeacherSourceUpload';
@@ -57,7 +55,7 @@ import './CurriculumSelector.css';
 import './CurriculumWizard/styles/wizard-visual-polish.css';
 
 const WEEK_PREFERENCES_STORAGE_KEY = 'genesis_lesson_week_preferences';
-const WIZARD_STEP_VERSION = 6;
+const WIZARD_STEP_VERSION = 7;
 
 const EMPTY_TEACHER_SOURCE = {
   mode: 'not_required',
@@ -244,13 +242,11 @@ import { LEARNER_NOTES_STEPS } from './CurriculumWizard/constants';
 const LESSON_PLAN_STEPS = [
   { id: 1, label: 'Material Type' },
   { id: 2, label: 'Class & Subject' },
-  { id: 3, label: 'Academic Week' },
-  { id: 4, label: 'Term' },
-  { id: 5, label: 'Topic' },
-  { id: 6, label: 'Indicators' },
-  { id: 7, label: 'Teaching Time' },
-  { id: 8, label: 'Class Details' },
-  { id: 9, label: 'Review & Generate' },
+  { id: 3, label: 'Topic' },
+  { id: 4, label: 'Indicators' },
+  { id: 5, label: 'Teaching Time' },
+  { id: 6, label: 'Class Details' },
+  { id: 7, label: 'Review & Generate' },
 ];
 
 function PerformanceIndicatorItemInput({
@@ -498,19 +494,26 @@ export default function CurriculumSelector({
     const s = Number.isInteger(initialDraft?.activeStep)
       ? initialDraft.activeStep
       : rawStep;
-    const restoredStep = [WIZARD_STEP_VERSION, 5].includes(initialDraft?.wizardStepVersion)
+    const restoredStep = initialDraft?.wizardStepVersion === WIZARD_STEP_VERSION
       ? s
-      : initialDraft?.wizardStepVersion === 4
-        ? (s >= 4 && s <= 8 ? s + 1 : s)
-        : initialDraft?.wizardStepVersion === 3
-          ? (s >= 4 && s <= 8 ? s + 1 : s)
-          : initialDraft?.wizardStepVersion === 2
-          ? (s === 7 ? 9 : s >= 4 && s <= 6 ? s + 1 : s)
-          : s >= 3 && s <= 6 ? s + 2 : s;
-    if (startsWithLearnerNotes && [3, 4, 7, 8].includes(restoredStep)) {
-      return [3, 4].includes(restoredStep) ? 5 : 9;
+      : s === 1 || s === 2
+        ? s
+        : s === 3 || s === 4 || s === 5
+          ? 3
+          : s === 6
+            ? 4
+            : s === 7
+              ? 5
+              : s === 8
+                ? 6
+                : s === 9
+                  ? 7
+                  : s;
+    if (startsWithLearnerNotes && [3, 4, 5, 6].includes(restoredStep)) {
+      return 4;
     }
-    return (restoredStep >= 1 && restoredStep <= 9) ? restoredStep : 1;
+    if (startsWithLearnerNotes && restoredStep === 7) return 7;
+    return (restoredStep >= 1 && restoredStep <= 7) ? restoredStep : 1;
   });
   const [stepDirection, setStepDirection] = useState('forward');
   const activeStepRef = useRef(activeStep);
@@ -705,15 +708,7 @@ export default function CurriculumSelector({
   const progressStepIndex = Math.max(0, visibleSteps.findIndex((step) => step.id === activeStep));
 
   const hasMeaningfulDraft = Boolean(
-    docType ||
     activeStep > 1 ||
-    selectedLevel ||
-    selectedSubject ||
-    selectedStrandCode ||
-    selectedSubStrandCode ||
-    selectedContentStandardCode ||
-    selectedIndicatorCode ||
-    selectedIndicatorCodes.length ||
     teacherNotes.trim() ||
     teacherSourceMaterial.mode !== 'not_required' ||
     teacherSourceMaterial.title.trim() ||
@@ -751,7 +746,7 @@ export default function CurriculumSelector({
   // Navigate to a step. The active-step effect below handles scrolling after render.
   const goToStep = useCallback((step, { replace = false } = {}) => {
     const targetStep = isLearnerNotes
-      ? ({ 3: 2, 4: 2, 5: 2, 7: 9, 8: 9 }[step] || step)
+      ? ({ 3: 2, 4: 4, 5: 4, 6: 7, 7: 7, 8: 7, 9: 7 }[step] || step)
       : step;
     setStepDirection(targetStep < activeStepRef.current ? 'backward' : 'forward');
     activeStepRef.current = targetStep;
@@ -787,8 +782,8 @@ export default function CurriculumSelector({
     const raw = searchParams.get('step');
     const paramStep = raw ? Number(raw) : 1;
     const clampedStep = paramStep >= 1 && paramStep <= 9 ? paramStep : 1;
-    const safeStep = isLearnerNotes && [3, 4, 5, 7, 8].includes(clampedStep)
-      ? ([3, 4, 5].includes(clampedStep) ? 2 : 9)
+    const safeStep = isLearnerNotes
+      ? ({ 3: 2, 5: 4, 6: 7, 8: 7, 9: 7 }[clampedStep] || clampedStep)
       : clampedStep;
 
     if (safeStep !== activeStepRef.current) {
@@ -866,7 +861,7 @@ export default function CurriculumSelector({
   useEffect(() => {
     if (activeStep === 2 && levelSelectRef.current) {
       levelSelectRef.current.focus();
-    } else if (activeStep === 8 && classSizeInputRef.current) {
+    } else if (activeStep === 6 && classSizeInputRef.current) {
       classSizeInputRef.current.focus();
     }
   }, [activeStep]);
@@ -874,7 +869,7 @@ export default function CurriculumSelector({
   // If parent reports a generation error / timeout, go to review and retry.
   useEffect(() => {
     if (generateError) {
-      goToStep(9);
+      goToStep(7);
     }
   }, [generateError, goToStep]);
 
@@ -1643,7 +1638,7 @@ export default function CurriculumSelector({
       setPerformanceIndicatorErrorAction({
         label: 'Review performance indicators',
         onClick: () => {
-          goToStep(6);
+          goToStep(4);
           requestAnimationFrame(() => {
             const target = document.querySelector('.pi-item-input, [aria-label^="Add performance indicator"]');
             target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1660,7 +1655,7 @@ export default function CurriculumSelector({
     setShowMissingPerformanceIndicatorError(false);
     setEditingIndicatorCode('');
     setSavedEditorIndicatorCode('');
-    goToStep(7);
+    goToStep(5);
   }, [getIndicatorPiList, goToStep, setIndicatorPiList]);
   const handleAppendPiStem = (code, stem) => {
     const current = getIndicatorPi(code);
@@ -2195,7 +2190,7 @@ export default function CurriculumSelector({
     setIsEditingObjective(false);
     setPerformanceIndicatorError('');
     if (onClearError) onClearError();
-    if (activeStep === 5) goToStep(6);
+    if (activeStep === 3) goToStep(4);
   };
 
   const handleIndicatorToggle = (code) => {
@@ -2303,7 +2298,7 @@ export default function CurriculumSelector({
       setPerformanceIndicatorErrorAction({
         label: 'Edit indicators',
         onClick: () => {
-          goToStep(6);
+          goToStep(4);
           requestAnimationFrame(() => {
             const target = document.querySelector('.pi-item-input, .pi-textarea, [aria-label^="Add performance indicator"]');
             target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -2406,7 +2401,7 @@ export default function CurriculumSelector({
     if (e) e.preventDefault();
     if (!isAllValid || isGenerating || rateLimitBlocked || performanceIndicatorRateLimited) return;
     if (requiresPerformanceIndicators && !hasEnteredPerformanceIndicators) {
-      goToStep(6);
+      goToStep(4);
       return;
     }
 
@@ -2431,7 +2426,6 @@ export default function CurriculumSelector({
       subject: selectedSubject,
       level: selectedLevel,
       mode: docType === 'learner_notes' ? 'learner_notes' : 'lesson_plan',
-      week_number: Number(weekNumber) || 1,
       ...(docType === 'coverage_plan' && isIndicatorBasedLesson
         ? {
             weekly_plan: true,
@@ -2440,11 +2434,7 @@ export default function CurriculumSelector({
             indicator_codes: selectedIndicatorCodes.slice(0, 1),
             lesson_count_mode: 'ai_decide',
             teaching_days: [],
-            term: term.trim(),
             class_stream: '',
-            date_range: dateRangeStart && dateRangeEnd
-              ? { start: dateRangeStart, end: dateRangeEnd }
-              : null,
             approved_performance_indicators: selectedIndicatorCodes
               .slice(0, 1)
               .flatMap((code) => getIndicatorPi(code).split('\n').map((item) => item.trim()).filter(Boolean)),
@@ -2465,11 +2455,7 @@ export default function CurriculumSelector({
               ? { lesson_count: Number(requestedLessonCount) }
               : {}),
             teaching_days: teachingDays,
-            term: term.trim(),
             class_stream: '',
-            date_range: dateRangeStart && dateRangeEnd
-              ? { start: dateRangeStart, end: dateRangeEnd }
-              : null,
             approved_performance_indicators_by_code: Object.fromEntries(
               selectedIndicatorCodes.map((code) => [
                 code,
@@ -2574,8 +2560,7 @@ export default function CurriculumSelector({
       studyNotesSourceChoice === 'no_material' ||
       (studyNotesSourceChoice === 'has_material' && hasStudyNotesUploadedContent)
     )
-    : isStep1Valid && isStep2Valid && isStep3Valid &&
-      isStep4Valid && isStep5Valid && isStep6Valid && isStep7Valid && isSourceMaterialValid;
+    : isStep1Valid && isStep2Valid && isStep4Valid && isStep5Valid && isStep6Valid && isStep7Valid && isSourceMaterialValid;
   useEffect(() => {
     const availableTypes = getSourceMaterialTypes(selectedSubject, {
       poetryContext: poetrySourceContext,
@@ -2597,12 +2582,10 @@ export default function CurriculumSelector({
       1: true,
       2: Boolean(docType),
       3: Boolean(docType && selectedLevel && selectedSubject),
-      4: Boolean(docType && selectedLevel && selectedSubject),
-      5: Boolean(docType && selectedLevel && selectedSubject),
-      6: hasTopic,
+      4: hasTopic,
+      5: hasTopic && isStep5Valid,
+      6: hasTopic && isStep5Valid,
       7: hasTopic && isStep5Valid,
-      8: hasTopic && isStep5Valid,
-      9: hasTopic && isStep5Valid,
     };
     return Boolean(prerequisites[targetStep]);
   }, [isLearnerNotes, docType, selectedLevel, selectedSubject, selectedStrandCode, selectedSubStrandCode, isStep5Valid]);
@@ -2610,13 +2593,11 @@ export default function CurriculumSelector({
   const validByStep = useMemo(() => ({
     1: isStep1Valid,
     2: isLearnerNotes ? (isStep2Valid && isStep4Valid) : isStep2Valid,
-    3: isStep3Valid,
-    4: true,
-    5: isStep4Valid,
-    6: isStep5Valid,
-    7: isStep6Valid,
-    8: isStep7Valid,
-    9: isAllValid,
+    3: isStep4Valid,
+    4: isStep5Valid,
+    5: isStep6Valid,
+    6: isStep7Valid,
+    7: isAllValid,
   }), [isLearnerNotes, isStep1Valid, isStep2Valid, isStep3Valid, isStep4Valid, isStep5Valid, isStep6Valid, isStep7Valid, isAllValid]);
 
   const previousVisibleStep = visibleSteps[Math.max(0, progressStepIndex - 1)];
@@ -2816,7 +2797,7 @@ export default function CurriculumSelector({
             error={performanceIndicatorError}
             primaryAction={performanceIndicatorErrorAction || {
               label: 'Review indicators',
-              onClick: () => goToStep(6),
+              onClick: () => goToStep(4),
             }}
             onDismiss={() => {
               setPerformanceIndicatorError('');
@@ -2824,11 +2805,11 @@ export default function CurriculumSelector({
             }}
           />
         )}
-        {activeStep > 6 && showMissingPerformanceIndicatorError && requiresPerformanceIndicators && !hasEnteredPerformanceIndicators && (
+        {activeStep > 4 && showMissingPerformanceIndicatorError && requiresPerformanceIndicators && !hasEnteredPerformanceIndicators && (
           <NetlifyErrorBar
             inline
             error="Add at least one performance indicator for each selected NaCCA indicator before continuing."
-            primaryAction={{ label: 'Add performance indicators', onClick: () => goToStep(6) }}
+            primaryAction={{ label: 'Add performance indicators', onClick: () => goToStep(4) }}
           />
         )}
        
@@ -2881,28 +2862,6 @@ export default function CurriculumSelector({
         )}
 
         {!isLearnerNotes && activeStep === 3 && (
-          <Step3AcademicWeek
-            weekNumber={weekNumber}
-            dateRangeStart={dateRangeStart}
-            dateRangeEnd={dateRangeEnd}
-            handleUseCurrentWeek={handleUseCurrentWeek}
-            setDateRangeStart={setDateRangeStart}
-            setDateRangeEnd={setDateRangeEnd}
-            handleWeekStartChange={handleWeekStartChange}
-            setWeekNumber={setWeekNumber}
-            isStep3Valid={isStep3Valid}
-            loadingTree={loadingTree}
-            goToStep={goToStep}
-          />
-        )}
-        {!isLearnerNotes && activeStep === 4 && (
-          <StepTermStream
-            term={term}
-            setTerm={setTerm}
-            goToStep={goToStep}
-          />
-        )}
-        {!isLearnerNotes && activeStep === 5 && (
           <Step4TopicCascade
             selectedSubject={selectedSubject}
             selectedLevel={selectedLevel}
@@ -2921,7 +2880,7 @@ export default function CurriculumSelector({
             goToStep={goToStep}
           />
         )}
-        {activeStep === 6 && (
+        {activeStep === 4 && (
           <Step5Indicators
             renderIndicatorSourceUpload={renderIndicatorSourceUpload}
             renderStudyNotesSourceUpload={() => {
@@ -3010,7 +2969,7 @@ export default function CurriculumSelector({
             goToStep={goToStep}
           />
         )}
-        {!isLearnerNotes && activeStep === 7 && (
+        {!isLearnerNotes && activeStep === 5 && (
           <Step6TeachingTime
             docType={docType}
             isIndicatorBasedLesson={isIndicatorBasedLesson}
@@ -3030,7 +2989,7 @@ export default function CurriculumSelector({
             SelectionList={SelectionList}
           />
         )}
-        {!isLearnerNotes && activeStep === 8 && (
+        {!isLearnerNotes && activeStep === 6 && (
           <Step7ClassDetails
             classSize={classSize}
             setClassSize={setClassSize}
@@ -3041,7 +3000,7 @@ export default function CurriculumSelector({
             goToStep={goToStep}
           />
         )}
-        {activeStep === 9 && (
+        {activeStep === 7 && (
           <Step8ReviewGenerate
             isLearnerNotes={isLearnerNotes}
             selectedLevel={selectedLevel}

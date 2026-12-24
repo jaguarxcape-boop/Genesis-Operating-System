@@ -173,8 +173,13 @@ export default function Step5Indicators(props) {
                   <div className="mobile-indicator-hierarchy">
                     <div className="mobile-indicator-context">
                       <span>{props.currentSubStrand.code} · {props.currentSubStrand.name}</span>
-                      <strong>{standards.length} content standards</strong>
+                      <strong>{standards.length} {standards.length === 1 ? 'content standard' : 'content standards'}</strong>
                     </div>
+                    {props.needsPerformanceIndicators && (
+                      <p className="selector-hint" role="status">
+                        Tap a selected standard below to add at least 1 performance indicator before continuing.
+                      </p>
+                    )}
                     <div className="mobile-standard-list" aria-label="Content standards">
                       {standards.map((standard) => {
                         const indicators = standard.indicators || [];

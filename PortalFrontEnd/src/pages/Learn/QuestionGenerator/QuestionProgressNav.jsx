@@ -19,16 +19,16 @@ export default function QuestionProgressNav({
     <>
       {mode && showProgress && (
         <nav aria-label="Question creation progress" className={`flex flex-col gap-2 mb-4 ${questionFormat === 'subjective' ? 'md:flex-row' : ''}`}>
-          <ol className="flex flex-col sm:flex-row gap-2 list-none p-0 m-0">
+          <ol className="grid grid-cols-3 sm:flex sm:flex-row gap-1.5 sm:gap-2 list-none p-0 m-0">
             {steps.map((label, index) => (
               <li
                 key={label}
-                className={`flex items-center gap-2 min-w-0 px-3 py-2 rounded-full text-sm font-medium border transition-all duration-200 ${step === index + 1 ? 'bg-accent text-fg-inverse border-accent font-semibold' : step > index + 1 ? 'bg-accent-soft text-accent border-accent/25' : 'bg-surface-raised text-fg-muted border-border-subtle'}`}
+                className={`flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 min-w-0 px-2 py-1.5 sm:px-3 sm:py-2 rounded-full text-xs sm:text-sm font-medium border transition-all duration-200 ${step === index + 1 ? 'bg-accent text-fg-inverse border-accent font-semibold' : step > index + 1 ? 'bg-accent-soft text-accent border-accent/25' : 'bg-surface-raised text-fg-muted border-border-subtle'}`}
                 aria-label={`Step ${index + 1}: ${label}`}
                 aria-current={step === index + 1 ? 'step' : undefined}
               >
                 <span
-                  className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+                  className={`inline-flex h-5 w-5 sm:h-6 sm:w-6 shrink-0 items-center justify-center rounded-full text-[11px] sm:text-xs font-bold ${
                     step === index + 1
                       ? 'bg-fg-inverse text-accent'
                       : step > index + 1
@@ -36,10 +36,18 @@ export default function QuestionProgressNav({
                       : 'border border-border-subtle bg-surface-sunken text-fg-muted'
                   }`}
                 >
-                  {step > index + 1 ? <Check size={14} aria-hidden="true" /> : index + 1}
+                  {step > index + 1 ? <Check size={13} aria-hidden="true" /> : index + 1}
                 </span>
                 <span className="public-questions-progress-label truncate">{label}</span>
-                <span className="public-questions-progress-label-compact hidden sm:inline text-[10px] font-bold uppercase tracking-wider text-fg-muted">
+                <span
+                  className={`public-questions-progress-label-compact hidden sm:inline text-[10px] font-bold uppercase tracking-wider truncate ${
+                    step === index + 1
+                      ? 'text-fg-inverse'
+                      : step > index + 1
+                      ? 'text-accent'
+                      : 'text-fg-muted'
+                  }`}
+                >
                   {(questionFormat === 'subjective'
                     ? ['Topics', 'Shape', 'Plan', 'Paper']
                     : mode === 'upload'

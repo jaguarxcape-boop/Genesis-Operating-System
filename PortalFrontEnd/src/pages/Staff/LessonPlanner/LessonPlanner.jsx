@@ -126,23 +126,23 @@ const getLessonPerformanceIndicatorError = (item) => {
 const getReviewSetupTarget = (error, payload) => {
   const message = String(error?.data?.error || error?.data?.detail || error?.message || '');
   const lowerMessage = message.toLowerCase();
-  let step = 6;
+  let step = 4;
   if (error?.data?.error_code === 'weekly_outline_validation_failed') {
-    step = error?.data?.recovery_target === 'source_material' ? 6 : 7;
+    step = error?.data?.recovery_target === 'source_material' ? 4 : 5;
   } else if (/performance indicator|learner outcome|approved_performance_indicators/.test(lowerMessage)) {
-    step = 6;
-  } else if (/date_range|date range|week_number|week number|teaching week/.test(lowerMessage)) {
-    step = 3;
-  } else if (/\bterm\b/.test(lowerMessage)) {
     step = 4;
+  } else if (/date_range|date range|week_number|week number|teaching week/.test(lowerMessage)) {
+    step = 7;
+  } else if (/\bterm\b/.test(lowerMessage)) {
+    step = 7;
   } else if (/subject|level|class.stream/.test(lowerMessage)) {
     step = 2;
   } else if (/strand|sub.strand|content.standard|curriculum scope/.test(lowerMessage)) {
-    step = 5;
+    step = 3;
   } else if (/duration|teaching.days|lesson.count/.test(lowerMessage)) {
-    step = 7;
+    step = 5;
   } else if (/class.size|teacher.notes|source.material/.test(lowerMessage)) {
-    step = 8;
+    step = 6;
   }
 
   const indicatorCode = message.match(/\b[A-Z]{1,3}\d+(?:\.\d+)+\b/i)?.[0]
@@ -156,8 +156,8 @@ const getReviewSetupTarget = (error, payload) => {
 
   return {
     step,
-    indicatorCode: step === 6 ? indicatorCode : null,
-    performanceIndicatorIndex: step === 6 ? performanceIndicatorIndex : null,
+    indicatorCode: step === 4 ? indicatorCode : null,
+    performanceIndicatorIndex: step === 4 ? performanceIndicatorIndex : null,
     message,
     requestId: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
   };

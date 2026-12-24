@@ -7,13 +7,15 @@ import { apiGet, apiPost } from '../auth/client';
 import { postWeeklyLessonPlanStep } from '../lessonPlanRequests';
 import { getPublicLessonVisitorId } from '../../utils/publicLessonAnalytics';
 
+import { fetchCurriculumCatalog as fetchCachedCurriculumCatalog } from '../staff/lessons';
+
 /**
  * Fetch every seeded (subject, level) pair with indicator counts without authentication.
- * Drives the subject/level dropdowns so no pair is hardcoded.
+ * Shares the deduplicated in-memory cache with staff/lessons.
  * @returns {Promise<{pairs: Array, subjects: Array, levels: Array}>}
  */
 export async function fetchCurriculumCatalog() {
-  return await apiGet('/lessons/catalog/', { skipAuth: true });
+  return await fetchCachedCurriculumCatalog();
 }
 
 /**

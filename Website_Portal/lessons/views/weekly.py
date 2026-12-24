@@ -1269,7 +1269,7 @@ class WeeklyPlanMixin:
                 {'error': f'A weekly plan can include at most {MAX_WEEKLY_INDICATORS} indicators. Select a smaller scope.'},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        if not 1 <= int(week_number) <= 53:
+        if week_number is not None and not 1 <= int(week_number) <= 53:
             return Response(
                 {'error': 'Week number must be between 1 and 53.'},
                 status=status.HTTP_400_BAD_REQUEST,
@@ -2565,7 +2565,7 @@ class WeeklyPlanMixin:
                 'term': term,
                 'class_stream': class_stream,
                 'date_range': date_range,
-                'week': int(week_number),
+                'week': int(week_number) if week_number is not None else '',
                 'sequence_rationale': sequence_rationale.strip(),
                 'topic': sub_strand.name,
                 'duration': f'{int(duration_minutes)} mins available per lesson',

@@ -1,6 +1,8 @@
 {
   "subject": "Creative Arts",
   "level": "Basic 5",
+  "country": "Ghana",
+  "curriculum_framework": "NaCCA 2019",
   "strands": [
     {
       "code": "B5.1",
@@ -12,30 +14,105 @@
           "content_standards": [
             {
               "code": "B5.1.1.1",
-              "description": "Study and explore visual artworks created by Ghanaian and African artists to generate ideas based on African history, culture, and environment.",
+              "description": "Demonstrate understanding of how to generate own ideas for artistic expressions about the people based on their history and culture, the environment and topical local/national/global issues.",
               "indicators": [
                 {
                   "code": "B5.1.1.1.1",
-                  "description": "Study some visual artworks created by Ghanaian and other African visual artists living in Africa and examine how the artworks reflect the history and culture of the people in Africa.",
+                  "description": "Study some visual artworks created by Ghanaian and other African visual artists living in Africa and examine how the artworks reflect the history and culture of the people in Africa",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Technology"
+                  ],
                   "exemplars": [
-                    "Guide learners to observe slides, posters, or real samples of traditional African visual arts (e.g., Kente patterns, Adinkra symbols, Benin bronzes, or Makonde wood carvings).",
-                    "Lead a class discussion analyzing the historical context and cultural meaning behind selected motifs (e.g., how Gye Nyame or Sankofa reflect traditional philosophy)."
+                    "Study the artworks e.g. sculpture, textiles, metal arts, paintings, cartoons, photography, ceramics created by Ghanaian and African visual artists e.g. El-Anatsui, Nnenna Okore, Cheri Samba, Goncalo Mabunda, Abdoulaye Konate, Peju Alatise, William J. Kentridge, Justine Mahoney living in Africa by: a) gathering information through library studies, surfing the internet, visiting art studios, galleries, museums, exhibitions etc. watching short videos/documentaries or observing photographs of sample works of the collections of other Ghanaian and African artists. For example, ‘Warrior’ an installation art by El-Anatsui (2015), and ‘Story Maps of no Location’, painting by Julie Mehretu; b) talking about the works of the artists in relation to the history and culture of the people of Africa; c) identifying and discussing various items (symbols) found in the works being studied that reflect the history and culture of the people of Africa; d) writing a brief about their choice of artist using the following guidelines: - Name - Country of origin - Training - Type of artworks - Title of some works - Medium of expression."
                   ]
                 },
                 {
                   "code": "B5.1.1.1.2",
-                  "description": "Explore to generate ideas by studying visual artworks created by selected Ghanaian and other African visual artists living in Africa that reflect the history and culture of the people of Africa.",
+                  "description": "Explore to generate ideas by studying visual artworks created by selected Ghanaian and other African visual artists living in Africa that reflect the history and culture of the people of Africa",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Technology"
+                  ],
                   "exemplars": [
-                    "Have learners sketch preliminary ideas in their art albums inspired by patterns, textures, or forms found in African artworks.",
-                    "Organize a quick group brainstorming session where pupils list historical events or cultural practices (e.g., traditional festivals, durbar of chiefs) they wish to adapt into their own creative concepts."
+                    "select an artwork of any of the artists studied in B5. 1.1.1.1.;",
+                    "reflect on the theme or purpose of the work. For example, the ‘Warrior’, an installation work by El-Anatsui, made from copper wire and bottle tops reflect the ‘link between Africa, Europe, and America, referencing the fraught connection between the sale of slaves and liquor.",
+                    "study the materials and methods used in designing and making the artwork under study. For example, a) The bottle tops in El-Anatsui’s ‘Warrior’ represent the liquor that was used to influence our people to enter into the slave business. The ‘copper wire’ represents the connection (power chain) linking Africa, Europe and America – the triangular (slave) trade; b) Materials: mixed media; c) Method: construction and assemblage (e.g. cutting, joining, twisting etc.); d) Display/Exhibition: installation by hanging on the wall or from the ceiling.",
+                    "generate ideas for own artworks that will reflect the history and culture of the people of Ghana."
                   ]
                 },
                 {
                   "code": "B5.1.1.1.3",
-                  "description": "Study some artworks created by Ghanaian and other African visual artists studied that reflect the physical and social environments of some African communities.",
+                  "description": "Study some artworks created by Ghanaian and other African visual artists studied that reflect the physical and social environments of some African communities",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Technology"
+                  ],
                   "exemplars": [
-                    "Show images or paintings depicting African landscapes, market scenes, or rural village life (e.g., works by Ablade Glover or El Anatsui).",
-                    "Task learners with identifying materials visible in those artworks that were sourced directly from the local environment (e.g., clay, natural dyes, recycled metals, wood)."
+                    "select the works of Ghanaian and other African visual artists",
+                    "that reflect ideas from the physical and social environment of some African communities;",
+                    "appreciate: talk about the works in-pairs and share their views during a plenary session (e.g. the type of artwork, theme/purpose, the idea from the physical and social environment that the artworks reflect, materials used, method of production);",
+                    "compare the works in terms of type, function, materials, methods, etc."
+                  ]
+                },
+                {
+                  "code": "B5.1.1.1.4",
+                  "description": "Generate own ideas for designing and creating own visual artworks that reflect the physical and social environments of some African communities",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Technology"
+                  ],
+                  "exemplars": [
+                    "go out for field observation (out of class learning through environmental walk) to interact with the physical and social environment;",
+                    "observe and record by sketching or taking photographs (still/moving) of a) structures (e.g. buildings, bridges) styles, shapes and forms). b) automobiles c) consumer services",
+                    "packaging designs, etc.,",
+                    "referencing the connection between the sale of slaves and liquor.",
+                    "use open educational resources (OERs) such as libraries, internet, audio visuals to study the physical and social environments of other African communities.",
+                    "reflect on experiences of the field study and OER studies to analyse and generate concepts for designing and making own artworks that will reflect the physical and social environments of communities in Africa."
+                  ]
+                },
+                {
+                  "code": "B5.1.1.1.5",
+                  "description": "Study the artworks of Ghanaian and other African visual artists that reflect topical issues in Africa",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Technology"
+                  ],
+                  "exemplars": [
+                    "select works of Ghanaian and other African visual artists that reflect current topical issues of concern in Africa (e.g. climate change, water and air pollution, slums, inclusion, diversity, international relations, green cross and highway codes);",
+                    "appreciate: through shower thoughts sessions discuss the works of the selected African artists with focus on the type of artwork, theme/purpose, materials, tools, method and style, etc."
+                  ]
+                },
+                {
+                  "code": "B5.1.1.1.6",
+                  "description": "Brainstorm and come out with ideas for creating own visual works that will reflect topical issues in Africa",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Technology"
+                  ],
+                  "exemplars": [
+                    "learn about current topical issues of concern in Africa using available OERs (e.g. libraries, internet, audio visuals, and other social media);",
+                    "Create portfolios by using any of the following: a) downloading videos and other related documents from the internet b) jotting down simple notes and statements c) taking still and moving pictures d) making photocopies of relevant documents e) recording sound/voice messages, etc.",
+                    "make presentations for class discussions and peer review for formative assessment (assessment as/of learning);",
+                    "reflect on feedback from class discussions, peer reviews and formative assessment to generate concepts for designing and making own artworks that will reflect topical issues of concern in Africa."
                   ]
                 }
               ]
@@ -48,28 +125,117 @@
           "content_standards": [
             {
               "code": "B5.1.2.2",
-              "description": "Experiment with visual arts media and create visual artworks reflecting African history and culture.",
+              "description": "Demonstrate understanding of how to organise own ideas through experimenting with available media and techniques for creating/composing artworks based on the history, culture, environment and topical local/national/global issues of other communities.",
               "indicators": [
                 {
                   "code": "B5.1.2.2.1",
-                  "description": "Experiment with available relevant visual arts media and methods to create own visual artworks that reflect the history and culture of the people of Africa.",
+                  "description": "Experiment with available relevant visual arts media and methods to create own visual artworks that reflect the history and culture of the people of Africa",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Problem Solving",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
                   "exemplars": [
-                    "Demonstrate safety protocols while experimenting with techniques like paper-mâché, clay modeling, potato/foam printing, or collage using local fabric scraps.",
-                    "Guide learners to test natural pigments (e.g., charcoal, clay slurry, plant juices) on paper or fabric to see how color variations work."
+                    "explore the local environment to select available materials and tools that are good for making artworks",
+                    "study and experiment with available materials and tools to create simple artworks that reflect the history and culture of the people using appropriate methods and skills e.g. - clay, plasticine, papier mâché (paper pulp) etc. for modelling and casting; - straw, yarn, paper, etc. for weaving; - odds and ends for constructing and assembling; - brushes and paint for painting; - craft tools for perforating, shaping and punching; - folding and shaping paper to make origami and quilling; - spatula and scooping tools for modelling; - needle for sewing, etc.",
+                    "discuss and share their experiences through jury and peer review;",
+                    "use available materials in the environment to make artworks similar to the works studied;",
+                    "discuss and compare their artworks to the artworks studied."
+                  ]
+                },
+                {
+                  "code": "B5.1.2.2.2",
+                  "description": "Experiment with available relevant visual arts media and methods to create own visual artworks that reflect the physical and social environments of some African communities",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Problem Solving",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "explore the local environment to select available materials and tools that are good for making artworks",
+                    "study and experiment with available materials and tools to create simple artworks that reflect the physical and social environments of some African communities using appropriate methods and skills: e.g. - clay, plasticine, papier mâché (paper pulp), etc. for modelling and casting; - straw, yarn, paper, etc. for weaving; - odds and ends for constructing and assembling; - brushes and paint for painting; - craft tools for perforating, shaping and punching; - folding and shaping paper to make origami and quilling; - spatula and scooping tools for modelling; - needle for sewing, etc.",
+                    "discuss and share their experiences through jury and peer review;",
+                    "use available materials in the environment to make artworks similar to the works studied;",
+                    "discuss and compare their artworks to the artworks studied."
+                  ]
+                },
+                {
+                  "code": "B5.1.2.2.3",
+                  "description": "Experiment with available relevant visual arts media and methods to create own visual artworks that reflect topical issues in Africa",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Problem Solving",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "explore the local environment to select available materials and tools that are good for making artworks;",
+                    "study and experiment with available materials and tools to create simple artworks that reflect the emerging topical issues in Africa using appropriate methods and skills e.g. - clay, plasticine, papier mâché (paper pulp), etc. for modelling and casting; - straw, yarn, paper, etc. for weaving; - odds and ends for constructing and assembling; - brushes and paint for painting; - craft tools for perforating, shaping and punching; folding and shaping paper to make origami and quilling; - spatula and scooping tools for modelling; - needle for sewing, etc.",
+                    "discuss and share their experiences through jury and peer review;",
+                    "use available materials in the environment to make artworks similar to the works studied;",
+                    "discuss and compare their artworks to the artworks studied."
                   ]
                 }
               ]
             },
             {
               "code": "B5.1.2.3",
-              "description": "Create visual artworks based on personal knowledge and understanding of African heritage.",
+              "description": "Demonstrate understanding of how to create expressive artworks based on own ideas by applying knowledge of media and methods of production based on other cultures in Africa, the visual artists, their culture, the environment and emerging topical issues.",
               "indicators": [
                 {
                   "code": "B5.1.2.3.1",
-                  "description": "Create own visual artworks based on own ideas, knowledge and understanding of artworks that reflect the history and culture of the people of Africa.",
+                  "description": "Create own visual artworks based on own ideas, knowledge and understanding of artworks that reflect the history and culture of the people of Africa",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
                   "exemplars": [
-                    "Instruct pupils to produce a 2D composition (painting/drawing) or 3D item (mask, relief sculpture) that depicts an African cultural story, proverb, or hero.",
-                    "Ensure learners apply principles of design—such as balance, contrast, and rhythm—in completing their final visual art piece."
+                    "demonstrate basic knowledge and skills in the use and application of the elements and principles of art and design, media, methods and techniques freely in creative and expressive ways to produce own 2-dimensional and 3-dimensional artworks based on own ideas and experiences;",
+                    "make own comprehensive designs based on reflective memory of the history and culture of a selected group of Africans;",
+                    "follow own design to produce personal artworks by selecting and using available but suitable and appropriate: a) materials available (e.g. clay for modelling and casting; paper for drawing and painting; colour for painting and spraying; wood and other solid materials for carving; glue for bonding; yarn for weaving) b) tools and equipment: e.g. - brush for painting; - scissors and cutting knives for cutting; - spray diffuser for spraying - chisel for carving - spatulas for modelling - craft tools for punching, perforating, etc. c) manual/mechanical production methods/techniques (e.g. painting, printing, weaving, knotting, trimming, doodling, modelling, casting, carving, construction, assemblage, folding, quilling); d) select and use suitable and appropriate manual/mechanical finishing and decorating techniques (e.g. firing, painting, burnishing, spraying)."
+                  ]
+                },
+                {
+                  "code": "B5.1.2.3.2",
+                  "description": "Create own visual artworks based on own ideas, knowledge and understanding of artworks that reflect the physical and social environments of some communities in Africa",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "demonstrate basic knowledge and skills in the use and application of the elements and principles of art and design, media, methods and techniques freely in creative and expressive ways to produce own visual artworks based on own ideas and experiences;",
+                    "make own comprehensive designs based on reflections on the physical and social environment of some communities in Africa;",
+                    "follow own design to produce personal artwork by selecting and using available but suitable and appropriate: a) materials available (e.g. clay for modelling and casting; paper for drawing and painting; colour for painting and spraying; wood and other solid materials for carving; glue for bonding; yarn for weaving); b) tools and equipment e.g. - brush for painting; - scissors and cutting knives for cutting; - spray diffuser for spraying - chisel for carving - spatulas for modelling - craft tools for punching, perforating, etc.; c) manual/mechanical production methods/techniques (e.g. painting, printing, weaving, knotting, trimming, doodling, modelling, casting, carving, construction, assemblage, folding, quilling); d) select and use suitable and appropriate manual/mechanical finishing and decorating techniques (e.g. firing, painting, burnishing, spraying)."
+                  ]
+                },
+                {
+                  "code": "B5.1.2.3.3",
+                  "description": "Create own visual artworks based on own ideas, knowledge and understanding of of artworks that reflect topical issues in Africa",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "demonstrate basic knowledge and skills in the use and application of the elements and principles of art and design, media, methods and techniques freely in creative and expressive ways to produce own 2-dimensional and 3-dimensional artworks based on own ideas and experiences;",
+                    "make own comprehensive designs based on reflective memory of current topical issues of much concern in Africa;",
+                    "follow own design to produce personal artwork by selecting and using available but suitable and appropriate: a) materials available (e.g. clay for modelling and casting; paper for drawing and painting; colour for painting and spraying; wood and other solid materials for carving; glue for bonding; yarn for weaving); b) tools and equipment: e.g. - brush for painting; - scissors and cutting knives for cutting; - spray diffuser for spraying - chisel for carving - spatulas for modelling - craft tools for punching, perforating, etc. c) manual/mechanical production methods/techniques (e.g. painting, printing, weaving, knotting, trimming, doodling, modelling, casting, carving, construction, assemblage, folding, quilling); d) select and use suitable and appropriate manual/mechanical finishing and decorating techniques (e.g. firing, painting, burnishing, spraying). ."
                   ]
                 }
               ]
@@ -82,28 +248,144 @@
           "content_standards": [
             {
               "code": "B5.1.3.4",
-              "description": "Plan exhibitions of visual art portfolios.",
+              "description": "Demonstrate understanding of how to plan a display/ presentation of a portfolio of own artworks by identifying, and preparing a venue, selecting and grouping of artworks and inviting target audience for the planned display/performance.",
               "indicators": [
                 {
                   "code": "B5.1.3.4.1",
-                  "description": "Plan an exhibition of own portfolio of visual artworks to educate and share creative experiences of artworks that reflect the history and culture of the people of Africa.",
+                  "description": "Plan an exhibition of own portfolio of visual artworks to educate and share creative experiences of artworks that reflect the history and culture of the people of Africa",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
                   "exemplars": [
-                    "Assist pupils in selecting their best completed works from their term portfolios and mounting them neatly on cardboard backing.",
-                    "Guide learners to write descriptive label tags for each artwork (title, artist name, medium, and brief cultural message)."
+                    "watch a short video on an exhibition or visit an exhibition centre, preferably during the circuit, district or regional cultural festival of the cultural education unit of the Ghana Education Service);",
+                    "discuss the need for displaying portfolio of own visual artworks;",
+                    "develop a roadmap for the exhibition by: - fixing a date - selecting a venue - inviting an audience",
+                    "brainstorm to agree on a theme for the exhibition (e.g. the African History and Culture).",
+                    "send manual and/or electronic invitations (e.g. letters, postcards, WhatsApp, E-mail, Twitter, Instagram, Facebook, announcements, posters, jingles) to target audience such as parents, PTA/SMC members, stakeholders, colleague learners);",
+                    "select works for the exhibition by considering (e.g. creativity and originality, finishing and decoration, relevance of the works to the theme, social and cultural importance);",
+                    "decide on mode of display (e.g. hanging, draping, spreading);",
+                    "plan the layout of the exhibition hall, prepare labels for the works (e.g. title, name of artist, date);",
+                    "clean and prepare the hall and its environment and make it ready for the exhibition;",
+                    "plan for post exhibition activities such as cleaning, appreciation, evaluation, reporting, etc."
+                  ]
+                },
+                {
+                  "code": "B5.1.3.4.2",
+                  "description": "Plan an exhibition of own portfolio of visual artworks to educate and share creative experiences of artworks that reflect the physical and social environments in some communities in Africa",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "watch a short video on an exhibition or visit an exhibition centre, preferably during the circuit, district or regional cultural festival of the cultural education unit of the Ghana Education Service);",
+                    "discuss the need for displaying portfolio of own visual artworks;",
+                    "develop a roadmap for the exhibition by: - fixing a date - selecting a venue - inviting an audience",
+                    "brainstorm to agree on a theme for the exhibition (e.g. Our Environment);",
+                    "send manual and/or electronic invitations (e.g. letters, postcards, WhatsApp, E-mail, Twitter, Instagram, Facebook, announcements, posters, jingles) to target audience, for example parents, PTA/SMC members, stakeholders, colleague learners);",
+                    "select works for the exhibition by considering factors such as creativity and originality, finishing and decoration, relevance of the works to the theme, social and cultural importance;",
+                    "decide on mode of display, e.g. hanging, draping, spreading;",
+                    "plan the layout of the exhibition hall, prepare labels for the works (e.g. title, name of artist, date);",
+                    "clean and prepare the hall and its environment and make it ready for the exhibition;",
+                    "plan for post exhibition activities such as cleaning, appreciation, evaluation, reporting, etc."
+                  ]
+                },
+                {
+                  "code": "B5.1.3.4.3",
+                  "description": "Plan an exhibition of own portfolio of visual artworks to educate and share creative experiences of artworks that reflect the topical issues in Africa",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "watch a short video on an exhibition or visit an exhibition centre, preferably during the circuit, district or regional cultural festival of the cultural education unit of the Ghana Education Service);",
+                    "discuss the need for displaying portfolio of own visual artworks;",
+                    "develop a roadmap for the exhibition by: - fixing a date - selecting a venue - inviting an audience",
+                    "brainstorm to agree on a theme for the exhibition (e.g. the Future of Africa);",
+                    "send manual and/or electronic invitations (e.g. letters, postcards, WhatsApp, E-mail, Twitter, Instagram, Facebook, announcements, posters, jingles) to target audience, For example, parents, PTA/SMC members, stakeholders, colleague learners;",
+                    "select works for the exhibition by considering (e.g. creativity and originality, finishing and decoration, relevance of the works to the theme, social and cultural importance);",
+                    "decide on mode of display (e.g. by hanging, draping, spreading);",
+                    "plan the layout of the exhibition hall, prepare labels for the works (e.g. title, name of artist, date);",
+                    "clean and prepare the hall and its environment and make it ready for the exhibition.",
+                    "plan for post exhibition activities such as cleaning, appreciation, evaluation, reporting, etc."
                   ]
                 }
               ]
             },
             {
               "code": "B5.1.3.5",
-              "description": "Exhibit portfolio of visual artworks.",
+              "description": "Demonstrate understanding of how to display/present a portfolio of art works that share own knowledge, concepts, ideas and experiences with audience through display/presentation; and using senses/manual/digital applications where necessary, to record for reporting on the events.",
               "indicators": [
                 {
                   "code": "B5.1.3.5.1",
-                  "description": "Exhibit portfolio of own and others' visual art artworks to share creative experiences of artworks that reflect the history and culture of the people of Africa.",
+                  "description": "Exhibit portfolio of own and others’ visual art artworks to share creative experiences of artworks that reflect the history and culture of the people of Africa",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
                   "exemplars": [
-                    "Set up a mini-exhibition in the classroom or along the school hallway corridors.",
-                    "Role-play gallery talks where learners act as exhibitors, walking peers or visiting parents through their art collection and explaining their creative process."
+                    "decide on the types and number of artworks to exhibit and mount them based on the space available to suit the theme for the exhibition (e.g. artworks that best tell the story of the history and culture of the people of Africa);",
+                    "display artworks by hanging, draping, placing, spreading, leaning, using plinths to raise or add height and depth to some exhibits;",
+                    "label the works using manual penmanship (calligraphy) or ICT (computer) prints: name of artist, title of work, size of work, date of production;",
+                    "assign tasks and responsibilities to themselves (individually or in groups) and ensure they are carried out successfully (e.g. leading visitors through the exhibition space, explaining the concepts/title of the artworks and the theme for the exhibition, writing of comments and signing of visitors’ books);",
+                    "check/monitor visitors from improper practices (e.g. touching, lifting, handling and/or taking away some of the exhibits);",
+                    "organise opening and closing ceremonies for the exhibition;",
+                    "prepare template for appreciating, appraising, evaluating and reporting, etc.;",
+                    "clean the hall after the exhibition."
+                  ]
+                },
+                {
+                  "code": "B5.1.3.5.2",
+                  "description": "Exhibit portfolio of own and others’ art artworks to share creative experiences of artworks that reflect the physical and social environments of some communities in Africa",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "decide on the types and number of artworks to exhibit and mount them based on the space available to suit the theme for the exhibition (e.g. artworks that best explains the physical and social environments of some communities in Africa).",
+                    "display artworks by hanging, draping, placing, spreading, leaning, using plinths to raise or add height and depth to some exhibits;",
+                    "label the works using manual penmanship (calligraphy) or ICT (computer) prints: name of artist, title of work, size of work, date of production;",
+                    "assign tasks and responsibilities to themselves (individually or in groups) and ensure they are carried out successfully (e.g. leading visitors through the exhibition space, explaining the concepts/title of the artworks and the theme for the exhibition, writing of comments and signing of visitors’ books). Note",
+                    "check/monitor visitors from improper practices (e.g. touching, lifting, handling and/or taking away some of the exhibits);",
+                    "organise opening and closing ceremonies for the exhibition;",
+                    "prepare template for appreciating, appraising, evaluating and reporting, etc.;",
+                    "clean the hall after the exhibition."
+                  ]
+                },
+                {
+                  "code": "B5.1.3.5.3",
+                  "description": "Exhibit portfolio of own and others’ art artworks to share creative experiences of artworks that reflect topical issues in Africa",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "decide on the types and number of artworks to exhibit and mount them based on the space available to suit the theme for the exhibition (e.g. artworks that best explains current topical issues of much concern in Africa);",
+                    "display artworks by hanging, draping, placing, spreading, leaning, using plinths to raise or add height and depth to some exhibits;",
+                    "label the works using manual penmanship (calligraphy) or ICT (computer) prints: name of artist, title of work, size of work, date of production;",
+                    "assign tasks and responsibilities to themselves (individually or in groups) and ensure they are carried out successfully (e.g. leading visitors through the exhibition space, explaining the concepts/title of the artworks and the theme for the exhibition, writing of comments and signing of visitors’ books). Note",
+                    "check/monitor visitors from improper practices (e.g. touching, lifting, handling and/or taking away some of the exhibits);",
+                    "organise opening and closing ceremonies for the exhibition;",
+                    "prepare template for appreciating, appraising, evaluating and reporting, etc.;",
+                    "clean the hall after the exhibition."
                   ]
                 }
               ]
@@ -112,31 +394,133 @@
         },
         {
           "code": "B5.1.4",
-          "name": "Appreciation and Appraisal",
+          "name": "Appreciating and Appraising",
           "content_standards": [
             {
               "code": "B5.1.4.6",
-              "description": "Develop guidelines for appreciating and appraising visual artworks.",
+              "description": "Demonstrate understanding of how to analyse, appreciate, appraise/critique and present report on own works and that of others based on established guide for judging artworks (the theme, subject matter, media, techniques, elements and principles of design, social, aesthetic, cultural and functional values), the recordings and reports",
               "indicators": [
                 {
                   "code": "B5.1.4.6.1",
-                  "description": "Develop guidelines for appreciating and appraising own and others' visual artworks that reflect the history and culture of the African people.",
+                  "description": "Develop guidelines for appreciating and appraising own and others’ visual artworks that reflect the history and culture of the African people",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
                   "exemplars": [
-                    "Collaboratively build a simple evaluation rubric on the chalkboard covering criteria like originality, use of materials, cultural relevance, line/color/texture, and neatness."
+                    "discuss and accept a guide for appreciating and appraising own and/or others’ visual artworks based on the guidelines suggested below;",
+                    "identify the correct vocabulary to use for appreciating and appraising artworks;",
+                    "agree on what to use the appraisal report for and how to share it;",
+                    "agree on the approach/method (manual/digital) to use in recording/documenting the appraisal process;",
+                    "fix a day/date for the appreciation/appraisal/jury. Suggested Guidelines",
+                    "Description of the work: The elements in the work (dot, lines, shapes, forms, colour, texture, tone), materials used (e.g. paper, pencil, clay, wood), size of the work, number of objects/items in the work,",
+                    "Subject matter: Meaning, message, topic, mood, feelings, history, religion, environment, global warming",
+                    "Appraisal: What the work can be used for, likes, good things in the work, beauty, social and cultural value, correlation (connecting to other areas of learning)",
+                    "Experiences to share: The design process through thinking and composing, planning and making, displaying and sharing, etc."
+                  ]
+                },
+                {
+                  "code": "B5.1.4.6.2",
+                  "description": "Develop guidelines for appreciating and appraising own and others’ visual artworks that reflect the physical and social environments of some communities in Africa",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "discuss and accept a guide for appreciating and appraising own and/or others’ visual artworks based on the guidelines suggested below;",
+                    "identify the correct vocabulary to use for appreciating and appraising artworks;",
+                    "agree on what to use the appraisal report for and how to share it;",
+                    "agree on the approach/method (manual/digital) to use in recording/documenting the appraisal process;",
+                    "fix a day/date for the appreciation/appraisal/jury. Suggested Guidelines",
+                    "Description of the work: The elements in the work (dot, lines, shapes, forms, colour, texture, tone), materials used (paper, pencil, clay, wood), size of the work, number of objects/items in the work.",
+                    "Subject matter: Meaning, message, topic, mood, feelings, history, religion, environment, global warming.",
+                    "Appraisal: What the work can be used for, likes, good things in the work, beauty, social and cultural value, correlation (connecting to other areas of learning)",
+                    "Experiences to share: The design process through thinking and composing, planning and making, displaying and sharing, etc."
+                  ]
+                },
+                {
+                  "code": "B5.1.4.6.3",
+                  "description": "Develop guidelines for appreciating and appraising own and others’ visual artworks that reflect the topical issues in Africa",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "discuss and accept a guide for appreciating and appraising own and/or others’ visual artworks based on the guidelines suggested below;",
+                    "identify the correct vocabulary to use for appreciating and appraising artworks;",
+                    "agree on what to use the appraisal report for and how to share it;",
+                    "agree on the approach/method (manual/digital) to use in recording/documenting the appraisal process;",
+                    "fix a day/date for the appreciation/appraisal/jury. Suggested Guidelines",
+                    "Description of the work: The elements in the work (e.g. dot, lines, shapes, forms, colour, texture, tone), materials used (e.g. paper, pencil, clay, wood), size of the work, number of objects/items in the work.",
+                    "Subject matter: Meaning, message, topic, mood, feelings, history, religion, environment, global warming.",
+                    "Appraisal: What the work can be used for, likes, good things in the work, beauty, social and cultural value, correlation (connecting to other areas of learning).",
+                    "Experiences to share: The design process through thinking and composing, planning and making, displaying and sharing, etc."
                   ]
                 }
               ]
             },
             {
               "code": "B5.1.4.7",
-              "description": "Analyze and critique visual artworks.",
+              "description": "Demonstrate understanding of how to make informed decisions on displays, presentations, performances, recordings and/or reports based on established guide for judging artworks (the theme, subject matter, media, techniques, elements and principles of design, social, aesthetic, cultural and functional values) for correlation, correction and future modifications",
               "indicators": [
                 {
                   "code": "B5.1.4.7.1",
-                  "description": "Analyse and appreciate own or others' visual artworks and present reports as feedback on artworks that reflect the history and culture of the people of Africa.",
+                  "description": "Analyse and appreciate own or others’ visual artworks and present reports as feedback on artworks that reflect the history and culture of the people of Africa",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
                   "exemplars": [
-                    "Have learners write a short 3-to-4 sentence appreciation report on a classmate's artwork using the class-developed rubric.",
-                    "Conduct a constructive peer-review feedback session where learners highlight one strength and one suggestion for improvement for each artwork."
+                    "display (real/photographs/video) selected works (own or that of others) that reflect the history and culture of the people of Africa;",
+                    "talk about the works dispassionately using agreed guidelines;",
+                    "use the outcome of the appreciation/appraisal to modify the product or to produce similar or another artwork;",
+                    "record/document the activity and share using an accepted social media by the class/group e.g. Facebook, Twitter, Instagram, WhatsApp, etc."
+                  ]
+                },
+                {
+                  "code": "B5.1.4.7.2",
+                  "description": "Analyse and appreciate own or others’ visual artworks and present reports as feedback on artworks that reflect the physical and social environments of some communities in Africa",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "display (real/photographs/video) selected works (own or that of others) that reflect the physical and social environments of some communities in Africa;",
+                    "talk about the works dispassionately using agreed guidelines;",
+                    "use the outcome of the appreciation/appraisal to modify the product or to produce similar or another artwork;",
+                    "record/document the activity and share using an accepted social media by the class/group (e.g. Facebook, Twitter, Instagram, WhatsApp)."
+                  ]
+                },
+                {
+                  "code": "B5.1.4.7.3",
+                  "description": "Analyse and appreciate own or others’ visual artworks and present reports as feedback on artworks that reflect topical issues of much concern in Africa",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "display (real/photographs/video) selected works (own or that of others) that reflect current topical issues of much concern in Africa;",
+                    "talk about the works dispassionately using agreed guidelines;",
+                    "use the outcome of the appreciation/appraisal to modify the product or to produce similar or another artwork;",
+                    "record/document the activity and share using an accepted social media by the class/group (e.g. Facebook, Twitter, Instagram, WhatsApp)."
                   ]
                 }
               ]
@@ -155,14 +539,100 @@
           "content_standards": [
             {
               "code": "B5.2.1.1",
-              "description": "Explore and study compositions and performances of Ghanaian and African performing artists.",
+              "description": "Demonstrate understanding of how to generate own ideas for artistic expressions on the people based on their history and culture, the environment and topical local/national/global issues",
               "indicators": [
                 {
                   "code": "B5.2.1.1.1",
-                  "description": "Explore and study some compositions and performances of Ghanaian and other African performing artists living in Africa and discuss how their works reflect the history and culture of the people of Africa.",
+                  "description": "Explore and study some compositions and performances of Ghanaian and other African performing artists living in Africa and discuss how their works reflect the history and culture of the people of Africa",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Technology"
+                  ],
                   "exemplars": [
-                    "Play audio/video clips or demonstrate traditional music, folk songs, dance movements, or storytelling drama (e.g., Ananse stories, Adowa, Kpanlogo, or Agbadza beats).",
-                    "Discuss how the rhythm, movement, costumes, and lyrics convey historical stories or social values of African communities."
+                    "Study the compositions and performances of Ghanaian and other African performing artists (e.g. Salif Keita, Angelique Kidjo, Chinua Achebe, Jack Mapanje, Dada Masilo, Anton Robert Krueger, Hugh Masekela, Miriam Makeba, Asabea Cropper, John Okafor, OsitaIkema) by a) gathering information through OERs: library studies, internet surfing recorded videos, documentaries and other social media, as well as visits to recording studios, theatre, festival, cultural performances, concert parties, For example, ‘Things fall Apart’ by Chinua Achebe, and ‘Shaka the Zulu’ a South African television series was written by Joshua Sinclair and directed by William C. Faure; b) appreciate: discuss the compositions and performances of selected artists and find out how their works reflect the history and culture of Africans; c) write a brief about any of the artists of their choice using the following guidelines: - Name - Country of origin - Training - Type of compositions and performances - Title of some works - Style."
+                  ]
+                },
+                {
+                  "code": "B5.2.1.1.2",
+                  "description": "Study how the compositions and performances of the Ghanaian and other African performing artists studied reflect the history and culture of the people of Africa and generate ideas for creating own artworks",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Technology"
+                  ],
+                  "exemplars": [
+                    "select any composition or performance of a preferred artist studied in B5. 2.1.1.1;",
+                    "reflect on the theme or purpose of the music, dance or drama. For example, the film ‘Shaka the Zulu’ is to give historical accounts and exhibit the leadership qualities and achievements of the Zulu people;",
+                    "study the art-forms, concepts, elements, dynamics, harmony, melody, pitch, rhythm, tempo, texture, instruments, etc. considered for the various compositions and performances;",
+                    "generate ideas for creating own performing artworks that will reflect the history and culture of the people of Africa."
+                  ]
+                },
+                {
+                  "code": "B5.2.1.1.3",
+                  "description": "Study some compositions and performances of Ghanaian and other African performing artists that reflect the physical and social environments of some African communities",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Technology"
+                  ],
+                  "exemplars": [
+                    "select the works of Ghanaian and other African performing artists that reflect ideas from the physical and social environment of some African communities;",
+                    "appreciate: talk about the art-forms in-pairs and share their views during a plenary session (e.g. the type of art-form, theme/purpose, the idea from the physical and social environment that the works reflect, style of composition, method of production and performance);",
+                    "compare the works in terms of type, function, elements, tempo, rhythm, methods, etc."
+                  ]
+                },
+                {
+                  "code": "B5.2.1.1.4",
+                  "description": "Generate own ideas for composing and performing own artworks that will reflect the physical and social environments of some African communities",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Technology"
+                  ],
+                  "exemplars": [
+                    "use open educational resources (OERs) such as libraries, internet, audio-visuals to study the physical and social environment of other African communities;",
+                    "observe the movement patterns, arrangements and activities of the physical and social environment: a) structures (e.g. buildings, bridges), styles, shapes and forms); b) automobiles; c) commercials and jingles; d) environmental sounds: tooting of vehicle horns, birds singing, children laughing, at the market, at the Trotro station, etc.; e) reflect on the information gathered through the OER studies, analyse and generate concepts for composing and performing own music, dance and drama that will reflect the physical and social environments of communities in Africa."
+                  ]
+                },
+                {
+                  "code": "B5.2.1.1.5",
+                  "description": "Study the compositions and performances of Ghanaian and other African performing artists that reflect topical issues in Africa",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Technology"
+                  ],
+                  "exemplars": [
+                    "select compositions and performances of other Ghanaian and African performing artists that reflect current topical issues of much concern in Africa (e.g. climate change, water and air pollution, slums, inclusion, diversity, international relations);",
+                    "appreciate: through shower thoughts session discuss the compositions and performances of the selected African artists with focus on the type of art-forms, theme/purpose, elements, dynamics, tempo, instruments, style, etc."
+                  ]
+                },
+                {
+                  "code": "B5.2.1.1.6",
+                  "description": "Brainstorm to generate ideas for creating own compositions and performances that reflect topical issues in Africa",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Technology"
+                  ],
+                  "exemplars": [
+                    "learn about current topical issues of much concern in Africa using available OERs, e.g. libraries, internet, audio-visuals, and other social media;",
+                    "create portfolios by using any of the following: a) downloading videos and other related documents from the internet; b) jotting down simple notes and statements; c) recording sound/voice messages, etc.;",
+                    "make presentations for class discussions and peer review for formative assessment (assessment as/of learning);",
+                    "reflect on feedback from class discussions, peer reviews and formative assessment to generate concepts for designing and making own artworks that will reflect current topical issues of much concern in Africa."
                   ]
                 }
               ]
@@ -175,27 +645,110 @@
           "content_standards": [
             {
               "code": "B5.2.2.2",
-              "description": "Experiment with performing arts media and techniques.",
+              "description": "Demonstrate understanding of how to organise own ideas through experimenting with available media and techniques for creating/composing artworks based on the history, culture, environment and topical local/national/global issues of other communities.",
               "indicators": [
                 {
                   "code": "B5.2.2.2.1",
-                  "description": "Experiment with available relevant performing arts media and techniques to create own performing artworks that reflect the history and culture of the people of Africa.",
+                  "description": "Experiment with available relevant performing arts media and techniques to create own performing artworks that reflect the history and culture of the people of Africa",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Problem Solving",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
                   "exemplars": [
-                    "Guide learners in experimenting with sound creation using local percussion instruments (e.g., castanets, dawuro/gongs, rattles, drums) or body percussion.",
-                    "Have small groups practice short dramatic role-plays or dance sequences incorporating improvised dialogue and mime."
+                    "explore the local environment to select available instruments, equipment, sounds, melody, rhythms, movement patterns that are good for composing/arranging and performing music, dance, drama, poems, appellations, etc.;",
+                    "experiment with the available instruments, equipment, sounds, movement patterns, melody, etc. to perform some of the compositions of the Ghanaian artists studied that reflect the history and culture of the people of Africa;",
+                    "discuss and share their experiences through peer review."
+                  ]
+                },
+                {
+                  "code": "B5.2.2.2.2",
+                  "description": "Experiment with available relevant performing arts media and techniques to create own performing artworks that reflect the physical and social environments of some communities in Africa",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Problem Solving",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "explore the local environment to select available instruments, equipment, sounds, melody, rhythms, movement patterns that are good for composing/arranging and performing music, dance, drama, poems, appellations, etc.;",
+                    "experiment with the available instruments, equipment, sounds, movement patterns, melody etc. to perform some of the compositions of the Ghanaian artists studied that reflect the physical and social environment of some communities in Africa;",
+                    "discuss and share their experiences through peer review."
+                  ]
+                },
+                {
+                  "code": "B5.2.2.2.3",
+                  "description": "Experiment with available relevant performing arts media and techniques to create own performing artworks that reflect topical issues in Africa",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Problem Solving",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "explore the local environment to select available instruments, equipment, sounds, melody, rhythms, movement patterns that are good for composing/arranging and performing music, dance, drama, poems, appellations, etc.;",
+                    "experiment with the available instruments, equipment, sounds, movement patterns, melody etc. to perform some of the compositions of the Ghanaian artists studied that reflect topical issues of much concern in Africa;",
+                    "discuss and share their experiences through peer review."
                   ]
                 }
               ]
             },
             {
               "code": "B5.2.2.3",
-              "description": "Create performing artworks based on African history and culture.",
+              "description": "Demonstrate understanding of how to create expressive artworks based on own ideas by applying knowledge of media and methods of production to reflect other cultures in Africa, the visual artists, their culture, the environment and emerging topical issues",
               "indicators": [
                 {
                   "code": "B5.2.2.3.1",
-                  "description": "Create own performing artworks based on own ideas, knowledge and understanding of artworks that reflect the history and culture of the people of Africa.",
+                  "description": "Create own performing artworks based on own ideas, knowledge and understanding of artworks that reflect the history and culture of the people of Africa",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
                   "exemplars": [
-                    "Task groups to compose and integrate a short performance combining a local song, traditional dance step, and mini-drama based on a cultural moral theme or historical African figure."
+                    "demonstrate basic knowledge and skills in the use and application of the elements and principles of performing arts, instruments, equipment and techniques freely in creative and expressive ways to produce own music, dance, drama, poetry etc. based on own ideas and experiences;",
+                    "make own compositions based on reflective memory of the history and culture of a selected group of Africans;",
+                    "produce music, dance, drama etc. based on own skills, talents and experience by selecting and using available but suitable and appropriate: a) instruments, elements, resources, equipment available (e.g. xylophone, drums, flutes, bells, shakers, rasp, finger piano, rattles, clappers, castanets, horn, whistles, harp, costumes, props); b) manual/mechanical/electronic production methods/techniques (e.g. voice, gestures, movements, language, improvisation, imitation, adaptation, guided writing skills to communicate feelings, melodic, rhythmic, harmonic and dynamic elements, dramatization); c) props, scenery, and costumes for different styles and performances which support and enhance the intent of a production."
+                  ]
+                },
+                {
+                  "code": "B5.2.2.3.2",
+                  "description": "Create own performing artworks based on own ideas, knowledge and understanding of artworks that reflect the physical and social environments of some communities in Africa",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "demonstrate basic knowledge and skills in the use and application of the elements and principles of performing arts, instruments, equipment and techniques freely in creative and expressive ways to produce own music, dance, drama, poetry, etc. based on own ideas and experiences;",
+                    "make own compositions based on reflective memory of the physical and social environments of some communities in Africa; a) produce music, dance, drama, etc. based on own skills, talents and experience by selecting and using available but suitable and appropriate: b) instruments, elements, resources, equipment available (e.g. xylophone, drums, flutes, bells, shakers, rasp, finger piano, rattles, clappers, castanets, horn, whistles, harp, costumes, props); c) manual/mechanical/electronic production methods/techniques (e.g. voice, gestures, movements, language, improvisation, imitation, adaptation, guided writing skills to communicate feelings, melodic, rhythmic, harmonic and dynamic elements, dramatization); d) props, scenery, and costumes for different styles and performances which support and enhance the intent of a production."
+                  ]
+                },
+                {
+                  "code": "B5.2.2.3.3",
+                  "description": "Create own performing artworks based on own ideas, knowledge and understanding of artworks that reflect topical issues in Africa",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "demonstrate basic knowledge and skills in the use and application of the elements and principles of performing arts, instruments, equipment and techniques freely in creative and expressive ways to produce own music, dance, drama, poetry etc. based on own ideas and experiences;",
+                    "make own compositions based on reflective memory of current topical physical and social issues in Africa;",
+                    "produce music, dance, drama etc. based on own skills, talents and experience by selecting and using available but suitable and appropriate: a) instruments, elements, resources, equipment available (e.g. xylophone, drums, flutes, bells, shakers, rasp, finger piano, rattles, clappers, castanets, horn, whistles, harp, costumes, props); b) manual/mechanical/electronic production methods/techniques (e.g. voice, gestures, movements, language, improvisation, imitation, adaptation, guided writing skills to communicate feelings, melodic, rhythmic, harmonic and dynamic elements, dramatization); c) props, scenery, and costumes for different styles and performances which support and enhance the intent of a production."
                   ]
                 }
               ]
@@ -208,28 +761,138 @@
           "content_standards": [
             {
               "code": "B5.2.3.4",
-              "description": "Plan displays of performing art portfolios.",
+              "description": "Demonstrate understanding of how to plan a display/presentation of a portfolio of own artworks by identifying, and preparing a venue, selecting and grouping of artworks and inviting target audience for the planned display/performance.",
               "indicators": [
                 {
                   "code": "B5.2.3.4.1",
-                  "description": "Plan a display of own portfolio of performing artworks to educate and share creative experiences of artworks that reflect the history and culture of the people of Africa.",
+                  "description": "Plan a display of own portfolio of performing artworks to educate and share creative experiences of artworks that reflect the history and culture of the people of Africa",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Technology"
+                  ],
                   "exemplars": [
-                    "Organize learners into stage teams (performers, prop managers, stage assistants) and assign roles for a class stage production.",
-                    "Plan simple stage layouts using locally available props, headgear, or costumes representing African heritage."
+                    "watch a short video or live performances (preferably during the circuit, district or regional cultural festival of the cultural education unit of the Ghana Education Service) that reflect the history and culture of the people of Africa;",
+                    "discuss the need for performing compositions of own music, dance, drama, poetry, etc.;",
+                    "develop a roadmap for the performances by: - fixing a date - selecting a venue - inviting an audience",
+                    "brainstorm to agree on a theme for the performance (e.g. The Pride of African Culture);",
+                    "send manual and/or electronic invitations (e.g. letters, postcards, WhatsApp, E-mail, Twitter, Instagram, Facebook, announcements, posters, jingles) to target audience, for example parents, PTA/SMC members, stakeholders, colleague learners);",
+                    "select compositions by considering (e.g. creativity and originality, lyrics, movement patterns, dynamics and relevance of the message to the theme, social and cultural importance);",
+                    "decide on mode and arrangement of performances, e.g. monologue/solo/group, costumes, props, etc.;",
+                    "getting ready: plan the sequence of events, stage/site plan identifying the positions of all facilities (e.g. PA system, lightings, performance zone, entry, exit, changing and makeup rooms/corners), characters, directors, stage managers, audience, health and security personnel);",
+                    "clean and prepare the venue and its environment and make it ready for the performance;",
+                    "plan for post-performance activities such as cleaning, appreciation, evaluation, reporting, etc."
+                  ]
+                },
+                {
+                  "code": "B5.2.3.4.2",
+                  "description": "Plan a display of own portfolio of performing artworks to educate and share creative experiences of artworks that reflect the physical and social environments of some communities of Africa",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Technology"
+                  ],
+                  "exemplars": [
+                    "watch a short video or live performances (preferably during the circuit, district or regional cultural festival of the cultural education unit of the Ghana Education Service) that reflect the physical and social environment of Africa;",
+                    "discuss the need for performing compositions of own music, dance, drama, poetry etc.;",
+                    "develop a roadmap for the performances by: - fixing a date - selecting a venue - inviting an audience",
+                    "brainstorm to agree on a theme for the performance (e.g. Our Continent Africa);",
+                    "send manual and/or electronic invitations (e.g. letters, postcards, WhatsApp, E-mail, Twitter, Instagram, Facebook, announcements, posters, jingles) to target audience, for example parents, PTA/SMC members, stakeholders, colleague learners);",
+                    "select compositions by considering factors such as creativity and originality, lyrics, movement patterns, dynamics and relevance of the message to the theme, social and cultural importance;",
+                    "decide on mode and arrangement of performances, e.g. monologue/solo/group, costumes, props, etc.;",
+                    "getting ready: plan the sequence of events, stage/site plan identifying the positions of all facilities (e.g. PA system, lightings, performance zone, entry, exit, changing and makeup rooms/corners), characters, directors, stage managers, audience, health and security personnel);",
+                    "clean and prepare the venue and its environment and make it ready for the performance.",
+                    "plan for post-performance activities such as cleaning, appreciation, evaluation, reporting, etc."
+                  ]
+                },
+                {
+                  "code": "B5.2.3.4.3",
+                  "description": "Plan a display of own portfolio of performing artworks to educate and share creative experiences of artworks that reflect the topical issues in Africa",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Technology"
+                  ],
+                  "exemplars": [
+                    "watch a short video or live performances (preferably during the circuit, district or regional cultural festival of the cultural education unit of the Ghana Education Service) that reflect the physical and social environments of Africa;",
+                    "discuss the need for performing compositions of own music, dance, drama, poetry etc.;",
+                    "develop a roadmap for the performances by: - fixing a date - selecting a venue - inviting an audience",
+                    "brainstorm to agree on a theme for the performance (e.g. The Future of Africa);",
+                    "send manual and/or electronic invitations (e.g. letters, postcards, WhatsApp, E-mail, Twitter, Instagram, Facebook, announcements, posters, jingles) to target audience, for example parents, PTA/SMC members, stakeholders, colleague learners);",
+                    "select compositions by considering (e.g. creativity and originality, lyrics, movement patterns, dynamics and relevance of the message to the theme, social and cultural importance);",
+                    "decide on mode and arrangement of performances (e.g. monologue/solo/group, costumes, props, etc.);",
+                    "getting ready: plan the sequence of events, stage/site plan identifying the positions of all facilities (e.g. PA system, lightings, performance zone, entry, exit, changing and makeup rooms/corners), characters, directors, stage managers, audience, health and security personnel);",
+                    "clean and prepare the venue and its environment and make it ready for the performance;",
+                    "plan for post-performance activities such as cleaning, appreciation, evaluation, reporting, etc."
                   ]
                 }
               ]
             },
             {
               "code": "B5.2.3.5",
-              "description": "Stage portfolio displays of performing artworks.",
+              "description": "Demonstrate understanding of how to display/present a portfolio of art works that share own knowledge, concepts, ideas and experiences with audience through display/presentation; and using senses/manual/digital applications where necessary, to record for reporting on the events.",
               "indicators": [
                 {
                   "code": "B5.2.3.5.1",
-                  "description": "Stage a display of own portfolio of performing artworks to share creative experiences of compositions that reflect the history and culture of the people of Africa.",
+                  "description": "Stage a display of own portfolio of performing artworks to share creative experiences of compositions that reflect the history and culture of the people of Africa",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
                   "exemplars": [
-                    "Execute a live group performance in front of the class or during a school assembly.",
-                    "Emphasize teamwork, confidence, voice projection, rhythm, and expressive movement during the staging."
+                    "decide on the types and number of compositions to be performed during the event to reflect the history and culture of the people of Africa based on the selected theme, time available and the expected audience;",
+                    "assign individual and group tasks and responsibilities and ensure they are carried out successfully e.g. master of ceremony, ushering and introduction of special guests and other dignitaries to the show (e.g. explaining the concepts/title of the compositions, performances and the theme for the event, recording of comments and suggestions);",
+                    "arrange the sequence of performances to best tell the story of the event from the beginning to the end;",
+                    "follow the programme of the day: opening, performances and closing.",
+                    "prepare template for appreciating, appraising, evaluating and reporting, etc.",
+                    "clean the hall after the performance."
+                  ]
+                },
+                {
+                  "code": "B5.2.3.5.2",
+                  "description": "Stage a display of own portfolio of performing artworks to share creative experiences of compositions that reflect the physical and social environments of some communities in Africa",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "decide on the types and number of compositions to be performed during the event to reflect the physical and social environments of some communities in Africa based on the selected theme, time available and the expected audience;",
+                    "assign individual and group tasks and responsibilities and ensure they are carried out successfully (e.g. master of ceremony, ushering and introduction of special guests and other dignitaries to the show (e.g. explaining the concepts/title of the compositions, performances and the theme for the event, recording of comments and suggestions);",
+                    "arrange the sequence of performances to best tell the story of the event from the beginning to the end;",
+                    "follow the programme of the day: opening, performances and closing. NOTE:",
+                    "prepare template for appreciating, appraising, evaluating and reporting, etc.",
+                    "clean the hall after the performance."
+                  ]
+                },
+                {
+                  "code": "B5.2.3.5.3",
+                  "description": "Stage a display of own portfolio of performing artworks to share own creative experiences of compositions that reflect the topical issues in Africa",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "decide on the types and number of compositions to be performed during the event to reflect current topical issues of much concern in Africa based on the selected theme, time available and the expected audience;",
+                    "assign individual and group tasks and responsibilities and ensure they are carried out successfully (e.g. master of ceremony, ushering and introduction of special guests and other dignitaries to the show by explaining the concepts/title of the compositions, performances and the theme for the event, recording of comments and suggestions);",
+                    "arrange the sequence of performances to best tell the story of the event from the beginning to the end;",
+                    "follow the programme of the day: opening, performances and closing.",
+                    "prepare template for appreciating, appraising, evaluating and reporting, etc.;",
+                    "clean the hall after the performance."
                   ]
                 }
               ]
@@ -238,30 +901,130 @@
         },
         {
           "code": "B5.2.4",
-          "name": "Appreciation and Appraisal",
+          "name": "Appreciating and Appraising",
           "content_standards": [
             {
               "code": "B5.2.4.6",
-              "description": "Develop guidelines for appraising performing artworks.",
+              "description": "Demonstrate understanding of how to analyse, appreciate, appraise/critique and present report on own works and that of others based on established guide for judging artworks (the theme, subject matter, media, techniques, elements and principles of design, social, aesthetic, cultural and functional values), the recordings and reports",
               "indicators": [
                 {
                   "code": "B5.2.4.6.1",
-                  "description": "Develop guidelines for appreciating and appraising own and others' performing artworks that reflect the history and culture of the people of Africa.",
+                  "description": "Develop guidelines for appreciating and appraising own and others’ performing artworks that reflect the history and culture of the people of Africa",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
                   "exemplars": [
-                    "Establish basic criteria for evaluating performance pieces, such as rhythm/pitch accuracy, body movement expression, clarity of voice, stage presence, and teamwork."
+                    "discuss and accept a guide for analysing and appreciating/appraising own and/or others’ compositions and performances on the guide guidelines suggested below;",
+                    "identify the correct vocabulary to use for appreciating and appraising music, dance and drama;",
+                    "agree on what to use the appraisal report for and how to share it;",
+                    "agree on the approach/method (manual/digital) to use in recording/documenting the appraisal process;",
+                    "fix a day/date for the appreciation/appraisal/jury. Suggested guidelines",
+                    "Music: theme, voice production and diction, harmony and blending of parts, interpretation, the elements and knowledge of music.",
+                    "Dance: theme, entrance/exit, movement variation, gestures, creativity, makeup, movement in relation to singing and drumming, costume, props, energy, stage use, stage setting and dynamics",
+                    "Drama: characterisation, makeup, gestures, voice projection, diction, use of space, aesthetics, creativity."
+                  ]
+                },
+                {
+                  "code": "B5.2.4.6.2",
+                  "description": "Develop guidelines for appreciating and appraising own and others’ performing artworks that reflect the physical and social environment of some communities in Africa",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "discuss and accept a guide for analysing and appreciating/appraising own and/or others’ compositions and performances on the guide guidelines suggested below;",
+                    "identify the correct vocabulary to use for appreciating and appraising music, dance and drama;",
+                    "agree on what to use the appraisal report for and how to share it;",
+                    "agree on the approach/method (manual/digital) to use in recording/documenting the appraisal process;",
+                    "fix a day/date for the appreciation/appraisal/jury. Suggested guidelines",
+                    "Music: theme, voice production and diction, harmony and blending of parts, interpretation, the elements and knowledge of music.",
+                    "Dance: theme, entrance/exit, movement variation, gestures, creativity, makeup, movement in relation to singing and drumming, costume, props, energy, stage use, stage setting and dynamics.",
+                    "Drama: characterisation, makeup, gestures, voice projection, diction, use of space, aesthetics, creativity."
+                  ]
+                },
+                {
+                  "code": "B5.2.4.6.3",
+                  "description": "Develop guidelines for appreciating and appraising own and others’ performing artworks that reflect topical issues in Africa",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "discuss and accept a guide for analysing and appreciating/appraising own and/or others’ compositions and performances on the guide guidelines suggested below;",
+                    "identify the correct vocabulary to use for appreciating and appraising music, dance and drama;",
+                    "agree on what to use the appraisal report for and how to share it;",
+                    "agree on the approach/method (manual/digital) to use in recording/documenting the appraisal process;",
+                    "fix a day/date for the appreciation/appraisal/jury. Suggested guidelines",
+                    "Music: theme, voice production and diction, harmony and blending of parts, interpretation, the elements and knowledge of music.",
+                    "Dance: theme, entrance/exit, movement variation, gestures, creativity, makeup, movement in relation to singing and drumming, costume, props, energy, stage use, stage setting and dynamics.",
+                    "Drama: characterisation, makeup, gestures, voice projection, diction, use of space, aesthetics, creativity."
                   ]
                 }
               ]
             },
             {
               "code": "B5.2.4.7",
-              "description": "Analyze and critique performing artworks.",
+              "description": "Demonstrate understanding of how to make informed decisions on displays, presentations, performances, recordings and/or reports based on established guide for judging artworks (the theme, subject matter, media, techniques, elements and principles of design, social, aesthetic, cultural and functional values) for correlation, correction and future modifications",
               "indicators": [
                 {
                   "code": "B5.2.4.7.1",
-                  "description": "Analyse and appreciate own or others' performing artworks and present reports as feedback on compositions that reflect the history and culture of the people of Africa.",
+                  "description": "Analyse and appreciate own or others’ performing artworks and present reports as feedback on compositions that reflect the history and culture of the people of Africa",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
                   "exemplars": [
-                    "Lead a post-performance reflection session where audience members (peers) share oral or written feedback on what touched them and what could be polished for future performances."
+                    "display (photographs/video) of selected performances (own or that of others) that reflect the history and culture of the people of Africa;",
+                    "talk about the performances dispassionately using agreed guidelines;",
+                    "use the outcome of the appreciation/appraisal to modify the product or to produce similar or another composition and performance;",
+                    "record/document the activity and share using an accepted social media by the class/group (e.g. Facebook, Twitter, Instagram, WhatsApp)."
+                  ]
+                },
+                {
+                  "code": "B5.2.4.7.2",
+                  "description": "Analyse and appreciate own or others’ performing artworks and present reports as feedback on compositions that reflect the physical and social environments of some communities in Africa",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "display (photographs/video) of selected performances (own or that of others) that reflect the physical and social environments of some communities in Africa;",
+                    "talk about the performances dispassionately using agreed guidelines;",
+                    "use the outcome of the appreciation/appraisal to modify the product or to produce similar or another composition and performance;",
+                    "record/document the activity and share using an accepted social media by the class/group (e.g. Facebook, Twitter, Instagram, WhatsApp)."
+                  ]
+                },
+                {
+                  "code": "B5.2.4.7.3",
+                  "description": "Analyse and appreciate/appraise own or others’ performing artworks and present reports as feedback on compositions that reflect topical issues in Africa",
+                  "core_competencies": [
+                    "Decision Making",
+                    "Creativity and Innovation",
+                    "Communication",
+                    "Collaboration",
+                    "Digital Literacy"
+                  ],
+                  "exemplars": [
+                    "display (photographs/video) of selected performances (own or that of others) that reflect current topical issues of much concern in Africa;",
+                    "talk about the performances dispassionately using agreed guidelines;",
+                    "use the outcome of the appreciation/appraisal to modify the product or to produce similar or another composition and performance;",
+                    "record/document the activity and share using an accepted social media by the class/group (e.g. Facebook, Twitter, Instagram, WhatsApp)."
                   ]
                 }
               ]

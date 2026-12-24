@@ -319,3 +319,49 @@
     display: table-header-group;
   }
 }
+.template-metadata-completion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border-left: 3px solid var(--learn-accent, #38bdf8);
+  border-radius: 8px;
+  background: var(--learn-accent-soft, rgba(56, 189, 248, 0.12));
+  color: var(--learn-text, #17263a);
+}
+
+.template-metadata-completion strong {
+  display: block;
+  margin-bottom: 2px;
+}
+
+.template-metadata-completion p {
+  margin: 0;
+  color: var(--learn-muted, #61748a);
+  line-height: 1.5;
+}
+
+.template-metadata-completion button {
+  min-height: 44px;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 14px;
+  background: var(--learn-accent, #0879ac);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (max-width: 480px) {
+  .template-metadata-completion {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .template-metadata-completion button {
+    width: 100%;
+  }
+}

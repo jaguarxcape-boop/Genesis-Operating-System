@@ -4,6 +4,7 @@ import RichText from '../RichText.jsx';
 import { formatSheetDate, getConfiguredLessonDuration, normaliseKeyWords, toList, toTextList } from '../planViewUtils';
 import { noteToPlainText, richHtmlToPlainText } from '../richText';
 import CoverageRetryGuidance from './CoverageRetryGuidance';
+import { EditableBlock, EditableDate } from '../components/PlanDocumentControls';
 
 const unique = (values) => {
   const seen = new Set();
@@ -202,6 +203,11 @@ export default function Template1Sheet({
   const weekDate = meta.date_range?.end
     ? formatSheetDate(meta.date_range.end)
     : formatSheetDate(overview.date || planData.created_on || '');
+  const missingTemplateMetadata =
+    !richHtmlToPlainText(editor?.value ? editor.value('lesson_overview.term', meta.term || overview.term || '') : meta.term || overview.term || '').trim() ||
+    !richHtmlToPlainText(editor?.value ? editor.value('lesson_overview.week', String(overview.week || '')) : String(overview.week || '')).trim() ||
+    !richHtmlToPlainText(editor?.value ? editor.value('lesson_overview.date_range_start', meta.date_range?.start || '') : meta.date_range?.start || '').trim() ||
+    !richHtmlToPlainText(editor?.value ? editor.value('lesson_overview.date_range_end', meta.date_range?.end || '') : meta.date_range?.end || '').trim();
   const reference = meta.reference || [meta.curriculum || 'NaCCA 2019 Curriculum', meta.subject, meta.level].filter(Boolean).join(' - ');
 
   return (
@@ -211,12 +217,37 @@ export default function Template1Sheet({
       data-template-id="template_1"
       data-page-orientation="portrait"
     >
+      {missingTemplateMetadata && (
+        <div className="template-metadata-completion no-print" role="status">
+          <div>
+            <strong>Complete the template details</strong>
+            <p>Insert the term, academic week, start date, and end date before exporting or printing.</p>
+          </div>
+          <button type="button" onClick={() => editor?.begin?.()}>
+            Edit template details
+          </button>
+        </div>
+      )}
       <div className="template-1-header">
-        <p className="template-1-term">{termLabel(meta.term || overview.term)}</p>
+        <p className="template-1-term">
+          <EditableBlock
+            editor={editor}
+            path="lesson_overview.term"
+            fallback={meta.term || overview.term || 'TERM: ______'}
+            label="Academic term"
+            paragraphClass="template-1-term"
+          />
+        </p>
         <h1 className="template-1-title">WEEKLY LESSON PLAN - {levelCode(meta.level)}</h1>
         <div className="template-1-week">
           <span>WEEK</span>
-          {renderRich(editor, 'lesson_overview.week', String(overview.week || 1), 'template-1-week-num')}
+          <EditableBlock
+            editor={editor}
+            path="lesson_overview.week"
+            fallback={String(overview.week || '________')}
+            label="Academic week"
+            paragraphClass="template-1-week-num"
+          />
         </div>
       </div>
 
@@ -308,7 +339,22 @@ export default function Template1Sheet({
                     </tr>
                   )}
                   <tr className="template-1-meta-row">
-                    <td colSpan={2} data-docx-fill="FBE4D5"><b>Week Ending:</b> {weekDate || '________'}</td>
+                    <td colSpan={2} data-docx-fill="FBE4D5">
+                      <b>Dates:</b>{' '}
+                      <EditableDate
+                        editor={editor}
+                        path="lesson_overview.date_range_start"
+                        fallback={meta.date_range?.start || ''}
+                        label="Start date"
+                      />
+                      {' to '}
+                      <EditableDate
+                        editor={editor}
+                        path="lesson_overview.date_range_end"
+                        fallback={meta.date_range?.end || ''}
+                        label="End date"
+                      />
+                    </td>
                     <td colSpan={1} data-docx-fill="FBE4D5"><b>Day:</b> {lesson.dayLabel}</td>
                     <td colSpan={3} data-docx-fill="FBE4D5"><b>Subject:</b> {meta.subject || '—'}</td>
                   </tr>

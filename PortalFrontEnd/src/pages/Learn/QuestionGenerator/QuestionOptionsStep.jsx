@@ -7,6 +7,7 @@ import {
   BLOOM_HELP,
   DIFFICULTY_LABELS,
   DIFFICULTY_HELP,
+  VISUAL_MODE_OPTIONS,
   GHANAIAN_LANGUAGE_DIALECTS,
   RESPONSE_TYPE_OPTIONS,
   areQuestionOptionsDefault,
@@ -245,6 +246,8 @@ export default function QuestionOptionsStep({
   bloomValid = true,
   difficulty,
   setDifficulty,
+  visualMode = 'auto',
+  setVisualMode = null,
   subject = '',
   languageDialect = '',
   setLanguageDialect = null,
@@ -283,6 +286,7 @@ export default function QuestionOptionsStep({
     quantity,
     difficulty,
     bloom,
+    visualMode,
     defaultQuestionQuantity,
   });
   const showBloomError = (showQuantityError || bloomTouched) && !bloomValid;
@@ -361,6 +365,58 @@ export default function QuestionOptionsStep({
       )}
     </div>
   );
+
+  const selectedVisualOption =
+    VISUAL_MODE_OPTIONS.find((opt) => opt.value === visualMode) || VISUAL_MODE_OPTIONS[0];
+
+  const renderVisualModeField = () => {
+    if (!setVisualMode) return null;
+    return (
+      <div className="space-y-2.5">
+        <span
+          className="block text-xs font-bold uppercase tracking-wider text-fg-secondary"
+          id="question-visuals-label"
+        >
+          Diagrams &amp; visuals
+        </span>
+        <div
+          id="question-visuals"
+          className="inline-flex flex-wrap gap-1.5 rounded-2xl border-2 border-border-subtle bg-surface-sunken p-1.5"
+          role="radiogroup"
+          aria-labelledby="question-visuals-label"
+          aria-describedby="question-visuals-hint"
+          tabIndex={-1}
+        >
+          {VISUAL_MODE_OPTIONS.map((opt) => {
+            const isSelected = visualMode === opt.value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                role="radio"
+                aria-checked={isSelected}
+                onClick={() => {
+                  setVisualMode(opt.value);
+                  playSelect?.();
+                }}
+                className={cn(
+                  'min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border-2 px-4 py-1.5 text-sm font-bold transition-all active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-accent',
+                  isSelected
+                    ? 'border-accent border-b-[3px] bg-accent text-fg-inverse shadow-sm'
+                    : 'border-transparent text-fg-muted hover:bg-surface-raised hover:text-fg-primary'
+                )}
+              >
+                <span>{opt.label}</span>
+              </button>
+            );
+          })}
+        </div>
+        <small id="question-visuals-hint" className="block text-xs text-fg-muted">
+          {selectedVisualOption.help}
+        </small>
+      </div>
+    );
+  };
 
   const renderDifficultyField = () => (
     <div className="space-y-2.5">
@@ -847,6 +903,7 @@ export default function QuestionOptionsStep({
           <div className="space-y-6">
             {renderDifficultyField()}
             {renderThinkingSkillField()}
+            {renderVisualModeField()}
           </div>
         )}
       </div>

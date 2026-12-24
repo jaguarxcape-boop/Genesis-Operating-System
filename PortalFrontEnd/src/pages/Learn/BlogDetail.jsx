@@ -386,13 +386,13 @@ export default function BlogDetail() {
         {post.tags && post.tags.length > 0 && (
           <div className="blog-tags-container" aria-label="Article tags">
             {post.tags.map((tag) => (
-              <a
+              <Link
                 key={tag.slug}
-                href={`${LEARN_PATHS.BLOG}/?tag=${encodeURIComponent(tag.slug)}`}
+                to={`${LEARN_PATHS.BLOG}?tag=${encodeURIComponent(tag.slug)}`}
                 className="blog-tag-pill"
               >
                 #{tag.name}
-              </a>
+              </Link>
             ))}
           </div>
         )}

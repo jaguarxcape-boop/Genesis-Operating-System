@@ -1336,6 +1336,12 @@ Every question's difficulty field must be exactly "{difficulty}"."""
 					else 'question_generation/learner_visuals.txt'
 				)
 				prompt += '\n' + read_prompt_text(visuals_template)
+				if config.get('visual_mode') == 'more':
+					target_visuals = max(1, round(quantity * 0.45))
+					prompt += (
+						f'\nAim to include clear, accurate diagrams ("visual") in roughly '
+						f'{target_visuals} of the {quantity} questions where the topic supports a visual.'
+					)
 				system_prompt += '\nFor learner practice, the optional visual field described in the request is permitted.'
 			else:
 				prompt += '\nDo not refer to figures, pictures, tables or charts that are not included in the question text.'

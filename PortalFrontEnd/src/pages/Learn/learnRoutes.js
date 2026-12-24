@@ -126,7 +126,7 @@ export const LEARN_ROUTES = Object.freeze([
     path: LEARN_PATHS.AI_COACH,
     label: 'Question generator',
     mobileLabel: 'Questions',
-    title: 'WAEC Question Generator | GenesisOs AI Coach',
+    title: 'Question Generator | GenesisOs AI Coach',
     heading: 'Question Generator',
     description: 'Create curriculum-aligned questions and written-response assessments for your class.',
     robots: 'noindex,follow',

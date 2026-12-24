@@ -331,8 +331,11 @@ function inlineMarkup(value) {
 
 export const EDITABLE_SCALAR_PATHS = [
   'lesson_overview.topic',
+  'lesson_overview.term',
   'lesson_overview.week',
   'lesson_overview.date',
+  'lesson_overview.date_range_start',
+  'lesson_overview.date_range_end',
   'lesson_overview.session_count',
   'phases.phase_1_starter.duration',
   'phases.phase_1_starter.teacher_activities',
