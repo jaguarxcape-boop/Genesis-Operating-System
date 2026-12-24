@@ -17,6 +17,9 @@ const MENSURATION_SHAPES = new Set([
   'cube', 'cuboid', 'cylinder', 'cone', 'triangular_prism', 'sphere',
 ]);
 const ANGLE_VARIANTS = new Set(['straight_line', 'around_point', 'parallel_transversal', 'intersecting']);
+const FUNCTION_X_UNITS = new Set(['degrees', 'radians', 'number']);
+const FUNCTION_CURVE_KINDS = new Set(['sin', 'cos', 'tan', 'quadratic', 'linear']);
+const SHADED_GRID_MODES = new Set(['grid', 'fraction_bars']);
 
 function isValidVennDiagram(visual) {
   const { sets, labels, regions, shaded } = visual;
@@ -65,11 +68,18 @@ function isValidCoordinateGraph(visual) {
   return true;
 }
 
-function isValidTriangleDiagram(visual) {
-  if (!TRIANGLE_VARIANTS.has(visual.variant)) return false;
-  if (visual.right_angle_at != null && !TRIANGLE_VERTICES.has(visual.right_angle_at)) return false;
+function isValidTriangleSubspec(spec, isSecond = false) {
+  if (!isPlainObject(spec)) return false;
+  if (isSecond) {
+    if (spec.variant != null && !TRIANGLE_VARIANTS.has(spec.variant)) return false;
+    if (spec.scale != null && !number(spec.scale, 0.45, 2.0)) return false;
+  } else if (!TRIANGLE_VARIANTS.has(spec.variant)) {
+    return false;
+  }
+  if (spec.right_angle_at != null && !TRIANGLE_VERTICES.has(spec.right_angle_at)) return false;
+  if (spec.show_vertices != null && typeof spec.show_vertices !== 'boolean') return false;
   for (const [key, allowed] of [['vertices', TRIANGLE_VERTICES], ['angles', TRIANGLE_VERTICES], ['sides', TRIANGLE_SIDES]]) {
-    const mapping = visual[key];
+    const mapping = spec[key];
     if (mapping != null) {
       if (!isPlainObject(mapping)) return false;
       for (const [k, v] of Object.entries(mapping)) {
@@ -77,22 +87,40 @@ function isValidTriangleDiagram(visual) {
       }
     }
   }
-  if (!optionalText(visual.height_label, 24)) return false;
-  return Boolean(visual.sides || visual.angles);
+  if (!optionalText(spec.height_label, 24)) return false;
+  return true;
+}
+
+function isValidTriangleDiagram(visual) {
+  if (!isValidTriangleSubspec(visual, false)) return false;
+  if (visual.second_triangle != null && !isValidTriangleSubspec(visual.second_triangle, true)) {
+    return false;
+  }
+  return true;
 }
 
 function isValidMensurationShape(visual) {
-  if (!MENSURATION_SHAPES.has(visual.shape) || !isPlainObject(visual.dimensions)) return false;
-  const entries = Object.entries(visual.dimensions);
-  if (entries.length < 1 || entries.length > 6) return false;
+  if (!MENSURATION_SHAPES.has(visual.shape)) return false;
+  const dims = visual.dimensions == null ? {} : visual.dimensions;
+  if (!isPlainObject(dims)) return false;
+  const entries = Object.entries(dims);
+  if (entries.length > 6) return false;
   if (!entries.every(([k, v]) => text(k, 24) && text(v, 24))) return false;
   if (visual.shaded != null && typeof visual.shaded !== 'boolean') return false;
   return true;
 }
 
+const ANGLE_VARIANT_MAX = {
+  straight_line: 3,
+  around_point: 5,
+  intersecting: 4,
+  parallel_transversal: 4,
+};
+
 function isValidAngleDiagram(visual) {
+  const maxAngles = ANGLE_VARIANT_MAX[visual.variant] ?? 8;
   return ANGLE_VARIANTS.has(visual.variant) && Array.isArray(visual.angles)
-    && visual.angles.length >= 2 && visual.angles.length <= 8
+    && visual.angles.length >= 2 && visual.angles.length <= maxAngles
     && visual.angles.every((angle) => text(angle, 24));
 }
 
@@ -115,11 +143,62 @@ function isValidLineGraph(visual) {
     && number(pt.y, -100000, 100000));
 }
 
+function isValidFunctionGraph(visual) {
+  const xUnit = visual.x_unit ?? 'number';
+  if (!FUNCTION_X_UNITS.has(xUnit)) return false;
+  const xLimit = xUnit === 'degrees' ? 720 : 100;
+  const { x_min: xMin, x_max: xMax, x_step: xStep, y_min: yMin, y_max: yMax, y_step: yStep } = visual;
+  if (!number(xMin, -xLimit, xLimit) || !number(xMax, -xLimit, xLimit) || xMin >= xMax
+    || !number(xStep, 0.0001, xLimit * 2) || (xMax - xMin) / xStep > 16.01) {
+    return false;
+  }
+  if (!number(yMin, -100, 100) || !number(yMax, -100, 100) || yMin >= yMax
+    || !number(yStep, 0.0001, 200) || (yMax - yMin) / yStep > 12.01) {
+    return false;
+  }
+  if (!optionalText(visual.title, 80) || !optionalText(visual.x_label, 24) || !optionalText(visual.y_label, 24)) {
+    return false;
+  }
+  if (visual.show_asymptotes != null && typeof visual.show_asymptotes !== 'boolean') return false;
+  if (!Array.isArray(visual.curves) || visual.curves.length < 1 || visual.curves.length > 3) return false;
+  for (const curve of visual.curves) {
+    if (!isPlainObject(curve) || !FUNCTION_CURVE_KINDS.has(curve.kind)) return false;
+    if (!number(curve.a ?? 1, -50, 50) || !number(curve.b ?? 1, -50, 50)
+      || !number(curve.c ?? 0, -720, 720) || !number(curve.d ?? 0, -100, 100)) {
+      return false;
+    }
+    if (!optionalText(curve.label, 32)) return false;
+    if (curve.dashed != null && typeof curve.dashed !== 'boolean') return false;
+  }
+  if (visual.asymptotes != null) {
+    if (!Array.isArray(visual.asymptotes) || visual.asymptotes.length > 8) return false;
+    if (!visual.asymptotes.every((val) => number(val, xMin, xMax))) return false;
+  }
+  if (visual.points != null) {
+    if (!Array.isArray(visual.points) || visual.points.length > 8) return false;
+    for (const pt of visual.points) {
+      if (!isPlainObject(pt) || !number(pt.x, xMin, xMax) || !number(pt.y, yMin, yMax)
+        || !optionalText(pt.label, 24)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 export function isValidQuestionVisual(visual) {
   if (!isPlainObject(visual) || visual.version !== 1) return false;
   if (visual.type === 'shaded_grid') {
-    return integer(visual.rows, 1, 8) && integer(visual.columns, 1, 8)
-      && integer(visual.shaded, 0, visual.rows * visual.columns);
+    if (!integer(visual.rows, 1, 10) || !integer(visual.columns, 1, 10)) return false;
+    if (visual.mode != null && !SHADED_GRID_MODES.has(visual.mode)) return false;
+    if (visual.shaded_per_row != null) {
+      if (!Array.isArray(visual.shaded_per_row) || visual.shaded_per_row.length !== visual.rows) return false;
+      if (!visual.shaded_per_row.every((v) => integer(v, 0, visual.columns))) return false;
+      const sum = visual.shaded_per_row.reduce((acc, v) => acc + v, 0);
+      if (visual.shaded != null && (!Number.isInteger(visual.shaded) || visual.shaded !== sum)) return false;
+      return true;
+    }
+    return integer(visual.shaded, 0, visual.rows * visual.columns);
   }
   if (visual.type === 'table') {
     return Array.isArray(visual.headers) && visual.headers.length >= 1 && visual.headers.length <= 5
@@ -154,6 +233,7 @@ export function isValidQuestionVisual(visual) {
   if (visual.type === 'angle_diagram') return isValidAngleDiagram(visual);
   if (visual.type === 'pie_chart') return isValidPieChart(visual);
   if (visual.type === 'line_graph') return isValidLineGraph(visual);
+  if (visual.type === 'function_graph') return isValidFunctionGraph(visual);
   return false;
 }
 

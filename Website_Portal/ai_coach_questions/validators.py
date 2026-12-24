@@ -21,6 +21,7 @@ from .ghanaian_language import (
     is_ghanaian_language_subject,
     validate_ghanaian_language_question,
 )
+from .reading_level import HEAVY_REGISTER_WORDS
 
 logger = logging.getLogger(__name__)
 
@@ -87,14 +88,33 @@ class WAECValidationService:
         warnings = []
         breakdown = {}
 
+        reading_level = question_data.get('reading_level')
+        indicator_description = str(question_data.get('indicator_description') or '')
+
         # 1. Structure Validation (15%)
         structure_score, struct_issues = WAECValidationService._validate_structure(
             question_data['question_text'],
             question_data['options'],
-            question_data['correct_answer']
+            question_data['correct_answer'],
+            reading_level=reading_level,
         )
         breakdown['structure'] = structure_score
         issues.extend(struct_issues)
+
+        if reading_level == 'simple':
+            stem = question_data['question_text']
+            stem_words = set(re.findall(r'[a-zA-Z]+', stem.casefold()))
+            indicator_words = set(re.findall(r'[a-zA-Z]+', indicator_description.casefold()))
+            flagged_words = sorted((stem_words & HEAVY_REGISTER_WORDS) - indicator_words)
+            if flagged_words:
+                warnings.append(
+                    f"Simple wording check: consider simpler phrasing for {', '.join(flagged_words[:4])}."
+                )
+            sentences = [s.strip() for s in re.split(r'[.!?]+', stem) if s.strip()]
+            if any(len(s.split()) > 22 for s in sentences):
+                warnings.append(
+                    'Simple wording check: a sentence exceeds 22 words; consider splitting it.'
+                )
 
         # 2. Content Validation (35%)
         content_score, content_issues, content_warnings = WAECValidationService._validate_content(
@@ -197,10 +217,15 @@ class WAECValidationService:
         }
 
     @staticmethod
-    def _validate_structure(question_text: str, options: Dict, correct_answer: str) -> Tuple[Decimal, List[str]]:
+    def _validate_structure(
+        question_text: str,
+        options: Dict,
+        correct_answer: str,
+        reading_level: str = None,
+    ) -> Tuple[Decimal, List[str]]:
         """
         Rule 1: Structure Validation
-        - Stem length (15-40 words)
+        - Stem length (15-40 words, or 6-40 for 'simple' Basic 1-5 wording)
         - Option count (4 for MC, 2 for T/F)
         - Option length variance (< 30 chars)
         - Valid correct answer
@@ -209,9 +234,10 @@ class WAECValidationService:
         score = 100
 
         # Rule 1.1: Stem word count
+        min_words = 6 if reading_level == 'simple' else WAECValidationService.STEM_MIN_WORDS
         word_count = len(question_text.split())
-        if word_count < WAECValidationService.STEM_MIN_WORDS:
-            issues.append(f"Stem too short: {word_count} words (min {WAECValidationService.STEM_MIN_WORDS})")
+        if word_count < min_words:
+            issues.append(f"Stem too short: {word_count} words (min {min_words})")
             score -= 15
         elif word_count > WAECValidationService.STEM_MAX_WORDS:
             issues.append(f"Stem too long: {word_count} words (max {WAECValidationService.STEM_MAX_WORDS})")

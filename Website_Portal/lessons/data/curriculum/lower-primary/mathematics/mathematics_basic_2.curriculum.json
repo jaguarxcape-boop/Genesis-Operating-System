@@ -29,7 +29,11 @@
                     "Count by 2s, 5s or 10s, to answer “how many?” questions about as many as 100 or 1000 objects",
                     "Represent the number of objects in a group with a written numeral to 1000",
                     "Estimate the number of objects in a group of up to 1000 describe the estimation strategy used; Select an appropriate estimate among all those given and justify the choice"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B2.1.1.1.2",
@@ -43,7 +47,13 @@
                   ],
                   "exemplars": [
                     "Display a number chart with numbers between 0 and 100 and have learners identify numbers in different positions around a given number. Put learners in convenient groups and give each group a number grid and have them identify numbers in different positions around a chosen number. For example, choose 18 and identify numbers above, below, to the right or to the left etc. 24 48 75 12 16 18 86 40 115 259 134 529 203 325 719 686 685 915 982 827"
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "table"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Locate numbers in a structured number chart/grid."
                 },
                 {
                   "code": "B2.1.1.1.3",
@@ -54,7 +64,11 @@
                   "exemplars": [
                     "Have learners use their feet, strides, arms, hand-span and referent materials such as sticks or threads to find how long a table, window and door frames etc., by counting the number of times their feet, hand-span and referent materials is able to do this",
                     "Have learners use empty container such as bottles, cups etc. to determine the capacity of other bigger containers by counting to find how much (the number of times) the bottles, cups etc. is able to do this"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B2.1.1.1.4",
@@ -69,7 +83,11 @@
                   "exemplars": [
                     "Develop a conceptual understanding of place value of whole numbers between 0 and 1000 by: - explain and show- with bundles of 10s and 1s and a tens frame - the meaning of each digit in a 2-digit number (when the two digits are different, as well as when the two digits are the same) and representing the number in a tens frame Tens Frame Hundred Tens Ones (Use other possible representations of place value which include manipulatives such as threaded 100s, 10s, and loose bottle caps; and multi-base ten material (units, flats and squares) with numeral cards - decompose or partition numbers to 1000 into hundreds, tens and ones (e.g.: 153 = 100 + 50 + 3, or 153 = 100 + 53) - explain why the value of a digit depends upon its placement within a numeral. - read a number by indicating the value of each digit (i.e., reading 43 as forty-three and not four three.",
                     "Partition or decompose numbers to 100 and then to 1000 into equivalent expressions (e.g.: 47 = 20 + 20 + 7, or 30 + 10 + 7, etc.)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B2.1.1.1.5",
@@ -83,7 +101,11 @@
                   ],
                   "exemplars": [
                     "Demonstrate an understanding of how place value determines the relative size of numbers up to 1000 by: describing the relative size of two or more numbers (i.e., saying whether one number is a little or a lot bigger or smaller than another and justifying the answer) E.g.2 Represent and describe numbers to 1000 in equivalent ways (e.g., 147 is 3 less than 150, is 7 more than 140, is almost half of 300, is a little larger than 145 but a lot larger than 15, etc.)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B2.1.1.1.6",
@@ -100,7 +122,11 @@
                     "Put a small group of numbers in increasing or decreasing order and justify the order using place value",
                     "Identify the missing numbers in a section of number line from 1 to 100 or in a hundreds chart and justifying the answer using place value",
                     "Solve word problems that involve comparing quantities up to 100 (i.e., Ahmed has 23 chickens. Amina has 46. What can you say?)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 }
               ]
             },
@@ -123,7 +149,11 @@
                     "Explain why the difference or sum is the same as the initial number when 0 is added or subtracted from a number (e.g., why 27 + 0 = 27 or 55 – 0 = 55)",
                     "Match a word problem to a missing addend (e.g.,3 4 + ___ = 57), missing subtrahend1 (e.g. 27 - __ = 24) or missing minuend (__ - 54 = 63) statement",
                     "Create an addition or subtraction number sentence and word problem for a number up to 100 (i.e., given the solution 53, create an addition or subtraction sentence with an answer of 53 and a corresponding word problem)."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 }
               ]
             },
@@ -143,7 +173,11 @@
                   ],
                   "exemplars": [
                     "Explaining that that' “≠” means “not the same as” or “not equal to” - Constructing and drawing two sets that are not equal, explaining why they are not equal and recording the relationship using the symbol ≠ (e.g., ≠ ); Changing two given sets, equal in size, to create sets that are not equal (e.g., change = to ≠ ), explain the changes made and why"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 }
               ]
             },
@@ -163,7 +197,11 @@
                   ],
                   "exemplars": [
                     "Demonstrate fluency with addition and subtraction-related relationships by:  Quickly naming numbers that are 1, 2, or 10 more or less than a number between 1 and 100, or 5 more than a number that is a multiple of 5  Quickly Identifying the double of a number between 1 and 12  Add and subtract combinations to 10 quickly and accurately. -"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 }
               ]
             },
@@ -183,7 +221,11 @@
                   ],
                   "exemplars": [
                     "Use objects (groups of tens and ones) or drawings to model addition and subtraction of 1 and 2 digit numbers (with answers within 100), with and without regrouping) and record the process symbolically, using an addition or subtraction frame. Addition Frame Subtraction Frame Tens Ones Tens Ones + -"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B2.1.2.4.2",
@@ -194,7 +236,11 @@
                   ],
                   "exemplars": [
                     "Decompose a number into easier numbers to add and doing partial sums- Decomposing one number into easier numbers to add E.g., when adding 28 + 47, record think 20 + 40 + 8 + 7, which is the same as 60 + 15 which is the same as 75"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B2.1.2.4.3",
@@ -206,7 +252,11 @@
                     "Yaw has 32 books. Aisha added 13 more books to Yaw’s books. How many books do they have altogether?",
                     "Mr. Haruna gave 45 books to Yaa’ She gave 11 of the books to her sister. How many books are left?",
                     "Araba needs 8 Ghana cedis to buy exercise books. She has only 5 Ghana cedis. How much money does she need in order to buy the books?"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 }
               ]
             }
@@ -235,7 +285,13 @@
                     "Use concrete objects to explain the fraction one-fourth as the quantity obtained by taking 1 part when a whole object is partitioned into four equal parts.",
                     "Use pictorial representations to explain the fraction one- fourth as the quantity obtained by taking 1 part when a whole object is partitioned into four equal parts.",
                     "Use pictorial representations to help learners sort fractions into those that are halves and those that are one-fourths."
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "shaded_grid"
+                  ],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Understand halves and quarters using shaded visual parts."
                 },
                 {
                   "code": "B2.1.3.1.2",
@@ -250,7 +306,13 @@
                   "exemplars": [
                     "Show several fourths of concrete objects (or card cut outs) and have them count them in fourths (using the language one-fourth, two- fourths, three-fourths, etc.)",
                     "Show learners several pictorial representations of fourths and have them count (using the language one-fourth, two-fourths, three-fourths, etc.)"
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "shaded_grid"
+                  ],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Count in halves and quarters using pictorial fraction models."
                 },
                 {
                   "code": "B2.1.3.1.3",
@@ -260,7 +322,13 @@
                   ],
                   "exemplars": [
                     "Show learners several pictorial representations (or card cut outs) of halves, fourths and wholes and ask them to state the relationship between (i) a whole and one-half; (ii) a whole and one-fourth, and (iii) one- half and one-fourth."
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "shaded_grid"
+                  ],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Count halves and quarters making a whole using shaded grids."
                 }
               ]
             }
@@ -288,7 +356,11 @@
                     "Display the Ghanaian cedi (coins and notes) currently being used for transaction in Ghana and initiate discussion on the need for monetary transaction. Learners touch feel and say the features of each coin",
                     "Introduce the notes (i.e. 1 cedi, 2 cedis, 5 cedis 10 cedis etc.) in turns and have learners examine and talk about its features",
                     "State the relationship between ¢2 and ¢10; ¢5 and ¢10; ¢2 and ¢20; ¢5 and ¢20, ¢10 and ¢50"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 }
               ]
             }
@@ -322,7 +394,11 @@
                   "exemplars": [
                     "Identify the pattern rule used to create a pattern that increases or decreases by 2, 5 or 10. (i.e. in the pattern 2, 4, 6, 8 ,… - the rule is “add 2 or jump by 2) and extend the pattern for the next 2 or 3 terms.",
                     "Identify errors or omissions in increasing or decreasing patterns (e.g. 5, 10, 20, 25, 30…) and explain the reasoning and strategy used to identify the pattern."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "B2.2.1.1.2",
@@ -338,7 +414,11 @@
                   "exemplars": [
                     "Find the missing terms in the following: - 9, 1, 3, 5, 9, 1, 3, 5, ___ ; ___ - 2, 4, 6, 8, 10, ___ ; ___, - 5, 10, 15, 20___ , ___ ; or - 54, 55, 56, 57, ___ , ___ .",
                     "Identify and describe the rules for the following patterns - 2, 4, 6, 8, 10, … (the rule is “add two”) - 5, 10, 15, 20, … - 20, 18, 16, 14, …"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 }
               ]
             }
@@ -372,7 +452,13 @@
                     "Recognise and name 3D objects having specific features or attributes (number of equal faces, types of faces, number of corners, etc.)",
                     "Sort a collection of 3D objects by 1 or 2 features and explain the sorting rule use",
                     "Identify examples of these 3D objects in the classroom and community"
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "mensuration_shape"
+                  ],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Explicit rule for Basic 2 Geometry & Measurement (2D shapes): diagrams must remain strictly unlabeled with no measurements or letter labels."
                 },
                 {
                   "code": "B2.3.1.1.2",
@@ -388,7 +474,15 @@
                     "Recognize, draw and name 2D shapes having specific features or attributes (for example a given number of angles or edges/sides",
                     "Sort a collection of 2D shapes by 1 or 2 features or attributes and explain the sorting rule used",
                     "Identify examples of these 2D shapes in the classroom and community. For example, take learners on a tour around the classroom and the school compound. Point out items to them and encourage them to name the 2D shape in the items"
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "angle_diagram",
+                    "triangle_diagram",
+                    "mensuration_shape"
+                  ],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Explicit rule for Basic 2 Geometry & Measurement (2D shapes): diagrams must remain strictly unlabeled with no measurements or letter labels."
                 },
                 {
                   "code": "B2.3.1.1.3",
@@ -404,7 +498,13 @@
                     "Identify the 2D faces of a given 3D object",
                     "Identify 3D objects in the environment that have parts similar to a given 2D shape (find the parts of a can or bucket that are similar to a circle)",
                     "learners identify the number of sides, faces and vertices of 2D plane figures E.g. 4 learners draw 2D shapes with given sides or vertices"
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "mensuration_shape"
+                  ],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Explicit rule for Basic 2 Geometry & Measurement (2D shapes): diagrams must remain strictly unlabeled with no measurements or letter labels."
                 }
               ]
             }
@@ -430,7 +530,11 @@
                   ],
                   "exemplars": [
                     "Put sticks of equal length in different places and directions and ask learners to identify the longest; viz. which stick in the figure is longest? Then ask them to pick the sticks and put them side by side to see if they have equal length."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conservation of length regardless of orientation/placement; conceptual word scenario."
                 }
               ]
             },
@@ -451,7 +555,11 @@
                   "exemplars": [
                     "Identifying which of two non-standard units would be a better choice for measuring the length, capacity or mass of an object. (E.g. Put a table (see example) of lengths to be measured and object to be used to measure (thumb width, paper clips, pencil lengths, etc.), estimates, and actual measures. Have learners copy table in their exercise book, record their personal estimates and then work with a partner to measure and record the actual measurements. As learners work, go around the classroom to ensure they are using appropriate procedures for Item Non-standard unit Estimated length Actual lengt Math textbook thumb widths or bottle caps Math textbook pencil lengths or match sticks Desk hand widths Desk pencil lengths or match sticks measuring)",
                     "Explain why the number of non-standard units an object measures varies depending upon the size of the non-standard unit used (example: why the measuring lengths using paperclips results in a higher number than measuring lengths with pencils)."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Measuring with non-standard units (hand spans, cups, footsteps); conceptual text."
                 }
               ]
             }
@@ -477,7 +585,11 @@
                   ],
                   "exemplars": [
                     "Learners bring together several collection of objects in their environment and compare (directly and indirectly) using words such as smaller, smallest, longer, longest, bigger, biggest, heavier, heaviest etc."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Comparing three or more everyday items; word problem."
                 }
               ]
             },
@@ -497,7 +609,11 @@
                   ],
                   "exemplars": [
                     "Using the calendar to do the following:"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Reading calendar facts (days in a week, months in a year); text/arithmetic."
                 },
                 {
                   "code": "B2.3.3.3.2",
@@ -513,7 +629,11 @@
                     "Ask learners to tell how much time (in terms of arbitrary unit timers 30 days has September, April, June, and November. All the rest have 31, Except for February alone, which has 28 days clear, and 29 in each leap year. like claps, water timers, etc.) it would take to - walk round the classroom - to sing a song - to eat one banana",
                     "Ask learners to tell describe events that take an hour or more or less than an hour.",
                     "Ask learners to watch the clock each hour and note how long they stay in school each day."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Arbitrary units and hours for event duration; text/word problem."
                 }
               ]
             },
@@ -530,7 +650,11 @@
                   "exemplars": [
                     "Mark a learner’s height on the wall and ask 4 learners to use their hands pan to measure the height. On the basis of the different measures that would be obtained, get learners to establish the need for use of standard units",
                     "Estimate the measure in non-standard units, and then comparing the estimate with the actual measure. E.g. Bring two learners of different heights to the front of the class, take their height and compare."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Why standard units of length are needed; conceptual text."
                 }
               ]
             }
@@ -562,7 +686,14 @@
                   "exemplars": [
                     "“What is our favourite food or colour or sport?”",
                     "Answer and/or pose questions, and justify the answers, based on the organized data"
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "table",
+                    "bar_chart"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Tallies, checkmarks, charts, and lists organized in tables."
                 }
               ]
             },
@@ -582,7 +713,14 @@
                   ],
                   "exemplars": [
                     "Using a one-to-one correspondence solve simple problems (how many altogether, comparing, or take apart problems) on concrete graphs or pictographs."
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "bar_chart",
+                    "table"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Concrete graphs and pictographs representing collected data."
                 }
               ]
             }

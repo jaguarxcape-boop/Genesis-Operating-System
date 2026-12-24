@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { AlertCircle, Check, ChevronRight, LoaderCircle, RefreshCw } from 'lucide-react';
+import { AlertCircle, Check, ChevronRight, LineChart, LoaderCircle, RefreshCw, Shapes, Table2 } from 'lucide-react';
+import { getIndicatorVisualTag } from './constants';
 import { smartScrollTo } from '../../../utils/scrollUtils';
 import { indicatorIdsForStrand, indicatorIdsForSubStrand } from '../questionCoverage';
 import { Button } from '../../../components/ui/Button';
@@ -938,22 +939,39 @@ export default function MockCurriculumPicker({
                                   className="space-y-1 pl-6"
                                   aria-label={`Indicators for content standard ${std.code}`}
                                 >
-                                  {(std.indicators || []).map((ind) => (
-                                    <li key={ind.id} className="flex items-start gap-2 text-xs">
-                                      <BulkHierarchyToggle
-                                        ids={[ind.id]}
-                                        label={`Select indicator ${ind.code} ${ind.description}`}
-                                        selectedIds={draftSelectionSet}
-                                        onToggle={toggleDraftSelection}
-                                        showCount={false}
-                                      >
-                                        <strong className="font-mono text-fg-primary">
-                                          {ind.code}
-                                        </strong>
-                                      </BulkHierarchyToggle>
-                                      <span className="text-fg-muted">{ind.description}</span>
-                                    </li>
-                                  ))}
+                                  {(std.indicators || []).map((ind) => {
+                                    const visualTag = getIndicatorVisualTag(ind);
+                                    const VisualIcon = visualTag?.kind === 'table'
+                                      ? Table2
+                                      : visualTag?.kind === 'chart'
+                                      ? LineChart
+                                      : Shapes;
+                                    return (
+                                      <li key={ind.id} className="flex flex-wrap items-start gap-2 text-xs">
+                                        <BulkHierarchyToggle
+                                          ids={[ind.id]}
+                                          label={`Select indicator ${ind.code} ${ind.description}`}
+                                          selectedIds={draftSelectionSet}
+                                          onToggle={toggleDraftSelection}
+                                          showCount={false}
+                                        >
+                                          <strong className="font-mono text-fg-primary">
+                                            {ind.code}
+                                          </strong>
+                                        </BulkHierarchyToggle>
+                                        {visualTag && (
+                                          <span
+                                            title={visualTag.title}
+                                            className="inline-flex items-center gap-1 rounded-full border border-border-subtle bg-surface-sunken px-2 py-0.5 text-[10px] font-medium text-fg-muted"
+                                          >
+                                            <VisualIcon className="h-3 w-3 shrink-0" aria-hidden="true" />
+                                            <span>{visualTag.label}</span>
+                                          </span>
+                                        )}
+                                        <span className="text-fg-muted">{ind.description}</span>
+                                      </li>
+                                    );
+                                  })}
                                 </ul>
                               </li>
                             ))}

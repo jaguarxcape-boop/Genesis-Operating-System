@@ -285,6 +285,10 @@ class CurriculumTreeView(APIView):
                             "nb_alerts": ind.nb_alerts,
                             "projects": ind.projects,
                             "assessment": ind.assessment,
+                            "needs_diagram": ind.needs_diagram,
+                            "diagram_types": ind.diagram_types or [],
+                            "allow_diagram_labels": ind.allow_diagram_labels,
+                            "diagram_note": ind.diagram_note or "",
                         })
                     sub_node["content_standards"].append(cs_node)
                 strand_node["sub_strands"].append(sub_node)
@@ -356,7 +360,7 @@ class CurriculumSearchIndexView(APIView):
         from django.core.cache import cache
         from django.http import JsonResponse
 
-        cache_key = 'curriculum_search_index_v3'
+        cache_key = 'curriculum_search_index_v4'
         cached_data = cache.get(cache_key)
         if cached_data:
             response = JsonResponse(cached_data, safe=False)
@@ -384,6 +388,9 @@ class CurriculumSearchIndexView(APIView):
                 'id',
                 'code',
                 'description',
+                'needs_diagram',
+                'diagram_types',
+                'diagram_note',
                 'content_standard__description',
                 'content_standard__sub_strand__name',
                 'content_standard__sub_strand__strand__name',
@@ -418,6 +425,9 @@ class CurriculumSearchIndexView(APIView):
                 ],
                 'programme': prog_names[0] if len(prog_names) == 1 else None,
                 'programmes': prog_names,
+                'needs_diagram': ind['needs_diagram'],
+                'diagram_types': ind['diagram_types'] or [],
+                'diagram_note': ind['diagram_note'] or '',
             })
 
         payload = {

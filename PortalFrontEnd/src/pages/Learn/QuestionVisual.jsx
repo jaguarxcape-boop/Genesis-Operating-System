@@ -8,6 +8,7 @@ import MensurationShapeVisual from './visuals/MensurationShapeVisual';
 import AngleDiagramVisual from './visuals/AngleDiagramVisual';
 import PieChartVisual from './visuals/PieChartVisual';
 import LineGraphVisual from './visuals/LineGraphVisual';
+import FunctionGraphVisual from './visuals/FunctionGraphVisual';
 import './QuestionVisual.css';
 
 export default function QuestionVisual({ visual }) {
@@ -20,15 +21,69 @@ export default function QuestionVisual({ visual }) {
   if (visual.type === 'angle_diagram') return <AngleDiagramVisual visual={visual} />;
   if (visual.type === 'pie_chart') return <PieChartVisual visual={visual} />;
   if (visual.type === 'line_graph') return <LineGraphVisual visual={visual} />;
+  if (visual.type === 'function_graph') return <FunctionGraphVisual visual={visual} />;
 
   if (visual.type === 'shaded_grid') {
+    const isFractionBars = visual.mode === 'fraction_bars' || Array.isArray(visual.shaded_per_row);
+    if (isFractionBars) {
+      const rowCounts = Array.isArray(visual.shaded_per_row)
+        ? visual.shaded_per_row
+        : Array.from({ length: visual.rows }, (_, r) =>
+            Math.max(0, Math.min(visual.columns, visual.shaded - r * visual.columns))
+          );
+      const cellW = visual.columns > 8 ? 30 : 38;
+      const barH = 34;
+      const barGap = 14;
+      const pad = 4;
+      const svgW = visual.columns * cellW + pad * 2;
+      const svgH = visual.rows * barH + Math.max(0, visual.rows - 1) * barGap + pad * 2;
+      return (
+        <figure className="question-visual">
+          <svg
+            className="question-visual-grid question-visual-grid--bars"
+            viewBox={`0 0 ${svgW} ${svgH}`}
+            aria-hidden="true"
+          >
+            {rowCounts.map((count, r) => {
+              const y = pad + r * (barH + barGap);
+              return (
+                <g key={r}>
+                  {Array.from({ length: visual.columns }, (_, c) => (
+                    <rect
+                      key={c}
+                      x={pad + c * cellW}
+                      y={y}
+                      width={cellW}
+                      height={barH}
+                      className={c < count ? 'is-shaded' : ''}
+                    />
+                  ))}
+                  <rect
+                    className="qv-bar-outline"
+                    x={pad}
+                    y={y}
+                    width={visual.columns * cellW}
+                    height={barH}
+                  />
+                </g>
+              );
+            })}
+          </svg>
+          <figcaption>
+            {visual.rows} separate {visual.rows === 1 ? 'bar' : 'bars'}, each divided into {visual.columns} equal parts.
+          </figcaption>
+        </figure>
+      );
+    }
+
     const total = visual.rows * visual.columns;
+    const cellSize = Math.max(visual.rows, visual.columns) > 8 ? 30 : 40;
     return (
       <figure className="question-visual">
-        <svg className="question-visual-grid" viewBox={`0 0 ${visual.columns * 40} ${visual.rows * 40}`} aria-hidden="true">
+        <svg className="question-visual-grid" viewBox={`0 0 ${visual.columns * cellSize} ${visual.rows * cellSize}`} aria-hidden="true">
           {Array.from({ length: total }, (_, index) => (
-            <rect key={index} x={(index % visual.columns) * 40} y={Math.floor(index / visual.columns) * 40}
-              width="40" height="40" className={index < visual.shaded ? 'is-shaded' : ''} />
+            <rect key={index} x={(index % visual.columns) * cellSize} y={Math.floor(index / visual.columns) * cellSize}
+              width={cellSize} height={cellSize} className={index < visual.shaded ? 'is-shaded' : ''} />
           ))}
         </svg>
         <figcaption>A rectangle divided into {visual.rows} {visual.rows === 1 ? 'row' : 'rows'} and {visual.columns} {visual.columns === 1 ? 'column' : 'columns'}.</figcaption>

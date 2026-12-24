@@ -65,7 +65,8 @@ safe_register(CurriculumContentStandard, CurriculumContentStandardAdmin)
 
 
 class CurriculumIndicatorAdmin(admin.ModelAdmin):
-    list_display = ('code', 'description_preview', 'content_standard')
+    list_display = ('code', 'description_preview', 'content_standard', 'needs_diagram')
+    list_filter = ('needs_diagram',)
     search_fields = ('code', 'description')
 
     def description_preview(self, obj):

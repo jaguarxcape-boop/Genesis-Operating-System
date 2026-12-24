@@ -29,7 +29,11 @@
                     "Use multiples of 10s, 50s, 100s and 200s to represent numbers in multiples of ways (make sure each figure is used) i. 5,560 = 20×200 + 10×100 +11×50 + 1×10; or = 15×200 + 20×100 +10×50 + 6×10; etc"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B7.1.1.1.3",
@@ -45,7 +49,11 @@
                     "Express whole numbers to significant figures (i) 857386321  five significant figures  four significant figures  three significant figures, etc"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B7.1.1.1.4",
@@ -58,7 +66,11 @@
                     "Round (off, up and down) decimals to the nearest tenths, hundredths, thousandths……. i. Round 486.3685 as indicated in the table below Number Round to the nearest tenths Round to the nearest hundredths Round to the nearest thousandths 486.3685 486.4 486.37 486.369 0.0605368 0.1 0.06 0.061 ii. Round 78.4604783 as indicated in the table below Round up Round off Round down nearest tenths 78.5 78.5 78.4 nearest hundredths 78.47 78.46 78.46 nearest thousandths 78.461 78.460 78.460"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B7.1.1.1.5",
@@ -75,7 +87,11 @@
                     "Express decimal numbers to a given number of decimal places (i) 745.9674 correct to -three decimal places -two decimal places one decimal place iii. Musa measured the length of his teacher’s table and corrected his measurement to 2 decimal places as 0.76m. State the possible actual readings Musa might have obtained. iv. Investigate similar problems on significant figures"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 }
               ]
             },
@@ -107,7 +123,11 @@
                     "Find the product of a given decimal number when it is multiplied by 10, 100, 1000, 10 , 100, 1000, etc. i. 105.25 × 1000 ii. 105.25 ×"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B7.1.2.1.2",
@@ -122,7 +142,11 @@
                     "Apply the distributive property to determine the product of two given numbers i. 7 x 15, think 7 × (10 + 5) = 70 + 35 = 105 ii. 18 × 6, think (20 − 2) × 6 = (20 × 6)–(6 × 2) = 120 −12 = 108"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B7.1.2.1.3",
@@ -137,7 +161,11 @@
                     "Play mental mathematics games: Find the cost of three 5 kg bags of rice at ₵2 per kg. i. What is the cost of 1 dozen of eggs at 80 pesewas each? ii. 8 x 99. iii. 28 x 25. iv. How many 21cm pieces can I cut off a string one metre long? v. What fraction of a litre is 250ml? vi. The area of a square board is 81 cm2. What is its perimeter? vii. Two angles of a triangle add up to 98o. What is the size of the third angle? viii. How many minutes are there from 10.15 a.m. to noon? ix. What is 60 pesewas as a decimal of ₵2.40?"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 }
               ]
             },
@@ -156,7 +184,11 @@
                     "Use partitioning (or expanded form) and place value system to add and subtract whole and decimal numbers. i) Add 785 and 9,342 785 = 700+80+5 + 9,342 = 9000+300+40+2 10,127 = 9000+1000+120+7 iii) Subtract 7.85 from 93.6 93.60 = 90 + 3+ 10 + 100- --- − 7.85 = 7+ 10+ 85.75 = 80 + 5 + 100---- ii) Add 327.6 and 54.13 327.60 = 300 + 20 + 7 + 10 + 100--- - + 54.13 = 50 + 4 + 110+ 3100 381.73 = 300+ 70+ 11+ 710+ 3100"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B7.1.2.2.2",
@@ -171,7 +203,11 @@
                     "Multiply whole numbers using the vertical place value method or lattice method: i. Place value method: 345 x 27 = x27 2,415 + 6,900 9,315 Lattice method: Draw a 2 by 3 lattice for solving 345 × 27"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B7.1.2.2.3",
@@ -185,7 +221,11 @@
                     "Solve word problems. (i) A group of two hundred and fifteen men and seven hundred and eighty-four women went to watch a musical concert. An amount of GH₵25 was collected at the gate from each person. How much money was collected all together?"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 }
               ]
             },
@@ -206,7 +246,11 @@
                     "Explain the features of the power 23 The 2 in 23 is the base, while the 3 in 23 is the exponent or index"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B7.1.2.3.2",
@@ -219,7 +263,11 @@
                     "i. 32 = 2×2×2×2×2 . = 25 ii. 81 = 3×3×3×3 = 34 iii. 49 = 7×7 = 72 iv. 16 × 27 = 2×2×2×2 × 3×3×3 = 24 × 33"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B7.1.2.3.3",
@@ -232,7 +280,11 @@
                     "Verify why the value of any natural number with exponent zero is 1. Verification:. 𝑥𝑥 𝑥𝑥 = 1, but from indices, 𝑥𝑥 𝑥𝑥 = 𝑥𝑥0 , hence 𝑥𝑥0 = 1 for any natural number Thus: if we have 4, the result is 1. This can also be done using powers of numbers. That is, 4 = 22 ÷ 22 = 22−2 = 20 = 1. Therefore, any natural number with an exponent of 0 is 1. Also, if we have 27, the result is 1. This can also be done using powers of numbers. That is, 27 = 33 ÷ 33 = 33−3 = 30 = 1. Therefore, any natural number with an exponent of 0 is 1"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B7.1.2.3.4",
@@ -245,7 +297,11 @@
                     "i. 53 = 5×5×5 = 25 × 5 = 125 ii. 34 = 3×3×3×3 = 9 × 9 = 81 iii. 63 = 6×6×6 = 36 × 6 = 216 𝐢𝐢𝐢𝐢. 𝟐𝟐𝟓𝟓 = 𝟐𝟐×𝟐𝟐×𝟐𝟐×𝟐𝟐×𝟐𝟐 = 𝟑𝟑𝟐𝟐"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B7.1.2.3.5",
@@ -260,7 +316,11 @@
                     "HCF Real life example: Akweley has two pieces of paper. One piece is 24 cm wide and the other piece is 30 cm wide. She wants to cut both pieces into strips of equal width that are as wide as possible. How wide should she cut the strips? Answer: This problem can be solved using H.C.F. because we are cutting or “dividing” the strips of cloth into smaller pieces (Factor) of 24 and 30 (Common) and we are looking for the widest possible strips (Highest). So, H.C.F. of 24 and 30 is 6 So we can say that Akweley should cut each piece to be 18 cm wide"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 }
               ]
             }
@@ -287,7 +347,11 @@
                     "Work out common, and decimal fractions and percent equivalences of given benchmark fractions to complete a table. Common 110 A 14 13 B C 23 Percent 10% 20% D E 50% F G Decimal 0.1 H I J K 0.4 L"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B7.1.3.1.2",
@@ -304,7 +368,11 @@
                     "Compare and order common and decimal fractions and percent, and express them in one form (i.e. either common, decimal or percent). For instance, to order 0.832, 8and 38% from least to largest; we have 0.832 = 1000 = 83.2%, → 8 = 1000 = 37.5%, 38% = 100 = 0.38%, Hence the order from least to the largest is 8 , 38% and 0.832"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 }
               ]
             },
@@ -325,7 +393,11 @@
                     "To subtract mixed fractions, i.e. 2 5-1 3, we first subtract the whole numbers and then subtract the fractions; i.e. (2 – 1) + 5 − 3 = 1 12 −10 = 1 15. Alternatively, we may change the mixed fractions to improper fractions first"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B7.1.3.2.2",
@@ -339,7 +411,11 @@
                     "Solve word problems involving addition or subtraction of fractions. i. 3 3 feet are cut off a board that is 12 4 feet long. How long is the remaining part of the board? ii. The Musa family decided to hike to a waterfall, approximately 8⅝ kilometres away. After an hour the lake was still 5⅓ kilometres away. How far did the group hike so far? iii. If you add 2 fractions and the sum is greater than ½, what can you say about the fractions"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 }
               ]
             },
@@ -361,7 +437,11 @@
                     "To multiply a fraction by a fraction, the multiplication is read as ‘of’. For instance, 3× 2 means 3 of 2 or i.e. 3 × 2 = 2 ×1 3 ×2 = 6 = 3. The product can be obtained by (i) changing all into common fraction; (ii) multiplying all numerators and denominators; (iii) simplifying the results. [Note: (ii) and (iii) can be alternated] Find (i) 3× 5(ii) 8×"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B7.1.3.3.2",
@@ -376,7 +456,11 @@
                     "The graph shows the ages of learners in a Primary 5 class. (i) Approximately, what fraction of the learners are 10 years old? (ii) How many learners are 11 years old if there are 32 learners in the class?"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B7.1.3.3.3",
@@ -389,7 +473,11 @@
                     "To divide a whole number by a fraction, the division means ‘how many times the fraction goes into the whole number’ or the product of the fraction and which number makes 3? For instance, 3 ÷ 4means how many 4 s can be obtained in 3, or 3 = 4 × 𝑤𝑤ℎ𝑎𝑎𝑎𝑎? The quotient can be obtained by multiplying both dividend by divisor the reciprocal of the divisor. For 3 ÷ 4 , the reciprocal of the divisor is 1 , hence 3 ÷ 4→(3 × 1) ÷ ( 4 × 1) = 12, and for 4 ÷ 3, the reciprocal of the divisor is 3, hence 4 ÷ 3→( 3 × 4) ÷ (3 × 3) = Divide: 1. 5 ÷1 2. 8 ÷"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B7.1.3.3.4",
@@ -404,7 +492,11 @@
                     "The graph shows the ages of learners in a Primary 5 class. How many learners are in the class if there are twelve 10-year-old learners in the class?"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 }
               ]
             }
@@ -432,7 +524,11 @@
                     "Describe quantities with ratio language. i. The ratio of Musa to Alhasan’s age is 1:2. If Alhasan is 50 years old and his son, Musa is 25 years old, we can say that • Alhasan is twice as old as his son. • Musa is half the age of his father"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B7.1.4.1.2",
@@ -447,7 +543,11 @@
                     "Use tables/diagrams to explain the concept of rate that compares two different quantities measured in different units. i. The table shows the weight and cost of meat at Salaga Market. If 3kg of meat costs GH₵ 60, use the information to complete the table. Meat (kg) 2 3 5 12 Cost (GH₵) 60"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B7.1.4.1.3",
@@ -460,7 +560,13 @@
                     "Kafui, Adoley and Jantuah shared an amount of money in the ratio of their ages. Kafui is 36 years old, Adoley is 48years and Jantuah is 24years old. If Jantuah received GH₵24000, how much money did they share? Solution Names Equivalent Ratios Kafui 36 18 9 3 Adoley 48 24 12 4 Jantuah 24 12 6 2 Hint: Any of these ratios can be used for the calculation. 2 → 24000 9 →𝑥𝑥 9 × 24000 = 2𝑥𝑥 9 × 12000 = 𝑥𝑥 𝑥𝑥 = 108,000, Hence, the amount of money shared = GH₵108,000"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "table"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Tables of equivalent proportional ratios."
                 },
                 {
                   "code": "B7.1.4.1.4",
@@ -473,7 +579,14 @@
                     "Find the missing value marked x in a table of equivalent ratios. 3 10 6 x 9 30 y 40 𝑥𝑥 6 = 103 𝑚𝑚𝑚𝑚𝑎𝑎𝑚𝑚𝑚𝑚 𝑎𝑎ℎ𝑚𝑚 𝑣𝑣𝑎𝑎𝑣𝑣𝑣𝑣𝑚𝑚 𝑜𝑜𝑜𝑜 𝑥𝑥 = 103 × 6 = 603 = 20"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "table",
+                    "coordinate_graph"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Ratio tables and plotting pairs on a coordinate plane."
                 },
                 {
                   "code": "B7.1.4.1.5",
@@ -486,7 +599,11 @@
                     "30% of a quantity means 𝟑𝟑𝟑𝟑 𝟏𝟏𝟑𝟑𝟑𝟑times the quantity). i. A salesman gets paid 35% commissions. How much commission does he make on sales of GH₵700? ii. Yaw paid GH₵80 for a shirt that was on sale at a discount of 20%. What was the original price? iii. A cell phone which regularly sells for GH₵450 is on sale for 40% off. How much would you pay for the phone? iv. A woman put GH₵520 into a savings account for one year. The rate of interest on the account was 6%. How much was the interest for the year?"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 }
               ]
             }
@@ -519,7 +636,11 @@
                     "Study the pattern of numbers below and complete table. i. What are the missing numbers in the co-domain? Domain 1 2 3 4 5 6 7 Co-domain 4 7 10 16"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "B7.2.1.1.2",
@@ -533,7 +654,11 @@
                     "Describe given relations"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "B7.2.1.1.3",
@@ -550,7 +675,14 @@
                     "Determine an element when given the rule i. The result of x in the mapping 𝑥𝑥 → 2𝑥𝑥 + 3 𝑖𝑖𝑚𝑚 3. Find the value of x. ii. The result of x in the mapping 𝑥𝑥 → −2𝑥𝑥 + 5 is 45. Find the value of x. iii. Copy the table and use the rule to find the missing values of n"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "table",
+                    "sequence"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Identify rules in numerical mappings/pattern tables."
                 },
                 {
                   "code": "B7.2.1.1.4",
@@ -564,7 +696,14 @@
                     "Make a table of values for a given rule: I. Draw a table for the mapping defined by the rule on the domain {-2, -1, 0, 1, 2, 3} Rule: 𝒙𝒙 → 𝟐𝟐𝒙𝒙 + 𝟏𝟏 ii. Draw a table for the mapping defined by the rule on the domain {-2, -1, 0, 1, 2, 3} Rule: 𝒙𝒙 → 𝒙𝒙𝟐𝟐 + 𝟐𝟐 x -2 -1 0 1 2 3 y 6 3 x -2 -1 0 1 2 3 y -3 5"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "table",
+                    "coordinate_graph"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Table of values and straight-line graphs on the number plane."
                 }
               ]
             }
@@ -590,7 +729,11 @@
                     "Form algebraic expressions from real life situations. i. Afrako is 3 years older than Maako. If Maako is now 𝑥𝑥 years old, what is Afrako’s age? ii. Agbolosu and Tetteh were given GH₵400.00 to share. Tetteh had GH₵35.00 more than Agbolosu. If Agbolosu’s share is 𝑥𝑥, write an expression for Tetteh’s share. iii. Find the profit a woman makes if she buys a basket of oranges for x cedi sand sells it for y cedes. iv. Find the area of a rectangle which is t metres long and q metres wide. v. Find the perimeter of a rectangle which is x metres long and y metres wide"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "B7.2.2.1.2",
@@ -604,7 +747,11 @@
                     "Subtract algebraic expressions. i. Write each of these expressions in its simplest form. 1. 5𝑥𝑥 − 2𝑥𝑥 2. 3𝑥𝑥 − 4𝑥𝑥 − 2𝑥𝑥 3. 7𝑥𝑥 − 4𝑥𝑥 − 𝑥𝑥"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "B7.2.2.1.3",
@@ -619,7 +766,11 @@
                     "Solve division of algebraic expressions. Simplify the following expression: I. 12𝑥𝑥3𝑦𝑦2 16𝑥𝑥𝑦𝑦4 II. −30𝑎𝑎𝑎𝑎𝑎𝑎 6𝑎𝑎𝑎𝑎3𝑎𝑎−2 III. 18𝑥𝑥5𝑦𝑦2 24𝑥𝑥7𝑦𝑦2"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "B7.2.2.1.4",
@@ -634,7 +785,11 @@
                     "Simplify the following expressions and substitute the values to evaluate them, if 𝑥𝑥 = 2, 𝑦𝑦 = 4, 𝑎𝑎 = 3, 𝑎𝑎 = 2, 𝑧𝑧 = 1 𝑎𝑎𝑚𝑚𝑎𝑎 𝑎𝑎 = −1, i. 12𝑥𝑥3𝑦𝑦2 16𝑥𝑥𝑦𝑦4 ii. −30𝑎𝑎𝑎𝑎𝑎𝑎 6𝑎𝑎𝑎𝑎3𝑎𝑎2 iii. 18𝑥𝑥5𝑦𝑦2 24𝑥𝑥3𝑦𝑦2 iv. 8xyz 16xy v. 5ab2 ab vi. 21x7 3x4"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "B7.2.2.1.5",
@@ -647,7 +802,11 @@
                     "Simplify algebraic expressions involving the four operations. i. 3𝑥𝑥𝑦𝑦 × 2 + 6𝑥𝑥2𝑦𝑦3 2𝑦𝑦2 ii. 7𝑥𝑥+4𝑥𝑥−2𝑥𝑥 3𝑥𝑥 iii. 3x2y + 2xy2 − 4x2y − 6xy2 iv. (15𝑝𝑝3𝑞𝑞2 × 12𝑥𝑥5𝑦𝑦3) ÷ (36𝑝𝑝𝑞𝑞 × 45𝑥𝑥𝑦𝑦) v. 7𝑥𝑥2+2𝑥𝑥2 3𝑥𝑥2 vi. 7𝑎𝑎 − 7𝑎𝑎3 + 14𝑎𝑎4"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 }
               ]
             }
@@ -673,7 +832,11 @@
                     "and vice versa E.g.1: Use a flag diagram for equations and their inverses to solve equations. i. Think of a number, double it and subtract 7. The result is 41. What was the original number? The flag diagram is: i.e. 2x− 7 = 41 To solve the equation, move in the opposite direction and do the inverse of the operations. 2𝑥𝑥 − 7 = 41 +7 + 7 2𝑥𝑥 = 48 ÷2 ÷ 2 𝑥𝑥 = 24"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "B7.2.3.1.2",
@@ -687,7 +850,11 @@
                     "E.g. 1 Model and solve linear equations set with objects on a balance i. Solution: 𝑥𝑥 + 3 = 7 −3 − 3 𝑥𝑥 = 4 ii. Solution: 3𝑥𝑥 + 1 = 3𝑥𝑥 + 5 −3𝑥𝑥 − 3𝑥𝑥 2𝑥𝑥 + 1 = 5 −1 − 1 2𝑥𝑥 = 4 𝑥𝑥 = 2 iii. Solution: 3𝑦𝑦 + 4 = 2𝑦𝑦 + 8 −2𝑦𝑦 − 2𝑦𝑦 𝑦𝑦 + 4 = 4 + 4 −4 − 4 𝑦𝑦 = 4"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "B7.2.3.1.3",
@@ -700,7 +867,11 @@
                   "subject_specific_practices": [],
                   "exemplars": [],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "B7.2.3.1.4",
@@ -713,7 +884,11 @@
                     "Using the idea of balance solve simple linear equations. 3x + 5 = 20 3x + 5 - 5 = 20 - 5 3x =15 x = 5 Solve the following simple linear equations i. 4𝑥𝑥 + 1 = 3𝑥𝑥 + 7 ii. 7𝑤𝑤 + 3 = 2𝑤𝑤 + 18 iii. 5𝑜𝑜 − 3 = 𝑜𝑜 − 1 iv. 20 − 3𝑘𝑘 = 𝑘𝑘 + 12 v. 6𝑧𝑧 + 4 = 28"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 }
               ]
             }
@@ -745,7 +920,14 @@
                     "Use a protractor to draw angles such as 30o, 45o, 60o, 75o, 90o, 120o, 150o, 270o, 300o, etc"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "angle_diagram",
+                    "mensuration_shape"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Indicator calls for measurements or labeled values (measure, angles, scale)."
                 },
                 {
                   "code": "B7.3.1.1.2",
@@ -759,7 +941,14 @@
                     "Determine the missing angle marked x"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "angle_diagram",
+                    "mensuration_shape"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Indicator calls for measurements or labeled values (angles, angle)."
                 },
                 {
                   "code": "B7.3.1.1.3",
@@ -773,7 +962,14 @@
                     "Identify each pair of angles as adjacent, vertically opposite, complementary or supplementary"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "angle_diagram",
+                    "mensuration_shape"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Indicator calls for measurements or labeled values (angles, angle)."
                 }
               ]
             },
@@ -793,7 +989,11 @@
                     "Use a pair of compasses and ruler to construct a perpendicular at a point on a line segment, and drop a perpendicular from a given point outside a line segment. (i) A perpendicular at a point on a line segment: (ii) A perpendicular from a given point outside a line segment"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Compass construction of perpendicular line segment; procedural steps in MCQ."
                 },
                 {
                   "code": "B7.3.1.2.2",
@@ -807,7 +1007,11 @@
                     "Draw and bisect the following lines (i) AB�����⃗= 8cm (ii) AB�����⃗=5.5cm"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Compass construction of perpendicular bisector; procedural steps in MCQ."
                 },
                 {
                   "code": "B7.3.1.2.3",
@@ -820,7 +1024,11 @@
                     "Use a pair of compasses and a ruler to copy a given angle 𝐴𝐴, (i.e. draw a line and locate point B; copy the arc 𝑆𝑆𝑆𝑆 and transfer using B as the centre to obtain 𝑉𝑉𝑉𝑉;join 𝐴𝐴 𝑎𝑎𝑚𝑚𝑎𝑎 𝑉𝑉 to obtain the copied angle"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Copying and bisecting angles with compass; procedural steps in MCQ."
                 },
                 {
                   "code": "B7.3.1.2.4",
@@ -834,7 +1042,11 @@
                     "Construct an angle of 45˚ by bisecting an angle of 90˚ (i.e. bisect ∠𝐴𝐴𝐴𝐴𝐶𝐶 = 90˚ to obtain ∠𝐴𝐴𝐴𝐴𝐶𝐶 = 45˚: line ⃒𝐴𝐴𝐶𝐶⃒ is the angle bisector of the right angle). (i) Construct ∠𝐴𝐴𝐴𝐴𝐶𝐶 = 45˚ such that ⃒𝐴𝐴𝐴𝐴⃒ = 5𝑎𝑎𝑚𝑚 and ⃒𝐴𝐴𝐶𝐶⃒ = 6𝑎𝑎𝑚𝑚: bisect ∠𝐴𝐴𝐴𝐴𝐶𝐶 = 45˚ (ii) Construct ∠𝐴𝐴𝐴𝐴𝐶𝐶 = 90˚ and bisect it"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Compass construction of 90° (and 45°); procedural steps in MCQ."
                 },
                 {
                   "code": "B7.3.1.2.5",
@@ -848,7 +1060,11 @@
                     "Construct an angle of 30˚ by bisecting an angle whose measure is 60˚(i.e. bisect ∠𝐴𝐴𝐵𝐵𝐴𝐴 = 60˚ to obtain ∠𝐴𝐴𝐵𝐵𝐶𝐶 = ∠𝐶𝐶𝐵𝐵𝐴𝐴 = 30˚: line ⃒𝐵𝐵𝐶𝐶⃒ is the angle bisector)"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Compass construction of 60° and 30°; procedural steps in MCQ."
                 },
                 {
                   "code": "B7.3.1.2.6",
@@ -863,7 +1079,11 @@
                     "2 Construct the following: (i) ∠𝑃𝑃𝑃𝑃𝑃𝑃 = 7 2 ˚ (ii) ∠𝐴𝐴𝐴𝐴𝐶𝐶 = 60˚ (iii) ∠𝐾𝐾𝐾𝐾𝐾𝐾 = 30˚ (iv) ∠𝑃𝑃𝑆𝑆𝑆𝑆 = 15˚"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Compass construction of 15° and 75°; procedural steps in MCQ."
                 },
                 {
                   "code": "B7.3.1.2.7",
@@ -879,7 +1099,11 @@
                     "Estimate the measure of the size of angles in artefacts, tools, and structures"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Environmental examples of perpendicular lines and bisectors; verbal/text."
                 }
               ]
             }
@@ -906,7 +1130,14 @@
                     "Calculate the perimeter of a shape with dimensions given in cm and mm by converting to decimal fractions in the larger unit (i.e. 7cm 5mm = 7.5cm)"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "mensuration_shape",
+                    "shaded_grid"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Indicator calls for measurements or labeled values (calculate, perimeter, cm, mm, km, circumference)."
                 },
                 {
                   "code": "B7.3.2.1.2",
@@ -919,7 +1150,13 @@
                     "Identify the name the parts of a circle – radius, diameter, circumference, arc, sector, etc"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "mensuration_shape"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Indicator calls for measurements or labeled values (diameter, circumference, perimeter, measurement, radius, sector)."
                 },
                 {
                   "code": "B7.3.2.1.3",
@@ -936,7 +1173,15 @@
                     "(i) What is the area of the triangle in the square grid? (ii) How many different triangles which have the same area as the one in the grid can you draw?"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "triangle_diagram",
+                    "mensuration_shape",
+                    "shaded_grid"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Indicator calls for measurements or labeled values (perimeter, circumference, measurement, area, square units)."
                 }
               ]
             },
@@ -958,7 +1203,14 @@
                     "Spot the RECTANGLE enclosing the triangles to find the unit squares in each triangle. Notice the base and height of the triangle. Area of a triangle = 𝟐𝟐 (Areaof the rectangle = 𝟐𝟐 base × perpendicular height"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "triangle_diagram",
+                    "mensuration_shape"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Indicator calls for measurements or labeled values (area, measurement, height, heights, calculating)."
                 },
                 {
                   "code": "B7.3.2.2.2",
@@ -972,7 +1224,13 @@
                     "Calculate the area of the triangles"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "triangle_diagram"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Indicator calls for measurements or labeled values (area, measurement, calculate)."
                 }
               ]
             },
@@ -991,7 +1249,13 @@
                     "use protractor to find the marked angles. For each diagram write the three-digit bearing"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "angle_diagram"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Indicator calls for measurements or labeled values (bearing, bearings, measurement, angles)."
                 },
                 {
                   "code": "B7.3.2.3.2",
@@ -1005,7 +1269,11 @@
                     "The bearing of P from Q is 145˚.What is the bearing of Q from P"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Back-bearing calculation rule (±180°); direct arithmetic."
                 },
                 {
                   "code": "B7.3.2.3.3",
@@ -1024,7 +1292,11 @@
                     "Identify a zero vector as a point with no magnitude and direction"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Distinguishing scalar vs. vector quantities; conceptual text."
                 },
                 {
                   "code": "B7.3.2.3.4",
@@ -1039,7 +1311,11 @@
                     "Use any other method apart from graph to write the following as column vectors (i) 𝑋𝑋𝑋𝑋�����⃗ = ( 10km, 270˚) (ii) 𝑆𝑆𝑆𝑆����⃗= (70km, 090˚) and find it magnitude and direction"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Column vector form (x, y), magnitude & direction; algebraic."
                 },
                 {
                   "code": "B7.3.2.3.5",
@@ -1053,7 +1329,11 @@
                     "Use the Pythagorean theorem to find the length or the magnitude of a vector. Eg.2 Find the magnitude and the direction of the following vectors (i) 𝐴𝐴𝐴𝐴������⃗=�1215� (ii) 𝑃𝑃𝑃𝑃������⃗=�159 �"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Converting between column form and magnitude–bearing (k, θ); algebraic."
                 }
               ]
             }
@@ -1080,7 +1360,11 @@
                     "In how many different ways can one more square be shaded in this shape so that it can have a line of symmetry?"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Identifying real-life shapes with reflectional/fold symmetry; text."
                 },
                 {
                   "code": "B7.3.3.1.2",
@@ -1095,7 +1379,14 @@
                     "Identify points with given coordinates and lines (i.e. constant lines parallel to the x-axis or y-axis) in the number plane. Draw and label the axes of the coordinate plane and label the lines such as Line 1 is y-axis or x=0; Line 2 is x-axis or y=0; Line 3 is y=x; Line 5 is 𝑦𝑦 = −1, etc"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "coordinate_graph",
+                    "mensuration_shape"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Indicator calls for measurements or labeled values (plot, coordinate, graph, congruence, similarity, coordinates)."
                 },
                 {
                   "code": "B7.3.3.1.3",
@@ -1110,7 +1401,14 @@
                     "Plot point(s) and shapes (i.e. plane figures) in a coordinate plane using a translating vector and describe the changes in the vertices as well as the direction of the movement. ii. Draw a shape and its image under a translation by a given vector. iii. Describe a single movement or transformation that takes the shape PART to the image P’A’R’T"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "coordinate_graph",
+                    "mensuration_shape"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Indicator calls for measurements or labeled values (plot, coordinate, graph, congruence, similarity)."
                 },
                 {
                   "code": "B7.3.3.1.4",
@@ -1124,7 +1422,14 @@
                     "Which of the following shapes are congruent?"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "coordinate_graph",
+                    "mensuration_shape"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Indicator calls for measurements or labeled values (congruent, similar, coordinate, graph, congruence, similarity)."
                 }
               ]
             }
@@ -1158,7 +1463,11 @@
                     "Lead a discussion on the methods of data collection below and ask them to identify which method they will use to gather the facts for each situation (i.e. in E.g. 1. above)  questionnaires,  interview,  observation,  experiments,  survey  databases,  electronic media or internet"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual data collection, pure probability calculation, or verbal/project indicator; text-based."
                 },
                 {
                   "code": "B7.4.1.1.2",
@@ -1173,7 +1482,11 @@
                     "Use a table (like the one below) to organise the data obtained with the question form (or questionnaire). Name Age Favourite subject Worst subject Important subject Favourit e hobby Favourite weekday Daily bus fare (cedes)"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual data collection, pure probability calculation, or verbal/project indicator; text-based."
                 },
                 {
                   "code": "B7.4.1.1.3",
@@ -1189,7 +1502,15 @@
                     "Use tallies to organise into a frequency table marks obtained in a mathematics test by students in a class. i. Complete the frequency table below for the data recorded in the mathematics test. 10 7 4 5 6 8 7 6 7 5 3 4 6 5 4 5 4 6 5 6 7 6 3 4 5 8 6 7 5 9 4 6 6 1 7 7 9 5 1 5 2 7 10 8 6 7 4 1 6 6 CONTENT STANDARD INDICATORS AND EXEMPLARS CONTENT STANDARD"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "table",
+                    "bar_chart",
+                    "pie_chart"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Organise and analyse survey data in tables and charts."
                 }
               ]
             },
@@ -1210,7 +1531,11 @@
                     "Solve problems involving calculating the mean or average. i. A shop keeper sold the following loaves of bread over the last 6 days: 25, 48, 25, 33, 57, 50. What was the average number of loaves sold each day? ii. Sena has had the following scores in five of the common core subjects this term: 75, 87, 90, 88, 79. If she wishes to have an average score of 85, what must she score on the sixth test? i.e. Set up the problem like this: (75 + 87 + 90 + 88 + 79 + ) ÷ 6 = 85"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual data collection, pure probability calculation, or verbal/project indicator; text-based."
                 },
                 {
                   "code": "B7.4.1.2.2",
@@ -1223,7 +1548,11 @@
                     "Find the median for a data set by arranging the items in the set in an array and identifying the middle item. i. Find the median of 19, 29, 36, 15, and 20. (i.e. the middle item in the array 15, 19, 20, 29, 36 is 20). NB. since there are 5 values (odd number), 20 is the median (middle number) ii. Find the median for the data set 8, 9, 7, 6, 8, and 10. (i.e. the middle item in the array 6, 7, 8, 8, 9, and 10 is 8). NB. since there are 6 values (even number), we must average those two middle numbers to get the median value"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual data collection, pure probability calculation, or verbal/project indicator; text-based."
                 }
               ]
             }
@@ -1251,7 +1580,11 @@
                     "Ask learners to work in groups to discuss the outcome of the following events using words like: impossible, possible, or certain A. A coin lands heads side up. B. The day after Monday will be Tuesday. C. A new-born baby will be a girl. D. It will rain in Winneba in the first week of January"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual data collection, pure probability calculation, or verbal/project indicator; text-based."
                 },
                 {
                   "code": "B7.4.2.1.2",
@@ -1266,7 +1599,11 @@
                     "Discuss the following outcomes of throwing two dice using words like impossible, possible, or certain. A. Obtaining a total of 12 B. Obtaining a total of 2 C. Obtaining a total of 13"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual data collection, pure probability calculation, or verbal/project indicator; text-based."
                 },
                 {
                   "code": "B7.4.2.1.3",
@@ -1279,7 +1616,11 @@
                     "Calculate the probabilities and complete the table. Name: Score: Probability with a single die The probability of rolling: Fractio ns Decim als Percenta ges Ratios 1. factors of 60 1 2. a multiple of 3 13 3. factors of 2 13 4. divisors of 12 0.83 5. a 3 or greater 23 6. factors of 8 1:2 7. factors of 6 23 8. divisors of 30 56 9. a 3 or smaller. 50 BASIC 8"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual data collection, pure probability calculation, or verbal/project indicator; text-based."
                 }
               ]
             }

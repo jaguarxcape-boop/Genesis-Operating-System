@@ -20,7 +20,11 @@
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)",
                     "Creativity and Innovation (CI)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B5.1.1.1.2",
@@ -28,14 +32,24 @@
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)",
                     "Communication and Collaboration (CC)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B5.1.1.1.3",
                   "description": "Identify numbers in different positions around a given number in a number chart.",
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)"
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "table"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Locate numbers around a given entry in a number chart."
                 },
                 {
                   "code": "B5.1.1.1.4",
@@ -44,21 +58,33 @@
                     "Critical Thinking and Problem Solving (CP)",
                     "Creativity and Innovation (CI)",
                     "Communication and Collaboration (CC)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B5.1.1.1.5",
                   "description": "Round (off, up, down) whole numbers up to 100,000 to the nearest ten thousands, thousands, hundreds and tens.",
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B5.1.1.1.6",
                   "description": "Skip count forwards and backwards in 500s, 1000s, etc. up to and from 100,000.",
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 }
               ]
             },
@@ -71,14 +97,22 @@
                   "description": "Recognize Roman Numerals system up to C (i.e. 100).",
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B5.1.1.2.2",
                   "description": "Count and convert Hindu-Arabic numbers to Roman numerals up to 100 (C) and vice versa.",
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 }
               ]
             },
@@ -91,7 +125,11 @@
                   "description": "Identify the factors of whole numbers 1 - 100.",
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B5.1.1.3.2",
@@ -99,28 +137,44 @@
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)",
                     "Creativity and Innovation (CI)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B5.1.1.3.3",
                   "description": "Identify even and odd numbers between 1 and 100 as number that can be arrayed in twos array and those which cannot.",
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B5.1.1.3.4",
                   "description": "Determine the highest common factor of any 2 or 3 numbers by prime factorisation.",
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B5.1.1.3.5",
                   "description": "Recognize relationship between factors and multiples of whole numbers from 1 to 100.",
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 }
               ]
             }
@@ -139,14 +193,22 @@
                   "description": "Apply mental mathematics strategies and number properties, such as skip counting from a known fact, using doubling or halving, using patterns in the 9s facts, using repeated doubling or halving, to determine answers for basic multiplication facts to 81 and related division facts.",
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B5.1.2.1.2",
                   "description": "Apply mental mathematics strategies for multiplication, such as annexing then adding zero, halving and doubling, using the distributive property.",
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 }
               ]
             },
@@ -159,7 +221,11 @@
                   "description": "Multiply multi-digit numbers by 2-digit numbers efficiently.",
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 }
               ]
             },
@@ -172,7 +238,11 @@
                   "description": "Determine basic division fact up to 81.",
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 }
               ]
             },
@@ -185,7 +255,11 @@
                   "description": "Divide 3-digit numbers by 1-digit number efficiently.",
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 }
               ]
             },
@@ -198,7 +272,11 @@
                   "description": "Solve multi step word problems involving the four basic operations.",
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 }
               ]
             },
@@ -211,7 +289,11 @@
                   "description": "Solve simple addition and subtraction problems involving integers.",
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 }
               ]
             }
@@ -230,7 +312,11 @@
                   "description": "Determine equivalent fractions of given fractions.",
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B5.1.3.1.2",
@@ -238,21 +324,33 @@
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)",
                     "Communication and Collaboration (CC)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B5.1.3.1.3",
                   "description": "Use the concept of equivalent fractions in changing fractions to the same denominator for addition and subtraction of like fractions (one denominator being a multiple of the other).",
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B5.1.3.1.4",
                   "description": "Use the concept of equivalent fractions for addition and subtraction of fractions greater than one (improper or mixed fractions).",
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B5.1.3.1.5",
@@ -260,7 +358,13 @@
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)",
                     "Communication and Collaboration (CC)"
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "shaded_grid"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Visual models for multiplying a whole number by a fraction."
                 },
                 {
                   "code": "B5.1.3.1.6",
@@ -268,7 +372,13 @@
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)",
                     "Communication and Collaboration (CC)"
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "shaded_grid"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Visual models for multiplying a fraction by a whole number."
                 }
               ]
             }
@@ -289,7 +399,13 @@
                     "Critical Thinking and Problem Solving (CP)",
                     "Creativity and Innovation (CI)",
                     "Communication and Collaboration (CC)"
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "shaded_grid"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Decimals represented pictorially and related to fractions."
                 },
                 {
                   "code": "B5.1.4.1.2",
@@ -297,14 +413,22 @@
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)",
                     "Communication and Collaboration (CC)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B5.1.4.1.3",
                   "description": "Round decimals to the nearest tenth and hundredth.",
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B5.1.4.1.4",
@@ -312,7 +436,13 @@
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)",
                     "Communication and Collaboration (CC)"
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "shaded_grid"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Decimal addition/subtraction illustrated with shaded models."
                 },
                 {
                   "code": "B5.1.4.1.5",
@@ -320,7 +450,13 @@
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)",
                     "Communication and Collaboration (CC)"
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "shaded_grid"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Decimal multiplication illustrated with shaded models."
                 }
               ]
             }
@@ -339,14 +475,22 @@
                   "description": "Determine the percentage of a given quantity (limit to 2-digit whole number) and vice versa.",
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B5.1.5.1.2",
                   "description": "Determine the benchmark percentages from their common fractions and use these to estimate percentages of quantities.",
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B5.1.5.1.3",
@@ -355,7 +499,11 @@
                     "Critical Thinking and Problem Solving (CP)",
                     "Communication and Collaboration (CC)",
                     "Cultural Identity and Global Citizenship (CG)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 }
               ]
             }
@@ -382,7 +530,11 @@
                     "Critical Thinking and Problem Solving (CP)",
                     "Creativity and Innovation (CI)",
                     "Communication and Collaboration (CC)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "B5.2.1.1.2",
@@ -391,7 +543,11 @@
                     "Critical Thinking and Problem Solving (CP)",
                     "Creativity and Innovation (CI)",
                     "Communication and Collaboration (CC)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "B5.2.1.1.3",
@@ -399,7 +555,11 @@
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)",
                     "Creativity and Innovation (CI)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "B5.2.1.1.4",
@@ -407,7 +567,13 @@
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)",
                     "Creativity and Innovation (CI)"
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "sequence"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Represent and verify pattern predictions visually."
                 },
                 {
                   "code": "B5.2.1.1.5",
@@ -415,7 +581,11 @@
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)",
                     "Creativity and Innovation (CI)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "B5.2.1.1.6",
@@ -424,7 +594,11 @@
                     "Critical Thinking and Problem Solving (CP)",
                     "Creativity and Innovation (CI)",
                     "Communication and Collaboration (CC)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "B5.2.1.1.7",
@@ -433,7 +607,11 @@
                     "Critical Thinking and Problem Solving (CP)",
                     "Creativity and Innovation (CI)",
                     "Communication and Collaboration (CC)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "B5.2.1.1.8",
@@ -441,7 +619,13 @@
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)",
                     "Communication and Collaboration (CC)"
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "table"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Describe rules/relationships shown in input-output tables."
                 }
               ]
             }
@@ -461,7 +645,11 @@
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)",
                     "Creativity and Innovation (CI)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 }
               ]
             }
@@ -480,7 +668,11 @@
                   "description": "Express a given problem as an equation where the unknown is represented by a letter to variable.",
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "B5.2.3.1.2",
@@ -488,7 +680,11 @@
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)",
                     "Creativity and Innovation (CI)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "B5.2.3.1.3",
@@ -496,7 +692,11 @@
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)",
                     "Creativity and Innovation (CI)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 }
               ]
             }
@@ -521,21 +721,39 @@
                   "description": "Demonstrate an understanding of the properties (e.g. sides, angles, and diagonals) of squares and rectangles.",
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)"
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "angle_diagram",
+                    "mensuration_shape"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Indicator calls for measurements or labeled values (angles)."
                 },
                 {
                   "code": "B5.3.1.1.2",
                   "description": "Use paper folding with cut-out squares and rectangles to investigate sides, angles, and diagonals properties.",
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Hands-on paper-folding investigation of square/rectangle properties; conceptual text."
                 },
                 {
                   "code": "B5.3.1.1.3",
                   "description": "Prove that a polygon is regular by measuring the sides and angles or by folding and superimposing.",
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)"
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "angle_diagram",
+                    "mensuration_shape"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Indicator calls for measurements or labeled values (measuring, angles)."
                 }
               ]
             }
@@ -555,21 +773,39 @@
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)",
                     "Communication and Collaboration (CC)"
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "mensuration_shape"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Indicator calls for measurements or labeled values (perimeter, metre, calculate, measure, surface area, measurement)."
                 },
                 {
                   "code": "B5.3.2.1.2",
                   "description": "Calculate perimeter of given shapes in centimetres and metres.",
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)"
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "mensuration_shape"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Indicator calls for measurements or labeled values (calculate, perimeter, metres, measure, surface area, metre)."
                 },
                 {
                   "code": "B5.3.2.1.3",
                   "description": "Calculate surface area of given shapes in centimetres and metres.",
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)"
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "mensuration_shape"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Indicator calls for measurements or labeled values (calculate, surface area, metres, measure, perimeter, metre)."
                 }
               ]
             },
@@ -583,28 +819,46 @@
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)",
                     "Communication and Collaboration (CC)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Selecting everyday referents for cm³ and m³; conceptual text."
                 },
                 {
                   "code": "B5.3.2.2.2",
                   "description": "Determine the volume of boxes by finding how many cubes of sizes 1cm3 each contains.",
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)"
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "mensuration_shape"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Indicator calls for measurements or labeled values (volume, measurement, perimeter, area)."
                 },
                 {
                   "code": "B5.3.2.2.3",
                   "description": "Determine different sizes of boxes that have the same volume.",
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Finding different box dimensions with the same volume (factor triplets); numerical."
                 },
                 {
                   "code": "B5.3.2.2.4",
                   "description": "Demonstrate an understanding of capacity by describing the relationship between capacity and volume as well as litre and 10cm3.",
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Capacity vs. volume relationship and litre/cm³ conversion; text/arithmetic."
                 }
               ]
             }
@@ -624,7 +878,11 @@
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)",
                     "Cultural Identity and Global Citizenship (CG)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Identifying real-life environmental examples of angles; conceptual text."
                 },
                 {
                   "code": "B5.3.3.3.2",
@@ -632,7 +890,13 @@
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)",
                     "Creativity and Innovation (CI)"
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "angle_diagram"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Indicator calls for measurements or labeled values (measure, angles, measurement)."
                 }
               ]
             }
@@ -651,7 +915,11 @@
                   "description": "Tell the position and motion of objects in space using the cardinal points north, south, east and west.",
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Cardinal directions (N, S, E, W) position/turns in space; word problem."
                 }
               ]
             },
@@ -664,7 +932,14 @@
                   "description": "Identify images of a single transformation (i.e. reflection) of a 2D shapes in a plane.",
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)"
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "coordinate_graph",
+                    "mensuration_shape"
+                  ],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Indicator focuses on shape recognition/properties without measurements (identify, 2d, shapes, shape); measurements and labels are explicitly denied."
                 }
               ]
             }
@@ -690,7 +965,11 @@
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)",
                     "Communication and Collaboration (CC)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual data collection, pure probability calculation, or verbal/project indicator; text-based."
                 },
                 {
                   "code": "B5.4.1.1.2",
@@ -698,7 +977,11 @@
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)",
                     "Digital Literacy (DL)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual data collection, pure probability calculation, or verbal/project indicator; text-based."
                 }
               ]
             },
@@ -712,7 +995,14 @@
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)",
                     "Creativity and Innovation (CI)"
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "bar_chart",
+                    "table"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Read and interpret double bar graphs and data tables."
                 },
                 {
                   "code": "B5.4.1.2.2",
@@ -720,7 +1010,13 @@
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)",
                     "Digital Literacy (DL)"
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "bar_chart"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Recognize double bar graph representations in context."
                 }
               ]
             }
@@ -740,7 +1036,11 @@
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)",
                     "Creativity and Innovation (CI)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual data collection, pure probability calculation, or verbal/project indicator; text-based."
                 },
                 {
                   "code": "B5.4.2.1.2",
@@ -748,14 +1048,22 @@
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)",
                     "Creativity and Innovation (CI)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual data collection, pure probability calculation, or verbal/project indicator; text-based."
                 },
                 {
                   "code": "B5.4.2.1.3",
                   "description": "Conduct a given probability experiment a number of times, recording the outcomes, and explaining the results.",
                   "core_competencies": [
                     "Critical Thinking and Problem Solving (CP)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual data collection, pure probability calculation, or verbal/project indicator; text-based."
                 }
               ]
             }

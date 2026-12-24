@@ -170,6 +170,9 @@ class QuestionGeneratorConfig(models.Model):
                 "nb_alerts": indicator.nb_alerts or [],
                 "projects": indicator.projects or [],
                 "assessment": compact_assessment,
+                "needs_diagram": indicator.needs_diagram,
+                "diagram_types": indicator.diagram_types or [],
+                "allow_diagram_labels": indicator.allow_diagram_labels,
             },
             "subject": subject_payload,
             "level": {

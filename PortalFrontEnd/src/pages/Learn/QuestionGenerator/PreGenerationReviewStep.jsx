@@ -7,9 +7,13 @@ import {
   BLOOM_LABELS,
   DIFFICULTY_HELP,
   DIFFICULTY_LABELS,
+  READING_LEVEL_LABELS,
   RESPONSE_TYPE_OPTIONS,
+  computeExpectedDiagramRange,
+  defaultReadingLevelForClass,
   formatBloomSummary,
   getGhanaianDialectLabel,
+  isReadingLevelEligible,
   normalizeBloomLevels,
 } from './constants';
 import { SUBJECTIVE_PART_LAYOUT_LABELS } from './subjectiveQuestionUtils';
@@ -47,6 +51,7 @@ export default function PreGenerationReviewStep({
   difficulty,
   setDifficulty,
   visualMode = 'auto',
+  readingLevel = '',
   languageDialect = '',
   quantityValid,
   subquestionPatternValid,
@@ -321,15 +326,17 @@ export default function PreGenerationReviewStep({
                 </Button>
               </dd>
             </div>
-            {questionFormat === 'multiple_choice' && (
+            {isReadingLevelEligible(level || target?.level) && (
               <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-                <dt className="text-sm font-medium text-fg-muted">Diagrams &amp; visuals</dt>
+                <dt className="text-sm font-medium text-fg-muted">Wording &amp; vocabulary</dt>
                 <dd className="flex items-center gap-3 text-sm font-semibold text-fg-primary">
-                  <span>{visualMode === 'more' ? 'More diagrams' : visualMode === 'none' ? 'Text only' : 'Auto'}</span>
+                  <span>
+                    {READING_LEVEL_LABELS[readingLevel || defaultReadingLevelForClass(level || target?.level)] || 'Simple'}
+                  </span>
                   <Button
                     variant="ghost"
                     size="sm"
-                    aria-label="Change diagrams and visuals"
+                    aria-label="Change wording and vocabulary"
                     onClick={() => moveTo(2)}
                   >
                     Change
@@ -337,6 +344,40 @@ export default function PreGenerationReviewStep({
                 </dd>
               </div>
             )}
+            {questionFormat === 'multiple_choice' && (() => {
+              const expected = computeExpectedDiagramRange({
+                selectedIndicators,
+                quantity: Number(quantity) || 0,
+                visualMode,
+              });
+              const baseLabel = visualMode === 'more' ? 'More diagrams' : visualMode === 'none' ? 'Text only' : 'Auto';
+              let detailSuffix = '';
+              if (expected.audited) {
+                if (visualMode === 'none' || expected.diagramIndicatorsCount === 0) {
+                  detailSuffix = ' (0 diagrams)';
+                } else if (expected.minDiagrams === expected.targetDiagrams) {
+                  detailSuffix = ` (~${expected.minDiagrams} diagram${expected.minDiagrams === 1 ? '' : 's'})`;
+                } else {
+                  detailSuffix = ` (${expected.minDiagrams}–${expected.targetDiagrams} diagrams)`;
+                }
+              }
+              return (
+                <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+                  <dt className="text-sm font-medium text-fg-muted">Diagrams &amp; visuals</dt>
+                  <dd className="flex items-center gap-3 text-sm font-semibold text-fg-primary">
+                    <span>{`${baseLabel}${detailSuffix}`}</span>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      aria-label="Change diagrams and visuals"
+                      onClick={() => moveTo(2)}
+                    >
+                      Change
+                    </Button>
+                  </dd>
+                </div>
+              );
+            })()}
           </dl>
         </Card>
       </section>

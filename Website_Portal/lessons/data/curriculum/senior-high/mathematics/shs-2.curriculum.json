@@ -143,7 +143,11 @@
                       "Level 3 Strategic reasoning",
                       "Level 4 Extended critical thinking and reasoning"
                     ]
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "2.1.1.LI.2",
@@ -171,7 +175,11 @@
                       "Level 3 Strategic reasoning",
                       "Level 4 Extended critical thinking and reasoning"
                     ]
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "2.1.1.LI.3",
@@ -198,7 +206,11 @@
                       "Level 3 Strategic reasoning",
                       "Level 4 Extended critical thinking and reasoning"
                     ]
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 }
               ]
             },
@@ -229,7 +241,11 @@
                       "Level 3 Strategic reasoning",
                       "Level 4 Extended critical thinking and reasoning"
                     ]
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "2.1.1.LI.2",
@@ -256,7 +272,11 @@
                       "Level 2 Skills of conceptual understanding",
                       "Level 3 Strategic reasoning"
                     ]
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 }
               ]
             },
@@ -287,7 +307,11 @@
                       "Level 3 Strategic reasoning",
                       "Level 4 Extended critical thinking and reasoning"
                     ]
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "2.1.1.LI.2",
@@ -314,7 +338,11 @@
                       "Level 2 Skills of conceptual understanding",
                       "Level 3 Strategic reasoning"
                     ]
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 }
               ]
             }
@@ -401,7 +429,11 @@
                       "Level 3 Strategic reasoning",
                       "Level 4 Extended critical thinking and reasoning"
                     ]
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "2.1.2.LI.2",
@@ -431,7 +463,11 @@
                       "Level 3 Strategic reasoning",
                       "Level 4 Extended critical thinking and reasoning"
                     ]
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 }
               ]
             },
@@ -467,7 +503,11 @@
                       "Level 3 Strategic reasoning",
                       "Level 4 Extended critical thinking and reasoning"
                     ]
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "2.1.2.LI.2",
@@ -495,7 +535,11 @@
                       "Level 3 Strategic reasoning",
                       "Level 4 Extended critical thinking and reasoning"
                     ]
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 }
               ]
             }
@@ -577,7 +621,13 @@
                       "Level 3 Strategic reasoning",
                       "Level 4 Extended critical thinking and reasoning"
                     ]
-                  }
+                  },
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "coordinate_graph"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Solve simultaneous linear equations graphically."
                 },
                 {
                   "code": "2.2.1.LI.2",
@@ -616,7 +666,11 @@
                       "Level 3 Strategic reasoning",
                       "Level 4 Extended critical thinking and reasoning"
                     ]
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "2.2.1.LI.3",
@@ -649,7 +703,11 @@
                       "Level 3 Strategic reasoning",
                       "Level 4 Extended critical thinking and reasoning"
                     ]
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 }
               ]
             }
@@ -722,7 +780,13 @@
                       "Level 3 Strategic reasoning",
                       "Level 4 Extended critical thinking and reasoning"
                     ]
-                  }
+                  },
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "sequence"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Continue sequence patterns illustrated in steps."
                 },
                 {
                   "code": "2.2.2.LI.2",
@@ -752,7 +816,11 @@
                       "Level 3 Strategic reasoning",
                       "Level 4 Extended critical thinking and reasoning"
                     ]
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "2.2.2.LI.3",
@@ -775,7 +843,11 @@
                       "Level 1 Recall",
                       "Level 2 Skills of conceptual understanding"
                     ]
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "2.2.2.LI.4",
@@ -806,7 +878,11 @@
                       "Level 3 Strategic reasoning",
                       "Level 4 Extended critical thinking and reasoning"
                     ]
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "2.2.2.LI.5",
@@ -836,7 +912,11 @@
                       "Level 3 Strategic reasoning",
                       "Level 4 Extended critical thinking and reasoning"
                     ]
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 }
               ]
             }
@@ -908,7 +988,14 @@
                       "Level 3 Strategic reasoning",
                       "Level 4 Extended critical thinking and reasoning"
                     ]
-                  }
+                  },
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "coordinate_graph",
+                    "mensuration_shape"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Indicator calls for measurements or labeled values (congruent, label, labelled, coordinate)."
                 },
                 {
                   "code": "2.3.1.LI.2",
@@ -934,7 +1021,14 @@
                       "Level 3 Strategic reasoning",
                       "Level 4 Extended critical thinking and reasoning"
                     ]
-                  }
+                  },
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "coordinate_graph",
+                    "mensuration_shape"
+                  ],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Indicator focuses on shape recognition/properties without measurements (identify, describe, shapes, 2d, shape); measurements and labels are explicitly denied."
                 },
                 {
                   "code": "2.3.1.LI.3",
@@ -958,7 +1052,14 @@
                       "Level 2 Skills of conceptual understanding",
                       "Level 3 Strategic reasoning"
                     ]
-                  }
+                  },
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "coordinate_graph",
+                    "mensuration_shape"
+                  ],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Indicator focuses on shape recognition/properties without measurements (identify, shapes, symmetry, 2d, shape); measurements and labels are explicitly denied."
                 },
                 {
                   "code": "2.3.1.LI.4",
@@ -988,7 +1089,14 @@
                       "Level 3 Strategic reasoning",
                       "Level 4 Extended critical thinking and reasoning"
                     ]
-                  }
+                  },
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "coordinate_graph",
+                    "mensuration_shape"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Indicator calls for measurements or labeled values (scale, ratio, similar)."
                 }
               ]
             }
@@ -1081,7 +1189,11 @@
                       "Level 3 Strategic reasoning",
                       "Level 4 Extended critical thinking and reasoning"
                     ]
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Addition, subtraction & scalar multiplication of vectors in Cartesian form; algebra."
                 },
                 {
                   "code": "2.3.2.LI.2",
@@ -1110,7 +1222,11 @@
                       "Level 3 Strategic reasoning",
                       "Level 4 Extended critical thinking and reasoning"
                     ]
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Commutative, associative & distributive properties of vector operations; algebraic/conceptual."
                 },
                 {
                   "code": "2.3.2.LI.3",
@@ -1145,7 +1261,11 @@
                       "Level 3 Strategic reasoning",
                       "Level 4 Extended critical thinking and reasoning"
                     ]
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Vector arithmetic problems & real-world applications; algebraic/word problem."
                 }
               ]
             },
@@ -1188,7 +1308,11 @@
                       "Level 3 Strategic reasoning",
                       "Level 4 Extended critical thinking and reasoning"
                     ]
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Inverse trig ratios (explicitly \"graphs excluded\") & real-world applications; numerical/text."
                 },
                 {
                   "code": "2.3.2.LI.2",
@@ -1217,7 +1341,14 @@
                       "Level 3 Strategic reasoning",
                       "Level 4 Extended critical thinking and reasoning"
                     ]
-                  }
+                  },
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "angle_diagram",
+                    "triangle_diagram"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Indicator calls for measurements or labeled values (angles, trigonometric, ratios, calculate, heights, measurement)."
                 }
               ]
             },
@@ -1257,7 +1388,11 @@
                       "Level 3 Strategic reasoning",
                       "Level 4 Extended critical thinking and reasoning"
                     ]
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "SI and imperial units in surface area measurements; unit conversion/numerical."
                 },
                 {
                   "code": "2.3.2.LI.2",
@@ -1293,7 +1428,11 @@
                       "Level 3 Strategic reasoning",
                       "Level 4 Extended critical thinking and reasoning"
                     ]
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "SI and imperial units in volume & capacity measurements; unit conversion/numerical."
                 },
                 {
                   "code": "2.3.2.LI.3",
@@ -1321,7 +1460,13 @@
                       "Level 3 Strategic reasoning",
                       "Level 4 Extended critical thinking and reasoning"
                     ]
-                  }
+                  },
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "mensuration_shape"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Indicator calls for measurements or labeled values (volume, capacity, measurement, surface area, height, radius)."
                 }
               ]
             }
@@ -1421,7 +1566,11 @@
                       "Level 3 Strategic reasoning",
                       "Level 4 Extended critical thinking and reasoning"
                     ]
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual data collection, pure probability calculation, or verbal/project indicator; text-based."
                 },
                 {
                   "code": "2.4.1.LI.2",
@@ -1453,7 +1602,11 @@
                       "Level 3 Strategic reasoning",
                       "Level 4 Extended critical thinking and reasoning"
                     ]
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual data collection, pure probability calculation, or verbal/project indicator; text-based."
                 }
               ]
             },
@@ -1484,7 +1637,14 @@
                       "Level 3 Strategic reasoning",
                       "Level 4 Extended critical thinking and reasoning"
                     ]
-                  }
+                  },
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "line_graph",
+                    "table"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Cumulative frequency / ogive curves and frequency tables."
                 },
                 {
                   "code": "2.4.1.LI.2",
@@ -1513,7 +1673,13 @@
                       "Level 3 Strategic reasoning",
                       "Level 4 Extended critical thinking and reasoning"
                     ]
-                  }
+                  },
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "table"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Frequency/summary tables for measures of dispersion."
                 },
                 {
                   "code": "2.4.1.LI.3",
@@ -1541,7 +1707,11 @@
                       "Level 3 Strategic reasoning",
                       "Level 4 Extended critical thinking and reasoning"
                     ]
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual data collection, pure probability calculation, or verbal/project indicator; text-based."
                 }
               ]
             },
@@ -1577,7 +1747,11 @@
                       "Level 3 Strategic reasoning",
                       "Level 4 Extended critical thinking and reasoning"
                     ]
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual data collection, pure probability calculation, or verbal/project indicator; text-based."
                 },
                 {
                   "code": "2.4.1.LI.2",
@@ -1602,7 +1776,11 @@
                       "Level 3 Strategic reasoning",
                       "Level 4 Extended critical thinking and reasoning"
                     ]
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual data collection, pure probability calculation, or verbal/project indicator; text-based."
                 }
               ]
             }
@@ -1669,7 +1847,11 @@
                       "Level 3 Strategic reasoning",
                       "Level 4 Extended critical thinking and reasoning"
                     ]
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual data collection, pure probability calculation, or verbal/project indicator; text-based."
                 },
                 {
                   "code": "2.4.2.LI.2",
@@ -1695,7 +1877,11 @@
                       "Level 3 Strategic reasoning",
                       "Level 4 Extended critical thinking and reasoning"
                     ]
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual data collection, pure probability calculation, or verbal/project indicator; text-based."
                 }
               ]
             }

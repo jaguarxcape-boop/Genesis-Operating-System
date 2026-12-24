@@ -19,6 +19,7 @@ import {
   ACTIVE_BATCH_KEY, CORE_SUBJECTS, DEPARTMENTS, SINGLE_STAGES, STORAGE_KEY,
   SAMPLE_TOPIC_TARGET, QUICK_START_STORAGE_KEY, DEFAULT_BLOOM_LEVELS, normalizeBloomLevels,
   isGhanaianLanguageSubject, inferGhanaianLanguageDialect,
+  isReadingLevelEligible, defaultReadingLevelForClass,
 } from './QuestionGenerator/constants';
 import { useQuestionGeneratorNav } from './QuestionGenerator/useQuestionGeneratorNav';
 import QuestionProgressNav from './QuestionGenerator/QuestionProgressNav';
@@ -200,6 +201,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   const [bloom, setBloom] = useState(() => [...DEFAULT_BLOOM_LEVELS]);
   const [difficulty, setDifficulty] = useState('core');
   const [visualMode, setVisualMode] = useState('auto');
+  const [readingLevel, setReadingLevel] = useState('');
   const [loading, setLoading] = useState(false);
   const [generationPhase, setGenerationPhase] = useState('generating');
   const [generationQuantity, setGenerationQuantity] = useState(0);
@@ -318,6 +320,11 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     }
   }, [recentClasses.length]);
 
+  // Keep Basic 1-5 wording default synced when the class changes.
+  useEffect(() => {
+    setReadingLevel(defaultReadingLevelForClass(level));
+  }, [level]);
+
   // Derived tree & curriculum nodes
   const strand = tree?.strands.find((item) => String(item.id) === strandId);
   const wholeStrands = useMemo(
@@ -328,7 +335,19 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   const standard = subStrand?.content_standards.find((item) => String(item.id) === standardId);
   const allIndicators = useMemo(() => (tree?.strands || []).flatMap((item) => item.sub_strands
     .flatMap((sub) => sub.content_standards.flatMap((itemStandard) => itemStandard.indicators
-      .map((entry) => ({ id: entry.id, code: entry.code, description: entry.description, strand: item.name, sub_strand: sub.name, subject, level }))))), [tree, subject, level]);
+      .map((entry) => ({
+        id: entry.id,
+        code: entry.code,
+        description: entry.description,
+        strand: item.name,
+        sub_strand: sub.name,
+        subject,
+        level,
+        needs_diagram: entry.needs_diagram ?? null,
+        diagram_types: Array.isArray(entry.diagram_types) ? entry.diagram_types : [],
+        allow_diagram_labels: entry.allow_diagram_labels ?? null,
+        diagram_note: entry.diagram_note || '',
+      }))))), [tree, subject, level]);
 
   const standards = scope === 'all'
     ? (tree?.strands || []).flatMap((item) => item.sub_strands.flatMap((sub) => sub.content_standards))
@@ -597,6 +616,11 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
         changeQuestionFormat(saved.question_format);
       }
       setLanguageDialect(saved.language_dialect || '');
+      if (saved.reading_level && isReadingLevelEligible(saved.level || level)) {
+        setReadingLevel(saved.reading_level);
+      } else {
+        setReadingLevel(defaultReadingLevelForClass(saved.level || level));
+      }
 
       if (isIndicator) {
         setMode('single');
@@ -1414,8 +1438,14 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     const requestPartLayout = recovery ? (batch?.part_layout || partLayout) : partLayout;
     const requestSubquestionCount = recovery ? (batch?.subquestion_count ?? resolvedSubquestionCount) : resolvedSubquestionCount;
     const requestSubject = recovery ? (batch?.subject || subject) : subject;
+    const requestLevel = recovery ? (batch?.level || level) : level;
     const requestDialect = isGhanaianLanguageSubject(requestSubject)
       ? (recovery ? (batch?.language_dialect || languageDialect) : languageDialect)
+      : '';
+    const requestReadingLevel = isReadingLevelEligible(requestLevel)
+      ? (recovery
+        ? (batch?.reading_level || readingLevel || defaultReadingLevelForClass(requestLevel))
+        : (readingLevel || defaultReadingLevelForClass(requestLevel)))
       : '';
     if (recovery && !recovery.sourceMaterial && (!recoveryIndicators?.length || !requestedQuantity)) return;
     const safeQuantity = Math.min(Math.max(1, requestedQuantity || 1), 40);
@@ -1458,6 +1488,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
           ...(isGhanaianLanguageSubject(requestSubject) && requestDialect
             ? { language_dialect: requestDialect }
             : {}),
+          ...(requestReadingLevel ? { reading_level: requestReadingLevel } : {}),
           ...((recovery?.scope !== 'uploaded_material' && mode !== 'upload') && requestFormat === 'multiple_choice'
             ? {
               visual_mode: visualMode,
@@ -1520,6 +1551,9 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
         subject: recovery ? (batch?.subject || subject) : subject,
         level: recovery ? (batch?.level || level) : level,
         language_dialect: data.language_dialect || requestDialect || '',
+        ...(requestReadingLevel || data.reading_level
+          ? { reading_level: data.reading_level || requestReadingLevel }
+          : {}),
         language_review_required: Boolean(
           data.language_review_required || isGhanaianLanguageSubject(requestSubject)
         ),
@@ -1865,6 +1899,9 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             setDifficulty={setDifficulty}
             visualMode={visualMode}
             setVisualMode={setVisualMode}
+            level={level}
+            readingLevel={readingLevel}
+            setReadingLevel={setReadingLevel}
             subject={subject}
             languageDialect={languageDialect}
             setLanguageDialect={setLanguageDialect}
@@ -1880,6 +1917,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
               setBloom([...DEFAULT_BLOOM_LEVELS]);
               setDifficulty('core');
               setVisualMode('auto');
+              setReadingLevel(defaultReadingLevelForClass(level));
               setShowQuantityError(false);
               playNavigate();
             }}
@@ -1908,6 +1946,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             difficulty={difficulty}
             setDifficulty={setDifficulty}
             visualMode={visualMode}
+            readingLevel={readingLevel}
             languageDialect={languageDialect}
             quantityValid={quantityValid}
             subquestionPatternValid={subquestionPatternValid}
