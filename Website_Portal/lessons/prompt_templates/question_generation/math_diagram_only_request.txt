@@ -1,0 +1,25 @@
+Generate EXACTLY [[QUANTITY]] diagram-based Mathematics multiple-choice questions for the context below.
+
+[[CONTEXT_BLOCK]]
+
+Target thinking skill: [[BLOOM_SUMMARY]]
+Difficulty level: [[DIFFICULTY]] (every question's "difficulty" field MUST be exactly "[[DIFFICULTY]]")
+[[READING_LEVEL_DIRECTIVE]]
+
+DIAGRAM TYPE REQUIREMENT:
+[[DIAGRAM_TYPE_DIRECTIVE]]
+
+LABELING & MEASUREMENT POLICY:
+[[LABELING_POLICY_DIRECTIVE]]
+
+ALLOWED VISUAL SCHEMAS (use ONLY these exact schemas):
+[[VISUAL_SCHEMAS]]
+
+MANDATORY CHECKLIST BEFORE RETURNING JSON:
+- Every single one of the [[QUANTITY]] questions MUST contain a non-null `"visual"` object with `"version": 1`.
+- For `"mensuration_shape"`, `"shape"` MUST be one of: `rectangle`, `square`, `parallelogram`, `trapezium`, `circle`, `sector`, `cube`, `cuboid`, `cylinder`, `cone`, `triangular_prism`, `sphere`.
+- For `"mensuration_shape"`, follow the `LABELING & MEASUREMENT POLICY` above strictly: use `"dimensions": {}` (empty object) when measurements are denied; use 1 to 6 non-empty string values (e.g., `{"length": "8 cm", "width": "5 cm"}`) when measurements are allowed/required. Never use raw JSON numbers like `{"length": 8}`.
+- For `"triangle_diagram"`, follow the `LABELING & MEASUREMENT POLICY` above strictly: omit `"sides"`, `"angles"`, `"vertices"`, and `"height_label"` and set `"show_vertices": false` when measurements and labels are denied.
+- Every question MUST include all 6 required keys: `"question_text"`, `"options"`, `"correct_answer"`, `"explanation"`, `"difficulty"`, `"visual"`.
+[[INDICATOR_ID_DIRECTIVE]]
+- Return ONLY `{"questions": [...]}` with no markdown fences and no extra text.

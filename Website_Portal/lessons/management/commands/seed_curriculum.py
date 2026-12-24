@@ -815,6 +815,22 @@ class Command(BaseCommand):
                                 ind_dict.get('assessment')
                                 if isinstance(ind_dict.get('assessment'), dict) else {}
                             )
+                        if 'needs_diagram' in ind_dict:
+                            raw_needs = ind_dict.get('needs_diagram')
+                            indicator_defaults['needs_diagram'] = raw_needs if isinstance(raw_needs, bool) else None
+                        if 'diagram_types' in ind_dict:
+                            indicator_defaults['diagram_types'] = self._clean_strings(
+                                ind_dict.get('diagram_types')
+                            )
+                        if 'allow_diagram_labels' in ind_dict:
+                            raw_allow = ind_dict.get('allow_diagram_labels')
+                            indicator_defaults['allow_diagram_labels'] = (
+                                raw_allow if isinstance(raw_allow, bool) else None
+                            )
+                        if 'diagram_note' in ind_dict:
+                            indicator_defaults['diagram_note'] = str(
+                                ind_dict.get('diagram_note') or ''
+                            ).strip()[:255]
                         CurriculumIndicator.objects.update_or_create(
                             content_standard=content_standard,
                             code=ind_code,

@@ -273,6 +273,33 @@ class CurriculumIndicator(models.Model):
     projects = models.JSONField(default=list, blank=True)
     assessment = models.JSONField(default=dict, blank=True)
 
+    # ---- Diagram & visual suitability metadata (audited per subject) ---------
+    needs_diagram = models.BooleanField(
+        null=True,
+        blank=True,
+        db_index=True,
+        help_text="True if questions for this indicator benefit from diagrams/tables/charts; "
+                  "False if text/algebra-only; null if unaudited.",
+    )
+    diagram_types = models.JSONField(
+        default=list,
+        blank=True,
+        help_text="Preferred visual schema types (e.g. ['mensuration_shape'], "
+                  "['table', 'bar_chart'], ['function_graph']).",
+    )
+    allow_diagram_labels = models.BooleanField(
+        null=True,
+        blank=True,
+        help_text="Explicit override for measurements/labels on shape diagrams; "
+                  "null falls back to automatic labeling policy.",
+    )
+    diagram_note = models.CharField(
+        max_length=255,
+        blank=True,
+        default='',
+        help_text="Short pedagogical reason for diagram/table suitability.",
+    )
+
     # ---- Learner-facing content (subject- and level-agnostic) ----------------
     learner_content = models.JSONField(
         default=dict,

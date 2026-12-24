@@ -13,6 +13,7 @@ export const LEARN_PATHS = Object.freeze({
   AI_COACH: '/ai-coach',
   PRACTICE: '/practice',
   PRACTICE_MOCKUP: '/practice-mockup',
+  MATH_DIAGRAM_LAB: '/math-diagram-lab',
   LEGACY_PLAN: '/plan',
 });
 
@@ -119,6 +120,14 @@ export const LEARN_ROUTES = Object.freeze([
     title: 'Practice Interactive Mockup | GenesisOs',
     heading: 'Practice Mockup',
     description: 'Interactive Kofi Star, Story-Beat, and AI Voice Tutor prototype.',
+    robots: 'noindex,nofollow',
+  },
+  {
+    id: 'math-diagram-lab',
+    path: LEARN_PATHS.MATH_DIAGRAM_LAB,
+    title: 'Math Diagram Lab | GenesisOs',
+    heading: 'Math Diagram Lab',
+    description: 'Diagnostic workbench for mathematics diagram question generation.',
     robots: 'noindex,nofollow',
   },
   {

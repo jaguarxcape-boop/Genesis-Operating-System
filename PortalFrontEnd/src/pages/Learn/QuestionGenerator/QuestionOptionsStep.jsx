@@ -8,10 +8,14 @@ import {
   DIFFICULTY_LABELS,
   DIFFICULTY_HELP,
   VISUAL_MODE_OPTIONS,
+  READING_LEVEL_OPTIONS,
   GHANAIAN_LANGUAGE_DIALECTS,
   RESPONSE_TYPE_OPTIONS,
   areQuestionOptionsDefault,
+  computeExpectedDiagramRange,
+  defaultReadingLevelForClass,
   isGhanaianLanguageSubject,
+  isReadingLevelEligible,
   normalizeBloomLevels,
 } from './constants';
 import { Button } from '../../../components/ui/Button';
@@ -248,6 +252,9 @@ export default function QuestionOptionsStep({
   setDifficulty,
   visualMode = 'auto',
   setVisualMode = null,
+  level = '',
+  readingLevel = '',
+  setReadingLevel = null,
   subject = '',
   languageDialect = '',
   setLanguageDialect = null,
@@ -280,6 +287,9 @@ export default function QuestionOptionsStep({
   ]);
 
   const selectedBlooms = normalizeBloomLevels(bloom);
+  const effectiveLevel = level || target?.level || '';
+  const showReadingLevel = isReadingLevelEligible(effectiveLevel) && Boolean(setReadingLevel);
+  const activeReadingLevel = readingLevel || defaultReadingLevelForClass(effectiveLevel) || 'simple';
   const isGhanaianLanguage = isGhanaianLanguageSubject(target?.subject || subject);
   const optionsAreDefault = areQuestionOptionsDefault({
     questionFormat,
@@ -287,6 +297,8 @@ export default function QuestionOptionsStep({
     difficulty,
     bloom,
     visualMode,
+    level: effectiveLevel,
+    readingLevel: activeReadingLevel,
     defaultQuestionQuantity,
   });
   const showBloomError = (showQuantityError || bloomTouched) && !bloomValid;
@@ -368,6 +380,25 @@ export default function QuestionOptionsStep({
 
   const selectedVisualOption =
     VISUAL_MODE_OPTIONS.find((opt) => opt.value === visualMode) || VISUAL_MODE_OPTIONS[0];
+  const expectedVisuals = computeExpectedDiagramRange({
+    selectedIndicators,
+    quantity: Number(quantity) || 0,
+    visualMode,
+  });
+  let visualHintText = selectedVisualOption.help;
+  if (expectedVisuals.audited && visualMode !== 'none') {
+    if (expectedVisuals.diagramIndicatorsCount === 0) {
+      visualHintText =
+        'Selected indicators are text-only — questions will be generated without diagrams.';
+    } else if (expectedVisuals.minDiagrams === expectedVisuals.targetDiagrams) {
+      const pct = Number(quantity) > 0
+        ? Math.round((expectedVisuals.minDiagrams / Number(quantity)) * 100)
+        : 0;
+      visualHintText = `At least ${expectedVisuals.minDiagrams} of ${quantity} questions (${pct}%) will include diagrams/tables based on ${expectedVisuals.diagramIndicatorsCount} of ${expectedVisuals.totalIndicatorsCount} selected indicator${expectedVisuals.totalIndicatorsCount === 1 ? '' : 's'}.`;
+    } else {
+      visualHintText = `${expectedVisuals.minDiagrams}–${expectedVisuals.targetDiagrams} of ${quantity} questions (40–50%) will include diagrams/tables based on ${expectedVisuals.diagramIndicatorsCount} of ${expectedVisuals.totalIndicatorsCount} selected indicator${expectedVisuals.totalIndicatorsCount === 1 ? '' : 's'}.`;
+    }
+  }
 
   const renderVisualModeField = () => {
     if (!setVisualMode) return null;
@@ -412,7 +443,58 @@ export default function QuestionOptionsStep({
           })}
         </div>
         <small id="question-visuals-hint" className="block text-xs text-fg-muted">
-          {selectedVisualOption.help}
+          {visualHintText}
+        </small>
+      </div>
+    );
+  };
+
+  const renderReadingLevelField = () => {
+    if (!showReadingLevel) return null;
+    const selectedReadingOption =
+      READING_LEVEL_OPTIONS.find((opt) => opt.value === activeReadingLevel) || READING_LEVEL_OPTIONS[0];
+    return (
+      <div className="space-y-2.5">
+        <span
+          className="block text-xs font-bold uppercase tracking-wider text-fg-secondary"
+          id="question-reading-level-label"
+        >
+          Wording &amp; vocabulary
+        </span>
+        <div
+          id="question-reading-level"
+          className="inline-flex flex-wrap gap-1.5 rounded-2xl border-2 border-border-subtle bg-surface-sunken p-1.5"
+          role="radiogroup"
+          aria-labelledby="question-reading-level-label"
+          aria-describedby="question-reading-level-hint"
+          tabIndex={-1}
+        >
+          {READING_LEVEL_OPTIONS.map((opt) => {
+            const isSelected = activeReadingLevel === opt.value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                role="radio"
+                aria-checked={isSelected}
+                onClick={() => {
+                  setReadingLevel(opt.value);
+                  playSelect?.();
+                }}
+                className={cn(
+                  'min-h-9 rounded-xl border-2 px-4 py-1.5 text-sm font-bold transition-all active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-accent',
+                  isSelected
+                    ? 'border-accent border-b-[3px] bg-accent text-fg-inverse shadow-sm'
+                    : 'border-transparent text-fg-muted hover:bg-surface-raised hover:text-fg-primary'
+                )}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
+        </div>
+        <small id="question-reading-level-hint" className="block text-xs text-fg-muted">
+          {selectedReadingOption.help}
         </small>
       </div>
     );
@@ -896,12 +978,14 @@ export default function QuestionOptionsStep({
                 Optional refinements for the overall thinking demand and challenge level.
               </p>
               {renderDifficultyField()}
+              {renderReadingLevelField()}
               {renderThinkingSkillField()}
             </div>
           </details>
         ) : (
           <div className="space-y-6">
             {renderDifficultyField()}
+            {renderReadingLevelField()}
             {renderThinkingSkillField()}
             {renderVisualModeField()}
           </div>

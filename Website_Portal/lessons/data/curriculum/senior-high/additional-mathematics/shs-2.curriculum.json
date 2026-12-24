@@ -242,7 +242,11 @@
                     ],
                     "tasks": [],
                     "code": "2.1.1.AS.1"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "2.1.1.LI.2",
@@ -288,7 +292,11 @@
                     ],
                     "tasks": [],
                     "code": "2.1.1.AS.2"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "2.1.1.LI.3",
@@ -330,7 +338,11 @@
                     ],
                     "tasks": [],
                     "code": "2.1.1.AS.3"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 }
               ]
             },
@@ -386,7 +398,11 @@
                     ],
                     "tasks": [],
                     "code": "2.1.1.AS.1"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "2.1.1.LI.2",
@@ -430,7 +446,11 @@
                     ],
                     "tasks": [],
                     "code": "2.1.1.AS.2"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "2.1.1.LI.3",
@@ -471,7 +491,11 @@
                     ],
                     "tasks": [],
                     "code": "2.1.1.AS.3"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 }
               ]
             },
@@ -524,7 +548,11 @@
                     ],
                     "tasks": [],
                     "code": "2.1.1.AS.1"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "2.1.1.LI.2",
@@ -571,7 +599,11 @@
                     ],
                     "tasks": [],
                     "code": "2.1.1.AS.2"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "2.1.1.LI.3",
@@ -611,7 +643,11 @@
                       "Level 4 Extended critical thinking and reasoning"
                     ],
                     "tasks": []
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Placeholder indicator (2.1.1.AS.3); no diagram needed."
                 },
                 {
                   "code": "2.1.1.LI.4",
@@ -658,7 +694,13 @@
                     ],
                     "tasks": [],
                     "code": "2.1.1.AS.4"
-                  }
+                  },
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "function_graph"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Solve quadratic equations using graphs alongside algebra."
                 },
                 {
                   "code": "2.1.1.LI.5",
@@ -704,7 +746,11 @@
                     ],
                     "tasks": [],
                     "code": "2.1.1.AS.5"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "2.1.1.LI.6",
@@ -751,7 +797,13 @@
                     ],
                     "tasks": [],
                     "code": "2.1.1.AS.6"
-                  }
+                  },
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "coordinate_graph"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Graphical solution of simultaneous linear inequalities."
                 },
                 {
                   "code": "2.1.1.LI.7",
@@ -793,7 +845,13 @@
                     ],
                     "tasks": [],
                     "code": "2.1.1.AS.7"
-                  }
+                  },
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "coordinate_graph"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Identify solution regions for systems of linear inequalities."
                 },
                 {
                   "code": "2.1.1.LI.8",
@@ -835,7 +893,11 @@
                       "Level 4 Extended critical thinking and reasoning"
                     ],
                     "tasks": []
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Placeholder indicator (2.1.1.AS.8); no diagram needed."
                 },
                 {
                   "code": "2.1.1.LI.9",
@@ -877,7 +939,11 @@
                     ],
                     "tasks": [],
                     "code": "2.1.1.AS.9"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "2.1.1.LI.10",
@@ -926,7 +992,11 @@
                       "Level 3 Strategic reasoning"
                     ],
                     "tasks": []
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Placeholder indicator (2.1.1.AS.10); no diagram needed."
                 },
                 {
                   "code": "2.1.1.LI.10b",
@@ -968,7 +1038,11 @@
                     ],
                     "tasks": [],
                     "code": "2.1.1.AS.10"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "2.1.1.LI.11",
@@ -1011,7 +1085,11 @@
                     ],
                     "tasks": [],
                     "code": "2.1.1.AS.11"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 }
               ]
             },
@@ -1062,7 +1140,11 @@
                     ],
                     "tasks": [],
                     "code": "2.1.1.AS.1"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "2.1.1.LI.2",
@@ -1103,7 +1185,11 @@
                     ],
                     "tasks": [],
                     "code": "2.1.1.AS.2"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "2.1.1.LI.3",
@@ -1143,7 +1229,11 @@
                     "primary_depth_of_knowledge": [],
                     "tasks": [],
                     "code": "2.1.1.AS.3"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "2.1.1.LI.4",
@@ -1187,7 +1277,11 @@
                     ],
                     "tasks": [],
                     "code": "2.1.1.AS.4"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "2.1.1.LI.5",
@@ -1228,7 +1322,11 @@
                     ],
                     "tasks": [],
                     "code": "2.1.1.AS.5"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 }
               ]
             }
@@ -1335,7 +1433,11 @@
                     ],
                     "tasks": [],
                     "code": "2.2.1.AS.1"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Equation of a circle and extracting centre/radius; coordinate algebra."
                 },
                 {
                   "code": "2.2.1.LI.2",
@@ -1376,7 +1478,11 @@
                       "Level 2 Skills of conceptual understanding"
                     ],
                     "tasks": []
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Placeholder indicator (2.2.1.AS.2); no diagram prompt."
                 },
                 {
                   "code": "2.2.1.LI.3",
@@ -1419,7 +1525,11 @@
                     ],
                     "tasks": [],
                     "code": "2.2.1.AS.3"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Equations of a circle, tangent, and normal; coordinate algebra."
                 },
                 {
                   "code": "2.2.1.LI.4",
@@ -1461,7 +1571,11 @@
                     ],
                     "tasks": [],
                     "code": "2.2.1.AS.4"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic relations of loci under given conditions; coordinate algebra."
                 }
               ]
             },
@@ -1512,7 +1626,11 @@
                     ],
                     "tasks": [],
                     "code": "1.2.1.AS.1"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Position vector division (internal/external ratio); vector algebra."
                 },
                 {
                   "code": "2.2.1.LI.2",
@@ -1548,7 +1666,11 @@
                     ],
                     "tasks": [],
                     "code": "2.2.1.AS.2"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Scalar (dot) product and angle between two vectors; vector algebra."
                 },
                 {
                   "code": "2.2.1.LI.3",
@@ -1589,7 +1711,11 @@
                     ],
                     "tasks": [],
                     "code": "2.2.1.AS.3"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Vector derivations of sine/cosine rules and polygon area formulas; algebra."
                 }
               ]
             }
@@ -1692,7 +1818,11 @@
                     ],
                     "tasks": [],
                     "code": "2.2.2.AS.1"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Compound, multiple, and half-angle trig identities; pure algebra."
                 },
                 {
                   "code": "2.2.2.LI.2",
@@ -1736,7 +1866,14 @@
                     ],
                     "tasks": [],
                     "code": "2.2.2.AS.2"
-                  }
+                  },
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "angle_diagram",
+                    "triangle_diagram"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Indicator calls for measurements or labeled values (sine, cosine, trigonometric, measurement, angles, angle)."
                 },
                 {
                   "code": "2.2.2.LI.3",
@@ -1778,7 +1915,11 @@
                     ],
                     "tasks": [],
                     "code": "2.2.2.AS.3"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Solving trigonometric equations algebraically; pure algebra."
                 }
               ]
             }
@@ -1886,7 +2027,11 @@
                     ],
                     "tasks": [],
                     "code": "2.3.1.AS.1"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Symbolic differentiation/integration rule or algebraic rate-of-change calculation; text/equations."
                 },
                 {
                   "code": "2.3.1.LI.2",
@@ -1928,7 +2073,11 @@
                     ],
                     "tasks": [],
                     "code": "2.3.1.AS.2"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Symbolic differentiation/integration rule or algebraic rate-of-change calculation; text/equations."
                 },
                 {
                   "code": "2.3.1.LI.3",
@@ -1972,7 +2121,11 @@
                     ],
                     "tasks": [],
                     "code": "2.3.1.AS.3"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Symbolic differentiation/integration rule or algebraic rate-of-change calculation; text/equations."
                 },
                 {
                   "code": "2.3.1.LI.4",
@@ -2017,7 +2170,11 @@
                     ],
                     "tasks": [],
                     "code": "2.3.1.AS.4"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Symbolic differentiation/integration rule or algebraic rate-of-change calculation; text/equations."
                 },
                 {
                   "code": "2.3.1.LI.5",
@@ -2060,7 +2217,11 @@
                     ],
                     "tasks": [],
                     "code": "2.3.1.AS.5"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Symbolic differentiation/integration rule or algebraic rate-of-change calculation; text/equations."
                 }
               ]
             },
@@ -2109,7 +2270,11 @@
                     ],
                     "tasks": [],
                     "code": "2.3.1.AS.1"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Symbolic differentiation/integration rule or algebraic rate-of-change calculation; text/equations."
                 },
                 {
                   "code": "2.3.1.LI.2",
@@ -2143,7 +2308,13 @@
                     ],
                     "tasks": [],
                     "code": "2.3.1.AS.2"
-                  }
+                  },
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "function_graph"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Approximate area under curves graphically by subintervals."
                 },
                 {
                   "code": "2.3.1.LI.3",
@@ -2185,7 +2356,11 @@
                     ],
                     "tasks": [],
                     "code": "2.3.1.AS.3"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Symbolic differentiation/integration rule or algebraic rate-of-change calculation; text/equations."
                 },
                 {
                   "code": "2.3.1.LI.4",
@@ -2224,7 +2399,11 @@
                     ],
                     "tasks": [],
                     "code": "2.3.1.AS.4"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Symbolic differentiation/integration rule or algebraic rate-of-change calculation; text/equations."
                 }
               ]
             }
@@ -2314,7 +2493,13 @@
                     ],
                     "tasks": [],
                     "code": "2.3.2.AS.1"
-                  }
+                  },
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "function_graph"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Sketch curves showing maximum and minimum turning points."
                 },
                 {
                   "code": "2.3.2.LI.2",
@@ -2358,7 +2543,13 @@
                     ],
                     "tasks": [],
                     "code": "2.3.2.AS.2"
-                  }
+                  },
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "function_graph"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Classify turning points and sketch curves using derivatives."
                 }
               ]
             }
@@ -2451,7 +2642,11 @@
                     ],
                     "tasks": [],
                     "code": "2.4.1.AS.1"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual data collection, pure probability calculation, or verbal/project indicator; text-based."
                 },
                 {
                   "code": "2.4.1.LI.2",
@@ -2491,7 +2686,11 @@
                     ],
                     "tasks": [],
                     "code": "2.4.1.AS.2"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual data collection, pure probability calculation, or verbal/project indicator; text-based."
                 }
               ]
             }
@@ -2585,7 +2784,11 @@
                     ],
                     "tasks": [],
                     "code": "2.4.2.AS.1"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual data collection, pure probability calculation, or verbal/project indicator; text-based."
                 },
                 {
                   "code": "2.4.2.AS.2",
@@ -2623,7 +2826,11 @@
                       "Level 2 Skills of conceptual understanding"
                     ],
                     "tasks": []
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Placeholder indicator (2.4.2.AS.2); no diagram needed."
                 },
                 {
                   "code": "2.4.2.AS.3",
@@ -2665,7 +2872,11 @@
                     ],
                     "tasks": [],
                     "code": "2.4.2.AS.3"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual data collection, pure probability calculation, or verbal/project indicator; text-based."
                 }
               ]
             },
@@ -2711,7 +2922,11 @@
                     ],
                     "tasks": [],
                     "code": "2.4.2.AS.1"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual data collection, pure probability calculation, or verbal/project indicator; text-based."
                 },
                 {
                   "code": "2.4.2.LI.2",
@@ -2749,7 +2964,11 @@
                     ],
                     "tasks": [],
                     "code": "2.4.2.AS.2"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual data collection, pure probability calculation, or verbal/project indicator; text-based."
                 },
                 {
                   "code": "2.4.2.LI.3",
@@ -2783,7 +3002,11 @@
                     ],
                     "tasks": [],
                     "code": "2.4.2.AS.3"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual data collection, pure probability calculation, or verbal/project indicator; text-based."
                 }
               ]
             }

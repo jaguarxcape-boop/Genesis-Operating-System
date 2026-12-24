@@ -29,7 +29,11 @@
                     "Model whole numbers up to 100,000 using graph sheets, multi-base materials (cubes, rods, flats, blocks), or token currency notes (₵1, ₵10, ₵100)"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B4.1.1.1.2",
@@ -43,7 +47,11 @@
                     "Write and read numbers up to 100,000 in figures, words, and expanded forms (e.g., 14,031 = 10,000 + 4,000 + 30 + 1) using place value wheels, frames, and charts"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B4.1.1.1.3",
@@ -56,7 +64,14 @@
                     "Identify positions of numbers in number charts and lines using multiples of 500 between 10,000 and 100,000"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "number_line",
+                    "table"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Locate numbers in number charts and number lines."
                 },
                 {
                   "code": "B4.1.1.1.4",
@@ -70,7 +85,11 @@
                     "Use relational symbols (<, =, >) and vocabulary (greater than, less than, equal to) to compare numbers up to 100,000 and arrange them in ascending or descending order"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B4.1.1.1.5",
@@ -83,7 +102,11 @@
                     "Round whole numbers to the nearest tens, hundreds, and thousands to estimate sums and differences"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B4.1.1.1.6",
@@ -96,7 +119,11 @@
                     "Skip count forward and backward by 50s and 100s up to and from 10,000"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 }
               ]
             },
@@ -115,7 +142,11 @@
                     "Identify, count, and convert numbers between Hindu-Arabic numerals and Roman numerals up to 30 (XXX) using symbols I, V, and X"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 }
               ]
             },
@@ -134,7 +165,11 @@
                     "Find sets of factors for numbers up to 50 and determine the Highest Common Factor (HCF) for two whole numbers"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B4.1.1.3.2",
@@ -147,7 +182,11 @@
                     "List multiples of numbers up to 100 and determine the Lowest Common Multiple (LCM) using skip counting"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B4.1.1.3.3",
@@ -160,7 +199,11 @@
                     "Relate factors to multiples (e.g., 12 = 4 x 3) and investigate divisibility tests for 2, 3, 4, and 5"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B4.1.1.3.4",
@@ -174,7 +217,13 @@
                     "Generate, analyze, and represent square numbers up to 10x10 using concrete objects (bottle tops) and geometric arrays (A = L x L)"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "shaded_grid"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Represent square numbers on square grids."
                 }
               ]
             },
@@ -195,7 +244,13 @@
                     "Describe real-life contexts involving positive and negative values (bank savings vs. debt, profit vs. loss) and count forward/backward through zero on a number line"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "number_line"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Count through zero with positive and negative integers on a number line."
                 }
               ]
             }
@@ -220,7 +275,11 @@
                     "Recall multiplication facts up to 12 x 12 using concrete arrangements (crossed straws/intersections) and multiplication game boards"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 }
               ]
             },
@@ -239,7 +298,11 @@
                     "Apply mental strategies such as skip counting, doubling, halving, annexing zeros, and distributive property (e.g., 29 x 7 = (30 x 7) - (1 x 7))"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 }
               ]
             },
@@ -258,7 +321,11 @@
                     "Perform multi-digit multiplication (2- or 3-digit by 1-digit) using the 'expand and box' (partial decomposition) method and the lattice method"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 }
               ]
             },
@@ -277,7 +344,11 @@
                     "Recall basic division facts up to 81 and relate them to multiplication"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 }
               ]
             },
@@ -296,7 +367,11 @@
                     "Divide 2- or 3-digit numbers by 1-digit numbers using repeated subtraction (long division) or estimation of multiples ('Big 7' strategy)"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 }
               ]
             },
@@ -317,7 +392,11 @@
                     "Translate and solve multi-step word problems involving all four basic operations (+, -, x, ÷) through modeling and role play"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 }
               ]
             }
@@ -342,7 +421,13 @@
                     "Locate unit fractions (1/8, 1/3, 1/5, etc.) on a number line partitioned into equal parts"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "number_line"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Locate unit fractions on a partitioned number line."
                 },
                 {
                   "code": "B4.1.3.1.2",
@@ -355,7 +440,13 @@
                     "Identify and name equivalent fractions using pictorial models, fraction charts, and by finding the Lowest Common Denominator (LCD)"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "shaded_grid"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Equivalent fractions illustrated with shaded models."
                 },
                 {
                   "code": "B4.1.3.1.3",
@@ -368,7 +459,11 @@
                     "Simplify fractions by dividing numerators and denominators by their HCF or canceling common prime factors"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B4.1.3.1.4",
@@ -382,7 +477,13 @@
                     "Recognize, draw, and convert between improper fractions and mixed numbers (e.g., 9/4 = 2 1/4)"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "shaded_grid"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Improper fractions and mixed numbers shown with shaded grids."
                 }
               ]
             },
@@ -402,7 +503,11 @@
                     "Compare and order fractions with like denominators or where one denominator is a multiple of the other using the LCD"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B4.1.3.2.2",
@@ -416,7 +521,11 @@
                     "Identify real-life applications of fractions (selling liquids, sharing food/cake, buying cloth/packets, telling time, reading circle graphs)"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 }
               ]
             }
@@ -442,7 +551,13 @@
                     "Represent tenths and hundredths concretely, pictorially, and symbolically on place value charts"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "shaded_grid"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Tenths and hundredths shown pictorially on fraction grids."
                 },
                 {
                   "code": "B4.1.4.1.2",
@@ -455,7 +570,11 @@
                     "Round decimals to the nearest tenth or hundredth"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B4.1.4.1.3",
@@ -468,7 +587,11 @@
                     "Add and subtract decimal numbers up to hundredths by aligning decimal points according to place value"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 }
               ]
             }
@@ -494,7 +617,13 @@
                     "Model percentage as a fraction with a denominator of 100 (75% = 75/100 = 0.75)"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "shaded_grid"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Percentage modeled as shaded parts out of 100."
                 },
                 {
                   "code": "B4.1.5.1.2",
@@ -508,7 +637,11 @@
                     "Compare and order mixtures of common fractions, decimals, and percentages by converting them to a uniform form"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 }
               ]
             }
@@ -541,7 +674,13 @@
                     "Describe patterns in hundred charts or multiplication tables, find missing elements, and spot errors in mapping tables"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "table"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Patterns in hundred charts, multiplication, and mapping tables."
                 }
               ]
             },
@@ -561,7 +700,14 @@
                     "Translate geometric/concrete designs into T-charts and extend patterns to solve problems (e.g., finding the 10th or 20th term)"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "table",
+                    "sequence"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "T-charts/tables extending geometric and concrete patterns."
                 }
               ]
             },
@@ -581,7 +727,13 @@
                     "Extend patterns to predict specific terms in sequences using concrete, visual, or symbolic models"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "sequence"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Extend visual and numeric pattern sequences."
                 }
               ]
             }
@@ -606,7 +758,11 @@
                     "Express word problems as equations using symbols (□, △) for unknowns"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 }
               ]
             },
@@ -625,7 +781,11 @@
                     "Solve single-step equations using balance scales, base-ten blocks, 'guess and check', or part-part-whole comparison contexts"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "B4.2.2.2.2",
@@ -639,7 +799,11 @@
                     "Create story problems corresponding to given algebraic equations (e.g., 14 + □ = 21)"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 }
               ]
             }
@@ -671,7 +835,13 @@
                     "Complete drawings of 2D shapes to make them symmetrical across a given line of symmetry"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "mensuration_shape"
+                  ],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Indicator focuses on shape recognition/properties without measurements (2d, shapes, symmetrical, symmetry, 3d); measurements and labels are explicitly denied."
                 },
                 {
                   "code": "B4.3.1.1.2",
@@ -685,7 +855,14 @@
                     "Identify and draw lines of symmetry in regular and irregular 2D shapes (triangles, quadrilaterals)"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "triangle_diagram",
+                    "mensuration_shape"
+                  ],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Indicator focuses on shape recognition/properties without measurements (identify, symmetry, 2d, shapes, 3d, quadrilaterals); measurements and labels are explicitly denied."
                 }
               ]
             }
@@ -711,7 +888,13 @@
                     "Describe the position and motion of objects on a grid/coordinate graph using cardinal points (North, South, East, West) and ordered pairs (x, y)"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "coordinate_graph"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Indicator calls for measurements or labeled values (coordinate, graph, coordinates)."
                 }
               ]
             }
@@ -736,7 +919,13 @@
                     "Estimate and measure perimeters of regular and irregular shapes using centimeters (cm) and meters (m)"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "mensuration_shape"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Indicator calls for measurements or labeled values (measure, calculate, perimeter, measurement, area, cm)."
                 },
                 {
                   "code": "B4.3.3.1.2",
@@ -750,7 +939,13 @@
                     "Apply perimeter formulas for squares and rectangles (P = 2l + 2w) and construct different rectangles sharing the same perimeter"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "mensuration_shape"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Indicator calls for measurements or labeled values (perimeter, measure, calculate, measurement, area)."
                 }
               ]
             },
@@ -769,7 +964,14 @@
                     "Understand area as total grid unit coverage in square units (cm², m²)"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "mensuration_shape",
+                    "shaded_grid"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Indicator calls for measurements or labeled values (area, square units, measurement, perimeter)."
                 },
                 {
                   "code": "B4.3.3.2.2",
@@ -783,7 +985,13 @@
                     "Apply area formulas for rectangles (A = L x B) and squares (A = L x L) and demonstrate that shapes with identical areas can have different dimensions"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "mensuration_shape"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Indicator calls for measurements or labeled values (area, measurement, perimeter)."
                 }
               ]
             },
@@ -804,7 +1012,11 @@
                     "Read analog/digital clocks and 24-hour time in hours and minutes; convert between time units (60 seconds = 1 minute, 60 minutes = 1 hour)"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Digital/clock time reading and converting between time units; arithmetic/text."
                 },
                 {
                   "code": "B4.3.3.3.2",
@@ -818,7 +1030,11 @@
                     "Measure duration for everyday tasks and record dates in multiple formats (e.g., 28/08/2018, 28-Aug-18)"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Measuring duration of everyday tasks and date formats; word problem."
                 },
                 {
                   "code": "B4.3.3.3.3",
@@ -833,7 +1049,11 @@
                     "Map significant calendar dates (Ghana Independence Day, Republic Day, Founders' Day) and organize birthdays on timelines"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Organizing calendar dates and events on timelines; text/ordering."
                 }
               ]
             }
@@ -866,7 +1086,14 @@
                     "Interpret and construct bar graphs and pictographs using scales where 1 symbol represents multiple items (e.g., 1 cut-out symbol = 2 pupils or 5 individuals)"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "bar_chart",
+                    "table"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Interpret and construct bar graphs and pictographs."
                 },
                 {
                   "code": "B4.4.1.1.2",
@@ -879,7 +1106,13 @@
                     "Identify essential graph features including titles, horizontal/vertical axes labels, keys, and legends"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "bar_chart"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Identify features and components of bar graphs and pictographs."
                 }
               ]
             },
@@ -899,7 +1132,14 @@
                     "Compare different graph presentations for identical dataset collections and extract summary insights to answer contextual problems"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "bar_chart",
+                    "table"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Compare different graph/table presentations of the same dataset."
                 }
               ]
             }

@@ -27,7 +27,11 @@
                     "Read and write numbers in words and vice versa. (i) 2408321: Two million, four hundred and eight thousand, three hundred and twenty-one. (ii) the numeral part of the serial number on a currency note TD1567451, i.e., 1567451: One million, five hundred and sixty- seven thousand, four hundred and fifty-one"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B8.1.1.1.2",
@@ -41,7 +45,11 @@
                     "Count backwards in 100,500s up to the fifth number. (I) 1,800,000, 1699500, 1599000,"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B8.1.1.1.3",
@@ -54,7 +62,11 @@
                     "Identify numbers which are 100,000, 1500,000, etc. more or less than given 8 to 9-digit number"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B8.1.1.1.4",
@@ -69,7 +81,11 @@
                     "Write integers in standard form: (i) 26 = 2.6 x 10 (ii) 375 = 3.75 x 102 (iii) 8,765,049 = 8.765049 x 106"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B8.1.1.1.5",
@@ -83,7 +99,11 @@
                     "Express 975.8674, correct to (i) two decimal places; (ii) three decimal places"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B8.1.1.1.6",
@@ -96,7 +116,11 @@
                     "Solve word or story problems. (i) Adom earns Gh₵2500 a month after tax and his elder brother Arko earns three times as much. How much is their total income after five years if there are no increases in their earnings?"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 }
               ]
             },
@@ -116,7 +140,11 @@
                     "Use the knowledge on odd numbers to determine the square root of perfect numbers. (i) Determine the square root of 49. Think subtract the consecutive odd numbers starting from 1 from 49 until the remainder is zero. Then count the number of odd numbers subtracted as the square root of the given number"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B8.1.1.2.2",
@@ -130,7 +158,13 @@
                     "Solve story and real-life problems involving union and intersection of sets (i) There are 80 farmers in a certain village who grow maize and rice or both. Out of the 80 farmers, 50 grow maize and 60 grow rice. (a) Represent the information on a Venn diagram. (b) If x of them grows both crops, write an equation in x and solve for it"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "venn_diagram"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Two-set union and intersection problems using Venn diagrams."
                 }
               ]
             }
@@ -157,7 +191,11 @@
                     "Determine a product when a decimal number is a multiple of 10, 100, 1000, 10 , 100, 1000, etc"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B8.1.2.1.2",
@@ -170,7 +208,11 @@
                     "Apply halving and doubling to determine the product given product of two given numbers"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B8.1.2.1.3",
@@ -184,7 +226,11 @@
                     "Play mental maths word games: - should provide opportunities for learners to use mental strategies, short methods and sundry tables to develop fluency in solving problems"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 }
               ]
             },
@@ -203,7 +249,11 @@
                     "Use partitioning (or expanded form) and place value system to add and subtract whole and decimal numbers. (i) Add 896854 and 76329 896854 = 800,000+90000+6000+800+50+4 +76329 = 70000+6000+300+20+9 973183 = 900000+70000+3000+100+80+3 (ii) Add 3627.6 and 854.13 3627.60 + 854.13 = 3000+600 + 20 + 7 + + 800+50 +4 + 10+ 100---- 3000+800 +600+ 20+ 50 + 7+ 4 + 100+ 10+ 100---- = 3000+1400+ 70+ 11+ 10+ 3000+(1000+400) + 70+ (10+1) + 100+ 4481.73 4000+400+80+1+ (iii) Subtract 37.85 from 193.6 193.60 − 37.85 = 100 + 90 + 3+ 10+ - (30 + 7+ 100) = 100 + 90 + 3+ 100−30-7− = 100+ 90 – 30 + 3−7 + 100− = 100+ 60 −7 +3+ 100− = 100 + 53 + 2 + 100− 155.75 = 155 +"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B8.1.2.2.2",
@@ -217,7 +267,11 @@
                     "Multiply whole numbers using the vertical place value method: (i.e. 657 × 27 =) x27 4599 + 1314 17739"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B8.1.2.2.3",
@@ -231,7 +285,11 @@
                     "Solve word problems (i) Kofi bought 8 notebooks at GHȻ 12.00 each. Ama bought 12 pens at GHȻ 5.00 each. How much altogether they spend on the items. (ii) A man gave an amount of GHȻ 2477.25 to be shared equally among his three children. How much did each receive? (iii) On Adwoa’s birthday, the father bought her a pack of chocolate containing 250 bars. If Adwoa took 90 bars of the chocolates and gave the rest to her four friends to share equally, how many bars of chocolates did each receive? (iv) Mrs Yaboi bought 25.25 metres of cloth for her five children. If they share the material equally, how many metres of cloth did each receive?"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 }
               ]
             },
@@ -252,7 +310,11 @@
                     "State the Laws of Indices. For real numbers m, n and valid bases a, b, the following basic laws hold i. Law1: 𝑎𝑎𝑚𝑚 × 𝑎𝑎𝑛𝑛 = 𝑎𝑎(𝑚𝑚+𝑛𝑛) ii. Law 2: 𝑎𝑎𝑚𝑚 𝑎𝑎𝑛𝑛 = 𝑎𝑎(𝑚𝑚−𝑛𝑛) For applying the above Law, if we choose both m = 1 and n = 1, then we get: 𝑎𝑎1 𝑎𝑎1 = 𝑎𝑎(1−1) = 𝑎𝑎0 = 1 iii. Law 3: (𝑎𝑎𝑚𝑚 )n = 𝑎𝑎𝑚𝑚×𝑛𝑛 = 𝑎𝑎𝑚𝑚𝑛𝑛 iv. Law 4: (𝑎𝑎𝑎𝑎)𝑛𝑛 = 𝑎𝑎𝑛𝑛𝑎𝑎𝑛𝑛"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B8.1.2.3.2",
@@ -265,7 +327,11 @@
                     "Use the laws of indices to solve problems involving powers of number. i) Simplify 25 × 162 ii) Simplify iii) Simplify 𝑦𝑦 = 𝑥𝑥𝑎𝑎−𝑎𝑎 × 𝑥𝑥𝑎𝑎−𝑎𝑎 × 𝑥𝑥𝑎𝑎−𝑎𝑎 × 𝑥𝑥−𝑎𝑎−𝑎𝑎 iv) Simplify and evaluate ( 81)−34 v) Evaluate (52)3"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B8.1.2.3.3",
@@ -280,7 +346,11 @@
                     "Solve these equations i. 25 = 52𝑥𝑥 ii. 2𝑥𝑥+2 = 16 iii. 23 = 22𝑥𝑥 iv. 27 = 3𝑥𝑥"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B8.1.2.3.4",
@@ -293,7 +363,11 @@
                     "Solve real-life problems on populations. While studying her family’s history , Saratu discovers records of ancestors 12 generations back. She wonders how many ancestors she has had in the past 12 generations. She starts to make a diagram to help her figure this out. The diagram soon becomes very complex. i. Make a table and a graph showing the number of ancestors in each of the 12 generations. ii. Write an equation for the number of ancestors in a given generation n. Saratu 1st Generation 2ndGeneration 3rd Generation"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 }
               ]
             }
@@ -319,7 +393,11 @@
                     "Review the basic operations on fractions. i. Adding and subtracting fractions. Work out answers to the following: a) 4 + 8 b) 5− ii. Multiplying and dividing fractions. Work out answers to the following: a) 3× 4 b) 8÷2"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B8.1.3.1.2",
@@ -333,7 +411,11 @@
                     "Use the order of operations (BODMAS or PEDMAS) to simplify whole number expressions with more than two operations. a) 4 + 8 × 5− b) 4 ÷ 8 + ( 5− 2) c) ( 4 + 8) × 11−"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B8.1.3.1.3",
@@ -346,7 +428,11 @@
                     "Solve word problems involving fractions. i. Determine the (i) perimeter and (ii) area of a rectangle whose sides measure 1 3 cm by 3 4cm"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 }
               ]
             }
@@ -374,7 +460,11 @@
                     "Manipulate and use units appropriately to solve problems. • Agbo walks 4km to school every day. He uses 60minutes. Rukiya uses 45minutes to cover 4200m. Which of the two learners is faster?"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B8.1.4.1.2",
@@ -387,7 +477,11 @@
                     "If it took 7 hours to mow 4 lawns, then at that rate, how many lawns could be mowed in 35 hours? At what rate were lawns being mowed?"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Numerical computation, number properties, or word problem; best assessed as text/equations."
                 },
                 {
                   "code": "B8.1.4.1.3",
@@ -402,7 +496,14 @@
                     "Draw a graph for a passage on a distance time graph. i) A trader travels in a car from Buduata to Adawso. The distance between the two towns is 20miles. After 60 minutes, the trader makes a stop at Assin which is 8 miles from Buduata. 36 minutes later, he continues his journey to Adawso in 24 minutes. After resting for 12 minutes, he makes a return journey to Buduata in 48 minutes. Notes: put a passage for the graph"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "line_graph",
+                    "table"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Draw and interpret travel / distance-time graphs."
                 },
                 {
                   "code": "B8.1.4.1.4",
@@ -418,7 +519,14 @@
                     "Use graphs to check proportional and non-proportional relationship The graph shows a non-proportional relationship because the straight line does not go through the origin"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "table",
+                    "coordinate_graph"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Test proportional relationships using tables and graphs."
                 },
                 {
                   "code": "B8.1.4.1.5",
@@ -432,7 +540,14 @@
                     "An ant travels 98inches in 45 seconds and 278 inches in 2 minutes and 15 seconds. What is the constant of proportionality?"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "table",
+                    "coordinate_graph"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Read constant of proportionality from tables and graphs."
                 }
               ]
             }
@@ -466,7 +581,13 @@
                     "Determine the formula for calculating the gradient of a line. The formula for calculating the gradient of a straight line is given as: ∆𝑦𝑦 ∆𝑥𝑥 = 𝑦𝑦2−𝑦𝑦1 𝑥𝑥2−𝑥𝑥1"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "coordinate_graph"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Read gradient and equation y = mx + c from a line graph."
                 },
                 {
                   "code": "B8.2.1.1.2",
@@ -481,7 +602,14 @@
                     "Use information from a graph to find missing elements The graph represents the relation 𝑦𝑦 = 20𝑥𝑥, where y is the cost (in Ghana cedis) of the weight (in kilograms) of meat sold in a market. Use the graph to find: i. the cost of 3.5kg of meat ii. the weight of meat that can be bought with GH₵80. iii. Using the relation from the graph, how many kilograms of meat can be bought at a cost of GH₵240"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "coordinate_graph",
+                    "table"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Find missing ordered pairs from a linear relation graph."
                 },
                 {
                   "code": "B8.2.1.1.3",
@@ -494,7 +622,13 @@
                     "Draw graphs for real life problems. i. Every morning, you go for a walk. The distance you walk can be modelled by the equation 𝑎𝑎 = 3 ℎ,where d is the distance walked in kilometers and h is the number of hours you’ve walked. Make a table for the relation and draw a graph with the values to see how far you’ve walked after 6hours"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "coordinate_graph"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Interpret graphs of linear relations in real-life problems."
                 }
               ]
             }
@@ -522,7 +656,11 @@
                     "Multiply binomial expressions Simplify i. (𝑎𝑎 + 2)(𝑎𝑎 + 3) ii. (2𝑥𝑥 + 𝑦𝑦)(2𝑥𝑥 − 𝑦𝑦) iii. 𝑚𝑚𝑣𝑣𝑣𝑣𝑎𝑎𝑖𝑖𝑝𝑝𝑣𝑣𝑦𝑦 (3𝑥𝑥 − 2𝑦𝑦) 𝑎𝑎𝑦𝑦 (3𝑥𝑥 + 2𝑦𝑦) iv. (2𝑥𝑥 + 3)2 v. (𝑥𝑥 − 2𝑥𝑥)2 vi. (𝑎𝑎 + 2)2"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "B8.2.2.1.2",
@@ -535,7 +673,11 @@
                     "Solve problems based on multiplication and division of algebraic fractions"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "B8.2.2.1.3",
@@ -549,7 +691,11 @@
                     "𝑖𝑖𝑜𝑜 𝑥𝑥 = 2, 𝑦𝑦 = −2, 𝑧𝑧 = 3, 𝑎𝑎 = 1 𝑎𝑎𝑚𝑚𝑎𝑎 𝑎𝑎 = −1, simplify, then substitute in the value to evaluate the following expressions: i. 𝑥𝑥+1 − 𝑥𝑥−1 𝑖𝑖𝑣𝑣. 3𝑎𝑎𝑎𝑎 15𝑎𝑎2𝑑𝑑2 × 10𝑑𝑑 9𝑎𝑎2 ii. 𝑥𝑥−1 + 𝑥𝑥+1 𝑣𝑣. 6𝑥𝑥2+2𝑥𝑥𝑦𝑦 5𝑧𝑧 × 15𝑧𝑧2 3𝑥𝑥+𝑦𝑦 iii. 12𝑥𝑥𝑦𝑦 7 × 14𝑥𝑥 20 𝑣𝑣𝑖𝑖. 5𝑥𝑥 + 7𝑧𝑧2 − 4𝑎𝑎 + 3𝑦𝑦2"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "B8.2.2.1.4",
@@ -564,7 +710,11 @@
                     "Factorise the following expressions i. Common factors • 3𝑎𝑎𝑥𝑥 + 6𝑎𝑎𝑦𝑦 • 54 − 81𝑥𝑥 • 100𝑥𝑥 − 25𝑥𝑥2 ii. Method of grouping • 2𝑎𝑎𝑝𝑝 + 𝑎𝑎𝑞𝑞 − 𝑎𝑎𝑞𝑞 − 2𝑎𝑎𝑝𝑝 • 𝑎𝑎𝑎𝑎 − 𝑎𝑎𝑦𝑦 − 𝑎𝑎𝑦𝑦 + 𝑦𝑦2 • 3𝑥𝑥2 + 2𝑥𝑥𝑦𝑦 − 12𝑥𝑥𝑦𝑦 − 8𝑦𝑦𝑧𝑧 Sub-strand 3 Variables and Equations"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 }
               ]
             }
@@ -590,7 +740,11 @@
                     "Make mathematical sentences involving linear inequalities from word problems. i. Think of a whole number less than 17 i.e. x < 17 ii. Eight less than the product of -3 and a number is greater than -26. Write and solve an inequality to represent this relationship. i.e.-3x-8>-26 iii. Kwaakye’s profit for March of GH₵ 32 was at least GH₵ 12 less than his February profit. What was his February profit? I.e. March profit was at least GH₵12 less than February’s profit. GH₵23 ≥ _12 + p"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "B8.2.3.1.2",
@@ -603,7 +757,11 @@
                     "Use the idea of balancing to solve simple linear inequalities. i. 𝟐𝟐𝒙𝒙 − 𝟏𝟏𝟑𝟑 > 29 ii. 𝟓𝟓𝒙𝒙 − 𝟗𝟗 > −5 iii. 𝟏𝟏𝟓𝟓 < 8 − 2𝒙𝒙 iv. 𝟑𝟑𝒙𝒙 ≤ 𝟖𝟖 + 𝒙𝒙 v. 𝒙𝒙 − 𝟓𝟓 > 1 vi. 𝟏𝟏𝟑𝟑 − 𝒙𝒙 < 12 vii. 𝒙𝒙 − 𝟑𝟑 ≥ 𝟐𝟐 viii. 𝟐𝟐𝒙𝒙 − 𝟓𝟓 ≤ 𝟑𝟑𝟓𝟓 − 𝒙𝒙"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "B8.2.3.1.3",
@@ -617,7 +775,11 @@
                     "Find solution sets for the following linear inequalities i. If x < 4 for whole numbers, then the domain is whole numbers and the solution set = {0, 1, 2, 3} ii. 2𝑥𝑥 > 24 iii. 𝑥𝑥 + 4 ≤ 3𝑥𝑥 − 16 iv. 9 − 5𝑥𝑥 < 6"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 }
               ]
             }
@@ -649,7 +811,15 @@
                     "Calculate the value of the angles a, b, c, and d"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "angle_diagram",
+                    "triangle_diagram",
+                    "mensuration_shape"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Indicator calls for measurements or labeled values (angles, parallel, angle, calculate)."
                 },
                 {
                   "code": "B8.3.1.1.2",
@@ -664,7 +834,15 @@
                     "Use the formula for finding the sum of interior angles in a polygon (n- 2)180 to determine the value of x in the hexagon"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "angle_diagram",
+                    "triangle_diagram",
+                    "mensuration_shape"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Indicator calls for measurements or labeled values (angles, parallel, angle, calculate)."
                 }
               ]
             },
@@ -684,7 +862,11 @@
                     "Use a pair of compasses and a ruler to perform geometric construction of an angle of (∠SQC) 150˚ and measure with aprotractor to confirm"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Compass construction/bisection of 120°, 105°, 135°, 150°; procedural text."
                 },
                 {
                   "code": "B8.3.1.2.2",
@@ -697,7 +879,11 @@
                     "Use a pair of compasses and a ruler to construct an equilateral triangle when a side is given and justify why it is an equilateral triangle (i.e. draw the line segment 𝑉𝑉𝑉𝑉 = 6.2𝑎𝑎𝑚𝑚 and use this radius at V and J respectively to strike arcs to intersect in N. Verify the measure of the size of the angle with a protractor)"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Triangle construction conditions/steps; procedural text."
                 },
                 {
                   "code": "B8.3.1.2.3",
@@ -710,7 +896,11 @@
                     "Describe the locus of a circle by tracing the path of a point P which moves in such a way that its distance from a fixed point, say O, is always the same to construct circles"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Standard geometric loci definitions/conditions; classic text/BECE MCQ."
                 }
               ]
             }
@@ -737,7 +927,15 @@
                     "Solve problems on area of a circle. (i) Find the area of a circle whose radius is 14cm (Take π = 22/7). (ii) Find the area of a semi-circle whose radius is 7cm (Take π = 22/7) (iii) Two circles have a common centre; the small circle has radius 7cm, the big circle has radius 14cm.Find the shaded area. (Take π = 22/7)"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "triangle_diagram",
+                    "mensuration_shape",
+                    "shaded_grid"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Indicator calls for measurements or labeled values (diameter, circumference, area, pythagoras, trigonometric, ratios)."
                 },
                 {
                   "code": "B8.3.2.1.2",
@@ -751,7 +949,14 @@
                     "Using a pair of compasses and ruler, construct squares on the three sides of a right-angled triangle and measure the area of the square on the hypotenuse and compare to the squares on the other two sides to state the relationship between the hypotenuse ‘ c’ and the two other sides ‘a’ and ‘b’ of a right- angled triangle i.e. a2 + b2 = c2"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "triangle_diagram",
+                    "mensuration_shape"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Indicator calls for measurements or labeled values (hypotenuse, pythagoras, trigonometric, ratios, area, measurement)."
                 },
                 {
                   "code": "B8.3.2.1.3",
@@ -765,7 +970,14 @@
                     "Find the length of each of the diagrams indicated below: (i) the length x (ii) the length CB (iii) the longer length"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "triangle_diagram",
+                    "mensuration_shape"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Indicator calls for measurements or labeled values (pythagorean, pythagoras, trigonometric, ratios, area, measurement)."
                 },
                 {
                   "code": "B8.3.2.1.4",
@@ -782,7 +994,14 @@
                     "The length of a side of an equilateral triangle is 12cm. Find i. the height of the triangle ii. the area of the triangle iii. the perimeter of the triangle"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "triangle_diagram",
+                    "mensuration_shape"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Indicator calls for measurements or labeled values (pythagoras, calculate, area, trigonometric, ratios, measurement)."
                 },
                 {
                   "code": "B8.3.2.1.5",
@@ -795,7 +1014,15 @@
                     "Identify and recognise the three primary trigonometric ratios. i. Establish the sine, cosine and tangent of an angle in a right-angled triangle"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "angle_diagram",
+                    "triangle_diagram",
+                    "mensuration_shape"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Indicator calls for measurements or labeled values (trigonometric, ratios, pythagoras, area, measurement, sine)."
                 }
               ]
             },
@@ -817,7 +1044,11 @@
                     "If p=�−12 � , q=�43� , and r=� 3−2�, find (i) 3q-2p (ii) r-3p (ii) q-p+2r"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Component vector addition, subtraction & scalar multiplication; pure algebra."
                 },
                 {
                   "code": "B8.3.2.2.2",
@@ -830,7 +1061,11 @@
                     "Investigate the properties of equal vectors. i. If a=�35� ,b=�72� and c=�−3−4�, Caculate |𝑝𝑝|, if p=a+ ½(b-c) ii. If M = N, find the value of x and y given that M=�𝑥𝑥−2𝑥𝑥−𝑦𝑦� and N=� 12𝑥𝑥−1�"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Vector equality using components; pure algebra."
                 }
               ]
             }
@@ -857,7 +1092,11 @@
                     "Identify examples of rotation situations in everyday life and the nature of rotational movements as clockwise and anti-clockwise"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Identifying real-life situations involving rotation; conceptual text."
                 },
                 {
                   "code": "B8.3.3.1.2",
@@ -873,7 +1112,15 @@
                     "Determine the angle of rotation using the points of an object, its images and centre"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "angle_diagram",
+                    "coordinate_graph",
+                    "mensuration_shape"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Indicator calls for measurements or labeled values (coordinate, angle, graph, congruence)."
                 },
                 {
                   "code": "B8.3.3.1.3",
@@ -886,7 +1133,15 @@
                     "Use multiple and varied examples of rotation on coordinate planes to verify congruent shapes based on their properties. i. State the object points and its corresponding image points under a given rotation. ii. Draw points of shapes under a clockwise or anti-clockwise rotation through a given angle about the origin (90º, 180º, 270º)"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "angle_diagram",
+                    "coordinate_graph",
+                    "mensuration_shape"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Indicator calls for measurements or labeled values (congruent, graph, congruence, coordinate, angle)."
                 }
               ]
             }
@@ -922,7 +1177,11 @@
                     "i. The scores for 11 learners in a class test are 25, 30, 35, 40, 45, 26, 29, 50, 45, 37 and 47(these individual scores are not grouped in any way). ii. Find out those in the group 25 to 35 (i.e. 5) and those in the group 36 to 50 (i.e. 6)Data is now grouped"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual data collection, pure probability calculation, or verbal/project indicator; text-based."
                 },
                 {
                   "code": "B8.4.1.1.2",
@@ -940,7 +1199,11 @@
                     "Select any study to be undertaken and design an appropriate form to be used in collecting data"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual data collection, pure probability calculation, or verbal/project indicator; text-based."
                 },
                 {
                   "code": "B8.4.1.1.3",
@@ -956,7 +1219,16 @@
                     "The following set of raw data shows the lengths, in millimetres, measured to the nearest mm, of 40 leaves taken from plants of a certain species. 40 54 25 50 58 45 47 49 30 28 52 31 52 41 47 44 46 39 51 59 49 38 43 48 43 43 40 51 40 56 31 53 44 37 35 37 33 38 46 36 (i) Copy and complete the frequency distribution table below, using the data set above. Lengths (mm) Tally Frequency 25 – 29 30 – 34 35 - 39 40 – 44 45 – 49 50 – 54 55 - 59"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "table",
+                    "bar_chart",
+                    "pie_chart",
+                    "line_graph"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Frequency tables, line graphs, pie charts, and bar graphs."
                 }
               ]
             },
@@ -976,7 +1248,11 @@
                     "The bar graph on the right shows the sales of a small business from Monday to Friday. Calculate the mean, median and mode for amounts collected during the period and explain your findings (i.e. why the values are the same). Sales Collected (GH₵) Mon Tue Wed Thu Fri ONTENT STANDARDS INDICATORS AND EXEMPLARS CORE COMPETENCIES"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual data collection, pure probability calculation, or verbal/project indicator; text-based."
                 },
                 {
                   "code": "B8.4.1.2.2",
@@ -990,7 +1266,11 @@
                     "Kojo’s says his taxi makes a number of trips each day as shown in the table below: Monday Tuesday Wednesday Thursday Friday Saturday Sunday 8 6 10 10 9 10 3 i. Calculate the mean, median and mode for Kojo’s trips for the week ii. Which measure of central tendency best represents or describes the number of trips that Kojo makes each day? iii. Justify the choice of central tendency in (ii)"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual data collection, pure probability calculation, or verbal/project indicator; text-based."
                 }
               ]
             }
@@ -1020,7 +1300,11 @@
                     "Ampofo and Serwa are two learners from a school. Ampofo walks to school daily and Serwa travels to school on a bus daily. i. Does the event of Ampofo affect that of Serwa? ii. Can the two events occur together?"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual data collection, pure probability calculation, or verbal/project indicator; text-based."
                 },
                 {
                   "code": "B8.4.2.1.2",
@@ -1035,7 +1319,13 @@
                     "A box contains 3 blue pens and 4 pink pens. A pen is taken from the box, its colour noted, and then replaced. Another pen is taken and its colour noted. i. What is the sample space of the 1st and the 2nd trials? ii. Draw a probability tree diagram to represent the event"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "table"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Two-way sample-space/probability tables for independent events."
                 }
               ]
             }

@@ -10,11 +10,15 @@ import requests
 
 from portal.services.question_balancer import QuestionBalancer
 from portal.services.question_linter import lint_waec_question
-from lessons.prompting import read_prompt_text
+from lessons.prompting import read_prompt_text, render_prompt
 from ai_coach_questions.ghanaian_language import (
 	build_dialect_prompt_block,
 	is_ghanaian_language_subject,
 	normalize_dialect,
+)
+from ai_coach_questions.reading_level import (
+	build_reading_level_prompt_block,
+	resolve_reading_level,
 )
 
 
@@ -1197,6 +1201,20 @@ OUTPUT REQUIREMENTS:
 		difficulty_guidance += '\n\n' + read_prompt_text(
 			f'question_generation/subjects/{subject_module}.txt'
 		).strip()
+		resolved_reading_level = resolve_reading_level(
+			config.get('reading_level'),
+			level.get('name'),
+		)
+		reading_level_block = build_reading_level_prompt_block(
+			resolved_reading_level,
+			level.get('name', ''),
+		)
+		if reading_level_block:
+			difficulty_guidance += '\n\n' + reading_level_block
+			system_prompt += (
+				'\nObey the WORDING & VOCABULARY REGISTER rules in the request strictly '
+				'while keeping the selected Bloom thinking skill unchanged.'
+			)
 		bloom_names = {3: 'Apply', 4: 'Analyze', 5: 'Evaluate', 6: 'Create'}
 		if len(bloom_levels) == 1:
 			single_lvl = bloom_levels[0]
@@ -1285,6 +1303,14 @@ Generate {quantity} questions grounded in the source material above and {bloom_i
 				extra_lines.append("Target Depth of Knowledge (DoK): " + ", ".join(primary_dok))
 			if ref_tasks:
 				extra_lines.append("Official NaCCA Reference Tasks:\n  - " + "\n  - ".join(ref_tasks))
+			if indicator.get('needs_diagram') is True:
+				pref_types = ', '.join(indicator.get('diagram_types') or [])
+				extra_lines.append(
+					f"Diagram Suitability: SUPPORTED (preferred types: {pref_types})"
+					if pref_types else "Diagram Suitability: SUPPORTED"
+				)
+			elif indicator.get('needs_diagram') is False:
+				extra_lines.append("Diagram Suitability: TEXT-ONLY (no diagram needed)")
 			extra_block = ("\n" + "\n".join(extra_lines)) if extra_lines else ""
 
 			curriculum_context_text = f"""CURRICULUM CONTEXT:
@@ -1326,6 +1352,12 @@ Generate {quantity} questions that align with this indicator and {bloom_instruct
 							compact_item_assess['tasks'] = item_tasks
 						if compact_item_assess:
 							detail['assessment'] = compact_item_assess
+					if item.get('needs_diagram') is not None:
+						detail['needs_diagram'] = item['needs_diagram']
+					if item.get('diagram_types'):
+						detail['preferred_diagram_types'] = list(item['diagram_types'])
+					if item.get('allow_diagram_labels') is not None:
+						detail['allow_diagram_labels'] = item['allow_diagram_labels']
 					indicator_details.append(detail)
 				shared_extra_lines = []
 				if lo_lines:
@@ -1358,7 +1390,37 @@ Apply the subject-module self-check internally. Do not add module-specific field
 
 Return a JSON object with a "questions" array containing exactly {quantity} questions.
 Every question's difficulty field must be exactly "{difficulty}", and every question object MUST include all 5 keys: "question_text", "options", "correct_answer", "explanation", "difficulty"."""
-		if config.get('learner_practice'):
+		math_visual_plan = config.get('math_visual_plan')
+		if isinstance(math_visual_plan, dict):
+			if math_visual_plan.get('use_diagram_only_prompt'):
+				system_prompt = read_prompt_text('question_generation/math_diagram_only_system.txt')
+				prompt = render_prompt(
+					'question_generation/math_diagram_only_request.txt',
+					{
+						'CONTEXT_BLOCK': curriculum_context_text,
+						'QUANTITY': str(quantity),
+						'BLOOM_SUMMARY': bloom_summary,
+						'DIFFICULTY': difficulty,
+						'READING_LEVEL_DIRECTIVE': reading_level_block,
+						'DIAGRAM_TYPE_DIRECTIVE': math_visual_plan['diagram_type_directive'],
+						'LABELING_POLICY_DIRECTIVE': math_visual_plan['labeling_policy_directive'],
+						'VISUAL_SCHEMAS': math_visual_plan['visual_schemas_text'],
+						'INDICATOR_ID_DIRECTIVE': math_visual_plan.get('indicator_id_directive', ''),
+					},
+				)
+			elif math_visual_plan.get('should_request_visuals'):
+				prompt += '\n' + math_visual_plan['visual_schemas_text'] + '\n' + math_visual_plan['prompt_directive']
+				system_prompt += (
+					'\nInclude a valid "visual" object on the target Mathematics questions following '
+					'the visual schema and labeling policy in the request. Never leak the answer inside '
+					'any visual label or point label.'
+				)
+			else:
+				prompt += (
+					'\nDo not include a "visual" field and do not refer to figures, pictures, '
+					'tables or charts that are not included in the question text.'
+				)
+		elif config.get('learner_practice'):
 			if config.get('learner_visuals'):
 				visuals_template = (
 					'question_generation/math_visuals.txt'

@@ -1,5 +1,6 @@
 export default function MensurationShapeVisual({ visual }) {
-  const { shape, dimensions: d, shaded = false } = visual;
+  const { shape, shaded = false } = visual;
+  const d = visual.dimensions || {};
   const fillClass = shaded ? 'qv-shaded-accent' : 'qv-shape-fill';
 
   const renderShape = () => {
@@ -66,16 +67,17 @@ export default function MensurationShapeVisual({ visual }) {
         const r = 78;
         const hasDiameter = Boolean(d.diameter);
         const label = d.radius || d.diameter || d.r || d.d;
+        const showCenter = Boolean(label || d.center);
         return (
           <>
             <circle cx={cx} cy={cy} r={r} className={fillClass} />
-            <circle cx={cx} cy={cy} r="3.5" className="qv-point" />
+            {showCenter && <circle cx={cx} cy={cy} r="3.5" className="qv-point" />}
             {d.center && <text x={cx - 10} y={cy - 8} className="qv-label-bold">{d.center}</text>}
-            {hasDiameter ? (
+            {label && (hasDiameter ? (
               <line x1={cx - r} y1={cy} x2={cx + r} y2={cy} className="qv-shape-stroke" />
             ) : (
               <line x1={cx} y1={cy} x2={cx + r} y2={cy} className="qv-shape-stroke" />
-            )}
+            ))}
             {label && (
               <text x={hasDiameter ? cx : cx + r / 2} y={cy - 10} textAnchor="middle" className="qv-value">
                 {label}
@@ -241,7 +243,7 @@ export default function MensurationShapeVisual({ visual }) {
             <circle cx={cx} cy={cy} r={r} className="qv-face-front" />
             <path d={`M ${cx - r} ${cy} A ${r} 22 0 0 0 ${cx + r} ${cy}`} className="qv-shape-stroke" fill="none" />
             <path d={`M ${cx - r} ${cy} A ${r} 22 0 0 1 ${cx + r} ${cy}`} className="qv-dashed" fill="none" />
-            <circle cx={cx} cy={cy} r="3" className="qv-point" />
+            {label && <circle cx={cx} cy={cy} r="3" className="qv-point" />}
             {label && (
               <>
                 <line x1={d.diameter ? cx - r : cx} y1={cy} x2={cx + r} y2={cy} className="qv-shape-stroke" />

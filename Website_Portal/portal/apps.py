@@ -6,6 +6,7 @@ class PortalConfig(AppConfig):
 
     def ready(self):
         import portal.signals
+        import portal.admin_site
         import sys
         if sys.version_info >= (3, 14):
             try:

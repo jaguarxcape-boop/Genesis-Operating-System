@@ -1,7 +1,20 @@
-import { Document, HeadingLevel, ImageRun, Packer, Paragraph, TextRun } from 'docx';
+import {
+  BorderStyle,
+  Document,
+  HeadingLevel,
+  ImageRun,
+  Packer,
+  Paragraph,
+  ShadingType,
+  Table,
+  TableCell,
+  TableRow,
+  TextRun,
+  WidthType,
+} from 'docx';
 import { isValidQuestionVisual } from './questionVisual.js';
 
-const PRINT_SVG_STYLE = `
+export const PRINT_SVG_STYLE = `
   svg { font-family: Arial, Helvetica, sans-serif; color: #111827; background: #ffffff; }
   text { fill: #111827; }
   .qv-frame, .qv-circle-outline { fill: none; stroke: #111827; stroke-width: 1.75; }
@@ -10,6 +23,10 @@ const PRINT_SVG_STYLE = `
   .qv-face-side, .qv-shaded-accent { fill: #e5e7eb; stroke: #111827; stroke-width: 2; stroke-linejoin: round; }
   .qv-shaded-strong { fill: #d1d5db; }
   .qv-shape-stroke, .qv-axis, .qv-line-solid { stroke: #111827; stroke-width: 2; stroke-linecap: round; fill: none; }
+  .qv-curve-2 { fill: none; stroke: #374151; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 8 4; }
+  .qv-curve-3 { fill: none; stroke: #4b5563; stroke-width: 2.25; stroke-linecap: round; stroke-dasharray: 2 3; }
+  .qv-line-solid.is-dashed, .qv-curve-2.is-dashed, .qv-curve-3.is-dashed { stroke-dasharray: 6 4; }
+  .qv-asymptote { fill: none; stroke: #6b7280; stroke-width: 1.5; stroke-dasharray: 5 4; }
   .qv-dashed, .qv-dashed-accent, .qv-line-dashed { stroke: #111827; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; }
   .qv-angle-box { fill: none; stroke: #111827; stroke-width: 1.5; }
   .qv-grid-line { stroke: #d1d5db; stroke-width: 1; }
@@ -20,6 +37,7 @@ const PRINT_SVG_STYLE = `
   .qv-label-bg { font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
   .question-visual-grid rect { fill: #ffffff; stroke: #111827; stroke-width: 1.5; }
   .question-visual-grid rect.is-shaded { fill: #4b5563; }
+  .question-visual-grid rect.qv-bar-outline { fill: none; stroke: #111827; stroke-width: 2.25; }
   .question-visual-number-line line { stroke: #111827; stroke-width: 2; }
   .question-visual-number-line circle { fill: #111827; }
   .qv-pie-slice { stroke: #111827; stroke-width: 1.5; }
@@ -77,10 +95,11 @@ async function renderSvgVisualToPngBytes(visual) {
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
       const pngBlob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
       if (!pngBlob) return null;
+      const maxWidth = vbW >= 500 ? 480 : 420;
       return {
         bytes: new Uint8Array(await pngBlob.arrayBuffer()),
-        width: Math.min(420, Math.round(vbW)),
-        height: Math.round((Math.min(420, vbW) / vbW) * vbH),
+        width: Math.min(maxWidth, Math.round(vbW)),
+        height: Math.round((Math.min(maxWidth, vbW) / vbW) * vbH),
       };
     } finally {
       URL.revokeObjectURL(url);
@@ -90,16 +109,129 @@ async function renderSvgVisualToPngBytes(visual) {
   }
 }
 
+function buildVisualCaptions(visual) {
+  const titleParagraphs = [];
+  const footerParagraphs = [];
+  const titledTypes = new Set(['function_graph', 'coordinate_graph', 'line_graph', 'venn_diagram']);
+
+  if (titledTypes.has(visual.type) && visual.title) {
+    titleParagraphs.push(
+      new Paragraph({
+        children: [new TextRun({ text: visual.title, bold: true })],
+        indent: { left: 360 },
+        spacing: { before: 60, after: 40 },
+        keepNext: true,
+      }),
+    );
+  }
+
+  if (visual.type === 'pie_chart') {
+    footerParagraphs.push(
+      new Paragraph({
+        text: `${visual.title}: ${visual.slices.map((s) => `${s.label} (${s.display || s.value})`).join(', ')}`,
+        indent: { left: 360 },
+        spacing: { after: 80 },
+      }),
+    );
+  }
+
+  if (visual.type === 'function_graph' && Array.isArray(visual.curves)) {
+    const labels = visual.curves.map((c) => c?.label).filter(Boolean);
+    if (labels.length > 0) {
+      footerParagraphs.push(
+        new Paragraph({
+          children: [
+            new TextRun({ text: 'Curves: ', bold: true }),
+            new TextRun({ text: labels.join(', ') }),
+          ],
+          indent: { left: 360 },
+          spacing: { after: 80 },
+        }),
+      );
+    }
+  }
+
+  if (visual.type === 'triangle_diagram') {
+    const hasSecond = Boolean(visual.second_triangle && typeof visual.second_triangle === 'object');
+    const isLabeledScalene =
+      visual.variant === 'scalene' && Object.keys(visual.sides || {}).length > 0;
+    if (hasSecond || isLabeledScalene) {
+      footerParagraphs.push(
+        new Paragraph({
+          children: [new TextRun({ text: 'Not drawn to scale', italics: true })],
+          indent: { left: 360 },
+          spacing: { after: 80 },
+        }),
+      );
+    }
+  }
+
+  return { titleParagraphs, footerParagraphs };
+}
+
+function buildWordTable(visual) {
+  const border = { style: BorderStyle.SINGLE, size: 4, color: '9CA3AF' };
+  const borders = {
+    top: border,
+    bottom: border,
+    left: border,
+    right: border,
+    insideHorizontal: border,
+    insideVertical: border,
+  };
+  const cellMargins = { top: 60, bottom: 60, left: 100, right: 100 };
+
+  const headerRow = new TableRow({
+    tableHeader: true,
+    children: visual.headers.map(
+      (header) =>
+        new TableCell({
+          shading: { type: ShadingType.CLEAR, fill: 'F3F4F6' },
+          margins: cellMargins,
+          children: [
+            new Paragraph({
+              children: [new TextRun({ text: String(header), bold: true })],
+              spacing: { after: 0 },
+            }),
+          ],
+        }),
+    ),
+  });
+
+  const dataRows = visual.rows.map(
+    (row) =>
+      new TableRow({
+        children: row.map(
+          (cell) =>
+            new TableCell({
+              margins: cellMargins,
+              children: [
+                new Paragraph({
+                  text: String(cell),
+                  spacing: { after: 0 },
+                }),
+              ],
+            }),
+        ),
+      }),
+  );
+
+  return [
+    new Table({
+      width: { size: 85, type: WidthType.PERCENTAGE },
+      indent: { size: 360, type: WidthType.DXA },
+      borders,
+      rows: [headerRow, ...dataRows],
+    }),
+    new Paragraph({ text: '', spacing: { after: 80 } }),
+  ];
+}
+
 async function visualParagraphs(visual) {
   if (!isValidQuestionVisual(visual)) return [];
 
   if (visual.type === 'table') {
-    const headerLine = visual.headers.join(' | ');
-    const rowLines = visual.rows.map((r) => r.join(' | '));
-    return [
-      new Paragraph({ text: headerLine, bold: true, indent: { left: 360 }, spacing: { before: 60, after: 40 } }),
-      ...rowLines.map((line) => new Paragraph({ text: line, indent: { left: 360 }, spacing: { after: 40 } })),
-    ];
+    return buildWordTable(visual);
   }
   if (visual.type === 'bar_chart') {
     return [
@@ -113,19 +245,11 @@ async function visualParagraphs(visual) {
     ];
   }
 
+  const { titleParagraphs, footerParagraphs } = buildVisualCaptions(visual);
   const png = await renderSvgVisualToPngBytes(visual);
   if (png) {
-    const captionParagraphs = [];
-    if (visual.type === 'pie_chart') {
-      captionParagraphs.push(
-        new Paragraph({
-          text: `${visual.title}: ${visual.slices.map((s) => `${s.label} (${s.display || s.value})`).join(', ')}`,
-          indent: { left: 360 },
-          spacing: { after: 80 },
-        }),
-      );
-    }
     return [
+      ...titleParagraphs,
       new Paragraph({
         children: [
           new ImageRun({
@@ -137,16 +261,18 @@ async function visualParagraphs(visual) {
         indent: { left: 360 },
         spacing: { before: 80, after: 80 },
       }),
-      ...captionParagraphs,
+      ...footerParagraphs,
     ];
   }
 
   return [
+    ...titleParagraphs,
     new Paragraph({
       text: `[Diagram: ${visual.type.replace('_', ' ')}]`,
       indent: { left: 360 },
       spacing: { after: 80 },
     }),
+    ...footerParagraphs,
   ];
 }
 

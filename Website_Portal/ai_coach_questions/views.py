@@ -10,6 +10,7 @@ Provides REST endpoints for:
 """
 
 import base64
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import ipaddress
 import io
@@ -75,6 +76,7 @@ from .serializers import (
     PublicQuestionTimingSerializer,
     PublicQuestionFeedbackSerializer,
     PublicQuestionRecentItemSerializer,
+    MathDiagramQuestionGenerationSerializer,
     PublicQuestionTutorSerializer,
     PublicAnswerChallengeSerializer,
     PublicAnswerChallengeResponseSerializer,
@@ -87,8 +89,24 @@ from .services import (
     QuestionGeneratorService,
 )
 from .validators import WAECValidationService
-from .question_visuals import VISUAL_REFERENCE, sanitize_question_visual, usable_question_visual
+from .question_visuals import (
+    VISUAL_REFERENCE,
+    determine_visual_labeling_policy,
+    diagnose_question_visual_coherence,
+    diagnose_visual,
+    enforce_visual_labeling_policy,
+    normalize_question_visual,
+    sanitize_question_visual,
+    usable_question_visual,
+)
+from .math_visual_policy import (
+    build_labeling_policy_directive,
+    build_math_visual_prompt_block,
+    interleave_questions,
+    resolve_indicator_visual_profile,
+)
 from .math_checker import check_math_question, is_math_subject, repair_question_latex
+from .reading_level import build_reading_level_prompt_block, resolve_reading_level
 from .ghanaian_language import (
     is_ghanaian_language_subject,
     normalize_dialect,
@@ -833,6 +851,12 @@ class PublicQuestionGenerationView(APIView):
             normalize_dialect(data.get('language_dialect'), subject_name)
             if ghanaian_language else None
         )
+        resolved_reading_level = resolve_reading_level(
+            data.get('reading_level'),
+            level_name,
+        )
+        math_visual_plan = None
+        math_profiles_by_id = {}
         if is_uploaded_source:
             context = {
                 'subject': {'name': subject_name, 'code': ''},
@@ -845,6 +869,7 @@ class PublicQuestionGenerationView(APIView):
                     'question_type': 'MC',
                     'quantity': clamped_quantity,
                     **({'language_dialect': resolved_dialect} if ghanaian_language and resolved_dialect else {}),
+                    **({'reading_level': resolved_reading_level} if resolved_reading_level else {}),
                 },
             }
             config_quantity = clamped_quantity
@@ -864,6 +889,8 @@ class PublicQuestionGenerationView(APIView):
             context['config']['bloom_levels'] = bloom_levels
             if ghanaian_language and resolved_dialect:
                 context['config']['language_dialect'] = resolved_dialect
+            if resolved_reading_level:
+                context['config']['reading_level'] = resolved_reading_level
             config_quantity = config.quantity
             config_bloom_level = config.bloom_level
             config_difficulty_level = config.difficulty_level
@@ -880,6 +907,26 @@ class PublicQuestionGenerationView(APIView):
                 context['config']['learner_practice'] = True
                 if requested_visual_mode in ('auto', 'more'):
                     context['config']['visual_mode'] = requested_visual_mode
+                if (visuals_enabled
+                        and is_math_subject(subject_name)
+                        and getattr(settings, 'ENHANCED_MATH_VISUALS_ENABLED', True)):
+                    math_profiles = [resolve_indicator_visual_profile(item) for item in indicators]
+                    math_profiles_by_id = {str(p['indicator_id']): p for p in math_profiles}
+                    effective_visual_mode = (
+                        requested_visual_mode if requested_visual_mode in ('auto', 'more', 'none') else 'auto'
+                    )
+                    math_visual_plan = build_math_visual_prompt_block(
+                        math_profiles, effective_visual_mode, config_quantity
+                    )
+                    context['config']['math_visual_plan'] = {
+                        'use_diagram_only_prompt': math_visual_plan['use_diagram_only_prompt'],
+                        'should_request_visuals': math_visual_plan['should_request_visuals'],
+                        'diagram_type_directive': math_visual_plan['diagram_type_directive'],
+                        'labeling_policy_directive': math_visual_plan['labeling_policy_directive'],
+                        'visual_schemas_text': math_visual_plan['visual_schemas_text'],
+                        'prompt_directive': math_visual_plan['prompt_directive'],
+                        'indicator_id_directive': math_visual_plan.get('indicator_id_directive', ''),
+                    }
             if len(indicators) > 1:
                 context['indicators'] = []
                 for indicator in indicators:
@@ -910,6 +957,10 @@ class PublicQuestionGenerationView(APIView):
                     'DIFFICULTY': config.difficulty_level,
                 },
             )
+            if resolved_reading_level:
+                prompt += '\n\n' + build_reading_level_prompt_block(
+                    resolved_reading_level, level_name,
+                )
             ai_service_started_at = time.monotonic()
             paper, error, provider = AIService.generate_chat_json(
                 prompt=prompt,
@@ -998,6 +1049,7 @@ class PublicQuestionGenerationView(APIView):
                 'question_format': 'subjective',
                 'part_layout': data['part_layout'],
                 'subquestion_count': data['subquestion_count'],
+                **({'reading_level': resolved_reading_level} if resolved_reading_level else {}),
                 'exam_metadata': {
                     'class_level': level_name,
                     'subject': subject_name,
@@ -1006,105 +1058,364 @@ class PublicQuestionGenerationView(APIView):
             }, status=status.HTTP_200_OK)
 
         ai_service_started_at = time.monotonic()
-        questions, error, provider = AIService.generate_waec_questions(
-            curriculum_context=context,
-            quantity=config_quantity,
-            temperature=0.3,
-            max_tokens=config_quantity * 1000,
-            budget_seconds=45 if ghanaian_language else 30,
-        )
-        gen_record.ai_service_duration_ms = int((time.monotonic() - ai_service_started_at) * 1000)
-        if error:
-            gen_record.status = PublicQuestionGeneration.STATUS_FAILED
-            gen_record.http_status = status.HTTP_503_SERVICE_UNAVAILABLE
-            gen_record.provider = provider or ''
-            gen_record.duration_ms = int((time.monotonic() - start_time) * 1000)
-            gen_record.completed_at = now()
-            gen_record.error_message = str(error)
-            gen_record.save(update_fields=[
-                'status', 'http_status', 'provider', 'duration_ms',
-                'ai_service_duration_ms', 'completed_at', 'error_message',
-            ])
-
-            rate_limit_resp = ai_rate_limit_response(error)
-            if rate_limit_resp is not None:
-                return rate_limit_resp
-            return Response({'generation_status': 'failed', 'error_code': 'AI_GENERATION_FAILED', 'error': error, 'generation_id': gen_record.id}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
-
-        if not isinstance(questions, list) or not questions:
-            gen_record.status = PublicQuestionGeneration.STATUS_FAILED
-            gen_record.http_status = status.HTTP_503_SERVICE_UNAVAILABLE
-            gen_record.provider = provider or ''
-            gen_record.duration_ms = int((time.monotonic() - start_time) * 1000)
-            gen_record.completed_at = now()
-            gen_record.error_message = 'No questions generated by provider'
-            gen_record.save(update_fields=[
-                'status', 'http_status', 'provider', 'duration_ms',
-                'ai_service_duration_ms', 'completed_at', 'error_message',
-            ])
-            return Response(
-                {'generation_status': 'failed', 'error_code': 'NO_QUESTIONS', 'error': 'No questions were generated. Please try again.', 'generation_id': gen_record.id},
-                status=status.HTTP_503_SERVICE_UNAVAILABLE,
-            )
-
         indicators_by_id = {str(indicator.pk): indicator for indicator in indicators}
-        generated_count = len(questions)
         math_check_enabled = is_math_subject(subject_name)
         math_verified = 0
         math_corrected = 0
         math_dropped = 0
-        usable_questions = []
-        for question in questions:
-            if not isinstance(question, dict) or not isinstance(question.get('question_text'), str) or not isinstance(question.get('options'), dict):
-                continue
-            question = repair_question_latex(question)
-            if learner_request and not usable_question_visual(question, visuals_enabled):
-                if question.get('visual') is not None and not VISUAL_REFERENCE.search(question.get('question_text', '')):
-                    question = {k: v for k, v in question.items() if k != 'visual'}
-                else:
-                    continue
-            elif learner_request and question.get('visual') is not None:
-                question = sanitize_question_visual(question)
-            if math_check_enabled and isinstance(question.get('correct_answer'), str):
-                math_result = check_math_question(
-                    question['question_text'],
-                    question['options'],
-                    question['correct_answer'],
-                )
-                if math_result.status == 'verified':
-                    math_verified += 1
-                elif math_result.status == 'mismatch':
-                    if math_result.expected_answer:
-                        original_key = question['correct_answer']
-                        question = {
-                            **question,
-                            'correct_answer': math_result.expected_answer,
-                            'auto_corrected': True,
-                        }
-                        math_corrected += 1
-                        logger.warning(
-                            'Math checker auto-corrected question in generation #%s: %s -> %s (expr=%s)',
-                            gen_record.id, original_key, math_result.expected_answer, math_result.expression,
-                        )
-                    else:
-                        math_dropped += 1
-                        logger.warning(
-                            'Math checker dropped question in generation #%s (expr=%s, matched=%s)',
-                            gen_record.id, math_result.expression, math_result.matched_options,
-                        )
-                        continue
-            if is_uploaded_source:
-                usable_questions.append((question, []))
-                continue
-            if len(indicators) == 1:
-                raw_ids = [indicators[0].pk]
+        visuals_delivered_count = 0
+        visuals_rejected_count = 0
+        policy_stripped_count = 0
+
+        if math_visual_plan is not None and math_visual_plan.get('use_split_batch'):
+            target_diagrams = math_visual_plan['target_diagrams']
+            text_count = math_visual_plan['text_count']
+            eligible_slots = math_visual_plan['eligible_slots']
+            diagram_indicators = [
+                ind for ind in indicators
+                if math_profiles_by_id.get(str(ind.pk), {}).get('diagram_suitability') == 'high'
+            ]
+            text_only_indicators = [
+                ind for ind in indicators
+                if math_profiles_by_id.get(str(ind.pk), {}).get('diagram_suitability') != 'high'
+            ]
+            diagram_id_set = {str(ind.pk) for ind in diagram_indicators}
+            buffer_extra = 1 if (target_diagrams <= 8 and target_diagrams < eligible_slots) else 0
+            diagram_req_qty = target_diagrams + buffer_extra
+            text_req_qty = text_count + (1 if text_count <= 8 else 0)
+
+            # Build both contexts on the main thread (no ORM access inside worker threads).
+            diag_cfg = QuestionGeneratorConfig(
+                indicator=diagram_indicators[0],
+                quantity=diagram_req_qty,
+                bloom_level=primary_bloom,
+                difficulty_level=data['difficulty_level'],
+                question_type='MC',
+            )
+            diagram_context = diag_cfg.get_context_for_ai()
+            diagram_context['config']['bloom_levels'] = bloom_levels
+            if resolved_reading_level:
+                diagram_context['config']['reading_level'] = resolved_reading_level
+            diagram_context['config']['learner_visuals'] = True
+            diagram_context['config']['learner_practice'] = True
+            diagram_context['config']['visual_mode'] = math_visual_plan['visual_mode']
+            diagram_context['config']['math_visual_plan'] = {
+                'use_diagram_only_prompt': True,
+                'should_request_visuals': True,
+                'diagram_type_directive': math_visual_plan['diagram_type_directive'],
+                'labeling_policy_directive': math_visual_plan['labeling_policy_directive'],
+                'visual_schemas_text': math_visual_plan['visual_schemas_text'],
+                'prompt_directive': math_visual_plan['prompt_directive'],
+                'indicator_id_directive': math_visual_plan.get('indicator_id_directive', ''),
+            }
+            if len(diagram_indicators) > 1:
+                diagram_context['indicators'] = []
+                for ind in diagram_indicators:
+                    diag_cfg.indicator = ind
+                    diagram_context['indicators'].append({'id': ind.pk, **diag_cfg.get_context_for_ai()['indicator']})
+
+            if text_count > len(text_only_indicators):
+                slice_text_indicators = text_only_indicators + diagram_indicators
             else:
-                raw_ids = question.get('indicator_ids')
-                if not isinstance(raw_ids, list):
-                    raw_id = question.get('indicator_id')
-                    raw_ids = [raw_id] if raw_id is not None else []
-            if raw_ids and all(str(value) in indicators_by_id for value in raw_ids):
-                usable_questions.append((question, raw_ids))
+                slice_text_indicators = text_only_indicators or diagram_indicators
+
+            text_cfg = QuestionGeneratorConfig(
+                indicator=slice_text_indicators[0],
+                quantity=text_req_qty,
+                bloom_level=primary_bloom,
+                difficulty_level=data['difficulty_level'],
+                question_type='MC',
+            )
+            text_context = text_cfg.get_context_for_ai()
+            text_context['config']['bloom_levels'] = bloom_levels
+            if resolved_reading_level:
+                text_context['config']['reading_level'] = resolved_reading_level
+            text_context['config']['learner_visuals'] = False
+            text_context['config']['learner_practice'] = True
+            text_context['config']['math_visual_plan'] = {
+                'use_diagram_only_prompt': False,
+                'should_request_visuals': False,
+                'diagram_type_directive': '',
+                'labeling_policy_directive': '',
+                'visual_schemas_text': '',
+                'prompt_directive': '',
+                'indicator_id_directive': '',
+            }
+            if len(slice_text_indicators) > 1:
+                text_context['indicators'] = []
+                for ind in slice_text_indicators:
+                    text_cfg.indicator = ind
+                    text_context['indicators'].append({'id': ind.pk, **text_cfg.get_context_for_ai()['indicator']})
+
+            def _run_slice(ctx, qty):
+                return AIService.generate_waec_questions(
+                    curriculum_context=ctx,
+                    quantity=qty,
+                    temperature=0.3,
+                    max_tokens=max(2000, qty * 1100),
+                    budget_seconds=35,
+                )
+
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                diag_future = pool.submit(_run_slice, diagram_context, diagram_req_qty)
+                text_future = pool.submit(_run_slice, text_context, text_req_qty)
+                diag_questions, diag_error, diag_provider = diag_future.result()
+                text_questions, text_error, text_provider = text_future.result()
+
+            gen_record.ai_service_duration_ms = int((time.monotonic() - ai_service_started_at) * 1000)
+            provider = diag_provider or text_provider or ''
+            diag_list = diag_questions if (not diag_error and isinstance(diag_questions, list)) else []
+            text_list = text_questions if (not text_error and isinstance(text_questions, list)) else []
+            if not diag_list and not text_list:
+                error = diag_error or text_error or 'No questions generated by provider'
+                gen_record.status = PublicQuestionGeneration.STATUS_FAILED
+                gen_record.http_status = status.HTTP_503_SERVICE_UNAVAILABLE
+                gen_record.provider = provider
+                gen_record.duration_ms = int((time.monotonic() - start_time) * 1000)
+                gen_record.completed_at = now()
+                gen_record.error_message = str(error)
+                gen_record.save(update_fields=[
+                    'status', 'http_status', 'provider', 'duration_ms',
+                    'ai_service_duration_ms', 'completed_at', 'error_message',
+                ])
+                rate_limit_resp = ai_rate_limit_response(error)
+                if rate_limit_resp is not None:
+                    return rate_limit_resp
+                return Response({'generation_status': 'failed', 'error_code': 'AI_GENERATION_FAILED', 'error': error, 'generation_id': gen_record.id}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+
+            generated_count = len(diag_list) + len(text_list)
+            kept_diagram_questions = []
+            for idx, question in enumerate(diag_list):
+                if len(kept_diagram_questions) >= target_diagrams:
+                    break
+                if not isinstance(question, dict) or not isinstance(question.get('question_text'), str) or not isinstance(question.get('options'), dict):
+                    continue
+                question = repair_question_latex(question)
+                if len(diagram_indicators) == 1:
+                    raw_ids = [diagram_indicators[0].pk]
+                else:
+                    raw_ids = question.get('indicator_ids')
+                    if not isinstance(raw_ids, list):
+                        raw_id = question.get('indicator_id')
+                        raw_ids = [raw_id] if raw_id is not None else []
+                    raw_ids = [val for val in raw_ids if str(val) in diagram_id_set]
+                    if not raw_ids:
+                        raw_ids = [diagram_indicators[idx % len(diagram_indicators)].pk]
+                if question.get('visual') is None:
+                    visuals_rejected_count += 1
+                    continue
+                question = {**question, 'visual': normalize_question_visual(question['visual'])}
+                is_valid_vis, vis_errors = diagnose_visual(question['visual'])
+                if not is_valid_vis or not usable_question_visual(question, visuals_enabled):
+                    visuals_rejected_count += 1
+                    coherence_errors = diagnose_question_visual_coherence(question) if is_valid_vis else []
+                    logger.warning(
+                        'Invalid visual in split-batch generation #%s (errors=%s)',
+                        gen_record.id, vis_errors or coherence_errors,
+                    )
+                    continue
+                matched_profiles = [
+                    math_profiles_by_id[str(val)]
+                    for val in raw_ids if str(val) in math_profiles_by_id
+                ]
+                for profile in matched_profiles:
+                    policy = profile.get('labeling_policy') or {}
+                    if not policy.get('allow_measurements', True) and profile['diagram_suitability'] == 'high':
+                        enforced, stripped = enforce_visual_labeling_policy(question['visual'], policy)
+                        if stripped:
+                            policy_stripped_count += 1
+                            question = {**question, 'visual': enforced}
+                        break
+                question = sanitize_question_visual(question)
+                if math_check_enabled and isinstance(question.get('correct_answer'), str):
+                    math_result = check_math_question(
+                        question['question_text'], question['options'], question['correct_answer'],
+                    )
+                    if math_result.status == 'verified':
+                        math_verified += 1
+                    elif math_result.status == 'mismatch':
+                        if math_result.expected_answer:
+                            question = {
+                                **question,
+                                'correct_answer': math_result.expected_answer,
+                                'auto_corrected': True,
+                            }
+                            math_corrected += 1
+                        else:
+                            math_dropped += 1
+                            continue
+                kept_diagram_questions.append((question, raw_ids))
+
+            valid_text_questions = []
+            slice_text_id_set = {str(ind.pk) for ind in slice_text_indicators}
+            for idx, question in enumerate(text_list):
+                if not isinstance(question, dict) or not isinstance(question.get('question_text'), str) or not isinstance(question.get('options'), dict):
+                    continue
+                question = repair_question_latex(question)
+                if 'visual' in question:
+                    question = {k: v for k, v in question.items() if k != 'visual'}
+                if VISUAL_REFERENCE.search(question.get('question_text', '')):
+                    continue
+                if len(slice_text_indicators) == 1:
+                    raw_ids = [slice_text_indicators[0].pk]
+                else:
+                    raw_ids = question.get('indicator_ids')
+                    if not isinstance(raw_ids, list):
+                        raw_id = question.get('indicator_id')
+                        raw_ids = [raw_id] if raw_id is not None else []
+                    raw_ids = [val for val in raw_ids if str(val) in slice_text_id_set]
+                    if not raw_ids:
+                        raw_ids = [slice_text_indicators[idx % len(slice_text_indicators)].pk]
+                if math_check_enabled and isinstance(question.get('correct_answer'), str):
+                    math_result = check_math_question(
+                        question['question_text'], question['options'], question['correct_answer'],
+                    )
+                    if math_result.status == 'verified':
+                        math_verified += 1
+                    elif math_result.status == 'mismatch':
+                        if math_result.expected_answer:
+                            question = {
+                                **question,
+                                'correct_answer': math_result.expected_answer,
+                                'auto_corrected': True,
+                            }
+                            math_corrected += 1
+                        else:
+                            math_dropped += 1
+                            continue
+                valid_text_questions.append((question, raw_ids))
+
+            needed_text = max(0, config_quantity - len(kept_diagram_questions))
+            kept_text_questions = valid_text_questions[:needed_text]
+            usable_questions = interleave_questions(kept_diagram_questions, kept_text_questions)
+        else:
+            questions, error, provider = AIService.generate_waec_questions(
+                curriculum_context=context,
+                quantity=config_quantity,
+                temperature=0.3,
+                max_tokens=config_quantity * 1000,
+                budget_seconds=45 if ghanaian_language else 30,
+            )
+            gen_record.ai_service_duration_ms = int((time.monotonic() - ai_service_started_at) * 1000)
+            if error:
+                gen_record.status = PublicQuestionGeneration.STATUS_FAILED
+                gen_record.http_status = status.HTTP_503_SERVICE_UNAVAILABLE
+                gen_record.provider = provider or ''
+                gen_record.duration_ms = int((time.monotonic() - start_time) * 1000)
+                gen_record.completed_at = now()
+                gen_record.error_message = str(error)
+                gen_record.save(update_fields=[
+                    'status', 'http_status', 'provider', 'duration_ms',
+                    'ai_service_duration_ms', 'completed_at', 'error_message',
+                ])
+
+                rate_limit_resp = ai_rate_limit_response(error)
+                if rate_limit_resp is not None:
+                    return rate_limit_resp
+                return Response({'generation_status': 'failed', 'error_code': 'AI_GENERATION_FAILED', 'error': error, 'generation_id': gen_record.id}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+
+            if not isinstance(questions, list) or not questions:
+                gen_record.status = PublicQuestionGeneration.STATUS_FAILED
+                gen_record.http_status = status.HTTP_503_SERVICE_UNAVAILABLE
+                gen_record.provider = provider or ''
+                gen_record.duration_ms = int((time.monotonic() - start_time) * 1000)
+                gen_record.completed_at = now()
+                gen_record.error_message = 'No questions generated by provider'
+                gen_record.save(update_fields=[
+                    'status', 'http_status', 'provider', 'duration_ms',
+                    'ai_service_duration_ms', 'completed_at', 'error_message',
+                ])
+                return Response(
+                    {'generation_status': 'failed', 'error_code': 'NO_QUESTIONS', 'error': 'No questions were generated. Please try again.', 'generation_id': gen_record.id},
+                    status=status.HTTP_503_SERVICE_UNAVAILABLE,
+                )
+
+            generated_count = len(questions)
+            usable_questions = []
+            for question in questions:
+                if not isinstance(question, dict) or not isinstance(question.get('question_text'), str) or not isinstance(question.get('options'), dict):
+                    continue
+                question = repair_question_latex(question)
+                if is_uploaded_source:
+                    raw_ids = []
+                elif len(indicators) == 1:
+                    raw_ids = [indicators[0].pk]
+                else:
+                    raw_ids = question.get('indicator_ids')
+                    if not isinstance(raw_ids, list):
+                        raw_id = question.get('indicator_id')
+                        raw_ids = [raw_id] if raw_id is not None else []
+                if learner_request and question.get('visual') is not None:
+                    question = {**question, 'visual': normalize_question_visual(question['visual'])}
+                    is_valid_vis, vis_errors = diagnose_visual(question['visual'])
+                    if not is_valid_vis or not usable_question_visual(question, visuals_enabled):
+                        visuals_rejected_count += 1
+                        coherence_errors = diagnose_question_visual_coherence(question) if is_valid_vis else []
+                        logger.warning(
+                            'Invalid visual in generation #%s (errors=%s)',
+                            gen_record.id, vis_errors or coherence_errors,
+                        )
+                        if not VISUAL_REFERENCE.search(question.get('question_text', '')):
+                            question = {k: v for k, v in question.items() if k != 'visual'}
+                        else:
+                            continue
+                    else:
+                        if math_profiles_by_id:
+                            matched_profiles = [
+                                math_profiles_by_id[str(val)]
+                                for val in raw_ids if str(val) in math_profiles_by_id
+                            ]
+                            if not matched_profiles:
+                                matched_profiles = list(math_profiles_by_id.values())
+                            if all(p['diagram_suitability'] == 'none' for p in matched_profiles):
+                                if not VISUAL_REFERENCE.search(question.get('question_text', '')):
+                                    question = {k: v for k, v in question.items() if k != 'visual'}
+                            else:
+                                for profile in matched_profiles:
+                                    policy = profile.get('labeling_policy') or {}
+                                    if not policy.get('allow_measurements', True) and profile['diagram_suitability'] == 'high':
+                                        enforced, stripped = enforce_visual_labeling_policy(question['visual'], policy)
+                                        if stripped:
+                                            policy_stripped_count += 1
+                                            question = {**question, 'visual': enforced}
+                                        break
+                        if question.get('visual') is not None:
+                            question = sanitize_question_visual(question)
+                elif learner_request and not usable_question_visual(question, visuals_enabled):
+                    continue
+                if math_check_enabled and isinstance(question.get('correct_answer'), str):
+                    math_result = check_math_question(
+                        question['question_text'],
+                        question['options'],
+                        question['correct_answer'],
+                    )
+                    if math_result.status == 'verified':
+                        math_verified += 1
+                    elif math_result.status == 'mismatch':
+                        if math_result.expected_answer:
+                            original_key = question['correct_answer']
+                            question = {
+                                **question,
+                                'correct_answer': math_result.expected_answer,
+                                'auto_corrected': True,
+                            }
+                            math_corrected += 1
+                            logger.warning(
+                                'Math checker auto-corrected question in generation #%s: %s -> %s (expr=%s)',
+                                gen_record.id, original_key, math_result.expected_answer, math_result.expression,
+                            )
+                        else:
+                            math_dropped += 1
+                            logger.warning(
+                                'Math checker dropped question in generation #%s (expr=%s, matched=%s)',
+                                gen_record.id, math_result.expression, math_result.matched_options,
+                            )
+                            continue
+                if is_uploaded_source:
+                    usable_questions.append((question, []))
+                    continue
+                if raw_ids and all(str(value) in indicators_by_id for value in raw_ids):
+                    usable_questions.append((question, raw_ids))
         delivered_questions = usable_questions[:config_quantity]
         if not delivered_questions:
             error_msg = 'The AI returned questions that could not be used. Please try again.'
@@ -1137,6 +1448,8 @@ class PublicQuestionGenerationView(APIView):
                 'bloom_level': effective_bloom,
                 'subject': context['subject']['name'],
                 'language_dialect': resolved_dialect,
+                'reading_level': resolved_reading_level,
+                'indicator_description': indicator.description if indicator else '',
                 'indicator_exemplars': list(dict.fromkeys(
                     exemplar for item in question_indicators for exemplar in (item.exemplars or [])
                 )),
@@ -1158,6 +1471,8 @@ class PublicQuestionGenerationView(APIView):
                 for warning_text in lang_warnings:
                     if warning_text not in validation_warnings:
                         validation_warnings.append(warning_text)
+            if learner_request and question.get('visual'):
+                visuals_delivered_count += 1
             results.append({
                 'question_text': question['question_text'],
                 'options': question['options'],
@@ -1191,6 +1506,21 @@ class PublicQuestionGenerationView(APIView):
             for item in indicators if str(item.pk) not in covered_indicator_ids
         ]
         feedback = self._generation_feedback(data['quantity'], generated_count, len(results), uncovered_indicators)
+        visual_summary = None
+        if math_visual_plan is not None:
+            visual_summary = {
+                'visual_mode': math_visual_plan['visual_mode'],
+                'diagram_suitability': math_visual_plan['diagram_suitability'],
+                'diagram_indicators_count': math_visual_plan['diagram_indicators_count'],
+                'total_indicators_count': math_visual_plan['total_indicators_count'],
+                'target_min': math_visual_plan['min_diagrams'],
+                'target_max': math_visual_plan['target_diagrams'],
+                'visuals_delivered': visuals_delivered_count,
+                'visuals_rejected': visuals_rejected_count,
+                'policy_stripped': policy_stripped_count,
+                'quota_met': visuals_delivered_count >= math_visual_plan['min_diagrams'],
+                **({'no_diagram_reason': math_visual_plan['no_diagram_reason']} if math_visual_plan.get('no_diagram_reason') else {}),
+            }
         gen_record.generation_feedback = feedback
         gen_record.avg_quality_score = avg_quality
         gen_record.duration_ms = int((time.monotonic() - start_time) * 1000)
@@ -1210,6 +1540,8 @@ class PublicQuestionGenerationView(APIView):
                 'source_type': source_type,
                 **({'source_files': source_material.get('files', [])} if is_uploaded_source else {}),
                 **({'language_review_required': True, 'language_dialect': resolved_dialect} if ghanaian_language else {}),
+                **({'reading_level': resolved_reading_level} if resolved_reading_level else {}),
+                **({'visual_summary': visual_summary} if visual_summary is not None else {}),
                 **feedback,
             },
             status=status.HTTP_200_OK,
@@ -2928,6 +3260,343 @@ class PublicQuestionRecentView(APIView):
 
         serializer = PublicQuestionRecentItemSerializer(recent_gens, many=True)
         return Response({'results': serializer.data})
+
+
+class PublicMathDiagramGenerationView(APIView):
+    """Tentative Mathematics-only diagram question generator with full raw diagnostics."""
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    throttle_classes = [PublicQuestionGenerationThrottle]
+
+    BLOOM_NAMES = {3: 'Apply', 4: 'Analyze', 5: 'Evaluate', 6: 'Create'}
+
+    @staticmethod
+    def _build_visual_schemas_text():
+        raw_schemas = read_prompt_text('question_generation/math_visuals.txt')
+        kept_lines = [
+            line for line in raw_schemas.splitlines()
+            if 'write a self-contained text question without' not in line.casefold()
+        ]
+        return '\n'.join(kept_lines).strip()
+
+    @staticmethod
+    def _normalize_options_list(item):
+        if isinstance(item, dict) and isinstance(item.get('options'), list):
+            options = item['options']
+            if len(options) == 4 and all(isinstance(opt, str) for opt in options):
+                matches = [re.fullmatch(r'\s*([A-D])[.):]\s*(\S.*?)\s*', opt) for opt in options]
+                if all(matches) and {m.group(1) for m in matches} == {'A', 'B', 'C', 'D'}:
+                    return {**item, 'options': {m.group(1): m.group(2) for m in matches}}
+        return item
+
+    def post(self, request):
+        if not getattr(settings, 'MATH_DIAGRAM_LAB_ENABLED', False):
+            return Response(
+                {'error': 'Math diagram lab is not enabled.'},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        serializer = MathDiagramQuestionGenerationSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+
+        indicator = data.get('indicator')
+        quantity = data['quantity']
+        bloom_level = int(data['bloom_level'])
+        difficulty = data['difficulty_level']
+        diagram_type = data['diagram_type']
+        provider_override = data['provider_override']
+
+        allowed, reason, retry, capacity_exceeded = RateLimitService.reserve_system_quota(quantity)
+        if not allowed:
+            return Response({
+                'error_code': 'RATE_LIMITED',
+                'error': reason,
+                'retry_after_seconds': retry,
+                **({'rate_limited': True} if capacity_exceeded else {}),
+            }, status=status.HTTP_429_TOO_MANY_REQUESTS)
+
+        if indicator is not None:
+            cs = indicator.content_standard
+            sub_strand = cs.sub_strand
+            strand = sub_strand.strand
+            subject_name = strand.subject.name if strand and strand.subject else 'Mathematics'
+            level_name = strand.level.name if strand and strand.level else data['class_level']
+            exemplars = ', '.join(str(x).strip() for x in (indicator.exemplars or []) if str(x).strip())
+            context_lines = [
+                f'Subject: {subject_name}',
+                f'Class Level: {level_name}',
+                f'Strand: {strand.code} - {strand.name}',
+                f'Sub-strand: {sub_strand.code} - {sub_strand.name}',
+                f'Content Standard: {cs.code} - {cs.description}',
+                f'Indicator Code: {indicator.code}',
+                f'Indicator Description: {indicator.description}',
+            ]
+            if exemplars:
+                context_lines.append(f'Exemplars: {exemplars}')
+            context_block = '\n'.join(context_lines)
+            # Deliberately exclude umbrella strand.name (e.g. "Geometry and Measurement")
+            # so Basic 1-6 shape recognition indicators do not falsely trigger measurements.
+            policy_texts = [
+                indicator.description,
+                cs.description,
+                sub_strand.name,
+                *(indicator.exemplars or []),
+            ]
+            policy_class_level = level_name
+            policy_strand_name = strand.name if strand else ''
+            policy_sub_strand_name = sub_strand.name if sub_strand else ''
+        else:
+            context_block = (
+                f'Subject: Mathematics\n'
+                f'Class Level: {data["class_level"]}\n'
+                f'Topic: {data["topic"]}'
+            )
+            policy_texts = [data['topic']]
+            policy_class_level = data['class_level']
+            policy_strand_name = ''
+            policy_sub_strand_name = ''
+
+        labeling_policy = determine_visual_labeling_policy(
+            policy_texts,
+            class_level=policy_class_level,
+            diagram_type=diagram_type,
+            strand_name=policy_strand_name,
+            sub_strand_name=policy_sub_strand_name,
+        )
+        labeling_policy_directive = build_labeling_policy_directive(labeling_policy)
+
+        bloom_label = self.BLOOM_NAMES.get(bloom_level, str(bloom_level))
+        bloom_summary = f'{bloom_label} (Bloom level {bloom_level})'
+        if diagram_type == 'any':
+            diagram_type_directive = (
+                'Choose the best matching visual type from the allowed schemas below for each question. '
+                'Every question MUST include a valid "visual" object.'
+            )
+        else:
+            diagram_type_directive = (
+                f'EVERY single question MUST use `"type": "{diagram_type}"` for its `"visual"` object, '
+                f'following the `{diagram_type}` schema below exactly.'
+            )
+
+        resolved_reading_level = resolve_reading_level(
+            data.get('reading_level'),
+            policy_class_level,
+        )
+        prompt = render_prompt(
+            'question_generation/math_diagram_only_request.txt',
+            {
+                'CONTEXT_BLOCK': context_block,
+                'QUANTITY': str(quantity),
+                'BLOOM_SUMMARY': bloom_summary,
+                'DIFFICULTY': difficulty,
+                'READING_LEVEL_DIRECTIVE': build_reading_level_prompt_block(
+                    resolved_reading_level, policy_class_level,
+                ),
+                'DIAGRAM_TYPE_DIRECTIVE': diagram_type_directive,
+                'LABELING_POLICY_DIRECTIVE': labeling_policy_directive,
+                'VISUAL_SCHEMAS': self._build_visual_schemas_text(),
+                'INDICATOR_ID_DIRECTIVE': '',
+            },
+        )
+        system_message = read_prompt_text('question_generation/math_diagram_only_system.txt')
+
+        started_at = time.monotonic()
+        parsed, error, provider = AIService.generate_chat_json(
+            prompt=prompt,
+            system_message=system_message,
+            temperature=0.3,
+            max_tokens=max(3000, quantity * 1200),
+            budget_seconds=45,
+            provider_override=None if provider_override == 'auto' else provider_override,
+        )
+        duration_ms = int((time.monotonic() - started_at) * 1000)
+
+        if error:
+            rate_limit_resp = ai_rate_limit_response(error)
+            if rate_limit_resp is not None:
+                return rate_limit_resp
+            return Response(
+                {
+                    'error_code': 'AI_GENERATION_FAILED',
+                    'error': str(error),
+                    'provider': provider,
+                    'duration_ms': duration_ms,
+                },
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        raw_list = parsed.get('questions') if isinstance(parsed, dict) else parsed
+        if not isinstance(raw_list, list) or not raw_list:
+            return Response(
+                {
+                    'error_code': 'INVALID_AI_OUTPUT',
+                    'error': 'AI returned no questions list.',
+                    'provider': provider,
+                    'duration_ms': duration_ms,
+                    'raw_preview': str(parsed)[:500],
+                },
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        raw_items = []
+        usable_questions = []
+        structure_valid_count = 0
+        emitted_visual_count = 0
+        valid_visual_count = 0
+        invalid_visual_count = 0
+        missing_visual_count = 0
+        math_verified = 0
+        math_corrected = 0
+        math_dropped = 0
+        policy_stripped_count = 0
+
+        for idx, raw_item in enumerate(raw_list):
+            if not isinstance(raw_item, dict):
+                missing_visual_count += 1
+                raw_items.append({
+                    'index': idx,
+                    'question_text': '',
+                    'options': {},
+                    'correct_answer': '',
+                    'explanation': '',
+                    'difficulty': '',
+                    'structure_valid': False,
+                    'visual_status': 'missing',
+                    'visual_errors': [f'question_not_object: got {type(raw_item).__name__}'],
+                    'has_visual_reference': False,
+                    'raw_visual': None,
+                    'visual': None,
+                    'answer_visual': None,
+                    'math_check_status': 'not_checkable',
+                    'auto_corrected': False,
+                })
+                continue
+
+            item = repair_question_latex(self._normalize_options_list(raw_item))
+            structure_valid = AIService._validate_waec_question(item, expected_difficulty=difficulty)
+            if structure_valid:
+                structure_valid_count += 1
+
+            raw_visual = item.get('visual')
+            is_valid_visual, visual_errors = diagnose_visual(raw_visual)
+            if is_valid_visual:
+                coherence_errors = diagnose_question_visual_coherence(item)
+                if coherence_errors:
+                    is_valid_visual = False
+                    visual_errors = list(coherence_errors)
+            if raw_visual is None:
+                visual_status = 'missing'
+                missing_visual_count += 1
+            elif is_valid_visual:
+                visual_status = 'valid'
+                emitted_visual_count += 1
+                valid_visual_count += 1
+            else:
+                visual_status = 'invalid'
+                emitted_visual_count += 1
+                invalid_visual_count += 1
+
+            has_visual_reference = bool(VISUAL_REFERENCE.search(str(item.get('question_text') or '')))
+
+            math_check_status = 'not_checkable'
+            auto_corrected = False
+            dropped_by_math = False
+            if (isinstance(item.get('question_text'), str)
+                    and isinstance(item.get('options'), dict)
+                    and isinstance(item.get('correct_answer'), str)):
+                math_result = check_math_question(
+                    item['question_text'],
+                    item['options'],
+                    item['correct_answer'],
+                )
+                math_check_status = math_result.status
+                if math_result.status == 'verified':
+                    math_verified += 1
+                elif math_result.status == 'mismatch':
+                    if math_result.expected_answer:
+                        item = {
+                            **item,
+                            'correct_answer': math_result.expected_answer,
+                            'auto_corrected': True,
+                        }
+                        auto_corrected = True
+                        math_corrected += 1
+                    else:
+                        dropped_by_math = True
+                        math_dropped += 1
+
+            policy_stripped_labels = False
+            if is_valid_visual:
+                item = sanitize_question_visual(item)
+                enforced_visual, policy_stripped_labels = enforce_visual_labeling_policy(
+                    item['visual'], labeling_policy
+                )
+                if policy_stripped_labels:
+                    policy_stripped_count += 1
+                    item = {**item, 'visual': enforced_visual}
+
+            raw_items.append({
+                'index': idx,
+                'question_text': item.get('question_text', ''),
+                'options': item.get('options') if isinstance(item.get('options'), dict) else {},
+                'correct_answer': item.get('correct_answer', ''),
+                'explanation': item.get('explanation', ''),
+                'difficulty': item.get('difficulty', ''),
+                'structure_valid': structure_valid,
+                'visual_status': visual_status,
+                'visual_errors': visual_errors,
+                'has_visual_reference': has_visual_reference,
+                'policy_stripped_labels': policy_stripped_labels,
+                'raw_visual': raw_visual,
+                'visual': item.get('visual') if is_valid_visual else None,
+                'answer_visual': item.get('answer_visual') if is_valid_visual else None,
+                'math_check_status': math_check_status,
+                'auto_corrected': auto_corrected,
+            })
+
+            if structure_valid and is_valid_visual and not dropped_by_math:
+                usable_questions.append({
+                    'question_text': item['question_text'],
+                    'options': dict(item['options']),
+                    'correct_answer': item['correct_answer'],
+                    'explanation': item.get('explanation', ''),
+                    'difficulty': item['difficulty'],
+                    'visual': item['visual'],
+                    **({'answer_visual': item['answer_visual']} if item.get('answer_visual') else {}),
+                    **({'auto_corrected': True} if auto_corrected else {}),
+                })
+
+        balanced_questions = QuestionBalancer.balance_batch(usable_questions[:quantity])
+
+        return Response(
+            {
+                'questions': balanced_questions,
+                'provider': provider,
+                'diagnostics': {
+                    'endpoint': 'math-diagrams',
+                    'provider': provider,
+                    'provider_requested': provider_override,
+                    'duration_ms': duration_ms,
+                    'visuals_enabled_setting': settings.LEARNER_QUESTION_VISUALS_ENABLED,
+                    'diagram_type_requested': diagram_type,
+                    'requested_count': quantity,
+                    'raw_count': len(raw_list),
+                    'structure_valid_count': structure_valid_count,
+                    'emitted_visual_count': emitted_visual_count,
+                    'valid_visual_count': valid_visual_count,
+                    'invalid_visual_count': invalid_visual_count,
+                    'missing_visual_count': missing_visual_count,
+                    'math_verified': math_verified,
+                    'math_corrected': math_corrected,
+                    'math_dropped': math_dropped,
+                    'labeling_policy': labeling_policy,
+                    'policy_stripped_count': policy_stripped_count,
+                    'raw_items': raw_items,
+                },
+            },
+            status=status.HTTP_200_OK,
+        )
 
 
 

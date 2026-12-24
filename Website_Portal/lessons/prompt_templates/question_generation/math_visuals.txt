@@ -12,11 +12,14 @@ Use `"version": 1` and choose EXACTLY ONE of these formats:
 {"version":1,"type":"coordinate_graph","x_min":-5,"x_max":5,"y_min":-5,"y_max":5,"step":1,"points":[{"x":1,"y":2,"label":"A(1,2)"},{"x":3,"y":6,"label":"B(3,6)"}],"lines":[{"x1":-1,"y1":-2,"x2":4,"y2":8,"label":"y=2x"}],"show_slope_triangle":true}
 - Integer bounds in [-20, 20], span <= 20, `step` 1..5. Up to 8 points, up to 4 lines.
 
-3. Triangle Diagram (Pythagoras' theorem, trigonometry, angles/area of triangles):
+3. Triangle Diagram (Pythagoras' theorem, trigonometry, angles/area of triangles, similar/congruent triangles):
 {"version":1,"type":"triangle_diagram","variant":"right","right_angle_at":"B","vertices":{"A":"A","B":"B","C":"C"},"sides":{"AB":"6 cm","BC":"8 cm","AC":"x"},"angles":{"C":"37°"}}
 - `variant`: `"right"`, `"isosceles"`, `"equilateral"`, or `"scalene"`.
 - Vertex `A` is top, `B` is bottom-left, `C` is bottom-right. `sides` keys: `AB`, `BC`, `AC`. `angles` keys: `A`, `B`, `C`.
 - Optional `height_label` for perpendicular altitude on non-right triangles.
+- Optional `"second_triangle"` for similar or congruent triangles drawn side-by-side:
+{"version":1,"type":"triangle_diagram","variant":"scalene","vertices":{"A":"A","B":"B","C":"C"},"sides":{"AB":"4 cm","BC":"6 cm","AC":"5 cm"},"second_triangle":{"variant":"scalene","scale":1.35,"vertices":{"A":"D","B":"E","C":"F"},"sides":{"AB":"6 cm","BC":"x","AC":"7.5 cm"}}}
+- A single `triangle_diagram` draws ONLY ONE triangle. For similar or congruent triangles (e.g. △ABC and △DEF), you MUST include `"second_triangle"` (with canonical keys `A`/`B`/`C` and `AB`/`BC`/`AC`, plus `"vertices"` to rename them to `D`/`E`/`F`) so both triangles and any unknown `"x"` appear on the diagram. Optional `"scale"` (0.45..2.0) sizes the second triangle relative to the first.
 
 4. Mensuration 2D & 3D Shapes (perimeter, area, surface area, volume):
 {"version":1,"type":"mensuration_shape","shape":"cylinder","dimensions":{"radius":"7 cm","height":"10 cm"}}
@@ -36,8 +39,16 @@ Use `"version": 1` and choose EXACTLY ONE of these formats:
 {"version":1,"type":"line_graph","title":"Distance vs Time","x_label":"Time (h)","y_label":"Distance (km)","points":[{"x":0,"y":0},{"x":1,"y":40},{"x":2,"y":80}]}
 - 2 to 10 points.
 
-8. Existing Basic Visuals:
-- `shaded_grid`: `{"version":1,"type":"shaded_grid","rows":2,"columns":4,"shaded":3}` (1..8 rows/cols; write fraction answers in LaTeX like `$\frac{3}{8}$`)
+8. Function Graph (trigonometric curves `sin`/`cos`/`tan`, quadratic parabolas, smooth linear plots):
+{"version":1,"type":"function_graph","x_unit":"degrees","x_min":0,"x_max":360,"x_step":90,"y_min":-2,"y_max":2,"y_step":1,"x_label":"θ","y_label":"y","curves":[{"kind":"sin","a":1,"b":1,"c":0,"d":0,"label":"y = sin θ"}],"points":[{"x":90,"y":1,"label":"(90°, 1)"}]}
+- `x_unit`: `"degrees"`, `"radians"`, or `"number"`.
+- Bounds: `x_min`/`x_max` in `[-720, 720]` for `"degrees"` (or `[-100, 100]` otherwise), `x_step > 0` with at most 16 intervals. `y_min`/`y_max` in `[-100, 100]`, `y_step > 0` with at most 12 intervals.
+- `curves`: 1 to 3 objects. `kind`: `"sin"`, `"cos"`, `"tan"` for `y = a·f(b·x + c) + d`; `"quadratic"` for `y = a·x² + b·x + c`; `"linear"` for `y = a·x + b`. Optional `label` (<=32 chars) and `dashed` (bool).
+- Optional `asymptotes` (array of up to 8 numbers in `[x_min, x_max]`), `show_asymptotes` (bool, defaults on for `tan`), and `points` (up to 8 `{x, y, label}` points).
+- ALWAYS use `function_graph` — NEVER `coordinate_graph` — for trigonometric curves (`sin`, `cos`, `tan`) and quadratic/parabola curves.
+
+9. Existing Basic Visuals:
+- `shaded_grid`: `{"version":1,"type":"shaded_grid","rows":2,"columns":4,"shaded":3}` (1..10 rows/cols — supports tenths/hundredths `10×10` grids too; write fraction answers in LaTeX like `$\frac{3}{8}$`). For separate fraction bars where EACH bar represents 1 whole (e.g. whole number × fraction, improper fractions, mixed numbers), you MUST use `"mode":"fraction_bars"` with `"shaded_per_row"`: `{"version":1,"type":"shaded_grid","mode":"fraction_bars","rows":3,"columns":5,"shaded_per_row":[2,2,2]}` (3 bars of 5 parts with 2 shaded each = `$\frac{6}{5}$` or `$1\frac{1}{5}$`). NEVER use plain `shaded_grid` without `"mode":"fraction_bars"` and `"shaded_per_row"` when each bar/strip represents 1 whole.
 - `table`: `{"version":1,"type":"table","headers":["x","y"],"rows":[["1","3"],["2","5"]]}` (up to 5 cols, 8 rows)
 - `bar_chart`: `{"version":1,"type":"bar_chart","title":"Scores","value_label":"Count","bars":[{"label":"A","value":4},{"label":"B","value":7}]}` (up to 8 bars, int 0..1000)
 - `number_line`: `{"version":1,"type":"number_line","start":0,"end":10,"step":2,"points":[{"label":"A","value":4}]}` (endpoints -1000..1000, <=11 ticks, <=6 points)
@@ -47,8 +58,13 @@ STRICT RULES:
 - Inside `visual` JSON strings, use plain Unicode symbols (`180°`, `cm²`, `π`, `×`, `÷`, `√`) instead of LaTeX `$...$` delimiters.
 - Every fact, dimension, and value in `visual` MUST match `question_text`, `options`, and `correct_answer` (double-check all arithmetic and geometric formulas: e.g., Pythagoras $a^2+b^2=c^2$, polygon interior angle sum $(n-2)\times 180^\circ$, Venn totals, gradient $\frac{y_2-y_1}{x_2-x_1}$).
 - NEVER put the unknown answer inside a visual label (use `"x"` or `"?"` on the figure; do not put coordinates `(x,y)` in `points[].label` if the question asks for coordinates, do not put the equation `y=mx+c` in `line.label` if the question asks for the equation, and do not pre-fill a side/height that must be solved via Pythagoras).
+- Every unknown variable asked for in `question_text` (e.g. `"x"`, `"y"`, `"θ"`) MUST visibly appear on the visual (or in a given equation in `question_text`). Never ask for an unknown or reference a second figure that is missing from the diagram.
 - In `coordinate_graph`, every plotted point on a line MUST lie on that line (`y = mx + c`).
-- In `angle_diagram` (`"intersecting"`), opposite angles (`angles[0]` & `angles[2]`, `angles[1]` & `angles[3]`) MUST be equal, and variable names (`x`, `y`) MUST match `question_text`.
+- For trigonometric graphs (`sin`, `cos`, `tan`) and quadratic parabolas, ALWAYS use `function_graph` (never `coordinate_graph`).
+- In `angle_diagram`: max angle counts are `straight_line` <= 3 (sum 180°), `around_point` <= 5 (sum 360°), `intersecting` <= 4 (opposite angles equal, adjacent sum 180°), and `parallel_transversal` <= 4. Variable names (`x`, `y`) MUST match `question_text`.
+- In `pie_chart`: degree `display` values MUST sum to 360° (and percentage `display` values MUST sum to 100%).
+- In `bar_chart` and `line_graph`: any singular extremum question ("which has the highest/lowest") MUST have a unique winner with no ties.
+- Named points, lines, shapes, curves, shaded regions, and tables mentioned in `question_text` MUST match the attached `visual` exactly.
 - Do NOT use `"sequence"` as a substitute for a fraction or geometry diagram.
 - NEVER refer to "the diagram/figure/graph/table below/shown" unless a valid `visual` object is attached to that question.
 - If a figure cannot be represented using these types, write a self-contained text question without `visual`.

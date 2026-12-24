@@ -195,7 +195,11 @@
                     ],
                     "tasks": [],
                     "code": "3.1.2.AS.1"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "3.1.2.LI.2",
@@ -229,7 +233,11 @@
                     ],
                     "tasks": [],
                     "code": "3.1.2.AS.2"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "3.1.2.LI.3",
@@ -268,7 +276,11 @@
                     ],
                     "tasks": [],
                     "code": "3.1.2.AS.3"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "3.1.2.LI.4",
@@ -308,7 +320,13 @@
                     ],
                     "tasks": [],
                     "code": "3.1.2.AS.4"
-                  }
+                  },
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "table"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Construct and interpret compound-statement truth tables."
                 }
               ]
             },
@@ -356,7 +374,11 @@
                     ],
                     "tasks": [],
                     "code": "3.1.2.AS.1"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "3.1.2.LI.2",
@@ -400,7 +422,11 @@
                     ],
                     "tasks": [],
                     "code": "3.1.2.AS.2"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "3.1.2.LI.3",
@@ -441,7 +467,11 @@
                     ],
                     "tasks": [],
                     "code": "3.1.2.AS.3"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Algebraic manipulation, equation solving, or symbolic reasoning; best assessed as text/equations."
                 },
                 {
                   "code": "3.1.2.LI.4",
@@ -479,7 +509,13 @@
                     ],
                     "tasks": [],
                     "code": "3.1.2.AS.4"
-                  }
+                  },
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "coordinate_graph"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Translations, reflections, rotations, and enlargements on a grid."
                 }
               ]
             }
@@ -618,7 +654,14 @@
                     ],
                     "tasks": [],
                     "code": "3.2.1.AS.1"
-                  }
+                  },
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "function_graph",
+                    "mensuration_shape"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Indicator calls for measurements or labeled values (graphs)."
                 },
                 {
                   "code": "3.2.1.L1.2",
@@ -659,7 +702,14 @@
                     ],
                     "tasks": [],
                     "code": "3.2.1.AS.2"
-                  }
+                  },
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "function_graph",
+                    "mensuration_shape"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Indicator calls for measurements or labeled values (graphs, equations, equation)."
                 },
                 {
                   "code": "3.2.1.L1.3",
@@ -699,7 +749,14 @@
                     ],
                     "tasks": [],
                     "code": "3.2.1.AS.3"
-                  }
+                  },
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "function_graph",
+                    "mensuration_shape"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Indicator calls for measurements or labeled values (graph, graphs)."
                 },
                 {
                   "code": "3.2.1.L1.4",
@@ -739,7 +796,11 @@
                     ],
                     "tasks": [],
                     "code": "3.2.1.AS.4"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Describing a given locus as a parabola; algebraic/conceptual."
                 },
                 {
                   "code": "3.2.1.L1.5",
@@ -780,7 +841,11 @@
                     ],
                     "tasks": [],
                     "code": "3.2.1.AS.5"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Distance formula to derive general equation of a parabola; pure algebra."
                 },
                 {
                   "code": "3.2.1.L1.6",
@@ -825,7 +890,11 @@
                     ],
                     "tasks": [],
                     "code": "3.2.1.AS.6"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Deducing directrix and focus from parabolic equation and vice versa; algebra."
                 },
                 {
                   "code": "3.2.1.L1.7",
@@ -864,7 +933,11 @@
                     ],
                     "tasks": [],
                     "code": "3.2.1.AS.7"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Orientation of a parabola from its algebraic equation; text/algebra."
                 },
                 {
                   "code": "3.2.1.L1.8",
@@ -905,7 +978,13 @@
                     ],
                     "tasks": [],
                     "code": "3.2.1.AS.8"
-                  }
+                  },
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "function_graph"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Indicator calls for measurements or labeled values (equation)."
                 },
                 {
                   "code": "3.2.1.L1.9",
@@ -944,7 +1023,11 @@
                     ],
                     "tasks": [],
                     "code": "3.2.1.AS.9"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Relating equations of lines to derivatives of functions; calculus/algebra."
                 },
                 {
                   "code": "3.2.1.L1.10",
@@ -986,7 +1069,11 @@
                     ],
                     "tasks": [],
                     "code": "3.2.1.AS.10"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Equations of tangent and normal to a parabola; calculus/algebra."
                 },
                 {
                   "code": "3.2.1.L1.11",
@@ -1027,7 +1114,11 @@
                     ],
                     "tasks": [],
                     "code": "3.2.1.AS.11"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Point of intersection of a line and a parabola; simultaneous equations."
                 }
               ]
             }
@@ -1116,7 +1207,15 @@
                     ],
                     "tasks": [],
                     "code": "3.2.2.AS.1"
-                  }
+                  },
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "function_graph",
+                    "triangle_diagram",
+                    "mensuration_shape"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Indicator calls for measurements or labeled values (trigonometric, graphs, measuring)."
                 },
                 {
                   "code": "3.2.2.L1.2",
@@ -1156,7 +1255,14 @@
                     ],
                     "tasks": [],
                     "code": "3.2.2.AS.2"
-                  }
+                  },
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "function_graph",
+                    "triangle_diagram"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Indicator calls for measurements or labeled values (trigonometric, graphs, measuring)."
                 }
               ]
             },
@@ -1199,7 +1305,11 @@
                     ],
                     "tasks": [],
                     "code": "3.2.2.AS.1"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Reviewing compound-angle identities; pure algebra."
                 },
                 {
                   "code": "3.2.2.L1.2",
@@ -1240,7 +1350,11 @@
                     ],
                     "tasks": [],
                     "code": "3.2.2.AS.2"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Harmonic identities and algebraic max/min of trig functions; pure algebra."
                 }
               ]
             }
@@ -1345,7 +1459,11 @@
                     ],
                     "tasks": [],
                     "code": "3.3.1.AS.1"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Symbolic differentiation/integration rule or algebraic rate-of-change calculation; text/equations."
                 },
                 {
                   "code": "3.3.1.L1.2",
@@ -1387,7 +1505,11 @@
                     ],
                     "tasks": [],
                     "code": "3.3.1.AS.2"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Symbolic differentiation/integration rule or algebraic rate-of-change calculation; text/equations."
                 },
                 {
                   "code": "3.3.1.L1.3",
@@ -1429,7 +1551,11 @@
                     ],
                     "tasks": [],
                     "code": "3.3.1.AS.3"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Symbolic differentiation/integration rule or algebraic rate-of-change calculation; text/equations."
                 },
                 {
                   "code": "3.3.1.L1.4",
@@ -1472,7 +1598,11 @@
                     ],
                     "tasks": [],
                     "code": "3.3.1.AS.4"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Symbolic differentiation/integration rule or algebraic rate-of-change calculation; text/equations."
                 }
               ]
             }
@@ -1564,7 +1694,13 @@
                       }
                     ],
                     "code": "3.3.2.AS.1"
-                  }
+                  },
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "function_graph"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Area under curves distinguishing total, net, and signed area."
                 },
                 {
                   "code": "3.3.2.LI.2",
@@ -1607,7 +1743,13 @@
                       }
                     ],
                     "code": "3.3.2.AS.2"
-                  }
+                  },
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "function_graph"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Identify and calculate the area between two curves."
                 },
                 {
                   "code": "3.3.2.LI.3",
@@ -1649,7 +1791,11 @@
                       }
                     ],
                     "code": "3.3.2.AS.3"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Symbolic differentiation/integration rule or algebraic rate-of-change calculation; text/equations."
                 },
                 {
                   "code": "3.3.2.LI.4",
@@ -1694,7 +1840,11 @@
                       }
                     ],
                     "code": "3.3.2.AS.4"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Symbolic differentiation/integration rule or algebraic rate-of-change calculation; text/equations."
                 }
               ]
             }
@@ -1797,7 +1947,11 @@
                     ],
                     "tasks": [],
                     "code": "3.4.1.AS.1"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual data collection, pure probability calculation, or verbal/project indicator; text-based."
                 },
                 {
                   "code": "3.4.1.LI.2",
@@ -1839,7 +1993,14 @@
                     ],
                     "tasks": [],
                     "code": "3.4.1.AS.2"
-                  }
+                  },
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "coordinate_graph",
+                    "table"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Construct scatter plots from paired bivariate data tables."
                 },
                 {
                   "code": "3.4.1.LI.3",
@@ -1880,7 +2041,13 @@
                     ],
                     "tasks": [],
                     "code": "3.4.1.AS.3"
-                  }
+                  },
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "coordinate_graph"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Interpret correlation from bivariate scatter plots."
                 },
                 {
                   "code": "3.4.1.LI.4",
@@ -1922,7 +2089,13 @@
                     ],
                     "tasks": [],
                     "code": "3.4.1.AS.4"
-                  }
+                  },
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "table"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Ranked bivariate data tables for Spearman’s correlation."
                 }
               ]
             },
@@ -1973,7 +2146,11 @@
                     ],
                     "tasks": [],
                     "code": "3.4.1.AS.1"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual data collection, pure probability calculation, or verbal/project indicator; text-based."
                 },
                 {
                   "code": "3.4.1.LI.2",
@@ -2018,7 +2195,14 @@
                     ],
                     "tasks": [],
                     "code": "3.4.1.AS.2"
-                  }
+                  },
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "coordinate_graph",
+                    "table"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Fit and read a line of best fit on scatter plot data."
                 }
               ]
             }
@@ -2111,7 +2295,11 @@
                     ],
                     "tasks": [],
                     "code": "3.4.2.AS.1"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual data collection, pure probability calculation, or verbal/project indicator; text-based."
                 },
                 {
                   "code": "3.4.2.LI.2",
@@ -2148,7 +2336,11 @@
                     ],
                     "tasks": [],
                     "code": "3.4.2.AS.2"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual data collection, pure probability calculation, or verbal/project indicator; text-based."
                 },
                 {
                   "code": "3.4.2.LI.3",
@@ -2191,7 +2383,11 @@
                     ],
                     "tasks": [],
                     "code": "3.4.2.AS.3"
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual data collection, pure probability calculation, or verbal/project indicator; text-based."
                 },
                 {
                   "code": "3.4.2.LI.4",
@@ -2230,7 +2426,11 @@
                       "Level 3 Strategic reasoning"
                     ],
                     "tasks": []
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Placeholder indicator (3.4.2.AS.4); no diagram needed."
                 },
                 {
                   "code": "3.4.2.LI.5",
@@ -2269,7 +2469,11 @@
                       "Level 2 Skills of conceptual understanding"
                     ],
                     "tasks": []
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Placeholder indicator (3.4.2.AS.5); no diagram needed."
                 },
                 {
                   "code": "3.4.2.LI.6",
@@ -2306,7 +2510,11 @@
                         "prompt": "thinking and"
                       }
                     ]
-                  }
+                  },
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Placeholder indicator (3.4.2.AS.6); no diagram needed."
                 }
               ]
             }

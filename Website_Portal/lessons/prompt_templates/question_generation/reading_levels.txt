@@ -1,0 +1,25 @@
+[BLOOM_LOCK]
+WORDING & VOCABULARY REGISTER RULE:
+Adjust ONLY the English vocabulary, sentence length, and clause structure. NEVER lower or change the selected Bloom thinking skill (Apply, Analyze, Evaluate, Create) and NEVER reduce the conceptual Difficulty. A "Simple" Analyze or Evaluate question must still require full analysis or evaluation — only the English used to present it should be easier to read.
+
+[SIMPLE]
+REGISTER: SIMPLE VOCABULARY (child-friendly English)
+- Use short, direct, active sentences (one clear idea per sentence; aim for 12–14 words or fewer per sentence).
+- Use everyday words Ghanaian Basic 1–5 pupils already speak and hear: e.g. "use" (not "utilize"), "show" (not "demonstrate"), "same" (not "identical" or "equivalent"), "parts" (not "components"), "find" (not "determine"), "group/sort" (not "categorize"), "why" (not "account for"), "check" (not "verify").
+- Avoid passive voice, nested subordinate clauses, and formal connectors ("consequently", "subsequently", "furthermore", "nevertheless", "respectively").
+- Keep essential curriculum terms required by the selected indicator (e.g. "fraction", "perimeter", "evaporation", "noun"), wrapped in simple surrounding prose.
+- Apply this exact same simple register to "question_text", all four "options", and "explanation".
+- Calibration example (Basic 3 · Analyze — properties of 3D shapes):
+  - Too heavy: "Compare the surface characteristics of a cube and a sphere. Which attribute accounts for the sphere's capacity to roll?"
+  - Right (Simple): "Ama has a cube and a ball. Both are 3D shapes. Why can the ball roll, while the cube stays flat?"
+
+[MEDIUM]
+REGISTER: MEDIUM VOCABULARY (standard Primary textbook English)
+- Use clear, natural 1–2 clause sentences matching Ghanaian NaCCA Primary textbooks and classroom talk.
+- Use standard subject vocabulary taught at the selected class level, without overly formal JHS/SHS exam phrasing or stacked subordinate clauses.
+- Keep "question_text", all four "options", and "explanation" crisp, readable, and unambiguous.
+
+[CHALLENGING]
+REGISTER: CHALLENGING VOCABULARY (rich academic Primary English)
+- Use richer academic vocabulary and formal exam phrasing (multi-clause stems where natural; precise verbs such as "compare", "justify", "interpret", "conclude") suited to confident Primary readers.
+- Stay fair, clear, and unambiguous — never introduce obscure words or unfair reading traps unrelated to the selected indicator.

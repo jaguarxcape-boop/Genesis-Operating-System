@@ -4,11 +4,14 @@ import {
   AlertCircle,
   ArrowRight,
   Check,
+  LineChart,
   LoaderCircle,
   RefreshCw,
+  Shapes,
+  Table2,
   Target,
 } from 'lucide-react';
-import { SINGLE_STAGES } from './constants';
+import { SINGLE_STAGES, getIndicatorVisualTag } from './constants';
 import { smartScrollTo } from '../../../utils/scrollUtils';
 import { Button } from '../../../components/ui/Button';
 import { Badge } from '../../../components/ui/Badge';
@@ -237,6 +240,12 @@ export default function SingleIndicatorDrilldown({
             >
               {standard.indicators.map((item) => {
                 const isSelected = indicator?.id === item.id;
+                const visualTag = getIndicatorVisualTag(item);
+                const VisualIcon = visualTag?.kind === 'table'
+                  ? Table2
+                  : visualTag?.kind === 'chart'
+                  ? LineChart
+                  : Shapes;
                 return (
                   <motion.button
                     key={item.id}
@@ -262,9 +271,20 @@ export default function SingleIndicatorDrilldown({
                     )}
                   >
                     <span className="min-w-0 space-y-1">
-                      <strong className="block font-mono text-xs font-bold text-accent">
-                        {item.code}
-                      </strong>
+                      <span className="flex flex-wrap items-center gap-2">
+                        <strong className="font-mono text-xs font-bold text-accent">
+                          {item.code}
+                        </strong>
+                        {visualTag && (
+                          <span
+                            title={visualTag.title}
+                            className="inline-flex items-center gap-1 rounded-full border border-border-subtle bg-surface-sunken px-2 py-0.5 text-[11px] font-medium text-fg-muted"
+                          >
+                            <VisualIcon className="h-3 w-3 shrink-0" aria-hidden="true" />
+                            <span>{visualTag.label}</span>
+                          </span>
+                        )}
+                      </span>
                       <span className="block text-sm leading-relaxed text-fg-primary">
                         {item.description}
                       </span>

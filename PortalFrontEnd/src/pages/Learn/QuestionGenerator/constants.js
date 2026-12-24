@@ -17,12 +17,12 @@ export const VISUAL_MODE_OPTIONS = [
     value: 'auto',
     label: 'Auto',
     badge: 'Recommended',
-    help: 'Include diagrams only when a question genuinely needs one (graphs, maps, geometry).',
+    help: 'At least 30% diagrams/tables when your selected indicators call for visuals.',
   },
   {
     value: 'more',
     label: 'More diagrams',
-    help: 'Aim for ~40–50% diagram-based questions where the topic supports visuals.',
+    help: '40–50% diagrams/tables when your selected indicators call for visuals.',
   },
   {
     value: 'none',
@@ -30,6 +30,123 @@ export const VISUAL_MODE_OPTIONS = [
     help: 'No diagrams. Best for quick oral drills or low-ink printing.',
   },
 ]
+
+const CHART_VISUAL_TYPES = new Set([
+  'bar_chart',
+  'pie_chart',
+  'line_graph',
+  'coordinate_graph',
+  'function_graph',
+])
+
+const SHAPE_VISUAL_TYPES = new Set([
+  'mensuration_shape',
+  'triangle_diagram',
+  'angle_diagram',
+  'venn_diagram',
+  'shaded_grid',
+  'number_line',
+  'sequence',
+])
+
+export function getIndicatorVisualTag(indicator) {
+  if (indicator?.needs_diagram !== true) return null
+  const types = Array.isArray(indicator.diagram_types) ? indicator.diagram_types : []
+  const hasTable = types.includes('table')
+  const hasChart = types.some((t) => CHART_VISUAL_TYPES.has(t))
+  const hasShape = types.some((t) => SHAPE_VISUAL_TYPES.has(t))
+
+  if (hasTable && !hasChart && !hasShape) {
+    return {
+      label: 'Tables',
+      kind: 'table',
+      title: indicator.diagram_note || 'Supports table-based questions',
+    }
+  }
+  if (hasTable && hasChart) {
+    return {
+      label: 'Tables & charts',
+      kind: 'table',
+      title: indicator.diagram_note || 'Supports tables and chart questions',
+    }
+  }
+  if (hasTable && hasShape) {
+    return {
+      label: 'Diagrams & tables',
+      kind: 'table',
+      title: indicator.diagram_note || 'Supports diagram and table questions',
+    }
+  }
+  if (hasChart && !hasShape) {
+    return {
+      label: 'Graphs & charts',
+      kind: 'chart',
+      title: indicator.diagram_note || 'Supports graph and chart questions',
+    }
+  }
+  return {
+    label: 'Diagrams',
+    kind: 'diagram',
+    title: indicator.diagram_note || 'Supports diagram-based questions',
+  }
+}
+
+export function computeExpectedDiagramRange({ selectedIndicators, quantity, visualMode = 'auto' }) {
+  const list = Array.isArray(selectedIndicators) ? selectedIndicators : []
+  const audited = list.length > 0 && list.some((ind) => typeof ind?.needs_diagram === 'boolean')
+  if (!audited) {
+    return {
+      audited: false,
+      diagramIndicatorsCount: 0,
+      totalIndicatorsCount: list.length,
+      minDiagrams: 0,
+      targetDiagrams: 0,
+    }
+  }
+
+  const qty = Math.max(0, Number(quantity) || 0)
+  const total = list.length
+  const diag = list.filter((ind) => ind?.needs_diagram === true).length
+  if (visualMode === 'none' || diag <= 0 || qty <= 0) {
+    return {
+      audited: true,
+      diagramIndicatorsCount: diag,
+      totalIndicatorsCount: total,
+      minDiagrams: 0,
+      targetDiagrams: 0,
+    }
+  }
+
+  let eligible = qty
+  if (diag < total) {
+    const textCount = total - diag
+    const proportional = Math.round((qty * diag) / total)
+    const maxWithoutStarving = Math.max(1, qty - textCount)
+    const rawE = qty >= total ? Math.max(diag, proportional) : Math.max(1, proportional)
+    eligible = Math.max(1, Math.min(maxWithoutStarving, rawE))
+  }
+
+  if (visualMode === 'more') {
+    const minDiagrams = Math.min(eligible, Math.ceil(qty * 0.4))
+    const targetDiagrams = Math.max(minDiagrams, Math.min(eligible, Math.ceil(qty * 0.5)))
+    return {
+      audited: true,
+      diagramIndicatorsCount: diag,
+      totalIndicatorsCount: total,
+      minDiagrams,
+      targetDiagrams,
+    }
+  }
+
+  const minDiagrams = Math.min(eligible, Math.ceil(qty * 0.3))
+  return {
+    audited: true,
+    diagramIndicatorsCount: diag,
+    totalIndicatorsCount: total,
+    minDiagrams,
+    targetDiagrams: minDiagrams,
+  }
+}
 
 export const DEFAULT_BLOOM_LEVELS = [3, 4, 5]
 
@@ -59,21 +176,71 @@ export function normalizeBloomLevels(value, fallback = []) {
   return normalized.length ? normalized : [...fallback]
 }
 
+export const READING_LEVEL_ELIGIBLE_LEVELS = new Set([
+  'Basic 1',
+  'Basic 2',
+  'Basic 3',
+  'Basic 4',
+  'Basic 5',
+])
+
+const LOWER_PRIMARY_SIMPLE_DEFAULTS = new Set(['Basic 1', 'Basic 2', 'Basic 3'])
+
+export const READING_LEVEL_OPTIONS = [
+  {
+    value: 'simple',
+    label: 'Simple',
+    help: 'Short sentences and everyday words. Keeps the same thinking skill.',
+  },
+  {
+    value: 'medium',
+    label: 'Medium',
+    help: 'Standard Primary textbook English. Keeps the same thinking skill.',
+  },
+  {
+    value: 'challenging',
+    label: 'Challenging',
+    help: 'Richer academic vocabulary for confident readers. Keeps the same thinking skill.',
+  },
+]
+
+export const READING_LEVEL_LABELS = {
+  simple: 'Simple',
+  medium: 'Medium',
+  challenging: 'Challenging',
+}
+
+export function isReadingLevelEligible(level = '') {
+  const norm = String(level || '').replace(/\s+/g, ' ').trim()
+  return READING_LEVEL_ELIGIBLE_LEVELS.has(norm)
+}
+
+export function defaultReadingLevelForClass(level = '') {
+  const norm = String(level || '').replace(/\s+/g, ' ').trim()
+  if (!READING_LEVEL_ELIGIBLE_LEVELS.has(norm)) return ''
+  return LOWER_PRIMARY_SIMPLE_DEFAULTS.has(norm) ? 'simple' : 'medium'
+}
+
 export function areQuestionOptionsDefault({
   questionFormat,
   quantity,
   difficulty,
   bloom,
   visualMode = 'auto',
+  level = '',
+  readingLevel = '',
   defaultQuestionQuantity,
 }) {
   const selectedBlooms = normalizeBloomLevels(bloom)
+  const expectedReadingLevel = defaultReadingLevelForClass(level)
+  const readingIsDefault = !expectedReadingLevel || !readingLevel || readingLevel === expectedReadingLevel
   return questionFormat === 'multiple_choice'
     && Number(quantity) === defaultQuestionQuantity
     && difficulty === 'core'
     && visualMode === 'auto'
+    && readingIsDefault
     && selectedBlooms.length === DEFAULT_BLOOM_LEVELS.length
-    && selectedBlooms.every((level, index) => level === DEFAULT_BLOOM_LEVELS[index])
+    && selectedBlooms.every((item, index) => item === DEFAULT_BLOOM_LEVELS[index])
 }
 
 export function formatBloomSummary(value) {
