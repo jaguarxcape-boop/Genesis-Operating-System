@@ -110,14 +110,26 @@ export default function CoordinateGraphVisual({ visual }) {
         })}
 
         {/* Points */}
-        {points.map((pt, index) => (
-          <g key={`pt-${index}`}>
-            <circle cx={toX(pt.x)} cy={toY(pt.y)} r="4.5" className="qv-point" />
-            {pt.label && (
-              <text x={toX(pt.x) + 7} y={toY(pt.y) - 7} className="qv-label-bg">{formatSvgText(pt.label)}</text>
-            )}
-          </g>
-        ))}
+        {points.map((pt, index) => {
+          const nearXAxis = Math.abs(pt.y) <= step;
+          const labelX = nearXAxis ? toX(pt.x) : toX(pt.x) + 7;
+          const labelY = nearXAxis ? toY(pt.y) - 12 : toY(pt.y) - 7;
+          return (
+            <g key={`pt-${index}`}>
+              <circle cx={toX(pt.x)} cy={toY(pt.y)} r="4.5" className="qv-point" />
+              {pt.label && (
+                <text
+                  x={labelX}
+                  y={labelY}
+                  textAnchor={nearXAxis ? 'middle' : 'start'}
+                  className="qv-label-bg"
+                >
+                  {formatSvgText(pt.label)}
+                </text>
+              )}
+            </g>
+          );
+        })}
       </svg>
     </figure>
   );

@@ -46,6 +46,9 @@ Use `"version": 1` and choose EXACTLY ONE of these formats:
 STRICT RULES:
 - Inside `visual` JSON strings, use plain Unicode symbols (`180°`, `cm²`, `π`, `×`, `÷`, `√`) instead of LaTeX `$...$` delimiters.
 - Every fact, dimension, and value in `visual` MUST match `question_text`, `options`, and `correct_answer` (double-check all arithmetic and geometric formulas: e.g., Pythagoras $a^2+b^2=c^2$, polygon interior angle sum $(n-2)\times 180^\circ$, Venn totals, gradient $\frac{y_2-y_1}{x_2-x_1}$).
-- NEVER put the unknown answer inside a visual label (use `"x"` or `"?"` on the figure).
+- NEVER put the unknown answer inside a visual label (use `"x"` or `"?"` on the figure; do not put coordinates `(x,y)` in `points[].label` if the question asks for coordinates, do not put the equation `y=mx+c` in `line.label` if the question asks for the equation, and do not pre-fill a side/height that must be solved via Pythagoras).
+- In `coordinate_graph`, every plotted point on a line MUST lie on that line (`y = mx + c`).
+- In `angle_diagram` (`"intersecting"`), opposite angles (`angles[0]` & `angles[2]`, `angles[1]` & `angles[3]`) MUST be equal, and variable names (`x`, `y`) MUST match `question_text`.
+- Do NOT use `"sequence"` as a substitute for a fraction or geometry diagram.
 - NEVER refer to "the diagram/figure/graph/table below/shown" unless a valid `visual` object is attached to that question.
 - If a figure cannot be represented using these types, write a self-contained text question without `visual`.

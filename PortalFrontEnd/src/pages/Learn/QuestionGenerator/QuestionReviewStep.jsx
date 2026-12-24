@@ -712,6 +712,11 @@ export default function QuestionReviewStep({
                               <MathContent>{question.explanation}</MathContent>
                             </p>
                           )}
+                          {question.answer_visual && (
+                            <div className="mt-2.5">
+                              <QuestionVisual visual={question.answer_visual} />
+                            </div>
+                          )}
                         </div>
                       </div>
                     )}

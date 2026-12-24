@@ -22,6 +22,7 @@ import GenesisLogo from './components/GenesisLogo'
 import GenesisLoader from './components/Common/GenesisLoader'
 import { PremiumNotificationProvider } from './context/PremiumNotificationProvider'
 import { isLearnHostname } from './api/config'
+import useScreenWakeLock from './hooks/useScreenWakeLock'
 import './App.css'
 
 const learnRouters = new Map()
@@ -91,6 +92,7 @@ function getLearnRouter(basename) {
  * Bootstraps minimal centralized configuration (Auth, Tenant, Routing)
  */
 function App() {
+  useScreenWakeLock();
   const { theme } = useThemeStore()
   const { user, isAuthenticated } = useAuthStore()
   const { hydrateTenant, isLoading: isTenantLoading, isMarketingSite, isLearnApp, tenantNotFound, schoolId } = useTenantStore()

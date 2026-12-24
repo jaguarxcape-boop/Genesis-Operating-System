@@ -70,6 +70,7 @@ export default function LearnerPracticeReview({
                     <details className="learner-review-explanation">
                       <summary>See explanation</summary>
                       <p><MathContent>{question.explanation}</MathContent></p>
+                      {question.answer_visual && <QuestionVisual visual={question.answer_visual} />}
                     </details>
                     {onChallengeResult && !unavailable && (
                       <AnswerChallengePanel

@@ -4,7 +4,6 @@ import { API_BASE_URL } from '../../api/config';
 import { fetchCurriculumCatalog, fetchCurriculumTree } from '../../api/staff/lessons';
 import { useSound } from '../../hooks/useSound';
 import { Button } from '../../components/ui/Button';
-import BottomSheet from '../../components/ui/BottomSheet';
 import QuestionProjection from './QuestionProjection';
 import CurriculumSearchEngine from './CurriculumSearchEngine';
 import {
@@ -212,7 +211,6 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   const [projecting, setProjecting] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState('');
-  const [showGenerationConfirm, setShowGenerationConfirm] = useState(false);
   const [showGenerationSuccess, setShowGenerationSuccess] = useState(false);
   const [advancedOptionsOpen, setAdvancedOptionsOpen] = useState(false);
   const [formattingOptionsOpen, setFormattingOptionsOpen] = useState(false);
@@ -1588,15 +1586,6 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   }
 
   function requestGeneration() {
-    if (selectedIndicators.length >= 20 || Number(quantity) >= 20 || (batch && batch.questions?.length)) {
-      setShowGenerationConfirm(true);
-      return;
-    }
-    generate();
-  }
-
-  function confirmGeneration() {
-    setShowGenerationConfirm(false);
     generate();
   }
 
@@ -1918,6 +1907,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             setBloom={setBloom}
             difficulty={difficulty}
             setDifficulty={setDifficulty}
+            visualMode={visualMode}
             languageDialect={languageDialect}
             quantityValid={quantityValid}
             subquestionPatternValid={subquestionPatternValid}
@@ -2039,35 +2029,6 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
         onGenerateRemainder={generateRemainingFromSuccess}
         generatingRemainder={loading}
       />
-      <BottomSheet
-        isOpen={showGenerationConfirm}
-        onClose={() => setShowGenerationConfirm(false)}
-        title="Generate this question set?"
-        description="Review the AI generation details before continuing."
-        footer={
-          <div className="public-questions-bulk-actions flex w-full gap-2">
-            <Button type="button" variant="outline" className="flex-1" onClick={() => setShowGenerationConfirm(false)}>
-              Go back
-            </Button>
-            <Button type="button" className="flex-1" onClick={confirmGeneration}>
-              {questionFormat === 'subjective' ? `Generate ${quantity}-question paper` : `Generate ${quantity} questions`}
-            </Button>
-          </div>
-        }
-      >
-        <div className="public-questions-bulk-summary">
-          <strong>{questionFormat === 'subjective' ? `Questions 1–${quantity}` : `${quantity} questions`} across {selectedIndicators.length} indicators</strong>
-          <p>Larger batches use more AI generation capacity. An exact cost is not available in this flow.</p>
-          <ul className="public-questions-confirm-coverage">
-            {selectedCoverage.map((group) => (
-              <li key={group.strand}>
-                <strong>{group.strand}</strong>
-                <span>{group.subStrands.map((sub) => `${sub.name} (${sub.count})`).join(' · ')}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </BottomSheet>
     </section>
   );
 }

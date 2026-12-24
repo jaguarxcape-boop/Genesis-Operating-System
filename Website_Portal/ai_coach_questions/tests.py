@@ -36,7 +36,7 @@ from .services import (
 )
 from .serializers import PublicQuestionTutorSerializer
 from .validators import WAECValidationService
-from .question_visuals import usable_question_visual, valid_visual
+from .question_visuals import sanitize_question_visual, usable_question_visual, valid_visual
 from lessons.models import (
     CurriculumSubject,
     CurriculumLevel,
@@ -92,6 +92,37 @@ class QuestionVisualValidationTests(TestCase):
                     'options': {'A': r'$\frac{3}{4}$'}, 'correct_answer': 'A', 'visual': visual}
         self.assertTrue(usable_question_visual(question, True))
         self.assertFalse(usable_question_visual({**question, 'options': {'A': '$1/4$'}}, True))
+
+    def test_sanitize_question_visual_strips_leaked_answers(self):
+        q_line = {
+            'question_text': 'Write the equation of the line.',
+            'options': {'C': r'$y = 2x + 1$'},
+            'correct_answer': 'C',
+            'visual': {
+                'version': 1, 'type': 'coordinate_graph',
+                'x_min': 0, 'x_max': 6, 'y_min': 0, 'y_max': 12,
+                'points': [{'x': 2, 'y': 5, 'label': 'A'}],
+                'lines': [{'x1': 0, 'y1': 1, 'x2': 5, 'y2': 11, 'label': 'y = 2x + 1'}],
+            },
+        }
+        cleaned = sanitize_question_visual(q_line)
+        self.assertNotIn('label', cleaned['visual']['lines'][0])
+        self.assertEqual(cleaned['answer_visual']['lines'][0]['label'], 'y = 2x + 1')
+
+        q_pt = {
+            'question_text': 'What are the coordinates of the end point?',
+            'options': {'A': '(6, 5)'},
+            'correct_answer': 'A',
+            'visual': {
+                'version': 1, 'type': 'coordinate_graph',
+                'x_min': 0, 'x_max': 8, 'y_min': 0, 'y_max': 8,
+                'points': [{'x': 6, 'y': 5, 'label': 'End (6,5)'}],
+                'lines': [],
+            },
+        }
+        cleaned_pt = sanitize_question_visual(q_pt)
+        self.assertEqual(cleaned_pt['visual']['points'][0]['label'], 'End')
+        self.assertEqual(cleaned_pt['answer_visual']['points'][0]['label'], 'End (6,5)')
 
 
 @override_settings(
@@ -1041,6 +1072,26 @@ class VoiceTutorStreamingDiagnosticTests(TestCase):
     CACHES={'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache'}},
 )
 class PublicQuestionGenerationTests(TestCase):
+    def test_invalid_visual_without_text_reference_is_stripped_not_dropped(self):
+        bad_q = {
+            'question_text': 'What is 2 + 2?',
+            'options': {'A': '3', 'B': '4', 'C': '5', 'D': '6'},
+            'correct_answer': 'B',
+            'explanation': '2 + 2 equals 4.',
+            'difficulty': 'core',
+            'bloom_level': 3,
+            'visual': {'version': 1, 'type': 'unsupported_type'},
+        }
+        with patch('ai_coach_questions.views.AIService.generate_waec_questions', return_value=([bad_q], None, 'test')):
+            res = self.client.post(
+                self.url,
+                {**self.payload, 'visual_mode': 'more', 'learner_visuals': True},
+                format='json',
+            )
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(len(res.data['questions']), 1)
+        self.assertNotIn('visual', res.data['questions'][0])
+
     def setUp(self):
         cache.clear()
         self.client = APIClient()
