@@ -111,6 +111,18 @@ def _valid_coordinate_graph(visual):
             return False
     if visual.get('show_slope_triangle') is not None and not isinstance(visual.get('show_slope_triangle'), bool):
         return False
+    if len(lines) == 1 and len(points) >= 2 and visual.get('show_slope_triangle'):
+        ln = lines[0]
+        dx = ln['x2'] - ln['x1']
+        dy = ln['y2'] - ln['y1']
+        for pt in points:
+            if dx == 0:
+                if abs(pt['x'] - ln['x1']) > 1e-6:
+                    return False
+            else:
+                expected_y = ln['y1'] + dy * (pt['x'] - ln['x1']) / dx
+                if abs(pt['y'] - expected_y) > 1e-6:
+                    return False
     return True
 
 
@@ -154,7 +166,17 @@ def _valid_angle_diagram(visual):
         return False
     if not (2 <= len(angles) <= 8):
         return False
-    return all(_text(angle, 24) for angle in angles)
+    if not all(_text(angle, 24) for angle in angles):
+        return False
+    if variant == 'intersecting' and len(angles) == 4:
+        def _deg(val):
+            m = re.fullmatch(r'\s*(\d+(?:\.\d+)?)\s*°?\s*', val)
+            return float(m.group(1)) if m else None
+        for i, j in ((0, 2), (1, 3)):
+            a, b = _deg(angles[i]), _deg(angles[j])
+            if a is not None and b is not None and abs(a - b) > 1e-6:
+                return False
+    return True
 
 
 def _valid_pie_chart(visual):
@@ -249,6 +271,55 @@ def _fraction(value):
         return None
     numerator, denominator = (match.group(1), match.group(2)) if match.group(1) else (match.group(3), match.group(4))
     return Fraction(int(numerator), int(denominator)) if int(denominator) else None
+
+
+def _norm_math_text(value):
+    if not isinstance(value, str):
+        return ''
+    text = value.strip().strip('$').strip()
+    text = re.sub(r'\\text\{([^}]*)\}', r'\1', text)
+    text = text.replace('\\circ', '°').replace('^°', '°').replace(' ', '').casefold()
+    return text
+
+
+def sanitize_question_visual(question):
+    """Strip answer-leaking labels from a question's visual in-place (returns updated copy)."""
+    visual = question.get('visual')
+    if not isinstance(visual, dict):
+        return question
+    ans_key = question.get('correct_answer', '')
+    ans_raw = (question.get('options') or {}).get(ans_key, '')
+    ans_norm = _norm_math_text(ans_raw)
+    if not ans_norm:
+        return question
+
+    kind = visual.get('type')
+    if kind == 'coordinate_graph':
+        new_lines = []
+        changed = False
+        for ln in visual.get('lines') or []:
+            lbl = ln.get('label')
+            lbl_norm = _norm_math_text(lbl)
+            if lbl_norm and (lbl_norm == ans_norm or ans_norm in lbl_norm or lbl_norm in ans_norm):
+                ln = {k: v for k, v in ln.items() if k != 'label'}
+                changed = True
+            new_lines.append(ln)
+
+        new_points = []
+        for pt in visual.get('points') or []:
+            lbl = pt.get('label')
+            lbl_norm = _norm_math_text(lbl)
+            if lbl_norm and ans_norm in lbl_norm and len(ans_norm) >= 3:
+                cleaned = re.sub(r'\(\s*-?\d+(?:\.\d+)?\s*,\s*-?\d+(?:\.\d+)?\s*\)', '', lbl).strip()
+                pt = {**pt, 'label': cleaned or 'P'}
+                changed = True
+            new_points.append(pt)
+
+        if changed:
+            sanitized_visual = {**visual, 'lines': new_lines, 'points': new_points}
+            return {**question, 'visual': sanitized_visual, 'answer_visual': visual}
+
+    return question
 
 
 def usable_question_visual(question, enabled):

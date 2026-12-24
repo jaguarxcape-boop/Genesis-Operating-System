@@ -21,6 +21,9 @@ DOMAIN GUIDANCE (all difficulty levels)
   between related measures.
 - Use a table, diagram, number line, or other representation only when it
   supports the indicator and can be represented clearly in the stem.
+- Use post-2007 GH₵ prices and exact 2D/3D and unit terms (area = square
+  units; capacity = L/mL).
+- Verify exact working so only ONE option is correct (no double-valid keys).
 
 FOUNDATION EMPHASIS (only when requested difficulty is Foundation)
 - Prefer friendly values that keep arithmetic from obscuring the selected

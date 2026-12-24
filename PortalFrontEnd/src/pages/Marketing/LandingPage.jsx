@@ -22,6 +22,9 @@ import { LandingPageContent, MarketingNav } from './LandingPageSections';
 import LandingZoomModals from './LandingZoomModals';
 import LandingLeadLegalModal from './LandingLeadLegalModal';
 import { fadeSlideUp, pageTransition } from '../../motion/presets';
+import './LandingPage.css';
+import './rebrand/tokens.css';
+import './rebrand/skin.css';
 
 /**
  * Brand palette selection (URL-driven):
@@ -174,7 +177,7 @@ export default function LandingPage() {
       initial="initial"
       animate="animate"
       exit="exit"
-      className={`min-h-dvh bg-canvas text-fg-primary ${brandClass}`}
+      className={`marketing-container min-h-dvh bg-canvas text-fg-primary ${brandClass}`}
     >
       <Helmet>
         <title>Genesis OS — Agentic AI School Management for Ghana</title>

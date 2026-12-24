@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 import requests
 
 from portal.services.question_balancer import QuestionBalancer
+from portal.services.question_linter import lint_waec_question
 from lessons.prompting import read_prompt_text
 from ai_coach_questions.ghanaian_language import (
 	build_dialect_prompt_block,
@@ -21,9 +22,12 @@ logger = logging.getLogger('portal')
 
 QUESTION_SUBJECT_MODULES = {
 	'mathematics': 'mathematics', 'maths': 'mathematics', 'math': 'mathematics',
+	'numeracy': 'mathematics',
 	'additional mathematics': 'mathematics', 'additional maths': 'mathematics',
 	'elective mathematics': 'mathematics', 'elective maths': 'mathematics',
 	'english': 'language_reading', 'english language': 'language_reading',
+	'language & literacy': 'language_reading', 'language and literacy': 'language_reading',
+	'literacy': 'language_reading',
 	'literature-in-english': 'language_reading', 'literature in english': 'language_reading',
 	'arabic': 'language_reading',
 	'ghanaian language': 'ghanaian_language',
@@ -44,6 +48,8 @@ QUESTION_SUBJECT_MODULES = {
 	'chemistry': 'scientific_reasoning', 'biology': 'scientific_reasoning',
 	'agricultural science': 'scientific_reasoning', 'agriculture': 'scientific_reasoning',
 	'social studies': 'social_values', 'history': 'social_values',
+	'our world our people': 'social_values', 'our world and our people': 'social_values',
+	'owop': 'social_values',
 	'religious and moral education': 'social_values', 'rme': 'social_values',
 	'economics': 'social_values', 'government': 'social_values', 'geography': 'social_values',
 	'christian religious studies': 'social_values', 'islamic religious studies': 'social_values',
@@ -65,6 +71,25 @@ def _resolve_subject_module(subject_name):
 	if is_ghanaian_language_subject(subject_name):
 		return 'ghanaian_language'
 	return 'general'
+
+
+_CLASS_BAND_PATTERNS = (
+	(re.compile(r'^(?:kg|kg\s*[12]|kindergarten(?:\s*[12])?)$'), 'kg'),
+	(re.compile(r'^(?:basic|primary|class|b)\s*[1-3]\b'), 'lower_primary'),
+	(re.compile(r'^(?:basic|primary|class|b)\s*[4-6]\b'), 'upper_primary'),
+	(re.compile(r'^(?:(?:basic|b)\s*[7-9]|jhs\s*[1-3])\b'), 'jhs'),
+)
+
+
+def _resolve_class_band(level_name):
+	"""Return the class-band prompt slug for ``level_name``, or ``None`` (e.g. SHS)."""
+	normalized = str(level_name or '').strip().casefold()
+	if not normalized or normalized.startswith('shs'):
+		return None
+	for pattern, band in _CLASS_BAND_PATTERNS:
+		if pattern.search(normalized):
+			return band
+	return None
 
 
 def _env_seconds(name, default):
@@ -1163,6 +1188,11 @@ OUTPUT REQUIREMENTS:
 		difficulty_guidance = read_prompt_text(
 			'question_generation/difficulty_rules.txt'
 		).strip()
+		class_band = _resolve_class_band(level.get('name'))
+		if class_band:
+			difficulty_guidance += '\n\n' + read_prompt_text(
+				f'question_generation/bands/{class_band}.txt'
+			).strip()
 		subject_module = _resolve_subject_module(subject_name)
 		difficulty_guidance += '\n\n' + read_prompt_text(
 			f'question_generation/subjects/{subject_module}.txt'
@@ -1327,7 +1357,7 @@ DIFFICULTY RUBRIC AND SUBJECT MODULE:
 Apply the subject-module self-check internally. Do not add module-specific fields to the JSON response.
 
 Return a JSON object with a "questions" array containing exactly {quantity} questions.
-Every question's difficulty field must be exactly "{difficulty}"."""
+Every question's difficulty field must be exactly "{difficulty}", and every question object MUST include all 5 keys: "question_text", "options", "correct_answer", "explanation", "difficulty"."""
 		if config.get('learner_practice'):
 			if config.get('learner_visuals'):
 				visuals_template = (
@@ -1337,10 +1367,13 @@ Every question's difficulty field must be exactly "{difficulty}"."""
 				)
 				prompt += '\n' + read_prompt_text(visuals_template)
 				if config.get('visual_mode') == 'more':
-					target_visuals = max(1, round(quantity * 0.45))
+					target_visuals = max(2, round(quantity * 0.65))
 					prompt += (
-						f'\nAim to include clear, accurate diagrams ("visual") in roughly '
-						f'{target_visuals} of the {quantity} questions where the topic supports a visual.'
+						f'\nVISUALS TARGET: Include a valid "visual" diagram in at least '
+						f'{target_visuals} of the {quantity} questions where the topic supports a visual. '
+						f'Never refer to "the diagram/figure/graph/table below" without attaching a matching "visual" object. '
+						f'Never leak the answer inside any visual label, point label, or sequence step. '
+						f'Never include internal reasoning ("Wait", "correction", "let\'s fix") inside "explanation".'
 					)
 				system_prompt += '\nFor learner practice, the optional visual field described in the request is permitted.'
 			else:
@@ -1482,5 +1515,19 @@ Every question's difficulty field must be exactly "{difficulty}"."""
 		# Validate correct_answer is one of the options
 		if question['correct_answer'] not in expected_keys:
 			return False
+
+		# Deterministic structural lint (hard-fail defects observed in classroom corpora)
+		lint = lint_waec_question(question)
+		if lint['errors']:
+			logger.warning(
+				"WAEC question failed structural lint: %s",
+				', '.join(lint['errors']),
+			)
+			return False
+		if lint['warnings']:
+			logger.debug(
+				"WAEC question lint warnings: %s",
+				', '.join(lint['warnings']),
+			)
 
 		return True

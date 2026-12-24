@@ -1,7 +1,11 @@
 import unittest
 from unittest.mock import patch
 
-from portal.services.ai_service import AIService, QUESTION_SUBJECT_MODULES
+from portal.services.ai_service import (
+    AIService,
+    QUESTION_SUBJECT_MODULES,
+    _resolve_class_band,
+)
 
 
 class QuestionGenerationDifficultyTests(unittest.TestCase):
@@ -258,3 +262,91 @@ class QuestionGenerationDifficultyTests(unittest.TestCase):
         self.assertNotIn('Curriculum Alerts (NB):', kwargs['prompt'])
         self.assertNotIn('Target Depth of Knowledge (DoK):', kwargs['prompt'])
         self.assertNotIn('Official NaCCA Reference Tasks:', kwargs['prompt'])
+
+    def test_resolve_class_band_mappings(self):
+        expected = {
+            'KG': 'kg',
+            'KG 1': 'kg',
+            'KG 2': 'kg',
+            'Kindergarten 1': 'kg',
+            'Basic 1': 'lower_primary',
+            'Primary 2': 'lower_primary',
+            'Class 3': 'lower_primary',
+            'B3': 'lower_primary',
+            'Basic 4': 'upper_primary',
+            'Primary 5': 'upper_primary',
+            'B6': 'upper_primary',
+            'Basic 7': 'jhs',
+            'B8': 'jhs',
+            'JHS 1': 'jhs',
+            'JHS 3': 'jhs',
+            'Basic 9': 'jhs',
+            'SHS 1': None,
+            'SHS 3': None,
+            'Basic 10': None,
+            '': None,
+            'Unknown Level': None,
+        }
+        for level_name, band in expected.items():
+            with self.subTest(level_name=level_name):
+                self.assertEqual(_resolve_class_band(level_name), band)
+
+    @patch('portal.services.ai_service.AIService.generate_chat_json')
+    def test_class_band_profile_injection_and_shs_omission(self, generate):
+        generate.return_value = ({'questions': [self.question]}, None, 'test')
+        cases = [
+            ('KG 2', 'KG BAND'),
+            ('Basic 2', 'LOWER PRIMARY BAND'),
+            ('Basic 5', 'UPPER PRIMARY BAND'),
+            ('JHS 2', 'JHS BAND'),
+        ]
+        for level_name, marker in cases:
+            with self.subTest(level_name=level_name):
+                ctx = {**self.context, 'level': {'name': level_name}}
+                AIService.generate_waec_questions(ctx, quantity=1)
+                self.assertIn(marker, generate.call_args.kwargs['prompt'])
+
+        shs_ctx = {**self.context, 'level': {'name': 'SHS 1'}}
+        AIService.generate_waec_questions(shs_ctx, quantity=1)
+        shs_prompt = generate.call_args.kwargs['prompt']
+        for marker in (
+            'KG BAND',
+            'LOWER PRIMARY BAND',
+            'UPPER PRIMARY BAND',
+            'JHS BAND',
+        ):
+            self.assertNotIn(marker, shs_prompt)
+
+    def test_new_nacca_subject_aliases(self):
+        expected = {
+            'Our World Our People': 'social_values',
+            'OWOP': 'social_values',
+            'Numeracy': 'mathematics',
+            'Language & Literacy': 'language_reading',
+            'Literacy': 'language_reading',
+        }
+        for subject, module in expected.items():
+            with self.subTest(subject=subject):
+                self.assertEqual(
+                    QUESTION_SUBJECT_MODULES.get(subject.casefold()),
+                    module,
+                )
+
+    @patch('portal.services.ai_service.AIService.generate_chat_json')
+    def test_linter_rejects_duplicate_and_filler_options(self, generate):
+        dup_q = {
+            **self.question,
+            'options': {'A': '7', 'B': '7', 'C': '6', 'D': '8'},
+        }
+        filler_q = {
+            **self.question,
+            'options': {'A': '5', 'B': '6', 'C': '7', 'D': 'None of the above'},
+        }
+        generate.return_value = ({'questions': [dup_q, filler_q]}, None, 'test')
+
+        questions, error, _ = AIService.generate_waec_questions(
+            self.context, quantity=2,
+        )
+
+        self.assertEqual(questions, [])
+        self.assertIn('No valid questions', error)

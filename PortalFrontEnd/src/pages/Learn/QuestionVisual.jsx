@@ -31,7 +31,7 @@ export default function QuestionVisual({ visual }) {
               width="40" height="40" className={index < visual.shaded ? 'is-shaded' : ''} />
           ))}
         </svg>
-        <figcaption>A rectangle divided into {visual.rows} {visual.rows === 1 ? 'row' : 'rows'} and {visual.columns} {visual.columns === 1 ? 'column' : 'columns'}. {visual.shaded} of the {total} equal parts are shaded.</figcaption>
+        <figcaption>A rectangle divided into {visual.rows} {visual.rows === 1 ? 'row' : 'rows'} and {visual.columns} {visual.columns === 1 ? 'column' : 'columns'}.</figcaption>
       </figure>
     );
   }

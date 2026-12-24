@@ -87,7 +87,7 @@ from .services import (
     QuestionGeneratorService,
 )
 from .validators import WAECValidationService
-from .question_visuals import usable_question_visual
+from .question_visuals import VISUAL_REFERENCE, sanitize_question_visual, usable_question_visual
 from .math_checker import check_math_question, is_math_subject, repair_question_latex
 from .ghanaian_language import (
     is_ghanaian_language_subject,
@@ -1059,7 +1059,12 @@ class PublicQuestionGenerationView(APIView):
                 continue
             question = repair_question_latex(question)
             if learner_request and not usable_question_visual(question, visuals_enabled):
-                continue
+                if question.get('visual') is not None and not VISUAL_REFERENCE.search(question.get('question_text', '')):
+                    question = {k: v for k, v in question.items() if k != 'visual'}
+                else:
+                    continue
+            elif learner_request and question.get('visual') is not None:
+                question = sanitize_question_visual(question)
             if math_check_enabled and isinstance(question.get('correct_answer'), str):
                 math_result = check_math_question(
                     question['question_text'],
@@ -1169,6 +1174,7 @@ class PublicQuestionGenerationView(APIView):
                 **({'auto_corrected': True} if question.get('auto_corrected') else {}),
                 **({'source_reference': question['source_reference']} if is_uploaded_source and isinstance(question.get('source_reference'), str) and question['source_reference'].strip() else {}),
                 **({'visual': question['visual']} if learner_request and question.get('visual') else {}),
+                **({'answer_visual': question['answer_visual']} if learner_request and question.get('answer_visual') else {}),
             })
 
         # Calculate average WAEC quality score and save success record

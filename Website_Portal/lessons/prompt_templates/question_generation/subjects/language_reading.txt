@@ -16,6 +16,9 @@ DOMAIN GUIDANCE (all difficulty levels)
   over-interpretation, a plausible but incorrect language form, or a word with
   similar meaning but incorrect use. Keep options grammatical unless grammar
   correctness is the target.
+- Favor short unseen extracts, functional grammar, and inference in natural
+  Ghanaian English over drills or set-text trivia.
+- Ensure one unambiguous best key (no two defensible synonyms/readings).
 
 FOUNDATION EMPHASIS (only when requested difficulty is Foundation)
 - Use one short text or a small number of short sentences, with the evidence

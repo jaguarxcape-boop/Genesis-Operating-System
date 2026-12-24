@@ -10,7 +10,11 @@ Subjective generation does not assign marks; teachers add marks after downloadin
 
 | Template | Why it exists |
 | --- | --- |
-| [`difficulty_rules.txt`](difficulty_rules.txt) | Defines Foundation, Core, and Extended in subject-neutral terms while preserving the selected Bloom thinking skill and curriculum scope. |
+| [`difficulty_rules.txt`](difficulty_rules.txt) | Defines Foundation, Core, and Extended in subject-neutral terms while preserving the selected Bloom thinking skill, distractor integrity, visual self-containment, and curriculum scope. |
+| [`bands/kg.txt`](bands/kg.txt) | Calibrates KG 1–2 stem length, vocabulary, early-grade scope, and read-aloud friendliness (with 4 balanced `A–D` options). |
+| [`bands/lower_primary.txt`](bands/lower_primary.txt) | Calibrates Basic 1–3 reading load, sub-grade scope, and everyday Ghanaian contexts (with 4 balanced `A–D` options). |
+| [`bands/upper_primary.txt`](bands/upper_primary.txt) | Calibrates Basic 4–6 single-grade progression, tables/scenarios, and reading ceiling (with 4 balanced `A–D` options). |
+| [`bands/jhs.txt`](bands/jhs.txt) | Calibrates Basic 7–9 / BECE CCP readiness, technical precision, and pre-CCP guards (with 4 balanced `A–D` options). |
 | [`subjects/mathematics.txt`](subjects/mathematics.txt) | Adds Mathematics-specific guidance about number load, calculation, units, representations, and misconception-based distractors. |
 | [`subjects/language_reading.txt`](subjects/language_reading.txt) | Guides language and reading questions while keeping text complexity subordinate to the target skill. |
 | [`subjects/ghanaian_language.txt`](subjects/ghanaian_language.txt) | Guides Ghanaian Language questions (Twi, Fante, Ewe, Ga) with dialect consistency and BGL Unicode orthography rules. |
@@ -23,8 +27,10 @@ Subjective generation does not assign marks; teachers add marks after downloadin
 | [`subjective_system.txt`](subjective_system.txt) | Sets the Primary Mathematics written-response role and structural requirements for part layouts, model answers, and unscored marking guidance. |
 | [`subjective_request.txt`](subjective_request.txt) | Supplies curriculum context, main-question count, optional part count, layout, indicator coverage, and the unscored paper JSON shape. |
 
-The multiple-choice rubric applies across all supported subjects. Python maps curriculum subject
-names to a subject module; unmapped subjects use the general module. Keep
+The multiple-choice rubric applies across all supported subjects. Python maps
+curriculum class levels to one active `bands/*.txt` module (SHS and unmapped
+levels omit a band block until an SHS corpus is calibrated) and maps curriculum
+subject names to a subject module; unmapped subjects use the general module. Keep
 Foundation-only constraints clearly labelled so they do not restrict Core or
 Extended questions. Keep returned JSON aligned
 with the matching generation path and public question API; internal self-checks

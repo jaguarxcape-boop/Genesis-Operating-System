@@ -18,6 +18,8 @@ DOMAIN GUIDANCE (all difficulty levels)
   plan, sequence, or design choice for one stated purpose.
 - Distractors may reflect plausible errors such as incorrect sequence, wrong
   tool or material, a skipped safety or saving step, or misapplied principles.
+- Computing: modern tools (browser, USB/SSD/cloud, LAN/router, verified tables)
+  & accurate hardware facts; no floppy/CRT/WordPad/IE/Encarta trivia.
 
 FOUNDATION EMPHASIS (only when requested difficulty is Foundation)
 - Use one familiar process or task and at most one decision point.

@@ -46,6 +46,7 @@ export default function PreGenerationReviewStep({
   setBloom,
   difficulty,
   setDifficulty,
+  visualMode = 'auto',
   languageDialect = '',
   quantityValid,
   subquestionPatternValid,
@@ -320,6 +321,22 @@ export default function PreGenerationReviewStep({
                 </Button>
               </dd>
             </div>
+            {questionFormat === 'multiple_choice' && (
+              <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+                <dt className="text-sm font-medium text-fg-muted">Diagrams &amp; visuals</dt>
+                <dd className="flex items-center gap-3 text-sm font-semibold text-fg-primary">
+                  <span>{visualMode === 'more' ? 'More diagrams' : visualMode === 'none' ? 'Text only' : 'Auto'}</span>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    aria-label="Change diagrams and visuals"
+                    onClick={() => moveTo(2)}
+                  >
+                    Change
+                  </Button>
+                </dd>
+              </div>
+            )}
           </dl>
         </Card>
       </section>

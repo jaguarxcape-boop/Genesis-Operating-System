@@ -42,3 +42,6 @@ ACROSS ALL LEVELS
 - Before returning each item, internally check that its reasoning demand,
   familiarity, and information load fit the requested level while preserving
   the selected Bloom skill. Revise any item that does not fit.
+- Never write "apply", "analyze", or "evaluate" as meta-wording in a stem.
+- Never say "below/above" or "this diagram/table" without a visual spec or inline data.
+- Prefer positive stems (caps NOT/EXCEPT); no perishable officeholders or self-corrections.
