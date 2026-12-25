@@ -5,6 +5,8 @@ import re
 import threading
 from datetime import date
 
+from ai_coach_questions.ghanaian_language import is_ghanaian_language_subject
+
 from django.conf import settings
 from rest_framework import status
 from rest_framework.response import Response
@@ -15,7 +17,10 @@ from ..outcomes import (
     deduplicate_performance_indicators,
     normalize_lesson_performance_indicators,
 )
-from ..pedagogy import build_pedagogy_directive
+from ..pedagogy import (
+    build_ghanaian_language_variant_directive,
+    build_pedagogy_directive,
+)
 from ..prompting import render_prompt
 from ..richtext import normalise_note_blocks
 from ..source_materials import (
@@ -26,6 +31,17 @@ from ..source_materials import (
     normalize_teacher_source_material,
     has_poetry_source_context,
 )
+
+
+def build_subject_guidance(subject_name, language_variant=''):
+    guidance = build_pedagogy_directive(subject_name)
+    variant_guidance = build_ghanaian_language_variant_directive(
+        subject_name,
+        language_variant,
+    )
+    return f'{guidance}\n\n{variant_guidance}' if variant_guidance else guidance
+
+
 from .constants import (
     enforce_nacca_core_competencies,
     normalise_nacca_core_competencies,
@@ -613,7 +629,16 @@ class WeeklyPlanMixin:
         }
         return [code for code in codes if code not in covered]
 
-    def _weekly_ai_step(self, *, prompt, system_message, indicator_code, max_tokens=None):
+    def _weekly_ai_step(
+        self,
+        *,
+        prompt,
+        system_message,
+        indicator_code,
+        max_tokens=None,
+        subject_name=None,
+        language_variant=None,
+    ):
         if not WEEKLY_GENERATION_LOCK.acquire(blocking=False):
             response = Response(
                 {
@@ -632,6 +657,8 @@ class WeeklyPlanMixin:
                 temperature=0.2,
                 max_tokens=max_tokens,
                 budget_seconds=WEEKLY_STEP_BUDGET_SECONDS,
+                subject_name=subject_name,
+                language_variant=language_variant,
             )
         except Exception:
             logger.exception(
@@ -1739,7 +1766,10 @@ class WeeklyPlanMixin:
                         ),
                         'LESSON_COUNT_INSTRUCTION': lesson_count_instruction,
                         'DURATION_MINUTES': duration_minutes,
-                        'SUBJECT_PEDAGOGY_GUIDANCE': build_pedagogy_directive(subject.name),
+                        'SUBJECT_PEDAGOGY_GUIDANCE': build_subject_guidance(
+                            subject.name,
+                            str(self.request.data.get('language_variant') or '').strip(),
+                        ),
                     },
                 )
                 step_system = f'{step_system}\n\n{teacher_source_directive}'
@@ -1764,6 +1794,8 @@ class WeeklyPlanMixin:
                     prompt=step_prompt,
                     system_message=step_system,
                     indicator_code=primary_indicator.code,
+                    subject_name=subject.name,
+                    language_variant=str(self.request.data.get('language_variant') or '').strip(),
                 )
                 if error_response:
                     return error_response
@@ -1827,6 +1859,8 @@ class WeeklyPlanMixin:
                         prompt=repair_prompt,
                         system_message=repair_system,
                         indicator_code=primary_indicator.code,
+                        subject_name=subject.name,
+                        language_variant=str(self.request.data.get('language_variant') or '').strip(),
                     )
                     if repair_error:
                         return Response(
@@ -2018,7 +2052,10 @@ class WeeklyPlanMixin:
                                 )
                             }
                         }, ensure_ascii=False),
-                        'SUBJECT_PEDAGOGY_GUIDANCE': build_pedagogy_directive(subject.name),
+                        'SUBJECT_PEDAGOGY_GUIDANCE': build_subject_guidance(
+                            subject.name,
+                            str(self.request.data.get('language_variant') or '').strip(),
+                        ),
                     },
                 )
                 phase_system = f'{phase_system}\n\n{teacher_source_directive}'
@@ -2051,6 +2088,8 @@ class WeeklyPlanMixin:
                         prompt=phase_prompt,
                         system_message=phase_system,
                         indicator_code=primary_indicator.code,
+                        subject_name=subject.name,
+                        language_variant=str(self.request.data.get('language_variant') or '').strip(),
                     )
                     if error_response:
                         return error_response
@@ -2117,7 +2156,10 @@ class WeeklyPlanMixin:
                     'LESSON_CURRICULUM_CONTEXT': json.dumps(lesson_contexts, ensure_ascii=False),
                     'APPROVED_LESSON_OUTLINE': json.dumps(selected_lesson, ensure_ascii=False),
                     'DURATION_MINUTES': duration_minutes,
-                    'SUBJECT_PEDAGOGY_GUIDANCE': build_pedagogy_directive(subject.name),
+                    'SUBJECT_PEDAGOGY_GUIDANCE': build_subject_guidance(
+                        subject.name,
+                        str(self.request.data.get('language_variant') or '').strip(),
+                    ),
                 },
             )
             step_system = f'{step_system}\n\n{teacher_source_directive}'
@@ -2137,6 +2179,8 @@ class WeeklyPlanMixin:
                 prompt=step_prompt,
                 system_message=step_system,
                 indicator_code=primary_indicator.code,
+                subject_name=subject.name,
+                language_variant=str(self.request.data.get('language_variant') or '').strip(),
             )
             if error_response:
                 return error_response
@@ -2344,7 +2388,10 @@ class WeeklyPlanMixin:
                 ),
                 'LESSON_COUNT_INSTRUCTION': lesson_count_instruction,
                 'DURATION_MINUTES': duration_minutes,
-                'SUBJECT_PEDAGOGY_GUIDANCE': build_pedagogy_directive(subject.name),
+                'SUBJECT_PEDAGOGY_GUIDANCE': build_subject_guidance(
+                    subject.name,
+                    str(self.request.data.get('language_variant') or '').strip(),
+                ),
             },
         )
         system_prompt = f'{system_prompt}\n\n{teacher_source_directive}'
@@ -2380,6 +2427,8 @@ class WeeklyPlanMixin:
                     system_message=system_prompt,
                     temperature=0.2,
                     budget_seconds=WEEKLY_STEP_BUDGET_SECONDS,
+                    subject_name=subject.name,
+                    language_variant=str(self.request.data.get('language_variant') or '').strip(),
                 )
             except Exception:
                 logger.exception(
@@ -2621,5 +2670,13 @@ class WeeklyPlanMixin:
     def _weekly_ai_generate(*args, **kwargs):
         from portal.services.ai_service import AIService
 
-        kwargs['provider_override'] = AIService.PROVIDER_OPENROUTER
+        subject_name = kwargs.pop('subject_name', None)
+        kwargs.pop('language_variant', None)
+        if is_ghanaian_language_subject(subject_name):
+            kwargs['provider_override'] = AIService.PROVIDER_OPENROUTER
+            kwargs['model_overrides'] = {
+                'openrouter': 'google/gemini-3.1-flash-lite',
+            }
+        else:
+            kwargs['provider_override'] = AIService.PROVIDER_OPENROUTER
         return AIService.generate_chat_json(*args, **kwargs)

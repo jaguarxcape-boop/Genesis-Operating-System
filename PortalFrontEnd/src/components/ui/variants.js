@@ -19,10 +19,10 @@ export const buttonVariants = cva(
           'bg-accent-soft text-accent border border-[var(--accent-primary-border)] hover:bg-accent/20',
       },
       size: {
-        sm: 'min-h-10 px-3 text-xs md:min-h-8',
-        md: 'min-h-11 px-4 text-sm md:min-h-10',
+        sm: 'min-h-11 px-3 text-xs',
+        md: 'min-h-11 px-4 text-sm',
         lg: 'min-h-12 px-6 text-base',
-        icon: 'h-11 w-11 p-0 md:h-9 md:w-9',
+        icon: 'h-11 w-11 p-0',
       },
     },
     defaultVariants: {

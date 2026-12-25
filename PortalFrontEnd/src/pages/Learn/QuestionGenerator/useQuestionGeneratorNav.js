@@ -119,11 +119,11 @@ export function useQuestionGeneratorNav({
         next.delete('mode');
         next.delete('stage');
       }
+      next.delete('step');
       next.delete('coverage_step');
       return next;
     }, { replace });
-    setMode(newMode);
-  }, [singleStage, setSearchParams, setMode]);
+  }, [singleStage, setSearchParams]);
 
   const advanceSingleStage = useCallback((nextStage, { replace = false } = {}) => {
     setSearchParams((prev) => {

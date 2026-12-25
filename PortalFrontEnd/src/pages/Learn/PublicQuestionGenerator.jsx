@@ -146,7 +146,16 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   });
   const [scope, setScope] = useState('all');
   const [coverageMode, setCoverageMode] = useState(null);
-  const [wholeStrandIds, setWholeStrandIds] = useState([]);
+  const [wholeStrandIds, setWholeStrandIds] = useState(() => {
+    try {
+      const search = new URLSearchParams(window.location.search);
+      return (search.get('strands') || '')
+        .split(',')
+        .map((id) => id.trim())
+        .filter(Boolean);
+    } catch { /* URL parameters are optional. */ }
+    return [];
+  });
   const [tree, setTree] = useState(null);
   const [treeContext, setTreeContext] = useState(null);
   const [treeError, setTreeError] = useState('');
@@ -172,7 +181,17 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     } catch { /* URL parameters are optional. */ }
     return '';
   });
-  const [selectedIds, setSelectedIds] = useState([]);
+  const [selectedIds, setSelectedIds] = useState(() => {
+    try {
+      const search = new URLSearchParams(window.location.search);
+      return (search.get('selected_ids') || '')
+        .split(',')
+        .map((id) => id.trim())
+        .map((id) => /^\d+$/.test(id) ? Number(id) : id)
+        .filter(Boolean);
+    } catch { /* URL parameters are optional. */ }
+    return [];
+  });
   const [catalog, setCatalog] = useState(null);
   const [catalogError, setCatalogError] = useState('');
   const [catalogAttempt, setCatalogAttempt] = useState(0);
@@ -524,6 +543,19 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     setQuantity,
     recordQuestionEvent,
   });
+
+  useEffect(() => {
+    if (mode !== 'mock') return undefined;
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (selectedIds.length > 0) next.set('selected_ids', selectedIds.join(','));
+      else next.delete('selected_ids');
+      if (wholeStrandIds.length > 0) next.set('strands', wholeStrandIds.join(','));
+      else next.delete('strands');
+      return next;
+    });
+    return undefined;
+  }, [mode, selectedIds, wholeStrandIds, setSearchParams]);
 
   const showHistory = searchParams.get('view') === 'history';
 

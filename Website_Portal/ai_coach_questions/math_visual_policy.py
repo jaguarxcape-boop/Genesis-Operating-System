@@ -12,6 +12,16 @@ from lessons.prompting import read_prompt_text
 from .math_checker import is_math_subject
 from .question_visuals import SUPPORTED_VISUAL_TYPES, determine_visual_labeling_policy
 
+SCIENCE_VISUAL_TYPES = frozenset({
+    'table', 'sequence', 'bar_chart', 'line_graph', 'pie_chart', 'number_line',
+})
+
+
+def is_science_subject(subject_name: str) -> bool:
+    """Return True for Science, Integrated Science, Biology, Chemistry, or Physics."""
+    lower = str(subject_name or '').strip().casefold()
+    return any(tok in lower for tok in ('science', 'biology', 'chemistry', 'physics'))
+
 
 # Exact mirror of PortalFrontEnd/src/pages/Learn/geometryDiagramAudit.js (91 indicators).
 GEOMETRY_NO_DIAGRAM_INDICATORS: dict[tuple[str, str, str, str], str] = {
@@ -342,6 +352,47 @@ def resolve_indicator_visual_profile(indicator) -> dict:
     ind_code = indicator.code if indicator else ''
     ind_desc = indicator.description if indicator else ''
     exemplars = list(indicator.exemplars or [])
+
+    if is_science_subject(subject_name):
+        db_needs = getattr(indicator, 'needs_diagram', None)
+        db_types = [
+            t for t in (getattr(indicator, 'diagram_types', None) or [])
+            if t in SUPPORTED_VISUAL_TYPES
+        ]
+        db_note = str(getattr(indicator, 'diagram_note', '') or '').strip()
+        if db_needs is True:
+            preferred = db_types or ['table']
+            reason = db_note or 'Science visual requires clear labels and values.'
+            return {
+                'indicator_id': indicator.pk,
+                'indicator_code': ind_code,
+                'diagram_suitability': 'high',
+                'preferred_visual_types': preferred,
+                'labeling_policy': {
+                    'mode': 'measurements',
+                    'allow_measurements': True,
+                    'allow_labels': True,
+                    'reason': reason,
+                },
+                'reason': reason,
+            }
+        reason = (
+            db_note
+            or 'This Science indicator is best assessed without diagrams.'
+        )
+        return {
+            'indicator_id': indicator.pk,
+            'indicator_code': ind_code,
+            'diagram_suitability': 'none',
+            'preferred_visual_types': [],
+            'labeling_policy': {
+                'mode': 'none',
+                'allow_measurements': False,
+                'allow_labels': False,
+                'reason': reason,
+            },
+            'reason': reason,
+        }
 
     if not is_math_subject(subject_name):
         return {
@@ -777,4 +828,180 @@ def build_math_visual_prompt_block(profiles: list[dict], visual_mode: str, quant
         'visual_schemas_text': visual_schemas_text,
         'prompt_directive': '\n'.join(directive_lines),
         'indicator_id_directive': indicator_id_directive,
+        'prompt_family': 'math',
+    }
+
+
+_SCIENCE_TYPE_TO_SECTION_NUM = {
+    'table': '1',
+    'sequence': '2',
+    'bar_chart': '3',
+    'line_graph': '4',
+    'pie_chart': '5',
+    'number_line': '6',
+}
+
+
+def build_science_visual_schemas(preferred_types=None, strip_escape_hatch: bool = True) -> str:
+    """Slice science_visuals.txt down to the relevant visual schema sections + STRICT RULES."""
+    raw = read_prompt_text('question_generation/science_visuals.txt')
+    if strip_escape_hatch:
+        raw = '\n'.join(
+            line for line in raw.splitlines()
+            if 'write a self-contained text question without' not in line.casefold()
+        )
+    if not preferred_types:
+        return raw.strip()
+    wanted_sections = {
+        _SCIENCE_TYPE_TO_SECTION_NUM[t]
+        for t in preferred_types
+        if t in _SCIENCE_TYPE_TO_SECTION_NUM
+    }
+    if not wanted_sections:
+        return raw.strip()
+    parts = re.split(r'(?m)^(?=STRICT RULES:)', raw, maxsplit=1)
+    body = parts[0]
+    strict_rules = parts[1].strip() if len(parts) > 1 else ''
+    blocks = re.split(r'(?m)^(?=\d+\.\s+)', body)
+    header = blocks[0].strip()
+    selected = []
+    for block in blocks[1:]:
+        match = re.match(r'^(\d+)\.\s+', block)
+        if match and match.group(1) in wanted_sections:
+            selected.append(block.strip())
+    if not selected:
+        return raw.strip()
+    chunks = [header] + selected
+    if strict_rules:
+        excluded_types = set(_SCIENCE_TYPE_TO_SECTION_NUM.keys()) - set(preferred_types)
+        filtered_rules = []
+        for line in strict_rules.splitlines():
+            mentioned = [t for t in _SCIENCE_TYPE_TO_SECTION_NUM if f'`{t}`' in line]
+            if mentioned and all(t in excluded_types for t in mentioned):
+                continue
+            filtered_rules.append(line)
+        chunks.append('\n'.join(filtered_rules).strip())
+    return '\n\n'.join(chunks).strip()
+
+
+def build_science_visual_prompt_block(profiles: list[dict], visual_mode: str, quantity: int) -> dict:
+    """Build the Science visual generation plan from resolved indicator profiles."""
+    diagram_profiles = [p for p in profiles if p.get('diagram_suitability') == 'high']
+    text_profiles = [p for p in profiles if p.get('diagram_suitability') == 'none']
+    quota = calculate_diagram_quota(
+        quantity=quantity,
+        total_indicators=len(profiles),
+        diagram_indicator_count=len(diagram_profiles),
+        visual_mode=visual_mode,
+    )
+
+    if visual_mode == 'none' or not diagram_profiles or quota['target_diagrams'] <= 0:
+        reason = (
+            text_profiles[0]['reason']
+            if len(profiles) == 1 and text_profiles
+            else 'Selected indicators are best assessed without diagrams.'
+        )
+        return {
+            'visual_mode': visual_mode,
+            'should_request_visuals': False,
+            'use_split_batch': False,
+            'use_diagram_only_prompt': False,
+            'diagram_suitability': 'none' if not diagram_profiles else 'disabled',
+            'diagram_indicator_ids': [],
+            'text_indicator_ids': [p['indicator_id'] for p in profiles],
+            'diagram_indicators_count': len(diagram_profiles),
+            'total_indicators_count': len(profiles),
+            'eligible_slots': quota['eligible_slots'],
+            'min_diagrams': quota['min_diagrams'],
+            'target_diagrams': quota['target_diagrams'],
+            'text_count': quota['text_count'],
+            'no_diagram_reason': reason if not diagram_profiles else '',
+            'diagram_type_directive': '',
+            'labeling_policy_directive': '',
+            'visual_schemas_text': '',
+            'prompt_directive': '',
+            'indicator_id_directive': '',
+            'prompt_family': 'science',
+        }
+
+    preferred_types: list[str] = []
+    for profile in diagram_profiles:
+        for vtype in profile.get('preferred_visual_types') or []:
+            if vtype in SCIENCE_VISUAL_TYPES and vtype not in preferred_types:
+                preferred_types.append(vtype)
+            if len(preferred_types) >= 4:
+                break
+        if len(preferred_types) >= 4:
+            break
+
+    target_visuals = quota['target_diagrams']
+    min_visuals = quota['min_diagrams']
+    text_count = quota['text_count']
+    use_split_batch = target_visuals > 0 and text_count > 0
+    use_diagram_only_prompt = target_visuals > 0 and text_count == 0
+
+    if len(preferred_types) == 1:
+        diagram_type_directive = (
+            f'EVERY visual question MUST use `"type": "{preferred_types[0]}"` '
+            f'following the `{preferred_types[0]}` schema below exactly.'
+        )
+    elif preferred_types:
+        quoted = ', '.join(f'`"{t}"`' for t in preferred_types)
+        diagram_type_directive = (
+            f'Choose the best matching visual type from: {quoted}. '
+            'Follow the exact schema below.'
+        )
+    else:
+        diagram_type_directive = (
+            'Choose the best matching visual type from the allowed Science schemas below.'
+        )
+
+    visual_schemas_text = build_science_visual_schemas(preferred_types, strip_escape_hatch=True)
+
+    indicator_id_directive = ''
+    if len(diagram_profiles) > 1:
+        id_list = ', '.join(str(p['indicator_id']) for p in diagram_profiles)
+        indicator_id_directive = (
+            f'- Every question MUST also include `"indicator_ids": [<numeric_id>]` '
+            f'using one or more exact IDs from [{id_list}].'
+        )
+
+    directive_lines = [
+        f'VISUALS TARGET: Include a valid "visual" object in at least {min_visuals} (target {target_visuals}) of the {quantity} questions.',
+        diagram_type_directive,
+        'Never use color emoji characters anywhere in visual JSON or question text.',
+        'Never refer to "the table/chart/graph/sequence/scale below" without attaching a matching "visual" object.',
+        'Never leak the answer inside any visual label, title, or footnote.',
+    ]
+    if text_profiles:
+        diag_codes = ', '.join(p['indicator_code'] for p in diagram_profiles)
+        text_codes = ', '.join(p['indicator_code'] for p in text_profiles)
+        directive_lines.append(
+            f'Attach visuals ONLY to questions covering indicators [{diag_codes}]. '
+            f'Keep questions for [{text_codes}] text-only without a "visual" field.'
+        )
+
+    return {
+        'visual_mode': visual_mode,
+        'should_request_visuals': True,
+        'use_split_batch': use_split_batch,
+        'use_diagram_only_prompt': use_diagram_only_prompt,
+        'diagram_suitability': 'high',
+        'diagram_indicator_ids': [p['indicator_id'] for p in diagram_profiles],
+        'text_indicator_ids': [p['indicator_id'] for p in text_profiles],
+        'diagram_indicators_count': len(diagram_profiles),
+        'total_indicators_count': len(profiles),
+        'eligible_slots': quota['eligible_slots'],
+        'min_diagrams': min_visuals,
+        'target_diagrams': target_visuals,
+        'text_count': text_count,
+        'preferred_visual_types': preferred_types,
+        'target_visual_count': target_visuals,
+        'no_diagram_reason': '',
+        'diagram_type_directive': diagram_type_directive,
+        'labeling_policy_directive': '',
+        'visual_schemas_text': visual_schemas_text,
+        'prompt_directive': '\n'.join(directive_lines),
+        'indicator_id_directive': indicator_id_directive,
+        'prompt_family': 'science',
     }

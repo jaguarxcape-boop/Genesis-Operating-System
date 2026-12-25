@@ -27,7 +27,12 @@ from ..outcomes import (
     normalize_lesson_performance_indicators,
     validate_performance_indicators_against_context,
 )
-from ..pedagogy import build_pedagogy_directive, resolve_subject_domain
+from ..pedagogy import (
+    build_ghanaian_language_variant_directive,
+    build_pedagogy_directive,
+    resolve_subject_domain,
+)
+from ai_coach_questions.ghanaian_language import is_ghanaian_language_subject
 from ..richtext import normalise_note_blocks
 from ..prompting import render_prompt
 from ..source_materials import (
@@ -51,6 +56,18 @@ from .coverage import ExemplarCoverageMixin
 from .weekly import WeeklyPlanMixin
 
 logger = logging.getLogger('portal')
+
+
+def _ghanaian_language_ai_call_kwargs(subject_name):
+    if not is_ghanaian_language_subject(subject_name):
+        return {}
+    config = AIService.get_provider_config()
+    return {
+        'provider_override': AIService.PROVIDER_OPENROUTER,
+        'model_overrides': {
+            'openrouter': 'google/gemini-3.1-flash-lite',
+        },
+    }
 
 
 def _normalize_plan_performance_indicators(
@@ -194,6 +211,7 @@ class AILessonPlanView(WeeklyPlanMixin, PlanGuardsMixin, DeterministicPlanMixin,
         # 1. Fetch CurriculumIndicator instance with full hierarchy
         subject_name = str(request.data.get('subject') or '').strip()
         level_name = str(request.data.get('level') or '').strip()
+        language_variant = str(request.data.get('language_variant') or '').strip()
 
         # NaCCA indicator codes (e.g. B5.1.1.1.1) are reused across subjects at
         # the same level. Without subject+level the query is ambiguous and
@@ -599,6 +617,10 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                 'learner_notes/performance_indicators/request.txt',
                 {
                     'NACCA_CONTEXT': indicator_context,
+                    'LANGUAGE_VARIANT_DIRECTIVE': build_ghanaian_language_variant_directive(
+                        subject.name,
+                        language_variant,
+                    ),
                     'MAX_ADDITIONAL_PERFORMANCE_INDICATORS': max_additional_performance_indicators,
                     'EXISTING_PERFORMANCE_INDICATORS': json.dumps(
                         existing_performance_indicators, ensure_ascii=False,
@@ -614,10 +636,22 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                     prompt=prompt,
                     system_message=instructions,
                     temperature=0.1,
+                    **_ghanaian_language_ai_call_kwargs(subject.name),
                 )
             except Exception as exc:
                 logger.warning("Learner-note indicator drafting failed for %s: %s", indicator.code, exc)
                 draft, error, provider = None, str(exc), None
+            logger.info(
+                "Performance-indicator AI reply received: indicator=%s subject=%s "
+                "language_variant=%s provider=%s model=%s error=%s reply=%s",
+                indicator.code,
+                subject.name,
+                language_variant or '',
+                provider or '',
+                'google/gemini-3.1-flash-lite' if is_ghanaian_language_subject(subject.name) else '',
+                error or '',
+                json.dumps(draft, ensure_ascii=False) if draft is not None else 'null',
+            )
             rate_limit_response = ai_rate_limit_response(error)
             if rate_limit_response is not None:
                 return rate_limit_response
@@ -647,6 +681,11 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                         nacca_context,
                         indicator_source_material['content'] if indicator_source_material else '',
                     ])),
+                    approved_names=(
+                        [language_variant]
+                        if subject.name.casefold() == 'ghanaian language' and language_variant
+                        else []
+                    ),
                 )
                 if rejected_indicators:
                     logger.warning(
@@ -666,7 +705,12 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                         )
                     raise ValueError('No suggested indicators were supported by the official curriculum context.')
             except (ValueError, TypeError, AttributeError):
-                logger.warning("NVIDIA returned invalid performance indicators for %s", indicator.code)
+                logger.warning(
+                    "Performance-indicator validation rejected the AI reply for %s "
+                    "(provider=%s)",
+                    indicator.code,
+                    provider or 'unknown',
+                )
                 return Response(
                     {'error': 'Could not prepare suitable performance indicators. Please retry.'},
                     status=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -685,6 +729,12 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
         # them receiving a generic, subject-blind document.
         pedagogy_domain = resolve_subject_domain(subject.name)
         pedagogy_directive = build_pedagogy_directive(subject.name)
+        variant_directive = build_ghanaian_language_variant_directive(
+            subject.name,
+            language_variant,
+        )
+        if variant_directive:
+            pedagogy_directive = f'{pedagogy_directive}\n\n{variant_directive}'
         logger.info(
             "Routed subject '%s' to pedagogy domain '%s' for indicator %s",
             subject.name, pedagogy_domain, indicator.code,
@@ -789,6 +839,11 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
             'lesson_plan/request_schema.txt',
             {
                 'SUBJECT_NAME': subject.name,
+                'LANGUAGE_VARIANT': (
+                    language_variant
+                    if subject.name.casefold() == 'ghanaian language'
+                    else 'Not applicable'
+                ),
                 'LEVEL_NAME': level.name,
                 'INDICATOR_CODE': indicator.code,
                 'INDICATOR_DESCRIPTION': indicator.description,
@@ -898,12 +953,17 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                 return rate_limit_response
         else:
             try:
+                language_call_kwargs = _ghanaian_language_ai_call_kwargs(subject.name)
                 parsed_plan, error_msg, provider = AIService.generate_chat_json(
                     prompt=user_prompt,
                     system_message=system_prompt,
                     temperature=0.2,
                     max_tokens=8192 if doc_type == GeneratedLessonPlan.DOC_TYPE_LEARNER_NOTES else None,
-                    provider_override=AIService.PROVIDER_OPENROUTER,
+                    **(
+                        language_call_kwargs
+                        if language_call_kwargs
+                        else {'provider_override': AIService.PROVIDER_OPENROUTER}
+                    ),
                 )
             except Exception as exc:
                 logger.warning("AI generation call raised exception: %s", exc)

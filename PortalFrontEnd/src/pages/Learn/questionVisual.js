@@ -2,6 +2,8 @@ const visualReference = /\b(?:the\s+)?(?:figure|diagram|shape|image|picture|char
 
 const text = (value, max = 80) => typeof value === 'string' && value.trim().length > 0
   && value.length <= max && !Array.from(value).some((char) => char.charCodeAt(0) < 32);
+const cellText = (value, max = 80) => typeof value === 'string'
+  && value.length <= max && !Array.from(value).some((char) => char.charCodeAt(0) < 32);
 const optionalText = (value, max = 80) => value == null || text(value, max);
 const integer = (value, min, max) => Number.isInteger(value) && value >= min && value <= max;
 const number = (value, min, max) => typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max;
@@ -18,8 +20,12 @@ const MENSURATION_SHAPES = new Set([
 ]);
 const ANGLE_VARIANTS = new Set(['straight_line', 'around_point', 'parallel_transversal', 'intersecting']);
 const FUNCTION_X_UNITS = new Set(['degrees', 'radians', 'number']);
-const FUNCTION_CURVE_KINDS = new Set(['sin', 'cos', 'tan', 'quadratic', 'linear']);
+const FUNCTION_CURVE_KINDS = new Set(['sin', 'cos', 'tan', 'quadratic', 'linear', 'cubic', 'reciprocal', 'exp']);
 const SHADED_GRID_MODES = new Set(['grid', 'fraction_bars']);
+const NUMBER_LINE_SHADINGS = new Set(['left', 'right', 'between']);
+const NUMBER_LINE_POINT_STYLES = new Set(['open', 'closed']);
+const INEQ_OPS = new Set(['<=', '<', '>=', '>']);
+const BAR_CHART_ORIENTATIONS = new Set(['vertical', 'horizontal']);
 
 function isValidVennDiagram(visual) {
   const { sets, labels, regions, shaded } = visual;
@@ -40,17 +46,34 @@ function isValidVennDiagram(visual) {
   return true;
 }
 
+function isValidInequality(ineq) {
+  return isPlainObject(ineq)
+    && number(ineq.a, -1000, 1000) && number(ineq.b, -1000, 1000)
+    && (ineq.a !== 0 || ineq.b !== 0)
+    && INEQ_OPS.has(ineq.op)
+    && number(ineq.c, -1000000, 1000000);
+}
+
 function isValidCoordinateGraph(visual) {
   const { x_min: xMin, x_max: xMax, y_min: yMin, y_max: yMax, step = 1 } = visual;
-  if (!integer(xMin, -20, 20) || !integer(xMax, -20, 20) || !integer(yMin, -20, 20) || !integer(yMax, -20, 20)
-    || xMin >= xMax || yMin >= yMax || (xMax - xMin) > 20 || (yMax - yMin) > 20 || !integer(step, 1, 5)) {
+  if (!integer(xMin, -100000, 100000) || !integer(xMax, -100000, 100000) || !integer(yMin, -100000, 100000) || !integer(yMax, -100000, 100000)
+    || xMin >= xMax || yMin >= yMax || !number(step, 0.25, 25000)) {
     return false;
   }
-  if (!optionalText(visual.title, 80)) return false;
+  if (!optionalText(visual.title, 80) || !optionalText(visual.x_label, 36) || !optionalText(visual.y_label, 36)) return false;
   const points = visual.points ?? [];
   const lines = visual.lines ?? [];
-  if (!Array.isArray(points) || points.length > 8 || !Array.isArray(lines) || lines.length > 4) return false;
-  if (points.length === 0 && lines.length === 0) return false;
+  const inequalities = visual.inequalities;
+  const shadedPolygon = visual.shaded_polygon;
+  if (!Array.isArray(points) || points.length > 20 || !Array.isArray(lines) || lines.length > 4) return false;
+  if (inequalities != null && (!Array.isArray(inequalities) || inequalities.length < 1 || inequalities.length > 5 || !inequalities.every(isValidInequality))) {
+    return false;
+  }
+  if (shadedPolygon != null && (!Array.isArray(shadedPolygon) || shadedPolygon.length < 3 || shadedPolygon.length > 8
+    || !shadedPolygon.every((p) => isPlainObject(p) && number(p.x, xMin, xMax) && number(p.y, yMin, yMax)))) {
+    return false;
+  }
+  if (points.length === 0 && lines.length === 0 && !inequalities && !shadedPolygon) return false;
   for (const pt of points) {
     if (!isPlainObject(pt) || !number(pt.x, xMin, xMax) || !number(pt.y, yMin, yMax) || !optionalText(pt.label, 20)) {
       return false;
@@ -135,7 +158,7 @@ function isValidPieChart(visual) {
 
 function isValidLineGraph(visual) {
   const { title, x_label: xLabel, y_label: yLabel, points } = visual;
-  if (!text(title, 80) || !text(xLabel, 40) || !text(yLabel, 40) || !Array.isArray(points) || points.length < 2 || points.length > 10) {
+  if (!text(title, 80) || !text(xLabel, 40) || !text(yLabel, 40) || !Array.isArray(points) || points.length < 2 || points.length > 12) {
     return false;
   }
   return points.every((pt) => isPlainObject(pt)
@@ -146,14 +169,14 @@ function isValidLineGraph(visual) {
 function isValidFunctionGraph(visual) {
   const xUnit = visual.x_unit ?? 'number';
   if (!FUNCTION_X_UNITS.has(xUnit)) return false;
-  const xLimit = xUnit === 'degrees' ? 720 : 100;
+  const xLimit = xUnit === 'degrees' ? 720 : 1000;
   const { x_min: xMin, x_max: xMax, x_step: xStep, y_min: yMin, y_max: yMax, y_step: yStep } = visual;
   if (!number(xMin, -xLimit, xLimit) || !number(xMax, -xLimit, xLimit) || xMin >= xMax
     || !number(xStep, 0.0001, xLimit * 2) || (xMax - xMin) / xStep > 16.01) {
     return false;
   }
-  if (!number(yMin, -100, 100) || !number(yMax, -100, 100) || yMin >= yMax
-    || !number(yStep, 0.0001, 200) || (yMax - yMin) / yStep > 12.01) {
+  if (!number(yMin, -10000, 10000) || !number(yMax, -10000, 10000) || yMin >= yMax
+    || !number(yStep, 0.0001, 20000) || (yMax - yMin) / yStep > 12.01) {
     return false;
   }
   if (!optionalText(visual.title, 80) || !optionalText(visual.x_label, 24) || !optionalText(visual.y_label, 24)) {
@@ -163,10 +186,11 @@ function isValidFunctionGraph(visual) {
   if (!Array.isArray(visual.curves) || visual.curves.length < 1 || visual.curves.length > 3) return false;
   for (const curve of visual.curves) {
     if (!isPlainObject(curve) || !FUNCTION_CURVE_KINDS.has(curve.kind)) return false;
-    if (!number(curve.a ?? 1, -50, 50) || !number(curve.b ?? 1, -50, 50)
-      || !number(curve.c ?? 0, -720, 720) || !number(curve.d ?? 0, -100, 100)) {
+    if (!number(curve.a ?? 1, -1000, 1000) || !number(curve.b ?? 1, -1000, 1000)
+      || !number(curve.c ?? 0, -10000, 10000) || !number(curve.d ?? 0, -10000, 10000)) {
       return false;
     }
+    if (curve.kind === 'reciprocal' && (curve.b ?? 1) === 0) return false;
     if (!optionalText(curve.label, 32)) return false;
     if (curve.dashed != null && typeof curve.dashed !== 'boolean') return false;
   }
@@ -181,15 +205,48 @@ function isValidFunctionGraph(visual) {
         || !optionalText(pt.label, 24)) {
         return false;
       }
+      if (pt.style != null && !NUMBER_LINE_POINT_STYLES.has(pt.style)) return false;
     }
   }
   return true;
 }
 
+function isValidBarChart(visual) {
+  if (!text(visual.title, 80) || !text(visual.value_label, 80)) return false;
+  if (visual.orientation != null && !BAR_CHART_ORIENTATIONS.has(visual.orientation)) return false;
+  if (visual.legend != null) {
+    if (!Array.isArray(visual.legend) || visual.legend.length < 1 || visual.legend.length > 4
+      || !visual.legend.every((item) => text(item, 32))) {
+      return false;
+    }
+  }
+  if (!Array.isArray(visual.bars)) return false;
+  const hasGroup = visual.bars.some((bar) => isPlainObject(bar) && bar.group != null);
+  if (hasGroup) {
+    if (visual.bars.length < 2 || visual.bars.length > 16) return false;
+    const seenPairs = new Set();
+    const groups = new Set();
+    for (const bar of visual.bars) {
+      if (!isPlainObject(bar) || !text(bar.label, 40) || !number(bar.value, 0, 100000) || !text(bar.group, 32)) {
+        return false;
+      }
+      const gKey = bar.group.trim().toLowerCase();
+      const lKey = bar.label.trim().toLowerCase();
+      groups.add(gKey);
+      seenPairs.add(`${lKey}\0${gKey}`);
+    }
+    return groups.size >= 1 && groups.size <= 4 && seenPairs.size === visual.bars.length;
+  }
+  if (visual.bars.length < 1 || visual.bars.length > 10) return false;
+  return visual.bars.every((bar) => isPlainObject(bar) && text(bar.label, 40) && number(bar.value, 0, 100000))
+    && new Set(visual.bars.map((bar) => bar.label.trim().toLowerCase())).size === visual.bars.length;
+}
+
 export function isValidQuestionVisual(visual) {
   if (!isPlainObject(visual) || visual.version !== 1) return false;
   if (visual.type === 'shaded_grid') {
-    if (!integer(visual.rows, 1, 10) || !integer(visual.columns, 1, 10)) return false;
+    const maxCols = visual.rows === 1 ? 30 : 10;
+    if (!integer(visual.rows, 1, 10) || !integer(visual.columns, 1, maxCols)) return false;
     if (visual.mode != null && !SHADED_GRID_MODES.has(visual.mode)) return false;
     if (visual.shaded_per_row != null) {
       if (!Array.isArray(visual.shaded_per_row) || visual.shaded_per_row.length !== visual.rows) return false;
@@ -201,30 +258,46 @@ export function isValidQuestionVisual(visual) {
     return integer(visual.shaded, 0, visual.rows * visual.columns);
   }
   if (visual.type === 'table') {
-    return Array.isArray(visual.headers) && visual.headers.length >= 1 && visual.headers.length <= 5
-      && visual.headers.every((h) => text(h)) && Array.isArray(visual.rows) && visual.rows.length >= 1
-      && visual.rows.length <= 8 && visual.rows.every((row) => Array.isArray(row)
-        && row.length === visual.headers.length && row.every((cell) => text(cell)));
+    return Array.isArray(visual.headers) && visual.headers.length >= 1 && visual.headers.length <= 10
+      && visual.headers.every((h) => cellText(h))
+      && optionalText(visual.title, 80)
+      && optionalText(visual.footnote, 120)
+      && Array.isArray(visual.rows) && visual.rows.length >= 1
+      && visual.rows.length <= 12 && visual.rows.every((row) => Array.isArray(row)
+        && row.length === visual.headers.length && row.every((cell) => cellText(cell)));
   }
   if (visual.type === 'bar_chart') {
-    return text(visual.title) && text(visual.value_label) && Array.isArray(visual.bars)
-      && visual.bars.length >= 1 && visual.bars.length <= 8
-      && visual.bars.every((bar) => bar && text(bar.label) && integer(bar.value, 0, 1000))
-      && new Set(visual.bars.map((bar) => bar.label.trim().toLowerCase())).size === visual.bars.length;
+    return isValidBarChart(visual);
   }
   if (visual.type === 'number_line') {
-    const { start, end, step, points } = visual;
-    return integer(start, -1000, 1000) && integer(end, -1000, 1000) && end > start
-      && integer(step, 1, 2000) && (end - start) % step === 0 && (end - start) / step <= 10
-      && Array.isArray(points) && points.length <= 6
-      && points.every((point) => point && text(point.label, 16)
-        && integer(point.value, start, end) && (point.value - start) % step === 0)
-      && new Set(points.map((point) => point.value)).size === points.length
-      && new Set(points.map((point) => point.label.trim().toLowerCase())).size === points.length;
+    const { start, end, step, points, shading } = visual;
+    if (shading != null && !NUMBER_LINE_SHADINGS.has(shading)) return false;
+    if (!number(start, -100000, 100000) || !number(end, -100000, 100000) || end <= start
+      || !number(step, 1e-4, 200000)) {
+      return false;
+    }
+    const stepsF = (end - start) / step;
+    const nSteps = Math.round(stepsF);
+    if (nSteps < 1 || nSteps > 12 || Math.abs(stepsF - nSteps) > 0.05) return false;
+    if (!Array.isArray(points) || points.length > 6) return false;
+    if (shading === 'between' && points.length < 2) return false;
+    if ((shading === 'left' || shading === 'right') && points.length < 1) return false;
+    const nonEmptyLabels = [];
+    for (const point of points) {
+      if (!point || typeof point !== 'object') return false;
+      if (point.style != null && !NUMBER_LINE_POINT_STYLES.has(point.style)) return false;
+      const lblOk = (point.style != null || shading != null) ? cellText(point.label, 20) : text(point.label, 20);
+      if (!lblOk || !number(point.value, start - 1e-6, end + 1e-6)) return false;
+      if (typeof point.label === 'string' && point.label.trim().length > 0) {
+        nonEmptyLabels.push(point.label.trim().toLowerCase());
+      }
+    }
+    return new Set(points.map((point) => Math.round(point.value * 1e6))).size === points.length
+      && new Set(nonEmptyLabels).size === nonEmptyLabels.length;
   }
   if (visual.type === 'sequence') {
     return Array.isArray(visual.steps) && visual.steps.length >= 2 && visual.steps.length <= 6
-      && visual.steps.every((step) => text(step));
+      && visual.steps.every((step) => text(step, 120));
   }
   if (visual.type === 'venn_diagram') return isValidVennDiagram(visual);
   if (visual.type === 'coordinate_graph') return isValidCoordinateGraph(visual);

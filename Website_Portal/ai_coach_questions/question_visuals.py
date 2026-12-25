@@ -22,8 +22,13 @@ _MENSURATION_SHAPES = frozenset({
 })
 _ANGLE_VARIANTS = frozenset({'straight_line', 'around_point', 'parallel_transversal', 'intersecting'})
 _FUNCTION_X_UNITS = frozenset({'degrees', 'radians', 'number'})
-_FUNCTION_CURVE_KINDS = frozenset({'sin', 'cos', 'tan', 'quadratic', 'linear'})
+_FUNCTION_CURVE_KINDS = frozenset({'sin', 'cos', 'tan', 'quadratic', 'linear', 'cubic', 'reciprocal', 'exp'})
 _SHADED_GRID_MODES = frozenset({'grid', 'fraction_bars'})
+_NUMBER_LINE_SHADINGS = frozenset({'left', 'right', 'between'})
+_NUMBER_LINE_POINT_STYLES = frozenset({'open', 'closed'})
+_INEQ_OPS = frozenset({'<=', '<', '>=', '>'})
+_BAR_CHART_ORIENTATIONS = frozenset({'vertical', 'horizontal'})
+_EMOJI_PICTOGRAPH_RE = re.compile(r'[\U0001F300-\U0001FAFF]')
 SUPPORTED_VISUAL_TYPES = frozenset({
     'venn_diagram', 'coordinate_graph', 'triangle_diagram', 'mensuration_shape',
     'angle_diagram', 'pie_chart', 'line_graph', 'function_graph', 'shaded_grid',
@@ -33,6 +38,12 @@ SUPPORTED_VISUAL_TYPES = frozenset({
 
 def _text(value, maximum=80):
     return isinstance(value, str) and bool(value.strip()) and len(value) <= maximum and not any(
+        ord(char) < 32 for char in value
+    )
+
+
+def _cell_text(value, maximum=80):
+    return isinstance(value, str) and len(value) <= maximum and not any(
         ord(char) < 32 for char in value
     )
 
@@ -81,25 +92,48 @@ def _valid_venn_diagram(visual):
     return True
 
 
+def _valid_inequality(ineq):
+    if not isinstance(ineq, dict):
+        return False
+    a, b, op, c = ineq.get('a'), ineq.get('b'), ineq.get('op'), ineq.get('c')
+    return (
+        _number(a, -1000, 1000) and _number(b, -1000, 1000)
+        and (a != 0 or b != 0)
+        and op in _INEQ_OPS
+        and _number(c, -1000000, 1000000)
+    )
+
+
 def _valid_coordinate_graph(visual):
     x_min, x_max = visual.get('x_min'), visual.get('x_max')
     y_min, y_max = visual.get('y_min'), visual.get('y_max')
     step = visual.get('step', 1)
-    if (not _integer(x_min, -20, 20) or not _integer(x_max, -20, 20)
-            or not _integer(y_min, -20, 20) or not _integer(y_max, -20, 20)
+    if (not _integer(x_min, -100000, 100000) or not _integer(x_max, -100000, 100000)
+            or not _integer(y_min, -100000, 100000) or not _integer(y_max, -100000, 100000)
             or x_min >= x_max or y_min >= y_max
-            or (x_max - x_min) > 20 or (y_max - y_min) > 20
-            or not _integer(step, 1, 5)):
+            or not _number(step, 0.25, 25000)):
         return False
-    if not _optional_text(visual.get('title'), 80):
+    if (not _optional_text(visual.get('title'), 80)
+            or not _optional_text(visual.get('x_label'), 36)
+            or not _optional_text(visual.get('y_label'), 36)):
         return False
     points = visual.get('points', [])
     lines = visual.get('lines', [])
-    if not isinstance(points, list) or len(points) > 8:
+    inequalities = visual.get('inequalities')
+    shaded_polygon = visual.get('shaded_polygon')
+    if not isinstance(points, list) or len(points) > 20:
         return False
     if not isinstance(lines, list) or len(lines) > 4:
         return False
-    if not points and not lines:
+    if inequalities is not None:
+        if not isinstance(inequalities, list) or not (1 <= len(inequalities) <= 5) or not all(_valid_inequality(q) for q in inequalities):
+            return False
+    if shaded_polygon is not None:
+        if (not isinstance(shaded_polygon, list) or not (3 <= len(shaded_polygon) <= 8)
+                or not all(isinstance(p, dict) and _number(p.get('x'), x_min, x_max) and _number(p.get('y'), y_min, y_max)
+                           for p in shaded_polygon)):
+            return False
+    if not points and not lines and not inequalities and not shaded_polygon:
         return False
     for pt in points:
         if (not isinstance(pt, dict) or not _number(pt.get('x'), x_min, x_max)
@@ -235,7 +269,7 @@ def _valid_line_graph(visual):
     points = visual.get('points')
     if (not _text(visual.get('title'), 80) or not _text(visual.get('x_label'), 40)
             or not _text(visual.get('y_label'), 40)
-            or not isinstance(points, list) or not (2 <= len(points) <= 10)):
+            or not isinstance(points, list) or not (2 <= len(points) <= 12)):
         return False
     for pt in points:
         if not isinstance(pt, dict):
@@ -252,15 +286,15 @@ def _valid_function_graph(visual):
     x_unit = visual.get('x_unit', 'number')
     if x_unit not in _FUNCTION_X_UNITS:
         return False
-    x_limit = 720 if x_unit == 'degrees' else 100
+    x_limit = 720 if x_unit == 'degrees' else 1000
     x_min, x_max, x_step = visual.get('x_min'), visual.get('x_max'), visual.get('x_step')
     y_min, y_max, y_step = visual.get('y_min'), visual.get('y_max'), visual.get('y_step')
     if (not _number(x_min, -x_limit, x_limit) or not _number(x_max, -x_limit, x_limit)
             or x_min >= x_max or not _number(x_step, 0.0001, x_limit * 2)
             or (x_max - x_min) / x_step > 16.01):
         return False
-    if (not _number(y_min, -100, 100) or not _number(y_max, -100, 100)
-            or y_min >= y_max or not _number(y_step, 0.0001, 200)
+    if (not _number(y_min, -10000, 10000) or not _number(y_max, -10000, 10000)
+            or y_min >= y_max or not _number(y_step, 0.0001, 20000)
             or (y_max - y_min) / y_step > 12.01):
         return False
     if (not _optional_text(visual.get('title'), 80)
@@ -275,10 +309,12 @@ def _valid_function_graph(visual):
     for curve in curves:
         if not isinstance(curve, dict) or curve.get('kind') not in _FUNCTION_CURVE_KINDS:
             return False
-        if (not _number(curve.get('a', 1), -50, 50)
-                or not _number(curve.get('b', 1), -50, 50)
-                or not _number(curve.get('c', 0), -720, 720)
-                or not _number(curve.get('d', 0), -100, 100)):
+        if (not _number(curve.get('a', 1), -1000, 1000)
+                or not _number(curve.get('b', 1), -1000, 1000)
+                or not _number(curve.get('c', 0), -10000, 10000)
+                or not _number(curve.get('d', 0), -10000, 10000)):
+            return False
+        if curve.get('kind') == 'reciprocal' and curve.get('b', 1) == 0:
             return False
         if not _optional_text(curve.get('label'), 32):
             return False
@@ -300,12 +336,15 @@ def _valid_function_graph(visual):
                     or not _number(pt.get('y'), y_min, y_max)
                     or not _optional_text(pt.get('label'), 24)):
                 return False
+            if pt.get('style') is not None and pt.get('style') not in _NUMBER_LINE_POINT_STYLES:
+                return False
     return True
 
 
 def _valid_shaded_grid(visual):
     rows, columns = visual.get('rows'), visual.get('columns')
-    if not _integer(rows, 1, 10) or not _integer(columns, 1, 10):
+    max_cols = 30 if rows == 1 else 10
+    if not _integer(rows, 1, 10) or not _integer(columns, 1, max_cols):
         return False
     mode = visual.get('mode')
     if mode is not None and mode not in _SHADED_GRID_MODES:
@@ -323,6 +362,80 @@ def _valid_shaded_grid(visual):
     return _integer(shaded, 0, rows * columns)
 
 
+def _valid_number_line(visual):
+    start, end, step = visual.get('start'), visual.get('end'), visual.get('step')
+    points = visual.get('points')
+    shading = visual.get('shading')
+    if shading is not None and shading not in _NUMBER_LINE_SHADINGS:
+        return False
+    if (not _number(start, -100000, 100000) or not _number(end, -100000, 100000)
+            or not _number(step, 1e-4, 200000) or end <= start):
+        return False
+    steps_f = (end - start) / step
+    n_steps = round(steps_f)
+    if not (1 <= n_steps <= 12) or abs(steps_f - n_steps) > 0.05:
+        return False
+    if not isinstance(points, list) or len(points) > 6:
+        return False
+    if shading == 'between' and len(points) < 2:
+        return False
+    if shading in ('left', 'right') and len(points) < 1:
+        return False
+    non_empty_labels = []
+    for point in points:
+        if not isinstance(point, dict):
+            return False
+        style = point.get('style')
+        if style is not None and style not in _NUMBER_LINE_POINT_STYLES:
+            return False
+        lbl = point.get('label')
+        lbl_ok = _cell_text(lbl, 20) if (style is not None or shading is not None) else _text(lbl, 20)
+        if not lbl_ok or not _number(point.get('value'), start - 1e-6, end + 1e-6):
+            return False
+        if isinstance(lbl, str) and lbl.strip():
+            non_empty_labels.append(lbl.strip().casefold())
+    return (len({round(float(point['value']), 6) for point in points}) == len(points)
+            and len(set(non_empty_labels)) == len(non_empty_labels))
+
+
+def _valid_bar_chart(visual):
+    if not _text(visual.get('title'), 80) or not _text(visual.get('value_label'), 80):
+        return False
+    orientation = visual.get('orientation')
+    if orientation is not None and orientation not in _BAR_CHART_ORIENTATIONS:
+        return False
+    legend = visual.get('legend')
+    if legend is not None:
+        if not isinstance(legend, list) or not (1 <= len(legend) <= 4) or not all(_text(item, 32) for item in legend):
+            return False
+    bars = visual.get('bars')
+    if not isinstance(bars, list):
+        return False
+    has_group = any(isinstance(b, dict) and b.get('group') is not None for b in bars)
+    if has_group:
+        if not (2 <= len(bars) <= 16):
+            return False
+        seen_pairs = set()
+        groups = set()
+        for bar in bars:
+            if (not isinstance(bar, dict)
+                    or not _text(bar.get('label'), 40)
+                    or not _number(bar.get('value'), 0, 100000)
+                    or not _text(bar.get('group'), 32)):
+                return False
+            g_key = bar['group'].strip().casefold()
+            l_key = bar['label'].strip().casefold()
+            groups.add(g_key)
+            seen_pairs.add((l_key, g_key))
+        return 1 <= len(groups) <= 4 and len(seen_pairs) == len(bars)
+    if not (1 <= len(bars) <= 10):
+        return False
+    return (
+        all(isinstance(bar, dict) and _text(bar.get('label'), 40) and _number(bar.get('value'), 0, 100000) for bar in bars)
+        and len({bar['label'].strip().casefold() for bar in bars}) == len(bars)
+    )
+
+
 def valid_visual(visual):
     if not isinstance(visual, dict) or visual.get('version') != 1 or isinstance(visual.get('version'), bool):
         return False
@@ -331,35 +444,21 @@ def valid_visual(visual):
         return _valid_shaded_grid(visual)
     if kind == 'table':
         headers, rows = visual.get('headers'), visual.get('rows')
-        return (isinstance(headers, list) and 1 <= len(headers) <= 5
-                and all(_text(item) for item in headers)
-                and isinstance(rows, list) and 1 <= len(rows) <= 8
+        return (isinstance(headers, list) and 1 <= len(headers) <= 10
+                and all(_cell_text(item) for item in headers)
+                and _optional_text(visual.get('title'), 80)
+                and _optional_text(visual.get('footnote'), 120)
+                and isinstance(rows, list) and 1 <= len(rows) <= 12
                 and all(isinstance(row, list) and len(row) == len(headers)
-                        and all(_text(cell) for cell in row) for row in rows))
+                        and all(_cell_text(cell) for cell in row) for row in rows))
     if kind == 'bar_chart':
-        bars = visual.get('bars')
-        return (_text(visual.get('title')) and _text(visual.get('value_label'))
-                and isinstance(bars, list) and 1 <= len(bars) <= 8
-                and all(isinstance(bar, dict) and _text(bar.get('label'))
-                        and _integer(bar.get('value'), 0, 1000) for bar in bars)
-                and len({bar['label'].strip().casefold() for bar in bars}) == len(bars))
+        return _valid_bar_chart(visual)
     if kind == 'sequence':
         steps = visual.get('steps')
         return (isinstance(steps, list) and 2 <= len(steps) <= 6
-                and all(_text(step) for step in steps))
+                and all(_text(step, 120) for step in steps))
     if kind == 'number_line':
-        start, end, step = visual.get('start'), visual.get('end'), visual.get('step')
-        points = visual.get('points')
-        if (not _integer(start, -1000, 1000) or not _integer(end, -1000, 1000)
-                or not _integer(step, 1, 2000) or end <= start or (end - start) % step
-                or (end - start) // step > 10 or not isinstance(points, list) or len(points) > 6):
-            return False
-        if not all(isinstance(point, dict) and _text(point.get('label'), 16)
-                   and _integer(point.get('value'), start, end)
-                   and (point['value'] - start) % step == 0 for point in points):
-            return False
-        return (len({point['value'] for point in points}) == len(points)
-                and len({point['label'].strip().casefold() for point in points}) == len(points))
+        return _valid_number_line(visual)
     if kind == 'venn_diagram':
         return _valid_venn_diagram(visual)
     if kind == 'coordinate_graph':
@@ -470,6 +569,62 @@ def _normalize_triangle_spec(spec):
     return cleaned
 
 
+def _clip_segment_to_box(x1, y1, x2, y2, x_min, x_max, y_min, y_max):
+    """Liang-Barsky line segment clipping against axis-aligned box."""
+    dx = x2 - x1
+    dy = y2 - y1
+    p = (-dx, dx, -dy, dy)
+    q = (x1 - x_min, x_max - x1, y1 - y_min, y_max - y1)
+    u1, u2 = 0.0, 1.0
+    for pi, qi in zip(p, q):
+        if pi == 0:
+            if qi < 0:
+                return None
+        else:
+            t = qi / pi
+            if pi < 0:
+                if t > u2:
+                    return None
+                if t > u1:
+                    u1 = t
+            else:
+                if t < u1:
+                    return None
+                if t < u2:
+                    u2 = t
+    nx1 = round(x1 + u1 * dx, 4)
+    ny1 = round(y1 + u1 * dy, 4)
+    nx2 = round(x1 + u2 * dx, 4)
+    ny2 = round(y1 + u2 * dy, 4)
+    if abs(nx2 - nx1) <= 1e-6 and abs(ny2 - ny1) <= 1e-6:
+        return None
+    return (
+        int(nx1) if float(nx1).is_integer() else nx1,
+        int(ny1) if float(ny1).is_integer() else ny1,
+        int(nx2) if float(nx2).is_integer() else nx2,
+        int(ny2) if float(ny2).is_integer() else ny2,
+    )
+
+
+def _coerce_num(val):
+    if isinstance(val, (int, float)) and not isinstance(val, bool):
+        return val
+    if isinstance(val, str):
+        s = val.strip().strip('$').strip()
+        frac_match = re.fullmatch(r'(-?\d+)\s*/\s*(\d+)', s)
+        if frac_match:
+            denom = int(frac_match.group(2))
+            if denom != 0:
+                fval = int(frac_match.group(1)) / denom
+                return int(fval) if fval.is_integer() else round(fval, 6)
+        try:
+            fval = float(s)
+            return int(fval) if fval.is_integer() and '.' not in s else round(fval, 6)
+        except ValueError:
+            return val
+    return val
+
+
 def normalize_question_visual(visual):
     """Apply safe, lossless normalization to harmless LLM formatting slips before validation."""
     if not isinstance(visual, dict) or visual.get('type') not in SUPPORTED_VISUAL_TYPES:
@@ -496,8 +651,224 @@ def normalize_question_visual(visual):
         cleaned = _normalize_triangle_spec(cleaned)
         if isinstance(cleaned.get('second_triangle'), dict):
             cleaned['second_triangle'] = _normalize_triangle_spec(cleaned['second_triangle'])
+    elif kind == 'venn_diagram':
+        regions = cleaned.get('regions')
+        if isinstance(regions, dict):
+            non_empty = {
+                k: v for k, v in regions.items()
+                if not (isinstance(v, str) and not v.strip())
+            }
+            if non_empty:
+                cleaned['regions'] = non_empty
+    elif kind == 'coordinate_graph':
+        for opt_key in ('title', 'x_label', 'y_label'):
+            if isinstance(cleaned.get(opt_key), str) and not cleaned[opt_key].strip():
+                cleaned.pop(opt_key, None)
+        if isinstance(cleaned.get('inequalities'), list) and len(cleaned['inequalities']) > 0:
+            cleaned.pop('shaded_polygon', None)
+        x_min, x_max = cleaned.get('x_min'), cleaned.get('x_max')
+        y_min, y_max = cleaned.get('y_min'), cleaned.get('y_max')
+        if (_number(x_min, -100000, 100000) and _number(x_max, -100000, 100000)
+                and _number(y_min, -100000, 100000) and _number(y_max, -100000, 100000)
+                and x_min < x_max and y_min < y_max
+                and isinstance(cleaned.get('lines'), list)):
+            new_lines = []
+            for ln in cleaned['lines']:
+                if (isinstance(ln, dict)
+                        and isinstance(ln.get('x1'), (int, float)) and not isinstance(ln.get('x1'), bool)
+                        and isinstance(ln.get('y1'), (int, float)) and not isinstance(ln.get('y1'), bool)
+                        and isinstance(ln.get('x2'), (int, float)) and not isinstance(ln.get('x2'), bool)
+                        and isinstance(ln.get('y2'), (int, float)) and not isinstance(ln.get('y2'), bool)):
+                    outside = (
+                        ln['x1'] < x_min or ln['x1'] > x_max or ln['x2'] < x_min or ln['x2'] > x_max
+                        or ln['y1'] < y_min or ln['y1'] > y_max or ln['y2'] < y_min or ln['y2'] > y_max
+                    )
+                    if outside:
+                        clipped = _clip_segment_to_box(ln['x1'], ln['y1'], ln['x2'], ln['y2'], x_min, x_max, y_min, y_max)
+                        if clipped is not None:
+                            nx1, ny1, nx2, ny2 = clipped
+                            ln = {**ln, 'x1': nx1, 'y1': ny1, 'x2': nx2, 'y2': ny2}
+                new_lines.append(ln)
+            cleaned['lines'] = new_lines
+    elif kind == 'bar_chart':
+        if cleaned.get('legend') == []:
+            cleaned.pop('legend', None)
+        if isinstance(cleaned.get('bars'), list):
+            norm_bars = []
+            for bar in cleaned['bars']:
+                if isinstance(bar, dict):
+                    bar = dict(bar)
+                    if isinstance(bar.get('group'), str) and not bar['group'].strip():
+                        bar.pop('group', None)
+                norm_bars.append(bar)
+            cleaned['bars'] = norm_bars
+    elif kind == 'table':
+        for opt_key in ('title', 'footnote'):
+            if isinstance(cleaned.get(opt_key), str) and not cleaned[opt_key].strip():
+                cleaned.pop(opt_key, None)
+        if isinstance(cleaned.get('headers'), list):
+            cleaned['headers'] = [
+                str(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else v
+                for v in cleaned['headers']
+            ]
+        if isinstance(cleaned.get('rows'), list):
+            cleaned['rows'] = [
+                [
+                    str(c) if isinstance(c, (int, float)) and not isinstance(c, bool) else c
+                    for c in row
+                ] if isinstance(row, list) else row
+                for row in cleaned['rows']
+            ]
+    elif kind == 'pie_chart':
+        if isinstance(cleaned.get('slices'), list):
+            norm_slices = []
+            unknown_indices = []
+            known_sum = 0.0
+            has_deg = False
+            has_pct = False
+            all_other_positive = True
+            for idx, sl in enumerate(cleaned['slices']):
+                if not isinstance(sl, dict):
+                    norm_slices.append(sl)
+                    all_other_positive = False
+                    continue
+                sl = dict(sl)
+                if 'value' in sl:
+                    sl['value'] = _coerce_num(sl['value'])
+                disp = sl.get('display')
+                if isinstance(disp, str):
+                    ds = disp.strip()
+                    if ds.endswith('°'):
+                        has_deg = True
+                    elif ds.endswith('%'):
+                        has_pct = True
+                val = sl.get('value')
+                if isinstance(val, str) and val.strip():
+                    unknown_indices.append(idx)
+                elif isinstance(val, (int, float)) and not isinstance(val, bool) and val > 0:
+                    known_sum += float(val)
+                else:
+                    all_other_positive = False
+                norm_slices.append(sl)
+            if len(unknown_indices) == 1 and all_other_positive:
+                ui = unknown_indices[0]
+                old_val = norm_slices[ui]['value']
+                target_total = None
+                if has_deg and 0 < known_sum < 360:
+                    target_total = 360.0
+                elif has_pct and 0 < known_sum < 100:
+                    target_total = 100.0
+                if target_total is not None:
+                    rem = round(target_total - known_sum, 4)
+                    norm_slices[ui]['value'] = int(rem) if rem.is_integer() else rem
+                    cur_disp = norm_slices[ui].get('display')
+                    if not isinstance(cur_disp, str) or not cur_disp.strip():
+                        norm_slices[ui]['display'] = old_val
+            cleaned['slices'] = norm_slices
+    elif kind == 'function_graph':
+        if isinstance(cleaned.get('points'), list):
+            norm_fg_pts = []
+            for pt in cleaned['points']:
+                if isinstance(pt, dict):
+                    pt = dict(pt)
+                    raw_lbl = pt.get('label')
+                    if isinstance(raw_lbl, str):
+                        low = raw_lbl.strip().casefold()
+                        if low in ('open', 'open circle'):
+                            pt['style'] = 'open'
+                            pt.pop('label', None)
+                        elif not low:
+                            pt.pop('label', None)
+                norm_fg_pts.append(pt)
+            cleaned['points'] = norm_fg_pts
+        if isinstance(cleaned.get('curves'), list):
+            promoted = []
+            for curve in cleaned['curves']:
+                if isinstance(curve, dict) and curve.get('kind') == 'quadratic':
+                    label_str = str(curve.get('label') or '')
+                    d_val = curve.get('d')
+                    if re.search(r'x\^3|x³', label_str) or (d_val is not None and d_val != 0):
+                        curve = {**curve, 'kind': 'cubic'}
+                promoted.append(curve)
+            cleaned['curves'] = promoted
+        y_min, y_max, y_step = cleaned.get('y_min'), cleaned.get('y_max'), cleaned.get('y_step')
+        if (_number(y_min, -10000, 10000) and _number(y_max, -10000, 10000)
+                and _number(y_step, 1e-4, 20000) and y_min < y_max and (y_max - y_min) / y_step > 12.0):
+            for mult in (2, 2.5, 4, 5, 10, 20):
+                cand = y_step * mult
+                if (y_max - y_min) / cand <= 12.0:
+                    cleaned['y_step'] = int(cand) if float(cand).is_integer() else round(cand, 4)
+                    break
+        x_unit = cleaned.get('x_unit', 'number')
+        x_min, x_max, x_step = cleaned.get('x_min'), cleaned.get('x_max'), cleaned.get('x_step')
+        if (x_unit == 'number' and _number(x_min, -1000, 1000) and _number(x_max, -1000, 1000)
+                and _number(x_step, 1e-4, 2000) and x_min < x_max and (x_max - x_min) / x_step > 16.0):
+            for mult in (2, 2.5, 4, 5, 10, 20):
+                cand = x_step * mult
+                if (x_max - x_min) / cand <= 16.0:
+                    cleaned['x_step'] = int(cand) if float(cand).is_integer() else round(cand, 4)
+                    break
+    elif kind == 'number_line':
+        if isinstance(cleaned.get('shading'), str):
+            cleaned['shading'] = cleaned['shading'].strip().casefold()
+        for key in ('start', 'end', 'step'):
+            if key in cleaned:
+                cleaned[key] = _coerce_num(cleaned[key])
+        if isinstance(cleaned.get('points'), list):
+            norm_pts = []
+            for pt in cleaned['points']:
+                if isinstance(pt, dict):
+                    pt = dict(pt)
+                    if 'value' in pt:
+                        pt['value'] = _coerce_num(pt['value'])
+                    raw_lbl = pt.get('label')
+                    if isinstance(raw_lbl, str):
+                        low = raw_lbl.strip().casefold()
+                        if low in ('open', 'open circle'):
+                            pt['style'] = 'open'
+                            pt['label'] = ''
+                        elif low in ('closed', 'closed circle'):
+                            pt['style'] = 'closed'
+                            pt['label'] = ''
+                norm_pts.append(pt)
+            cleaned['points'] = norm_pts
+        start = cleaned.get('start')
+        end = cleaned.get('end')
+        step = cleaned.get('step')
+        if (_number(start, -100000, 100000) and _number(end, -100000, 100000)
+                and _number(step, 1e-4, 200000) and end > start and round((end - start) / step) > 10):
+            for mult in (2, 4, 5, 10, 20):
+                cand_step = step * mult
+                cand_f = (end - start) / cand_step
+                cand_n = round(cand_f)
+                if 2 <= cand_n <= 10 and abs(cand_f - cand_n) <= 0.05:
+                    cleaned['step'] = cand_step
+                    break
     elif kind == 'shaded_grid':
+        if (isinstance(cleaned.get('shaded'), list)
+                and cleaned.get('shaded_per_row') is None
+                and all(isinstance(v, int) and not isinstance(v, bool) for v in cleaned['shaded'])):
+            per_row_from_shaded = list(cleaned['shaded'])
+            cleaned['shaded_per_row'] = per_row_from_shaded
+            cleaned['mode'] = cleaned.get('mode') or 'fraction_bars'
+            cleaned['shaded'] = sum(per_row_from_shaded)
+        rows = cleaned.get('rows')
+        cols = cleaned.get('columns')
         per_row = cleaned.get('shaded_per_row')
+        if rows == 1 and cols == 100:
+            count = None
+            if (isinstance(per_row, list) and len(per_row) == 1
+                    and isinstance(per_row[0], int) and not isinstance(per_row[0], bool)):
+                count = per_row[0]
+            elif isinstance(cleaned.get('shaded'), int) and not isinstance(cleaned.get('shaded'), bool):
+                count = cleaned['shaded']
+            if count is not None and 0 <= count <= 100:
+                cleaned['rows'] = 10
+                cleaned['columns'] = 10
+                cleaned['shaded'] = count
+                cleaned.pop('mode', None)
+                cleaned.pop('shaded_per_row', None)
+                return cleaned
         if (isinstance(per_row, list)
                 and all(isinstance(v, int) and not isinstance(v, bool) for v in per_row)):
             if cleaned.get('mode') is None:
@@ -873,6 +1244,11 @@ def _coherence_venn_diagram(question, visual, q_text, errors):
 
 
 def _coherence_coordinate_graph(question, visual, q_text, errors):
+    if re.search(r'(?i)(?:\\?(?:sin|cos|tan)\b)', q_text):
+        errors.append('use_function_graph_for_trig')
+    if re.search(r'(?i)\b(?:shaded\s+region|feasible\s+region|solution\s+region)\b', q_text):
+        if not visual.get('inequalities') and not visual.get('shaded_polygon'):
+            errors.append('coordinate_graph_missing_shaded_region')
     lines = visual.get('lines') or []
     points = visual.get('points') or []
     if re.search(r'(?i)\b(?:gradient|slope|equation\s+of\s+the\s+line|y-intercept|x-intercept)\b', q_text):
@@ -898,6 +1274,15 @@ def _coherence_function_graph(question, visual, q_text, errors):
         errors.append('function_graph_curve_mismatch: expected tan')
     if re.search(r'(?i)\b(?:parabola|quadratic)\b', q_text) and 'quadratic' not in curve_kinds:
         errors.append('function_graph_curve_mismatch: expected quadratic')
+    if re.search(r'(?i)\bcubic\b|x\^3|x³', q_text) and 'cubic' not in curve_kinds:
+        errors.append('function_graph_curve_mismatch: expected cubic')
+    if re.search(r'(?i)(?:\\frac\s*\{\s*\\?sin|sin\s*\(?\s*x\s*\)?\s*/\s*x)', q_text):
+        errors.append('function_graph_unsupported_sinc')
+    if (re.search(r'(?:\\frac\s*\{\s*-?\d+(?:\.\d+)?\s*\}\s*\{[^}]*x[^}]*\}|\b\d+\s*/\s*\([^)]*x[^)]*\))', q_text)
+            and 'reciprocal' not in curve_kinds):
+        errors.append('function_graph_curve_mismatch: expected reciprocal')
+    if re.search(r'(?i)(?:\be\^\{?[^}\s]*x|\bexp\s*\()', q_text) and 'exp' not in curve_kinds:
+        errors.append('function_graph_curve_mismatch: expected exp')
     if re.search(r'(?i)\basymptote', q_text):
         if visual.get('show_asymptotes') is False and not (visual.get('asymptotes') or []):
             errors.append('function_graph_asymptotes_hidden')
@@ -908,11 +1293,14 @@ def _coherence_function_graph(question, visual, q_text, errors):
 
 def _coherence_bar_chart(question, visual, q_text, errors):
     bars = visual.get('bars') or []
+    is_grouped = any(isinstance(b, dict) and b.get('group') for b in bars)
     if len(bars) < 2 and re.search(
         r'(?i)\b(?:most|least|highest|lowest|greatest|fewest|compare|difference|more\s+than|fewer\s+than)\b',
         q_text,
     ):
         errors.append('bar_chart_too_few_bars')
+    if is_grouped:
+        return
     vals = [b.get('value') for b in bars if isinstance(b, dict) and isinstance(b.get('value'), (int, float))]
     if len(vals) >= 2:
         if re.search(r'(?i)\bwhich\s+(?:\w+\s+){1,3}(?:has|had|is|was|received|sold|scored)\s+the\s+(?:highest|most|greatest|largest)\b', q_text):
@@ -921,6 +1309,21 @@ def _coherence_bar_chart(question, visual, q_text, errors):
         if re.search(r'(?i)\bwhich\s+(?:\w+\s+){1,3}(?:has|had|is|was|received|sold|scored)\s+the\s+(?:lowest|least|fewest|smallest)\b', q_text):
             if vals.count(min(vals)) > 1:
                 errors.append('bar_chart_tied_extremum: min')
+
+
+def _coherence_table(question, visual, q_text, errors):
+    candidates = []
+    for h in (visual.get('headers') or []):
+        if isinstance(h, str):
+            candidates.append(h)
+    for row in (visual.get('rows') or []):
+        if isinstance(row, list):
+            candidates.extend(c for c in row if isinstance(c, str))
+    for opt_key in ('title', 'footnote'):
+        if isinstance(visual.get(opt_key), str):
+            candidates.append(visual[opt_key])
+    if any(_EMOJI_PICTOGRAPH_RE.search(s) for s in candidates):
+        errors.append('table_contains_emoji')
 
 
 def _coherence_line_graph(question, visual, q_text, errors):
@@ -957,6 +1360,10 @@ _EACH_BAR_WHOLE_RE = re.compile(
     r'(?:bar|strip)\s+is\s+divided\s+into\s+\d+\s+equal\s+parts[^.?!]{0,80}\b(?:such\s+)?(?:bars|strips))\b'
 )
 _ALL_BARS_RE = re.compile(r'(?i)\b(?:all\s+(?:the\s+)?(?:bars|strips)|entire\s+(?:diagram|figure|grid))\b')
+_SINGLE_BAR_OR_EQUIV_RE = re.compile(
+    r'(?i)\b(?:first|second|third|fourth|top|bottom|1st|2nd|3rd|4th)\s+(?:bar|strip|row)\b|\bequivalent\b'
+)
+_TOTAL_BARS_RE = re.compile(r'(?i)\b(?:in\s+total|altogether|combined|total\s+shaded)\b')
 
 
 def _shaded_grid_params(visual):
@@ -992,7 +1399,8 @@ def _coherence_shaded_grid(question, visual, q_text, errors):
     target_count = (total - shaded_count) if is_unshaded else shaded_count
     has_shaded_word = bool(re.search(r'\bshaded\b', q_text, re.IGNORECASE))
 
-    if not is_fraction_bars and _EACH_BAR_WHOLE_RE.search(q_text) and rows > 1:
+    if (not is_fraction_bars and _EACH_BAR_WHOLE_RE.search(q_text) and rows > 1
+            and not (rows == 10 and cols == 10 and re.search(r'\b100\b', q_text))):
         errors.append('shaded_grid_needs_fraction_bars_mode')
         return
 
@@ -1000,11 +1408,26 @@ def _coherence_shaded_grid(question, visual, q_text, errors):
         asks_all_bars = bool(_ALL_BARS_RE.search(q_text))
         expected_bar_frac = Fraction(target_count, cols)
         expected_total_frac = Fraction(target_count, total)
+        per_row = visual.get('shaded_per_row')
+        allow_single_bar = (
+            isinstance(per_row, list)
+            and all(isinstance(v, int) and not isinstance(v, bool) for v in per_row)
+            and bool(_SINGLE_BAR_OR_EQUIV_RE.search(q_text))
+            and not bool(_TOTAL_BARS_RE.search(q_text))
+        )
+        per_row_fracs = (
+            {Fraction((cols - c) if is_unshaded else c, cols) for c in per_row}
+            if allow_single_bar else set()
+        )
         denom_unit = total if asks_all_bars else cols
         if has_shaded_word and re.search(r'\bfraction\b', q_text, re.IGNORECASE):
             ans_frac = _fraction(ans_raw)
             if ans_frac is not None:
-                valid_match = (ans_frac == expected_bar_frac) or (asks_all_bars and ans_frac == expected_total_frac)
+                valid_match = (
+                    (ans_frac == expected_bar_frac)
+                    or (asks_all_bars and ans_frac == expected_total_frac)
+                    or (ans_frac in per_row_fracs)
+                )
                 if not valid_match:
                     errors.append('shaded_grid_answer_mismatch: fraction')
         elif has_shaded_word and re.search(r'(?i)\bpercent(?:age)?\b|%', q_text):
@@ -1014,6 +1437,8 @@ def _coherence_shaded_grid(question, visual, q_text, errors):
                 if abs(float(m.group(1)) - expected_pct) > 0.2:
                     errors.append('shaded_grid_answer_mismatch: percent')
         elif has_shaded_word and re.search(r'(?i)\bdecimal\b', q_text):
+            if re.search(r'(?i)\b(?:digit|place\s+value|tenths?\s+place|hundredths?\s+place)\b', q_text):
+                return
             m = re.fullmatch(r'\s*\$?\s*(\d+(?:\.\d+)?)\s*\$?\s*', ans_raw)
             if m:
                 expected_dec = target_count / denom_unit
@@ -1033,6 +1458,8 @@ def _coherence_shaded_grid(question, visual, q_text, errors):
             if abs(float(m.group(1)) - expected_pct) > 0.2:
                 errors.append('shaded_grid_answer_mismatch: percent')
     elif has_shaded_word and re.search(r'(?i)\bdecimal\b', q_text):
+        if re.search(r'(?i)\b(?:digit|place\s+value|tenths?\s+place|hundredths?\s+place)\b', q_text):
+            return
         m = re.fullmatch(r'\s*\$?\s*(\d+(?:\.\d+)?)\s*\$?\s*', ans_raw)
         if m:
             expected_dec = target_count / total
@@ -1066,6 +1493,7 @@ _COHERENCE_DISPATCH = {
     'number_line': _coherence_number_line,
     'shaded_grid': _coherence_shaded_grid,
     'sequence': _coherence_sequence,
+    'table': _coherence_table,
 }
 
 
@@ -1136,7 +1564,20 @@ def usable_question_visual(question, enabled):
             asks_all_bars = bool(_ALL_BARS_RE.search(q_text))
             expected_bar_frac = Fraction(target_count, cols)
             expected_total_frac = Fraction(target_count, total)
-            if answer != expected_bar_frac and not (asks_all_bars and answer == expected_total_frac):
+            per_row = visual.get('shaded_per_row')
+            allow_single_bar = (
+                isinstance(per_row, list)
+                and all(isinstance(v, int) and not isinstance(v, bool) for v in per_row)
+                and bool(_SINGLE_BAR_OR_EQUIV_RE.search(q_text))
+                and not bool(_TOTAL_BARS_RE.search(q_text))
+            )
+            per_row_fracs = (
+                {Fraction((cols - c) if unshaded else c, cols) for c in per_row}
+                if allow_single_bar else set()
+            )
+            if (answer != expected_bar_frac
+                    and not (asks_all_bars and answer == expected_total_frac)
+                    and answer not in per_row_fracs):
                 return False
         else:
             if answer != Fraction(target_count, total):
@@ -1187,34 +1628,50 @@ def _diagnose_coordinate_graph(visual, errors):
     step = visual.get('step', 1)
     bounds_ok = True
     for name, val in (('x_min', x_min), ('x_max', x_max), ('y_min', y_min), ('y_max', y_max)):
-        if not _integer(val, -20, 20):
-            errors.append(f'invalid_bound_{name}: got {val!r} (expected int in [-20, 20])')
+        if not _integer(val, -100000, 100000):
+            errors.append(f'invalid_bound_{name}: got {val!r} (expected int in [-100000, 100000])')
             bounds_ok = False
     if bounds_ok:
         if x_min >= x_max:
             errors.append(f'invalid_x_range: x_min={x_min} >= x_max={x_max}')
             bounds_ok = False
-        elif (x_max - x_min) > 20:
-            errors.append(f'x_span_exceeds_20: {x_max - x_min}')
         if y_min >= y_max:
             errors.append(f'invalid_y_range: y_min={y_min} >= y_max={y_max}')
             bounds_ok = False
-        elif (y_max - y_min) > 20:
-            errors.append(f'y_span_exceeds_20: {y_max - y_min}')
-    if not _integer(step, 1, 5):
-        errors.append(f'invalid_step: got {step!r} (expected int in [1, 5])')
+    if not _number(step, 0.25, 25000):
+        errors.append(f'invalid_step: got {step!r} (expected number in [0.25, 25000])')
     if not _optional_text(visual.get('title'), 80):
         errors.append('invalid_title: must be non-empty str <= 80 chars')
+    if not _optional_text(visual.get('x_label'), 36):
+        errors.append('invalid_x_label: must be non-empty str <= 36 chars')
+    if not _optional_text(visual.get('y_label'), 36):
+        errors.append('invalid_y_label: must be non-empty str <= 36 chars')
     points = visual.get('points', [])
     lines = visual.get('lines', [])
-    if not isinstance(points, list) or len(points) > 8:
-        errors.append('invalid_points_list: expected list with <= 8 points')
+    inequalities = visual.get('inequalities')
+    shaded_polygon = visual.get('shaded_polygon')
+    if not isinstance(points, list) or len(points) > 20:
+        errors.append('invalid_points_list: expected list with <= 20 points')
         points = []
     if not isinstance(lines, list) or len(lines) > 4:
         errors.append('invalid_lines_list: expected list with <= 4 lines')
         lines = []
-    if not points and not lines:
-        errors.append('coordinate_graph_empty: requires at least one point or line')
+    if inequalities is not None:
+        if not isinstance(inequalities, list) or not (1 <= len(inequalities) <= 5):
+            errors.append('invalid_inequalities: expected list of 1..5 objects')
+        else:
+            for i, ineq in enumerate(inequalities):
+                if not _valid_inequality(ineq):
+                    errors.append(f'invalid_inequality_{i}: {ineq!r}')
+    if shaded_polygon is not None:
+        if not isinstance(shaded_polygon, list) or not (3 <= len(shaded_polygon) <= 8):
+            errors.append('invalid_shaded_polygon: expected list of 3..8 {x,y} vertices')
+        elif bounds_ok:
+            for i, p in enumerate(shaded_polygon):
+                if not isinstance(p, dict) or not _number(p.get('x'), x_min, x_max) or not _number(p.get('y'), y_min, y_max):
+                    errors.append(f'shaded_polygon_vertex_{i}_out_of_bounds: {p!r}')
+    if not points and not lines and not inequalities and not shaded_polygon:
+        errors.append('coordinate_graph_empty: requires at least one point, line, inequality, or shaded_polygon')
     if bounds_ok:
         for i, pt in enumerate(points):
             if not isinstance(pt, dict):
@@ -1378,8 +1835,8 @@ def _diagnose_line_graph(visual, errors):
         errors.append('invalid_x_label: must be non-empty str <= 40 chars')
     if not _text(visual.get('y_label'), 40):
         errors.append('invalid_y_label: must be non-empty str <= 40 chars')
-    if not isinstance(points, list) or not (2 <= len(points) <= 10):
-        errors.append(f'invalid_points_count: got {len(points) if isinstance(points, list) else type(points).__name__} (expected 2..10)')
+    if not isinstance(points, list) or not (2 <= len(points) <= 12):
+        errors.append(f'invalid_points_count: got {len(points) if isinstance(points, list) else type(points).__name__} (expected 2..12)')
         return
     for i, pt in enumerate(points):
         if not isinstance(pt, dict):
@@ -1399,7 +1856,7 @@ def _diagnose_function_graph(visual, errors):
         errors.append(f'invalid_x_unit: got {x_unit!r} (expected degrees, radians, or number)')
         x_limit = 720
     else:
-        x_limit = 720 if x_unit == 'degrees' else 100
+        x_limit = 720 if x_unit == 'degrees' else 1000
     x_min, x_max, x_step = visual.get('x_min'), visual.get('x_max'), visual.get('x_step')
     y_min, y_max, y_step = visual.get('y_min'), visual.get('y_max'), visual.get('y_step')
     x_ok = True
@@ -1417,16 +1874,16 @@ def _diagnose_function_graph(visual, errors):
     elif x_ok and (x_max - x_min) / x_step > 16.01:
         errors.append(f'too_many_x_ticks: {(x_max - x_min) / x_step:.1f} intervals (max 16)')
     y_ok = True
-    if not _number(y_min, -100, 100):
-        errors.append(f'invalid_y_min: got {y_min!r} (expected in [-100, 100])')
+    if not _number(y_min, -10000, 10000):
+        errors.append(f'invalid_y_min: got {y_min!r} (expected in [-10000, 10000])')
         y_ok = False
-    if not _number(y_max, -100, 100):
-        errors.append(f'invalid_y_max: got {y_max!r} (expected in [-100, 100])')
+    if not _number(y_max, -10000, 10000):
+        errors.append(f'invalid_y_max: got {y_max!r} (expected in [-10000, 10000])')
         y_ok = False
     if y_ok and y_min >= y_max:
         errors.append(f'invalid_y_range: y_min={y_min} >= y_max={y_max}')
         y_ok = False
-    if not _number(y_step, 0.0001, 200):
+    if not _number(y_step, 0.0001, 20000):
         errors.append(f'invalid_y_step: got {y_step!r}')
     elif y_ok and (y_max - y_min) / y_step > 12.01:
         errors.append(f'too_many_y_ticks: {(y_max - y_min) / y_step:.1f} intervals (max 12)')
@@ -1448,9 +1905,11 @@ def _diagnose_function_graph(visual, errors):
                 continue
             if curve.get('kind') not in _FUNCTION_CURVE_KINDS:
                 errors.append(f"curve_{i}_unsupported_kind: {curve.get('kind')!r}")
-            for coef, lim in (('a', 50), ('b', 50), ('c', 720), ('d', 100)):
+            for coef, lim in (('a', 1000), ('b', 1000), ('c', 10000), ('d', 10000)):
                 if coef in curve and not _number(curve.get(coef), -lim, lim):
                     errors.append(f'curve_{i}_invalid_{coef}: {curve.get(coef)!r}')
+            if curve.get('kind') == 'reciprocal' and curve.get('b', 1) == 0:
+                errors.append(f'curve_{i}_reciprocal_b_zero')
             if not _optional_text(curve.get('label'), 32):
                 errors.append(f"curve_{i}_invalid_label: {curve.get('label')!r}")
             if curve.get('dashed') is not None and not isinstance(curve.get('dashed'), bool):
@@ -1476,6 +1935,58 @@ def _diagnose_function_graph(visual, errors):
                     errors.append(f"point_{i}_out_of_bounds: ({pt.get('x')!r}, {pt.get('y')!r})")
                 if not _optional_text(pt.get('label'), 24):
                     errors.append(f"point_{i}_invalid_label: {pt.get('label')!r}")
+                if pt.get('style') is not None and pt.get('style') not in _NUMBER_LINE_POINT_STYLES:
+                    errors.append(f"point_{i}_invalid_style: {pt.get('style')!r}")
+
+
+def _diagnose_bar_chart(visual, errors):
+    if not _text(visual.get('title'), 80):
+        errors.append('invalid_title')
+    if not _text(visual.get('value_label'), 80):
+        errors.append('invalid_value_label')
+    orientation = visual.get('orientation')
+    if orientation is not None and orientation not in _BAR_CHART_ORIENTATIONS:
+        errors.append(f'invalid_orientation: {orientation!r}')
+    legend = visual.get('legend')
+    if legend is not None:
+        if not isinstance(legend, list) or not (1 <= len(legend) <= 4) or not all(_text(item, 32) for item in legend):
+            errors.append('invalid_legend: expected 1..4 non-empty strings')
+    bars = visual.get('bars')
+    if not isinstance(bars, list):
+        errors.append('invalid_bars_count: expected list')
+        return
+    has_group = any(isinstance(b, dict) and b.get('group') is not None for b in bars)
+    if has_group:
+        if not (2 <= len(bars) <= 16):
+            errors.append('invalid_bars_count: grouped bar chart expects 2..16')
+            return
+        pairs, groups = [], set()
+        for i, bar in enumerate(bars):
+            if (not isinstance(bar, dict)
+                    or not _text(bar.get('label'), 40)
+                    or not _number(bar.get('value'), 0, 100000)
+                    or not _text(bar.get('group'), 32)):
+                errors.append(f'invalid_bar_{i}: {bar!r}')
+            else:
+                g_key = bar['group'].strip().casefold()
+                groups.add(g_key)
+                pairs.append((bar['label'].strip().casefold(), g_key))
+        if not (1 <= len(groups) <= 4):
+            errors.append(f'invalid_groups_count: expected 1..4, got {len(groups)}')
+        if len(set(pairs)) != len(pairs):
+            errors.append('duplicate_bar_labels')
+    else:
+        if not (1 <= len(bars) <= 10):
+            errors.append('invalid_bars_count: expected 1..10')
+            return
+        labels = []
+        for i, bar in enumerate(bars):
+            if not isinstance(bar, dict) or not _text(bar.get('label'), 40) or not _number(bar.get('value'), 0, 100000):
+                errors.append(f'invalid_bar_{i}: {bar!r}')
+            else:
+                labels.append(bar['label'].strip().casefold())
+        if len(set(labels)) != len(labels):
+            errors.append('duplicate_bar_labels')
 
 
 def diagnose_visual(visual):
@@ -1502,12 +2013,13 @@ def diagnose_visual(visual):
         mode = visual.get('mode')
         shaded_per_row = visual.get('shaded_per_row')
         shaded = visual.get('shaded')
+        max_cols = 30 if rows == 1 else 10
         rows_ok = _integer(rows, 1, 10)
-        cols_ok = _integer(columns, 1, 10)
+        cols_ok = _integer(columns, 1, max_cols)
         if not rows_ok:
             errors.append(f'invalid_rows: got {rows!r} (expected int 1..10)')
         if not cols_ok:
-            errors.append(f'invalid_columns: got {columns!r} (expected int 1..10)')
+            errors.append(f'invalid_columns: got {columns!r} (expected int 1..{max_cols})')
         if mode is not None and mode not in _SHADED_GRID_MODES:
             errors.append(f'invalid_mode: got {mode!r} (expected grid or fraction_bars)')
         if shaded_per_row is not None:
@@ -1521,65 +2033,76 @@ def diagnose_visual(visual):
             errors.append(f'invalid_shaded: got {shaded!r} (expected int 0..{rows * columns})')
     elif kind == 'table':
         headers, rows = visual.get('headers'), visual.get('rows')
-        if not isinstance(headers, list) or not (1 <= len(headers) <= 5) or not all(_text(item) for item in headers):
-            errors.append('invalid_headers: expected 1..5 non-empty strings')
-        if not isinstance(rows, list) or not (1 <= len(rows) <= 8):
-            errors.append('invalid_rows: expected 1..8 row lists')
+        if not isinstance(headers, list) or not (1 <= len(headers) <= 10) or not all(_cell_text(item) for item in headers):
+            errors.append('invalid_headers: expected 1..10 strings')
+        if not _optional_text(visual.get('title'), 80):
+            errors.append('invalid_title: must be non-empty str <= 80 chars')
+        if not _optional_text(visual.get('footnote'), 120):
+            errors.append('invalid_footnote: must be non-empty str <= 120 chars')
+        if not isinstance(rows, list) or not (1 <= len(rows) <= 12):
+            errors.append('invalid_rows: expected 1..12 row lists')
         elif isinstance(headers, list) and headers:
             for i, row in enumerate(rows):
-                if not isinstance(row, list) or len(row) != len(headers) or not all(_text(cell) for cell in row):
+                if not isinstance(row, list) or len(row) != len(headers) or not all(_cell_text(cell) for cell in row):
                     errors.append(f'invalid_table_row_{i}')
     elif kind == 'bar_chart':
-        bars = visual.get('bars')
-        if not _text(visual.get('title')):
-            errors.append('invalid_title')
-        if not _text(visual.get('value_label')):
-            errors.append('invalid_value_label')
-        if not isinstance(bars, list) or not (1 <= len(bars) <= 8):
-            errors.append('invalid_bars_count: expected 1..8')
-        else:
-            labels = []
-            for i, bar in enumerate(bars):
-                if not isinstance(bar, dict) or not _text(bar.get('label')) or not _integer(bar.get('value'), 0, 1000):
-                    errors.append(f'invalid_bar_{i}: {bar!r}')
-                else:
-                    labels.append(bar['label'].strip().casefold())
-            if len(set(labels)) != len(labels):
-                errors.append('duplicate_bar_labels')
+        _diagnose_bar_chart(visual, errors)
     elif kind == 'sequence':
         steps = visual.get('steps')
-        if not isinstance(steps, list) or not (2 <= len(steps) <= 6) or not all(_text(step) for step in steps):
+        if not isinstance(steps, list) or not (2 <= len(steps) <= 6):
             errors.append('invalid_steps: expected 2..6 non-empty strings')
+        elif not all(_text(step, 120) for step in steps):
+            errors.append('invalid_steps: each step must be a non-empty string <= 120 chars')
     elif kind == 'number_line':
         start, end, step = visual.get('start'), visual.get('end'), visual.get('step')
         points = visual.get('points')
-        if not _integer(start, -1000, 1000) or not _integer(end, -1000, 1000):
+        shading = visual.get('shading')
+        if shading is not None and shading not in _NUMBER_LINE_SHADINGS:
+            errors.append(f'invalid_shading: got {shading!r} (expected left, right, or between)')
+        bounds_ok = _number(start, -100000, 100000) and _number(end, -100000, 100000)
+        if not bounds_ok:
             errors.append(f'invalid_bounds: start={start!r}, end={end!r}')
         elif end <= start:
             errors.append(f'invalid_bounds: end={end} <= start={start}')
-        if not _integer(step, 1, 2000):
+            bounds_ok = False
+        step_ok = _number(step, 1e-4, 200000)
+        if not step_ok:
             errors.append(f'invalid_step: got {step!r}')
-        elif _integer(start, -1000, 1000) and _integer(end, -1000, 1000) and end > start:
-            if (end - start) % step:
+        elif bounds_ok:
+            steps_f = (end - start) / step
+            n_steps = round(steps_f)
+            if abs(steps_f - n_steps) > 0.05 or n_steps < 1:
                 errors.append('step_does_not_divide_range')
-            elif (end - start) // step > 10:
-                errors.append(f'too_many_ticks: {(end - start) // step + 1} (max 11)')
+            elif n_steps > 12:
+                errors.append(f'too_many_ticks: {n_steps + 1} (max 13)')
         if not isinstance(points, list) or len(points) > 6:
             errors.append('invalid_points_list: expected list with <= 6 points')
-        elif _integer(start, -1000, 1000) and _integer(end, -1000, 1000) and _integer(step, 1, 2000):
-            values, labels = [], []
-            for i, pt in enumerate(points):
-                if (not isinstance(pt, dict) or not _text(pt.get('label'), 16)
-                        or not _integer(pt.get('value'), start, end)
-                        or (pt['value'] - start) % step != 0):
-                    errors.append(f'invalid_number_line_point_{i}: {pt!r}')
-                else:
-                    values.append(pt['value'])
-                    labels.append(pt['label'].strip().casefold())
-            if len(set(values)) != len(values):
-                errors.append('duplicate_number_line_point_values')
-            if len(set(labels)) != len(labels):
-                errors.append('duplicate_number_line_point_labels')
+        else:
+            if shading == 'between' and len(points) < 2:
+                errors.append('shading_between_requires_2_points')
+            elif shading in ('left', 'right') and len(points) < 1:
+                errors.append(f'shading_{shading}_requires_1_point')
+            if bounds_ok:
+                values, labels = [], []
+                for i, pt in enumerate(points):
+                    if not isinstance(pt, dict):
+                        errors.append(f'invalid_number_line_point_{i}: {pt!r}')
+                        continue
+                    style = pt.get('style')
+                    if style is not None and style not in _NUMBER_LINE_POINT_STYLES:
+                        errors.append(f'invalid_number_line_point_style_{i}: {style!r}')
+                    lbl = pt.get('label')
+                    lbl_ok = _cell_text(lbl, 20) if (style is not None or shading is not None) else _text(lbl, 20)
+                    if not lbl_ok or not _number(pt.get('value'), start - 1e-6, end + 1e-6):
+                        errors.append(f'invalid_number_line_point_{i}: {pt!r}')
+                    else:
+                        values.append(round(float(pt['value']), 6))
+                        if isinstance(lbl, str) and lbl.strip():
+                            labels.append(lbl.strip().casefold())
+                if len(set(values)) != len(values):
+                    errors.append('duplicate_number_line_point_values')
+                if len(set(labels)) != len(labels):
+                    errors.append('duplicate_number_line_point_labels')
     elif kind == 'venn_diagram':
         _diagnose_venn_diagram(visual, errors)
     elif kind == 'coordinate_graph':
@@ -1605,7 +2128,7 @@ def diagnose_visual(visual):
 _MEASUREMENT_LABEL_SIGNAL_RE = re.compile(
     r'\b(?:perimeter|area|surface\s+area|volume|capacity|circumference|arc\s+length|sector|mensuration|pythagor\w*|trigonometr\w*|sine|cosine|tangent|hypotenuse|slant\s+height|altitude)\b|'
     r'\b(?:measure|measuring|measurements?|lengths?|widths?|breadths?|heights?|radi(?:us|i)|diameters?|cm|mm|km|metres?|meters?|kilometres?|square\s+units?|cubic|calculat\w*|comput\w*|find\s+the\s+value|solve\s+for|unknown\s+(?:side|angle|length|value))\b|'
-    r'\b(?:angles?|degrees?|parallel|transversal|bearings?|co-?ordinates?|gradients?|slopes?|equations?|graphs?|plot(?:ting)?|venn|sets?|intersection|union|pie\s+charts?|bar\s+charts?|line\s+graphs?|histograms?|tables?|frequency|data|mean|median|mode|number\s+lines?|fractions?|decimals?|percentages?|ratios?|scales?|proportions?|congruen\w*|similar\w*)\b|'
+    r'\b(?:angles?|degrees?|parallel|transversal|bearings?|co-?ordinates?|gradients?|slopes?|equations?|graphs?|plot(?:ting)?|venn|sets?|intersection|union|pie\s+charts?|bar\s+charts?|line\s+graphs?|histograms?|tables?|frequency|data|mean|median|mode|number\s+lines?|number\s+charts?|number\s+grids?|hundreds?\s+charts?|multiples?|place\s+value|fractions?|decimals?|percentages?|ratios?|scales?|proportions?|congruen\w*|similar\w*)\b|'
     r'\b(?:label(?:led|ed|ling|ing)?|name\s+the\s+vertic\w*|vertex\s+labels?)\b',
     re.IGNORECASE,
 )

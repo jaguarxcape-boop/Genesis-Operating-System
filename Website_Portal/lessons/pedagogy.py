@@ -120,3 +120,33 @@ def build_pedagogy_directive(subject_name):
         f'{DOMAIN_DIRECTIVES[domain].strip()}\n'
         f'{SHARED_DIRECTIVE_RULES.strip()}'
     )
+
+
+def build_ghanaian_language_variant_directive(subject_name, language_variant):
+    """Adds a strict Ghanaian language-variety guardrail to the lesson prompt."""
+    if str(subject_name or '').strip().casefold() != 'ghanaian language':
+        return ''
+
+    allowed = {
+        'asante twi': 'Asante Twi',
+        'akuapem twi': 'Akuapem Twi',
+        'fante': 'Fante',
+        'fante twi': 'Fante',
+    }
+    key = str(language_variant or '').strip().casefold()
+    normalized = allowed.get(key)
+    if not normalized:
+        return (
+            'GHANAIAN LANGUAGE VARIANT REQUIREMENT:\n'
+            'The teacher did not select a language variety. Do not silently substitute '
+            'Asante, Akuapem or Fante dialect features. Clearly leave the language-specific '
+            'terms blank or ask the teacher to select the taught variety.'
+        )
+
+    return (
+        'GHANAIAN LANGUAGE VARIANT REQUIREMENT:\n'
+        f"Generate all Ghanaian-language terms, names, examples, vocabulary and culturally specific "
+        f"wording in authentic {normalized}. Do not silently mix in a different Akan/Twi variety or "
+        f"translate every item into English. Preserve NaCCA's official meaning while expressing it "
+        f"naturally in {normalized}, and give an English gloss only where it helps a learner."
+    )

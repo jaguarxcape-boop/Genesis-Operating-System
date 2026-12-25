@@ -1,0 +1,46 @@
+For Science (Basic 1–9 / JHS, NaCCA-aligned), include a structured JSON object in the optional "visual" field whenever a table, sequence, chart, graph, or scale supports the question. Never output raw SVG, HTML, markup, image URLs, or other visual types.
+
+Use `"version": 1` and choose EXACTLY ONE of these formats:
+
+1. Table (material classifications, living/non-living sorting, vertebrate traits, periodic table snippet, digestive enzyme summary, reversible vs irreversible changes, experimental data, climate/crop comparisons):
+{"version":1,"type":"table","title":"Properties of Everyday Materials","headers":["Material","Hard or Soft","Transparent?","Bendable?"],"rows":[["Glass","Hard","Yes","No"],["Rubber","Soft","No","Yes"],["Wood","Hard","No","No"]],"footnote":"Optional short note or key (<=120 chars)"}
+- 1 to 10 columns, 1 to 12 rows. Optional `"title"` (<=80 chars) and `"footnote"` (<=120 chars).
+- Blank cells `""` are allowed when asking learners to identify a missing entry (use `"?"` for the unknown being tested).
+- Cell text must be short plain text/Unicode (<=80 chars).
+
+2. Sequence (change-of-state steps, energy transformation chains, cloud formation steps, electricity transmission chain, gas-exchange flow, indigenous process stages):
+{"version":1,"type":"sequence","steps":["Chemical energy (battery)","Electrical energy (wires)","Light and heat energy (bulb)"]}
+- 2 to 6 concise ordered steps (<=120 chars each; keep under 80 chars when possible).
+- Use `"?"` as a placeholder step when asking for a missing stage in the sequence.
+
+3. Bar Chart (soil water retention, crop heights across seed beds, habitat counts, rainfall/climate comparisons, grouped comparisons):
+- Single-series (1 to 10 bars, numeric 0..100000, integers or decimals allowed):
+{"version":1,"type":"bar_chart","title":"Water Retained by Soil Samples","value_label":"Volume (mL)","bars":[{"label":"Sandy","value":20},{"label":"Loamy","value":55},{"label":"Clayey","value":85}]}
+- Grouped/double bar chart (2 to 16 bars, 2–4 groups) using per-bar `"group"` plus `"legend"`:
+{"version":1,"type":"bar_chart","title":"Plant Height by Soil Type","value_label":"Height (cm)","legend":["Week 1","Week 2"],"bars":[{"label":"Sandy","value":4,"group":"Week 1"},{"label":"Sandy","value":7,"group":"Week 2"},{"label":"Loamy","value":6,"group":"Week 1"},{"label":"Loamy","value":14,"group":"Week 2"}]}
+- Keep bar category labels concise (<=24 chars, e.g. "Solar Energy" instead of "Solar Energy for Rural Schools") so axis labels stay clean and unclipped.
+
+4. Line Graph (temperature vs time, heating/cooling trends, crop growth over weeks, climate data over years/months):
+{"version":1,"type":"line_graph","title":"Water Temperature During Heating","x_label":"Time (min)","y_label":"Temperature (°C)","points":[{"x":0,"y":25},{"x":2,"y":45},{"x":4,"y":65},{"x":6,"y":85},{"x":8,"y":100}]}
+- 2 to 12 points. `y` values in `[-100000, 100000]`.
+- For multi-year or multi-month trends, prefer 5–8 evenly spaced points so x-axis labels stay crisp.
+
+5. Pie Chart (climate/green-economy energy mix, composition of air, waste-type shares, land-use breakdown):
+{"version":1,"type":"pie_chart","title":"Energy Sources in a Region","slices":[{"label":"Hydro","value":45,"display":"45%"},{"label":"Solar","value":25,"display":"25%"},{"label":"Thermal","value":20,"display":"20%"},{"label":"Biomass","value":10,"display":"x"}]}
+- 2 to 8 slices. `slices[].value` MUST ALWAYS be a positive number (NEVER `"x"` or a string) — when asking for an unknown sector, set `"value"` to the true numeric answer and set `"display": "x"`.
+- Percentage `display` values MUST sum to `100%` (and degree `display` values MUST sum to `360°`).
+
+6. Number Line (thermometer scale, 0–14 pH scale, elevation/measurement readings):
+{"version":1,"type":"number_line","start":0,"end":14,"step":2,"points":[{"label":"Lemon juice","value":2},{"label":"Pure water","value":7},{"label":"Soap solution","value":10}]}
+- Endpoints in `[-100000, 100000]`, `<= 13` ticks (`(end - start) / step <= 12`), `<= 6` points in `[start, end]`, unique point values and unique non-empty labels.
+- For pH scales, use `start: 0, end: 14, step: 2` (8 ticks). For thermometer readings, e.g. `start: 0, end: 50, step: 10` or `start: 35, end: 42, step: 1`.
+
+STRICT RULES:
+- Inside `visual` JSON strings, use plain Unicode symbols (`°C`, `mL`, `cm`, `kg`, `CO₂`, `H₂O`, `→`) instead of LaTeX `$...$` delimiters.
+- NEVER use color emoji characters (e.g., `🥚`, `🌼`, `📚`, `🍎`, `🌡️`, `💧`) in `visual`, `question_text`, or `footnote`. Use plain text words or clean ASCII/geometric marks (`*`, `●`, `★`) only.
+- Every fact, unit, and number in `visual` MUST match `question_text`, `options`, and `correct_answer`.
+- Keep NaCCA Ghana Science facts accurate: Ghana has 2 main seasons (wet and dry); water freezes at 0°C and boils at 100°C; normal human body temperature is ~37°C; malleability ≠ ductility; force ≠ motion; consistent SI units (`°C`, `mL`, `g`, `cm`, `N`, `s`).
+- NEVER put the unknown answer inside a visual label, title, or footnote (use `"?"` or `"x"` for the unknown being asked).
+- In `bar_chart` and `line_graph`: any singular extremum question ("which soil retained the most?", "in which month was temperature highest?") MUST have a unique winner with NO ties.
+- NEVER refer to "the table/chart/graph/sequence/scale below/shown" unless a valid `visual` object is attached to that question.
+- If a figure cannot be represented using these 6 types, write a self-contained text question without `visual`.

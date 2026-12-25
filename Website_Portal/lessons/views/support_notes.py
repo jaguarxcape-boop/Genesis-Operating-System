@@ -7,6 +7,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from portal.services.ai_service import AIService
+from ai_coach_questions.ghanaian_language import is_ghanaian_language_subject
 from ..curriculum import format_shs_curriculum_enrichment
 from ..models import GeneratedLessonPlan, LessonSupportNote
 from ..prompting import read_prompt_text, render_prompt
@@ -17,6 +18,17 @@ def _text(value, limit=4000):
         value = "\n".join(str(item) for item in value)
     value = str(value or "").strip()
     return value[:limit]
+
+
+def _ghanaian_language_provider_kwargs(subject_name):
+    if not is_ghanaian_language_subject(subject_name):
+        return {}
+    return {
+        'provider_override': AIService.PROVIDER_OPENROUTER,
+        'model_overrides': {
+            'openrouter': 'google/gemini-3.1-flash-lite',
+        },
+    }
 
 
 def _lesson_context(plan, lesson_key='lesson-1'):
@@ -181,10 +193,12 @@ class LessonSupportNotesView(APIView):
             )
 
         try:
+            subject_name = plan.indicator.content_standard.sub_strand.strand.subject.name
             content, error, _provider = AIService.generate_chat_json(
                 prompt=user_prompt,
                 system_message=system_prompt,
                 temperature=0.3,
+                **_ghanaian_language_provider_kwargs(subject_name),
             )
         except Exception as exc:
             return Response({"error": str(exc)}, status=status.HTTP_502_BAD_GATEWAY)
@@ -303,6 +317,7 @@ class PublicLessonSupportNotesView(APIView):
         try:
             content, error, provider = AIService.generate_chat_json(
                 prompt=user_prompt, system_message=system_prompt, temperature=0.3,
+                **_ghanaian_language_provider_kwargs(_text(curriculum.get("subject"), 120)),
             )
         except Exception:
             return Response({"error": "Notes could not be generated right now. Please retry once the service is available."}, status=status.HTTP_502_BAD_GATEWAY)

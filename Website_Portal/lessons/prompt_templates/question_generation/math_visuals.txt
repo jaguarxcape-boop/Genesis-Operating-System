@@ -8,9 +8,10 @@ Use `"version": 1` and choose EXACTLY ONE of these formats:
 - `regions` keys for 2 sets: `a_only`, `ab`, `b_only`, `outside`. For 3 sets: `a_only`, `b_only`, `c_only`, `ab`, `ac`, `bc`, `abc`, `outside`.
 - `shaded` is an optional array of region keys to shade.
 
-2. Coordinate Graph (gradient of a line, linear equations, plotting points):
-{"version":1,"type":"coordinate_graph","x_min":-5,"x_max":5,"y_min":-5,"y_max":5,"step":1,"points":[{"x":1,"y":2,"label":"A(1,2)"},{"x":3,"y":6,"label":"B(3,6)"}],"lines":[{"x1":-1,"y1":-2,"x2":4,"y2":8,"label":"y=2x"}],"show_slope_triangle":true}
-- Integer bounds in [-20, 20], span <= 20, `step` 1..5. Up to 8 points, up to 4 lines.
+2. Coordinate Graph (gradient of a line, linear equations, plotting points, scatter plots, linear inequalities):
+{"version":1,"type":"coordinate_graph","x_min":-5,"x_max":5,"y_min":-5,"y_max":5,"step":1,"x_label":"x","y_label":"y","points":[{"x":1,"y":2,"label":"A(1,2)"},{"x":3,"y":6,"label":"B(3,6)"}],"lines":[{"x1":-1,"y1":-2,"x2":4,"y2":8,"label":"y=2x"}],"show_slope_triangle":true}
+- Integer bounds in [-100000, 100000], `step` 0.25..25000. Up to 20 points (supports scatter plots), up to 4 lines. Optional `"x_label"` and `"y_label"` (<=36 chars). (Still NEVER for trig curves or parabolas.)
+- For shaded solution/feasible regions of linear inequalities, prefer `"inequalities": [{"a":-2,"b":1,"op":">=","c":-1}]` (representing `a·x + b·y <op> c`, `op` in `"<="`, `"<"`, `">="`, `">"`, up to 5, `c` in `[-1000000, 1000000]`) and omit `"shaded_polygon"` when `"inequalities"` is given. Only use `"shaded_polygon": [{"x":0,"y":0},{"x":2,"y":0},{"x":0,"y":2}]` (3..8 vertices) when no inequalities array is provided.
 
 3. Triangle Diagram (Pythagoras' theorem, trigonometry, angles/area of triangles, similar/congruent triangles):
 {"version":1,"type":"triangle_diagram","variant":"right","right_angle_at":"B","vertices":{"A":"A","B":"B","C":"C"},"sides":{"AB":"6 cm","BC":"8 cm","AC":"x"},"angles":{"C":"37°"}}
@@ -33,25 +34,26 @@ Use `"version": 1` and choose EXACTLY ONE of these formats:
 
 6. Pie Chart (data handling, angles/percentages):
 {"version":1,"type":"pie_chart","title":"Fruit","slices":[{"label":"Mango","value":90,"display":"90°"},{"label":"Orange","value":150,"display":"150°"},{"label":"Apple","value":120,"display":"x"}]}
-- 2 to 8 slices with positive numeric `value`. Optional `display` overrides the text shown on the slice (use `"x"` when asking for the missing value).
+- 2 to 8 slices. `slices[].value` MUST ALWAYS be a positive number (NEVER `"x"` or a string) — when asking for an unknown sector, set `"value"` to the true numeric answer and set `"display": "x"`. Optional `display` overrides the text shown on the slice.
 
 7. Line Graph (trends, distance-time, conversion graphs):
 {"version":1,"type":"line_graph","title":"Distance vs Time","x_label":"Time (h)","y_label":"Distance (km)","points":[{"x":0,"y":0},{"x":1,"y":40},{"x":2,"y":80}]}
-- 2 to 10 points.
+- 2 to 12 points.
 
 8. Function Graph (trigonometric curves `sin`/`cos`/`tan`, quadratic parabolas, smooth linear plots):
 {"version":1,"type":"function_graph","x_unit":"degrees","x_min":0,"x_max":360,"x_step":90,"y_min":-2,"y_max":2,"y_step":1,"x_label":"θ","y_label":"y","curves":[{"kind":"sin","a":1,"b":1,"c":0,"d":0,"label":"y = sin θ"}],"points":[{"x":90,"y":1,"label":"(90°, 1)"}]}
 - `x_unit`: `"degrees"`, `"radians"`, or `"number"`.
-- Bounds: `x_min`/`x_max` in `[-720, 720]` for `"degrees"` (or `[-100, 100]` otherwise), `x_step > 0` with at most 16 intervals. `y_min`/`y_max` in `[-100, 100]`, `y_step > 0` with at most 12 intervals.
-- `curves`: 1 to 3 objects. `kind`: `"sin"`, `"cos"`, `"tan"` for `y = a·f(b·x + c) + d`; `"quadratic"` for `y = a·x² + b·x + c`; `"linear"` for `y = a·x + b`. Optional `label` (<=32 chars) and `dashed` (bool).
-- Optional `asymptotes` (array of up to 8 numbers in `[x_min, x_max]`), `show_asymptotes` (bool, defaults on for `tan`), and `points` (up to 8 `{x, y, label}` points).
+- Bounds: `x_min`/`x_max` in `[-720, 720]` for `"degrees"` (or `[-1000, 1000]` otherwise), `x_step > 0` with at most 16 intervals. `y_min`/`y_max` in `[-10000, 10000]`, `y_step > 0` with at most 12 intervals.
+- `curves`: 1 to 3 objects. `kind`: `"sin"`, `"cos"`, `"tan"` for `y = a·f(b·x + c) + d`; `"cubic"` for `y = a·x³ + b·x² + c·x + d`; `"quadratic"` for `y = a·x² + b·x + c`; `"linear"` for `y = a·x + b`; `"reciprocal"` for `y = a/(b·x + c) + d` (`b != 0`, auto-draws vertical asymptote at `x = -c/b`); `"exp"` for `y = a·e^(b·x + c) + d` (`a`/`b` in `[-1000, 1000]`, `c`/`d` in `[-10000, 10000]`). Optional `label` (<=32 chars) and `dashed` (bool).
+- Optional `asymptotes` (array of up to 8 numbers in `[x_min, x_max]`), `show_asymptotes` (bool, defaults on for `tan` and `reciprocal`), and `points` (up to 8 `{x, y, label, style}` points, where optional `"style": "open" | "closed"` draws a hollow hole for removable discontinuities).
+- NEVER plot unsupported ratios like `sin(x)/x` (`sinc`) on `function_graph` — use removable polynomial discontinuities (with `"style": "open"`), `"reciprocal"`, `"exp"`, `"cubic"`, `"quadratic"`, `"linear"`, or trig curves (`sin`, `cos`, `tan`).
 - ALWAYS use `function_graph` — NEVER `coordinate_graph` — for trigonometric curves (`sin`, `cos`, `tan`) and quadratic/parabola curves.
 
 9. Existing Basic Visuals:
-- `shaded_grid`: `{"version":1,"type":"shaded_grid","rows":2,"columns":4,"shaded":3}` (1..10 rows/cols — supports tenths/hundredths `10×10` grids too; write fraction answers in LaTeX like `$\frac{3}{8}$`). For separate fraction bars where EACH bar represents 1 whole (e.g. whole number × fraction, improper fractions, mixed numbers), you MUST use `"mode":"fraction_bars"` with `"shaded_per_row"`: `{"version":1,"type":"shaded_grid","mode":"fraction_bars","rows":3,"columns":5,"shaded_per_row":[2,2,2]}` (3 bars of 5 parts with 2 shaded each = `$\frac{6}{5}$` or `$1\frac{1}{5}$`). NEVER use plain `shaded_grid` without `"mode":"fraction_bars"` and `"shaded_per_row"` when each bar/strip represents 1 whole.
-- `table`: `{"version":1,"type":"table","headers":["x","y"],"rows":[["1","3"],["2","5"]]}` (up to 5 cols, 8 rows)
-- `bar_chart`: `{"version":1,"type":"bar_chart","title":"Scores","value_label":"Count","bars":[{"label":"A","value":4},{"label":"B","value":7}]}` (up to 8 bars, int 0..1000)
-- `number_line`: `{"version":1,"type":"number_line","start":0,"end":10,"step":2,"points":[{"label":"A","value":4}]}` (endpoints -1000..1000, <=11 ticks, <=6 points)
+- `shaded_grid`: `{"version":1,"type":"shaded_grid","rows":2,"columns":4,"shaded":3}` (1..10 rows/cols — use a single `10×10` grid for hundredths/percentages, NEVER `columns: 100` or `columns: 1000` even in `fraction_bars` mode; up to `1×30` allowed for single-row ratio strips; write fraction answers in LaTeX like `$\frac{3}{8}$`). For multiplying decimals, use tenths (`columns: 10`, `rows: 2..5`, `mode: "fraction_bars"`), a single `10×10` grid, a decimal `number_line`, or a `bar_chart`. For separate fraction bars where EACH bar represents 1 whole (e.g. whole number × fraction, improper fractions, mixed numbers), you MUST use `"mode":"fraction_bars"` with `"shaded_per_row"`: `{"version":1,"type":"shaded_grid","mode":"fraction_bars","rows":3,"columns":5,"shaded_per_row":[2,2,2]}` (3 bars of 5 parts with 2 shaded each = `$\frac{6}{5}$` or `$1\frac{1}{5}$`). NEVER use plain `shaded_grid` without `"mode":"fraction_bars"` and `"shaded_per_row"` when each bar/strip represents 1 whole.
+- `table`: `{"version":1,"type":"table","headers":["x","y"],"rows":[["1","3"],["2","5"]]}` (up to 10 cols, 12 rows; optional `"title"` <=80 chars and `"footnote"` <=120 chars; blank headers `""` allowed for headerless 1–100 number charts, and blank cells `""` allowed for place-value charts). For 1–100 number charts / grid position questions ("above/below/left/right"), ALWAYS use `table` — NEVER `number_line`. For two-stage probability sample spaces (e.g., two dice, coin + die), ALWAYS use a compact 2D cross-table (e.g., `6×6` or `2×6`) — NEVER a flat 12–36 row list. For pictographs, NEVER use emoji characters (`🥚`, `🌼`, `📚`, `🍎`) — use simple ASCII/geometric symbols (`*`, `●`, `★`, `[O]`) with `"footnote": "Key: each * represents 5 eggs"`, or use `bar_chart`.
+- `bar_chart`: single bar chart up to 10 bars: `{"version":1,"type":"bar_chart","title":"Scores","value_label":"Count","bars":[{"label":"A","value":4},{"label":"B","value":7}]}` (numeric 0..100000, integers or decimals allowed). For double/grouped bar charts (up to 16 bars, 2–4 groups), add per-bar `"group"` plus `"legend"`: `{"version":1,"type":"bar_chart","title":"Books Read","value_label":"Books","legend":["Boys","Girls"],"bars":[{"label":"Mon","value":12,"group":"Boys"},{"label":"Mon","value":15,"group":"Girls"}]}`.
+- `number_line`: `{"version":1,"type":"number_line","start":0,"end":10,"step":2,"points":[{"label":"A","value":4}]}` (endpoints -100000..100000, integers or decimals e.g. `0` to `1` step `0.2` or `10000` to `20000` step `2000`, <=13 ticks, <=6 points anywhere in `[start, end]`). For linear inequalities, add `"shading": "left" | "right" | "between"` and per-point `"style": "open" | "closed"` (with `"label": ""` when unlabeled).
 - `sequence`: `{"version":1,"type":"sequence","steps":["Step 1","Step 2"]}` (2..6 steps)
 
 STRICT RULES:

@@ -7,6 +7,8 @@ Outcomes must be specific and achievable in one lesson.
 
 [[NACCA_CONTEXT]]
 
+[[LANGUAGE_VARIANT_DIRECTIVE]]
+
 Teacher's existing performance indicators for this same curriculum indicator:
 [[EXISTING_PERFORMANCE_INDICATORS]]
 Maximum number of additional outcomes to draft: [[MAX_ADDITIONAL_PERFORMANCE_INDICATORS]]

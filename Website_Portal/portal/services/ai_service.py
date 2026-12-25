@@ -205,9 +205,9 @@ class AIService:
 	DEFAULT_OPENROUTER_MODEL = 'deepseek/deepseek-chat'
 	LESSON_SOURCE_IMAGE_MODEL = 'google/gemini-3.1-flash-lite'
 	DEFAULT_GEMINI_GROUNDED_MODEL = 'gemini-2.5-flash'
-	DEFAULT_GHANAIAN_LANGUAGE_GEMINI_MODEL = 'gemini-2.5-flash'
+	DEFAULT_GHANAIAN_LANGUAGE_GEMINI_MODEL = 'gemini-3.1-flash-lite'
 	DEFAULT_GHANAIAN_LANGUAGE_OPENROUTER_MODELS = (
-		'google/gemini-2.5-flash',
+		'google/gemini-3.1-flash-lite',
 		'anthropic/claude-sonnet-4.5',
 	)
 	DEFAULT_TIMEOUT = 60
@@ -1392,27 +1392,45 @@ Return a JSON object with a "questions" array containing exactly {quantity} ques
 Every question's difficulty field must be exactly "{difficulty}", and every question object MUST include all 5 keys: "question_text", "options", "correct_answer", "explanation", "difficulty"."""
 		math_visual_plan = config.get('math_visual_plan')
 		if isinstance(math_visual_plan, dict):
+			prompt_family = math_visual_plan.get('prompt_family', 'math')
 			if math_visual_plan.get('use_diagram_only_prompt'):
-				system_prompt = read_prompt_text('question_generation/math_diagram_only_system.txt')
-				prompt = render_prompt(
-					'question_generation/math_diagram_only_request.txt',
-					{
-						'CONTEXT_BLOCK': curriculum_context_text,
-						'QUANTITY': str(quantity),
-						'BLOOM_SUMMARY': bloom_summary,
-						'DIFFICULTY': difficulty,
-						'READING_LEVEL_DIRECTIVE': reading_level_block,
-						'DIAGRAM_TYPE_DIRECTIVE': math_visual_plan['diagram_type_directive'],
-						'LABELING_POLICY_DIRECTIVE': math_visual_plan['labeling_policy_directive'],
-						'VISUAL_SCHEMAS': math_visual_plan['visual_schemas_text'],
-						'INDICATOR_ID_DIRECTIVE': math_visual_plan.get('indicator_id_directive', ''),
-					},
-				)
+				if prompt_family == 'science':
+					system_prompt = read_prompt_text('question_generation/science_diagram_only_system.txt')
+					prompt = render_prompt(
+						'question_generation/science_diagram_only_request.txt',
+						{
+							'CONTEXT_BLOCK': curriculum_context_text,
+							'QUANTITY': str(quantity),
+							'BLOOM_SUMMARY': bloom_summary,
+							'DIFFICULTY': difficulty,
+							'READING_LEVEL_DIRECTIVE': reading_level_block,
+							'DIAGRAM_TYPE_DIRECTIVE': math_visual_plan['diagram_type_directive'],
+							'VISUAL_SCHEMAS': math_visual_plan['visual_schemas_text'],
+							'INDICATOR_ID_DIRECTIVE': math_visual_plan.get('indicator_id_directive', ''),
+						},
+					)
+				else:
+					system_prompt = read_prompt_text('question_generation/math_diagram_only_system.txt')
+					prompt = render_prompt(
+						'question_generation/math_diagram_only_request.txt',
+						{
+							'CONTEXT_BLOCK': curriculum_context_text,
+							'QUANTITY': str(quantity),
+							'BLOOM_SUMMARY': bloom_summary,
+							'DIFFICULTY': difficulty,
+							'READING_LEVEL_DIRECTIVE': reading_level_block,
+							'DIAGRAM_TYPE_DIRECTIVE': math_visual_plan['diagram_type_directive'],
+							'LABELING_POLICY_DIRECTIVE': math_visual_plan['labeling_policy_directive'],
+							'VISUAL_SCHEMAS': math_visual_plan['visual_schemas_text'],
+							'INDICATOR_ID_DIRECTIVE': math_visual_plan.get('indicator_id_directive', ''),
+						},
+					)
 			elif math_visual_plan.get('should_request_visuals'):
 				prompt += '\n' + math_visual_plan['visual_schemas_text'] + '\n' + math_visual_plan['prompt_directive']
+				label_subject = 'Science' if prompt_family == 'science' else 'Mathematics'
 				system_prompt += (
-					'\nInclude a valid "visual" object on the target Mathematics questions following '
-					'the visual schema and labeling policy in the request. Never leak the answer inside '
+					f'\nInclude a valid "visual" object on the target {label_subject} questions following '
+					'the visual schema and policy in the request. Never leak the answer inside '
 					'any visual label or point label.'
 				)
 			else:

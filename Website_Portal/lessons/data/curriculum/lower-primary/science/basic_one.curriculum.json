@@ -29,7 +29,11 @@
                     "Work in groups to describe the different kinds of things",
                     "Elaborate on the learners' ideas to find out why they need to know about the characteristics of different things in their environment",
                     "Watch videos/pictures of different kinds of living and non-living things in the environment."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             },
@@ -51,7 +55,11 @@
                     "Learners come out with the local names of other plants and animals not seen in the video/pictures using the 'think-pair-share'",
                     "Draw and colour any local plant or animal",
                     "Compare their drawings and identify the type of animal or plant drawn through a peer activity"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B1.1.1.2.2",
@@ -65,7 +73,11 @@
                     "Give some examples of living things (for example things that eat/drink, move, grow and produce young ones).",
                     "Work in pairs to identify the basic needs of living things (e.g. food, water, air, shelter, appropriate warmth).",
                     "Elaborate on learners' ideas to guide them to brainstorm on the importance of basic needs of living things."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B1.1.1.2.3",
@@ -79,7 +91,11 @@
                     "Describe the differences between living and non-living things using think-pair share (focus on differences in movement, growth, feeding, reproduction).",
                     "Give reasons for grouping things into living and non-living.",
                     "Learners reflect on what they have learnt about living and non-living things and answer questions like: What are examples of living things? What are examples of non-living things? In what ways are living things different from non-living things? Come out with differences between non-living things and things that are dead."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -105,7 +121,11 @@
                     "Teacher engages learners with questions about metals, wood, plastics, soil, glass, textiles, water and stone they see around the playground and other places outside the school or engages learners to go on nature walk and observe and collect materials present in their environment.",
                     "In groups, learners observe, sort, identify and name materials collected such as wood, plastic, soil, metals glass, textile, water and stone; and explain the basis of their classification.",
                     "Reflect on what they have learnt and relate the lesson to everyday uses of the materials."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B1.1.2.1.2",
@@ -118,7 +138,13 @@
                     "Learners describe the appearance of the materials (in terms of colour, size, feel, length etc.).",
                     "Group materials based on their observable properties such as shape, size (big/small) colour, texture ('rough', 'smooth', 'sticky' and 'grainy'), mass (heavy/light).",
                     "Draw and colour several objects/ materials based on their appearance such as colour and shape."
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "table"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Grouping materials by appearance (shape, size, colour, texture, mass) fits a classification table."
                 }
               ]
             },
@@ -138,7 +164,13 @@
                     "In groups, sort the materials into solid, liquid or gas. NB: to demonstrate the presence of gas, learners can use paper cards /sheets of paper and wave them across their faces.",
                     "In groups learners sort different substances into the solid, liquid or gaseous states with reasons.",
                     "Each group presents their work to the whole class for discussions."
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "table"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Classifying everyday materials into solid, liquid, or gas fits a 3-column table."
                 }
               ]
             },
@@ -158,7 +190,11 @@
                     "Learners work in groups to combine the materials in any proportion, two at a time, e.g. gari and sand; milo and milk powder; sugar and water etc. and describe what happens in each case.",
                     "Learners find-out whether the products they have formed are the same as the individual materials.",
                     "In groups, learners give names to the combinations they have formed."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }

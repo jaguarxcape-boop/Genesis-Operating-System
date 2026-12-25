@@ -21,6 +21,7 @@ from .models import (
 )
 from .ghanaian_language import GHANAIAN_LANGUAGE_DIALECT_CHOICES
 from .math_checker import is_math_subject
+from .math_visual_policy import is_science_subject
 from lessons.models import CurriculumIndicator
 
 
@@ -931,4 +932,82 @@ class MathDiagramQuestionGenerationSerializer(serializers.Serializer):
         return attrs
 
 
+SCIENCE_DIAGRAM_TYPE_CHOICES = [
+    'any',
+    'table',
+    'sequence',
+    'bar_chart',
+    'line_graph',
+    'pie_chart',
+    'number_line',
+]
 
+
+class ScienceDiagramQuestionGenerationSerializer(serializers.Serializer):
+    """Request payload for the Science diagram-only diagnostic endpoint."""
+
+    indicator = serializers.PrimaryKeyRelatedField(
+        queryset=CurriculumIndicator.objects.select_related(
+            'content_standard__sub_strand__strand__subject',
+            'content_standard__sub_strand__strand__level',
+        ),
+        required=False,
+        allow_null=True,
+    )
+    topic = serializers.CharField(
+        min_length=3,
+        max_length=160,
+        required=False,
+        allow_blank=True,
+        trim_whitespace=True,
+    )
+    class_level = serializers.CharField(
+        max_length=40,
+        required=False,
+        default='Basic 5',
+        trim_whitespace=True,
+    )
+    quantity = serializers.IntegerField(min_value=1, max_value=10, default=5)
+    bloom_level = serializers.ChoiceField(choices=[3, 4, 5, 6], default=3)
+    difficulty_level = serializers.ChoiceField(
+        choices=['foundation', 'core', 'extended'],
+        default='core',
+    )
+    reading_level = serializers.ChoiceField(
+        choices=['simple', 'medium', 'challenging'],
+        required=False,
+        allow_null=True,
+        default=None,
+    )
+    diagram_type = serializers.ChoiceField(
+        choices=SCIENCE_DIAGRAM_TYPE_CHOICES,
+        default='any',
+    )
+    provider_override = serializers.ChoiceField(
+        choices=PROVIDER_OVERRIDE_CHOICES,
+        default='auto',
+    )
+
+    def validate(self, attrs):
+        indicator = attrs.get('indicator')
+        topic = (attrs.get('topic') or '').strip()
+        has_indicator = indicator is not None
+        has_topic = bool(topic)
+
+        if has_indicator == has_topic:
+            raise serializers.ValidationError(
+                'Provide either a Science curriculum indicator or a topic, not both.'
+            )
+
+        if has_indicator:
+            strand = indicator.content_standard.sub_strand.strand
+            subject_name = strand.subject.name if strand and strand.subject else ''
+            if not is_science_subject(subject_name):
+                raise serializers.ValidationError({
+                    'indicator': 'This endpoint only supports Science curriculum indicators.'
+                })
+            attrs['topic'] = ''
+        else:
+            attrs['topic'] = topic
+
+        return attrs

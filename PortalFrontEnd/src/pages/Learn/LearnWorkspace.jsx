@@ -54,6 +54,7 @@ import PublicQuestionGenerator from './PublicQuestionGenerator';
 import LearnerPractice from './LearnerPractice';
 const PracticeMockup = React.lazy(() => import('./PracticeMockup'));
 const MathDiagramLab = React.lazy(() => import('./MathDiagramLab'));
+const ScienceDiagramLab = React.lazy(() => import('./ScienceDiagramLab'));
 import { LEARNER_STRINGS } from './learnerStrings';
 import useLearnerTapFeedback from './useLearnerTapFeedback';
 import useLearnerMusic from './useLearnerMusic';
@@ -1513,6 +1514,7 @@ export default function LearnWorkspace() {
                 <Route path={LEARN_PATHS.PRACTICE} element={<LearnerPractice onUnsavedStateChange={setLearnerUnsaved} />} />
                 <Route path={LEARN_PATHS.PRACTICE_MOCKUP} element={<React.Suspense fallback={<div className="learn-page" aria-busy="true">Loading practice experience…</div>}><PracticeMockup /></React.Suspense>} />
                 <Route path={LEARN_PATHS.MATH_DIAGRAM_LAB} element={<React.Suspense fallback={<div className="learn-page" aria-busy="true">Loading Math Diagram Lab…</div>}><MathDiagramLab /></React.Suspense>} />
+                <Route path={LEARN_PATHS.SCIENCE_DIAGRAM_LAB} element={<React.Suspense fallback={<div className="learn-page" aria-busy="true">Loading Science Diagram Lab…</div>}><ScienceDiagramLab /></React.Suspense>} />
                 <Route path={LEARN_PATHS.LEGACY_PLAN} element={<Navigate to={{ pathname: LEARN_PATHS.CREATE, search: location.search }} replace />} />
                 <Route path="*" element={<NotFound homePath={LEARN_PATHS.HOME} homeLabel="Return to AI Coach" embedded={true} />} />
               </Routes>

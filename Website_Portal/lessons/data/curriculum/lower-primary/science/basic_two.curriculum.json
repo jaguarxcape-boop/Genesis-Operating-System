@@ -28,7 +28,11 @@
                     "Working in groups, learners uproot young plants from school surroundings with the assistance of the teacher and bring them to class",
                     "Learners examine the plants in groups to identify the basic parts (roots, stem, leaves and flowers)",
                     "Learners describe the basic physical features of plants (roots, stem and leaves and flowers)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 3: plant_basic] Explicitly targets basic structure of plants (roots, stem, leaves, flowers) — classic labelled plant figure."
                 }
               ]
             },
@@ -49,7 +53,11 @@
                     "Learners name some animals from the pictures",
                     "Learners identify the basic parts of animals (head, limbs and trunk)",
                     "Engage learners to draw animals of their choice"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 3: animal_basic] Explicitly targets basic external structure of animals (head, limbs, trunk)."
                 },
                 {
                   "code": "B2.1.1.2.2",
@@ -62,7 +70,13 @@
                     "Learners bring pictures of various living and non-living things.",
                     "Go on a nature walk, observe and collect things from the environment.",
                     "In groups learners work to sort out things into living and non-living things (based on the pictures and items collected from the environment)."
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "table"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Grouping collected items into living vs non-living fits a 2-column sorting table."
                 }
               ]
             }
@@ -89,7 +103,13 @@
                     "Learners collect and bring a variety of everyday materials from the home, school and community.",
                     "Learners sort and group the materials based on texture (hard or soft), and size (big or small).",
                     "Group materials into those that they can see through (transparent) and those that we cannot see through (opaque) with the teacher's assistance."
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "table"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Material property matrix (soft, hard, rough, smooth, opaque, transparent, bendable)."
                 }
               ]
             },
@@ -109,7 +129,13 @@
                     "Display different materials (real or pictures) in the solid, liquid or gaseous state, e.g. ice, water, vapour, fruit juice, oil and gravels.",
                     "Learners observe the materials and describe their properties in terms of appearance, shape, flow, and how easily they can be squeezed, stretched and compressed.",
                     "Demonstrate the formation of vapour (gaseous state) by boiling water."
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "table"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Comparing properties of solids, liquids, and gases (also benefits from T2 particle_model)."
                 }
               ]
             },
@@ -130,7 +156,11 @@
                     "Learners watch a video and pictures on solid-solid mixtures",
                     "Provide learners with solid materials for them to observe, e.g. sand, gari, saw dust, chalk, charcoal and cowpea.",
                     "Learners combine two materials at a time and observe what happens"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
