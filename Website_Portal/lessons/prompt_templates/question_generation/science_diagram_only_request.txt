@@ -1,0 +1,21 @@
+Generate EXACTLY [[QUANTITY]] visual/data-based Science multiple-choice questions for the context below.
+
+[[CONTEXT_BLOCK]]
+
+Target thinking skill: [[BLOOM_SUMMARY]]
+Difficulty level: [[DIFFICULTY]] (every question's "difficulty" field MUST be exactly "[[DIFFICULTY]]")
+[[READING_LEVEL_DIRECTIVE]]
+
+VISUAL TYPE REQUIREMENT:
+[[DIAGRAM_TYPE_DIRECTIVE]]
+
+ALLOWED VISUAL SCHEMAS (use ONLY these exact schemas):
+[[VISUAL_SCHEMAS]]
+
+MANDATORY CHECKLIST BEFORE RETURNING JSON:
+- Every single one of the [[QUANTITY]] questions MUST contain a non-null `"visual"` object with `"version": 1`.
+- Never use color emoji characters (`🥚`, `🌼`, `📚`, `🍎`, `🌡️`, `💧`) anywhere in the output.
+- Never leak the answer inside any visual label, title, or footnote (use `"?"` or `"x"` for unknowns).
+- Every question MUST include all 6 required keys: `"question_text"`, `"options"`, `"correct_answer"`, `"explanation"`, `"difficulty"`, `"visual"`.
+[[INDICATOR_ID_DIRECTIVE]]
+- Return ONLY `{"questions": [...]}` with no markdown fences and no extra text.

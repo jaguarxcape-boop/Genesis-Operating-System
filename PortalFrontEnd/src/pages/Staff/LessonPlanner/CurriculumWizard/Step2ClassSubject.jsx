@@ -3,6 +3,8 @@ import { BookOpen, Check } from 'lucide-react';
 export default function Step2ClassSubject({
   selectedLevel,
   selectedSubject,
+  selectedLanguageVariant,
+  handleLanguageVariantChange,
   levelOptions,
   subjectOptions,
   isChangingLevel,
@@ -68,6 +70,34 @@ export default function Step2ClassSubject({
               <div className="curriculum-subject-placeholder"><BookOpen size={18} /><span>Your class subjects will appear here.</span></div>
             )}
         </section>
+
+        {selectedSubject === 'Ghanaian Language' && (
+          <section className="curriculum-choice-section class-subject-section-card" aria-labelledby="curriculum-language-variant-label">
+            <div className="curriculum-choice-heading">
+              <span id="curriculum-language-variant-label" className="selector-label">3. Choose the Ghanaian language</span>
+              <span>Use the exact language variety taught in this class.</span>
+            </div>
+            <div className="curriculum-subject-grid" role="group" aria-labelledby="curriculum-language-variant-label">
+              {[
+                { value: 'Asante Twi', label: 'Asante Twi' },
+                { value: 'Akuapem Twi', label: 'Akuapem Twi' },
+                { value: 'Fante', label: 'Fante' },
+              ].map((option) => (
+                <button
+                  type="button"
+                  key={option.value}
+                  className={`curriculum-choice-card curriculum-subject-card${selectedLanguageVariant === option.value ? ' is-selected' : ''}`}
+                  aria-pressed={selectedLanguageVariant === option.value}
+                  onClick={() => handleLanguageVariantChange(option.value)}
+                >
+                  <span className="curriculum-subject-initial" aria-hidden="true">{option.label.charAt(0).toUpperCase()}</span>
+                  <span className="curriculum-choice-name">{option.label}</span>
+                  {selectedLanguageVariant === option.value && <Check size={17} className="curriculum-subject-check" aria-hidden="true" />}
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
 
       <aside className="class-subject-tip">

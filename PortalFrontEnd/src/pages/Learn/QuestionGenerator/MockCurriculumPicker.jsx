@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { AlertCircle, Check, ChevronRight, LineChart, LoaderCircle, RefreshCw, Shapes, Table2 } from 'lucide-react';
+import { AlertCircle, Check, ChevronRight, Layers3, LineChart, LoaderCircle, RefreshCw, Shapes, Table2 } from 'lucide-react';
 import { getIndicatorVisualTag } from './constants';
 import { smartScrollTo } from '../../../utils/scrollUtils';
 import { indicatorIdsForStrand, indicatorIdsForSubStrand } from '../questionCoverage';
@@ -42,7 +42,7 @@ function BulkHierarchyToggle({
   return (
     <label
       className={cn(
-        'flex cursor-pointer items-start gap-2.5 text-sm text-fg-primary',
+        'flex min-h-11 cursor-pointer items-center gap-3 rounded-[var(--radius-md)] px-3 py-2 text-sm text-fg-primary transition-colors hover:bg-surface-raised',
         !checked && selectedIds.size + additionCount > 40 && 'cursor-not-allowed opacity-50',
         className
       )}
@@ -54,7 +54,7 @@ function BulkHierarchyToggle({
         aria-label={label}
         disabled={!checked && selectedIds.size + additionCount > 40}
         onChange={(event) => onToggle(ids, event.target.checked)}
-        className="mt-1 h-4 w-4 shrink-0 accent-[var(--accent-primary)]"
+        className="h-5 w-5 shrink-0 rounded accent-[var(--accent-primary)]"
       />
       {children || (
         <span className="space-y-0.5">
@@ -598,8 +598,8 @@ export default function MockCurriculumPicker({
             <EmptyState title="No curriculum found" description="Try another class or subject." />
           ) : (
             <div className="space-y-4">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="space-y-0.5">
+              <div className="relative z-10 flex flex-col items-stretch justify-between gap-3 rounded-[var(--radius-xl)] border border-border-subtle bg-surface-sunken/40 p-4 shadow-[0_8px_24px_-18px_rgba(15,23,42,0.45)] sm:flex-row sm:flex-wrap sm:items-start">
+                <div className="min-w-0 space-y-0.5 sm:flex-1">
                   <strong className="block text-sm font-semibold text-fg-primary">
                     Choose one or more strands{' '}
                     <span
@@ -615,7 +615,7 @@ export default function MockCurriculumPicker({
                   </span>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
                   {(() => {
                     const allIds = safeStrands.flatMap((s) => indicatorIdsForStrand(s));
                     const allSelected =
@@ -662,7 +662,7 @@ export default function MockCurriculumPicker({
                 ref={strandPickerRef}
                 tabIndex={-1}
                 className={cn(
-                  'grid grid-cols-1 gap-3 sm:grid-cols-2',
+                  'mock-strand-picker grid grid-cols-1 gap-3 sm:grid-cols-2',
                   showRequiredErrors &&
                     !safeWholeStrands.length &&
                     'rounded-[var(--radius-lg)] ring-1 ring-danger p-2'
@@ -688,13 +688,13 @@ export default function MockCurriculumPicker({
                     <div
                       key={item.id}
                       className={cn(
-                        'flex items-center justify-between gap-3 rounded-[var(--radius-lg)] border p-3.5 transition-colors',
+                        'mock-strand-card group min-h-[112px] rounded-[var(--radius-xl)] border p-4 shadow-[0_10px_30px_-24px_rgba(15,23,42,0.75)] transition-all duration-200 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-[0_14px_32px_-22px_rgba(15,23,42,0.75)]',
                         isSelected
-                          ? 'border-accent bg-accent-soft/50'
-                          : 'border-border-subtle bg-surface hover:border-border-strong'
+                          ? 'border-accent bg-accent-soft/60 ring-1 ring-accent/20'
+                          : 'border-border-subtle bg-surface'
                       )}
                     >
-                      <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-3">
+                      <label className="mock-strand-toggle cursor-pointer">
                         <input
                           type="checkbox"
                           checked={ids.length > 0 && selectedCount === ids.length}
@@ -715,7 +715,7 @@ export default function MockCurriculumPicker({
                               mode: checked ? 'add' : 'remove',
                             });
                           }}
-                          className="mt-1 h-4 w-4 shrink-0 accent-[var(--accent-primary)]"
+                          className="mock-strand-checkbox h-5 w-5 shrink-0 rounded accent-[var(--accent-primary)]"
                         />
                         <span className="min-w-0 space-y-1">
                           <span className="flex flex-wrap items-center gap-1.5">
@@ -740,7 +740,7 @@ export default function MockCurriculumPicker({
                         )}`}
                         title="Choose indicators"
                         onClick={() => requestEditSelection(item)}
-                        className="shrink-0"
+                        className="min-h-11 w-full shrink-0 border-border-subtle bg-surface-raised/60 sm:w-auto"
                       >
                         <span>Choose {ids.length}</span>
                         <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -853,18 +853,21 @@ export default function MockCurriculumPicker({
           if (!open) setPendingBulkAction(null);
         }}
       >
-        <DialogContent className="max-h-[88dvh] max-w-2xl overflow-hidden flex flex-col">
+        <DialogContent className="bulk-selection-dialog flex max-h-[88dvh] max-w-2xl flex-col overflow-hidden border-white/10 bg-surface-raised p-0 shadow-[0_24px_80px_-28px_rgba(0,0,0,0.85)]">
           {pendingBulkAction && (
             <>
-              <DialogHeader>
-                <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-accent">
-                  {pendingBulkAction.mode === 'edit' ? 'EDIT COVERAGE' : 'REVIEW BULK SELECTION'}
-                </p>
-                <DialogTitle>{bulkSelectionHeading}</DialogTitle>
-                <DialogDescription>{pendingBulkAction.label}</DialogDescription>
+              <DialogHeader className="border-b border-border-subtle bg-gradient-to-r from-accent-soft/70 to-transparent px-5 py-5 pr-14 sm:px-7">
+                <div className="mb-1 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-accent">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-accent/20 bg-accent-soft text-accent">
+                    <Layers3 className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  {pendingBulkAction.mode === 'edit' ? 'Edit coverage' : 'Review bulk selection'}
+                </div>
+                <DialogTitle className="text-xl">{bulkSelectionHeading}</DialogTitle>
+                <DialogDescription className="text-sm">{pendingBulkAction.label}</DialogDescription>
               </DialogHeader>
 
-              <div className="flex-1 space-y-4 overflow-y-auto pr-1 text-sm">
+              <div className="flex-1 space-y-4 overflow-y-auto px-5 py-5 text-sm sm:px-7">
                 <p className="text-xs text-fg-muted">
                   {pendingAddedCount > 0 && describeHierarchySelection(pendingAddedSummary)}
                   {pendingAddedCount > 0 && pendingRemovedCount > 0 && ' '}
@@ -982,7 +985,7 @@ export default function MockCurriculumPicker({
                   </div>
                 )}
 
-                <dl className="flex items-center gap-6 rounded-[var(--radius-md)] border border-border-subtle bg-surface px-4 py-2.5 text-xs">
+                <dl className="sticky bottom-0 flex items-center gap-6 rounded-[var(--radius-lg)] border border-border-subtle bg-surface-raised px-4 py-3 text-xs shadow-[0_-8px_24px_-16px_rgba(15,23,42,0.7)]">
                   <div className="flex items-center gap-2">
                     <dt className="text-fg-muted">Current selection:</dt>
                     <dd className="font-mono font-bold text-fg-primary">
@@ -1009,7 +1012,7 @@ export default function MockCurriculumPicker({
                 )}
               </div>
 
-              <DialogFooter>
+              <DialogFooter className="border-t border-border-subtle bg-surface px-5 py-4 [&>button]:w-full sm:px-7 sm:[&>button]:w-auto">
                 <Button variant="outline" onClick={() => setPendingBulkAction(null)}>
                   Cancel
                 </Button>

@@ -112,6 +112,96 @@ class DiagnoseVisualUnitTests(TestCase):
         )
         self.assertEqual(policy['mode'], 'measurements')
         self.assertTrue(policy['allow_measurements'])
+
+
+class AlgebraStrandUpgradesTests(TestCase):
+    def test_coordinate_graph_clips_out_of_bounds_line_and_accepts_half_step(self):
+        raw = {
+            'version': 1, 'type': 'coordinate_graph',
+            'x_min': -1, 'x_max': 5, 'y_min': -1, 'y_max': 7, 'step': 0.5,
+            'points': [{'x': 1, 'y': 2, 'label': 'A'}, {'x': 3, 'y': 6, 'label': 'B'}],
+            'lines': [{'x1': 0, 'y1': 0, 'x2': 4, 'y2': 8, 'label': 'y = 2x'}],
+            'show_slope_triangle': True,
+        }
+        norm = normalize_question_visual(raw)
+        self.assertEqual(norm['lines'][0]['x2'], 3.5)
+        self.assertEqual(norm['lines'][0]['y2'], 7)
+        self.assertTrue(valid_visual(norm), diagnose_visual(norm))
+
+    def test_coordinate_graph_inequalities_and_missing_shading_coherence(self):
+        with_ineq = {
+            'version': 1, 'type': 'coordinate_graph',
+            'x_min': -2, 'x_max': 6, 'y_min': -2, 'y_max': 6, 'step': 1,
+            'lines': [{'x1': 0, 'y1': -1, 'x2': 3, 'y2': 5, 'label': 'y = 2x - 1'}],
+            'inequalities': [{'a': -2, 'b': 1, 'op': '>=', 'c': -1}, {'a': 1, 'b': 1, 'op': '<=', 'c': 4}],
+        }
+        self.assertTrue(valid_visual(with_ineq), diagnose_visual(with_ineq))
+        q_shaded = {
+            'question_text': 'Which point lies in the shaded region shown?',
+            'options': {'A': '(1,1)', 'B': '(2,1)', 'C': '(0,4)', 'D': '(5,5)'},
+            'correct_answer': 'A',
+            'visual': with_ineq,
+        }
+        self.assertEqual(diagnose_question_visual_coherence(q_shaded), [])
+        no_shading = {k: v for k, v in with_ineq.items() if k != 'inequalities'}
+        self.assertIn(
+            'coordinate_graph_missing_shaded_region',
+            diagnose_question_visual_coherence({**q_shaded, 'visual': no_shading}),
+        )
+
+    def test_function_graph_cubic_promotion_and_y_step_coarsening(self):
+        raw = {
+            'version': 1, 'type': 'function_graph', 'x_unit': 'number',
+            'x_min': -2, 'x_max': 4, 'x_step': 1,
+            'y_min': -4, 'y_max': 9, 'y_step': 1,
+            'curves': [{'kind': 'quadratic', 'a': 1, 'b': -3, 'c': -1, 'd': 3, 'label': 'f(x) = x³ - 3x² - x + 3'}],
+        }
+        norm = normalize_question_visual(raw)
+        self.assertEqual(norm['curves'][0]['kind'], 'cubic')
+        self.assertEqual(norm['y_step'], 2)
+        self.assertTrue(valid_visual(norm), diagnose_visual(norm))
+        q = {
+            'question_text': 'The graph shows the cubic polynomial f(x) = x³ - 3x² - x + 3. How many real roots?',
+            'options': {'A': '1', 'B': '2', 'C': '3', 'D': '4'},
+            'correct_answer': 'C',
+            'visual': norm,
+        }
+        self.assertEqual(diagnose_question_visual_coherence(q), [])
+        # Unpromoted quadratic for cubic stem fails coherence.
+        bad = {**norm, 'curves': [{**norm['curves'][0], 'kind': 'quadratic'}]}
+        self.assertIn('function_graph_curve_mismatch: expected cubic', diagnose_question_visual_coherence({**q, 'visual': bad}))
+
+    def test_number_line_inequality_shading_and_open_closed_normalization(self):
+        raw_single = {
+            'version': 1, 'type': 'number_line',
+            'start': -5, 'end': 5, 'step': 1, 'shading': 'right',
+            'points': [{'label': 'open', 'value': -2}],
+        }
+        norm_single = normalize_question_visual(raw_single)
+        self.assertEqual(norm_single['points'][0]['style'], 'open')
+        self.assertEqual(norm_single['points'][0]['label'], '')
+        self.assertTrue(valid_visual(norm_single), diagnose_visual(norm_single))
+
+        raw_between = {
+            'version': 1, 'type': 'number_line',
+            'start': -4, 'end': 3, 'step': 1, 'shading': 'between',
+            'points': [{'label': 'closed', 'value': -3}, {'label': 'open', 'value': 2}],
+        }
+        norm_between = normalize_question_visual(raw_between)
+        self.assertEqual([p['style'] for p in norm_between['points']], ['closed', 'open'])
+        self.assertTrue(valid_visual(norm_between), diagnose_visual(norm_between))
+
+    def test_b4_1x100_normalized_to_10x10_passes_each_bar_coherence(self):
+        raw = {'version': 1, 'type': 'shaded_grid', 'mode': 'fraction_bars', 'rows': 1, 'columns': 100, 'shaded_per_row': [60]}
+        norm = normalize_question_visual(raw)
+        q = {
+            'question_text': 'Each bar in the diagram represents 1 whole. If each bar is divided into 100 equal parts and 60 parts are shaded in total, what fraction of one whole bar is shaded?',
+            'options': {'A': r'$\frac{60}{100}$', 'B': r'$\frac{40}{100}$', 'C': r'$\frac{6}{100}$', 'D': r'$\frac{1}{60}$'},
+            'correct_answer': 'A',
+            'visual': norm,
+        }
+        self.assertEqual(diagnose_question_visual_coherence(q), [])
+        self.assertTrue(usable_question_visual(q, True))
         self.assertTrue(policy['allow_labels'])
 
     def test_explicit_unlabeled_rule_for_basic_1_to_3_2d_shapes(self):
@@ -152,6 +242,96 @@ class DiagnoseVisualUnitTests(TestCase):
         )
         self.assertEqual(policy['mode'], 'measurements')
         self.assertTrue(policy['allow_measurements'])
+
+
+class AlgebraStrandUpgradesTests(TestCase):
+    def test_coordinate_graph_clips_out_of_bounds_line_and_accepts_half_step(self):
+        raw = {
+            'version': 1, 'type': 'coordinate_graph',
+            'x_min': -1, 'x_max': 5, 'y_min': -1, 'y_max': 7, 'step': 0.5,
+            'points': [{'x': 1, 'y': 2, 'label': 'A'}, {'x': 3, 'y': 6, 'label': 'B'}],
+            'lines': [{'x1': 0, 'y1': 0, 'x2': 4, 'y2': 8, 'label': 'y = 2x'}],
+            'show_slope_triangle': True,
+        }
+        norm = normalize_question_visual(raw)
+        self.assertEqual(norm['lines'][0]['x2'], 3.5)
+        self.assertEqual(norm['lines'][0]['y2'], 7)
+        self.assertTrue(valid_visual(norm), diagnose_visual(norm))
+
+    def test_coordinate_graph_inequalities_and_missing_shading_coherence(self):
+        with_ineq = {
+            'version': 1, 'type': 'coordinate_graph',
+            'x_min': -2, 'x_max': 6, 'y_min': -2, 'y_max': 6, 'step': 1,
+            'lines': [{'x1': 0, 'y1': -1, 'x2': 3, 'y2': 5, 'label': 'y = 2x - 1'}],
+            'inequalities': [{'a': -2, 'b': 1, 'op': '>=', 'c': -1}, {'a': 1, 'b': 1, 'op': '<=', 'c': 4}],
+        }
+        self.assertTrue(valid_visual(with_ineq), diagnose_visual(with_ineq))
+        q_shaded = {
+            'question_text': 'Which point lies in the shaded region shown?',
+            'options': {'A': '(1,1)', 'B': '(2,1)', 'C': '(0,4)', 'D': '(5,5)'},
+            'correct_answer': 'A',
+            'visual': with_ineq,
+        }
+        self.assertEqual(diagnose_question_visual_coherence(q_shaded), [])
+        no_shading = {k: v for k, v in with_ineq.items() if k != 'inequalities'}
+        self.assertIn(
+            'coordinate_graph_missing_shaded_region',
+            diagnose_question_visual_coherence({**q_shaded, 'visual': no_shading}),
+        )
+
+    def test_function_graph_cubic_promotion_and_y_step_coarsening(self):
+        raw = {
+            'version': 1, 'type': 'function_graph', 'x_unit': 'number',
+            'x_min': -2, 'x_max': 4, 'x_step': 1,
+            'y_min': -4, 'y_max': 9, 'y_step': 1,
+            'curves': [{'kind': 'quadratic', 'a': 1, 'b': -3, 'c': -1, 'd': 3, 'label': 'f(x) = x³ - 3x² - x + 3'}],
+        }
+        norm = normalize_question_visual(raw)
+        self.assertEqual(norm['curves'][0]['kind'], 'cubic')
+        self.assertEqual(norm['y_step'], 2)
+        self.assertTrue(valid_visual(norm), diagnose_visual(norm))
+        q = {
+            'question_text': 'The graph shows the cubic polynomial f(x) = x³ - 3x² - x + 3. How many real roots?',
+            'options': {'A': '1', 'B': '2', 'C': '3', 'D': '4'},
+            'correct_answer': 'C',
+            'visual': norm,
+        }
+        self.assertEqual(diagnose_question_visual_coherence(q), [])
+        # Unpromoted quadratic for cubic stem fails coherence.
+        bad = {**norm, 'curves': [{**norm['curves'][0], 'kind': 'quadratic'}]}
+        self.assertIn('function_graph_curve_mismatch: expected cubic', diagnose_question_visual_coherence({**q, 'visual': bad}))
+
+    def test_number_line_inequality_shading_and_open_closed_normalization(self):
+        raw_single = {
+            'version': 1, 'type': 'number_line',
+            'start': -5, 'end': 5, 'step': 1, 'shading': 'right',
+            'points': [{'label': 'open', 'value': -2}],
+        }
+        norm_single = normalize_question_visual(raw_single)
+        self.assertEqual(norm_single['points'][0]['style'], 'open')
+        self.assertEqual(norm_single['points'][0]['label'], '')
+        self.assertTrue(valid_visual(norm_single), diagnose_visual(norm_single))
+
+        raw_between = {
+            'version': 1, 'type': 'number_line',
+            'start': -4, 'end': 3, 'step': 1, 'shading': 'between',
+            'points': [{'label': 'closed', 'value': -3}, {'label': 'open', 'value': 2}],
+        }
+        norm_between = normalize_question_visual(raw_between)
+        self.assertEqual([p['style'] for p in norm_between['points']], ['closed', 'open'])
+        self.assertTrue(valid_visual(norm_between), diagnose_visual(norm_between))
+
+    def test_b4_1x100_normalized_to_10x10_passes_each_bar_coherence(self):
+        raw = {'version': 1, 'type': 'shaded_grid', 'mode': 'fraction_bars', 'rows': 1, 'columns': 100, 'shaded_per_row': [60]}
+        norm = normalize_question_visual(raw)
+        q = {
+            'question_text': 'Each bar in the diagram represents 1 whole. If each bar is divided into 100 equal parts and 60 parts are shaded in total, what fraction of one whole bar is shaded?',
+            'options': {'A': r'$\frac{60}{100}$', 'B': r'$\frac{40}{100}$', 'C': r'$\frac{6}{100}$', 'D': r'$\frac{1}{60}$'},
+            'correct_answer': 'A',
+            'visual': norm,
+        }
+        self.assertEqual(diagnose_question_visual_coherence(q), [])
+        self.assertTrue(usable_question_visual(q, True))
 
     def test_enforce_policy_strips_dimensions_and_triangle_labels(self):
         unlabeled_policy = {'mode': 'unlabeled', 'allow_measurements': False, 'allow_labels': False}
@@ -256,12 +436,12 @@ class DiagnoseVisualUnitTests(TestCase):
             'type': 'function_graph',
             'x_unit': 'number',
             'x_min': 0,
-            'x_max': 360,
-            'x_step': 10,
+            'x_max': 1500,
+            'x_step': 100,
             'y_min': -2,
             'y_max': 2,
             'y_step': 1,
-            'curves': [{'kind': 'cubic'}],
+            'curves': [{'kind': 'quartic'}],
         }
         ok, errors = diagnose_visual(bad)
         self.assertFalse(ok)
@@ -492,6 +672,8 @@ class DiagnoseVisualUnitTests(TestCase):
             'correct_answer': 'B',
             'visual': {
                 'version': 1,
+                'type': 'triangle_diagram',
+                'variant': 'right',
                 'type': 'triangle_diagram',
                 'variant': 'right',
                 'sides': {'AB': '6 cm', 'BC': '4 cm'},
@@ -1752,17 +1934,17 @@ class ProductionMathVisualIntegrationTests(TestCase):
 
     @patch('ai_coach_questions.views.AIService.generate_chat_json')
     def test_non_math_subject_uses_single_legacy_call(self, mock_gen):
-        sci = CurriculumSubject.objects.create(name='Science')
+        social = CurriculumSubject.objects.create(name='Social Studies')
         b5 = CurriculumLevel.objects.create(name='Basic 5')
-        s_strand = CurriculumStrand.objects.create(subject=sci, level=b5, code='B5.1', name='Diversity')
-        s_sub = CurriculumSubStrand.objects.create(strand=s_strand, code='B5.1.1', name='Materials')
-        s_cs = CurriculumContentStandard.objects.create(sub_strand=s_sub, code='B5.1.1.1', description='Materials')
-        sci_ind = CurriculumIndicator.objects.create(content_standard=s_cs, code='B5.1.1.1.1', description='Classify materials')
+        s_strand = CurriculumStrand.objects.create(subject=social, level=b5, code='B5.1', name='Environment')
+        s_sub = CurriculumSubStrand.objects.create(strand=s_strand, code='B5.1.1', name='Mapping')
+        s_cs = CurriculumContentStandard.objects.create(sub_strand=s_sub, code='B5.1.1.1', description='Mapping')
+        social_ind = CurriculumIndicator.objects.create(content_standard=s_cs, code='B5.1.1.1.1', description='Read simple maps')
 
         mock_gen.return_value = ({'questions': [self._make_text_question(i) for i in range(5)]}, None, 'openrouter')
         res = self.client.post(
             self.url,
-            {'indicator': sci_ind.pk, 'quantity': 5, 'bloom_level': 3, 'difficulty_level': 'core', 'visual_mode': 'more'},
+            {'indicator': social_ind.pk, 'quantity': 5, 'bloom_level': 3, 'difficulty_level': 'core', 'visual_mode': 'more'},
             format='json',
         )
         self.assertEqual(res.status_code, 200, res.data)
@@ -1889,3 +2071,528 @@ class ShadedGridFractionBarsTests(TestCase):
             self.assertEqual(diagnose_question_visual_coherence(q), [])
             self.assertTrue(usable_question_visual(q, True))
         self.assertFalse(valid_visual({**visual, 'rows': 11}))
+
+
+class NumberStrandAuditFixesTests(TestCase):
+    def test_number_line_supports_decimals_large_bounds_and_off_tick_points(self):
+        cases = [
+            {'version': 1, 'type': 'number_line', 'start': 0, 'end': 1, 'step': 0.2, 'points': [{'label': 'A', 'value': 0.4}]},
+            {'version': 1, 'type': 'number_line', 'start': 0, 'end': 1, 'step': 0.25, 'points': [{'label': 'P', 'value': 0.25}]},
+            {'version': 1, 'type': 'number_line', 'start': 0, 'end': 1, 'step': 0.333, 'points': [{'label': 'x', 'value': 0.333}]},
+            {'version': 1, 'type': 'number_line', 'start': 0, 'end': 1, 'step': 0.125, 'points': [{'label': 'x', 'value': 0.25}]},
+            {'version': 1, 'type': 'number_line', 'start': 10000, 'end': 12000, 'step': 500, 'points': [{'label': '10,500', 'value': 10500}]},
+            {'version': 1, 'type': 'number_line', 'start': 10000, 'end': 50000, 'step': 5000, 'points': [{'label': 'A', 'value': 25000}]},
+            {'version': 1, 'type': 'number_line', 'start': -100, 'end': 0, 'step': 20, 'points': [{'label': 'After rise', 'value': -45}]},
+        ]
+        for visual in cases:
+            with self.subTest(visual=visual):
+                self.assertTrue(valid_visual(visual), diagnose_visual(visual))
+        # Too many ticks still rejected.
+        self.assertFalse(valid_visual({'version': 1, 'type': 'number_line', 'start': 1, 'end': 20, 'step': 1, 'points': []}))
+
+    def test_venn_diagram_normalize_strips_empty_region_strings(self):
+        raw = {
+            'version': 1,
+            'type': 'venn_diagram',
+            'sets': 2,
+            'universal_label': 'U',
+            'labels': ['Prime factors of 12', 'Prime factors of 18'],
+            'regions': {'a_only': '2, 2', 'ab': '2, 3', 'b_only': '3', 'outside': ''},
+            'shaded': ['ab'],
+        }
+        norm = normalize_question_visual(raw)
+        self.assertNotIn('outside', norm['regions'])
+        self.assertTrue(valid_visual(norm))
+
+    def test_table_allows_blank_place_value_cells(self):
+        visual = {
+            'version': 1,
+            'type': 'table',
+            'headers': ['Tens', 'Ones', 'Tenths', 'Hundredths'],
+            'rows': [['', '3', '7', '']],
+        }
+        self.assertTrue(valid_visual(visual))
+
+    def test_bar_chart_accepts_float_values(self):
+        visual = {
+            'version': 1,
+            'type': 'bar_chart',
+            'title': 'Fraction Values',
+            'value_label': 'Decimal',
+            'bars': [
+                {'label': 'A', 'value': 0.375},
+                {'label': 'B', 'value': 0.4},
+                {'label': 'C', 'value': 0.75},
+            ],
+        }
+        self.assertTrue(valid_visual(visual))
+
+    def test_shaded_grid_ratio_strips_1x100_normalize_and_equiv_fraction_bars(self):
+        self.assertTrue(valid_visual({'version': 1, 'type': 'shaded_grid', 'rows': 1, 'columns': 12, 'shaded': 8}))
+        self.assertTrue(valid_visual({'version': 1, 'type': 'shaded_grid', 'rows': 1, 'columns': 30, 'shaded': 18}))
+        self.assertFalse(valid_visual({'version': 1, 'type': 'shaded_grid', 'rows': 2, 'columns': 12, 'shaded': 8}))
+
+        norm_100 = normalize_question_visual({
+            'version': 1, 'type': 'shaded_grid', 'mode': 'fraction_bars', 'rows': 1, 'columns': 100, 'shaded_per_row': [30],
+        })
+        self.assertEqual((norm_100['rows'], norm_100['columns'], norm_100['shaded']), (10, 10, 30))
+        self.assertNotIn('mode', norm_100)
+        self.assertTrue(valid_visual(norm_100))
+
+        equiv_q = {
+            'question_text': 'Look at the two shaded fraction bars. Each bar represents 1 whole. If 2/4 is shaded in the first bar, which equivalent fraction is shaded in the second bar?',
+            'options': {'A': r'$\frac{1}{2}$', 'B': r'$\frac{3}{4}$', 'C': r'$\frac{4}{4}$', 'D': r'$\frac{1}{4}$'},
+            'correct_answer': 'A',
+            'visual': {'version': 1, 'type': 'shaded_grid', 'mode': 'fraction_bars', 'rows': 2, 'columns': 4, 'shaded_per_row': [2, 2]},
+        }
+        self.assertEqual(diagnose_question_visual_coherence(equiv_q), [])
+        self.assertTrue(usable_question_visual(equiv_q, True))
+
+        second_bar_q = {
+            'question_text': 'The diagram shows two fraction bars. What fraction of one whole bar is shaded in the second bar?',
+            'options': {'A': r'$\frac{1}{3}$', 'B': r'$\frac{2}{3}$', 'C': r'$\frac{3}{3}$', 'D': r'$\frac{1}{2}$'},
+            'correct_answer': 'B',
+            'visual': {'version': 1, 'type': 'shaded_grid', 'mode': 'fraction_bars', 'rows': 2, 'columns': 3, 'shaded_per_row': [1, 2]},
+        }
+        self.assertEqual(diagnose_question_visual_coherence(second_bar_q), [])
+        self.assertTrue(usable_question_visual(second_bar_q, True))
+
+    def test_function_graph_allows_proportional_rate_bounds(self):
+        visual = {
+            'version': 1,
+            'type': 'function_graph',
+            'x_unit': 'number',
+            'x_min': 0, 'x_max': 6, 'x_step': 1,
+            'y_min': 0, 'y_max': 360, 'y_step': 60,
+            'x_label': 'Time (h)',
+            'y_label': 'Distance (km)',
+            'curves': [{'kind': 'linear', 'a': 90, 'b': 0, 'label': 'y = 90x'}],
+            'points': [{'x': 2, 'y': 180, 'label': '(2, 180)'}],
+        }
+        self.assertTrue(valid_visual(visual), diagnose_visual(visual))
+
+    def test_labeling_policy_number_chart_allows_labels(self):
+        policy = determine_visual_labeling_policy(
+            ['Identify positions of numbers in number charts/lines using multiples of 500 between 1,000 and 10,000'],
+            class_level='Basic 4',
+            diagram_type='any',
+            strand_name='Number',
+            sub_strand_name='Counting, Representation and Cardinality',
+        )
+        self.assertEqual(policy['mode'], 'measurements')
+        self.assertTrue(policy['allow_measurements'])
+
+    def test_pass2_normalizer_tables_coords_and_place_value(self):
+        # shaded array normalized to fraction_bars
+        sh_norm = normalize_question_visual({'version': 1, 'type': 'shaded_grid', 'rows': 2, 'columns': 3, 'shaded': [2, 1]})
+        self.assertEqual(sh_norm['mode'], 'fraction_bars')
+        self.assertEqual(sh_norm['shaded_per_row'], [2, 1])
+        self.assertEqual(sh_norm['shaded'], 3)
+        self.assertTrue(valid_visual(sh_norm))
+
+        # number_line fraction strings + dense step auto-coarsening
+        nl_frac = normalize_question_visual({
+            'version': 1, 'type': 'number_line', 'start': 0, 'end': 1, 'step': '1/3',
+            'points': [{'label': 'A', 'value': '1/3'}, {'label': 'B', 'value': '2/3'}],
+        })
+        self.assertAlmostEqual(nl_frac['step'], 1 / 3, places=5)
+        self.assertTrue(valid_visual(nl_frac), diagnose_visual(nl_frac))
+
+        nl_dense1 = normalize_question_visual({'version': 1, 'type': 'number_line', 'start': -10, 'end': 10, 'step': 1, 'points': [{'label': 'Start', 'value': 3}]})
+        self.assertEqual(nl_dense1['step'], 2)
+        self.assertTrue(valid_visual(nl_dense1), diagnose_visual(nl_dense1))
+
+        nl_dense2 = normalize_question_visual({'version': 1, 'type': 'number_line', 'start': -80, 'end': 60, 'step': 10, 'points': [{'label': 'Start', 'value': 0}]})
+        self.assertEqual(nl_dense2['step'], 20)
+        self.assertTrue(valid_visual(nl_dense2), diagnose_visual(nl_dense2))
+
+        # Headerless 10-column number-chart table
+        chart_table = {
+            'version': 1,
+            'type': 'table',
+            'headers': [''] * 10,
+            'rows': [[str(i + r * 10) for i in range(1, 11)] for r in range(3)],
+        }
+        self.assertTrue(valid_visual(chart_table), diagnose_visual(chart_table))
+
+        # coordinate_graph wide proportional bounds + trig rejection guard
+        coord_wide = {
+            'version': 1, 'type': 'coordinate_graph',
+            'x_min': 0, 'x_max': 5, 'y_min': 0, 'y_max': 250, 'step': 1,
+            'points': [{'x': 0, 'y': 0, 'label': '(0,0)'}, {'x': 4, 'y': 200, 'label': '(4,200)'}],
+            'lines': [{'x1': 0, 'y1': 0, 'x2': 5, 'y2': 250, 'label': 'y = 50x'}],
+        }
+        self.assertTrue(valid_visual(coord_wide), diagnose_visual(coord_wide))
+        trig_coord_q = {
+            'question_text': r'Sketch $y = \sin\theta$ on the coordinate plane.',
+            'options': {'A': '1', 'B': '2', 'C': '3', 'D': '4'},
+            'correct_answer': 'A',
+            'visual': coord_wide,
+        }
+        self.assertIn('use_function_graph_for_trig', diagnose_question_visual_coherence(trig_coord_q))
+
+        # Place-value decimal question passes coherence
+        pv_q = {
+            'question_text': 'The shaded part of the grid represents a decimal. What is the value of the digit in the tenths place?',
+            'options': {'A': '0.7', 'B': '0.03', 'C': '7', 'D': '3'},
+            'correct_answer': 'A',
+            'visual': {'version': 1, 'type': 'shaded_grid', 'rows': 10, 'columns': 10, 'shaded': 73},
+        }
+        self.assertEqual(diagnose_question_visual_coherence(pv_q), [])
+
+    @patch('ai_coach_questions.views.AIService.generate_chat_json')
+    @override_settings(
+        ALLOWED_HOSTS=['testserver', 'localhost', '127.0.0.1'],
+        PUBLIC_AI_LESSON_PLAN_THROTTLING_ENABLED=False,
+        LEARNER_QUESTION_VISUALS_ENABLED=True,
+    )
+    def test_math_diagram_view_normalizes_venn_and_1x100_grid(self, mock_gen):
+        mock_gen.return_value = (
+            {
+                'questions': [
+                    {
+                        'question_text': 'Use the Venn diagram to find the HCF of 12 and 18.',
+                        'options': {'A': '2', 'B': '3', 'C': '6', 'D': '12'},
+                        'correct_answer': 'C',
+                        'explanation': 'The common factors multiply to 6.',
+                        'difficulty': 'core',
+                        'visual': {
+                            'version': 1,
+                            'type': 'venn_diagram',
+                            'sets': 2,
+                            'universal_label': 'U',
+                            'labels': ['12', '18'],
+                            'regions': {'a_only': '2', 'ab': '2, 3', 'b_only': '3', 'outside': ''},
+                        },
+                    },
+                    {
+                        'question_text': 'What percentage of the model is shaded?',
+                        'options': {'A': '30%', 'B': '40%', 'C': '60%', 'D': '70%'},
+                        'correct_answer': 'A',
+                        'explanation': '30 out of 100 parts are shaded.',
+                        'difficulty': 'core',
+                        'visual': {
+                            'version': 1,
+                            'type': 'shaded_grid',
+                            'mode': 'fraction_bars',
+                            'rows': 1,
+                            'columns': 100,
+                            'shaded_per_row': [30],
+                        },
+                    },
+                ]
+            },
+            None,
+            'openrouter',
+        )
+        client = APIClient()
+        res = client.post(
+            '/api/ai-coach/question-generator/public/math-diagrams/generate/',
+            {'topic': 'Fractions and HCF', 'class_level': 'Basic 6', 'quantity': 2, 'bloom_level': 3, 'difficulty_level': 'core'},
+            format='json',
+        )
+        self.assertEqual(res.status_code, 200, res.data)
+        items = res.data['diagnostics']['raw_items']
+        self.assertEqual([it['visual_status'] for it in items], ['valid', 'valid'])
+        self.assertNotIn('outside', items[0]['visual']['regions'])
+        self.assertEqual((items[1]['visual']['rows'], items[1]['visual']['columns'], items[1]['visual']['shaded']), (10, 10, 30))
+
+
+class AlgebraStrandUpgradesTests(TestCase):
+    def test_coordinate_graph_clips_out_of_bounds_line_and_accepts_half_step(self):
+        raw = {
+            'version': 1, 'type': 'coordinate_graph',
+            'x_min': -1, 'x_max': 5, 'y_min': -1, 'y_max': 7, 'step': 0.5,
+            'points': [{'x': 1, 'y': 2, 'label': 'A'}, {'x': 3, 'y': 6, 'label': 'B'}],
+            'lines': [{'x1': 0, 'y1': 0, 'x2': 4, 'y2': 8, 'label': 'y = 2x'}],
+            'show_slope_triangle': True,
+        }
+        norm = normalize_question_visual(raw)
+        self.assertEqual(norm['lines'][0]['x2'], 3.5)
+        self.assertEqual(norm['lines'][0]['y2'], 7)
+        self.assertTrue(valid_visual(norm), diagnose_visual(norm))
+
+    def test_coordinate_graph_inequalities_and_missing_shading_coherence(self):
+        with_ineq = {
+            'version': 1, 'type': 'coordinate_graph',
+            'x_min': -2, 'x_max': 6, 'y_min': -2, 'y_max': 6, 'step': 1,
+            'lines': [{'x1': 0, 'y1': -1, 'x2': 3, 'y2': 5, 'label': 'y = 2x - 1'}],
+            'inequalities': [{'a': -2, 'b': 1, 'op': '>=', 'c': -1}, {'a': 1, 'b': 1, 'op': '<=', 'c': 4}],
+        }
+        self.assertTrue(valid_visual(with_ineq), diagnose_visual(with_ineq))
+        q_shaded = {
+            'question_text': 'Which point lies in the shaded region shown?',
+            'options': {'A': '(1,1)', 'B': '(2,1)', 'C': '(0,4)', 'D': '(5,5)'},
+            'correct_answer': 'A',
+            'visual': with_ineq,
+        }
+        self.assertEqual(diagnose_question_visual_coherence(q_shaded), [])
+        no_shading = {k: v for k, v in with_ineq.items() if k != 'inequalities'}
+        self.assertIn(
+            'coordinate_graph_missing_shaded_region',
+            diagnose_question_visual_coherence({**q_shaded, 'visual': no_shading}),
+        )
+
+    def test_function_graph_cubic_promotion_and_y_step_coarsening(self):
+        raw = {
+            'version': 1, 'type': 'function_graph', 'x_unit': 'number',
+            'x_min': -2, 'x_max': 4, 'x_step': 1,
+            'y_min': -4, 'y_max': 9, 'y_step': 1,
+            'curves': [{'kind': 'quadratic', 'a': 1, 'b': -3, 'c': -1, 'd': 3, 'label': 'f(x) = x³ - 3x² - x + 3'}],
+        }
+        norm = normalize_question_visual(raw)
+        self.assertEqual(norm['curves'][0]['kind'], 'cubic')
+        self.assertEqual(norm['y_step'], 2)
+        self.assertTrue(valid_visual(norm), diagnose_visual(norm))
+        q = {
+            'question_text': 'The graph shows the cubic polynomial f(x) = x³ - 3x² - x + 3. How many real roots?',
+            'options': {'A': '1', 'B': '2', 'C': '3', 'D': '4'},
+            'correct_answer': 'C',
+            'visual': norm,
+        }
+        self.assertEqual(diagnose_question_visual_coherence(q), [])
+        # Unpromoted quadratic for cubic stem fails coherence.
+        bad = {**norm, 'curves': [{**norm['curves'][0], 'kind': 'quadratic'}]}
+        self.assertIn('function_graph_curve_mismatch: expected cubic', diagnose_question_visual_coherence({**q, 'visual': bad}))
+
+    def test_number_line_inequality_shading_and_open_closed_normalization(self):
+        raw_single = {
+            'version': 1, 'type': 'number_line',
+            'start': -5, 'end': 5, 'step': 1, 'shading': 'right',
+            'points': [{'label': 'open', 'value': -2}],
+        }
+        norm_single = normalize_question_visual(raw_single)
+        self.assertEqual(norm_single['points'][0]['style'], 'open')
+        self.assertEqual(norm_single['points'][0]['label'], '')
+        self.assertTrue(valid_visual(norm_single), diagnose_visual(norm_single))
+
+        raw_between = {
+            'version': 1, 'type': 'number_line',
+            'start': -4, 'end': 3, 'step': 1, 'shading': 'between',
+            'points': [{'label': 'closed', 'value': -3}, {'label': 'open', 'value': 2}],
+        }
+        norm_between = normalize_question_visual(raw_between)
+        self.assertEqual([p['style'] for p in norm_between['points']], ['closed', 'open'])
+        self.assertTrue(valid_visual(norm_between), diagnose_visual(norm_between))
+
+    def test_b4_1x100_normalized_to_10x10_passes_each_bar_coherence(self):
+        raw = {'version': 1, 'type': 'shaded_grid', 'mode': 'fraction_bars', 'rows': 1, 'columns': 100, 'shaded_per_row': [60]}
+        norm = normalize_question_visual(raw)
+        q = {
+            'question_text': 'Each bar in the diagram represents 1 whole. If each bar is divided into 100 equal parts and 60 parts are shaded in total, what fraction of one whole bar is shaded?',
+            'options': {'A': r'$\frac{60}{100}$', 'B': r'$\frac{40}{100}$', 'C': r'$\frac{6}{100}$', 'D': r'$\frac{1}{60}$'},
+            'correct_answer': 'A',
+            'visual': norm,
+        }
+        self.assertEqual(diagnose_question_visual_coherence(q), [])
+        self.assertTrue(usable_question_visual(q, True))
+
+
+
+
+class DataStrandUpgradesTests(TestCase):
+    def test_grouped_bar_chart_validation_and_coherence(self):
+        grouped = {
+            'version': 1,
+            'type': 'bar_chart',
+            'title': 'Books Read',
+            'value_label': 'Books',
+            'legend': ['Boys', 'Girls'],
+            'bars': [
+                {'label': 'Mon', 'value': 12, 'group': 'Boys'},
+                {'label': 'Mon', 'value': 15, 'group': 'Girls'},
+                {'label': 'Tue', 'value': 15, 'group': 'Boys'},
+                {'label': 'Tue', 'value': 10, 'group': 'Girls'},
+            ],
+        }
+        self.assertTrue(valid_visual(grouped), diagnose_visual(grouped))
+        q = {
+            'question_text': 'Which day had the highest number of books read by girls?',
+            'options': {'A': 'Mon', 'B': 'Tue', 'C': 'Wed', 'D': 'Thu'},
+            'correct_answer': 'A',
+            'visual': grouped,
+        }
+        self.assertEqual(diagnose_question_visual_coherence(q), [])
+
+        dup_pair = {
+            **grouped,
+            'bars': [
+                {'label': 'Mon', 'value': 12, 'group': 'Boys'},
+                {'label': 'Mon', 'value': 15, 'group': 'Boys'},
+            ],
+        }
+        ok, errs = diagnose_visual(dup_pair)
+        self.assertFalse(ok)
+        self.assertIn('duplicate_bar_labels', errs)
+
+        ungrouped_dup = {
+            'version': 1,
+            'type': 'bar_chart',
+            'title': 'Scores',
+            'value_label': 'Count',
+            'bars': [
+                {'label': 'Mon', 'value': 5},
+                {'label': 'Mon', 'value': 8},
+            ],
+        }
+        ok2, errs2 = diagnose_visual(ungrouped_dup)
+        self.assertFalse(ok2)
+        self.assertIn('duplicate_bar_labels', errs2)
+
+    def test_coordinate_graph_scatter_plot_and_inequalities_strip_polygon(self):
+        scatter = {
+            'version': 1,
+            'type': 'coordinate_graph',
+            'title': 'Income vs Savings',
+            'x_label': 'Income (GH¢)',
+            'y_label': 'Savings (GH¢)',
+            'x_min': 0,
+            'x_max': 20000,
+            'y_min': 0,
+            'y_max': 12000,
+            'step': 1000,
+            'points': [{'x': i * 1500, 'y': i * 800, 'label': f'P{i}'} for i in range(1, 13)],
+        }
+        self.assertTrue(valid_visual(scatter), diagnose_visual(scatter))
+
+        with_both = {
+            'version': 1,
+            'type': 'coordinate_graph',
+            'x_min': 0,
+            'x_max': 6,
+            'y_min': 0,
+            'y_max': 6,
+            'step': 1,
+            'inequalities': [{'a': 1, 'b': 1, 'op': '<=' , 'c': 5}],
+            'shaded_polygon': [{'x': 0, 'y': 0}, {'x': 10, 'y': 0}, {'x': 0, 'y': 10}],
+        }
+        norm = normalize_question_visual(with_both)
+        self.assertNotIn('shaded_polygon', norm)
+        self.assertTrue(valid_visual(norm), diagnose_visual(norm))
+
+    def test_table_12_rows_footnote_coercion_and_emoji_guard(self):
+        raw = {
+            'version': 1,
+            'type': 'table',
+            'title': 'Eggs Collected',
+            'footnote': 'Key: each * represents 5 eggs.',
+            'headers': ['Day', 'Count'],
+            'rows': [[f'Day {i}', i * 2] for i in range(1, 13)],
+        }
+        norm = normalize_question_visual(raw)
+        self.assertTrue(valid_visual(norm), diagnose_visual(norm))
+        self.assertEqual(norm['rows'][0][1], '2')
+
+        too_many = {**norm, 'rows': norm['rows'] + [['Day 13', '26']]}
+        self.assertFalse(valid_visual(too_many))
+
+        emoji_table = {
+            'version': 1,
+            'type': 'table',
+            'headers': ['Item', 'Pictograph'],
+            'rows': [['Eggs', '🥚🥚🥚']],
+            'footnote': 'Each 🥚 = 5 eggs',
+        }
+        self.assertIn(
+            'table_contains_emoji',
+            diagnose_question_visual_coherence({'question_text': 'How many eggs?', 'visual': emoji_table}),
+        )
+
+    def test_pie_chart_normalizes_single_unknown_value(self):
+        raw_deg = {
+            'version': 1,
+            'type': 'pie_chart',
+            'title': 'Transport',
+            'slices': [
+                {'label': 'Bus', 'value': 150, 'display': '150°'},
+                {'label': 'Walk', 'value': 120, 'display': '120°'},
+                {'label': 'School', 'value': 'x'},
+            ],
+        }
+        norm_deg = normalize_question_visual(raw_deg)
+        self.assertTrue(valid_visual(norm_deg), diagnose_visual(norm_deg))
+        self.assertEqual(norm_deg['slices'][2]['value'], 90)
+        self.assertEqual(norm_deg['slices'][2]['display'], 'x')
+
+        raw_pct = {
+            'version': 1,
+            'type': 'pie_chart',
+            'title': 'Budget',
+            'slices': [
+                {'label': 'Food', 'value': 45, 'display': '45%'},
+                {'label': 'Rent', 'value': 30, 'display': '30%'},
+                {'label': 'Other', 'value': 'x'},
+            ],
+        }
+        norm_pct = normalize_question_visual(raw_pct)
+        self.assertTrue(valid_visual(norm_pct), diagnose_visual(norm_pct))
+        self.assertEqual(norm_pct['slices'][2]['value'], 25)
+        self.assertEqual(norm_pct['slices'][2]['display'], 'x')
+
+
+class CalculusSafetyFixesTests(TestCase):
+    def test_reciprocal_exp_open_holes_and_line_graph_12(self):
+        recip = {
+            'version': 1, 'type': 'function_graph', 'x_unit': 'number',
+            'x_min': 0, 'x_max': 6, 'x_step': 1, 'y_min': -5, 'y_max': 5, 'y_step': 1,
+            'curves': [{'kind': 'reciprocal', 'a': 1, 'b': 1, 'c': -3, 'd': 0, 'label': 'y = 1/(x-3)'}],
+        }
+        self.assertTrue(valid_visual(recip), diagnose_visual(recip))
+        bad_recip = {**recip, 'curves': [{**recip['curves'][0], 'b': 0}]}
+        ok, errs = diagnose_visual(bad_recip)
+        self.assertFalse(ok)
+        self.assertIn('curve_0_reciprocal_b_zero', errs)
+
+        exp_v = {
+            'version': 1, 'type': 'function_graph', 'x_unit': 'number',
+            'x_min': -2, 'x_max': 2, 'x_step': 1, 'y_min': -1, 'y_max': 8, 'y_step': 1,
+            'curves': [{'kind': 'exp', 'a': 1, 'b': 1, 'c': 0, 'd': 0, 'label': 'y = e^x'}],
+            'points': [{'x': 0, 'y': 1, 'label': 'open'}, {'x': 1, 'y': 2, 'style': 'closed', 'label': ''}],
+        }
+        norm_exp = normalize_question_visual(exp_v)
+        self.assertEqual(norm_exp['points'][0]['style'], 'open')
+        self.assertNotIn('label', norm_exp['points'][0])
+        self.assertNotIn('label', norm_exp['points'][1])
+        self.assertTrue(valid_visual(norm_exp), diagnose_visual(norm_exp))
+
+        # Coherence guards
+        fake_sin = {
+            'version': 1, 'type': 'function_graph', 'x_unit': 'radians',
+            'x_min': -2, 'x_max': 2, 'x_step': 1, 'y_min': -1, 'y_max': 2, 'y_step': 1,
+            'curves': [{'kind': 'sin', 'a': 1, 'b': 1, 'c': 0, 'd': 0}],
+        }
+        self.assertIn(
+            'function_graph_unsupported_sinc',
+            diagnose_question_visual_coherence({
+                'question_text': r'Find $\lim_{x \to 0} \frac{\sin x}{x}$ from the graph.',
+                'visual': fake_sin,
+            }),
+        )
+        fake_lin = {
+            'version': 1, 'type': 'function_graph', 'x_unit': 'number',
+            'x_min': 0, 'x_max': 6, 'x_step': 1, 'y_min': -5, 'y_max': 5, 'y_step': 1,
+            'curves': [{'kind': 'linear', 'a': 1, 'b': -3}],
+        }
+        self.assertIn(
+            'function_graph_curve_mismatch: expected reciprocal',
+            diagnose_question_visual_coherence({
+                'question_text': r'Use the graph of $f(x) = \frac{1}{x - 3}$ to find the limit.',
+                'visual': fake_lin,
+            }),
+        )
+        self.assertIn(
+            'function_graph_curve_mismatch: expected exp',
+            diagnose_question_visual_coherence({
+                'question_text': 'Find the area between $y = e^x$ and $y = x + 1$.',
+                'visual': fake_lin,
+            }),
+        )
+
+        # line_graph 12 points accepted, 13 rejected
+        line12 = {
+            'version': 1, 'type': 'line_graph', 'title': 'Monthly Sales',
+            'x_label': 'Month', 'y_label': 'Sales',
+            'points': [{'x': str(i), 'y': i * 10} for i in range(1, 13)],
+        }
+        self.assertTrue(valid_visual(line12), diagnose_visual(line12))
+        self.assertFalse(valid_visual({**line12, 'points': line12['points'] + [{'x': '13', 'y': 130}]}))

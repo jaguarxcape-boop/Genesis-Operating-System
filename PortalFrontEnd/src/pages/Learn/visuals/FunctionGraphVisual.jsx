@@ -19,6 +19,19 @@ function evalCurve(curve, x, xUnit) {
     if (Math.abs(Math.cos(rad)) < 1e-3) return null;
     return a * Math.tan(rad) + d;
   }
+  if (kind === 'reciprocal') {
+    const denom = b * x + c;
+    if (Math.abs(denom) < 1e-3) return null;
+    return a / denom + d;
+  }
+  if (kind === 'exp') {
+    const exponent = b * x + c;
+    if (exponent > 30) return null;
+    return a * Math.exp(exponent) + d;
+  }
+  if (kind === 'cubic') {
+    return a * x * x * x + b * x * x + c * x + d;
+  }
   if (kind === 'quadratic') {
     return a * x * x + b * x + c;
   }
@@ -77,12 +90,27 @@ function formatXTick(val, xUnit) {
   return String(Math.round(val * 100) / 100);
 }
 
-function computeTanAsymptotes(curves, xMin, xMax, xUnit) {
+function computeAutoAsymptotes(curves, xMin, xMax, xUnit) {
   const results = [];
   const halfPeriod = xUnit === 'degrees' ? 90 : Math.PI / 2;
   const period = xUnit === 'degrees' ? 180 : Math.PI;
 
   for (const curve of curves) {
+    if (curve.kind === 'reciprocal') {
+      const b = curve.b ?? 1;
+      const c = curve.c ?? 0;
+      if (Math.abs(b) >= 1e-6) {
+        const xAsym = -c / b;
+        if (xAsym >= xMin - 1e-6 && xAsym <= xMax + 1e-6) {
+          const clamped = Math.min(xMax, Math.max(xMin, xAsym));
+          if (!results.some((existing) => Math.abs(existing - clamped) < 1e-4)) {
+            results.push(clamped);
+          }
+        }
+      }
+      if (results.length >= 8) return results;
+      continue;
+    }
     if (curve.kind !== 'tan') continue;
     const b = curve.b ?? 1;
     const c = curve.c ?? 0;
@@ -123,11 +151,11 @@ export default function FunctionGraphVisual({ visual }) {
   } = visual;
 
   const width = 420;
-  const height = 270;
-  const padL = 44;
-  const padR = 26;
+  const height = 290;
+  const padL = 52;
+  const padR = 28;
   const padT = 24;
-  const padB = 40;
+  const padB = 54;
   const plotW = width - padL - padR;
   const plotH = height - padT - padB;
   const yRange = yMax - yMin;
@@ -144,7 +172,7 @@ export default function FunctionGraphVisual({ visual }) {
   const axisY = hasXAxis ? toY(0) : height - padB;
 
   const asymptoteValues = showAsymptotes
-    ? explicitAsymptotes ?? computeTanAsymptotes(curves, xMin, xMax, xUnit)
+    ? explicitAsymptotes ?? computeAutoAsymptotes(curves, xMin, xMax, xUnit)
     : [];
 
   const curvePaths = curves.map((curve, idx) => {
@@ -157,7 +185,7 @@ export default function FunctionGraphVisual({ visual }) {
       const y = evalCurve(curve, x, xUnit);
       const outOfBounds = y == null || !Number.isFinite(y) || y > yMax + yRange * 2.5 || y < yMin - yRange * 2.5;
       const asymptoteJump =
-        curve.kind === 'tan' &&
+        (curve.kind === 'tan' || curve.kind === 'reciprocal') &&
         prevY != null &&
         y != null &&
         prevY * y < 0 &&
@@ -211,8 +239,16 @@ export default function FunctionGraphVisual({ visual }) {
         {/* Axes */}
         <line x1={padL - 4} y1={axisY} x2={width - padR + 8} y2={axisY} className="qv-axis" />
         <line x1={axisX} y1={height - padB + 4} x2={axisX} y2={padT - 8} className="qv-axis" />
-        <text x={width - padR + 12} y={axisY + 4} className="qv-axis-name">{xLabel}</text>
-        <text x={axisX} y={padT - 12} textAnchor="middle" className="qv-axis-name">{yLabel}</text>
+        {String(xLabel).trim().length <= 2 ? (
+          <text x={width - padR + 10} y={axisY + 4} className="qv-axis-name">{xLabel}</text>
+        ) : (
+          <text x={padL + plotW / 2} y={height - 8} textAnchor="middle" className="qv-axis-name">{xLabel}</text>
+        )}
+        {axisX <= padL + 16 && String(yLabel).trim().length > 2 ? (
+          <text x={padL - 6} y={padT - 12} textAnchor="start" className="qv-axis-name">{yLabel}</text>
+        ) : (
+          <text x={axisX} y={padT - 12} textAnchor="middle" className="qv-axis-name">{yLabel}</text>
+        )}
 
         {/* Tick labels */}
         {xTicks.map((v) =>
@@ -264,7 +300,12 @@ export default function FunctionGraphVisual({ visual }) {
         {/* Optional highlighted points */}
         {points.map((pt, idx) => (
           <g key={`pt-${idx}`}>
-            <circle cx={toX(pt.x)} cy={toY(pt.y)} r="4" className="qv-point" />
+            <circle
+              cx={toX(pt.x)}
+              cy={toY(pt.y)}
+              r={pt.style === 'open' ? '4.5' : '4'}
+              className={pt.style === 'open' ? 'qv-point-open' : 'qv-point'}
+            />
             {pt.label && (
               <text
                 x={toX(pt.x) + 6}

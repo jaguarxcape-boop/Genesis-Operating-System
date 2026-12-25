@@ -29,7 +29,13 @@
                     "Identify and separate mixtures such as sand and sugar mixture, sugar and salt mixture and solutions such as salt solution, sugar solution, fruit juice, vinegar solution based on their physical properties.",
                     "Identify a suspension as a type of mixture e.g. mixture of groundnut paste and water in a glass.",
                     "Differentiate between a colloid and a suspension and show the colloidal effect."
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "table"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Types of mixtures and their characteristics table."
                 },
                 {
                   "code": "B8.1.1.1.2",
@@ -41,7 +47,11 @@
                   ],
                   "exemplars": [
                     "Perform activities such as distilling, filtering, sieving and others to separate different kinds of mixtures and present a report on your findings using drawing and written work."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 3: separation_apparatus] Separation apparatus (filtration, simple distillation, separating funnel, chromatography)."
                 }
               ]
             },
@@ -62,7 +72,11 @@
                     "State the electrical charges on the sub - atomic particles.",
                     "Describe the differences between the atomic number and the mass number of elements.",
                     "Determine the number of protons, neutrons and electrons in an atom."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 2: atom_bohr_diagram] Sub-atomic particles (protons, neutrons in nucleus; electrons in shells) — BECE staple."
                 },
                 {
                   "code": "B8.1.1.2.2",
@@ -77,7 +91,11 @@
                     "Draw the distribution of electrons (electron configuration) in the atoms.",
                     "Explain the formation of ions.",
                     "Describe a molecule as a combination of atoms."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 2: atom_bohr_diagram] Arrangement of elements by proton number / electron shell configuration (first 20 elements)."
                 }
               ]
             }
@@ -103,7 +121,11 @@
                     "Compare and contrast prokaryotic and eukaryotic cells.",
                     "Create a table to show a chart or a slideshow depicting images labels of the types of cells. Identify their differences and similarities after observation.",
                     "Draw and label a prokaryotic cell and a eukaryotic cell and make presentation on what is observed."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 3: prokaryote_eukaryote] Comparing prokaryotic vs eukaryotic cell structures."
                 },
                 {
                   "code": "B8.1.2.1.2",
@@ -114,7 +136,11 @@
                   "exemplars": [
                     "Observe and list examples of organisms; plants and animals as prokaryotic or eukaryotic based on each cell type.",
                     "Explain the impact of prokaryotes and eukaryotes on humans health and devise safety measures to protect them."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -147,7 +173,11 @@
                     "Produce a flow chart to trace the process of the carbon cycle nature.",
                     "Explain the process of the carbon cycle depicting processes such a) Photosynthesis b) Respiration c) Burning d) Decay.",
                     "Compile information on the carbon cycle and give reasons why it is a repeated pattern e.g. it is because the carbon is circulated continuously in the environment."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 2: cycle_diagram] Process of the carbon cycle (photosynthesis, respiration, combustion, decomposition)."
                 },
                 {
                   "code": "B8.2.1.1.2",
@@ -161,7 +191,11 @@
                     "Describe the role of the carbon cycle in maintaining balance in composition of air in the environment. E.g. plants absorb carbon in the form of Carbon (IV) Oxide from the air for photosynthesis and oxygen is produced for respiration in return, respiration gives out carbon in the form of Carbon Oxide. Note : Discuss photosynthesis and respiration in plants as part of carbon cycle .",
                     "Explain the effect of the carbon cycle on food chains, using diagrams.",
                     "Describe the relationship between greenhouse gases and the carbon cycle."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -186,7 +220,11 @@
                   "exemplars": [
                     "Observe and draw the different stages of the life cycle of the Anopheles mosquito e.g. by breeding the mosquito in a glass jar.",
                     "Describe the economic importance of the Anopheles mosquito."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 2: cycle_diagram] Life cycle of the Anopheles mosquito (Egg -> Larva -> Pupa -> Adult)."
                 },
                 {
                   "code": "B8.2.2.1.2",
@@ -199,7 +237,11 @@
                   "exemplars": [
                     "Discuss the impact of the female Anopheles mosquito as a vector plasmodium on humans.",
                     "Generate solutions to control malaria in Ghana."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -225,7 +267,11 @@
                     "Observe and discuss different seed beds for planting different crops.",
                     "List and compare the differences and similarities among seed beds the community.",
                     "Match the types of seed beds with the types and stages of crops planted in your community."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B8.2.3.1.2",
@@ -237,7 +283,11 @@
                   "exemplars": [
                     "Observe and discuss the practice of planting different crops in different seed beds.",
                     "Select different plant parts, (seeds, seedlings, cuttings, leaves, roots) and plant them in different seed beds."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             },
@@ -257,7 +307,14 @@
                     "Measure the heights, sizes, number of flowers, and number of fruits of plants grown in different seed beds.",
                     "Discuss the differences and similarities in the heights, sizes, number flowers and fruits of plants grown in different seed beds using tables and graphs.",
                     "Write and give presentations on the reasons for differences in the heights, sizes, number of flowers and fruits of plants grown in different seed beds."
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "table",
+                    "bar_chart"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Comparing height, size, flowering measurements of crops across seed beds."
                 }
               ]
             }
@@ -283,7 +340,11 @@
                     "Match the different types of feed with different types of animals.",
                     "Discuss the types of nutrients and their sources in the different of animal feed.",
                     "Select and discuss appropriate feed for animal based on the proportions of nutrients indicated on the package or labels."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             },
@@ -302,7 +363,11 @@
                   "exemplars": [
                     "List and discuss the usefulness of water and feed for the growth reproduction of animals.",
                     "Predict what will happen to animals who are not provided with adequate water. INDICATOR AND EXEMPLARS"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -333,7 +398,11 @@
                   "exemplars": [
                     "Label parts, such as crown, neck, and root of a mammalian tooth.",
                     "Explain the functions of each part of the mammalian tooth of humans."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 3: mammalian_tooth] Parts of a mammalian tooth (enamel, dentine, pulp, gum, root) — BECE staple."
                 },
                 {
                   "code": "B8.3.1.1.2",
@@ -346,7 +415,11 @@
                   "exemplars": [
                     "Discuss the functions of the different types of human teeth.",
                     "Draw the different types of teeth. INDICATOR AND EXEMPLARS"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 3: tooth_types] Types and functions of teeth (incisor, canine, premolar, molar)."
                 },
                 {
                   "code": "B8.3.1.1.3",
@@ -359,7 +432,11 @@
                   "exemplars": [
                     "Describe the causes of tooth decay, gum diseases and formation plaque and the proper way of preventing tooth decay.",
                     "Demonstrate proper ways of cleaning the teeth."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -387,7 +464,11 @@
                     "Discuss the p r ope r ties that a r e peculiar to each of the planet: Saturn, Uranus, and Neptune.",
                     "Sea r ch and explain w h y the r e is no li f e on J upite r , Saturn, Ura n us, Neptune.",
                     "Construct a model of the outer solar system (Jupiter, Saturn, Uranus, and Neptune ) and display it for discussion."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 2: solar_system_diagram] Outer planets (Jupiter, Saturn, Uranus, Neptune) order & properties table."
                 }
               ]
             }
@@ -413,7 +494,11 @@
                     "Discuss how life on earth will be like without the sun.",
                     "Explain the terms: producer, primary consumer, secondary consumer, food chain and food web as applied in energy transfer in an ecosystem.",
                     "Illustrate with diagrams how energy from the sun flows through food chain and food web in an ecosystem."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 2: food_web_pyramid] Feeding relationships (food chains & food webs) within an ecosystem."
                 }
               ]
             }
@@ -438,7 +523,11 @@
                   "exemplars": [
                     "Describe the types of crops, animals and land combinations in different farming systems in your community.",
                     "Discuss the advantages and disadvantages of each farming system identified."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B8.3.4.1.2",
@@ -451,7 +540,11 @@
                   "exemplars": [
                     "Explain how the different components of farming systems contribute to each other.",
                     "Discuss and write down the contributions of crops and animals towards the sustainability of each farming system."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -483,7 +576,13 @@
                     "Describe how energy is converted from one form to another. B8/JH S2 .4.1.1.2 Discuss the importance of conversion of energy.",
                     "Explain the processes that a dammed river goes through to produce electricity.",
                     "Describe how to harness natural forms of energy into other forms."
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "sequence"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Energy conversion sequence diagrams."
                 }
               ]
             },
@@ -503,7 +602,11 @@
                     "Explain renewable and non - renewable sources of energy.",
                     "Identify the various sources of renewable and non - renewable forms of energy and classify them e.g. wind, coal, hydro, crude oil, natural solar and biogas.",
                     "Describe how to produce energy from a renewable source."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B8.4.1.2.2",
@@ -514,7 +617,11 @@
                   "exemplars": [
                     "Research about information on the stages involved in managing renewable energy sources.",
                     "Create a table to describe challenges associated with the management of different sources of renewable energy."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             },
@@ -533,7 +640,11 @@
                   "exemplars": [
                     "Create a table to show the distinguishing features of temperature heat.",
                     "Discuss the relationship between temperature and heat."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -558,7 +669,13 @@
                   "exemplars": [
                     "Identify different stages of electricity transmission.",
                     "Draw a flow chart to show the stages of electricity transmission the point of generation to the point of consumption."
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "sequence"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Electricity transmission chain (Power plant -> Step-up -> Grid -> Step-down -> Home)."
                 }
               ]
             },
@@ -575,7 +692,11 @@
                   "exemplars": [
                     "Research information about capacitors in electronic circuits and explain their functions when connected with direct current (DC).",
                     "Describe the charging and discharging actions of a capacitor and explain the role of LEDs, diodes and resistors in an electronic"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 2: circuit_diagram] Charging and discharging a capacitor in a DC circuit (RC circuit + V-t curve)."
                 }
               ]
             }
@@ -601,7 +722,11 @@
                     "Classify the importance of energy conversion and energy conservation in daily life.",
                     "Search from multimedia sources, books, internet for information the impact of energy.",
                     "Conversion and conservation in their environment, and make a poster presentation on their findings."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -627,7 +752,11 @@
                     "Produce magnets (using magnetic materials such as pieces of iron bar magnet; and electricity).",
                     "Demonstrate some application of magnetic force in domestic and industrial activities (E. g. compass, alarms, loud speakers, etc.).",
                     "Explore other industrial and domestic applications of magnetic and present findings."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 2: force_diagram] Making magnets (stroking/electromagnet coil) and magnetic poles."
                 },
                 {
                   "code": "B8.4.4.1.2",
@@ -638,7 +767,11 @@
                   "exemplars": [
                     "Explain Newton’s Second Law of motion with examples from daily",
                     "Perform an experiment to show the relationship between force motion using magnetic force, and the principle of Newton’s Second Law of Motion."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 2: force_diagram] Magnetic force and Newton Second Law (F = ma) force/acceleration vectors."
                 }
               ]
             },
@@ -659,7 +792,11 @@
                     "Explain what complex machines are and show how different they are from simple machines.",
                     "Identify simple machine in complex machines.",
                     "Explain how the functions of a complex machine can improve the quality of life."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -684,7 +821,11 @@
                   "exemplars": [
                     "Collect and list different types of agricultural tools used for on activities.",
                     "Match each tool with the familiar type of agricultural activity it for and create an album of the tools."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B8.4.5.1.2",
@@ -698,7 +839,11 @@
                     "Explain how the different agricultural tools are used on a farm school garden to perform specific agricultural activities.",
                     "Practice the use of different agricultural tools for specific activities a farm or school garden.",
                     "Select appropriate tools for specific agriculture tasks."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -729,7 +874,11 @@
                   "exemplars": [
                     "Outline approaches to waste management in promoting sustainable management.",
                     "Conduct a survey in a community’s waste management practices present a report."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B8.5.1.1.2",
@@ -753,7 +902,11 @@
                     "Describe the symptoms, effects and prevention of food poisoning,, gonorrhoea, and meningitis diseases.",
                     "Describe the role of individuals, community members and government in managing food poisoning, gonorrhoea, and meningitis diseases.",
                     "Design and produce a poster to educate their community members on the incidence and control of named b acterial diseases: food poisoning, gonorrhoea, and meningitis."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -794,7 +947,11 @@
                   "exemplars": [
                     "Explain the interrelationship of science and technology and innovation.",
                     "Discuss technological advancements in the world and its impact the Ghanaian environment."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -818,7 +975,11 @@
                     "Describe the signs of climate change.",
                     "Search for causes and effects of climate change and present a",
                     "Explain how countries in the continents are adapting to climate change for example tree planting and legislation on bush burning."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B8.5.4.1.2",
@@ -831,7 +992,11 @@
                   "exemplars": [
                     "Describe climate change adaptation measures that can be applied in the community.",
                     "Discuss mitigation strategies that your community can adapt to reduce the effects of climate change."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -857,7 +1022,11 @@
                     "Collect and describe different samples of soils (sandy soil, loamy clay soil, etc.) from the school garden and the community.",
                     "Discuss how each soil type retains water and supports the root system of plants.",
                     "Conduct an experiment to demonstrate how different soil types retain water to support the root system of crops."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B8.5.5.1.2",
@@ -871,7 +1040,14 @@
                     "Examine and discuss the different physical properties of each soil and how these properties help support crop production.",
                     "Observe and describe the growth of different plants on different types.",
                     "Demonstrate how plants absorb water and nutrients from the (osmosis)."
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "table",
+                    "bar_chart"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Soil water retention/drainage data across sandy, loamy, and clayey soils."
                 }
               ]
             }
@@ -896,7 +1072,11 @@
                     "Identify different labelled samples of rocks presented in the classroom/ laboratory.",
                     "Describe the visible characteristics of each rock.",
                     "Collect samples of rocks from around the community and label them rock identification guide and compare them with the labelled laboratory samples in Exemplar 1."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }

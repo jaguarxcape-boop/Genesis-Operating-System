@@ -1,1 +1,0 @@
-import"./rolldown-runtime-C0FnF6B9.js";import{t as e}from"./react-B3wg_K76.js";import{t}from"./jsx-runtime-BdxMnOeJ.js";import{r as n}from"./variants-DhNhPOWu.js";e();var r=t();function i({className:e,...t}){return(0,r.jsx)(`div`,{"aria-hidden":`true`,className:n(`animate-pulse rounded-[var(--radius-md)] bg-surface-raised/80`,e),...t})}export{i as t};

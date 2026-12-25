@@ -29,7 +29,13 @@
                     "Learners collect and display cut-out pictures or flash cards of plants and animals",
                     "Learners sort the living things into plants and animals through an activity.",
                     "Draw two large circles and let learners place living things into different circles for plants and animals based on their life processes."
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "table"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Classifying plants vs animals by life processes fits a comparison table."
                 }
               ]
             }
@@ -56,7 +62,11 @@
                     "Show learners pictures and videos of common materials e.g. wood, plastics, paper, metals, leather, cotton, etc.",
                     "Learners collect everyday materials in their environment and bring them to class.",
                     "Learners use think-pair-share to discuss the uses of the materials collected."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B3.1.2.1.2",
@@ -70,7 +80,11 @@
                     "Display objects such as computer, football, clothes, mobile phone, pencils etc.",
                     "Provide materials such as glass, plastics, wood, metals etc.",
                     "Assist learners to identify that an object such as computer is made up of materials such as plastics, glass and metals."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             },
@@ -91,7 +105,11 @@
                     "Provide solid and liquid substances e.g. water, sand, iron filings, powdered charcoal etc.",
                     "Learners in their groups, add sand to water or any solid to a liquid.",
                     "Learners observe and come out with their findings on the components of the mixture."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 3: filtration_setup] Separating solid-liquid mixtures (filtration, decantation, evaporation) is a staple Primary diagram."
                 }
               ]
             },
@@ -111,7 +129,13 @@
                     "Learners watch pictures and videos of solid, liquid and gaseous substances.",
                     "Provide learners with solid and liquid substances such as shea butter, water, candle wax, ice",
                     "Engage learners to melt Shea butter and candle wax and let them observe how they change from solid to liquid and liquid to solid."
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "sequence"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Change of state transitions (solid -> liquid -> gas with melting/freezing/evaporation/condensation)."
                 }
               ]
             }

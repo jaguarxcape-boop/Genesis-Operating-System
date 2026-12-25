@@ -523,6 +523,7 @@ export default function CurriculumSelector({
 
   const [catalog, setCatalog] = useState(null);
   const [selectedSubject, setSelectedSubject] = useState(initialDraft?.selectedSubject || '');
+  const [selectedLanguageVariant, setSelectedLanguageVariant] = useState(initialDraft?.selectedLanguageVariant || '');
   const [selectedLevel, setSelectedLevel] = useState(initialDraft?.selectedLevel || '');
   const [isChangingLevel, setIsChangingLevel] = useState(false);
   const [treeData, setTreeData] = useState(null);
@@ -881,6 +882,7 @@ export default function CurriculumSelector({
       activeStep,
       selectedLevel,
       selectedSubject,
+      selectedLanguageVariant,
       selectedStrandCode,
       selectedSubStrandCode,
       selectedContentStandardCode,
@@ -911,7 +913,7 @@ export default function CurriculumSelector({
     });
     return undefined;
   }, [
-    activeStep, selectedLevel, selectedSubject, selectedStrandCode,
+    activeStep, selectedLevel, selectedSubject, selectedLanguageVariant, selectedStrandCode,
     selectedSubStrandCode, selectedContentStandardCode, selectedIndicatorCode,
     selectedIndicatorCodes,
     weekNumber, lessonNumber, totalLessons, exemplarScope,
@@ -1010,6 +1012,7 @@ export default function CurriculumSelector({
     setSelectedLevel(value);
     setIsChangingLevel(false);
     setSelectedSubject('');
+    setSelectedLanguageVariant('');
     setSelectedStrandCode('');
     setExpandedStrandCode('');
     setSelectedSubStrandCode('');
@@ -1032,6 +1035,7 @@ export default function CurriculumSelector({
 
   const handleSubjectChange = (value) => {
     setSelectedSubject(value);
+    if (value !== 'Ghanaian Language') setSelectedLanguageVariant('');
     setSelectedStrandCode('');
     setExpandedStrandCode('');
     setSelectedSubStrandCode('');
@@ -1043,6 +1047,12 @@ export default function CurriculumSelector({
     setCoverageOverrides({});
     setObjectiveApplied(false);
     setPerformanceIndicatorError('');
+    if (onClearError) onClearError();
+    if (activeStep === 2 && !isLearnerNotes && value !== 'Ghanaian Language') goToStep(3);
+  };
+
+  const handleLanguageVariantChange = (value) => {
+    setSelectedLanguageVariant(value);
     if (onClearError) onClearError();
     if (activeStep === 2 && !isLearnerNotes) goToStep(3);
   };
@@ -1574,6 +1584,7 @@ export default function CurriculumSelector({
       const res = await fn({
         indicator_code: indicator.code,
         subject: selectedSubject,
+        language_variant: selectedSubject === 'Ghanaian Language' ? selectedLanguageVariant : '',
         level: selectedLevel,
         doc_type: docType,
         existing_performance_indicators: currentList,
@@ -2344,6 +2355,7 @@ export default function CurriculumSelector({
       const result = await draftIndicators({
         indicator_code: selectedIndicatorCode,
         subject: selectedSubject,
+        language_variant: selectedSubject === 'Ghanaian Language' ? selectedLanguageVariant : '',
         level: selectedLevel,
         existing_performance_indicators: existingIndicators,
         max_additional_performance_indicators: Math.max(0, 5 - existingIndicators.length),
@@ -2424,6 +2436,7 @@ export default function CurriculumSelector({
     onGenerate({
       indicator_code: selectedIndicatorCodes[0] || selectedIndicatorCode,
       subject: selectedSubject,
+      language_variant: selectedSubject === 'Ghanaian Language' ? selectedLanguageVariant : '',
       level: selectedLevel,
       mode: docType === 'learner_notes' ? 'learner_notes' : 'lesson_plan',
       ...(docType === 'coverage_plan' && isIndicatorBasedLesson
@@ -2501,7 +2514,11 @@ export default function CurriculumSelector({
 
   // Step validity checks
   const isStep1Valid = Boolean(docType);
-  const isStep2Valid = Boolean(selectedLevel && selectedSubject);
+  const isStep2Valid = Boolean(
+    selectedLevel &&
+    selectedSubject &&
+    (selectedSubject !== 'Ghanaian Language' || selectedLanguageVariant)
+  );
   const isStep3Valid =
     Number.isInteger(Number(weekNumber)) && Number(weekNumber) >= 1 && Number(weekNumber) <= 53 &&
     Boolean((!dateRangeStart && !dateRangeEnd) || (
@@ -2827,6 +2844,8 @@ export default function CurriculumSelector({
             <Step2ClassSubject
               selectedLevel={selectedLevel}
               selectedSubject={selectedSubject}
+              selectedLanguageVariant={selectedLanguageVariant}
+              handleLanguageVariantChange={handleLanguageVariantChange}
               levelOptions={levelOptions}
               subjectOptions={subjectOptions}
               isChangingLevel={isChangingLevel}

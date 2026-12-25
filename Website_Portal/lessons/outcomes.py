@@ -180,12 +180,22 @@ def normalize_lesson_performance_indicators(
     return normalized
 
 
-def validate_performance_indicators_against_context(values, context):
+def validate_performance_indicators_against_context(
+    values,
+    context,
+    *,
+    approved_names=None,
+):
     """Reject factual additions that are not named anywhere in approved context."""
     if not isinstance(context, str):
         return values, []
 
     context_normalized = context.casefold()
+    approved_names_normalized = {
+        str(name).strip().casefold()
+        for name in (approved_names or [])
+        if str(name).strip()
+    }
     rejected = []
     accepted = []
     sentence_prefix = re.compile(r'^Learners can\b(?:\s+\w+\b)?', re.IGNORECASE)
@@ -198,7 +208,10 @@ def validate_performance_indicators_against_context(values, context):
         )
         unsupported = []
         for phrase in proper_nouns:
-            if phrase.casefold() not in context_normalized:
+            if (
+                phrase.casefold() not in approved_names_normalized
+                and phrase.casefold() not in context_normalized
+            ):
                 unsupported.append(phrase)
 
         if unsupported:

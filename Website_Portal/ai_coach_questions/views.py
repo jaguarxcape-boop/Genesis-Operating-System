@@ -77,6 +77,7 @@ from .serializers import (
     PublicQuestionFeedbackSerializer,
     PublicQuestionRecentItemSerializer,
     MathDiagramQuestionGenerationSerializer,
+    ScienceDiagramQuestionGenerationSerializer,
     PublicQuestionTutorSerializer,
     PublicAnswerChallengeSerializer,
     PublicAnswerChallengeResponseSerializer,
@@ -102,7 +103,10 @@ from .question_visuals import (
 from .math_visual_policy import (
     build_labeling_policy_directive,
     build_math_visual_prompt_block,
+    build_science_visual_prompt_block,
+    build_science_visual_schemas,
     interleave_questions,
+    is_science_subject,
     resolve_indicator_visual_profile,
 )
 from .math_checker import check_math_question, is_math_subject, repair_question_latex
@@ -908,17 +912,23 @@ class PublicQuestionGenerationView(APIView):
                 if requested_visual_mode in ('auto', 'more'):
                     context['config']['visual_mode'] = requested_visual_mode
                 if (visuals_enabled
-                        and is_math_subject(subject_name)
+                        and (is_math_subject(subject_name) or is_science_subject(subject_name))
                         and getattr(settings, 'ENHANCED_MATH_VISUALS_ENABLED', True)):
                     math_profiles = [resolve_indicator_visual_profile(item) for item in indicators]
                     math_profiles_by_id = {str(p['indicator_id']): p for p in math_profiles}
                     effective_visual_mode = (
                         requested_visual_mode if requested_visual_mode in ('auto', 'more', 'none') else 'auto'
                     )
-                    math_visual_plan = build_math_visual_prompt_block(
-                        math_profiles, effective_visual_mode, config_quantity
-                    )
+                    if is_science_subject(subject_name):
+                        math_visual_plan = build_science_visual_prompt_block(
+                            math_profiles, effective_visual_mode, config_quantity
+                        )
+                    else:
+                        math_visual_plan = build_math_visual_prompt_block(
+                            math_profiles, effective_visual_mode, config_quantity
+                        )
                     context['config']['math_visual_plan'] = {
+                        'prompt_family': math_visual_plan.get('prompt_family', 'math'),
                         'use_diagram_only_prompt': math_visual_plan['use_diagram_only_prompt'],
                         'should_request_visuals': math_visual_plan['should_request_visuals'],
                         'diagram_type_directive': math_visual_plan['diagram_type_directive'],
@@ -1100,6 +1110,7 @@ class PublicQuestionGenerationView(APIView):
             diagram_context['config']['learner_practice'] = True
             diagram_context['config']['visual_mode'] = math_visual_plan['visual_mode']
             diagram_context['config']['math_visual_plan'] = {
+                'prompt_family': math_visual_plan.get('prompt_family', 'math'),
                 'use_diagram_only_prompt': True,
                 'should_request_visuals': True,
                 'diagram_type_directive': math_visual_plan['diagram_type_directive'],
@@ -3357,13 +3368,19 @@ class PublicMathDiagramGenerationView(APIView):
             policy_strand_name = ''
             policy_sub_strand_name = ''
 
-        labeling_policy = determine_visual_labeling_policy(
-            policy_texts,
-            class_level=policy_class_level,
-            diagram_type=diagram_type,
-            strand_name=policy_strand_name,
-            sub_strand_name=policy_sub_strand_name,
-        )
+        if indicator is not None and diagram_type == 'any':
+            ind_profile = resolve_indicator_visual_profile(indicator)
+            labeling_policy = ind_profile['labeling_policy']
+            preferred_types = ind_profile.get('preferred_visual_types') or []
+        else:
+            labeling_policy = determine_visual_labeling_policy(
+                policy_texts,
+                class_level=policy_class_level,
+                diagram_type=diagram_type,
+                strand_name=policy_strand_name,
+                sub_strand_name=policy_sub_strand_name,
+            )
+            preferred_types = []
         labeling_policy_directive = build_labeling_policy_directive(labeling_policy)
 
         bloom_label = self.BLOOM_NAMES.get(bloom_level, str(bloom_level))
@@ -3373,6 +3390,10 @@ class PublicMathDiagramGenerationView(APIView):
                 'Choose the best matching visual type from the allowed schemas below for each question. '
                 'Every question MUST include a valid "visual" object.'
             )
+            if preferred_types:
+                diagram_type_directive += (
+                    f" Preferred visual type(s) for this indicator: {', '.join(preferred_types)}."
+                )
         else:
             diagram_type_directive = (
                 f'EVERY single question MUST use `"type": "{diagram_type}"` for its `"visual"` object, '
@@ -3479,7 +3500,10 @@ class PublicMathDiagramGenerationView(APIView):
                 structure_valid_count += 1
 
             raw_visual = item.get('visual')
-            is_valid_visual, visual_errors = diagnose_visual(raw_visual)
+            normalized_visual = normalize_question_visual(raw_visual) if raw_visual is not None else None
+            if normalized_visual is not None:
+                item = {**item, 'visual': normalized_visual}
+            is_valid_visual, visual_errors = diagnose_visual(normalized_visual)
             if is_valid_visual:
                 coherence_errors = diagnose_question_visual_coherence(item)
                 if coherence_errors:
@@ -3592,6 +3616,288 @@ class PublicMathDiagramGenerationView(APIView):
                     'math_dropped': math_dropped,
                     'labeling_policy': labeling_policy,
                     'policy_stripped_count': policy_stripped_count,
+                    'raw_items': raw_items,
+                },
+            },
+            status=status.HTTP_200_OK,
+        )
+
+
+class PublicScienceDiagramGenerationView(APIView):
+    """Science-only visual/data question generator with full raw diagnostics."""
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    throttle_classes = [PublicQuestionGenerationThrottle]
+
+    BLOOM_NAMES = {3: 'Apply', 4: 'Analyze', 5: 'Evaluate', 6: 'Create'}
+
+    def post(self, request):
+        enabled = getattr(
+            settings,
+            'SCIENCE_DIAGRAM_LAB_ENABLED',
+            getattr(settings, 'MATH_DIAGRAM_LAB_ENABLED', False),
+        )
+        if not enabled:
+            return Response(
+                {'error': 'Science diagram lab is not enabled.'},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        serializer = ScienceDiagramQuestionGenerationSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+
+        indicator = data.get('indicator')
+        quantity = data['quantity']
+        bloom_level = int(data['bloom_level'])
+        difficulty = data['difficulty_level']
+        diagram_type = data['diagram_type']
+        provider_override = data['provider_override']
+
+        allowed, reason, retry, capacity_exceeded = RateLimitService.reserve_system_quota(quantity)
+        if not allowed:
+            return Response({
+                'error_code': 'RATE_LIMITED',
+                'error': reason,
+                'retry_after_seconds': retry,
+                **({'rate_limited': True} if capacity_exceeded else {}),
+            }, status=status.HTTP_429_TOO_MANY_REQUESTS)
+
+        if indicator is not None:
+            cs = indicator.content_standard
+            sub_strand = cs.sub_strand
+            strand = sub_strand.strand
+            subject_name = strand.subject.name if strand and strand.subject else 'Science'
+            level_name = strand.level.name if strand and strand.level else data['class_level']
+            exemplars = ', '.join(str(x).strip() for x in (indicator.exemplars or []) if str(x).strip())
+            context_lines = [
+                f'Subject: {subject_name}',
+                f'Class Level: {level_name}',
+                f'Strand: {strand.code} - {strand.name}',
+                f'Sub-strand: {sub_strand.code} - {sub_strand.name}',
+                f'Content Standard: {cs.code} - {cs.description}',
+                f'Indicator Code: {indicator.code}',
+                f'Indicator Description: {indicator.description}',
+            ]
+            if exemplars:
+                context_lines.append(f'Exemplars: {exemplars}')
+            context_block = '\n'.join(context_lines)
+            policy_class_level = level_name
+            ind_profile = resolve_indicator_visual_profile(indicator)
+            preferred_types = ind_profile.get('preferred_visual_types') or []
+            labeling_policy = ind_profile['labeling_policy']
+        else:
+            context_block = (
+                f'Subject: Science\n'
+                f'Class Level: {data["class_level"]}\n'
+                f'Topic: {data["topic"]}'
+            )
+            policy_class_level = data['class_level']
+            preferred_types = []
+            labeling_policy = {
+                'mode': 'measurements',
+                'allow_measurements': True,
+                'allow_labels': True,
+                'reason': 'Science visual requires clear labels and values.',
+            }
+
+        bloom_label = self.BLOOM_NAMES.get(bloom_level, str(bloom_level))
+        bloom_summary = f'{bloom_label} (Bloom level {bloom_level})'
+        if diagram_type == 'any':
+            schema_types = preferred_types or None
+            diagram_type_directive = (
+                'Choose the best matching visual type from the allowed Science schemas below for each question. '
+                'Every question MUST include a valid "visual" object.'
+            )
+            if preferred_types:
+                diagram_type_directive += (
+                    f" Preferred visual type(s) for this indicator: {', '.join(preferred_types)}."
+                )
+        else:
+            schema_types = [diagram_type]
+            diagram_type_directive = (
+                f'EVERY single question MUST use `"type": "{diagram_type}"` for its `"visual"` object, '
+                f'following the `{diagram_type}` schema below exactly.'
+            )
+
+        resolved_reading_level = resolve_reading_level(
+            data.get('reading_level'),
+            policy_class_level,
+        )
+        prompt = render_prompt(
+            'question_generation/science_diagram_only_request.txt',
+            {
+                'CONTEXT_BLOCK': context_block,
+                'QUANTITY': str(quantity),
+                'BLOOM_SUMMARY': bloom_summary,
+                'DIFFICULTY': difficulty,
+                'READING_LEVEL_DIRECTIVE': build_reading_level_prompt_block(
+                    resolved_reading_level, policy_class_level,
+                ),
+                'DIAGRAM_TYPE_DIRECTIVE': diagram_type_directive,
+                'VISUAL_SCHEMAS': build_science_visual_schemas(schema_types, strip_escape_hatch=True),
+                'INDICATOR_ID_DIRECTIVE': '',
+            },
+        )
+        system_message = read_prompt_text('question_generation/science_diagram_only_system.txt')
+
+        started_at = time.monotonic()
+        parsed, error, provider = AIService.generate_chat_json(
+            prompt=prompt,
+            system_message=system_message,
+            temperature=0.3,
+            max_tokens=max(3000, quantity * 1200),
+            budget_seconds=45,
+            provider_override=None if provider_override == 'auto' else provider_override,
+        )
+        duration_ms = int((time.monotonic() - started_at) * 1000)
+
+        if error:
+            rate_limit_resp = ai_rate_limit_response(error)
+            if rate_limit_resp is not None:
+                return rate_limit_resp
+            return Response(
+                {
+                    'error_code': 'AI_GENERATION_FAILED',
+                    'error': str(error),
+                    'provider': provider,
+                    'duration_ms': duration_ms,
+                },
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        raw_list = parsed.get('questions') if isinstance(parsed, dict) else parsed
+        if not isinstance(raw_list, list) or not raw_list:
+            return Response(
+                {
+                    'error_code': 'INVALID_AI_OUTPUT',
+                    'error': 'AI returned no questions list.',
+                    'provider': provider,
+                    'duration_ms': duration_ms,
+                    'raw_preview': str(parsed)[:500],
+                },
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        raw_items = []
+        usable_questions = []
+        structure_valid_count = 0
+        emitted_visual_count = 0
+        valid_visual_count = 0
+        invalid_visual_count = 0
+        missing_visual_count = 0
+
+        for idx, raw_item in enumerate(raw_list):
+            if not isinstance(raw_item, dict):
+                missing_visual_count += 1
+                raw_items.append({
+                    'index': idx,
+                    'question_text': '',
+                    'options': {},
+                    'correct_answer': '',
+                    'explanation': '',
+                    'difficulty': '',
+                    'structure_valid': False,
+                    'visual_status': 'missing',
+                    'visual_errors': [f'question_not_object: got {type(raw_item).__name__}'],
+                    'has_visual_reference': False,
+                    'raw_visual': None,
+                    'visual': None,
+                    'answer_visual': None,
+                    'math_check_status': 'not_checkable',
+                    'auto_corrected': False,
+                })
+                continue
+
+            item = repair_question_latex(
+                PublicMathDiagramGenerationView._normalize_options_list(raw_item)
+            )
+            structure_valid = AIService._validate_waec_question(item, expected_difficulty=difficulty)
+            if structure_valid:
+                structure_valid_count += 1
+
+            raw_visual = item.get('visual')
+            normalized_visual = normalize_question_visual(raw_visual) if raw_visual is not None else None
+            if normalized_visual is not None:
+                item = {**item, 'visual': normalized_visual}
+            is_valid_visual, visual_errors = diagnose_visual(normalized_visual)
+            if is_valid_visual:
+                coherence_errors = diagnose_question_visual_coherence(item)
+                if coherence_errors:
+                    is_valid_visual = False
+                    visual_errors = list(coherence_errors)
+            if raw_visual is None:
+                visual_status = 'missing'
+                missing_visual_count += 1
+            elif is_valid_visual:
+                visual_status = 'valid'
+                emitted_visual_count += 1
+                valid_visual_count += 1
+            else:
+                visual_status = 'invalid'
+                emitted_visual_count += 1
+                invalid_visual_count += 1
+
+            has_visual_reference = bool(VISUAL_REFERENCE.search(str(item.get('question_text') or '')))
+
+            if is_valid_visual:
+                item = sanitize_question_visual(item)
+
+            raw_items.append({
+                'index': idx,
+                'question_text': item.get('question_text', ''),
+                'options': item.get('options') if isinstance(item.get('options'), dict) else {},
+                'correct_answer': item.get('correct_answer', ''),
+                'explanation': item.get('explanation', ''),
+                'difficulty': item.get('difficulty', ''),
+                'structure_valid': structure_valid,
+                'visual_status': visual_status,
+                'visual_errors': visual_errors,
+                'has_visual_reference': has_visual_reference,
+                'policy_stripped_labels': False,
+                'raw_visual': raw_visual,
+                'visual': item.get('visual') if is_valid_visual else None,
+                'answer_visual': item.get('answer_visual') if is_valid_visual else None,
+                'math_check_status': 'not_checkable',
+                'auto_corrected': False,
+            })
+
+            if structure_valid and is_valid_visual:
+                usable_questions.append({
+                    'question_text': item['question_text'],
+                    'options': dict(item['options']),
+                    'correct_answer': item['correct_answer'],
+                    'explanation': item.get('explanation', ''),
+                    'difficulty': item['difficulty'],
+                    'visual': item['visual'],
+                    **({'answer_visual': item['answer_visual']} if item.get('answer_visual') else {}),
+                })
+
+        balanced_questions = QuestionBalancer.balance_batch(usable_questions[:quantity])
+
+        return Response(
+            {
+                'questions': balanced_questions,
+                'provider': provider,
+                'diagnostics': {
+                    'endpoint': 'science-diagrams',
+                    'provider': provider,
+                    'provider_requested': provider_override,
+                    'duration_ms': duration_ms,
+                    'visuals_enabled_setting': settings.LEARNER_QUESTION_VISUALS_ENABLED,
+                    'diagram_type_requested': diagram_type,
+                    'requested_count': quantity,
+                    'raw_count': len(raw_list),
+                    'structure_valid_count': structure_valid_count,
+                    'emitted_visual_count': emitted_visual_count,
+                    'valid_visual_count': valid_visual_count,
+                    'invalid_visual_count': invalid_visual_count,
+                    'missing_visual_count': missing_visual_count,
+                    'math_verified': 0,
+                    'math_corrected': 0,
+                    'math_dropped': 0,
+                    'labeling_policy': labeling_policy,
+                    'policy_stripped_count': 0,
                     'raw_items': raw_items,
                 },
             },

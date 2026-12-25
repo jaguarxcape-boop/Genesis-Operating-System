@@ -36,7 +36,13 @@
                     "Learners draw different kinds of animals (insects, birds, mammals and reptiles)."
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "table"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Classifying animals into insects, birds, mammals, reptiles via trait table."
                 },
                 {
                   "code": "B4.1.1.1.2",
@@ -52,7 +58,11 @@
                     "In groups, learners discuss the importance of movement, nutrition and reproduction to animals."
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             },
@@ -76,7 +86,11 @@
                   "nb_alerts": [],
                   "projects": [
                     "Learners create a plant album of different types of plants (shrubs, trees, climbing and creeping plants)."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B4.1.1.2.3",
@@ -93,7 +107,13 @@
                     "Learners, in a matching activity, use flashcards to match specific animals with their identified physical features."
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "table"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Comparing physical features of mammals, reptiles, insects, amphibians in a structured table."
                 }
               ]
             }
@@ -125,7 +145,11 @@
                   "nb_alerts": [],
                   "projects": [
                     "Separation of a mixture of immiscible liquids: Learners investigate to separate a mixture of immiscible liquids such as cooking oil and water."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 3: separating_funnel] Separating liquid-liquid mixtures (immiscible oil/water in separating funnel or distillation)."
                 }
               ]
             }
@@ -162,7 +186,11 @@
                   "nb_alerts": [],
                   "projects": [
                     "Life Cycle of a Maize Plant: Learners investigate the life cycle of a maize plant and report on their findings."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 2: cycle_diagram] Cyclic movements in the environment (day/night, seasons, circular cycles)."
                 }
               ]
             },
@@ -183,7 +211,11 @@
                     "Learners write about the importance of the things they see in the skies."
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             },
@@ -204,7 +236,11 @@
                     "Put learners into groups and give each group a young potted plant, plastic wrap bag and a rubber band to undertake the following activities: (1) Let learners examine the surface of the leaves of the plants and mop off any water droplets on the leaves. (2) Tie the plastic wrap bag around the plant up to the stem and leave it for an hour. (3) Observe both plant and plastic wrap surfaces. (4) Let learners report on what happens."
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 2: cycle_diagram] Evapotranspiration pathway (soil + plant leaves -> vapour -> atmosphere)."
                 }
               ]
             },
@@ -228,7 +264,11 @@
                     "Learners discuss the dangers of drinking unsafe water."
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -256,7 +296,11 @@
                     "Learners relate the functions of the parts to their positions on the plant."
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 3: plant_basic] Observe, identify and give functions of the parts of a plant — standard labelled diagram."
                 },
                 {
                   "code": "B4.2.2.1.2",
@@ -275,7 +319,11 @@
                     "It is a repeat of the B3 activity but this time, the focus is on the process of germination.",
                     "Report should include diagrams of each stage of germination."
                   ],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 3: seed_germination] Common seeds and germination stages (seed coat, cotyledon, radicle, plumule)."
                 }
               ]
             }
@@ -312,7 +360,11 @@
                     "Engage learners in an activity to role-play the various parts of the digestive system and their functions, with the aid of flashcards."
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 3: digestive_system] Organs of the human digestive system and functions — classic labelled anatomy diagram."
                 }
               ]
             }
@@ -345,7 +397,11 @@
                   "nb_alerts": [],
                   "projects": [
                     "Learners mould stars, planets and satellites in the solar system."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 2: solar_system_diagram] Sun at the centre of the solar system with orbiting planets."
                 }
               ]
             }
@@ -378,7 +434,11 @@
                     "Learners cite examples of ecosystems in their community and suggest ways of preserving them."
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -413,7 +473,14 @@
                   "nb_alerts": [
                     "Let learners measure the quantity of the water before and after boiling to show the effect of heat on water."
                   ],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "sequence",
+                    "table"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Effect of heat on change of state (heating/cooling arrow sequence)."
                 }
               ]
             }
@@ -443,7 +510,11 @@
                   "nb_alerts": [],
                   "projects": [
                     "Electricity Generation: Learners, in groups, generate electricity from fruit cells (orange, lime, tomatoes, potatoes and apple) and fuel cells, e.g. water."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B4.4.2.1.2",
@@ -464,7 +535,11 @@
                   "nb_alerts": [],
                   "projects": [
                     "Monitoring electricity consumption in the home and at school: Learners record the amount of electricity consumed in their homes or at school over a period of three (3) months and report on their findings."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             },
@@ -490,7 +565,11 @@
                     "Learners act as electrons flowing in a circuit through the classroom. Learners act out the role of various components (resistor, capacitor, etc.) in the circuit."
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 2: circuit_diagram] Basic components of electronic circuits (cell, switch, bulb/LED, wire)."
                 }
               ]
             }
@@ -519,7 +598,11 @@
                     "Learners to discuss how elastic and compressional forces are applied in everyday life."
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 2: force_diagram] Elastic (stretching) vs compressional (pushing) force arrows on springs/bands."
                 }
               ]
             }
@@ -555,7 +638,11 @@
                     "Learners are assigned to investigate materials that can be used to enhance personal hygiene (to brush the teeth, clean the armpit or bath)."
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B4.5.1.1.2",
@@ -576,7 +663,11 @@
                   "nb_alerts": [],
                   "projects": [
                     "Design Litterbins to hold different forms of waste: Learners make or mould litterbins and other equipment from suitable materials for holding different types of waste."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -605,7 +696,11 @@
                   "nb_alerts": [],
                   "projects": [
                     "Learners develop concept maps to show the causes, symptoms and prevention of measles, and develop posters on how to prevent measles."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B4.5.2.1.2",
@@ -625,7 +720,11 @@
                   "nb_alerts": [],
                   "projects": [
                     "Prepare posters on the prevention and control of food-borne diseases."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -658,7 +757,11 @@
                   "nb_alerts": [],
                   "projects": [
                     "Design posters on the effect of burning on climate change."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }

@@ -26,7 +26,11 @@
                     "Group materials into liquids, solids and gases.",
                     "Discuss the differences among liquids, solids and gases.",
                     "Give examples of solids, liquids and gases that can be identified from your environment"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 2: particle_model] Solids, liquids, gases — particle arrangement model + properties table."
                 },
                 {
                   "code": "B7.1.1.1.2",
@@ -39,7 +43,11 @@
                     "Present a report on the importance of liquids to human life using the internet to search for information",
                     "In groups of 3 or 4 let learners describe the need to preserve liquids human use. Note the grouping should be mixed sex unless it is one sex school",
                     "Record liquids they see being used in their community."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B7.1.1.1.3",
@@ -51,7 +59,11 @@
                     "Identify solids in the environment that support the survival of humans and other life forms.",
                     "Use a search on the internet to obtain information to explain the need to preserve useful solid materials in the environment for life.",
                     "Model objects from solid materials that can be useful to humans and other life forms."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             },
@@ -69,7 +81,13 @@
                     "Name and write the chemical symbol of the first 20 elements in the periodic table.",
                     "Identify metals, non - metals and noble gases in the periodic table.",
                     "Deduce from the periodic table that the elements are arranged in order of their atomic number and those in the same group have common properties."
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "table"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Orderly arrangement of metals, non-metals, noble gases in periodic table snippet."
                 }
               ]
             }
@@ -97,7 +115,11 @@
                     "Look at a sample of animal cell from different parts of an animal with a microscope, magnifier or watch a video or pictures of cells and draw the conclusion that animals are made up of cells.",
                     "Draw and label an animal cell.",
                     "Develop a model to represent an animal cell."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 3: animal_cell] Structure and function of animal cell organelles — BECE exam staple."
                 },
                 {
                   "code": "B7.1.2.1.2",
@@ -111,7 +133,11 @@
                     "Look at a sample of a plant cell from different parts of a plant with a microscope, magnifier or, watch a video or pictures and confirm that plants are made up of cells .",
                     "Draw and label a plant cell.",
                     "Develop a model to represent a plant cell."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 3: plant_cell] Functions of each organelle in a plant cell — BECE exam staple."
                 }
               ]
             }
@@ -142,7 +168,11 @@
                     "Identify the natural sources of water and list the stages of the cycle: evaporation, condensation, precipitation and transpiration watching pictures and videos.",
                     "Draw a flow chart or diagram to show the order of the stages water cycle and how they are linked to each other.",
                     "Explain why the water cycle is a repeated pattern in nature by searching the internet, books, journals, TV news, radio news and any other sources."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 2: cycle_diagram] Water cycle as a repeated pattern in nature."
                 },
                 {
                   "code": "B7.2.1.1.2",
@@ -156,7 +186,11 @@
                     "Describe the stages of the water cycle by watching a video or a picture of it.",
                     "Describe the importance of the water cycle in terms of: a) Energy source (release of energy to warm the environment) b) Carrier of nutrients c) Improving water table d) Regulating weather pattern e) Provision of clean water.",
                     "With a diagram, illustrate the importance of the water cycle in community with a diagram."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -182,7 +216,11 @@
                     "Show the order of the stages of the life cycle of the housefly e.g. eggs  larva  pupa  adult. Arrange flashcards or the cut - outs illustrate the stages.",
                     "Draw each stage of the life cycle of the housefly and use arrows link the stages to make the cycle complete.",
                     "Write notes on each of the stages of the housefly."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 2: cycle_diagram] Life cycle of the housefly (complete metamorphosis: Egg -> Larva -> Pupa -> Adult)."
                 },
                 {
                   "code": "B7.2.2.1.2",
@@ -195,7 +233,11 @@
                     "Describe with the aid of drawings, pictures and cartoons to demonstrate their knowledge of housefly’s feeding habit. e.g. feeding on dead animals, rotten food, manure, solid and liquid waste.",
                     "Discuss how the activities of the housefly affect humans in terms a) transfer of types of diseases (such as dysentery). b) food poisoning. c) nuisance in the environment.",
                     "Design an intervention that can reduce the effects of the activities of the housefly on humans and educate people of your community about the intervention."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -219,7 +261,13 @@
                   "exemplars": [
                     "Create a table to explain the differences between organic and inorganic plant nutrients.",
                     "Compare the volumes of organic and inorganic nutrient source required by different plants."
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "table"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Categorising organic vs inorganic plant nutrient sources in a table."
                 },
                 {
                   "code": "B7.2.3.1.2",
@@ -231,7 +279,11 @@
                     "Identify each plant nutrient source and explain how its physical structure and appearance affect its application.",
                     "Describe in groups how each type of nutrient source may be applied to plants in the field (e.g. school garden).",
                     "Demonstrate practical application of each type of nutrient source"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -255,7 +307,11 @@
                     "Identify different types of domestic animals in the community.",
                     "Match different domestic animals with their breeds.",
                     "List and discuss the characteristics, such as shape, colour, size, feeding and others, that can be used to classify domestic animals."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B7.2.4.1.2",
@@ -268,7 +324,11 @@
                     "Give examples of animals classified as ruminants, monogastrics, poultry.",
                     "Discuss and write the differences among ruminants, monogastrics poultry.",
                     "Write similarities in the nature and characteristics of ruminants, monogastrics and poultry in Ghana and other countries."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             },
@@ -285,7 +345,11 @@
                   "exemplars": [
                     "Explain the concepts of domestic use and commercial use of animals.",
                     "Make a poster of any two domestic animals that are useful and the domestic uses of ruminants, monogastrics and poultry."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B7.2.4.2.2",
@@ -296,7 +360,11 @@
                   "exemplars": [
                     "Make a research on animals in your communities by observing them and discuss their different uses",
                     "List and match the different domestic animals to their commercial uses including their by - products (such as animal waste)"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -326,7 +394,11 @@
                     "Explain what food is, the nutrients found in them and deduce its definition.",
                     "Compare and contrast the appearance of people who have been starved for some period of time with those who have been eating look healthy and strong.",
                     "Deduce from the comparison in Exemplar 2 the importance of feeding in humans."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B7.3.1.1.2",
@@ -338,7 +410,11 @@
                     "Identify the parts of the alimentary canal in a drawing of the digestive system.",
                     "Research and describe what happens to food e.g. a piece of boiled yam / cassava / plantain / cocoyam / bread, egg, meat, orange, palm and many others when it gets into the mouth, stomach, large and small intestines.",
                     "Draw and label the digestive system of humans."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 3: digestive_system] Stages of digestion along the human alimentary canal — BECE staple."
                 },
                 {
                   "code": "B7.3.1.1.3",
@@ -350,7 +426,13 @@
                     "Observe and describe how digested food is absorbed into the of humans using animation.",
                     "Draw a flow chart to show that starch is digested to sugar, protein digested to amino acids and oils are digested into fatty acids.",
                     "Perform practical tests on food: starch, glucose, protein and fats oils."
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "table"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Food class -> digestive enzyme -> end-product summary table."
                 }
               ]
             }
@@ -374,7 +456,11 @@
                     "Identify and describe what constitutes the inner planets of the system using pictures, videos, etc.",
                     "Describe the galaxy, milky way, and elliptical shape of the paths movement of the inner planets.",
                     "Design and construct a model of the solar system."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 2: solar_system_diagram] Inner planets (Mercury, Venus, Earth, Mars) orbital order & properties table."
                 },
                 {
                   "code": "B7.3.2.1.2",
@@ -385,7 +471,11 @@
                   "exemplars": [
                     "Outline properties peculiar to each of the planets Mercury and",
                     "Describe the movement of the planets Mercury and Venus around Sun."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -411,7 +501,11 @@
                     "Identify and list the components, such as biotic and abiotic, of each category of ecosystem.",
                     "Differentiate among organisms in the different ecosystems mentioned in Exemplar 2.",
                     "Explain how the components of the different ecosystems affect another."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 2: food_web_pyramid] Ecosystem components and feeding/energy interactions."
                 }
               ]
             }
@@ -437,7 +531,11 @@
                     "Compare and contrast the characteristics of the different farming systems. B7 /JHS1 .3.4.1.2 Categorise different farming systems",
                     "Classify different descriptions of farming systems under Land Rotation, Crop Rotation, Mixed Cropping, Mixed Farming and Organic Farming.",
                     "Group farming systems prevailing in their community under Land Rotation, Crop Rotation, Mixed Cropping, Mixed Farming and Organic Farming."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B7.3.4.1.3",
@@ -449,7 +547,11 @@
                   "exemplars": [
                     "Discuss and tabulate the reasons behind the use of various farming systems.",
                     "Debate the merits and demerits of the different farming systems."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -478,7 +580,13 @@
                   "exemplars": [
                     "List forms of energy in terms of Potential, Kinetic, Heat, Sound, Electrical, Nuclear, Chemical and Light.",
                     "Demonstrate and show by diagrams how Potential Energy (PE) related to Kinetic Energy (KE) ; (Mechanical Energy= PE+ KE)."
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "sequence"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Forms of energy and how they interconvert."
                 },
                 {
                   "code": "B7.4.1.1.2",
@@ -491,7 +599,11 @@
                     "Match forms of energy to appliances (gadgets) used daily at school, the home and community.",
                     "Explain factors that affect Potential and Kinetic energy in their application in daily life.",
                     "Use mathematical expressions for both Potential energy (PE = 2 and Kinetic energy (KE = ½ mv ) and use the expressions to solve problems involving mechanical energy."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             },
@@ -508,7 +620,11 @@
                   "exemplars": [
                     "Explain how heat is transferred through different media (gas, plastic, metal, liquid).",
                     "Carry out an activity to show how heat is transferred through different media."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 3: heat_transfer] Heat transfer via conduction, convection currents, and radiation."
                 }
               ]
             },
@@ -525,7 +641,11 @@
                   "exemplars": [
                     "Perform experiments to show that light travels in a straight line and can be reflected and refracted and produce reports, posters diagrams.",
                     "Perform an experiment to show dispersion of light into colours."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 2: optics_ray_diagram] Rectilinear propagation of light (3 aligned pinholes & candle ray diagram)."
                 }
               ]
             }
@@ -547,7 +667,11 @@
                   ],
                   "exemplars": [
                     "Search for and discuss information about the nature and generation of thermal and nuclear electricity and produce reports, posters, diagrams and charts about your findings."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B7.4.2.1.2",
@@ -558,7 +682,11 @@
                   ],
                   "exemplars": [
                     "Debate the negative effects of both thermal and nuclear electricity generation on the environment and how to reduce the effects. posters leaflets of the outcome of the debate"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             },
@@ -574,7 +702,11 @@
                   ],
                   "exemplars": [
                     "Examine electronic components such as types of LEDs, P - N Junction diodes, colour code resistors and capacitors, and arrange them in an electronic circuit."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 2: circuit_diagram] Assembling basic electronic components in a circuit — BECE staple."
                 },
                 {
                   "code": "B7.4.2.2.2",
@@ -587,7 +719,11 @@
                     "Dismantle and assemble spoilt electronic gadgets such as radio, TV, mobile phones, electronic watches and others that can be found in the home and at school and name the parts.",
                     "Identify the Positive (P) region and Negative (N) region of the P junction diode and construct a simple electronic circuit comprising 3V battery made of two dry cells in series with a switch and an",
                     "Explain what happens when the switch in an electronic circuit is closed and when it is opened."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 2: circuit_diagram] Function & interdependence of circuit components."
                 },
                 {
                   "code": "B7.4.2.2.3",
@@ -599,7 +735,11 @@
                   "exemplars": [
                     "Discuss the roles and the significance of the following electronic components in a circuit and how they affect each other: i. LED, ii. Resistor, iii. Diode, and iv. Inductor.",
                     "Explain changes in brightness in an LED in relation to addition of resistors, diodes, and inductors in an electronic circuit"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 2: circuit_diagram] Identifying resistor, diode, inductor symbols & role in electronic circuit."
                 }
               ]
             }
@@ -623,7 +763,11 @@
                   "exemplars": [
                     "Explain the law of conservation of energy by using diagram to that in a closed system the value of chemical energy, for example in dry cell which changes into electrical, heat and light energy remain the same.",
                     "Use exemplar 1 to explain energy conversion and its application life."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B7.4.3.1.2",
@@ -633,7 +777,13 @@
                   ],
                   "exemplars": [
                     "Illustrate everyday use of conversion of energy and show diagrammatically the conversion of energy to other forms."
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "sequence"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Conversion of energy into usable forms (flow chain)."
                 },
                 {
                   "code": "B7.4.3.1.3",
@@ -643,7 +793,11 @@
                   ],
                   "exemplars": [
                     "Describe how energy is conserved and explain how it can be for the benefit of humans and other life forms."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -666,7 +820,11 @@
                   "exemplars": [
                     "Explain inertia as a tendency of a body to resist motion.",
                     "Demonstrate how unbalanced forces cause motion."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 2: force_diagram] Unbalanced forces acting on an object (opposing force arrows & net force)."
                 },
                 {
                   "code": "B7.4.4.1.2",
@@ -676,7 +834,11 @@
                   ],
                   "exemplars": [
                     "Research to find what Newton’s first law is and discuss it."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B7.4.4.1.3",
@@ -689,7 +851,11 @@
                   "exemplars": [
                     "Discuss some applications of Newton’s First Law of Motion. E.g. a metallic ball is put on a smooth surface and given a push it will motion until it gets to a blockade and it stops. Use of seat belts vehicle, etc.",
                     "Explain the importance of Newton’s First Law of Motion."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B7.4.4.1.4",
@@ -703,7 +869,11 @@
                     "Discuss what magnets are and describe the types of magnets that exist",
                     "Demonstrate the characteristics (Repulsive, attractive, and orientation N - S direction) of a magnet.",
                     "Discuss the uses of magnet in everyday life."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 2: force_diagram] Magnet poles (N-S attraction/repulsion) and magnetic field lines."
                 }
               ]
             },
@@ -719,7 +889,11 @@
                   ],
                   "exemplars": [
                     "List examples of simple machines."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B7.4.4.2.2",
@@ -730,7 +904,11 @@
                   "exemplars": [
                     "Name the types of levers and explain their general functions.",
                     "Classify levers into first, second and third classes and demonstrate how the principals involved in each class make work easier in everyday life."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 2: force_diagram] 1st, 2nd, and 3rd class levers (Fulcrum, Load, Effort positions) — BECE staple."
                 },
                 {
                   "code": "B7.4.4.2.3",
@@ -743,7 +921,11 @@
                     "Explain efficiency of a machine as the ratio of work output to input expressed as a percentage.",
                     "Explain the concept of efficiency of a machine.",
                     "Describe how efficiency of simple machines can be improved (e.g. oiling its parts to reduce friction)."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -770,7 +952,11 @@
                     "Discuss the meaning and importance of handling and maintenance of agricultural tools.",
                     "List and match the basic rules in handling and maintenance of tools with specific simple tools used in agriculture.",
                     "Describe how handling and maintenance of simple and basic agricultural tools are done."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B7.4.5.1.2",
@@ -783,7 +969,11 @@
                     "Observe and discuss the handling and maintenance of basic and simple agricultural tools used in farms visited in the community write a report.",
                     "Assemble agricultural tools from the community and practice handling the tools to perform simple agricultural operations. Write down the operational rules of handling agricultural tools.",
                     "Assemble agricultural tools from the community and practice the basic rules in tools maintenance and list the rules used."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -815,7 +1005,11 @@
                     "Research for information on good waste management practices use it to carry out a project to make the environment clean.",
                     "Write a report for presentation on the outcome of the project carried out in Exemplar 1.",
                     "Discuss how to manage types of waste and explain the science underlying it."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -851,7 +1045,11 @@
                     "Describe various careers in science and relate them to the work international scientists: Albert Einstein, Alexander Fleming, Charles Darwin, Paul Ratnei, Stephen Hawkins, etc. through presentations.",
                     "Research, and build portfolio on the impact of science and technology and innovation in homes, schools, communities, and the universe and make a presentation.",
                     "Identify the science and technology careers that Ghana must focus and give reasons."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             },
@@ -893,7 +1091,11 @@
                     "Describe how people use sustainable energy choices and scientific ideas to protect the environment.",
                     "Analyse greenhouse effects on the environment and show how can be minimised.",
                     "Design a project to show how energy can be locally sustained through the use of scientific processes to protect the environment."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -920,7 +1122,11 @@
                     "Describe the characteristics that enable different types of animals live in different landforms (plateau plain, mountain valley and others).",
                     "Describe the characteristics that enable different types of plants to survive in different landforms (plateau plain, mountain valley others).",
                     "Make an album of different types of plants and animals that live different landforms (plateau plain, mountain valley and others)."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B7.5.5.1.2",
@@ -933,7 +1139,11 @@
                   "exemplars": [
                     "Describe the nature of associations such as mutualism, parasitism, commensalism among plants and animals and explain the effects their habitats.",
                     "Carry out research about the different ways that different plants animals survive in the landforms in which they are found."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }

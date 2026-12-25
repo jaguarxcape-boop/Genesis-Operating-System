@@ -74,7 +74,7 @@ class QuestionVisualValidationTests(TestCase):
             {'version': 1, 'type': 'shaded_grid', 'rows': 2, 'columns': 2, 'shaded': 5},
             {'version': 1, 'type': 'table', 'headers': ['A', 'B'], 'rows': [['2']]},
             {'version': 1, 'type': 'bar_chart', 'title': 'Plants', 'value_label': 'Count', 'bars': [{'label': 'Beans', 'value': -1}]},
-            {'version': 1, 'type': 'number_line', 'start': 0, 'end': 10, 'step': 2, 'points': [{'label': 'A', 'value': 3}]},
+            {'version': 1, 'type': 'number_line', 'start': 0, 'end': 10, 'step': 2, 'points': [{'label': 'A', 'value': 12}]},
             {'version': 1, 'type': 'image', 'url': 'https://example.test'},
             {'version': 1, 'type': 'venn_diagram', 'sets': 2, 'labels': ['M'], 'regions': {'a_only': 5}},
             {'version': 1, 'type': 'coordinate_graph', 'x_min': 5, 'x_max': 2, 'y_min': 0, 'y_max': 5, 'points': [{'x': 3, 'y': 1}]},

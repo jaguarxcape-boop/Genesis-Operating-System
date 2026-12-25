@@ -35,7 +35,11 @@
                     "Learners to mould tap root and fibrous root using blu tack and display for discussion."
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 3: root_systems] Classifying plants by root system (taproot vs fibrous root illustration)."
                 }
               ]
             }
@@ -67,7 +71,11 @@
                   "nb_alerts": [],
                   "projects": [
                     "Learners design and make simple machines with metals."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B6.1.2.1.2",
@@ -85,7 +93,11 @@
                     "Relate the lesson to everyday life to promote curiosity."
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             },
@@ -110,7 +122,11 @@
                     "Learners mention other examples of mixtures and their daily uses."
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -145,7 +161,11 @@
                     "Evaluate learners by asking: 'If the earth was bigger than the sun, how would that affect the length of day and night?'"
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             },
@@ -168,7 +188,11 @@
                     "Explain that not all clouds result in rainfall."
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 2: cycle_diagram] How rain falls from clouds (evaporation -> condensation -> precipitation)."
                 }
               ]
             },
@@ -190,7 +214,11 @@
                     "Learners use role-play to understand the function of carbon within the environment, e.g. the function of carbon in relation to pencils, charcoal, food and carbon dioxide."
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             },
@@ -216,7 +244,11 @@
                   "nb_alerts": [],
                   "projects": [
                     "Learners create a flyer or posters on water conservation with cut-out pictures and phrases on how to conserve water."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B6.2.1.4.2",
@@ -230,7 +262,11 @@
                     "Learners, in groups, use simple experiments to show that air supports burning, using a lighted candle and a glass jar (or an improvised jar)."
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 3: candle_jar_experiment] Classic inverted jar over burning candle experiment showing air supports burning."
                 }
               ]
             }
@@ -261,7 +297,11 @@
                     "Learners are assigned to find out the specific functions of oxygen, carbon dioxide, sunlight and water in the survival of plants."
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B6.2.2.1.2",
@@ -276,7 +316,11 @@
                     "Learners write a report based on their observations."
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 2: cycle_diagram] Life cycle of okra/maize plant (seed -> seedling -> flowering -> fruiting)."
                 }
               ]
             }
@@ -315,7 +359,11 @@
                   "nb_alerts": [
                     "The lesson should mainly focus on the kidneys, lungs, skin, and their excretory products."
                   ],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 3: excretory_system] Organs in human excretory system (kidneys, ureters, bladder, urethra)."
                 }
               ]
             }
@@ -347,7 +395,11 @@
                     "Engage learners in a game that mimics the solar system (e.g. place a chair at the centre of the football field with one learner to represent the sun. Now ask 8 learners to go around the chair in circles to represent the planets)."
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -377,7 +429,11 @@
                     "Guide learners to discuss the effects of interactions (hunting, farming and predation) on humans and other living things within a given ecosystem."
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }

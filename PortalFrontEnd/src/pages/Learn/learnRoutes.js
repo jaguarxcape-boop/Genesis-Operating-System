@@ -14,6 +14,7 @@ export const LEARN_PATHS = Object.freeze({
   PRACTICE: '/practice',
   PRACTICE_MOCKUP: '/practice-mockup',
   MATH_DIAGRAM_LAB: '/math-diagram-lab',
+  SCIENCE_DIAGRAM_LAB: '/science-diagram-lab',
   LEGACY_PLAN: '/plan',
 });
 
@@ -128,6 +129,14 @@ export const LEARN_ROUTES = Object.freeze([
     title: 'Math Diagram Lab | GenesisOs',
     heading: 'Math Diagram Lab',
     description: 'Diagnostic workbench for mathematics diagram question generation.',
+    robots: 'noindex,nofollow',
+  },
+  {
+    id: 'science-diagram-lab',
+    path: LEARN_PATHS.SCIENCE_DIAGRAM_LAB,
+    title: 'Science Diagram Lab | GenesisOs',
+    heading: 'Science Diagram Lab',
+    description: 'Diagnostic workbench for Basic 1-9 science visual and diagram question generation.',
     robots: 'noindex,nofollow',
   },
   {

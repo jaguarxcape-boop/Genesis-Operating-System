@@ -24,7 +24,11 @@
                   "exemplars": [
                     "Identify and name chemical compounds from a collection of materials commonly found at home, school and the community such as table salt, water, vinegar, fuel ( take precaution), soap, detergents , marble and fertilisers.",
                     "Write the chemical symbols of the elements identified in the chemical compounds."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B9.1.1.1.2",
@@ -39,7 +43,11 @@
                     "Write molecular formula of binary compounds and describe their formation.",
                     "Compare and contrast different binary chemical compounds based their composition and properties.",
                     "Form models to represent chemical compounds such as water, carbon (IV) oxide, iron (II) sulphide and magnesium oxide."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B9.1.1.1.3",
@@ -52,7 +60,14 @@
                   "exemplars": [
                     "Identify acids, bases and salts by their characteristics.",
                     "Create a model of a pH Scale and use it to determine the strength common acids and alkali solutions using indicators."
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "table",
+                    "number_line"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Acids, bases, salts — indicator colour-change table & 0-14 pH scale."
                 }
               ]
             },
@@ -70,7 +85,11 @@
                     "Identify types of inter - atomic bonds.",
                     "Describe the formation of inter - atomic bonds.",
                     "Identify examples of substances that exhibit ionic, covalent and metallic bonding."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 2: atom_bohr_diagram] Ionic electron transfer / covalent sharing bond diagrams."
                 }
               ]
             }
@@ -94,7 +113,11 @@
                   "exemplars": [
                     "Brainstorm to bring out the meaning of specialised cells.",
                     "Discuss how specialised cells are formed in dicotyledonous plants humans."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B9.1.2.1.2",
@@ -105,7 +128,11 @@
                   "exemplars": [
                     "Observe specialised dicotyledonous plant cells such as epidermal, guard cells, cambium, xylem from videos and charts and identify by their names and shapes.",
                     "Search from books and the internet for information on the functions of the specialised cells of dicotyledonous plants and how they to the existence of the plants."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 3: specialized_plant_cells] Specialised plant cells (epidermal, guard cells, cambium, xylem) — BECE classic."
                 },
                 {
                   "code": "B9.1.2.1.3",
@@ -116,7 +143,11 @@
                   "exemplars": [
                     "Observe specialised animal cells such as nerve cells, blood cells, muscle cells and sperm cells from pictures, videos and charts and identify them by their names and make models to represent their shapes.",
                     "Search from books, journals and internet for information on specialised cells in exemplar 1 and how they relate to the existence humans."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 3: specialized_animal_cells] Specialised animal cells (nerve, blood, muscle, sperm) — BECE classic."
                 }
               ]
             }
@@ -149,7 +180,11 @@
                     "Explain the nitrogen cycle depicting processes such as: – Nitrogen fixation – Nitrification (converting ammonia into nitrates). – Assimilation (plants and animals using nitrogen) – Ammonification (adding organic nitrogen compounds to ammonia or ammonia formation). – De - nitrification.",
                     "Explain the relationship between the nitrogen cycle and the environment.",
                     "Explain why the nitrogen cycle is a repeated pattern in nature."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 2: cycle_diagram] Nitrogen cycle (fixation, nitrification, assimilation, denitrification) — BECE staple."
                 },
                 {
                   "code": "B9.2.1.1.2",
@@ -163,7 +198,11 @@
                     "Describe the importance of nitrogen to the environment.",
                     "Carry out a project to show how certain plants such as leguminous crops can replenish nitrogen in the soil.",
                     "Predict what will happen if the nitrogen cycle is interrupted by such as leaching, bush burning, and destruction of leguminous plants."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -189,7 +228,11 @@
                     "Draw the stages of the life cycle of a grasshopper from egg through nymph to adult.",
                     "Identify the behaviour of each stage of the life cycle of a grasshopper.",
                     "Explain why the life cycle of the grasshopper is described as incomplete metamorphosis as compared to complete metamorphosis in the housefly and mosquito in B7/JHS1 .2.2.1.1 and B8/JHS2 .2.2.1.1 respectively."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 2: cycle_diagram] Grasshopper incomplete metamorphosis (Egg -> Nymph -> Adult)."
                 },
                 {
                   "code": "B9.2.2.1.2",
@@ -203,7 +246,11 @@
                     "Outline the activities of the grasshopper in everyday life (e.g. feeding on grasses and weeds.).",
                     "Carry out a search for information on activities of the grasshopper that are harmful or beneficial to humans.",
                     "Generate activities to promote or reduce the effect of the activities of grasshoppers on humans."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -229,7 +276,11 @@
                     "Observe and record the maturity stages of different crops grown different soils and seed beds.",
                     "Discuss the differences in maturity stages among the different on the different soils and seed beds.",
                     "Compare and contrast the maturity stages of crops and seedlings the community/school garden with others grown elsewhere."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             },
@@ -249,7 +300,11 @@
                     "Categorise crops by their different maturity stages and uses.",
                     "Discuss and write the uses of each maturity stage of each crop identified.",
                     "Categorise crops by their different maturity stages and uses."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B9.2.3.2.2",
@@ -264,7 +319,11 @@
                     "Explain the specific use(s) of each maturity stage of different crops humans, other crops, animals, and the environment.",
                     "Explain how the knowledge of the maturity stages of different helps a farmer in crop selection, time of harvest, and others.",
                     "Compare different stages of maturity of crops identified in the community with those used in other places."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -291,7 +350,11 @@
                     "Write down the process of preparing feed for different domestic commercial animals with the ingredients.",
                     "Compile a table, matching feed, ingredients and method of preparation.",
                     "Formulate and prepare feed for domestic and commercial animals."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             },
@@ -312,7 +375,11 @@
                     "Compare and contrast the characteristics of different kinds of commonly consumed by categories of domestic and commercial animals (ruminants, monogastrics, and poultry).",
                     "Record feed used to feed domestic and commercial animals on over a period of time.",
                     "Identify named samples of feed for three categories of domestic commercial animals (ruminants, monogastrics, and poultry)."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B9.2.4.2.2",
@@ -326,7 +393,11 @@
                     "List the types of feed used for the various stages of growth in domestic and commercial ruminants, monogastrics and poultry.",
                     "Compare and construct the major functions of feed in each growth stage of different animals.",
                     "Discuss types of feed used to feed different domestic and commercial animals at different stages of growth."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B9.2.4.2.3",
@@ -337,7 +408,11 @@
                   ],
                   "exemplars": [
                     "Demonstrate how to feed domestic and commercial animals at different stages of growth and production, with appropriate feed the school farm or a farm in the community."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -371,7 +446,11 @@
                     "Draw and label the longitudinal section of a mammalian heart.",
                     "Describe the prevention and causes of diseases of the circulatory system.",
                     "Describe what blood pressure is and ways of managing it."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 3: human_heart] Human circulatory system & heart chambers/vessels — major BECE diagram."
                 },
                 {
                   "code": "B9.3.1.1.2",
@@ -382,7 +461,13 @@
                   "exemplars": [
                     "Explain the concept of respiration.",
                     "Explain how deoxygenated blood from circulation is oxygenated"
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "sequence"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Complementary flow between respiratory and circulatory systems (gas exchange)."
                 }
               ]
             }
@@ -405,7 +490,11 @@
                   "exemplars": [
                     "Research for information on the movement of non - planetary bodies in the solar system. E.g. asteroids and comets.",
                     "Compare and contrast the movement of the non - planetary bodies the solar system."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -431,7 +520,11 @@
                     "State the differences between an ecosystem and a habitat.",
                     "Construct a food chain and a food web found in an ecosystem.",
                     "Predict and justify your predictions on how interferences such earthquake, volcanic eruptions, hunting, farming, mining, “galamsey,” pollution, pesticides and bush burning will affect the balance in an ecosystem."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 2: food_web_pyramid] Interdependence of ecosystem components (food web / energy flow)."
                 }
               ]
             }
@@ -458,7 +551,11 @@
                     "Categorise manure into those from plant wastes and animal wastes.",
                     "Compile a list of plant parts/wastes and animal parts/wastes that used to prepare manure.",
                     "Justify the use of different animal and plant manures (poultry droppings, cow dung, animal parts and carcases, pig dung, human excreta, domestic refuse, leaves, waste fruits, plant parts and shavings, etc) under different soil and climatic conditions."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B9.3.4.1.2",
@@ -470,7 +567,11 @@
                   "exemplars": [
                     "Prepare manure from the different plant and animal wastes.",
                     "Discuss the preparation of manure using the plants and animal that are available in a community."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B9.3.4.1.3",
@@ -482,7 +583,11 @@
                   "exemplars": [
                     "Treat various plant and animal wastes to generate manure (cleaning/ sorting, curing/composting) in the field or school garden. B9/JHS3 .4.1.1 .1 List the ways to conserve energy. Examples: ironing in bulk, using energy efficient appliances and switching off appliances when not in use.",
                     "Identify and discuss various strategies of conserving energy."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -511,7 +616,11 @@
                   ],
                   "exemplars": [
                     "Research information about energy conservation and discuss its importance to life."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             },
@@ -528,7 +637,11 @@
                   ],
                   "exemplars": [
                     "Calculate electrical energy consumed by the use of electrical appliances in Kilowatt - hour (kWh). P = IV, where P is power, I is current, V is voltage."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B9.4.1.2.2",
@@ -538,7 +651,11 @@
                   ],
                   "exemplars": [
                     "Create a model of a camera and describe how it works to form image."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 2: optics_ray_diagram] Image formation in pinhole/lens cameras (inverted ray diagram)."
                 },
                 {
                   "code": "B9.4.1.2.3",
@@ -548,7 +665,11 @@
                   ],
                   "exemplars": [
                     "Discuss the terms umbra and penumbra in relation to the formation of shadows and explain how they are formed."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 2: optics_ray_diagram] Shadow formation (light source, opaque object, umbra & penumbra)."
                 },
                 {
                   "code": "B9.4.1.2.4",
@@ -558,7 +679,11 @@
                   ],
                   "exemplars": [
                     "Use a model to illustrate how an eclipse is formed,"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 2: optics_ray_diagram] Solar and lunar eclipse alignment (Sun-Moon-Earth ray geometry)."
                 }
               ]
             },
@@ -575,7 +700,11 @@
                   ],
                   "exemplars": [
                     "Carry out a practical activity to show that light bends as it travels from one medium to another. E.g. A rod appears bent in water; water appears shallow than its real depth."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 2: optics_ray_diagram] Refraction of light across media (incident ray, normal, refracted ray, angles i & r)."
                 }
               ]
             }
@@ -600,7 +729,11 @@
                     "Predict the impact of changes in electrical circuits with regards the output of bulbs. Describe how electrical energy transformation occurs in series and parallel circuits.",
                     "Construct simple electrical circuits and measure the voltage, current and resistance.",
                     "Calculate the potential difference in a circuit using the formula: (where I is the current and R the resistance)."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 2: circuit_diagram] Series and parallel circuits + current calculations — BECE classic."
                 }
               ]
             },
@@ -619,7 +752,11 @@
                     "Explain forward bias and reverse bias in an electronic circuit.",
                     "Construct different electronic circuits (the forward and reverse and observe what happens to the LED.",
                     "Construct different electronic circuits involving resistors and capacitors and observe what happens to the LED and report on"
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 2: circuit_diagram] Forward bias & reverse bias circuits (LED, diode, resistor, capacitor) — BECE classic."
                 }
               ]
             }
@@ -641,7 +778,13 @@
                   ],
                   "exemplars": [
                     "Differentiate between conversion of energy and conservation of energy and show their application to life."
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "sequence"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Energy conversion and conservation sequence."
                 },
                 {
                   "code": "B9.4.3.1.2",
@@ -652,7 +795,11 @@
                   "exemplars": [
                     "Distinguish between energy conversion and conservation using everyday examples.",
                     "Identify opportunities to conserve energy and produce a report your work."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -675,7 +822,11 @@
                   "exemplars": [
                     "Demonstrate the action of pressure through a number of activities such as using drinking straw, pumping car tyres, filling of balloons, water jets at washing bays, etc. to understand the concept of pressure.",
                     "Describe the relationship between pressure and force and discuss application of pressure in everyday life."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 2: force_diagram] Pressure = Force / Area diagrams (blocks on faces, hydraulic press)."
                 },
                 {
                   "code": "B9.4.4.1.2",
@@ -690,7 +841,11 @@
                     "Explain Newton’s Laws of Motion and relate them to momentum.",
                     "Demonstrate the application of Newton’s Laws of motion in everyday life.",
                     "Derive the formula, f = ma, where f is the force, m the mass of the object, and a, the acceleration, from Newton’s three Laws of Motion and use the formula to calculate the force that a moving mass exerts when moving with known acceleration."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             },
@@ -707,7 +862,11 @@
                   "exemplars": [
                     "State Newton’s Third Law of Motion.",
                     "Discuss Newton’s Third Law of Motion and show its importance life."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -730,7 +889,11 @@
                   "exemplars": [
                     "Describe simple agricultural tools assembled from their environment.",
                     "Identify the materials used to make the tools assembled in exemplar 1 and show how the parts are connected."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B9.4.5.1.2",
@@ -741,7 +904,11 @@
                   "exemplars": [
                     "Describe the activities and processes involved in making different agricultural tools.",
                     "Explain the materials, processes, constraints and precautions involved in manufacturing simple agricultural tools."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B9.4.5.1.3",
@@ -751,7 +918,11 @@
                   ],
                   "exemplars": [
                     "Produce simple farm tools using materials from the environment."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -782,7 +953,11 @@
                     "Identify scientific methods such as recycling, composting used in waste management.",
                     "Explain the scientific principles underlying the methods used in management.",
                     "Conduct an audit of waste management methods in schools and assess the effectiveness of each."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             },
@@ -802,7 +977,11 @@
                     "Identify innovative ways to manage waste for sustainable development.",
                     "Describe the types of waste produced within communities in Ghana.",
                     "Examine and critique the waste management practices in Ghana identifying positives and negatives and opportunities for improvement."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -829,7 +1008,11 @@
                     "Identify symptoms, effects and prevention of non - communicable diseases (refer to teachers pack for specific diseases) that are associated with malnutrition, poor working environment and exposure to drugs.",
                     "Explain the causes, symptoms, effects and prevention of cancer.",
                     "Identify common cancers that affect humans and link them to life style."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             },
@@ -846,7 +1029,11 @@
                   ],
                   "exemplars": [
                     "Define health as stipulated by World Health Organisation (WHO) and show the relationship between health and disease."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B9.5.2.2.2",
@@ -864,7 +1051,11 @@
                     "Describe the symptoms, effects and prevention of ringworm, candidiasis and fungal eye infection diseases.",
                     "Describe the role of individuals, community members and government in managing ringworm, candidiasis and fungal eye infection diseases.",
                     "Design and produce a poster to educate their community members on the incidence and control of named fungal diseases: ringworm, candidiasis and fungal eye infection."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -889,7 +1080,11 @@
                   "exemplars": [
                     "Identify products of industries within and outside their community and describe the process of production.",
                     "Investigate and outline scientific concepts, principles and processes underlying the production of common everyday industrial products."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             },
@@ -907,7 +1102,11 @@
                   "exemplars": [
                     "Identify an industry as individual firms producing the same commodity and give examples of industries in their community.",
                     "Describe how technology affects industry and compare the technologies in indigenous and modern industries."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B9.5.3.2.2",
@@ -919,7 +1118,13 @@
                   "exemplars": [
                     "Discuss indigenous industries in their communities and identify scientific processes, concepts and principles underlying the stages production in the industries.",
                     "Identify indigenous practices at home, school and the community the science involved in the practices."
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "sequence"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Scientific process stages in indigenous production."
                 }
               ]
             }
@@ -946,7 +1151,16 @@
                     "Compare and contrast climate change and green economy actions Ghana and other countries.",
                     "Identify and write the effective initiatives that address climate change",
                     "Prescribe with reasons best practices to serve as possible solutions to address climate change and green economy issues in Ghana."
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "bar_chart",
+                    "line_graph",
+                    "table",
+                    "pie_chart"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Explicitly states 'Assess data on climate change and green economy actions globally including Ghana'."
                 }
               ]
             },
@@ -965,7 +1179,11 @@
                     "Identify the natural factors that influence climate change.",
                     "Describe ways of minimising human activities that influence climate change.",
                     "Compare natural and human factors that influence climate change green economy."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -993,7 +1211,11 @@
                     "Describe how plant parts are used for agricultural and non-agricultural purposes.",
                     "List the uses of plant parts for agricultural purposes (such as planting, tools, animal housing, animal feed, soil improvement, pest and disease control, etc.).",
                     "List the uses of plant parts for non-agricultural purposes (such as herbal medicine, construction of houses, bridges and furniture, artefacts, ceremonies, rituals, education, etc.)."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }

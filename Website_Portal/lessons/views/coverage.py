@@ -2,6 +2,7 @@ import logging
 import time
 
 from portal.services.ai_service import AIService
+from ai_coach_questions.ghanaian_language import is_ghanaian_language_subject
 from ..models import GeneratedLessonPlan
 from ..outcomes import normalize_lesson_performance_indicators
 from ..prompting import render_prompt
@@ -248,10 +249,21 @@ class ExemplarCoverageMixin:
             used_provider = None
             error = None
             try:
+                if is_ghanaian_language_subject(subject.name):
+                    coverage_provider_kwargs = {
+                        'provider_override': AIService.PROVIDER_OPENROUTER,
+                        'model_overrides': {
+                            'openrouter': 'google/gemini-3.1-flash-lite',
+                        },
+                    }
+                else:
+                    coverage_provider_kwargs = {
+                        'provider_override': AIService.PROVIDER_OPENROUTER,
+                    }
                 response, error, used_provider = AIService.generate_chat_json(
                     prompt=prompt, system_message=system_prompt, temperature=0.2,
                     budget_seconds=per_call,
-                    provider_override=AIService.PROVIDER_OPENROUTER,
+                    **coverage_provider_kwargs,
                 )
             except Exception as exc:
                 logger.warning("Coverage AI call for exemplar %s failed: %s", index, exc)

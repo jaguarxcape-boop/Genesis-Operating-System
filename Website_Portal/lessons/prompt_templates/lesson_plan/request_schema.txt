@@ -1,5 +1,6 @@
 Generate a comprehensive NaCCA lesson note for:
 - Subject: [[SUBJECT_NAME]]
+- Language Variant: [[LANGUAGE_VARIANT]]
 - Level: [[LEVEL_NAME]]
 - Indicator Code: [[INDICATOR_CODE]] ([[INDICATOR_DESCRIPTION]])
 - Week: [[WEEK_NUMBER]]

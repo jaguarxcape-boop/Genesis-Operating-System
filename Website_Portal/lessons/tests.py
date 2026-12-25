@@ -182,6 +182,18 @@ class LessonPerformanceIndicatorTests(SimpleTestCase):
             ],
         )
 
+    def test_selected_language_variant_is_approved_context(self):
+        accepted, rejected = validate_performance_indicators_against_context(
+            [
+                'Learners can state the names of the seven days of the week in Asante Twi.',
+                'Learners can match Asante Twi day-born names to their corresponding days.',
+            ],
+            'Official Exemplar: State the names of the days of the week.',
+            approved_names=['Asante Twi'],
+        )
+        self.assertEqual(rejected, [])
+        self.assertEqual(len(accepted), 2)
+
     def test_normalizes_common_learner_outcome_phrasing(self):
         self.assertEqual(
             normalize_lesson_performance_indicator(

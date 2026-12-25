@@ -46,7 +46,11 @@
                   ],
                   "projects": [
                     "Learners plant a seed and observe its growth pattern."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             },
@@ -80,7 +84,13 @@
                   "nb_alerts": [
                     "Wear protectives when gathering specimen."
                   ],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "table"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Comparing living, dead, and never-alive items in a classification table."
                 }
               ]
             }
@@ -124,7 +134,13 @@
                   "nb_alerts": [],
                   "projects": [
                     "Learners use different materials to create new items such as paper fans, toy cars, toy planes, cooking pans, hats and earthenware pots and bowls and exhibit their work."
-                  ]
+                  ],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "table"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Material property classification table (opaque, transparent, hard, bendable, etc.)."
                 }
               ]
             },
@@ -156,7 +172,13 @@
                   "nb_alerts": [
                     "Hazardous chemicals and solutions should not be used."
                   ],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "table"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Reversible vs irreversible change comparison table."
                 }
               ]
             },
@@ -193,7 +215,11 @@
                   ],
                   "projects": [
                     "Learners separate a mixture of sand and water using appropriate materials."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 3: separation_apparatus] Separating solid-liquid and liquid-liquid mixtures (filtration, evaporation, separating funnel)."
                 }
               ]
             }
@@ -238,7 +264,11 @@
                     "Learners explain how day and night come about and draw diagrams to represent their work."
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 2: solar_system_diagram] How day and night are formed: Sun rays illuminating half of rotating Earth."
                 }
               ]
             },
@@ -268,7 +298,11 @@
                   "nb_alerts": [],
                   "projects": [
                     "Learners demonstrate the importance of sunlight to the growth of plants."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             },
@@ -299,7 +333,11 @@
                     "Display pictures or simple diagrams of the water cycle showing evaporation and condensation."
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 2: cycle_diagram] Evaporation and condensation in the hydrological (water) cycle."
                 },
                 {
                   "code": "B5.2.1.3.2",
@@ -324,7 +362,13 @@
                     "Learners explain why clouds are not formed close to the surface of the ground."
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "sequence"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Stages of cloud formation (evaporation -> rising vapour -> cooling -> condensation)."
                 }
               ]
             },
@@ -351,7 +395,11 @@
                     "Learners are assisted to identify some common uses of carbon dioxide such as for making fire extinguishers, fizzy drinks and for the process of food preparation in plants."
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             },
@@ -383,7 +431,11 @@
                   "nb_alerts": [],
                   "projects": [
                     "Task learners to work in groups to create concept maps on the causes, control and prevention of water pollution."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B5.2.1.5.2",
@@ -408,7 +460,11 @@
                     "Learners draw and use a Future's Wheel to trace the effects of water pollution on the environment."
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -444,7 +500,11 @@
                     "Learners draw and colour a plant and label the parts."
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 3: plant_basic] Relate structure of leaves, stem, root, flower to their functions."
                 },
                 {
                   "code": "B5.2.2.1.2",
@@ -471,7 +531,11 @@
                   "nb_alerts": [
                     "This activity will take some days."
                   ],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 3: seed_germination] Comparing epigeal (bean) vs hypogeal (maize) germination."
                 }
               ]
             }
@@ -521,7 +585,11 @@
                   "nb_alerts": [],
                   "projects": [
                     "Assist learners to design an improvised breathing apparatus using plastics."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 3: respiratory_system] Parts of the human respiratory system (trachea, bronchi, lungs, diaphragm)."
                 }
               ]
             }
@@ -562,7 +630,11 @@
                   "nb_alerts": [],
                   "projects": [
                     "Learners build a model of the solar system using suitable materials such as blu tack, clay, cardboard and wood. etc."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 2: solar_system_diagram] Components of solar system (Sun, Earth, Moon, planets, satellite)."
                 }
               ]
             }
@@ -602,7 +674,11 @@
                   "nb_alerts": [],
                   "projects": [
                     "Learners plan, design and make a model of a habitat using card board, paper, blu tack and clay to show the homes of some animals."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -647,7 +723,13 @@
                     "Learners design a flow chart to explain how energy from the sun is transformed into energy for walking."
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "sequence"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Energy transformation chains (e.g., Chemical -> Electrical -> Light + Heat)."
                 },
                 {
                   "code": "B5.4.1.1.2",
@@ -671,7 +753,11 @@
                     "Learners, in a think-pair-share activity, identify how they can use electricity efficiently in the home, community and school. e.g. ironing in bulk, putting off television sets and freezers when ironing, using energy-efficient bulbs and other electrical gadgets with higher energy efficient ratings: (more stars imply higher energy efficiency)."
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             },
@@ -703,7 +789,11 @@
                     "Summarise lesson by explaining to learners that when heat is lost, temperature reduces, when heat is gained, temperature increases."
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B5.4.1.2.2",
@@ -730,7 +820,15 @@
                     "Learners are assisted to use the clinical thermometer to measure and record their body temperatures and the laboratory thermometer to measure the temperature of warm water."
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "number_line",
+                    "table",
+                    "line_graph"
+                  ],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "Measure and record temperature using a thermometer (reading scale / recording table)."
                 }
               ]
             }
@@ -769,7 +867,11 @@
                   "nb_alerts": [],
                   "projects": [
                     "Learners build an LED lantern using the above circuit and plastic bottle."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 2: circuit_diagram] Components of an electric circuit and their symbols/functions."
                 }
               ]
             }
@@ -817,7 +919,11 @@
                   "nb_alerts": [],
                   "projects": [
                     "Learners demonstrate the effect of friction by using a toy car on rough and smooth surfaces."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": true,
+                  "diagram_note": "[Phase 2: force_diagram] Friction opposing applied motion arrows on a surface."
                 }
               ]
             }
@@ -865,7 +971,11 @@
                     "Guide learners to design personal roster for washing their clothes, indicating the days and times which they will use to wash their dirty clothes."
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             },
@@ -895,7 +1005,11 @@
                     "Evaluate learners by asking them to design a poster to be pasted in their school's washroom."
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B5.5.1.2.2",
@@ -931,7 +1045,11 @@
                   ],
                   "projects": [
                     "Learners design posters to create awareness on the need to keep the school, home and community clean and exhibit their work in the school."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -967,7 +1085,11 @@
                   "nb_alerts": [],
                   "projects": [
                     "Learners develop a concept map to trace the causes, symptoms and prevention of chicken pox."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 },
                 {
                   "code": "B5.5.2.1.2",
@@ -990,7 +1112,11 @@
                     "Learners display the cardboard in the classroom."
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -1029,7 +1155,11 @@
                   "nb_alerts": [],
                   "projects": [
                     "Learners plan and design a factory in their locality, showing the raw materials they use and the finished products."
-                  ]
+                  ],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }
@@ -1067,7 +1197,11 @@
                     "Learners are supervised to take good care of the trees they plant."
                   ],
                   "nb_alerts": [],
-                  "projects": []
+                  "projects": [],
+                  "needs_diagram": false,
+                  "diagram_types": [],
+                  "allow_diagram_labels": false,
+                  "diagram_note": "Conceptual, verbal, hygiene/disease, practical-care, or pure numerical indicator; text MCQ is canonical."
                 }
               ]
             }

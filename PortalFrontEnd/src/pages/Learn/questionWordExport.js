@@ -31,6 +31,7 @@ export const PRINT_SVG_STYLE = `
   .qv-angle-box { fill: none; stroke: #111827; stroke-width: 1.5; }
   .qv-grid-line { stroke: #d1d5db; stroke-width: 1; }
   .qv-point { fill: #111827; stroke: #ffffff; stroke-width: 1.5; }
+  .qv-point-open { fill: #ffffff; stroke: #111827; stroke-width: 2.25; }
   .qv-label, .qv-tick { font-size: 11px; }
   .qv-label-bold, .qv-axis-name { font-size: 12px; font-weight: 700; }
   .qv-value, .qv-angle-text { font-size: 12px; font-weight: 600; }
@@ -39,7 +40,10 @@ export const PRINT_SVG_STYLE = `
   .question-visual-grid rect.is-shaded { fill: #4b5563; }
   .question-visual-grid rect.qv-bar-outline { fill: none; stroke: #111827; stroke-width: 2.25; }
   .question-visual-number-line line { stroke: #111827; stroke-width: 2; }
-  .question-visual-number-line circle { fill: #111827; }
+  .question-visual-number-line line.qv-ineq-ray { stroke: #111827; stroke-width: 3.5; stroke-linecap: round; }
+  .question-visual-number-line polygon.qv-ineq-arrow { fill: #111827; }
+  .question-visual-number-line circle, .question-visual-number-line circle.qv-point-closed { fill: #111827; stroke: #111827; stroke-width: 2; }
+  .question-visual-number-line circle.qv-point-open { fill: #ffffff; stroke: #111827; stroke-width: 2.5; }
   .qv-pie-slice { stroke: #111827; stroke-width: 1.5; }
   .qv-pie-text { font-size: 11px; font-weight: 700; fill: #111827; }
   .qv-slice-0 { fill: #ffffff; }
@@ -50,6 +54,11 @@ export const PRINT_SVG_STYLE = `
   .qv-slice-5 { fill: #cbd5e1; }
   .qv-slice-6 { fill: #e2e8f0; }
   .qv-slice-7 { fill: #d4d4d8; }
+  .qv-bar-group-0 { fill: #1f2937; stroke: #111827; stroke-width: 1; }
+  .qv-bar-group-1 { fill: #6b7280; stroke: #111827; stroke-width: 1; }
+  .qv-bar-group-2 { fill: #d1d5db; stroke: #111827; stroke-width: 1; }
+  .qv-bar-group-3 { fill: #9ca3af; stroke: #111827; stroke-width: 1; }
+  .qv-bar-value { font-size: 10px; font-weight: 600; fill: #111827; }
 `;
 
 async function renderSvgVisualToPngBytes(visual) {
@@ -112,7 +121,7 @@ async function renderSvgVisualToPngBytes(visual) {
 function buildVisualCaptions(visual) {
   const titleParagraphs = [];
   const footerParagraphs = [];
-  const titledTypes = new Set(['function_graph', 'coordinate_graph', 'line_graph', 'venn_diagram']);
+  const titledTypes = new Set(['function_graph', 'coordinate_graph', 'line_graph', 'venn_diagram', 'bar_chart']);
 
   if (titledTypes.has(visual.type) && visual.title) {
     titleParagraphs.push(
@@ -123,6 +132,25 @@ function buildVisualCaptions(visual) {
         keepNext: true,
       }),
     );
+  }
+
+  if (visual.type === 'bar_chart' && Array.isArray(visual.bars)) {
+    const groups = Array.from(
+      new Set(visual.bars.map((b) => b?.group).filter((g) => typeof g === 'string' && g.trim())),
+    );
+    const legendLabels = Array.isArray(visual.legend) && visual.legend.length > 0 ? visual.legend : groups;
+    if (legendLabels.length > 0 && groups.length > 0) {
+      footerParagraphs.push(
+        new Paragraph({
+          children: [
+            new TextRun({ text: 'Legend: ', bold: true }),
+            new TextRun({ text: legendLabels.join(', ') }),
+          ],
+          indent: { left: 360 },
+          spacing: { after: 80 },
+        }),
+      );
+    }
   }
 
   if (visual.type === 'pie_chart') {
@@ -181,22 +209,25 @@ function buildWordTable(visual) {
   };
   const cellMargins = { top: 60, bottom: 60, left: 100, right: 100 };
 
-  const headerRow = new TableRow({
-    tableHeader: true,
-    children: visual.headers.map(
-      (header) =>
-        new TableCell({
-          shading: { type: ShadingType.CLEAR, fill: 'F3F4F6' },
-          margins: cellMargins,
-          children: [
-            new Paragraph({
-              children: [new TextRun({ text: String(header), bold: true })],
-              spacing: { after: 0 },
+  const hasHeaders = visual.headers.some((h) => String(h).trim().length > 0);
+  const headerRow = hasHeaders
+    ? new TableRow({
+        tableHeader: true,
+        children: visual.headers.map(
+          (header) =>
+            new TableCell({
+              shading: { type: ShadingType.CLEAR, fill: 'F3F4F6' },
+              margins: cellMargins,
+              children: [
+                new Paragraph({
+                  children: [new TextRun({ text: String(header), bold: true })],
+                  spacing: { after: 0 },
+                }),
+              ],
             }),
-          ],
-        }),
-    ),
-  });
+        ),
+      })
+    : null;
 
   const dataRows = visual.rows.map(
     (row) =>
@@ -217,13 +248,31 @@ function buildWordTable(visual) {
   );
 
   return [
+    ...(visual.title
+      ? [
+          new Paragraph({
+            children: [new TextRun({ text: String(visual.title), bold: true })],
+            indent: { left: 360 },
+            spacing: { before: 60, after: 40 },
+            keepNext: true,
+          }),
+        ]
+      : []),
     new Table({
       width: { size: 85, type: WidthType.PERCENTAGE },
       indent: { size: 360, type: WidthType.DXA },
       borders,
-      rows: [headerRow, ...dataRows],
+      rows: headerRow ? [headerRow, ...dataRows] : dataRows,
     }),
-    new Paragraph({ text: '', spacing: { after: 80 } }),
+    ...(visual.footnote
+      ? [
+          new Paragraph({
+            children: [new TextRun({ text: String(visual.footnote), italics: true })],
+            indent: { left: 360 },
+            spacing: { before: 40, after: 80 },
+          }),
+        ]
+      : [new Paragraph({ text: '', spacing: { after: 80 } })]),
   ];
 }
 
@@ -234,9 +283,32 @@ async function visualParagraphs(visual) {
     return buildWordTable(visual);
   }
   if (visual.type === 'bar_chart') {
+    const { titleParagraphs, footerParagraphs } = buildVisualCaptions(visual);
+    const png = await renderSvgVisualToPngBytes(visual);
+    if (png) {
+      return [
+        ...titleParagraphs,
+        new Paragraph({
+          children: [
+            new ImageRun({
+              data: png.bytes,
+              transformation: { width: png.width, height: png.height },
+              type: 'png',
+            }),
+          ],
+          indent: { left: 360 },
+          spacing: { before: 80, after: 80 },
+        }),
+        ...footerParagraphs,
+      ];
+    }
     return [
       new Paragraph({ text: `${visual.title} (${visual.value_label})`, bold: true, indent: { left: 360 }, spacing: { before: 60, after: 40 } }),
-      ...visual.bars.map((bar) => new Paragraph({ text: `${bar.label}: ${bar.value}`, indent: { left: 540 }, spacing: { after: 30 } })),
+      ...visual.bars.map((bar) => new Paragraph({
+        text: bar.group ? `${bar.label} (${bar.group}): ${bar.value}` : `${bar.label}: ${bar.value}`,
+        indent: { left: 540 },
+        spacing: { after: 30 },
+      })),
     ];
   }
   if (visual.type === 'sequence') {
