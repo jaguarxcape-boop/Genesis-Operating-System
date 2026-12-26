@@ -5,6 +5,248 @@
 (function () {
   'use strict';
 
+  const ALLOWED_URL_RE = /^(https?:\/\/|\/|#)/i;
+
+  function escapeHtml(text) {
+    return String(text || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function sanitizeUrl(rawUrl) {
+    const url = String(rawUrl || '').trim();
+    if (!url || !ALLOWED_URL_RE.test(url)) return null;
+    if (/[\x00-\x1f\x7f]/.test(url)) return null;
+    return url;
+  }
+
+  function stripMarkdownPlain(md) {
+    return String(md || '')
+      .replace(/```[\s\S]*?```/g, ' ')
+      .replace(/!\[([^\]]*)\]\([^)]+\)/g, '$1')
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+      .replace(/^\s{0,3}#{1,6}\s+/gm, '')
+      .replace(/^\s*>\s?/gm, '')
+      .replace(/^\s*[-*+]\s+/gm, '')
+      .replace(/^\s*\d+\.\s+/gm, '')
+      .replace(/[`*_~|]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function estimateReadingTime(md) {
+    const plain = stripMarkdownPlain(md);
+    const words = plain ? plain.split(/\s+/).length : 0;
+    return {
+      words,
+      minutes: Math.max(1, Math.round(words / 200)),
+    };
+  }
+
+  function renderInline(rawEscaped) {
+    // Stash inline code spans so bold/italic/link regexes never touch them.
+    const codeTokens = [];
+    let text = rawEscaped.replace(/`([^`]+)`/g, function (_, code) {
+      const token = '\x00ICODE' + codeTokens.length + '\x00';
+      codeTokens.push('<code>' + code + '</code>');
+      return token;
+    });
+
+    // Images ![alt](url)
+    text = text.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, function (_, alt, url) {
+      const safe = sanitizeUrl(url);
+      if (!safe) return alt;
+      return '<img src="' + safe + '" alt="' + alt + '" loading="lazy" />';
+    });
+
+    // Links [label](url)
+    text = text.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (_, label, url) {
+      const safe = sanitizeUrl(url);
+      if (!safe) return label;
+      const isExternal = /^https?:\/\//i.test(safe);
+      const attrs = isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
+      return '<a href="' + safe + '"' + attrs + '>' + label + '</a>';
+    });
+
+    // Formatting only outside HTML tags so URL attributes are untouched.
+    const segments = text.split(/(<[^>]+>)/);
+    for (let i = 0; i < segments.length; i += 2) {
+      let seg = segments[i];
+      seg = seg.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      seg = seg.replace(/(?<!\*)\*([^*]+)\*(?!\*)/g, '<em>$1</em>');
+      seg = seg.replace(/~~([^~]+)~~/g, '<del>$1</del>');
+      segments[i] = seg;
+    }
+    text = segments.join('');
+
+    codeTokens.forEach(function (codeHtml, idx) {
+      text = text.replace('\x00ICODE' + idx + '\x00', codeHtml);
+    });
+    return text;
+  }
+
+  function splitTableRow(line) {
+    let trimmed = line.trim();
+    if (trimmed.startsWith('|')) trimmed = trimmed.slice(1);
+    if (trimmed.endsWith('|')) trimmed = trimmed.slice(0, -1);
+    return trimmed.split('|').map(function (c) { return c.trim(); });
+  }
+
+  function parseMarkdown(md) {
+    if (!md || !md.trim()) {
+      return '<p style="color: #94a3b8; font-style: italic;">Start typing in the editor on the left to see live formatting…</p>';
+    }
+
+    const lines = escapeHtml(md).split(/\r?\n/);
+    const out = [];
+    const tableSepRe = /^\|?(\s*:?-+:?\s*\|)+\s*:?-+:?\s*\|?$/;
+    const headingRe = /^(#{1,4})\s+(.+?)\s*$/;
+    const ulRe = /^\s*[-*]\s+(.+)$/;
+    const olRe = /^\s*\d+\.\s+(.+)$/;
+    const hrRe = /^\s*(?:---+|___+|\*\*\*+)\s*$/;
+    const bqRe = /^&gt;\s?(.*)$/;
+    const fenceRe = /^```([a-zA-Z0-9_-]*)\s*$/;
+
+    let i = 0;
+    while (i < lines.length) {
+      const line = lines[i];
+      const stripped = line.trim();
+
+      if (!stripped) {
+        i += 1;
+        continue;
+      }
+
+      // Fenced code blocks (kept completely raw/escaped)
+      const fenceMatch = stripped.match(fenceRe);
+      if (fenceMatch) {
+        const lang = fenceMatch[1];
+        const codeLines = [];
+        i += 1;
+        while (i < lines.length && !lines[i].trim().startsWith('```')) {
+          codeLines.push(lines[i]);
+          i += 1;
+        }
+        if (i < lines.length) i += 1;
+        const cls = lang ? ' class="language-' + lang + '"' : '';
+        out.push('<pre><code' + cls + '>' + codeLines.join('\n') + '</code></pre>');
+        continue;
+      }
+
+      // Headings
+      const hMatch = stripped.match(headingRe);
+      if (hMatch) {
+        const level = hMatch[1].length;
+        out.push('<h' + level + '>' + renderInline(hMatch[2]) + '</h' + level + '>');
+        i += 1;
+        continue;
+      }
+
+      // Horizontal Rule
+      if (hrRe.test(stripped)) {
+        out.push('<hr>');
+        i += 1;
+        continue;
+      }
+
+      // GFM Table
+      if (stripped.includes('|') && i + 1 < lines.length && tableSepRe.test(lines[i + 1].trim())) {
+        const headers = splitTableRow(stripped);
+        i += 2;
+        const bodyRows = [];
+        while (i < lines.length && lines[i].trim() && lines[i].includes('|')) {
+          bodyRows.push(splitTableRow(lines[i]));
+          i += 1;
+        }
+        let tableHtml = '<div class="genesis-preview-table-wrapper"><table class="genesis-preview-table"><thead><tr>';
+        headers.forEach(function (h) {
+          tableHtml += '<th>' + renderInline(h) + '</th>';
+        });
+        tableHtml += '</tr></thead><tbody>';
+        bodyRows.forEach(function (row) {
+          tableHtml += '<tr>';
+          row.forEach(function (c) {
+            tableHtml += '<td>' + renderInline(c) + '</td>';
+          });
+          tableHtml += '</tr>';
+        });
+        tableHtml += '</tbody></table></div>';
+        out.push(tableHtml);
+        continue;
+      }
+
+      // Blockquote
+      if (bqRe.test(line)) {
+        const qLines = [];
+        while (i < lines.length) {
+          const bqMatch = lines[i].match(bqRe);
+          if (!bqMatch) break;
+          qLines.push(bqMatch[1]);
+          i += 1;
+        }
+        const unescapedQuote = qLines.join('\n')
+          .replace(/&quot;/g, '"')
+          .replace(/&gt;/g, '>')
+          .replace(/&lt;/g, '<')
+          .replace(/&amp;/g, '&');
+        out.push('<blockquote>' + parseMarkdown(unescapedQuote) + '</blockquote>');
+        continue;
+      }
+
+      // Unordered List
+      if (ulRe.test(line)) {
+        const items = [];
+        while (i < lines.length) {
+          const ulMatch = lines[i].match(ulRe);
+          if (!ulMatch) break;
+          items.push('<li>' + renderInline(ulMatch[1]) + '</li>');
+          i += 1;
+        }
+        out.push('<ul>' + items.join('') + '</ul>');
+        continue;
+      }
+
+      // Ordered List
+      if (olRe.test(line)) {
+        const items = [];
+        while (i < lines.length) {
+          const olMatch = lines[i].match(olRe);
+          if (!olMatch) break;
+          items.push('<li>' + renderInline(olMatch[1]) + '</li>');
+          i += 1;
+        }
+        out.push('<ol>' + items.join('') + '</ol>');
+        continue;
+      }
+
+      // Paragraph
+      const paraLines = [];
+      while (i < lines.length) {
+        const curr = lines[i];
+        const currStripped = curr.trim();
+        if (
+          !currStripped ||
+          fenceRe.test(currStripped) ||
+          headingRe.test(currStripped) ||
+          hrRe.test(currStripped) ||
+          bqRe.test(curr) ||
+          ulRe.test(curr) ||
+          olRe.test(curr) ||
+          (currStripped.includes('|') && i + 1 < lines.length && tableSepRe.test(lines[i + 1].trim()))
+        ) {
+          break;
+        }
+        paraLines.push(renderInline(currStripped));
+        i += 1;
+      }
+      out.push('<p>' + paraLines.join('<br>') + '</p>');
+    }
+
+    return out.join('\n');
+  }
+
   function initMarkdownEditor() {
     const textarea = document.getElementById('id_content');
     if (!textarea || textarea.dataset.genesisEditorInit) return;
@@ -28,12 +270,12 @@
         <button type="button" class="genesis-btn" data-action="quote" title="Quote / Callout">“ Quote</button>
         <button type="button" class="genesis-btn" data-action="ul" title="Bullet List">• List</button>
         <button type="button" class="genesis-btn" data-action="ol" title="Numbered List">1. List</button>
-        <button type="button" class="genesis-btn" data-action="link" title="Insert Link">🔗 Link</button>
-        <button type="button" class="genesis-btn" data-action="image" title="Insert Image">🖼️ Image</button>
-        <button type="button" class="genesis-btn" data-action="table" title="Insert Table">⊞ Table</button>
+        <button type="button" class="genesis-btn" data-action="link" title="Insert Link">Link</button>
+        <button type="button" class="genesis-btn" data-action="image" title="Insert Image">Image</button>
+        <button type="button" class="genesis-btn" data-action="table" title="Insert Table">Table</button>
         <button type="button" class="genesis-btn" data-action="code" title="Code Block">&lt;/&gt;</button>
         <span style="color: #cbd5e1; margin: 0 2px;">|</span>
-        <button type="button" class="genesis-btn btn-special" data-action="nacca" title="Insert NaCCA Exemplar Callout">💡 NaCCA Box</button>
+        <button type="button" class="genesis-btn btn-special" data-action="nacca" title="Insert NaCCA Exemplar Callout">NaCCA Box</button>
       </div>
 
       <div class="genesis-toolbar-group">
@@ -43,9 +285,9 @@
           <span id="genesis-read-time">1 min read</span>
         </div>
         <div style="display: flex; gap: 2px;">
-          <button type="button" class="genesis-btn active" data-mode="split" title="Side-by-Side View">◫ Split</button>
-          <button type="button" class="genesis-btn" data-mode="edit" title="Editor Only">✏️ Edit</button>
-          <button type="button" class="genesis-btn" data-mode="preview" title="Preview Only">👁️ Preview</button>
+          <button type="button" class="genesis-btn active" data-mode="split" title="Side-by-Side View">Split</button>
+          <button type="button" class="genesis-btn" data-mode="edit" title="Editor Only">Edit</button>
+          <button type="button" class="genesis-btn" data-mode="preview" title="Preview Only">Preview</button>
         </div>
       </div>
     `;
@@ -62,12 +304,11 @@
     previewCol.innerHTML = `
       <div class="genesis-preview-header">
         <span>Live Reader Preview (GES/NaCCA Standard)</span>
-        <span style="color: #10b981; font-weight: 600;">● Live Sync</span>
+        <span style="color: #10b981; font-weight: 600;">Live Sync</span>
       </div>
       <div class="genesis-preview-body" id="genesis-preview-body"></div>
     `;
 
-    // Insert into DOM
     const parent = textarea.parentNode;
     parent.insertBefore(wrapper, textarea);
     wrapper.appendChild(toolbar);
@@ -79,145 +320,39 @@
     const previewBody = previewCol.querySelector('#genesis-preview-body');
     const wordCountEl = toolbar.querySelector('#genesis-word-count');
     const readTimeEl = toolbar.querySelector('#genesis-read-time');
+    const readingTimeInput = document.getElementById('id_reading_time');
 
-    // 4. Lightweight Markdown Parser
-    function parseMarkdown(md) {
-      if (!md) return '<p style="color: #94a3b8; font-style: italic;">Start typing in the editor on the left to see live formatting…</p>';
-
-      let html = md
-        // Escape HTML
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-
-      // Code blocks (```lang ... ```)
-      html = html.replace(/```([\s\S]*?)```/g, function (match, code) {
-        return '<pre><code>' + code.trim() + '</code></pre>';
+    // Track whether the editor manually overrode #id_reading_time
+    let readingTimeManuallyEdited = false;
+    if (readingTimeInput) {
+      const initialStats = estimateReadingTime(textarea.value);
+      const initialVal = readingTimeInput.value.trim();
+      if (initialVal && initialVal !== String(initialStats.minutes)) {
+        readingTimeManuallyEdited = true;
+      }
+      readingTimeInput.addEventListener('input', function () {
+        readingTimeManuallyEdited = readingTimeInput.value.trim() !== '';
       });
-
-      // Inline code (`code`)
-      html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
-
-      // Headings
-      html = html.replace(/^### (.*$)/gim, '<h3>$1</h3>');
-      html = html.replace(/^## (.*$)/gim, '<h2>$1</h2>');
-      html = html.replace(/^# (.*$)/gim, '<h1>$1</h1>');
-
-      // Blockquotes / Callouts
-      html = html.replace(/^\&gt;\s?(.*$)/gim, '<blockquote><p>$1</p></blockquote>');
-      // Merge adjacent blockquotes
-      html = html.replace(/<\/blockquote>\s*<blockquote>/g, '');
-
-      // Bold & Italic & Strikethrough
-      html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-      html = html.replace(/\*([^*]+)\*/g, '<em>$1</em>');
-      html = html.replace(/~~([^~]+)~~/g, '<del>$1</del>');
-
-      // Images
-      html = html.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1" loading="lazy" />');
-
-      // Links
-      html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
-
-      // Horizontal Rules
-      html = html.replace(/^---$/gim, '<hr>');
-
-      // Lists: Unordered
-      html = html.replace(/^\s*[-*]\s+(.*$)/gim, '<li>$1</li>');
-      // Lists: Ordered
-      html = html.replace(/^\s*\d+\.\s+(.*$)/gim, '<li>$1</li>');
-
-      // Markdown Tables (| Header | Header | ... )
-      html = html.replace(/((?:^\|[^\r\n]*\|(?:\r?\n|$))+)/gm, function (tableBlock) {
-        const rawLines = tableBlock.trim().split(/\r?\n/).filter(function (l) { return l.trim().length > 0; });
-        if (rawLines.length < 2) return tableBlock;
-
-        let tableHtml = '<div class="genesis-preview-table-wrapper"><table class="genesis-preview-table">';
-        let hasHeader = false;
-
-        rawLines.forEach(function (line, index) {
-          const trimmedLine = line.trim();
-          // Separator row e.g. | --- | --- |
-          if (/^\|?(\s*:?-+:?\s*\|)+\s*:?-+:?\s*\|?$/.test(trimmedLine)) {
-            hasHeader = true;
-            return;
-          }
-
-          const rawCells = trimmedLine.split('|');
-          // Handle standard pipe-bounded lines: | col1 | col2 |
-          const cells = (rawCells[0].trim() === '' && rawCells[rawCells.length - 1].trim() === '')
-            ? rawCells.slice(1, -1)
-            : rawCells;
-
-          if (index === 0 && !hasHeader) {
-            tableHtml += '<thead><tr>';
-            cells.forEach(function (c) {
-              tableHtml += '<th>' + c.trim() + '</th>';
-            });
-            tableHtml += '</tr></thead><tbody>';
-          } else {
-            tableHtml += '<tr>';
-            cells.forEach(function (c) {
-              tableHtml += '<td>' + c.trim() + '</td>';
-            });
-            tableHtml += '</tr>';
-          }
-        });
-
-        tableHtml += '</tbody></table></div>';
-        return tableHtml;
-      });
-
-      // Paragraphs (double newlines)
-      const blocks = html.split(/\n{2,}/);
-      const parsedBlocks = blocks.map(function (block) {
-        const trimmed = block.trim();
-        if (
-          trimmed.startsWith('<h1') ||
-          trimmed.startsWith('<h2') ||
-          trimmed.startsWith('<h3') ||
-          trimmed.startsWith('<pre') ||
-          trimmed.startsWith('<blockquote') ||
-          trimmed.startsWith('<div class="genesis-preview-table-wrapper"') ||
-          trimmed.startsWith('<hr') ||
-          trimmed.startsWith('<li>')
-        ) {
-          if (trimmed.startsWith('<li>')) {
-            return '<ul>' + trimmed + '</ul>';
-          }
-          return trimmed;
-        }
-        return '<p>' + trimmed.replace(/\n/g, '<br>') + '</p>';
-      });
-
-      return parsedBlocks.join('\n');
     }
 
-    // 5. Update Preview & Metrics
+    // 4. Update Preview & Metrics
     function updateLivePreview() {
       const text = textarea.value;
       previewBody.innerHTML = parseMarkdown(text);
 
-      // Word count & read time
-      const words = text.trim() ? text.trim().split(/\s+/).length : 0;
-      const readMinutes = Math.max(1, Math.round(words / 200));
+      const stats = estimateReadingTime(text);
+      wordCountEl.textContent = stats.words + (stats.words === 1 ? ' word' : ' words');
+      readTimeEl.textContent = '~' + stats.minutes + ' min read';
 
-      wordCountEl.textContent = words + (words === 1 ? ' word' : ' words');
-      readTimeEl.textContent = '~' + readMinutes + ' min read';
-
-      // Auto sync reading_time input field if present on page
-      const readingTimeInput = document.getElementById('id_reading_time');
-      if (readingTimeInput && (!readingTimeInput.value || readingTimeInput.dataset.autoSynced === 'true')) {
-        readingTimeInput.value = readMinutes;
-        readingTimeInput.dataset.autoSynced = 'true';
+      if (readingTimeInput && !readingTimeManuallyEdited) {
+        readingTimeInput.value = stats.minutes;
       }
     }
 
-    // Initial render
     updateLivePreview();
     textarea.addEventListener('input', updateLivePreview);
 
-    // 6. Formatting Action Helper
+    // 5. Formatting Action Helper
     function insertFormatting(prefix, suffix, defaultPlaceholder) {
       const start = textarea.selectionStart;
       const end = textarea.selectionEnd;
@@ -228,7 +363,6 @@
       textarea.focus();
       textarea.setRangeText(replacement, start, end, 'end');
 
-      // Move cursor inside if placeholder was used
       if (!selected && defaultPlaceholder) {
         textarea.setSelectionRange(start + prefix.length, start + prefix.length + defaultPlaceholder.length);
       }
@@ -236,7 +370,7 @@
       updateLivePreview();
     }
 
-    // 7. Toolbar Click Handlers
+    // 6. Toolbar Click Handlers
     toolbar.addEventListener('click', function (e) {
       const btn = e.target.closest('button');
       if (!btn) return;
@@ -272,7 +406,7 @@
             insertFormatting('[', '](https://example.com)', 'Link Title');
             break;
           case 'image':
-            insertFormatting('![', '](https://genesisengine.org/image.png)', 'Alt Description');
+            insertFormatting('![', '](https://learn.genesisengine.org/static/og-image-learn.png)', 'Alt Description');
             break;
           case 'table':
             insertFormatting(
@@ -286,7 +420,7 @@
             break;
           case 'nacca':
             insertFormatting(
-              '\n\n> 💡 **NaCCA Exemplar & Teaching Activity**\n> - **Strand / Indicator:** ',
+              '\n\n> **NaCCA Exemplar & Teaching Activity**\n> - **Strand / Indicator:** ',
               '\n> - **Core Competency:** Critical Thinking & Problem Solving\n> - **Learning Activity:** Classroom practical inquiry\n\n',
               'B5.1.1.1.1'
             );
@@ -294,7 +428,6 @@
         }
       }
 
-      // View Mode Toggle (Split, Edit, Preview)
       if (mode) {
         e.preventDefault();
         toolbar.querySelectorAll('[data-mode]').forEach(function (b) {
@@ -311,7 +444,7 @@
       }
     });
 
-    // 8. Keyboard Shortcuts (Ctrl+B, Ctrl+I)
+    // 7. Keyboard Shortcuts (Ctrl+B, Ctrl+I)
     textarea.addEventListener('keydown', function (e) {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
         e.preventDefault();
@@ -323,7 +456,6 @@
     });
   }
 
-  // Hook into both standard load and Django Admin inline ready
   function init() {
     initMarkdownEditor();
 

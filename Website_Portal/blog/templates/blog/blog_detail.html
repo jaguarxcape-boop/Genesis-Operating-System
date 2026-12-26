@@ -1,4 +1,5 @@
 {% extends 'blog/base.html' %}
+{% load blog_markdown %}
 
 {% block title %}{{ post.meta_title }}{% endblock %}
 {% block meta_description %}{{ post.meta_description }}{% endblock %}
@@ -6,32 +7,48 @@
 {% block og_type %}article{% endblock %}
 {% block og_title %}{{ post.meta_title }}{% endblock %}
 {% block og_description %}{{ post.meta_description }}{% endblock %}
-{% block og_image %}{% if post.featured_image %}<meta property="og:image" content="{{ post.featured_image }}" />{% endif %}{% endblock %}
-{% block twitter_card %}{% if post.featured_image %}summary_large_image{% else %}summary{% endif %}{% endblock %}
+{% block og_image %}{% if post.resolved_featured_image %}<meta property="og:image" content="{{ post.resolved_featured_image }}" />{% endif %}{% endblock %}
+{% block twitter_card %}{% if post.resolved_featured_image %}summary_large_image{% else %}summary{% endif %}{% endblock %}
 {% block twitter_title %}{{ post.meta_title }}{% endblock %}
 {% block twitter_description %}{{ post.meta_description }}{% endblock %}
 {% block head_extra %}
-{% if post.featured_image %}<meta name="twitter:image" content="{{ post.featured_image }}" />{% endif %}
+{% if post.resolved_featured_image %}<meta name="twitter:image" content="{{ post.resolved_featured_image }}" />{% endif %}
 <script type="application/ld+json">{{ json_ld|safe }}</script>
 {% endblock %}
 
 {% block content %}
 <article class="blog-post">
+  {% if is_preview %}
+  <div class="preview-banner" role="status">
+    <strong>{{ post.publish_state|upper }} PREVIEW</strong>
+    <span>Visible to platform blog editors only — not indexed by search engines.</span>
+  </div>
+  {% endif %}
   <header class="blog-post-header">
     {% if post.category %}
     <a class="post-category" href="{% url 'blog:category_detail' post.category.slug %}">{{ post.category.name }}</a>
     {% endif %}
     <h1>{{ post.title }}</h1>
     <div class="post-meta">
+      {% if post.published_at %}
       <time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"M d, Y" }}</time>
+      {% else %}
+      <span>Unpublished draft</span>
+      {% endif %}
       {% if post.author %}<span class="post-author">By {{ post.author.get_full_name|default:post.author.get_username }}</span>{% endif %}
-      <span class="read-time">{{ post.reading_time }} min read</span>
+      {% if post.reading_time %}<span class="read-time">{{ post.reading_time }} min read</span>{% endif %}
     </div>
     {% if post.excerpt %}<p class="post-excerpt lead">{{ post.excerpt }}</p>{% endif %}
   </header>
 
+  {% if post.resolved_featured_image %}
+  <figure class="post-featured-media">
+    <img src="{{ post.resolved_featured_image }}" alt="{{ post.title }}" loading="lazy" />
+  </figure>
+  {% endif %}
+
   <div class="post-content">
-    {{ post.content|linebreaks }}
+    {{ post.content|render_markdown }}
   </div>
 
   {% if post.tags.all %}

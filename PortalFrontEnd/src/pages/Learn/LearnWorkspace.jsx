@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, Navigate, Route, Routes, useBeforeUnload, useBlocker, useLocation, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, Route, Routes, useBeforeUnload, useBlocker, useLocation, useNavigationType, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import {
   ArrowRight,
   BookOpen,
@@ -59,7 +59,14 @@ import { LEARNER_STRINGS } from './learnerStrings';
 import useLearnerTapFeedback from './useLearnerTapFeedback';
 import useLearnerMusic from './useLearnerMusic';
 import { getLearnPageMetadata, LEARN_PATHS } from './learnRoutes';
-import { pageTransition } from '../../motion/presets';
+import {
+  playfulHeroItem,
+  playfulPageVariants,
+  playfulStaggerContainer,
+  stepSlideVariants,
+} from '../../motion/presets';
+import { SPRING } from '../../motion/tokens';
+import { FloatingIcon, SpotlightLinkCard, TopbarScrollProgress, triggerHaptic } from './LearnMotion';
 import SoundControlPopover from '../../components/Layout/SoundControlPopover';
 import './LearnWorkspace.css';
 
@@ -103,48 +110,64 @@ function Dashboard() {
   const { playSelect } = useSound();
   return (
     <section className="learn-page learn-audience-home" aria-labelledby="learn-category-title">
-      <div className="learn-page-intro">
-        <span className="learn-eyebrow">WELCOME TO GENESISOS</span>
-        <h1 id="learn-category-title">What are you here to do today?</h1>
-        <p>Choose a path to get started. You can come back and choose differently anytime.</p>
-      </div>
-      <div className="learn-audience-grid">
-        <Link
+      <motion.div
+        className="learn-page-intro"
+        variants={playfulStaggerContainer}
+        initial="initial"
+        animate="animate"
+      >
+        <motion.span className="learn-eyebrow" variants={playfulHeroItem}>WELCOME TO GENESISOS</motion.span>
+        <motion.h1 id="learn-category-title" variants={playfulHeroItem}>What are you here to do today?</motion.h1>
+        <motion.p variants={playfulHeroItem}>Choose a path to get started. You can come back and choose differently anytime.</motion.p>
+      </motion.div>
+      <motion.div
+        className="learn-audience-grid"
+        variants={playfulStaggerContainer}
+        initial="initial"
+        animate="animate"
+      >
+        <SpotlightLinkCard
           className="learn-audience-card learn-audience-card--student"
           to={`${LEARN_PATHS.AI_COACH}?mode=single&stage=subject`}
           onClick={() => playSelect()}
         >
-          <span className="learn-audience-icon"><BookOpen size={28} strokeWidth={1.8} aria-hidden="true" /></span>
+          <FloatingIcon className="learn-audience-icon" delay={0}>
+            <BookOpen size={28} strokeWidth={1.8} aria-hidden="true" />
+          </FloatingIcon>
           <span className="learn-audience-kicker">FOR YOUR OWN LEARNING</span>
           <strong>I’m learning</strong>
           <span className="learn-audience-description">Practice questions on one topic, then check the answers and explanations.</span>
           <span className="learn-audience-action">Practice questions <ArrowRight size={18} aria-hidden="true" /></span>
-        </Link>
-        <Link
+        </SpotlightLinkCard>
+        <SpotlightLinkCard
           className="learn-audience-card learn-audience-card--teacher"
           to={LEARN_PATHS.CREATE}
           onClick={() => playSelect()}
         >
-          <span className="learn-audience-icon"><GraduationCap size={28} strokeWidth={1.8} aria-hidden="true" /></span>
+          <FloatingIcon className="learn-audience-icon" delay={0.35}>
+            <GraduationCap size={28} strokeWidth={1.8} aria-hidden="true" />
+          </FloatingIcon>
           <span className="learn-audience-kicker">FOR YOUR CLASSROOM</span>
           <strong>I’m teaching</strong>
           <span className="learn-audience-description">Create questions for your class, lesson plans, and learner notes.</span>
           <span className="learn-audience-action">Choose teaching tools <ArrowRight size={18} aria-hidden="true" /></span>
-        </Link>
-      </div>
+        </SpotlightLinkCard>
+      </motion.div>
     </section>
   );
 }
 
-function DashboardToolCard({ to, icon: Icon, title, description, action }) {
+function DashboardToolCard({ to, icon: Icon, title, description, action, floatDelay = 0 }) {
   const { playSelect } = useSound();
   return (
-    <Link className="learn-dashboard-tool-card" to={to} onClick={() => playSelect()}>
-      <span className="learn-dashboard-tool-icon"><Icon size={24} strokeWidth={1.8} aria-hidden="true" /></span>
+    <SpotlightLinkCard className="learn-dashboard-tool-card" to={to} onClick={() => playSelect()}>
+      <FloatingIcon className="learn-dashboard-tool-icon" delay={floatDelay}>
+        <Icon size={24} strokeWidth={1.8} aria-hidden="true" />
+      </FloatingIcon>
       <strong>{title}</strong>
       <span className="learn-category-description">{description}</span>
       <span className="learn-category-action">{action}<ArrowRight size={18} aria-hidden="true" /></span>
-    </Link>
+    </SpotlightLinkCard>
   );
 }
 
@@ -155,12 +178,24 @@ function CategoryDashboard({ title, description, category, children }) {
       <Link className="learn-category-back" to="/" onClick={() => playNavigate()}>
         <ChevronLeft size={17} aria-hidden="true" /> All tools
       </Link>
-      <div className="learn-page-intro">
-        <span className="learn-eyebrow">{category}</span>
-        <h1 id="learn-dashboard-title">{title}</h1>
-        <p>{description}</p>
-      </div>
-      <div className="learn-dashboard-tool-grid">{children}</div>
+      <motion.div
+        className="learn-page-intro"
+        variants={playfulStaggerContainer}
+        initial="initial"
+        animate="animate"
+      >
+        <motion.span className="learn-eyebrow" variants={playfulHeroItem}>{category}</motion.span>
+        <motion.h1 id="learn-dashboard-title" variants={playfulHeroItem}>{title}</motion.h1>
+        <motion.p variants={playfulHeroItem}>{description}</motion.p>
+      </motion.div>
+      <motion.div
+        className="learn-dashboard-tool-grid"
+        variants={playfulStaggerContainer}
+        initial="initial"
+        animate="animate"
+      >
+        {children}
+      </motion.div>
     </section>
   );
 }
@@ -245,35 +280,55 @@ function CreateChoices({ isHome = false }) {
 
   return (
     <section className={`learn-page learn-create-page${isHome ? ' learn-home-create-page' : ''}`} aria-labelledby="learn-create-title">
-      <div className="learn-page-intro">
-        <h1 id="learn-create-title">What NaCCA-aligned material would you like to create?</h1>
-        <p>
+      <motion.div
+        className="learn-page-intro"
+        variants={playfulStaggerContainer}
+        initial="initial"
+        animate="animate"
+      >
+        <motion.h1 id="learn-create-title" variants={playfulHeroItem}>What NaCCA-aligned material would you like to create?</motion.h1>
+        <motion.p variants={playfulHeroItem}>
           {isHome
             ? 'Create NaCCA-aligned lesson plans and learner notes for your class. Choose a starting point, then review and edit your draft before using it.'
             : 'Choose what you need. Whether you are preparing to teach or helping learners study, we will guide you through the process.'}
-        </p>
-      </div>
-      <div className="learn-choice-grid learn-choice-grid--three">
-        {choices.map(({ id, icon: Icon, eyebrow, title, description, details, action, to }) => (
-          <Link
+        </motion.p>
+      </motion.div>
+      <motion.div
+        className="learn-choice-grid learn-choice-grid--three"
+        variants={playfulStaggerContainer}
+        initial="initial"
+        animate="animate"
+      >
+        {choices.map(({ id, icon: Icon, eyebrow, title, description, details, action, to }, index) => (
+          <SpotlightLinkCard
             className={`learn-choice-card learn-choice-card--${id}`}
             to={to}
             key={id}
+            scrollReveal={index >= 1}
+            revealDelay={index >= 1 ? 0.04 : 0}
             onClick={() => playSelect()}
           >
             <span className="learn-choice-card-heading">
-              <span className="learn-choice-icon"><Icon size={28} strokeWidth={1.8} aria-hidden="true" /></span>
+              <FloatingIcon className="learn-choice-icon" delay={index * 0.25}>
+                <Icon size={28} strokeWidth={1.8} aria-hidden="true" />
+              </FloatingIcon>
               <span className="learn-choice-eyebrow">{eyebrow}</span>
             </span>
             <strong className="learn-choice-title">{title}</strong>
             <span className="learn-choice-description">{description}</span>
             <span className="learn-choice-details">{details}</span>
             <span className="learn-choice-action">{action}<ArrowRight size={18} aria-hidden="true" /></span>
-          </Link>
+          </SpotlightLinkCard>
         ))}
-      </div>
+      </motion.div>
       {isHome && (
-        <aside className="learn-home-context" aria-label="Curriculum alignment and review">
+        <motion.aside
+          className="learn-home-context"
+          aria-label="Curriculum alignment and review"
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ ...SPRING.page, delay: 0.2 }}
+        >
           <span className="learn-home-context-icon"><ShieldCheck size={19} aria-hidden="true" /></span>
           <div className="learn-home-context-copy">
             <strong>Grounded in Ghana’s NaCCA curriculum. Reviewed by you.</strong>
@@ -283,7 +338,7 @@ function CreateChoices({ isHome = false }) {
             <Link to="/guide" onClick={() => playNavigate()}>How it works <ArrowRight size={15} aria-hidden="true" /></Link>
             <Link to="/team" onClick={() => playNavigate()}>Meet the team <ArrowRight size={15} aria-hidden="true" /></Link>
           </nav>
-        </aside>
+        </motion.aside>
       )}
       {isHome && <FeaturedBadges site="ai_coach" />}
     </section>
@@ -325,14 +380,27 @@ function TeamPage() {
       <Link className="learn-team-back" to="/" onClick={() => playNavigate()}>
         ← Back to GenesisOs AI Coach
       </Link>
-      <header className="learn-team-page-heading">
-        <span className="learn-eyebrow">THE PEOPLE BEHIND THE AI COACH</span>
-        <h1 id="learn-team-page-title">Meet the GenesisOs AI Coach team</h1>
-        <p>People building thoughtful, curriculum-grounded support for Ghanaian teachers and learners.</p>
-      </header>
+      <motion.header
+        className="learn-team-page-heading"
+        variants={playfulStaggerContainer}
+        initial="initial"
+        animate="animate"
+      >
+        <motion.span className="learn-eyebrow" variants={playfulHeroItem}>THE PEOPLE BEHIND THE AI COACH</motion.span>
+        <motion.h1 id="learn-team-page-title" variants={playfulHeroItem}>Meet the GenesisOs AI Coach team</motion.h1>
+        <motion.p variants={playfulHeroItem}>People building thoughtful, curriculum-grounded support for Ghanaian teachers and learners.</motion.p>
+      </motion.header>
       <div className="learn-team-profile-grid">
-        {teamMembers.map(({ name, initials, photo, title, imageAlt, bio, linkedin }) => (
-          <article className={`learn-team-profile${bio ? ' learn-team-profile--featured' : ''}`} key={name}>
+        {teamMembers.map(({ name, initials, photo, title, imageAlt, bio, linkedin }, index) => (
+          <motion.article
+            className={`learn-team-profile${bio ? ' learn-team-profile--featured' : ''}`}
+            key={name}
+            initial={{ opacity: 0, y: 24, scale: 0.96 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: true, amount: 0.2 }}
+            whileHover={{ y: -4, transition: SPRING.bouncy }}
+            transition={{ ...SPRING.bouncy, delay: index * 0.06 }}
+          >
             <div className="learn-team-portrait">
               {photo ? <img src={photo} alt={imageAlt} loading="lazy" /> : <span role="img" aria-label={imageAlt}>{initials}</span>}
             </div>
@@ -350,7 +418,7 @@ function TeamPage() {
                 </a>
               )}
             </div>
-          </article>
+          </motion.article>
         ))}
       </div>
     </section>
@@ -358,8 +426,10 @@ function TeamPage() {
 }
 
 function GettingStartedPage() {
-  const { playClick, playNavigate } = useSound();
-  const [activeStepIndex, setActiveStepIndex] = useState(0);
+  const { playStepAdvance, playPageBack, playClick } = useSound();
+  const [stepState, setStepState] = useState({ index: 0, direction: 1 });
+  const previewSwipeRef = useRef(null);
+  const activeStepIndex = stepState.index;
 
   const steps = [
     {
@@ -398,8 +468,15 @@ function GettingStartedPage() {
 
   const handleStepSelect = (idx) => {
     if (idx !== activeStepIndex) {
-      playClick();
-      setActiveStepIndex(idx);
+      const direction = idx > activeStepIndex ? 1 : -1;
+      if (direction > 0) {
+        playStepAdvance();
+        triggerHaptic([8, 24, 10]);
+      } else {
+        playPageBack();
+        triggerHaptic(8);
+      }
+      setStepState({ index: idx, direction });
     }
   };
 
@@ -427,15 +504,39 @@ function GettingStartedPage() {
 
   const handleNextStep = () => {
     if (activeStepIndex < steps.length - 1) {
-      playClick();
-      setActiveStepIndex(activeStepIndex + 1);
+      playStepAdvance();
+      triggerHaptic([8, 24, 10]);
+      setStepState({ index: activeStepIndex + 1, direction: 1 });
     }
   };
 
   const handlePrevStep = () => {
     if (activeStepIndex > 0) {
-      playClick();
-      setActiveStepIndex(activeStepIndex - 1);
+      playPageBack();
+      triggerHaptic(8);
+      setStepState({ index: activeStepIndex - 1, direction: -1 });
+    }
+  };
+
+  const handlePreviewTouchStart = (event) => {
+    if (event.touches.length === 1) {
+      previewSwipeRef.current = {
+        x: event.touches[0].clientX,
+        y: event.touches[0].clientY,
+      };
+    }
+  };
+
+  const handlePreviewTouchEnd = (event) => {
+    const start = previewSwipeRef.current;
+    previewSwipeRef.current = null;
+    if (!start || !event.changedTouches.length) return;
+    const touch = event.changedTouches[0];
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+      if (dx < 0) handleNextStep();
+      else handlePrevStep();
     }
   };
 
@@ -473,6 +574,14 @@ function GettingStartedPage() {
                   onClick={() => handleStepSelect(index)}
                   onKeyDown={(e) => handleKeyDown(e, index)}
                 >
+                  {isActive && (
+                    <motion.span
+                      layoutId="guide-mobile-active-pill"
+                      transition={SPRING.pill}
+                      className="learn-timeline-mobile-pill"
+                      aria-hidden="true"
+                    />
+                  )}
                   <div className="learn-timeline-rail">
                     <span className="learn-timeline-node">
                       <span className="learn-timeline-node-num">{number}</span>
@@ -484,7 +593,15 @@ function GettingStartedPage() {
                   <div className="learn-timeline-content">
                     <div className="learn-timeline-meta">
                       <span className="learn-timeline-badge">{badge}</span>
-                      {isActive && <span className="learn-timeline-pill-active">Active</span>}
+                      {isActive && (
+                        <motion.span
+                          layoutId="guide-active-step-pill"
+                          transition={SPRING.pill}
+                          className="learn-timeline-pill-active"
+                        >
+                          Active
+                        </motion.span>
+                      )}
                     </div>
                     <strong className="learn-timeline-title">{title}</strong>
                     <span className="learn-timeline-mobile-label" aria-hidden="true">{mobileLabel}</span>
@@ -523,8 +640,22 @@ function GettingStartedPage() {
             </div>
 
             {/* Dynamic Stage */}
-            <div className="learn-preview-stage" key={currentStep.id}>
-              {activeStepIndex === 0 && (
+            <div
+              className="learn-preview-stage"
+              style={{ overflow: 'hidden' }}
+              onTouchStart={handlePreviewTouchStart}
+              onTouchEnd={handlePreviewTouchEnd}
+            >
+              <AnimatePresence mode="wait" custom={stepState.direction}>
+                <motion.div
+                  key={currentStep.id}
+                  custom={stepState.direction}
+                  variants={stepSlideVariants}
+                  initial="initial"
+                  animate="animate"
+                  exit="exit"
+                >
+                  {activeStepIndex === 0 && (
                 <div className="learn-sim-material">
                   <div className="learn-sim-header">
                     <span className="learn-sim-eyebrow">STEP 01 IN ACTION</span>
@@ -537,7 +668,7 @@ function GettingStartedPage() {
                   <div className="learn-sim-options">
                     <Link
                       to="/create?type=lesson_plan"
-                      onClick={() => playNavigate()}
+                      onClick={() => playClick()}
                       className="learn-sim-option-card is-primary"
                     >
                       <div className="learn-sim-option-icon">
@@ -555,7 +686,7 @@ function GettingStartedPage() {
 
                     <Link
                       to="/create?type=learner_notes"
-                      onClick={() => playNavigate()}
+                      onClick={() => playClick()}
                       className="learn-sim-option-card"
                     >
                       <div className="learn-sim-option-icon is-notes">
@@ -665,13 +796,15 @@ function GettingStartedPage() {
                       >
                         <Printer size={13} aria-hidden="true" /> Print Preview
                       </button>
-                      <Link to="/create?type=lesson_plan" className="learn-sim-action-btn is-accent" onClick={() => playNavigate()}>
+                      <Link to="/create?type=lesson_plan" className="learn-sim-action-btn is-accent" onClick={() => playClick()}>
                         <FileCheck size={13} aria-hidden="true" /> DOCX / PDF
                       </Link>
                     </div>
                   </div>
                 </div>
               )}
+                </motion.div>
+              </AnimatePresence>
             </div>
 
             {/* Footer controls inside preview */}
@@ -761,7 +894,7 @@ function MaterialsLibrary({ onReviewStateChange }) {
 }
 
 function WorkspaceNav({ isCollapsed, isMobileOpen, isMobileViewport, isLearnerPractice, isCreateWizardDockActive = false, onBeforeNavigate, onNavigate, onOpenNavigation, onExpandNavigation, sidebarRef }) {
-  const { playNavigate, playClick } = useSound();
+  const { playNavigate, playPanelOpen, playPanelClose } = useSound();
   const location = useLocation();
   const currentSearchParams = new URLSearchParams(location.search);
   const isSavedLessonPlansActive = location.pathname === LEARN_PATHS.MATERIALS;
@@ -782,9 +915,60 @@ function WorkspaceNav({ isCollapsed, isMobileOpen, isMobileViewport, isLearnerPr
   const [savedPopupPosition, setSavedPopupPosition] = useState({ left: 12, caretX: 120 });
   const savedPopupRef = useRef(null);
   const savedMobileButtonRef = useRef(null);
+  const drawerDragRef = useRef(null);
+
+  const handleDrawerTouchStart = (event) => {
+    if (!isMobileViewport || !isMobileOpen || event.touches.length !== 1) return;
+    const touch = event.touches[0];
+    drawerDragRef.current = {
+      startX: touch.clientX,
+      startY: touch.clientY,
+      startTime: Date.now(),
+      deltaX: 0,
+      locked: null,
+    };
+  };
+
+  const handleDrawerTouchMove = (event) => {
+    if (!isMobileViewport || !isMobileOpen) return;
+    const drag = drawerDragRef.current;
+    if (!drag || event.touches.length !== 1) return;
+    const touch = event.touches[0];
+    const dx = touch.clientX - drag.startX;
+    const dy = touch.clientY - drag.startY;
+    if (drag.locked === null) {
+      if (Math.hypot(dx, dy) <= 8) return;
+      drag.locked = Math.abs(dx) > Math.abs(dy) && dx < 0 ? 'x' : 'y';
+    }
+    if (drag.locked !== 'x') return;
+    const clampedX = Math.max(-320, Math.min(0, dx));
+    drag.deltaX = clampedX;
+    if (sidebarRef.current) {
+      sidebarRef.current.style.transition = 'none';
+      sidebarRef.current.style.transform = `translate3d(${clampedX}px, 0, 0)`;
+    }
+  };
+
+  const handleDrawerTouchEnd = () => {
+    if (!isMobileViewport || !isMobileOpen) return;
+    const drag = drawerDragRef.current;
+    drawerDragRef.current = null;
+    if (!drag || drag.locked !== 'x') return;
+    if (sidebarRef.current) {
+      sidebarRef.current.style.transition = '';
+      sidebarRef.current.style.transform = '';
+    }
+    const elapsed = Math.max(1, Date.now() - drag.startTime);
+    const velocity = drag.deltaX / elapsed;
+    if (drag.deltaX < -72 || (drag.deltaX < -30 && velocity < -0.35)) {
+      playPanelClose();
+      triggerHaptic(8);
+      onNavigate();
+    }
+  };
 
   const createPaths = [LEARN_PATHS.CREATE, LEARN_PATHS.ASSESSMENT, LEARN_PATHS.LEARNING, LEARN_PATHS.AI_COACH];
-  const morePaths = [LEARN_PATHS.GUIDE, LEARN_PATHS.BLOG, LEARN_PATHS.TEAM, LEARN_PATHS.PRIVACY];
+  const morePaths = [LEARN_PATHS.GUIDE, LEARN_PATHS.TEAM, LEARN_PATHS.PRIVACY];
   const isCreateActive = createPaths.includes(location.pathname) && !isSavedAssessmentToolsActive && !isLearnerSingleCoach;
   const isMoreActive = morePaths.some((path) => location.pathname === path || location.pathname.startsWith(`${path}/`));
   const isCreateSubnavExpanded = !isCollapsed && isCreateExpanded;
@@ -868,6 +1052,7 @@ function WorkspaceNav({ isCollapsed, isMobileOpen, isMobileViewport, isLearnerPr
     const isSelected = targetQuery
       ? normalizedPathname === targetPath && [...targetParams.entries()].every(([key, value]) => currentParams.get(key) === value)
       : normalizedPathname === targetPath || (!end && normalizedPathname.startsWith(`${targetPath}/`));
+    const isMobileLink = className.includes('learn-mobile-nav-link');
     return (
       <Link
         key={`${id}-${path}`}
@@ -878,6 +1063,14 @@ function WorkspaceNav({ isCollapsed, isMobileOpen, isMobileViewport, isLearnerPr
         title={isCollapsed ? label : undefined}
         onClick={playAndClose}
       >
+        {isSelected && !isMobileLink && (
+          <motion.span
+            layoutId="learn-sidebar-active-pill"
+            transition={SPRING.pill}
+            className="learn-nav-active-pill"
+            aria-hidden="true"
+          />
+        )}
         <Icon size={18} aria-hidden="true" />
         <span className="learn-nav-label">{label}</span>
       </Link>
@@ -896,10 +1089,22 @@ function WorkspaceNav({ isCollapsed, isMobileOpen, isMobileViewport, isLearnerPr
   ];
   const moreLinks = [
     { id: 'guide', label: 'How it works', path: LEARN_PATHS.GUIDE },
-    { id: 'blog', label: 'Blog', path: LEARN_PATHS.BLOG },
     { id: 'team', label: 'Meet the team', path: LEARN_PATHS.TEAM },
     { id: 'privacy', label: 'Privacy', path: LEARN_PATHS.PRIVACY },
   ];
+
+  const normalizedMobilePath = location.pathname.replace(/\/+$/, '') || LEARN_PATHS.HOME;
+  const isHomeActive = normalizedMobilePath === LEARN_PATHS.HOME;
+  const activeMobileTab = isSavedPopupOpen || isSavedActive
+    ? 'saved'
+    : isCreateActive
+      ? 'create'
+      : isMoreActive
+        ? 'more'
+        : isHomeActive
+          ? 'home'
+          : null;
+  const HomeIcon = NAV_ICONS.home;
 
   return (
     <>
@@ -912,13 +1117,26 @@ function WorkspaceNav({ isCollapsed, isMobileOpen, isMobileViewport, isLearnerPr
         aria-modal={isMobileOpen ? 'true' : undefined}
         aria-hidden={isMobileViewport && !isMobileOpen}
         inert={isMobileViewport && !isMobileOpen ? true : undefined}
+        onTouchStart={handleDrawerTouchStart}
+        onTouchMove={handleDrawerTouchMove}
+        onTouchEnd={handleDrawerTouchEnd}
+        onTouchCancel={handleDrawerTouchEnd}
       >
         <div className="learn-sidebar-brand">
           <Link to="/" className="learn-brand-link" aria-label="GenesisOs AI Coach home" onClick={playAndClose}>
             <span className="learn-brand-icon"><BookOpenCheck size={21} aria-hidden="true" /></span>
           </Link>
           <span className="learn-sidebar-brand-copy"><strong>GenesisOs AI Coach</strong><small>{isLearnerPractice ? 'LEARNING WORKSPACE' : 'TEACHER WORKSPACE'}</small></span>
-          <button type="button" className="learn-sidebar-close" aria-label="Close navigation" onClick={() => onNavigate()}>
+          <button
+            type="button"
+            className="learn-sidebar-close"
+            aria-label="Close navigation"
+            onClick={() => {
+              playPanelClose();
+              triggerHaptic(8);
+              onNavigate();
+            }}
+          >
             <X size={19} aria-hidden="true" />
           </button>
         </div>
@@ -936,11 +1154,13 @@ function WorkspaceNav({ isCollapsed, isMobileOpen, isMobileViewport, isLearnerPr
               aria-label={isCreateSubnavExpanded ? 'Collapse Create navigation' : 'Expand Create navigation'}
               title={isCollapsed ? 'Create' : undefined}
               onClick={() => {
-                playClick();
                 if (isCollapsed) {
+                  playPanelOpen();
                   setIsCreateExpanded(true);
                   onExpandNavigation();
                 } else {
+                  if (isCreateExpanded) playPanelClose();
+                  else playPanelOpen();
                   setIsCreateExpanded((expanded) => !expanded);
                 }
               }}
@@ -949,9 +1169,21 @@ function WorkspaceNav({ isCollapsed, isMobileOpen, isMobileViewport, isLearnerPr
               <span className="learn-nav-label">Create</span>
               <ChevronDown className="learn-nav-group-chevron" size={16} aria-hidden="true" />
             </button>
-            <div className="learn-nav-subnav" id="learn-create-subnav" hidden={!isCreateExpanded || isCollapsed}>
-              {createLinks.map((item) => renderNavLink({ ...item, className: 'learn-nav-sublink' }))}
-            </div>
+            <AnimatePresence initial={false}>
+              {isCreateExpanded && !isCollapsed && (
+                <motion.div
+                  className="learn-nav-subnav"
+                  id="learn-create-subnav"
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={SPRING.snappy}
+                  style={{ overflow: 'hidden' }}
+                >
+                  {createLinks.map((item) => renderNavLink({ ...item, className: 'learn-nav-sublink' }))}
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
           <div className="learn-nav-group">
@@ -963,11 +1195,13 @@ function WorkspaceNav({ isCollapsed, isMobileOpen, isMobileViewport, isLearnerPr
               aria-label={isSavedSubnavExpanded ? 'Collapse Saved navigation' : 'Expand Saved navigation'}
               title={isCollapsed ? 'Saved' : undefined}
               onClick={() => {
-                playClick();
                 if (isCollapsed) {
+                  playPanelOpen();
                   setIsSavedExpanded(true);
                   onExpandNavigation();
                 } else {
+                  if (isSavedExpanded) playPanelClose();
+                  else playPanelOpen();
                   setIsSavedExpanded((expanded) => !expanded);
                 }
               }}
@@ -976,10 +1210,23 @@ function WorkspaceNav({ isCollapsed, isMobileOpen, isMobileViewport, isLearnerPr
               <span className="learn-nav-label">Saved</span>
               <ChevronDown className="learn-nav-group-chevron" size={16} aria-hidden="true" />
             </button>
-            <div className="learn-nav-subnav" id="learn-saved-subnav" hidden={!isSavedExpanded || isCollapsed}>
-              {savedLinks.map((item) => renderNavLink({ ...item, className: 'learn-nav-sublink' }))}
-            </div>
+            <AnimatePresence initial={false}>
+              {isSavedExpanded && !isCollapsed && (
+                <motion.div
+                  className="learn-nav-subnav"
+                  id="learn-saved-subnav"
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={SPRING.snappy}
+                  style={{ overflow: 'hidden' }}
+                >
+                  {savedLinks.map((item) => renderNavLink({ ...item, className: 'learn-nav-sublink' }))}
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
+          {renderNavLink({ id: 'blog', label: 'Blog', path: LEARN_PATHS.BLOG, end: false })}
           <div className="learn-nav-group">
             <button
               type="button"
@@ -989,11 +1236,13 @@ function WorkspaceNav({ isCollapsed, isMobileOpen, isMobileViewport, isLearnerPr
               aria-label={isMoreSubnavExpanded ? 'Collapse More navigation' : 'Expand More navigation'}
               title={isCollapsed ? 'More' : undefined}
               onClick={() => {
-                playClick();
                 if (isCollapsed) {
+                  playPanelOpen();
                   setIsMoreExpanded(true);
                   onExpandNavigation();
                 } else {
+                  if (isMoreExpanded) playPanelClose();
+                  else playPanelOpen();
                   setIsMoreExpanded((expanded) => !expanded);
                 }
               }}
@@ -1002,9 +1251,21 @@ function WorkspaceNav({ isCollapsed, isMobileOpen, isMobileViewport, isLearnerPr
               <span className="learn-nav-label">More</span>
               <ChevronDown className="learn-nav-group-chevron" size={16} aria-hidden="true" />
             </button>
-            <div className="learn-nav-subnav" id="learn-more-subnav" hidden={!isMoreExpanded || isCollapsed}>
-                {moreLinks.map((item) => renderNavLink({ ...item, end: item.id !== 'blog', className: 'learn-nav-sublink' }))}
-            </div>
+            <AnimatePresence initial={false}>
+              {isMoreExpanded && !isCollapsed && (
+                <motion.div
+                  className="learn-nav-subnav"
+                  id="learn-more-subnav"
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={SPRING.snappy}
+                  style={{ overflow: 'hidden' }}
+                >
+                  {moreLinks.map((item) => renderNavLink({ ...item, className: 'learn-nav-sublink' }))}
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </nav>
         <div className="learn-sidebar-footnote">
@@ -1015,87 +1276,192 @@ function WorkspaceNav({ isCollapsed, isMobileOpen, isMobileViewport, isLearnerPr
       <div
         className={`learn-sidebar-backdrop${isMobileOpen ? ' is-visible' : ''}`}
         aria-hidden="true"
-        onClick={() => onNavigate()}
+        onClick={() => {
+          playPanelClose();
+          triggerHaptic(8);
+          onNavigate();
+        }}
       />
       {!isLearnerPractice && !isCreateWizardDockActive && <nav className="learn-mobile-nav" aria-label="Mobile navigation">
-        {renderNavLink({ id: 'home', label: 'Home', path: LEARN_PATHS.HOME, className: 'learn-mobile-nav-link' })}
+        <Link
+          to={LEARN_PATHS.HOME}
+          className={`learn-nav-link learn-mobile-nav-link${activeMobileTab === 'home' ? ' is-active' : ''}`}
+          aria-label="Home"
+          aria-current={isHomeActive ? 'page' : undefined}
+          onClick={(event) => {
+            triggerHaptic(8);
+            playAndClose(event);
+          }}
+        >
+          {activeMobileTab === 'home' && (
+            <motion.span
+              layoutId="learn-mobile-active-pill"
+              transition={SPRING.pill}
+              className="learn-mobile-nav-pill"
+              aria-hidden="true"
+            />
+          )}
+          <motion.span
+            className="learn-mobile-nav-icon"
+            animate={activeMobileTab === 'home' ? { y: -2, scale: 1.1 } : { y: 0, scale: 1 }}
+            whileTap={{ scale: 0.84 }}
+            transition={SPRING.bouncy}
+          >
+            <HomeIcon size={18} aria-hidden="true" />
+          </motion.span>
+          <span className="learn-nav-label">Home</span>
+        </Link>
         <button
           type="button"
-          className={`learn-nav-link learn-mobile-nav-link${isCreateActive ? ' is-active' : ''}`}
+          className={`learn-nav-link learn-mobile-nav-link${activeMobileTab === 'create' ? ' is-active' : ''}`}
           aria-label="Open Create navigation"
           aria-haspopup="dialog"
           aria-controls="learn-sidebar"
-          onClick={(event) => { playClick(); setIsCreateExpanded(true); onOpenNavigation(event.currentTarget); }}
+          onClick={(event) => {
+            triggerHaptic(8);
+            playPanelOpen();
+            setIsCreateExpanded(true);
+            onOpenNavigation(event.currentTarget);
+          }}
         >
-          <FileText size={18} aria-hidden="true" /><span>Create</span>
+          {activeMobileTab === 'create' && (
+            <motion.span
+              layoutId="learn-mobile-active-pill"
+              transition={SPRING.pill}
+              className="learn-mobile-nav-pill"
+              aria-hidden="true"
+            />
+          )}
+          <motion.span
+            className="learn-mobile-nav-icon"
+            animate={activeMobileTab === 'create' ? { y: -2, scale: 1.1 } : { y: 0, scale: 1 }}
+            whileTap={{ scale: 0.84 }}
+            transition={SPRING.bouncy}
+          >
+            <FileText size={18} aria-hidden="true" />
+          </motion.span>
+          <span>Create</span>
         </button>
         <button
           ref={savedMobileButtonRef}
           type="button"
-          className={`learn-nav-link learn-mobile-nav-link${isSavedActive || isSavedPopupOpen ? ' is-active' : ''}`}
+          className={`learn-nav-link learn-mobile-nav-link${activeMobileTab === 'saved' ? ' is-active' : ''}`}
           aria-label="Saved materials options"
           aria-haspopup="menu"
           aria-expanded={isSavedPopupOpen}
           aria-controls="learn-saved-bottom-popup"
           onClick={() => {
-            playClick();
+            triggerHaptic(8);
+            if (isSavedPopupOpen) playPanelClose();
+            else playPanelOpen();
             setIsSavedPopupOpen((open) => !open);
           }}
         >
-          <History size={18} aria-hidden="true" /><span>Saved</span>
+          {activeMobileTab === 'saved' && (
+            <motion.span
+              layoutId="learn-mobile-active-pill"
+              transition={SPRING.pill}
+              className="learn-mobile-nav-pill"
+              aria-hidden="true"
+            />
+          )}
+          <motion.span
+            className="learn-mobile-nav-icon"
+            animate={activeMobileTab === 'saved' ? { y: -2, scale: 1.1 } : { y: 0, scale: 1 }}
+            whileTap={{ scale: 0.84 }}
+            transition={SPRING.bouncy}
+          >
+            <History size={18} aria-hidden="true" />
+          </motion.span>
+          <span>Saved</span>
         </button>
         <button
           type="button"
-          className={`learn-nav-link learn-mobile-nav-link${isMoreActive ? ' is-active' : ''}`}
+          className={`learn-nav-link learn-mobile-nav-link${activeMobileTab === 'more' ? ' is-active' : ''}`}
           aria-label="More navigation options"
           aria-haspopup="dialog"
           aria-controls="learn-sidebar"
-          onClick={(event) => { playClick(); setIsSavedPopupOpen(false); setIsMoreExpanded(true); onOpenNavigation(event.currentTarget); }}
+          onClick={(event) => {
+            triggerHaptic(8);
+            playPanelOpen();
+            setIsSavedPopupOpen(false);
+            setIsMoreExpanded(true);
+            onOpenNavigation(event.currentTarget);
+          }}
         >
-          <Ellipsis size={18} aria-hidden="true" /><span>More</span>
+          {activeMobileTab === 'more' && (
+            <motion.span
+              layoutId="learn-mobile-active-pill"
+              transition={SPRING.pill}
+              className="learn-mobile-nav-pill"
+              aria-hidden="true"
+            />
+          )}
+          <motion.span
+            className="learn-mobile-nav-icon"
+            animate={activeMobileTab === 'more' ? { y: -2, scale: 1.1 } : { y: 0, scale: 1 }}
+            whileTap={{ scale: 0.84 }}
+            transition={SPRING.bouncy}
+          >
+            <Ellipsis size={18} aria-hidden="true" />
+          </motion.span>
+          <span>More</span>
         </button>
       </nav>}
-      {!isLearnerPractice && isSavedPopupOpen && (
-        <>
-          <div
-            className="learn-saved-bottom-backdrop"
-            aria-hidden="true"
-            onClick={() => setIsSavedPopupOpen(false)}
-          />
-          <div
-            ref={savedPopupRef}
-            id="learn-saved-bottom-popup"
-            className="learn-saved-bottom-popup"
-            role="menu"
-            aria-label="Saved materials"
-            style={{
-              left: `${savedPopupPosition.left}px`,
-              '--saved-caret-x': `${savedPopupPosition.caretX}px`,
-            }}
-          >
-            <Link
-              to={LEARN_PATHS.MATERIALS}
-              role="menuitem"
-              className={`learn-saved-bottom-option${isSavedLessonPlansActive ? ' is-active' : ''}`}
-              onClick={playAndClose}
+      <AnimatePresence>
+        {!isLearnerPractice && isSavedPopupOpen && (
+          <>
+            <motion.div
+              className="learn-saved-bottom-backdrop"
+              aria-hidden="true"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.14 }}
+              onClick={() => {
+                playPanelClose();
+                setIsSavedPopupOpen(false);
+              }}
+            />
+            <motion.div
+              ref={savedPopupRef}
+              id="learn-saved-bottom-popup"
+              className="learn-saved-bottom-popup"
+              role="menu"
+              aria-label="Saved materials"
+              initial={{ opacity: 0, y: 10, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 8, scale: 0.96 }}
+              transition={SPRING.bouncy}
+              style={{
+                left: `${savedPopupPosition.left}px`,
+                '--saved-caret-x': `${savedPopupPosition.caretX}px`,
+              }}
             >
-              <CalendarDays size={17} aria-hidden="true" />
-              <span>Saved lesson plans</span>
-              <ChevronRight size={15} className="learn-saved-option-arrow" aria-hidden="true" />
-            </Link>
-            <Link
-              to={`${LEARN_PATHS.AI_COACH}?view=history`}
-              role="menuitem"
-              className={`learn-saved-bottom-option${isSavedAssessmentToolsActive ? ' is-active' : ''}`}
-              onClick={playAndClose}
-            >
-              <ClipboardCheck size={17} aria-hidden="true" />
-              <span>Saved assessment tools</span>
-              <ChevronRight size={15} className="learn-saved-option-arrow" aria-hidden="true" />
-            </Link>
-          </div>
-        </>
-      )}
+              <Link
+                to={LEARN_PATHS.MATERIALS}
+                role="menuitem"
+                className={`learn-saved-bottom-option${isSavedLessonPlansActive ? ' is-active' : ''}`}
+                onClick={playAndClose}
+              >
+                <CalendarDays size={17} aria-hidden="true" />
+                <span>Saved lesson plans</span>
+                <ChevronRight size={15} className="learn-saved-option-arrow" aria-hidden="true" />
+              </Link>
+              <Link
+                to={`${LEARN_PATHS.AI_COACH}?view=history`}
+                role="menuitem"
+                className={`learn-saved-bottom-option${isSavedAssessmentToolsActive ? ' is-active' : ''}`}
+                onClick={playAndClose}
+              >
+                <ClipboardCheck size={17} aria-hidden="true" />
+                <span>Saved assessment tools</span>
+                <ChevronRight size={15} className="learn-saved-option-arrow" aria-hidden="true" />
+              </Link>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
     </>
   );
 }
@@ -1138,12 +1504,30 @@ function LeaveCreationDialog({ onLeave, onStay, isQuestionWorkflow }) {
 
 export default function LearnWorkspace() {
   const { theme, toggleTheme } = useThemeStore();
-  const { playToggle } = useSound();
+  const { playToggle, playPageEnter, playPageBack, playPanelOpen, playPanelClose } = useSound();
   const plans = useLocalPlans();
   const [questionCount, setQuestionCount] = useState(0);
   const location = useLocation();
+  const navigationType = useNavigationType();
+  const workspaceSearch = useMemo(() => new URLSearchParams(location.search), [location.search]);
+  const routeTransitionKey = `${location.pathname}|${workspaceSearch.get('type') || ''}|${workspaceSearch.get('view') || ''}|${workspaceSearch.get('format') || ''}`;
+  const routeDirection = navigationType === 'POP' ? -1 : 1;
+  const lastRouteKeyRef = useRef(routeTransitionKey);
+
+  useEffect(() => {
+    if (lastRouteKeyRef.current !== routeTransitionKey) {
+      lastRouteKeyRef.current = routeTransitionKey;
+      triggerHaptic(10);
+      if (navigationType === 'POP') {
+        playPageBack();
+      } else {
+        playPageEnter();
+      }
+    }
+  }, [routeTransitionKey, navigationType, playPageEnter, playPageBack]);
+
   const isLearnerPractice = (location.pathname.replace(/\/+$/, '') || '/') === LEARN_PATHS.PRACTICE;
-  const isLearnerLessonsView = isLearnerPractice && new URLSearchParams(location.search).get('view') === 'lessons';
+  const isLearnerLessonsView = isLearnerPractice && workspaceSearch.get('view') === 'lessons';
   const learnerFeedback = useLearnerTapFeedback(isLearnerPractice);
   const learnerMusic = useLearnerMusic(isLearnerPractice);
 
@@ -1302,15 +1686,18 @@ export default function LearnWorkspace() {
     aria-controls="learn-sidebar"
     title={(isMobileViewport ? isMobileNavOpen : !isSidebarCollapsed) ? 'Close navigation' : 'Open navigation'}
     onClick={(event) => {
-      playToggle();
       if (isMobileViewport) {
+        triggerHaptic(8);
         if (isMobileNavOpen) {
+          playPanelClose();
           closeMobileNavigation();
         } else {
+          playPanelOpen();
           mobileNavReturnFocusRef.current = event.currentTarget;
           setIsMobileNavOpen(true);
         }
       } else {
+        playToggle();
         setIsSidebarCollapsed((collapsed) => !collapsed);
       }
     }}
@@ -1319,7 +1706,12 @@ export default function LearnWorkspace() {
   </button>;
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className={`learn-app-root ${theme}${isCreateWorkflow ? ' is-create-workflow' : ''}${isLearnerPractice ? ' is-learner-practice' : ''}`}>
+      <div className="learn-ambient-canvas" aria-hidden="true">
+        <span className="learn-ambient-orb learn-ambient-orb--primary" />
+        <span className="learn-ambient-orb learn-ambient-orb--secondary" />
+      </div>
       <Helmet>
         <title>{pageMeta.title}</title>
         <meta name="description" content={pageMeta.description} />
@@ -1440,11 +1832,31 @@ export default function LearnWorkspace() {
       >
         {navigationToggle}
         <Link className="learn-mobile-brand" to="/" aria-label="GenesisOs AI Coach home">
-          <span className="learn-brand-icon"><BookOpenCheck size={20} aria-hidden="true" /></span><strong>GenesisOs AI Coach</strong>
+          <motion.span
+            key={routeTransitionKey}
+            className="learn-brand-icon"
+            initial={{ scale: 0.82, rotate: -10 }}
+            animate={{ scale: 1, rotate: 0 }}
+            transition={SPRING.bouncy}
+          >
+            <BookOpenCheck size={20} aria-hidden="true" />
+          </motion.span>
+          <strong>GenesisOs AI Coach</strong>
         </Link>
         <div className="learn-topbar-title">
-          <strong>{isReviewingSavedSequence ? 'Lesson sequence review' : pageMeta.heading || pageMeta.label || 'GenesisOs AI Coach'}</strong>
-          <span>{isReviewingSavedSequence ? 'Review the AI lesson recommendation before generating lesson plans.' : pageMeta.description}</span>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={`${pageMeta.heading || pageMeta.label}:${isReviewingSavedSequence}`}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.16 }}
+              style={{ display: 'flex', flexDirection: 'column', gap: '3px', minWidth: 0 }}
+            >
+              <strong>{isReviewingSavedSequence ? 'Lesson sequence review' : pageMeta.heading || pageMeta.label || 'GenesisOs AI Coach'}</strong>
+              <span>{isReviewingSavedSequence ? 'Review the AI lesson recommendation before generating lesson plans.' : pageMeta.description}</span>
+            </motion.div>
+          </AnimatePresence>
         </div>
         <div className="learn-topbar-actions">
           <span className="learn-country-chip"><span>GH</span> Ghana · NaCCA</span>
@@ -1464,6 +1876,7 @@ export default function LearnWorkspace() {
             {theme === 'light' ? <Moon size={18} aria-hidden="true" /> : <Sun size={18} aria-hidden="true" />}
           </button>
         </div>
+        <TopbarScrollProgress />
       </header>}
 
       <div className={`learn-workspace-layout${isSidebarCollapsed && !isMobileNavOpen ? ' is-sidebar-collapsed' : ''}`}>
@@ -1486,10 +1899,11 @@ export default function LearnWorkspace() {
           onExpandNavigation={() => setIsSidebarCollapsed(false)}
         />
         <main className="learn-main-content" id="learn-main" tabIndex={-1} inert={isMobileNavOpen ? true : undefined}>
-          <AnimatePresence mode="wait">
+          <AnimatePresence mode="wait" custom={routeDirection}>
             <motion.div
-              key={location.pathname}
-              variants={pageTransition}
+              key={routeTransitionKey}
+              custom={routeDirection}
+              variants={playfulPageVariants}
               initial="initial"
               animate="animate"
               exit="exit"
@@ -1509,6 +1923,7 @@ export default function LearnWorkspace() {
                   element={<PrivacyPolicy canonicalUrl={`${window.location.origin}${LEARN_PATHS.PRIVACY}`} embedded={true} />}
                 />
                 <Route path={LEARN_PATHS.BLOG} element={<BlogList />} />
+                <Route path={LEARN_PATHS.BLOG_CATEGORY} element={<BlogList />} />
                 <Route path={LEARN_PATHS.BLOG_POST} element={<BlogDetail />} />
                 <Route path={LEARN_PATHS.AI_COACH} element={<PublicQuestionGenerator onWorkflowStateChange={setHasQuestionDraft} />} />
                 <Route path={LEARN_PATHS.PRACTICE} element={<LearnerPractice onUnsavedStateChange={setLearnerUnsaved} />} />
@@ -1525,6 +1940,7 @@ export default function LearnWorkspace() {
           ) : (
             <footer className="learn-footer">
               <span>GenesisOs AI Coach · Ghana NaCCA curriculum</span>
+              <Link to={LEARN_PATHS.BLOG}>Blog</Link>
               <Link to="/privacy">Privacy</Link>
               <span>{totalSavedCount} item{totalSavedCount === 1 ? '' : 's'} saved on this device</span>
             </footer>
@@ -1535,5 +1951,6 @@ export default function LearnWorkspace() {
         <LeaveCreationDialog isQuestionWorkflow={isQuestionWorkflow} onStay={() => blocker.reset()} onLeave={() => blocker.proceed()} />
       )}
     </div>
+    </MotionConfig>
   );
 }

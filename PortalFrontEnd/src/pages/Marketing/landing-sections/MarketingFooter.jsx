@@ -5,7 +5,7 @@ import { ShieldCheck, BookOpen, School, Lock, FileText } from 'lucide-react';
 
 
 import Logo from '../../../components/Common/Logo';
-import { PATHS } from '../../../routes/paths';
+import { PATHS, getLearnBlogUrl } from '../../../routes/paths';
 
 const MotionDiv = motion.div;
 
@@ -64,6 +64,7 @@ export default function MarketingFooter({ onOpenLegal }) {
       &copy; 2026 GenesisOs Platform. Developed for the West African Educational Standard.
     </p>
     <div className="marketing-footer-links">
+      <a href={getLearnBlogUrl()}>Blog</a>
       <Link to={PATHS.MARKETING.PRIVACY}>Privacy</Link>
       <a href="#security">Security</a>
       <a href={PATHS.EXTERNAL.WHATSAPP_SUPPORT} target="_blank" rel="noreferrer">Support</a>

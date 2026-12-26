@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
@@ -7,11 +7,9 @@ import {
   PanelRightClose,
   PanelRightOpen,
   RotateCcw,
-  Sparkles,
   Target,
   UploadCloud,
 } from 'lucide-react';
-import QuickStartBanner from './QuickStartBanner';
 import { Button } from '../../../components/ui/Button';
 import { Badge } from '../../../components/ui/Badge';
 import { fadeSlideUp, staggerContainer, staggerItem } from '../../../motion/presets';
@@ -28,27 +26,12 @@ export default function QuestionGeneratorLanding({
   setSearch,
   setPage,
   playNavigate,
-  sampleInfo,
-  showQuickStart = true,
-  onApplySample,
-  onBrowseTopics,
-  onDismissQuickStart,
-  onRestoreQuickStart,
   historyCount = 0,
   onOpenHistory,
 }) {
-  const choiceGridRef = useRef(null);
   const [recentClassesOpen, setRecentClassesOpen] = useState(() =>
     typeof window !== 'undefined' && window.matchMedia('(min-width: 1025px)').matches
   );
-
-  const handleScrollToChoiceGrid = () => {
-    if (onBrowseTopics) {
-      onBrowseTopics();
-    } else {
-      choiceGridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
 
   return (
     <motion.div
@@ -68,18 +51,6 @@ export default function QuestionGeneratorLanding({
             ? 'Choose topics for your written-response paper'
             : 'How would you like to create questions?'}
         </h2>
-
-        {!showQuickStart && questionFormat !== 'subjective' && (
-          <Button
-            variant="soft"
-            size="sm"
-            onClick={onRestoreQuickStart}
-            aria-label="Try a sample topic"
-          >
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Try a sample topic</span>
-          </Button>
-        )}
       </div>
 
       {/* Shortcuts & Recent Classes */}
@@ -169,17 +140,7 @@ export default function QuestionGeneratorLanding({
 
       {/* Main Choice Area */}
       <div className="space-y-6">
-        {showQuickStart && questionFormat !== 'subjective' && (
-          <QuickStartBanner
-            sampleInfo={sampleInfo}
-            onApplySample={onApplySample}
-            onBrowseTopics={handleScrollToChoiceGrid}
-            onDismiss={onDismissQuickStart}
-          />
-        )}
-
         <motion.div
-          ref={choiceGridRef}
           variants={staggerContainer}
           initial="initial"
           animate="animate"
