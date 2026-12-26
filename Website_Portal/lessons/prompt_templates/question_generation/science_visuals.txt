@@ -35,6 +35,55 @@ Use `"version": 1` and choose EXACTLY ONE of these formats:
 - Endpoints in `[-100000, 100000]`, `<= 13` ticks (`(end - start) / step <= 12`), `<= 6` points in `[start, end]`, unique point values and unique non-empty labels.
 - For pH scales, use `start: 0, end: 14, step: 2` (8 ticks). For thermometer readings, e.g. `start: 0, end: 50, step: 10` or `start: 35, end: 42, step: 1`.
 
+7. Cycle Diagram (water cycle, carbon cycle, nitrogen cycle, evapotranspiration, housefly/mosquito/grasshopper/plant life cycles):
+{"version":1,"type":"cycle_diagram","title":"Life Cycle of the Housefly","center_label":"Complete Metamorphosis","stages":[{"label":"Egg","arrow_label":"hatches"},{"label":"Larva (Maggot)","arrow_label":"pupates"},{"label":"Pupa","arrow_label":"emerges"},{"label":"Adult","arrow_label":"lays eggs"}]}
+- `stages`: 3 to 6 objects, each with `label` (<=40 chars) and optional `arrow_label` (<=28 chars). Optional `title` (<=80) and `center_label` (<=40).
+- Use `"?"` in a stage label or arrow_label when testing the missing stage/process.
+
+8. Circuit Diagram (simple, series, parallel circuits, resistors, switches, diodes, LEDs, forward/reverse bias, capacitors, inductors, ammeters, voltmeters):
+- Series:
+{"version":1,"type":"circuit_diagram","title":"LED Circuit","topology":"series","voltage":"6V","show_current_arrow":true,"components":[{"kind":"battery","label":"6V"},{"kind":"switch_closed","label":"S"},{"kind":"resistor","label":"R"},{"kind":"led","label":"LED","direction":"forward"}]}
+- Parallel:
+{"version":1,"type":"circuit_diagram","title":"Parallel Bulbs","topology":"parallel","voltage":"12V","main_components":[{"kind":"battery","label":"12V"},{"kind":"ammeter","label":"A"}],"branches":[[{"kind":"bulb","label":"L1"}],[{"kind":"bulb","label":"L2"}]]}
+- Allowed `kind` values ONLY: `cell`, `battery`, `bulb`, `resistor`, `switch_open`, `switch_closed`, `diode`, `led`, `capacitor`, `inductor`, `ammeter`, `voltmeter`, `unknown`. Optional `direction`: `"forward"` or `"reverse"` (for `diode` / `led`).
+- Series: `components` has 2..6 items. Parallel: `branches` has 2..3 branch lists (each 1..3 items) + optional `main_components` (0..3 items).
+
+9. Force Diagram (unbalanced forces, friction, levers Classes 1/2/3, bar magnets, pressure = F/A, elastic/compressional springs):
+- Block forces: `{"version":1,"type":"force_diagram","variant":"block_forces","title":"Forces on a Box","object_label":"Box","surface_label":"Rough floor","forces":[{"direction":"right","label":"Push 12 N","magnitude":12},{"direction":"left","label":"Friction 5 N","magnitude":5}]}`
+- Lever (`lever_class`: 1, 2, or 3): `{"version":1,"type":"force_diagram","variant":"lever","title":"Class 1 Lever","lever_class":1,"fulcrum_label":"Fulcrum","load_label":"Load 40 N","effort_label":"Effort ?","load_arm":"2 m","effort_arm":"4 m"}`
+- Magnet (`interaction`: `"attract"`, `"repel"`, `"neutral"`): `{"version":1,"type":"force_diagram","variant":"magnet","title":"Two Bar Magnets","left_poles":["S","N"],"right_poles":["S","N"],"interaction":"attract"}`
+- Pressure (1..2 blocks): `{"version":1,"type":"force_diagram","variant":"pressure","title":"Same Block in Two Positions","blocks":[{"label":"Flat","force":"60 N","area":"6 m²","width_ratio":0.9},{"label":"Upright","force":"60 N","area":"2 m²","width_ratio":0.4}]}`
+- Spring (`mode`: `"stretch"` or `"compress"`): `{"version":1,"type":"force_diagram","variant":"spring","title":"Elastic Force","mode":"stretch","object_label":"Spring","force_label":"Pulling force"}`
+
+10. Solar System Diagram (orbits of inner/outer planets, Sun-centred system, day & night):
+- Orbits: `{"version":1,"type":"solar_system_diagram","variant":"orbits","title":"Inner Planets","sun_label":"Sun","planets":[{"name":"Mercury","orbit":1},{"name":"Venus","orbit":2},{"name":"Earth","orbit":3,"moon":true},{"name":"Mars","orbit":4,"highlight":true}]}` (2..8 planets, `orbit` 1..8, optional `ring`/`moon`/`highlight` bool).
+- Day & night: `{"version":1,"type":"solar_system_diagram","variant":"day_night","title":"Day and Night","sun_label":"Sun","earth_label":"Earth","points":[{"label":"P","side":"day"},{"label":"Q","side":"night"}]}` (0..4 points with `side`: `"day"` or `"night"`).
+
+11. Optics Ray Diagram (straight-line light, pinhole camera, shadows, eclipses, refraction):
+- Rectilinear: `{"version":1,"type":"optics_ray_diagram","variant":"rectilinear","title":"Light Travels in a Straight Line","aligned":true,"cards":3,"source_label":"Candle","eye_label":"Eye"}`
+- Pinhole camera: `{"version":1,"type":"optics_ray_diagram","variant":"pinhole_camera","title":"Pinhole Camera","object_label":"Tree","pinhole_label":"Pinhole","image_label":"Inverted image","screen_label":"Screen"}`
+- Shadow (`source_size`: `"point"` or `"extended"`): `{"version":1,"type":"optics_ray_diagram","variant":"shadow","title":"Shadow Formation","source_size":"extended","source_label":"Torch","object_label":"Ball","umbra_label":"Umbra","penumbra_label":"Penumbra"}`
+- Eclipse (`eclipse_type`: `"solar"` or `"lunar"`): `{"version":1,"type":"optics_ray_diagram","variant":"eclipse","title":"Solar Eclipse","eclipse_type":"solar","sun_label":"Sun","middle_label":"Moon","far_label":"Earth","shadow_label":"Umbra"}`
+- Refraction (`angle_i`, `angle_r` in 10..80): `{"version":1,"type":"optics_ray_diagram","variant":"refraction","title":"Refraction of Light","medium_1":"Air","medium_2":"Glass","angle_i":45,"angle_r":28,"angle_i_label":"45°","angle_r_label":"?","normal_label":"Normal"}`
+
+12. Food Web / Energy Pyramid (ecosystem feeding relationships, trophic levels):
+- Pyramid (3..5 levels bottom-to-top): `{"version":1,"type":"food_web_pyramid","variant":"pyramid","title":"Pyramid of Energy","levels":[{"organism":"Grass","role":"Producer","value":"1000 J"},{"organism":"Grasshopper","role":"Primary consumer","value":"100 J"},{"organism":"Frog","role":"Secondary consumer","value":"10 J"},{"organism":"Snake","role":"Tertiary consumer","value":"1 J"}]}`
+- Food web (3..8 nodes, `level` 0=producer..3=top predator; 2..12 `[from_id, to_id]` edges showing energy flow): `{"version":1,"type":"food_web_pyramid","variant":"food_web","title":"Savanna Food Web","nodes":[{"id":"grass","label":"Grass","level":0},{"id":"locust","label":"Locust","level":1},{"id":"goat","label":"Goat","level":1},{"id":"hawk","label":"Hawk","level":2}],"edges":[["grass","locust"],["grass","goat"],["locust","hawk"],["goat","hawk"]]}`
+
+13. Bohr Atom & Bonding Diagram (sub-atomic particles, electron shells for first 30 elements, ionic/covalent bonding):
+- Single atom (`shells`: 1..4 ints with max caps `[2, 8, 18, 8]`, total 1..30): `{"version":1,"type":"atom_bohr_diagram","variant":"single_atom","title":"Atomic Structure of Sodium","nucleus_label":"11p⁺, 12n⁰","shells":[2,8,1]}`
+- Bond pair (`bond_type`: `"ionic"` or `"covalent"`): `{"version":1,"type":"atom_bohr_diagram","variant":"bond_pair","title":"Ionic Bonding (NaCl)","bond_type":"ionic","atoms":[{"nucleus_label":"Na","shells":[2,8,1]},{"nucleus_label":"Cl","shells":[2,8,7]}],"transfer_count":1}` (or for covalent use `"shared_pairs": 1..3`).
+
+14. Particle Model (solid, liquid, gas arrangement):
+{"version":1,"type":"particle_model","title":"States of Matter","panels":[{"label":"Solid (X)","state":"solid"},{"label":"Liquid (Y)","state":"liquid"},{"label":"Gas (Z)","state":"gas","show_motion_arrows":true}]}
+- 1 to 4 panels; `state` MUST be `"solid"`, `"liquid"`, or `"gas"`.
+
+15. Labeled Science Diagram (curated textbook anatomy, cells, plant parts, and lab apparatus with dynamic A–H callout pins):
+{"version":1,"type":"labeled_diagram","template":"plant_cell","title":"Structure of a Plant Cell","labels":{"A":"Cell wall","C":"?","D":"Nucleus","E":"Vacuole"},"highlight":"C"}
+- ONLY use an exact `template` ID and its exact listed pin keys (`A`–`H`) from the template guide below. Never invent template IDs or pin letters.
+- `labels` must have 1 to 8 pin entries (`<=36` chars each). Optional `"highlight"` must match a key in `"labels"`.
+- When asking learners to identify a structure, set that pin's label to `"?"` (or `"I"`, `"II"`, `"III"`, `"IV"`) and do NOT write its real name anywhere in `"labels"` or `"title"`.
+
 STRICT RULES:
 - Inside `visual` JSON strings, use plain Unicode symbols (`°C`, `mL`, `cm`, `kg`, `CO₂`, `H₂O`, `→`) instead of LaTeX `$...$` delimiters.
 - NEVER use color emoji characters (e.g., `🥚`, `🌼`, `📚`, `🍎`, `🌡️`, `💧`) in `visual`, `question_text`, or `footnote`. Use plain text words or clean ASCII/geometric marks (`*`, `●`, `★`) only.

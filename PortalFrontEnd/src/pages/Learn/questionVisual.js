@@ -1,3 +1,5 @@
+import { LABELED_DIAGRAM_TEMPLATE_PINS } from './labeledDiagramTemplates.js';
+
 const visualReference = /\b(?:the\s+)?(?:figure|diagram|shape|image|picture|chart|graph|table|map|illustration|number line|venn diagram|triangle|cylinder|cone|cuboid|prism|circle|sector)\s+(?:below|above|shown|provided|illustrated)\b|\b(?:following|shown|given)\s+(?:figure|diagram|shape|image|picture|chart|graph|table|map|illustration|number line|venn diagram|triangle|cylinder|cone|cuboid|prism|circle|sector)\b|\b(?:look at|refer to|study|using|use)\s+the\s+(?:figure|diagram|shape|image|picture|chart|graph|table|map|illustration|number line|venn diagram|triangle|cylinder|cone|cuboid|prism|circle|sector)\b/i;
 
 const text = (value, max = 80) => typeof value === 'string' && value.trim().length > 0
@@ -26,6 +28,26 @@ const NUMBER_LINE_SHADINGS = new Set(['left', 'right', 'between']);
 const NUMBER_LINE_POINT_STYLES = new Set(['open', 'closed']);
 const INEQ_OPS = new Set(['<=', '<', '>=', '>']);
 const BAR_CHART_ORIENTATIONS = new Set(['vertical', 'horizontal']);
+const CIRCUIT_TOPOLOGIES = new Set(['series', 'parallel']);
+const CIRCUIT_COMPONENT_KINDS = new Set([
+  'cell', 'battery', 'bulb', 'resistor', 'switch_open', 'switch_closed',
+  'diode', 'led', 'capacitor', 'inductor', 'ammeter', 'voltmeter', 'unknown',
+]);
+const CIRCUIT_DIRECTIONS = new Set(['forward', 'reverse']);
+const FORCE_VARIANTS = new Set(['block_forces', 'lever', 'magnet', 'pressure', 'spring']);
+const FORCE_DIRECTIONS = new Set(['left', 'right', 'up', 'down']);
+const MAGNET_POLES = new Set(['N', 'S', '?', '']);
+const MAGNET_INTERACTIONS = new Set(['attract', 'repel', 'neutral']);
+const SPRING_MODES = new Set(['stretch', 'compress']);
+const SOLAR_VARIANTS = new Set(['orbits', 'day_night']);
+const SOLAR_SIDES = new Set(['day', 'night']);
+const OPTICS_VARIANTS = new Set(['rectilinear', 'pinhole_camera', 'shadow', 'eclipse', 'refraction']);
+const SHADOW_SOURCE_SIZES = new Set(['point', 'extended']);
+const ECLIPSE_TYPES = new Set(['solar', 'lunar']);
+const FOOD_VARIANTS = new Set(['pyramid', 'food_web']);
+const ATOM_VARIANTS = new Set(['single_atom', 'bond_pair']);
+const BOND_TYPES = new Set(['ionic', 'covalent']);
+const MATTER_STATES = new Set(['solid', 'liquid', 'gas']);
 
 function isValidVennDiagram(visual) {
   const { sets, labels, regions, shaded } = visual;
@@ -242,6 +264,185 @@ function isValidBarChart(visual) {
     && new Set(visual.bars.map((bar) => bar.label.trim().toLowerCase())).size === visual.bars.length;
 }
 
+function isValidCycleDiagram(visual) {
+  if (!optionalText(visual.title, 80) || !optionalText(visual.center_label, 40)) return false;
+  const { stages } = visual;
+  if (!Array.isArray(stages) || stages.length < 3 || stages.length > 6) return false;
+  return stages.every((s) => isPlainObject(s) && text(s.label, 40) && optionalText(s.arrow_label, 28));
+}
+
+function isValidCircuitComponent(comp) {
+  if (!isPlainObject(comp) || !CIRCUIT_COMPONENT_KINDS.has(comp.kind)) return false;
+  if (!optionalText(comp.label, 24)) return false;
+  if (comp.direction != null && !CIRCUIT_DIRECTIONS.has(comp.direction)) return false;
+  return true;
+}
+
+function isValidCircuitDiagram(visual) {
+  if (!optionalText(visual.title, 80) || !optionalText(visual.voltage, 20)) return false;
+  if (visual.show_current_arrow != null && typeof visual.show_current_arrow !== 'boolean') return false;
+  if (!CIRCUIT_TOPOLOGIES.has(visual.topology)) return false;
+  if (visual.topology === 'series') {
+    return Array.isArray(visual.components) && visual.components.length >= 2 && visual.components.length <= 6
+      && visual.components.every(isValidCircuitComponent);
+  }
+  if (!Array.isArray(visual.branches) || visual.branches.length < 2 || visual.branches.length > 3) return false;
+  if (!visual.branches.every((b) => Array.isArray(b) && b.length >= 1 && b.length <= 3 && b.every(isValidCircuitComponent))) return false;
+  if (visual.main_components != null && (!Array.isArray(visual.main_components) || visual.main_components.length > 3 || !visual.main_components.every(isValidCircuitComponent))) {
+    return false;
+  }
+  return true;
+}
+
+function isValidForceDiagram(visual) {
+  if (!optionalText(visual.title, 80) || !FORCE_VARIANTS.has(visual.variant)) return false;
+  if (visual.variant === 'block_forces') {
+    if (!optionalText(visual.object_label, 28) || !optionalText(visual.surface_label, 32)) return false;
+    if (!Array.isArray(visual.forces) || visual.forces.length < 1 || visual.forces.length > 4) return false;
+    return visual.forces.every((f) => isPlainObject(f) && FORCE_DIRECTIONS.has(f.direction) && text(f.label, 32)
+      && (f.magnitude == null || number(f.magnitude, 0.01, 100000)));
+  }
+  if (visual.variant === 'lever') {
+    return (visual.lever_class === 1 || visual.lever_class === 2 || visual.lever_class === 3)
+      && optionalText(visual.fulcrum_label, 20) && text(visual.load_label, 28) && text(visual.effort_label, 28)
+      && optionalText(visual.load_arm, 16) && optionalText(visual.effort_arm, 16);
+  }
+  if (visual.variant === 'magnet') {
+    const { left_poles: lp, right_poles: rp, interaction = 'neutral' } = visual;
+    if (interaction != null && !MAGNET_INTERACTIONS.has(interaction)) return false;
+    return Array.isArray(lp) && lp.length === 2 && lp.every((p) => typeof p === 'string' && MAGNET_POLES.has(p))
+      && Array.isArray(rp) && rp.length === 2 && rp.every((p) => typeof p === 'string' && MAGNET_POLES.has(p));
+  }
+  if (visual.variant === 'pressure') {
+    if (!Array.isArray(visual.blocks) || visual.blocks.length < 1 || visual.blocks.length > 2) return false;
+    return visual.blocks.every((b) => isPlainObject(b) && text(b.label, 24) && text(b.force, 20) && text(b.area, 20)
+      && (b.width_ratio == null || number(b.width_ratio, 0.25, 1.0)));
+  }
+  if (visual.variant === 'spring') {
+    return SPRING_MODES.has(visual.mode) && optionalText(visual.object_label, 28) && optionalText(visual.force_label, 28);
+  }
+  return false;
+}
+
+function isValidSolarSystemDiagram(visual) {
+  if (!optionalText(visual.title, 80) || !SOLAR_VARIANTS.has(visual.variant)) return false;
+  if (visual.variant === 'orbits') {
+    if (!optionalText(visual.sun_label, 20)) return false;
+    if (!Array.isArray(visual.planets) || visual.planets.length < 2 || visual.planets.length > 8) return false;
+    return visual.planets.every((p) => isPlainObject(p) && text(p.name, 24)
+      && (p.orbit == null || integer(p.orbit, 1, 8))
+      && (p.highlight == null || typeof p.highlight === 'boolean')
+      && (p.ring == null || typeof p.ring === 'boolean')
+      && (p.moon == null || typeof p.moon === 'boolean'));
+  }
+  if (!optionalText(visual.sun_label, 20) || !optionalText(visual.earth_label, 20)) return false;
+  if (visual.points != null) {
+    if (!Array.isArray(visual.points) || visual.points.length > 4) return false;
+    return visual.points.every((pt) => isPlainObject(pt) && text(pt.label, 16) && SOLAR_SIDES.has(pt.side));
+  }
+  return true;
+}
+
+function isValidOpticsRayDiagram(visual) {
+  if (!optionalText(visual.title, 80) || !OPTICS_VARIANTS.has(visual.variant)) return false;
+  if (visual.variant === 'rectilinear') {
+    if (visual.aligned != null && typeof visual.aligned !== 'boolean') return false;
+    if (visual.cards != null && !integer(visual.cards, 2, 4)) return false;
+    if (!optionalText(visual.source_label, 24) || !optionalText(visual.eye_label, 24)) return false;
+    if (visual.card_labels != null) {
+      if (!Array.isArray(visual.card_labels) || visual.card_labels.length < 2 || visual.card_labels.length > 4
+        || !visual.card_labels.every((c) => text(c, 16))) return false;
+    }
+    return true;
+  }
+  if (visual.variant === 'pinhole_camera') {
+    return ['object_label', 'image_label', 'pinhole_label', 'screen_label'].every((k) => optionalText(visual[k], 24));
+  }
+  if (visual.variant === 'shadow') {
+    if (visual.source_size != null && !SHADOW_SOURCE_SIZES.has(visual.source_size)) return false;
+    return ['source_label', 'object_label', 'umbra_label', 'penumbra_label'].every((k) => optionalText(visual[k], 24));
+  }
+  if (visual.variant === 'eclipse') {
+    return ECLIPSE_TYPES.has(visual.eclipse_type)
+      && optionalText(visual.sun_label, 20) && optionalText(visual.middle_label, 20)
+      && optionalText(visual.far_label, 20) && optionalText(visual.shadow_label, 24);
+  }
+  return text(visual.medium_1, 24) && text(visual.medium_2, 24)
+    && number(visual.angle_i, 10, 80) && number(visual.angle_r, 10, 80)
+    && optionalText(visual.angle_i_label, 16) && optionalText(visual.angle_r_label, 16)
+    && optionalText(visual.normal_label, 20);
+}
+
+function isValidFoodWebPyramid(visual) {
+  if (!optionalText(visual.title, 80) || !FOOD_VARIANTS.has(visual.variant)) return false;
+  if (visual.variant === 'pyramid') {
+    return Array.isArray(visual.levels) && visual.levels.length >= 3 && visual.levels.length <= 5
+      && visual.levels.every((l) => isPlainObject(l) && text(l.organism, 36) && optionalText(l.role, 28) && optionalText(l.value, 24));
+  }
+  const { nodes, edges } = visual;
+  if (!Array.isArray(nodes) || nodes.length < 3 || nodes.length > 8) return false;
+  const ids = new Set();
+  for (const n of nodes) {
+    if (!isPlainObject(n) || !text(n.id, 24) || !text(n.label, 28) || !integer(n.level, 0, 3)) return false;
+    if (ids.has(n.id)) return false;
+    ids.add(n.id);
+  }
+  if (!Array.isArray(edges) || edges.length < 2 || edges.length > 12) return false;
+  return edges.every((e) => Array.isArray(e) && e.length === 2 && ids.has(e[0]) && ids.has(e[1]) && e[0] !== e[1]);
+}
+
+function isValidShells(shells) {
+  if (!Array.isArray(shells) || shells.length < 1 || shells.length > 4) return false;
+  const caps = [2, 8, 18, 8];
+  if (!shells.every((s) => Number.isInteger(s))) return false;
+  if (shells[0] < 1) return false;
+  let total = 0;
+  for (let i = 0; i < shells.length; i += 1) {
+    if (shells[i] < 0 || shells[i] > caps[i]) return false;
+    total += shells[i];
+  }
+  return total >= 1 && total <= 30 && shells[shells.length - 1] >= 1;
+}
+
+function isValidAtomBohrDiagram(visual) {
+  if (!optionalText(visual.title, 80) || !ATOM_VARIANTS.has(visual.variant)) return false;
+  if (visual.variant === 'single_atom') {
+    if (visual.show_legend != null && typeof visual.show_legend !== 'boolean') return false;
+    return text(visual.nucleus_label, 24) && isValidShells(visual.shells) && optionalText(visual.charge, 8);
+  }
+  if (!BOND_TYPES.has(visual.bond_type) || !Array.isArray(visual.atoms) || visual.atoms.length !== 2) return false;
+  if (!visual.atoms.every((a) => isPlainObject(a) && text(a.nucleus_label, 20) && isValidShells(a.shells))) return false;
+  if (visual.transfer_count != null && !integer(visual.transfer_count, 1, 3)) return false;
+  if (visual.shared_pairs != null && !integer(visual.shared_pairs, 1, 3)) return false;
+  return true;
+}
+
+function isValidParticleModel(visual) {
+  if (!optionalText(visual.title, 80)) return false;
+  return Array.isArray(visual.panels) && visual.panels.length >= 1 && visual.panels.length <= 4
+    && visual.panels.every((p) => isPlainObject(p) && text(p.label, 28) && MATTER_STATES.has(p.state)
+      && (p.show_motion_arrows == null || typeof p.show_motion_arrows === 'boolean'));
+}
+
+function isValidLabeledDiagram(visual) {
+  const { template, title, labels, highlight } = visual;
+  if (typeof template !== 'string' || !Object.prototype.hasOwnProperty.call(LABELED_DIAGRAM_TEMPLATE_PINS, template)) {
+    return false;
+  }
+  if (!optionalText(title, 80)) return false;
+  if (!isPlainObject(labels)) return false;
+  const entries = Object.entries(labels);
+  if (entries.length < 1 || entries.length > 8) return false;
+  const allowedPins = new Set(LABELED_DIAGRAM_TEMPLATE_PINS[template]);
+  for (const [pin, val] of entries) {
+    if (!allowedPins.has(pin) || !text(val, 36)) return false;
+  }
+  if (highlight != null && (typeof highlight !== 'string' || !Object.prototype.hasOwnProperty.call(labels, highlight))) {
+    return false;
+  }
+  return true;
+}
+
 export function isValidQuestionVisual(visual) {
   if (!isPlainObject(visual) || visual.version !== 1) return false;
   if (visual.type === 'shaded_grid') {
@@ -307,6 +508,15 @@ export function isValidQuestionVisual(visual) {
   if (visual.type === 'pie_chart') return isValidPieChart(visual);
   if (visual.type === 'line_graph') return isValidLineGraph(visual);
   if (visual.type === 'function_graph') return isValidFunctionGraph(visual);
+  if (visual.type === 'cycle_diagram') return isValidCycleDiagram(visual);
+  if (visual.type === 'circuit_diagram') return isValidCircuitDiagram(visual);
+  if (visual.type === 'force_diagram') return isValidForceDiagram(visual);
+  if (visual.type === 'solar_system_diagram') return isValidSolarSystemDiagram(visual);
+  if (visual.type === 'optics_ray_diagram') return isValidOpticsRayDiagram(visual);
+  if (visual.type === 'food_web_pyramid') return isValidFoodWebPyramid(visual);
+  if (visual.type === 'atom_bohr_diagram') return isValidAtomBohrDiagram(visual);
+  if (visual.type === 'particle_model') return isValidParticleModel(visual);
+  if (visual.type === 'labeled_diagram') return isValidLabeledDiagram(visual);
   return false;
 }
 

@@ -1,6 +1,13 @@
+import json
 import logging
 import re
 
+from portal.services.ai_service import AIService
+from ..pedagogy import (
+    _bgl_orthography_hint,
+    find_english_leaks_in_phases,
+    normalize_ghanaian_language_variant,
+)
 from ..richtext import note_to_text
 from .constants import (
     ASSESSMENT_GAP_NOTICE,
@@ -8,6 +15,21 @@ from .constants import (
 )
 
 logger = logging.getLogger('portal')
+
+_LOCALIZED_HOMEWORK_FALLBACKS = {
+    'Asante Twi': (
+        'Kyerɛw ade titiriw baako a wosuaa no nnɛ adesua yi mu wɔ wo nwoma mu, '
+        'na kyerɛ sɛnea wode bɛdi dwuma wɔ da biara asetena mu.'
+    ),
+    'Akuapem Twi': (
+        'Kyerɛw ade titiriw biako a wusuaa no nnɛ adesua yi mu wɔ wo nhoma mu, '
+        'na kyerɛ sɛnea wode bedi dwuma wɔ da biara asetena mu.'
+    ),
+    'Fante': (
+        'Kyerɛw adze tsitsir kor a isuaa no ndɛ adzesua yi mu wɔ wo nwoma mu, '
+        'na kyerɛ mbrɛ edze bedzi dwuma wɔ da biara asetsena mu.'
+    ),
+}
 
 
 class PlanGuardsMixin:
@@ -69,8 +91,156 @@ class PlanGuardsMixin:
 
         return plan
 
+    def _repair_ghanaian_language_phases(
+        self,
+        phases,
+        *,
+        subject_name,
+        language_variant,
+        ai_caller=None,
+        budget_seconds=None,
+    ):
+        """
+        Run one focused repair pass when a Ghanaian Language plan leaks English
+        into Phase 1, Phase 2, or Phase 3.
+
+        Returns ``(merged_phases, remaining_leaks)``. When no leaks are detected,
+        returns ``(phases, [])`` immediately without making any AI call.
+        """
+        leaking_phases = find_english_leaks_in_phases(
+            phases, subject_name, language_variant,
+        )
+        if not leaking_phases:
+            return phases, []
+
+        normalized = normalize_ghanaian_language_variant(language_variant)
+        if not normalized:
+            return phases, leaking_phases
+
+        bgl_hint = _bgl_orthography_hint(normalized)
+        system_message = (
+            f'You are a native-level {normalized} curriculum editor for the Ghana '
+            f'Education Service (GES) and NaCCA.\n'
+            f'The following lesson-plan phase section(s) mistakenly contain English prose: '
+            f'{", ".join(leaking_phases)}.\n'
+            f'Rewrite EVERY prose string inside those phase section(s) into 100% authentic '
+            f'{normalized} — NOT English.\n'
+            f'{bgl_hint}\n'
+            f'STRICT RULES:\n'
+            f'- Rewrite teacher_activities, learner_activities, activity titles, '
+            f'detailed_student_notes (title, headings, points), class_exercises, '
+            f'summary_plenary, formative_assessment_questions, and homework_or_project '
+            f'exclusively in {normalized}.\n'
+            f'- Do NOT include English sentences, English instructions, or parenthetical '
+            f'English translations/glosses anywhere in those phase sections.\n'
+            f'- Preserve exact JSON keys, list lengths, step count, numeric/"X mins" '
+            f'durations, and core_competencies_applied values unchanged.\n'
+            f'- Never use the em dash character (U+2014).\n'
+            f'- Return valid JSON only as {{"phases": {{...}}}} matching the input shape.'
+        )
+        prompt = (
+            f'Current phases JSON (rewrite {", ".join(leaking_phases)} into 100% '
+            f'{normalized} while keeping all schema keys, durations, step counts, and '
+            f'core_competencies_applied unchanged):\n'
+            f'{json.dumps(phases, ensure_ascii=False)}'
+        )
+
+        try:
+            call_kwargs = {
+                'prompt': prompt,
+                'system_message': system_message,
+                'temperature': 0.1,
+            }
+            if budget_seconds is not None:
+                call_kwargs['budget_seconds'] = budget_seconds
+            if ai_caller is not None:
+                repaired, error_msg, _ = ai_caller(**call_kwargs)
+            else:
+                repaired, error_msg, _ = AIService.generate_chat_json(
+                    provider_override=AIService.PROVIDER_OPENROUTER,
+                    model_overrides={
+                        'openrouter': 'google/gemini-3.1-flash-lite',
+                    },
+                    **call_kwargs,
+                )
+        except Exception as exc:
+            logger.warning(
+                'Ghanaian language phase repair failed for %s (%s): %s',
+                normalized, ', '.join(leaking_phases), exc,
+            )
+            return phases, leaking_phases
+
+        if not isinstance(repaired, dict):
+            logger.warning(
+                'Ghanaian language phase repair returned invalid payload for %s: %s',
+                normalized, error_msg,
+            )
+            return phases, leaking_phases
+
+        candidate = repaired.get('phases') if isinstance(repaired.get('phases'), dict) else repaired
+        if not isinstance(candidate, dict):
+            return phases, leaking_phases
+
+        merged = dict(phases)
+
+        if 'phase_1_starter' in leaking_phases and isinstance(candidate.get('phase_1_starter'), dict):
+            orig_p1 = phases.get('phase_1_starter') if isinstance(phases.get('phase_1_starter'), dict) else {}
+            new_p1 = dict(candidate['phase_1_starter'])
+            for key in ('duration', 'duration_minutes'):
+                if key in orig_p1:
+                    new_p1[key] = orig_p1[key]
+            merged['phase_1_starter'] = new_p1
+
+        if 'phase_2_main_activities' in leaking_phases:
+            orig_steps = phases.get('phase_2_main_activities')
+            new_steps = candidate.get('phase_2_main_activities')
+            if isinstance(orig_steps, list) and isinstance(new_steps, list) and len(new_steps) == len(orig_steps):
+                repaired_steps = []
+                for orig_step, new_step in zip(orig_steps, new_steps):
+                    if not isinstance(orig_step, dict) or not isinstance(new_step, dict):
+                        repaired_steps.append(orig_step)
+                        continue
+                    step_copy = dict(orig_step)
+                    for prose_key in ('title', 'teacher_activities', 'learner_activities'):
+                        if isinstance(new_step.get(prose_key), str) and new_step[prose_key].strip():
+                            step_copy[prose_key] = new_step[prose_key]
+                    repaired_steps.append(step_copy)
+                merged['phase_2_main_activities'] = repaired_steps
+
+            if candidate.get('detailed_student_notes') is not None and isinstance(
+                candidate.get('detailed_student_notes'), (dict, str)
+            ):
+                new_notes = candidate['detailed_student_notes']
+                if isinstance(new_notes, dict) and new_notes.get('sections'):
+                    merged['detailed_student_notes'] = new_notes
+                elif isinstance(new_notes, str) and new_notes.strip():
+                    merged['detailed_student_notes'] = new_notes
+
+            orig_exercises = phases.get('class_exercises')
+            new_exercises = candidate.get('class_exercises')
+            if (
+                isinstance(orig_exercises, list)
+                and isinstance(new_exercises, list)
+                and len(new_exercises) == len(orig_exercises)
+                and all(isinstance(item, str) and item.strip() for item in new_exercises)
+            ):
+                merged['class_exercises'] = list(new_exercises)
+
+        if 'phase_3_reflection' in leaking_phases and isinstance(candidate.get('phase_3_reflection'), dict):
+            orig_p3 = phases.get('phase_3_reflection') if isinstance(phases.get('phase_3_reflection'), dict) else {}
+            new_p3 = dict(candidate['phase_3_reflection'])
+            for key in ('duration', 'duration_minutes'):
+                if key in orig_p3:
+                    new_p3[key] = orig_p3[key]
+            merged['phase_3_reflection'] = new_p3
+
+        remaining_leaks = find_english_leaks_in_phases(
+            merged, subject_name, language_variant,
+        )
+        return merged, remaining_leaks
+
     @staticmethod
-    def _guard_assessment_and_pacing(plan, duration_minutes):
+    def _guard_assessment_and_pacing(plan, duration_minutes, language_variant=''):
         """
         Mirrors ``_guard_learner_notes_block`` for two fields that can look
         complete on the rendered document while actually being empty or
@@ -116,10 +286,13 @@ class PlanGuardsMixin:
             if isinstance(task, str) and task.strip()
         ] if isinstance(homework, list) else []
         if not real_homework:
-            reflection['homework_or_project'] = [
+            normalized_variant = normalize_ghanaian_language_variant(language_variant)
+            fallback_hw = _LOCALIZED_HOMEWORK_FALLBACKS.get(
+                normalized_variant,
                 "In your exercise book, write one important idea from today's lesson "
-                "and explain how you could use it in a familiar situation."
-            ]
+                "and explain how you could use it in a familiar situation.",
+            )
+            reflection['homework_or_project'] = [fallback_hw]
 
         def _minutes(value):
             match = re.search(r'\d+', str(value or ''))

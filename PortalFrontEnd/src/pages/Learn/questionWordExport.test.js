@@ -410,3 +410,78 @@ test('supports Science Phase 1 polish: 120-char sequence steps and clustered tem
   const xml = await zip.file('word/document.xml').async('string');
   assert.match(xml, /Average Annual Temperature in Accra/);
 });
+
+test('supports Science Phase 2 parametric SVG schemas in validator, PRINT_SVG_STYLE, and Word export', async () => {
+  const validPhase2 = [
+    { version: 1, type: 'cycle_diagram', title: 'Water Cycle', stages: [{ label: 'Evaporation' }, { label: 'Condensation' }, { label: 'Precipitation' }] },
+    { version: 1, type: 'circuit_diagram', title: 'LED Bias', topology: 'series', components: [{ kind: 'battery', label: '6V' }, { kind: 'led', direction: 'forward' }] },
+    { version: 1, type: 'circuit_diagram', topology: 'parallel', branches: [[{ kind: 'bulb' }], [{ kind: 'resistor' }]] },
+    { version: 1, type: 'force_diagram', variant: 'lever', lever_class: 1, load_label: '40 N', effort_label: '20 N' },
+    { version: 1, type: 'force_diagram', variant: 'magnet', left_poles: ['N', 'S'], right_poles: ['N', 'S'], interaction: 'attract' },
+    { version: 1, type: 'solar_system_diagram', variant: 'orbits', planets: [{ name: 'Earth', orbit: 3 }, { name: 'Saturn', orbit: 6, ring: true }] },
+    { version: 1, type: 'solar_system_diagram', variant: 'day_night', points: [{ label: 'P', side: 'day' }, { label: 'Q', side: 'night' }] },
+    { version: 1, type: 'optics_ray_diagram', variant: 'eclipse', eclipse_type: 'solar' },
+    { version: 1, type: 'optics_ray_diagram', variant: 'refraction', medium_1: 'Air', medium_2: 'Glass', angle_i: 45, angle_r: 28 },
+    { version: 1, type: 'food_web_pyramid', variant: 'food_web', nodes: [{ id: 'g', label: 'Grass', level: 0 }, { id: 'l', label: 'Locust', level: 1 }, { id: 'h', label: 'Hawk', level: 2 }], edges: [['g', 'l'], ['l', 'h']] },
+    { version: 1, type: 'atom_bohr_diagram', variant: 'single_atom', nucleus_label: '11p+, 12n0', shells: [2, 8, 1] },
+    { version: 1, type: 'particle_model', panels: [{ label: 'P', state: 'solid' }, { label: 'Q', state: 'liquid' }, { label: 'R', state: 'gas' }, { label: 'S', state: 'solid' }] },
+  ];
+  for (const vis of validPhase2) {
+    assert.equal(isValidQuestionVisual(vis), true, `Expected valid: ${vis.type}`);
+  }
+  assert.equal(isValidQuestionVisual({ version: 1, type: 'particle_model', panels: Array(5).fill({ label: 'X', state: 'gas' }) }), false);
+  assert.equal(isValidQuestionVisual({ version: 1, type: 'atom_bohr_diagram', variant: 'single_atom', nucleus_label: 'X', shells: [3, 8] }), false);
+  assert.equal(isValidQuestionVisual({ version: 1, type: 'cycle_diagram', stages: [{ label: 'A' }, { label: 'B' }] }), false);
+  assert.equal(isValidQuestionVisual({ version: 1, type: 'circuit_diagram', topology: 'series', components: [{ kind: 'banana' }, { kind: 'cell' }] }), false);
+  assert.match(PRINT_SVG_STYLE, /\.qv-wire\s*\{/);
+  assert.match(PRINT_SVG_STYLE, /\.qv-shadow-umbra\s*\{/);
+  assert.match(PRINT_SVG_STYLE, /\.qv-electron\s*\{/);
+
+  const blob = await createQuestionDocument({
+    indicator: { subject: 'Science', level: 'JHS 3', code: 'B9.4.1.2.4' },
+    questions: [{
+      question_text: 'Identify the eclipse shown.',
+      options: { A: 'Solar eclipse', B: 'Lunar eclipse', C: 'Equinox', D: 'Solstice' },
+      correct_answer: 'A',
+      explanation: 'Moon is between Sun and Earth.',
+      visual: { version: 1, type: 'optics_ray_diagram', variant: 'eclipse', eclipse_type: 'solar', title: 'Eclipse Alignment' },
+    }],
+  });
+  const zip = await JSZip.loadAsync(await blob.arrayBuffer());
+  const xml = await zip.file('word/document.xml').async('string');
+  assert.match(xml, /Eclipse Alignment/);
+  assert.match(xml, /optics ray diagram/);
+});
+
+test('supports Science Phase 3 labeled_diagram templates, PRINT_SVG_STYLE, and Word export', async () => {
+  const valid = {
+    version: 1,
+    type: 'labeled_diagram',
+    template: 'plant_cell',
+    title: 'Structure of a Plant Cell',
+    labels: { A: 'Cell wall', C: '?', D: 'Nucleus', E: 'Vacuole' },
+    highlight: 'C',
+  };
+  assert.equal(isValidQuestionVisual(valid), true);
+  assert.equal(isValidQuestionVisual({ version: 1, type: 'labeled_diagram', template: 'human_heart', labels: { A: 'Aorta', H: '?' } }), true);
+  assert.equal(isValidQuestionVisual({ version: 1, type: 'labeled_diagram', template: 'nonexistent', labels: { A: 'X' } }), false);
+  assert.equal(isValidQuestionVisual({ version: 1, type: 'labeled_diagram', template: 'tooth_types', labels: { Z: '?' } }), false);
+  assert.equal(isValidQuestionVisual({ ...valid, highlight: 'B' }), false);
+  assert.match(PRINT_SVG_STYLE, /\.qv-callout-box\s*\{/);
+  assert.match(PRINT_SVG_STYLE, /\.qv-leader-line\s*\{/);
+
+  const blob = await createQuestionDocument({
+    indicator: { subject: 'Science', level: 'JHS 1', code: 'B7.1.2.1.2' },
+    questions: [{
+      question_text: 'Identify the organelle marked ?.',
+      options: { A: 'Chloroplast', B: 'Nucleus', C: 'Vacuole', D: 'Cell wall' },
+      correct_answer: 'A',
+      explanation: 'Chloroplasts absorb sunlight.',
+      visual: valid,
+    }],
+  });
+  const zip = await JSZip.loadAsync(await blob.arrayBuffer());
+  const xml = await zip.file('word/document.xml').async('string');
+  assert.match(xml, /Structure of a Plant Cell/);
+  assert.match(xml, /labeled diagram/);
+});

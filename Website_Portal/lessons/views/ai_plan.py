@@ -28,8 +28,10 @@ from ..outcomes import (
     validate_performance_indicators_against_context,
 )
 from ..pedagogy import (
+    build_ghanaian_language_phase_reminder,
     build_ghanaian_language_variant_directive,
     build_pedagogy_directive,
+    normalize_ghanaian_language_variant,
     resolve_subject_domain,
 )
 from ai_coach_questions.ghanaian_language import is_ghanaian_language_subject
@@ -45,10 +47,12 @@ from ..source_materials import (
     normalize_teacher_source_material,
     has_poetry_source_context,
 )
+from ..references import build_apa_curriculum_reference
 from .constants import (
     _coverage_plan_is_requested,
     enforce_nacca_core_competencies,
     normalise_nacca_core_competencies,
+    resolve_lesson_core_competencies,
 )
 from .guards import PlanGuardsMixin
 from .fallbacks import DeterministicPlanMixin
@@ -732,6 +736,9 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
         variant_directive = build_ghanaian_language_variant_directive(
             subject.name,
             language_variant,
+            require_phases_in_target_language=(
+                doc_type == GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN
+            ),
         )
         if variant_directive:
             pedagogy_directive = f'{pedagogy_directive}\n\n{variant_directive}'
@@ -835,6 +842,10 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
         target_pi_line = f"- Target Performance Indicator: {target_performance_indicator}\n" if target_performance_indicator else ""
         lesson_label_str = f"Lesson {lesson_number_int} of {total_lessons_int}" if total_lessons_int > 1 else "Lesson 1 of 1"
 
+        phase_language_requirement = build_ghanaian_language_phase_reminder(
+            subject.name,
+            language_variant,
+        )
         user_prompt = render_prompt(
             'lesson_plan/request_schema.txt',
             {
@@ -863,6 +874,7 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                 'INDICATOR_SUBJECT_SPECIFIC_PRACTICES': indicator.subject_specific_practices,
                 'LESSON_NUMBER': lesson_number_int,
                 'TOTAL_LESSONS': total_lessons_int,
+                'PHASE_LANGUAGE_REQUIREMENT': phase_language_requirement,
             },
         )
 
@@ -947,6 +959,7 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                 approved_performance_indicators_by_exemplar=approved_performance_indicators_by_exemplar,
                 regenerate_indexes=regenerate_indexes,
                 existing_entries=existing_entries, existing_ai=existing_ai,
+                language_variant=language_variant,
             )
             rate_limit_response = ai_rate_limit_response(parsed_plan.pop('_rate_limit_error', None))
             if rate_limit_response is not None:
@@ -1060,8 +1073,19 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
             doc_type == GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN
             and parsed_plan.get('_ai_generated')
         ):
+            if not cover_all_exemplars and isinstance(parsed_plan.get('phases'), dict):
+                repaired_phases, _ = self._repair_ghanaian_language_phases(
+                    parsed_plan['phases'],
+                    subject_name=subject.name,
+                    language_variant=language_variant,
+                )
+                parsed_plan['phases'] = repaired_phases
             self._guard_learner_notes_block(parsed_plan, indicator)
-            self._guard_assessment_and_pacing(parsed_plan, duration_minutes_int)
+            self._guard_assessment_and_pacing(
+                parsed_plan,
+                duration_minutes_int,
+                language_variant=language_variant,
+            )
 
         # Guard: in learner-notes mode the model must not return the lesson-plan
         # schema it was told to avoid. If it ignored the schema, return an empty
@@ -1162,9 +1186,18 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                             indicator.code,
                         )
                         continue
+                    if parsed_plan.get('_ai_generated'):
+                        repaired_day_phases, _ = self._repair_ghanaian_language_phases(
+                            day_phases,
+                            subject_name=subject.name,
+                            language_variant=language_variant,
+                        )
+                        day_phases = repaired_day_phases
                     self._guard_learner_notes_block({"phases": day_phases}, indicator)
                     self._guard_assessment_and_pacing(
-                        {"phases": day_phases}, duration_minutes_int,
+                        {"phases": day_phases},
+                        duration_minutes_int,
+                        language_variant=language_variant,
                     )
                     if day_phases.get('notes_status') != 'unavailable':
                         day_phases['detailed_student_notes'] = normalise_note_blocks(
@@ -1240,6 +1273,76 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
 
         parsed_plan = enforce_nacca_core_competencies(parsed_plan)
 
+        plan_reference = build_apa_curriculum_reference(
+            subject.name,
+            level.name,
+            [indicator],
+            offering=getattr(strand, 'offering', None),
+            language_variant=language_variant,
+        )
+
+        # Guarantee non-empty, canonical Core Competencies across single plans,
+        # multi-day teaching sessions, and exemplar coverage lessons.
+        overview_block = parsed_plan.get('lesson_overview')
+        if not isinstance(overview_block, dict):
+            overview_block = {}
+            parsed_plan['lesson_overview'] = overview_block
+        ai_meta_competencies = (
+            (parsed_plan.get('curriculum_metadata') or {}).get('core_competencies')
+            if isinstance(parsed_plan.get('curriculum_metadata'), dict)
+            else None
+        )
+        single_phases = parsed_plan.get('phases') if isinstance(parsed_plan.get('phases'), dict) else {}
+        resolved_overview_competencies = resolve_lesson_core_competencies(
+            ai_lesson_competencies=overview_block.get('core_competencies') or ai_meta_competencies,
+            phase2_steps=single_phases.get('phase_2_main_activities'),
+            db_indicator_competencies=indicator.core_competencies,
+            subject_name=subject.name,
+            lesson_text=f"{overview_block.get('topic', '')} {indicator.description}",
+        )
+        if doc_type == GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN:
+            overview_block['core_competencies'] = resolved_overview_competencies
+            overview_block.setdefault('reference', plan_reference['formatted'])
+            overview_block.setdefault('reference_apa', plan_reference)
+
+        all_resolved_competencies = list(resolved_overview_competencies)
+        if isinstance(parsed_plan.get('teaching_days'), list):
+            for day in parsed_plan['teaching_days']:
+                if not isinstance(day, dict):
+                    continue
+                day_phases = day.get('phases') if isinstance(day.get('phases'), dict) else {}
+                day_competencies = resolve_lesson_core_competencies(
+                    ai_lesson_competencies=day.get('core_competencies') or overview_block.get('core_competencies'),
+                    phase2_steps=day_phases.get('phase_2_main_activities'),
+                    db_indicator_competencies=indicator.core_competencies,
+                    subject_name=subject.name,
+                    lesson_text=f"{day.get('focus', '')} {day.get('title', '')} {indicator.description}",
+                )
+                day['core_competencies'] = day_competencies
+                day['reference'] = plan_reference['formatted']
+                day['reference_apa'] = plan_reference
+                for comp in day_competencies:
+                    if comp not in all_resolved_competencies:
+                        all_resolved_competencies.append(comp)
+        if isinstance(parsed_plan.get('exemplar_lessons'), list):
+            for ex_lesson in parsed_plan['exemplar_lessons']:
+                if not isinstance(ex_lesson, dict):
+                    continue
+                ex_phases = ex_lesson.get('phases') if isinstance(ex_lesson.get('phases'), dict) else {}
+                ex_competencies = resolve_lesson_core_competencies(
+                    ai_lesson_competencies=ex_lesson.get('core_competencies'),
+                    phase2_steps=ex_phases.get('phase_2_main_activities'),
+                    db_indicator_competencies=indicator.core_competencies,
+                    subject_name=subject.name,
+                    lesson_text=f"{ex_lesson.get('title', '')} {ex_lesson.get('exemplar', '')} {indicator.description}",
+                )
+                ex_lesson['core_competencies'] = ex_competencies
+                ex_lesson['reference'] = plan_reference['formatted']
+                ex_lesson['reference_apa'] = plan_reference
+                for comp in ex_competencies:
+                    if comp not in all_resolved_competencies:
+                        all_resolved_competencies.append(comp)
+
         if artifact_type == 'coverage_plan':
             has_teacher_indicators = bool(
                 approved_performance_indicators_by_exemplar
@@ -1263,6 +1366,16 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
         # 6. Ensure authoritative curriculum metadata is strictly grounded in DB
         parsed_plan['curriculum_metadata'] = {
             "subject": subject.name,
+            **(
+                {
+                    "language_variant": (
+                        normalize_ghanaian_language_variant(language_variant)
+                        or language_variant
+                    )
+                }
+                if is_ghanaian_language_subject(subject.name) and language_variant
+                else {}
+            ),
             "level": level.name,
             "strand_code": strand.code,
             "strand_name": strand.name,
@@ -1272,7 +1385,10 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
             "content_standard_description": content_standard.description,
             "indicator_code": indicator.code,
             "indicator_description": indicator.description,
-            "core_competencies": indicator_competencies,
+            "indicator_source_page": getattr(indicator, 'source_page', '') or '',
+            "reference": plan_reference['formatted'],
+            "reference_apa": plan_reference,
+            "core_competencies": all_resolved_competencies or indicator_competencies,
             "subject_specific_practices": indicator.subject_specific_practices,
             "exemplars": indicator.exemplars,
             "nb_alerts": indicator.nb_alerts,

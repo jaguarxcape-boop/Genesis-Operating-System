@@ -48,10 +48,12 @@
                   "exemplars": [
                     "Perform activities such as distilling, filtering, sieving and others to separate different kinds of mixtures and present a report on your findings using drawing and written work."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "labeled_diagram:separation_apparatus"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 3: separation_apparatus] Separation apparatus (filtration, simple distillation, separating funnel, chromatography)."
+                  "diagram_note": "Separation apparatus (filtration, simple distillation, separating funnel, chromatography)."
                 }
               ]
             },
@@ -73,10 +75,12 @@
                     "Describe the differences between the atomic number and the mass number of elements.",
                     "Determine the number of protons, neutrons and electrons in an atom."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "atom_bohr_diagram"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 2: atom_bohr_diagram] Sub-atomic particles (protons, neutrons in nucleus; electrons in shells) — BECE staple."
+                  "diagram_note": "Sub-atomic particles (protons, neutrons in nucleus; electrons in shells) — BECE staple."
                 },
                 {
                   "code": "B8.1.1.2.2",
@@ -92,10 +96,13 @@
                     "Explain the formation of ions.",
                     "Describe a molecule as a combination of atoms."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "atom_bohr_diagram",
+                    "table"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 2: atom_bohr_diagram] Arrangement of elements by proton number / electron shell configuration (first 20 elements)."
+                  "diagram_note": "Arrangement of elements by proton number / electron shell configuration (first 20 elements)."
                 }
               ]
             }
@@ -122,10 +129,13 @@
                     "Create a table to show a chart or a slideshow depicting images labels of the types of cells. Identify their differences and similarities after observation.",
                     "Draw and label a prokaryotic cell and a eukaryotic cell and make presentation on what is observed."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "labeled_diagram:prokaryote_eukaryote",
+                    "table"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 3: prokaryote_eukaryote] Comparing prokaryotic vs eukaryotic cell structures."
+                  "diagram_note": "Comparing prokaryotic vs eukaryotic cell structures."
                 },
                 {
                   "code": "B8.1.2.1.2",
@@ -174,10 +184,13 @@
                     "Explain the process of the carbon cycle depicting processes such a) Photosynthesis b) Respiration c) Burning d) Decay.",
                     "Compile information on the carbon cycle and give reasons why it is a repeated pattern e.g. it is because the carbon is circulated continuously in the environment."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "cycle_diagram",
+                    "sequence"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 2: cycle_diagram] Process of the carbon cycle (photosynthesis, respiration, combustion, decomposition)."
+                  "diagram_note": "Process of the carbon cycle (photosynthesis, respiration, combustion, decomposition)."
                 },
                 {
                   "code": "B8.2.1.1.2",
@@ -221,10 +234,13 @@
                     "Observe and draw the different stages of the life cycle of the Anopheles mosquito e.g. by breeding the mosquito in a glass jar.",
                     "Describe the economic importance of the Anopheles mosquito."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "cycle_diagram",
+                    "sequence"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 2: cycle_diagram] Life cycle of the Anopheles mosquito (Egg -> Larva -> Pupa -> Adult)."
+                  "diagram_note": "Life cycle of the Anopheles mosquito (Egg -> Larva -> Pupa -> Adult)."
                 },
                 {
                   "code": "B8.2.2.1.2",
@@ -399,10 +415,12 @@
                     "Label parts, such as crown, neck, and root of a mammalian tooth.",
                     "Explain the functions of each part of the mammalian tooth of humans."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "labeled_diagram:mammalian_tooth"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 3: mammalian_tooth] Parts of a mammalian tooth (enamel, dentine, pulp, gum, root) — BECE staple."
+                  "diagram_note": "Parts of a mammalian tooth (enamel, dentine, pulp, gum, root) — BECE staple."
                 },
                 {
                   "code": "B8.3.1.1.2",
@@ -416,10 +434,13 @@
                     "Discuss the functions of the different types of human teeth.",
                     "Draw the different types of teeth. INDICATOR AND EXEMPLARS"
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "labeled_diagram:tooth_types",
+                    "table"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 3: tooth_types] Types and functions of teeth (incisor, canine, premolar, molar)."
+                  "diagram_note": "Types and functions of teeth (incisor, canine, premolar, molar)."
                 },
                 {
                   "code": "B8.3.1.1.3",
@@ -465,10 +486,13 @@
                     "Sea r ch and explain w h y the r e is no li f e on J upite r , Saturn, Ura n us, Neptune.",
                     "Construct a model of the outer solar system (Jupiter, Saturn, Uranus, and Neptune ) and display it for discussion."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "solar_system_diagram",
+                    "table"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 2: solar_system_diagram] Outer planets (Jupiter, Saturn, Uranus, Neptune) order & properties table."
+                  "diagram_note": "Outer planets (Jupiter, Saturn, Uranus, Neptune) order & properties table."
                 }
               ]
             }
@@ -495,10 +519,13 @@
                     "Explain the terms: producer, primary consumer, secondary consumer, food chain and food web as applied in energy transfer in an ecosystem.",
                     "Illustrate with diagrams how energy from the sun flows through food chain and food web in an ecosystem."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "food_web_pyramid",
+                    "sequence"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 2: food_web_pyramid] Feeding relationships (food chains & food webs) within an ecosystem."
+                  "diagram_note": "Feeding relationships (food chains & food webs) within an ecosystem."
                 }
               ]
             }
@@ -693,10 +720,13 @@
                     "Research information about capacitors in electronic circuits and explain their functions when connected with direct current (DC).",
                     "Describe the charging and discharging actions of a capacitor and explain the role of LEDs, diodes and resistors in an electronic"
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "circuit_diagram",
+                    "line_graph"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 2: circuit_diagram] Charging and discharging a capacitor in a DC circuit (RC circuit + V-t curve)."
+                  "diagram_note": "Charging and discharging a capacitor in a DC circuit (RC circuit + V-t curve)."
                 }
               ]
             }
@@ -753,10 +783,12 @@
                     "Demonstrate some application of magnetic force in domestic and industrial activities (E. g. compass, alarms, loud speakers, etc.).",
                     "Explore other industrial and domestic applications of magnetic and present findings."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "force_diagram"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 2: force_diagram] Making magnets (stroking/electromagnet coil) and magnetic poles."
+                  "diagram_note": "Making magnets (stroking/electromagnet coil) and magnetic poles."
                 },
                 {
                   "code": "B8.4.4.1.2",
@@ -768,10 +800,12 @@
                     "Explain Newton’s Second Law of motion with examples from daily",
                     "Perform an experiment to show the relationship between force motion using magnetic force, and the principle of Newton’s Second Law of Motion."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "force_diagram"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 2: force_diagram] Magnetic force and Newton Second Law (F = ma) force/acceleration vectors."
+                  "diagram_note": "Magnetic force and Newton Second Law (F = ma) force/acceleration vectors."
                 }
               ]
             },

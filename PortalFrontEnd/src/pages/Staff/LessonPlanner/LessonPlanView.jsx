@@ -16,7 +16,7 @@ import {
   BoardNote, DocumentToolbar, EditableBlock, EditableDate, EditableDuration, EditableList,
   EditorActionDock, EditorNotice,
 } from './components/PlanDocumentControls';
-import { formatSheetDate, getConfiguredLessonDuration, normaliseKeyWords, toList, toTextList } from './planViewUtils';
+import { getConfiguredLessonDuration, normaliseKeyWords, toList, toTextList } from './planViewUtils';
 import { ConsolidatedWeeklyLearnerPlan, DetailedWeeklyLearnerPlan } from './WeeklyLearnerPlanViews';
 import WeeklyPlanReview from './components/WeeklyPlanReview';
 import { fetchLessonSupportNotes, generateLessonSupportNotes, generatePublicLessonSupportNotes, suggestPerformanceIndicators } from '../../../api/staff/lessons';
@@ -31,6 +31,11 @@ import {
   setStoredTemplateId,
 } from './templates/templateRegistry';
 import GoogleDocsPlanEditor from './components/GoogleDocsPlanEditor';
+import ApaReferenceText from './components/ApaReferenceText';
+import {
+  formatApaReferencePlainText,
+  resolvePhase2Competencies,
+} from './components/apaReferenceUtils';
 
 function capturePrintableSheetHtml() {
   const sheet = document.getElementById('printable-lesson-note');
@@ -852,9 +857,16 @@ Content Standard: ${meta.content_standard_code} - ${meta.content_standard_descri
 Indicator: ${meta.indicator_code} - ${meta.indicator_description}
 
 CORE COMPETENCIES:
-${toList(overview.core_competencies ?? meta.core_competencies).length
-  ? toList(overview.core_competencies ?? meta.core_competencies).map(c => `- ${c}`).join('\n')
-  : 'Not provided'}
+${(() => {
+  const direct = toList(overview.core_competencies).length
+    ? toList(overview.core_competencies)
+    : toList(meta.core_competencies);
+  const resolved = direct.length ? direct : resolvePhase2Competencies({}, phases);
+  return resolved.length ? resolved.map(c => `- ${c}`).join('\n') : 'Not provided';
+})()}
+
+REFERENCES:
+${formatApaReferencePlainText(overview.reference_apa || meta.reference_apa, overview.reference || meta.reference || '', meta)}
 
 PERFORMANCE INDICATORS:
 ${joinList(overview.performance_indicators, '\n')}
@@ -1084,7 +1096,13 @@ Extension: ${text('differentiation.extension_activities')}
                   <EditableList
                     editor={editor}
                     path="lesson_overview.core_competencies"
-                    fallback={toList(overview.core_competencies || meta.core_competencies)}
+                    fallback={
+                      toList(overview.core_competencies).length
+                        ? toList(overview.core_competencies)
+                        : toList(meta.core_competencies).length
+                          ? toList(meta.core_competencies)
+                          : resolvePhase2Competencies({}, phases)
+                    }
                     label="Core competency"
                     ordered={false}
                     listClass="print-pills"
@@ -1093,6 +1111,16 @@ Extension: ${text('differentiation.extension_activities')}
                     itemClassName="doc-pill competency"
                   />
                 </div>
+              </td>
+            </tr>
+            <tr>
+              <th>REFERENCES:</th>
+              <td colSpan="3">
+                <ApaReferenceText
+                  referenceApa={overview.reference_apa || meta.reference_apa}
+                  fallbackText={overview.reference || meta.reference || ''}
+                  meta={meta}
+                />
               </td>
             </tr>
             <tr>
@@ -1546,7 +1574,7 @@ Extension: ${text('differentiation.extension_activities')}
  * `phases...`), passed in through `basePath` so every editable field keeps the
  * exact same shape and therefore the same server-side allowlist entry.
  */
-function CoverageLessonSheet({ lesson, index, total, editor, text, isPending, canRegenerate, isBusy, isRegeneratingDay, onRegenerateDay, lessonCollection = 'exemplar_lessons', dayMode = false, weeklyPlanMode = false, weeklyPacing = null, indicatorMetadata = [], rateLimitBlocked = false, isBlankTemplate = false }) {
+function CoverageLessonSheet({ lesson, index, total, editor, text, isPending, canRegenerate, isBusy, isRegeneratingDay, onRegenerateDay, lessonCollection = 'exemplar_lessons', dayMode = false, weeklyPlanMode = false, weeklyPacing = null, indicatorMetadata = [], meta = {}, overview = {}, rateLimitBlocked = false, isBlankTemplate = false }) {
   const lessonPath = `${lessonCollection}[${index}]`;
   const basePath = `${lessonPath}.phases`;
   const phases = lesson.phases || {};
@@ -1557,6 +1585,15 @@ function CoverageLessonSheet({ lesson, index, total, editor, text, isPending, ca
   const showNotesGapNotice = phases.notes_status === 'unavailable' && !editor.isEdited(notesPath);
   const boardNote = editor.note(notesPath);
   const hasBoardNote = Boolean(boardNote.title || boardNote.sections.length);
+  const lessonCompetencies = (() => {
+    const direct = toTextList(lesson.core_competencies);
+    if (direct.length) return direct;
+    const fromPhase2 = resolvePhase2Competencies(lesson, phases);
+    if (fromPhase2.length) return fromPhase2;
+    const fromOverview = toTextList(overview?.core_competencies);
+    if (fromOverview.length) return fromOverview;
+    return toTextList(meta?.core_competencies);
+  })();
 
   return (
     <div className="coverage-lesson-sheet">
@@ -1665,6 +1702,24 @@ function CoverageLessonSheet({ lesson, index, total, editor, text, isPending, ca
               </ul>
             </td>
           </tr>
+          <tr>
+            <th>CORE COMPETENCIES:</th>
+            <td colSpan="3">
+              <div className="print-pills">
+                <EditableList
+                  editor={editor}
+                  path={`${lessonPath}.core_competencies`}
+                  fallback={lessonCompetencies}
+                  label={`Lesson ${index + 1} core competency`}
+                  ordered={false}
+                  listClass="print-pills"
+                  paragraphClass="activity-text"
+                  emptyLabel="Not provided"
+                  itemClassName="doc-pill competency"
+                />
+              </div>
+            </td>
+          </tr>
           {weeklyPlanMode && Array.isArray(lesson.indicator_coverage) && lesson.indicator_coverage.length > 0 && (
             <tr>
               <th>INDICATOR COVERAGE:</th>
@@ -1685,6 +1740,16 @@ function CoverageLessonSheet({ lesson, index, total, editor, text, isPending, ca
               </td>
             </tr>
           )}
+          <tr>
+            <th>REFERENCES:</th>
+            <td colSpan="3">
+              <ApaReferenceText
+                referenceApa={lesson.reference_apa || meta.reference_apa}
+                fallbackText={lesson.reference || meta.reference || ''}
+                meta={meta}
+              />
+            </td>
+          </tr>
           {joinList(lesson.key_words, ', ') && (
             <tr>
               <th>KEY WORDS:</th>
@@ -2794,6 +2859,38 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
               </td>
             </tr>
             )}
+            <tr>
+              <th>CORE COMPETENCIES:</th>
+              <td colSpan="3">
+                <div className="print-pills">
+                  {(() => {
+                    const merged = Array.from(new Set([
+                      ...toTextList(overview.core_competencies),
+                      ...toTextList(meta.core_competencies),
+                      ...lessons.flatMap((l) => [
+                        ...toTextList(l.core_competencies),
+                        ...resolvePhase2Competencies(l, l.phases),
+                      ]),
+                    ]));
+                    return merged.length
+                      ? merged.map((comp, idx) => (
+                        <span key={idx} className="doc-pill competency">{comp}</span>
+                      ))
+                      : <span>Not provided</span>;
+                  })()}
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <th>REFERENCES:</th>
+              <td colSpan="3">
+                <ApaReferenceText
+                  referenceApa={meta.reference_apa || overview.reference_apa}
+                  fallbackText={meta.reference || overview.reference || ''}
+                  meta={meta}
+                />
+              </td>
+            </tr>
           </tbody>
         </table>
 
@@ -3132,6 +3229,8 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
               weeklyPlanMode={weeklyPlanMode}
               weeklyPacing={weeklyPlanMode ? getWeeklyPacing(lesson, idx) : null}
               indicatorMetadata={meta.indicators || []}
+              meta={meta}
+              overview={overview}
               isBlankTemplate={isBlankTemplate}
             />
           </React.Fragment>

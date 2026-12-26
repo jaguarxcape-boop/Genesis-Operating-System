@@ -831,6 +831,11 @@ class Command(BaseCommand):
                             indicator_defaults['diagram_note'] = str(
                                 ind_dict.get('diagram_note') or ''
                             ).strip()[:255]
+                        if 'source_page' in ind_dict or 'page' in ind_dict:
+                            raw_page = ind_dict.get('source_page')
+                            if raw_page in (None, ''):
+                                raw_page = ind_dict.get('page')
+                            indicator_defaults['source_page'] = str(raw_page or '').strip()[:32]
                         CurriculumIndicator.objects.update_or_create(
                             content_standard=content_standard,
                             code=ind_code,

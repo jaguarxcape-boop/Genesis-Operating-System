@@ -7073,6 +7073,15 @@ td:nth-child(3) .activity-action-item::before {
 
 .generating-skeleton-container:has(.weekly-recommendation) > .ai-pulse-icon { display: none; }
 .generating-skeleton-container:has(.weekly-recommendation) .skeleton-copy { width: 100%; text-align: left; }
+.generating-skeleton-container:has(.weekly-recommendation) .weekly-review-eyebrow {
+  display: inline-block;
+  margin-bottom: 4px;
+  color: var(--sequence-accent);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
 .generating-skeleton-container:has(.weekly-recommendation) .skeleton-copy h3 {
   margin: 0;
   color: var(--sequence-ink);
@@ -7143,6 +7152,25 @@ td:nth-child(3) .activity-action-item::before {
   border-radius: 14px;
   background: var(--sequence-surface);
   box-shadow: 0 4px 16px -6px rgba(2, 6, 23, 0.14);
+}
+.generating-skeleton-container:has(.weekly-recommendation) .weekly-recommendation-codes {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--sequence-border);
+}
+.generating-skeleton-container:has(.weekly-recommendation) .weekly-recommendation-code-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--sequence-indigo-soft);
+  color: var(--sequence-indigo);
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.02em;
 }
 .generating-skeleton-container:has(.weekly-recommendation) .weekly-recommendation-stat {
   display: flex;

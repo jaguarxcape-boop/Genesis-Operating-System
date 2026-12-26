@@ -29,10 +29,12 @@
                     "Learners examine the plants in groups to identify the basic parts (roots, stem, leaves and flowers)",
                     "Learners describe the basic physical features of plants (roots, stem and leaves and flowers)"
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "labeled_diagram:plant_basic"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 3: plant_basic] Explicitly targets basic structure of plants (roots, stem, leaves, flowers) — classic labelled plant figure."
+                  "diagram_note": "Explicitly targets basic structure of plants (roots, stem, leaves, flowers) — classic labelled plant figure."
                 }
               ]
             },
@@ -54,10 +56,12 @@
                     "Learners identify the basic parts of animals (head, limbs and trunk)",
                     "Engage learners to draw animals of their choice"
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "labeled_diagram:animal_basic"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 3: animal_basic] Explicitly targets basic external structure of animals (head, limbs, trunk)."
+                  "diagram_note": "Explicitly targets basic external structure of animals (head, limbs, trunk)."
                 },
                 {
                   "code": "B2.1.1.2.2",

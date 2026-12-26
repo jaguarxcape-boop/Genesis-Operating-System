@@ -4,7 +4,7 @@ Estimated class size: [[CLASS_SIZE]].
 Teacher guidance: [[TEACHER_GUIDANCE]]
 Teacher-approved performance indicators by code:
 [[TEACHER_APPROVED_PERFORMANCE_INDICATORS]]
-Return this JSON shape:
+[[PHASE_LANGUAGE_REQUIREMENT]]Return this JSON shape:
 {
   "title": "short weekly plan title",
   "sequence_rationale": "why this number of lessons can teach and assess the supplied outcomes in the available time",
@@ -15,6 +15,7 @@ Return this JSON shape:
       "indicator_codes": ["selected official indicator codes taught in this lesson"],
       "planned_duration_minutes": [[DURATION_MINUTES]],
       "performance_indicators": ["specific measurable learner outcome"],
+      "core_competencies": ["1 to 3 exact official NaCCA Core Competencies from allowlist — never empty"],
       "indicator_coverage": [{
         "indicator_code": "selected official indicator code",
         "performance_indicator": "exact matching learner outcome",
@@ -39,7 +40,7 @@ Return this JSON shape:
             "duration_minutes": 0,
             "teacher_activities": "specific teaching guidance",
             "learner_activities": "specific learner actions",
-            "core_competencies_applied": ["selected relevant competencies"]
+            "core_competencies_applied": ["exact official NaCCA competency name from allowlist"]
           }
         ],
         "class_exercises": ["complete learner-facing question or task one, answerable in an exercise book", "complete learner-facing question or task two"],

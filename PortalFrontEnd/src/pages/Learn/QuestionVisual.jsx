@@ -10,6 +10,15 @@ import PieChartVisual from './visuals/PieChartVisual';
 import LineGraphVisual from './visuals/LineGraphVisual';
 import FunctionGraphVisual from './visuals/FunctionGraphVisual';
 import BarChartVisual from './visuals/BarChartVisual';
+import CycleDiagramVisual from './visuals/CycleDiagramVisual';
+import CircuitDiagramVisual from './visuals/CircuitDiagramVisual';
+import ForceDiagramVisual from './visuals/ForceDiagramVisual';
+import SolarSystemDiagramVisual from './visuals/SolarSystemDiagramVisual';
+import OpticsRayDiagramVisual from './visuals/OpticsRayDiagramVisual';
+import FoodWebPyramidVisual from './visuals/FoodWebPyramidVisual';
+import AtomBohrDiagramVisual from './visuals/AtomBohrDiagramVisual';
+import ParticleModelVisual from './visuals/ParticleModelVisual';
+import LabeledDiagramVisual from './visuals/LabeledDiagramVisual';
 import './QuestionVisual.css';
 
 export default function QuestionVisual({ visual }) {
@@ -24,6 +33,15 @@ export default function QuestionVisual({ visual }) {
   if (visual.type === 'line_graph') return <LineGraphVisual visual={visual} />;
   if (visual.type === 'function_graph') return <FunctionGraphVisual visual={visual} />;
   if (visual.type === 'bar_chart') return <BarChartVisual visual={visual} />;
+  if (visual.type === 'cycle_diagram') return <CycleDiagramVisual visual={visual} />;
+  if (visual.type === 'circuit_diagram') return <CircuitDiagramVisual visual={visual} />;
+  if (visual.type === 'force_diagram') return <ForceDiagramVisual visual={visual} />;
+  if (visual.type === 'solar_system_diagram') return <SolarSystemDiagramVisual visual={visual} />;
+  if (visual.type === 'optics_ray_diagram') return <OpticsRayDiagramVisual visual={visual} />;
+  if (visual.type === 'food_web_pyramid') return <FoodWebPyramidVisual visual={visual} />;
+  if (visual.type === 'atom_bohr_diagram') return <AtomBohrDiagramVisual visual={visual} />;
+  if (visual.type === 'particle_model') return <ParticleModelVisual visual={visual} />;
+  if (visual.type === 'labeled_diagram') return <LabeledDiagramVisual visual={visual} />;
 
   if (visual.type === 'shaded_grid') {
     const isFractionBars = visual.mode === 'fraction_bars' || Array.isArray(visual.shaded_per_row);

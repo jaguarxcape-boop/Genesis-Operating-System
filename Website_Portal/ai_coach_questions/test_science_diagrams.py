@@ -19,7 +19,12 @@ from .math_visual_policy import (
     is_science_subject,
     resolve_indicator_visual_profile,
 )
-from .question_visuals import diagnose_visual, valid_visual
+from .question_visuals import (
+    diagnose_question_visual_coherence,
+    diagnose_visual,
+    normalize_question_visual,
+    valid_visual,
+)
 
 
 class ScienceVisualPolicyUnitTests(TestCase):
@@ -136,6 +141,195 @@ class ScienceVisualPolicyUnitTests(TestCase):
         ok_cnt, errs_cnt = diagnose_visual(invalid_count)
         self.assertFalse(ok_cnt)
         self.assertIn('invalid_steps: expected 2..6 non-empty strings', errs_cnt)
+
+    def test_phase2_schemas_validate_normalize_diagnose_and_block_emoji(self):
+        samples = [
+            normalize_question_visual({
+                'version': 1, 'type': 'cycle_diagram', 'title': 'Housefly Life Cycle',
+                'stages': ['Egg', {'label': 'Larva', 'arrow_label': ''}, 'Pupa', 'Adult'],
+            }),
+            normalize_question_visual({
+                'version': 1, 'type': 'circuit_diagram', 'title': 'LED Circuit',
+                'components': [
+                    {'kind': 'dry_cell', 'label': 6},
+                    {'kind': 'wire'},
+                    {'kind': 'lamp', 'label': 'L1'},
+                    {'kind': 'led', 'direction': 'REVERSE'},
+                ],
+            }),
+            normalize_question_visual({
+                'version': 1, 'type': 'circuit_diagram', 'title': 'Parallel',
+                'main_components': [{'kind': 'battery', 'label': '12V'}],
+                'branches': [[{'kind': 'bulb'}], [{'kind': 'resistor', 'label': '4Ω'}]],
+            }),
+            normalize_question_visual({
+                'version': 1, 'type': 'force_diagram', 'variant': 'lever',
+                'lever_class': '1', 'load_label': '40 N', 'effort_label': '?',
+            }),
+            normalize_question_visual({
+                'version': 1, 'type': 'force_diagram', 'variant': 'magnet',
+                'left_poles': ['s', 'n'], 'right_poles': ['s', 'n'], 'interaction': 'ATTRACT',
+            }),
+            normalize_question_visual({
+                'version': 1, 'type': 'force_diagram', 'variant': 'pressure',
+                'blocks': [{'label': 'Flat', 'force': 60, 'area': '6 m²'}],
+            }),
+            normalize_question_visual({
+                'version': 1, 'type': 'force_diagram', 'variant': 'spring',
+                'mode': 'STRETCH', 'force_label': 'Pull',
+            }),
+            normalize_question_visual({
+                'version': 1, 'type': 'force_diagram', 'variant': 'block_forces',
+                'forces': [{'direction': 'RIGHT', 'label': 'Push', 'magnitude': '10'}],
+            }),
+            normalize_question_visual({
+                'version': 1, 'type': 'solar_system_diagram',
+                'planets': ['Mercury', 'Saturn', {'name': 'Earth', 'orbit': '3', 'moon': True}],
+            }),
+            normalize_question_visual({
+                'version': 1, 'type': 'solar_system_diagram',
+                'points': [{'label': 'P', 'side': 'DAY'}],
+            }),
+            normalize_question_visual({
+                'version': 1, 'type': 'optics_ray_diagram', 'variant': 'refraction',
+                'medium_1': 'Air', 'medium_2': 'Glass', 'angle_i': '45', 'angle_r': '28',
+            }),
+            normalize_question_visual({
+                'version': 1, 'type': 'optics_ray_diagram', 'variant': 'eclipse',
+                'eclipse_type': 'SOLAR',
+            }),
+            normalize_question_visual({
+                'version': 1, 'type': 'food_web_pyramid',
+                'nodes': [
+                    {'id': 'g', 'label': 'Grass', 'level': '0'},
+                    {'id': 'l', 'label': 'Locust', 'level': 1},
+                    {'id': 'h', 'label': 'Hawk', 'level': 2},
+                ],
+                'edges': [{'from': 'g', 'to': 'l'}, ['l', 'h']],
+            }),
+            normalize_question_visual({
+                'version': 1, 'type': 'food_web_pyramid',
+                'levels': [
+                    {'organism': 'Grass', 'value': 1000},
+                    {'organism': 'Goat', 'value': '100 J'},
+                    {'organism': 'Lion', 'value': '10 J'},
+                ],
+            }),
+            normalize_question_visual({
+                'version': 1, 'type': 'atom_bohr_diagram',
+                'protons': 11, 'neutrons': 12, 'shells': ['2', 8, 1],
+            }),
+            normalize_question_visual({
+                'version': 1, 'type': 'atom_bohr_diagram', 'bond_type': 'COVALENT',
+                'atoms': [
+                    {'nucleus_label': 'H', 'shells': [1]},
+                    {'nucleus_label': 'Cl', 'shells': [2, 8, 7]},
+                ],
+                'shared_pairs': 1,
+            }),
+            normalize_question_visual({
+                'version': 1, 'type': 'particle_model',
+                'panels': [
+                    {'label': 'P', 'state': 'Solid'},
+                    {'label': 'Q', 'state': 'liquid'},
+                    {'label': 'R', 'state': 'gas'},
+                    {'label': 'S', 'state': 'solid'},
+                ],
+            }),
+        ]
+        for s in samples:
+            self.assertTrue(valid_visual(s), f'Failed valid_visual for {s}')
+            self.assertEqual(diagnose_visual(s), (True, []))
+
+        # Verify auto-ring for Saturn and non-empty emoji detection
+        saturn = samples[8]['planets'][1]
+        self.assertTrue(saturn.get('ring'))
+        bad_emoji_q = {
+            'question_text': 'Study the cycle diagram below.',
+            'visual': {
+                'version': 1, 'type': 'cycle_diagram',
+                'stages': [{'label': '🥚'}, {'label': 'Larva'}, {'label': 'Adult'}],
+            },
+        }
+        self.assertIn('visual_contains_emoji', diagnose_question_visual_coherence(bad_emoji_q))
+
+        # Verify invalid shell cap fails diagnosis
+        bad_atom = {'version': 1, 'type': 'atom_bohr_diagram', 'variant': 'single_atom', 'nucleus_label': 'X', 'shells': [3, 8]}
+        self.assertFalse(valid_visual(bad_atom))
+        ok, errs = diagnose_visual(bad_atom)
+        self.assertFalse(ok)
+        self.assertTrue(any('invalid_atom_bohr' in e for e in errs))
+
+        # Verify prompt slicing pulls section 8 (circuit_diagram) & section 13 (atom_bohr_diagram)
+        sliced = build_science_visual_schemas(['circuit_diagram', 'atom_bohr_diagram'], strip_escape_hatch=True)
+        self.assertIn('Circuit Diagram', sliced)
+        self.assertIn('Bohr Atom', sliced)
+        self.assertNotIn('Cycle Diagram', sliced)
+        self.assertNotIn('Number Line (', sliced)
+
+    def test_phase3_labeled_diagram_registry_normalization_policy_and_emoji(self):
+        from .labeled_diagram_registry import LABELED_DIAGRAM_TEMPLATES
+        self.assertEqual(len(LABELED_DIAGRAM_TEMPLATES), 20)
+
+        for tpl_id, meta in LABELED_DIAGRAM_TEMPLATES.items():
+            first_pin = next(iter(meta['pins']))
+            vis = {'version': 1, 'type': 'labeled_diagram', 'template': tpl_id, 'labels': {first_pin: '?'}, 'highlight': first_pin}
+            self.assertTrue(valid_visual(vis), f'Failed for {tpl_id}')
+            self.assertEqual(diagnose_visual(vis), (True, []))
+
+        # Anatomical-name & list-of-dicts normalization
+        normed = normalize_question_visual({
+            'version': 1,
+            'type': 'labeled_diagram',
+            'template': 'labeled_diagram:plant_cell',
+            'labels': [
+                {'pin': 'Chloroplast', 'label': '?'},
+                {'pin': 'd', 'label': 'Nucleus'},
+            ],
+            'highlight': 'c',
+        })
+        self.assertEqual(normed['template'], 'plant_cell')
+        self.assertEqual(normed['labels'], {'C': '?', 'D': 'Nucleus'})
+        self.assertEqual(normed['highlight'], 'C')
+        self.assertTrue(valid_visual(normed))
+
+        # Invalid template, pin, highlight, and emoji rejection
+        bad_tpl = {'version': 1, 'type': 'labeled_diagram', 'template': 'alien_organ', 'labels': {'A': 'X'}}
+        self.assertFalse(valid_visual(bad_tpl))
+        self.assertIn("invalid_template: got 'alien_organ'", diagnose_visual(bad_tpl)[1])
+
+        bad_pin = {'version': 1, 'type': 'labeled_diagram', 'template': 'tooth_types', 'labels': {'Z': '?'}}
+        self.assertFalse(valid_visual(bad_pin))
+        self.assertTrue(any('invalid_pin_Z' in e for e in diagnose_visual(bad_pin)[1]))
+
+        bad_hl = {'version': 1, 'type': 'labeled_diagram', 'template': 'plant_cell', 'labels': {'A': 'Wall'}, 'highlight': 'C'}
+        self.assertFalse(valid_visual(bad_hl))
+        self.assertTrue(any('invalid_highlight' in e for e in diagnose_visual(bad_hl)[1]))
+
+        emoji_q = {
+            'question_text': 'Identify the part labeled ?.',
+            'visual': {'version': 1, 'type': 'labeled_diagram', 'template': 'plant_cell', 'labels': {'A': '🌿'}},
+        }
+        self.assertIn('visual_contains_emoji', diagnose_question_visual_coherence(emoji_q))
+
+        # Policy extracts preferred_templates and injects ONLY that template's pin guide
+        cs = self.t1_ind.content_standard
+        t3_ind = CurriculumIndicator.objects.create(
+            content_standard=cs,
+            code='B7.1.2.1.2',
+            description='State the functions of each organelle in a plant cell.',
+            needs_diagram=True,
+            diagram_types=['labeled_diagram:plant_cell'],
+            allow_diagram_labels=True,
+            diagram_note='Plant cell diagram.',
+        )
+        prof = resolve_indicator_visual_profile(t3_ind)
+        self.assertEqual(prof['preferred_visual_types'], ['labeled_diagram'])
+        self.assertEqual(prof['preferred_templates'], ['plant_cell'])
+        schemas = build_science_visual_schemas(['labeled_diagram'], strip_escape_hatch=True, preferred_templates=['plant_cell'])
+        self.assertIn('`plant_cell`', schemas)
+        self.assertIn('C=Chloroplast', schemas)
+        self.assertNotIn('`human_heart`', schemas)
 
 
 @override_settings(
@@ -313,3 +507,69 @@ class PublicScienceDiagramGenerationTests(TestCase):
         self.assertGreaterEqual(res.data['visual_summary']['visuals_delivered'], 2)
         sys_msgs = [c.kwargs['system_message'] for c in mock_gen.call_args_list]
         self.assertTrue(any('Science assessment designer' in m for m in sys_msgs))
+
+    @patch('ai_coach_questions.views.AIService.generate_chat_json')
+    def test_endpoint_accepts_phase2_circuit_diagram(self, mock_gen):
+        mock_gen.return_value = (
+            {
+                'questions': [
+                    {
+                        'question_text': 'Study the circuit shown. Will the LED light up?',
+                        'options': {'A': 'Yes, forward biased', 'B': 'No, reverse biased', 'C': 'No, switch open', 'D': 'No battery'},
+                        'correct_answer': 'A',
+                        'explanation': 'The LED is forward biased so current flows.',
+                        'difficulty': 'core',
+                        'visual': {
+                            'version': 1,
+                            'type': 'circuit_diagram',
+                            'topology': 'series',
+                            'components': [
+                                {'kind': 'battery', 'label': '6V'},
+                                {'kind': 'led', 'label': 'LED', 'direction': 'forward'},
+                            ],
+                        },
+                    }
+                ]
+            },
+            None,
+            'openrouter',
+        )
+        res = self.client.post(
+            self.url,
+            {'topic': 'LED circuits', 'class_level': 'JHS 3', 'diagram_type': 'circuit_diagram', 'quantity': 1},
+            format='json',
+        )
+        self.assertEqual(res.status_code, 200, res.data)
+        self.assertEqual(res.data['diagnostics']['raw_items'][0]['visual_status'], 'valid')
+
+    @patch('ai_coach_questions.views.AIService.generate_chat_json')
+    def test_endpoint_accepts_phase3_labeled_diagram(self, mock_gen):
+        mock_gen.return_value = (
+            {
+                'questions': [
+                    {
+                        'question_text': 'Identify the organelle marked ? in the plant cell.',
+                        'options': {'A': 'Chloroplast', 'B': 'Nucleus', 'C': 'Vacuole', 'D': 'Cell wall'},
+                        'correct_answer': 'A',
+                        'explanation': 'Chloroplasts carry out photosynthesis.',
+                        'difficulty': 'core',
+                        'visual': {
+                            'version': 1,
+                            'type': 'labeled_diagram',
+                            'template': 'plant_cell',
+                            'labels': {'A': 'Cell wall', 'C': '?', 'D': 'Nucleus'},
+                            'highlight': 'C',
+                        },
+                    }
+                ]
+            },
+            None,
+            'openrouter',
+        )
+        res = self.client.post(
+            self.url,
+            {'topic': 'Plant cell organelles', 'class_level': 'JHS 1', 'diagram_type': 'labeled_diagram', 'quantity': 1},
+            format='json',
+        )
+        self.assertEqual(res.status_code, 200, res.data)
+        self.assertEqual(res.data['diagnostics']['raw_items'][0]['visual_status'], 'valid')

@@ -1,5 +1,6 @@
 Generate a week-long NaCCA teaching document for:
 - Subject: [[SUBJECT_NAME]]
+- Language Variant: [[LANGUAGE_VARIANT]]
 - Level: [[LEVEL_NAME]]
 - Indicator Code: [[INDICATOR_CODE]] ([[INDICATOR_DESCRIPTION]])
 - Week: [[WEEK_NUMBER]]
@@ -46,7 +47,7 @@ POEM TEXT AND EVIDENCE:
   and questions learners can answer from the poem they are given; do not fabricate
   its content.
 
-Return ONLY a valid JSON object with EXACTLY this top-level key:
+[[PHASE_LANGUAGE_REQUIREMENT]]Return ONLY a valid JSON object with EXACTLY this top-level key:
 {
   "exemplar_lessons": [
     {
@@ -55,12 +56,13 @@ Return ONLY a valid JSON object with EXACTLY this top-level key:
       "title": "short lesson title naming the content THIS exemplar teaches",
       "duration": "[[PERIOD_MINUTES]] mins",
       "performance_indicators": ["Learners can [observable action verb] [specific exemplar content]."],
+      "core_competencies": ["1 to 3 exact official NaCCA Core Competencies from allowlist — never empty"],
       "teaching_learning_materials": ["materials/resources needed for THIS exemplar's activities"],
       "key_words": ["keyword for THIS exemplar content"],
       "phases": {
         "phase_1_starter": { "duration": "X mins", "teacher_activities": "...", "learner_activities": "..." },
         "phase_2_main_activities": [
-          { "step": "Step 1", "title": "short step title", "duration": "X mins", "teacher_activities": "...", "learner_activities": "...", "core_competencies_applied": ["..."] }
+          { "step": "Step 1", "title": "short step title", "duration": "X mins", "teacher_activities": "...", "learner_activities": "...", "core_competencies_applied": ["exact official NaCCA competency name from allowlist"] }
         ],
         "phase_3_reflection": { "duration": "X mins", "summary_plenary": "...", "formative_assessment_questions": ["...", "..."], "homework_or_project": ["required short, clear, independently doable homework task linked to this lesson"] },
         "class_exercises": ["complete learner-facing question or task one, answerable in an exercise book", "complete learner-facing question or task two"]
@@ -76,5 +78,6 @@ Rules:
 3. Every entry has its OWN performance indicator (exactly 1), its own materials, key_words, at least 2 complete, answerable class_exercises and at least 2 formative_assessment_questions — none shared, none empty. Do not provide only a title such as "worksheet" or "poster"; include the actual learner-facing questions or instructions. Learners can answer in their exercise books without a printed worksheet.
 4. Every exemplar lesson MUST include at least one compulsory homework task linked to its objective. It must be short, independently doable with ordinary materials, and safe to complete at home. Do not assign posters, charts, models, purchases, internet/device use, travel, or dependence on adult help by default. Projects are optional and do not replace the required homework task.
 5. When a teacher-approved performance indicator is supplied, do not use the official exemplar as the source of lesson content or as an additional learning target. When none is supplied, use the assigned exemplar to derive the lesson outcome and relevant content without copying the exemplar text verbatim.
-6. Before returning, check that the activities and assessment in every lesson align with its performance indicator, that no poem content has been invented, and that all required lessons are complete.
-7. Return valid JSON only — no prose before or after.
+6. Every exemplar lesson MUST include a non-empty core_competencies array (1 to 3 items) chosen strictly from the six official NaCCA Core Competencies: Critical Thinking and Problem Solving (CP); Creativity and Innovation (CI); Communication and Collaboration (CC); Cultural Identity and Global Citizenship (CG); Personal Development and Leadership (PL); Digital Literacy (DL). Never invent competency names.
+7. Before returning, check that the activities and assessment in every lesson align with its performance indicator, that no poem content has been invented, and that all required lessons are complete.
+8. Return valid JSON only — no prose before or after.

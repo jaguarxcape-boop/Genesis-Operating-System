@@ -5,11 +5,14 @@ from portal.services.ai_service import AIService
 from ai_coach_questions.ghanaian_language import is_ghanaian_language_subject
 from ..models import GeneratedLessonPlan
 from ..outcomes import normalize_lesson_performance_indicators
+from ..pedagogy import build_ghanaian_language_phase_reminder
 from ..prompting import render_prompt
+from ..references import build_apa_curriculum_reference
 from .constants import (
     COVERAGE_AI_BUDGET_SECONDS,
     COVERAGE_MIN_CALL_SECONDS,
     _normalise_exemplar_text,
+    resolve_lesson_core_competencies,
 )
 
 logger = logging.getLogger('portal')
@@ -181,7 +184,7 @@ class ExemplarCoverageMixin:
                                 teacher_notes, system_prompt,
                                 approved_performance_indicators_by_exemplar=None,
                                 regenerate_indexes=None, existing_entries=None,
-                                existing_ai=False):
+                                existing_ai=False, language_variant=''):
         """
         One AI call per exemplar, assembled into one coverage document.
 
@@ -243,6 +246,7 @@ class ExemplarCoverageMixin:
                     approved_by_exemplar[index - 1]
                     if index <= len(approved_by_exemplar) else ''
                 ),
+                language_variant=language_variant,
             )
             per_call = max(COVERAGE_MIN_CALL_SECONDS, remaining / max(1, left + 1))
             response = None
@@ -280,6 +284,21 @@ class ExemplarCoverageMixin:
 
             entry = self._coverage_entry_from_response(response, exemplar, index)
             if entry is not None:
+                if (
+                    isinstance(entry.get('phases'), dict)
+                    and (deadline - time.monotonic()) > COVERAGE_MIN_CALL_SECONDS
+                ):
+                    repair_budget = max(
+                        COVERAGE_MIN_CALL_SECONDS,
+                        deadline - time.monotonic(),
+                    )
+                    repaired_phases, _ = self._repair_ghanaian_language_phases(
+                        entry['phases'],
+                        subject_name=subject.name,
+                        language_variant=language_variant,
+                        budget_seconds=repair_budget,
+                    )
+                    entry['phases'] = repaired_phases
                 if index <= len(approved_by_exemplar):
                     entry['performance_indicators'] = [approved_by_exemplar[index - 1]]
                 by_index[index] = entry
@@ -297,7 +316,8 @@ class ExemplarCoverageMixin:
     def _build_coverage_user_prompt(self, subject, level, sub_strand, indicator,
                                     exemplars, week_number, period_minutes,
                                     class_size, teacher_notes,
-                                    approved_performance_indicator=''):
+                                    approved_performance_indicator='',
+                                    language_variant=''):
         """
         The user prompt for a coverage document: one complete lesson per official
         exemplar. Kept separate from the single-lesson prompt so the model is
@@ -312,6 +332,11 @@ class ExemplarCoverageMixin:
             'exemplar_coverage/request_schema.txt',
             {
                 'SUBJECT_NAME': subject.name,
+                'LANGUAGE_VARIANT': (
+                    language_variant
+                    if is_ghanaian_language_subject(subject.name) and language_variant
+                    else 'Not applicable'
+                ),
                 'LEVEL_NAME': level.name,
                 'INDICATOR_CODE': indicator.code,
                 'INDICATOR_DESCRIPTION': indicator.description,
@@ -326,6 +351,10 @@ class ExemplarCoverageMixin:
                     f"Teacher-approved performance indicator for this lesson (authoritative instructional target, use verbatim): {approved_performance_indicator}"
                     if approved_performance_indicator else
                     'No teacher-approved performance indicator was entered. Derive one from the official NaCCA indicator and this assigned exemplar; use that derived outcome as the lesson target.'
+                ),
+                'PHASE_LANGUAGE_REQUIREMENT': build_ghanaian_language_phase_reminder(
+                    subject.name,
+                    language_variant,
                 ),
             },
         )
@@ -354,6 +383,14 @@ class ExemplarCoverageMixin:
 
         lessons = []
         pending = set()
+        offering = getattr(getattr(sub_strand, 'strand', None), 'offering', None)
+        plan_reference = build_apa_curriculum_reference(
+            subject.name,
+            level.name,
+            [indicator],
+            offering=offering,
+        )
+        all_competencies = []
         for index, exemplar in enumerate(exemplars, start=1):
             candidate = by_norm.get(_normalise_exemplar_text(exemplar))
             if candidate is not None and self._coverage_lesson_is_complete(candidate):
@@ -378,11 +415,28 @@ class ExemplarCoverageMixin:
                         index,
                         exc,
                     )
+                lesson['core_competencies'] = resolve_lesson_core_competencies(
+                    ai_lesson_competencies=lesson.get('core_competencies'),
+                    phase2_steps=(phases or {}).get('phase_2_main_activities') if isinstance(phases, dict) else None,
+                    db_indicator_competencies=getattr(indicator, 'core_competencies', None),
+                    subject_name=subject.name,
+                    lesson_text=f"{lesson.get('title', '')} {exemplar}",
+                )
             else:
                 lesson = self._build_blank_coverage_lesson(
                     index=index, count=count, period_minutes=period_minutes,
                 )
+                lesson['core_competencies'] = resolve_lesson_core_competencies(
+                    db_indicator_competencies=getattr(indicator, 'core_competencies', None),
+                    subject_name=subject.name,
+                    lesson_text=exemplar,
+                )
                 pending.add(index)
+            lesson['reference'] = plan_reference['formatted']
+            lesson['reference_apa'] = plan_reference
+            for comp in lesson.get('core_competencies') or []:
+                if comp not in all_competencies:
+                    all_competencies.append(comp)
             lessons.append(lesson)
 
         plan['exemplar_lessons'] = lessons
@@ -428,6 +482,13 @@ class ExemplarCoverageMixin:
             ),
             [],
         )
+        overview['core_competencies'] = all_competencies or resolve_lesson_core_competencies(
+            db_indicator_competencies=getattr(indicator, 'core_competencies', None),
+            subject_name=subject.name,
+            lesson_text=getattr(indicator, 'description', ''),
+        )
+        overview['reference'] = plan_reference['formatted']
+        overview['reference_apa'] = plan_reference
         overview['lesson_number'] = 1
         overview['total_lessons'] = count
         overview['lesson_label'] = f"Week coverage — {count} exemplar lessons"

@@ -216,10 +216,12 @@
                   "projects": [
                     "Learners separate a mixture of sand and water using appropriate materials."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "labeled_diagram:separation_apparatus"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 3: separation_apparatus] Separating solid-liquid and liquid-liquid mixtures (filtration, evaporation, separating funnel)."
+                  "diagram_note": "Separating solid-liquid and liquid-liquid mixtures (filtration, evaporation, separating funnel)."
                 }
               ]
             }
@@ -265,10 +267,12 @@
                   ],
                   "nb_alerts": [],
                   "projects": [],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "solar_system_diagram"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 2: solar_system_diagram] How day and night are formed: Sun rays illuminating half of rotating Earth."
+                  "diagram_note": "How day and night are formed: Sun rays illuminating half of rotating Earth."
                 }
               ]
             },
@@ -334,10 +338,13 @@
                   ],
                   "nb_alerts": [],
                   "projects": [],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "cycle_diagram",
+                    "sequence"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 2: cycle_diagram] Evaporation and condensation in the hydrological (water) cycle."
+                  "diagram_note": "Evaporation and condensation in the hydrological (water) cycle."
                 },
                 {
                   "code": "B5.2.1.3.2",
@@ -501,10 +508,12 @@
                   ],
                   "nb_alerts": [],
                   "projects": [],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "labeled_diagram:plant_basic"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 3: plant_basic] Relate structure of leaves, stem, root, flower to their functions."
+                  "diagram_note": "Relate structure of leaves, stem, root, flower to their functions."
                 },
                 {
                   "code": "B5.2.2.1.2",
@@ -532,10 +541,13 @@
                     "This activity will take some days."
                   ],
                   "projects": [],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "labeled_diagram:seed_germination",
+                    "table"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 3: seed_germination] Comparing epigeal (bean) vs hypogeal (maize) germination."
+                  "diagram_note": "Comparing epigeal (bean) vs hypogeal (maize) germination."
                 }
               ]
             }
@@ -586,10 +598,12 @@
                   "projects": [
                     "Assist learners to design an improvised breathing apparatus using plastics."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "labeled_diagram:respiratory_system"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 3: respiratory_system] Parts of the human respiratory system (trachea, bronchi, lungs, diaphragm)."
+                  "diagram_note": "Parts of the human respiratory system (trachea, bronchi, lungs, diaphragm)."
                 }
               ]
             }
@@ -631,10 +645,12 @@
                   "projects": [
                     "Learners build a model of the solar system using suitable materials such as blu tack, clay, cardboard and wood. etc."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "solar_system_diagram"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 2: solar_system_diagram] Components of solar system (Sun, Earth, Moon, planets, satellite)."
+                  "diagram_note": "Components of solar system (Sun, Earth, Moon, planets, satellite)."
                 }
               ]
             }
@@ -868,10 +884,12 @@
                   "projects": [
                     "Learners build an LED lantern using the above circuit and plastic bottle."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "circuit_diagram"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 2: circuit_diagram] Components of an electric circuit and their symbols/functions."
+                  "diagram_note": "Components of an electric circuit and their symbols/functions."
                 }
               ]
             }
@@ -920,10 +938,12 @@
                   "projects": [
                     "Learners demonstrate the effect of friction by using a toy car on rough and smooth surfaces."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "force_diagram"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 2: force_diagram] Friction opposing applied motion arrows on a surface."
+                  "diagram_note": "Friction opposing applied motion arrows on a surface."
                 }
               ]
             }

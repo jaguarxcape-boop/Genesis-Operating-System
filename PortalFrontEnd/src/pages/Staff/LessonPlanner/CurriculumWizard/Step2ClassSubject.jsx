@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { BookOpen, Check } from 'lucide-react';
 
 export default function Step2ClassSubject({
@@ -13,6 +14,31 @@ export default function Step2ClassSubject({
   handleSubjectChange,
   setIsChangingLevel,
 }) {
+  const languageVariantSectionRef = useRef(null);
+  const prevSubjectRef = useRef(selectedSubject);
+
+  useEffect(() => {
+    const justSelectedGhanaian =
+      prevSubjectRef.current !== 'Ghanaian Language' &&
+      selectedSubject === 'Ghanaian Language';
+    const needsVariantChoice =
+      selectedSubject === 'Ghanaian Language' && !selectedLanguageVariant;
+
+    prevSubjectRef.current = selectedSubject;
+
+    if (!justSelectedGhanaian && !needsVariantChoice) return undefined;
+
+    const frame = window.requestAnimationFrame(() => {
+      const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      languageVariantSectionRef.current?.scrollIntoView({
+        behavior: reduceMotion ? 'auto' : 'smooth',
+        block: 'center',
+      });
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [selectedSubject, selectedLanguageVariant]);
+
   return (
     <div className="wizard-step-container class-subject-step">
       <header className="class-subject-intro">
@@ -72,7 +98,7 @@ export default function Step2ClassSubject({
         </section>
 
         {selectedSubject === 'Ghanaian Language' && (
-          <section className="curriculum-choice-section class-subject-section-card" aria-labelledby="curriculum-language-variant-label">
+          <section ref={languageVariantSectionRef} className="curriculum-choice-section class-subject-section-card" aria-labelledby="curriculum-language-variant-label">
             <div className="curriculum-choice-heading">
               <span id="curriculum-language-variant-label" className="selector-label">3. Choose the Ghanaian language</span>
               <span>Use the exact language variety taught in this class.</span>

@@ -335,13 +335,13 @@
   display: none;
 }
 
-.public-questions label {
+.public-questions label:not(.mock-strand-toggle):not(.mock-hierarchy-toggle) {
   display: block;
   margin-bottom: 8px;
   font-weight: 650;
 }
 
-.public-questions input,
+.public-questions input:not([type="checkbox"]):not([type="radio"]),
 .public-questions select,
 .public-questions textarea {
   box-sizing: border-box;

@@ -106,10 +106,12 @@
                     "Learners in their groups, add sand to water or any solid to a liquid.",
                     "Learners observe and come out with their findings on the components of the mixture."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "labeled_diagram:filtration_setup"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 3: filtration_setup] Separating solid-liquid mixtures (filtration, decantation, evaporation) is a staple Primary diagram."
+                  "diagram_note": "Separating solid-liquid mixtures (filtration, decantation, evaporation) is a staple Primary diagram."
                 }
               ]
             },

@@ -86,10 +86,12 @@
                     "Describe the formation of inter - atomic bonds.",
                     "Identify examples of substances that exhibit ionic, covalent and metallic bonding."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "atom_bohr_diagram"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 2: atom_bohr_diagram] Ionic electron transfer / covalent sharing bond diagrams."
+                  "diagram_note": "Ionic electron transfer / covalent sharing bond diagrams."
                 }
               ]
             }
@@ -129,10 +131,12 @@
                     "Observe specialised dicotyledonous plant cells such as epidermal, guard cells, cambium, xylem from videos and charts and identify by their names and shapes.",
                     "Search from books and the internet for information on the functions of the specialised cells of dicotyledonous plants and how they to the existence of the plants."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "labeled_diagram:specialized_plant_cells"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 3: specialized_plant_cells] Specialised plant cells (epidermal, guard cells, cambium, xylem) — BECE classic."
+                  "diagram_note": "Specialised plant cells (epidermal, guard cells, cambium, xylem) — BECE classic."
                 },
                 {
                   "code": "B9.1.2.1.3",
@@ -144,10 +148,12 @@
                     "Observe specialised animal cells such as nerve cells, blood cells, muscle cells and sperm cells from pictures, videos and charts and identify them by their names and make models to represent their shapes.",
                     "Search from books, journals and internet for information on specialised cells in exemplar 1 and how they relate to the existence humans."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "labeled_diagram:specialized_animal_cells"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 3: specialized_animal_cells] Specialised animal cells (nerve, blood, muscle, sperm) — BECE classic."
+                  "diagram_note": "Specialised animal cells (nerve, blood, muscle, sperm) — BECE classic."
                 }
               ]
             }
@@ -181,10 +187,13 @@
                     "Explain the relationship between the nitrogen cycle and the environment.",
                     "Explain why the nitrogen cycle is a repeated pattern in nature."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "cycle_diagram",
+                    "sequence"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 2: cycle_diagram] Nitrogen cycle (fixation, nitrification, assimilation, denitrification) — BECE staple."
+                  "diagram_note": "Nitrogen cycle (fixation, nitrification, assimilation, denitrification) — BECE staple."
                 },
                 {
                   "code": "B9.2.1.1.2",
@@ -229,10 +238,13 @@
                     "Identify the behaviour of each stage of the life cycle of a grasshopper.",
                     "Explain why the life cycle of the grasshopper is described as incomplete metamorphosis as compared to complete metamorphosis in the housefly and mosquito in B7/JHS1 .2.2.1.1 and B8/JHS2 .2.2.1.1 respectively."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "cycle_diagram",
+                    "sequence"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 2: cycle_diagram] Grasshopper incomplete metamorphosis (Egg -> Nymph -> Adult)."
+                  "diagram_note": "Grasshopper incomplete metamorphosis (Egg -> Nymph -> Adult)."
                 },
                 {
                   "code": "B9.2.2.1.2",
@@ -447,10 +459,12 @@
                     "Describe the prevention and causes of diseases of the circulatory system.",
                     "Describe what blood pressure is and ways of managing it."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "labeled_diagram:human_heart"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 3: human_heart] Human circulatory system & heart chambers/vessels — major BECE diagram."
+                  "diagram_note": "Human circulatory system & heart chambers/vessels — major BECE diagram."
                 },
                 {
                   "code": "B9.3.1.1.2",
@@ -521,10 +535,13 @@
                     "Construct a food chain and a food web found in an ecosystem.",
                     "Predict and justify your predictions on how interferences such earthquake, volcanic eruptions, hunting, farming, mining, “galamsey,” pollution, pesticides and bush burning will affect the balance in an ecosystem."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "food_web_pyramid",
+                    "sequence"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 2: food_web_pyramid] Interdependence of ecosystem components (food web / energy flow)."
+                  "diagram_note": "Interdependence of ecosystem components (food web / energy flow)."
                 }
               ]
             }
@@ -652,10 +669,12 @@
                   "exemplars": [
                     "Create a model of a camera and describe how it works to form image."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "optics_ray_diagram"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 2: optics_ray_diagram] Image formation in pinhole/lens cameras (inverted ray diagram)."
+                  "diagram_note": "Image formation in pinhole/lens cameras (inverted ray diagram)."
                 },
                 {
                   "code": "B9.4.1.2.3",
@@ -666,10 +685,12 @@
                   "exemplars": [
                     "Discuss the terms umbra and penumbra in relation to the formation of shadows and explain how they are formed."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "optics_ray_diagram"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 2: optics_ray_diagram] Shadow formation (light source, opaque object, umbra & penumbra)."
+                  "diagram_note": "Shadow formation (light source, opaque object, umbra & penumbra)."
                 },
                 {
                   "code": "B9.4.1.2.4",
@@ -680,10 +701,12 @@
                   "exemplars": [
                     "Use a model to illustrate how an eclipse is formed,"
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "optics_ray_diagram"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 2: optics_ray_diagram] Solar and lunar eclipse alignment (Sun-Moon-Earth ray geometry)."
+                  "diagram_note": "Solar and lunar eclipse alignment (Sun-Moon-Earth ray geometry)."
                 }
               ]
             },
@@ -701,10 +724,12 @@
                   "exemplars": [
                     "Carry out a practical activity to show that light bends as it travels from one medium to another. E.g. A rod appears bent in water; water appears shallow than its real depth."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "optics_ray_diagram"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 2: optics_ray_diagram] Refraction of light across media (incident ray, normal, refracted ray, angles i & r)."
+                  "diagram_note": "Refraction of light across media (incident ray, normal, refracted ray, angles i & r)."
                 }
               ]
             }
@@ -730,10 +755,12 @@
                     "Construct simple electrical circuits and measure the voltage, current and resistance.",
                     "Calculate the potential difference in a circuit using the formula: (where I is the current and R the resistance)."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "circuit_diagram"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 2: circuit_diagram] Series and parallel circuits + current calculations — BECE classic."
+                  "diagram_note": "Series and parallel circuits + current calculations — BECE classic."
                 }
               ]
             },
@@ -753,10 +780,12 @@
                     "Construct different electronic circuits (the forward and reverse and observe what happens to the LED.",
                     "Construct different electronic circuits involving resistors and capacitors and observe what happens to the LED and report on"
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "circuit_diagram"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 2: circuit_diagram] Forward bias & reverse bias circuits (LED, diode, resistor, capacitor) — BECE classic."
+                  "diagram_note": "Forward bias & reverse bias circuits (LED, diode, resistor, capacitor) — BECE classic."
                 }
               ]
             }
@@ -823,10 +852,12 @@
                     "Demonstrate the action of pressure through a number of activities such as using drinking straw, pumping car tyres, filling of balloons, water jets at washing bays, etc. to understand the concept of pressure.",
                     "Describe the relationship between pressure and force and discuss application of pressure in everyday life."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "force_diagram"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 2: force_diagram] Pressure = Force / Area diagrams (blocks on faces, hydraulic press)."
+                  "diagram_note": "Pressure = Force / Area diagrams (blocks on faces, hydraulic press)."
                 },
                 {
                   "code": "B9.4.4.1.2",
