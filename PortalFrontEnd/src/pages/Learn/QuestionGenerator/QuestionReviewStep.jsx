@@ -31,7 +31,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '../../../components/ui/DropdownMenu';
-import { fadeSlideUp } from '../../../motion/presets';
+import { fadeSlideUp, playfulCardItem, playfulStaggerContainer } from '../../../motion/presets';
+import { SPRING } from '../../../motion/tokens';
 import { cn } from '../../../lib/utils';
 
 function SubjectiveQuestionEditor({ index, draft, setDraft }) {
@@ -442,9 +443,24 @@ export default function QuestionReviewStep({
       )}
 
       {/* Question List */}
-      <ol className="space-y-4">
+      <motion.ol
+        className="space-y-4"
+        variants={playfulStaggerContainer}
+        initial="initial"
+        animate="animate"
+      >
         {batch.questions.map((question, index) => (
-          <li key={index}>
+          <motion.li
+            key={index}
+            {...(index < 2
+              ? { variants: playfulCardItem }
+              : {
+                initial: { opacity: 0, y: 22, scale: 0.97 },
+                whileInView: { opacity: 1, y: 0, scale: 1 },
+                viewport: { once: true, amount: 0.12 },
+                transition: { ...SPRING.bouncy, delay: 0.03 },
+              })}
+          >
             <Card>
               <CardContent className="p-5">
                 {editingIndex === index ? (
@@ -730,9 +746,9 @@ export default function QuestionReviewStep({
                 )}
               </CardContent>
             </Card>
-          </li>
+          </motion.li>
         ))}
-      </ol>
+      </motion.ol>
 
       {nextIndicator && editingIndex === null && (
         <Card className="border-[var(--accent-primary-border)] bg-accent-soft/40">

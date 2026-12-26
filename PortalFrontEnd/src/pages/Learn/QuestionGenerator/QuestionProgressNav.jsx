@@ -1,6 +1,9 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import { Check } from 'lucide-react';
 import { STEPS } from './constants';
+import { checkmarkPop } from '../../../motion/presets';
+import { SPRING } from '../../../motion/tokens';
 
 export default function QuestionProgressNav({
   mode,
@@ -23,10 +26,18 @@ export default function QuestionProgressNav({
             {steps.map((label, index) => (
               <li
                 key={label}
-                className={`flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 min-w-0 px-2 py-1.5 sm:px-3 sm:py-2 rounded-full text-xs sm:text-sm font-medium border transition-all duration-200 ${step === index + 1 ? 'bg-accent text-fg-inverse border-accent font-semibold' : step > index + 1 ? 'bg-accent-soft text-accent border-accent/25' : 'bg-surface-raised text-fg-muted border-border-subtle'}`}
+                className={`relative isolate overflow-hidden flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 min-w-0 px-2 py-1.5 sm:px-3 sm:py-2 rounded-full text-xs sm:text-sm font-medium border transition-colors duration-200 ${step === index + 1 ? 'text-fg-inverse border-accent font-semibold' : step > index + 1 ? 'bg-accent-soft text-accent border-accent/25' : 'bg-surface-raised text-fg-muted border-border-subtle'}`}
                 aria-label={`Step ${index + 1}: ${label}`}
                 aria-current={step === index + 1 ? 'step' : undefined}
               >
+                {step === index + 1 && (
+                  <motion.span
+                    layoutId="qgen-active-step-pill"
+                    transition={SPRING.pill}
+                    className="absolute inset-0 -z-10 rounded-full bg-accent"
+                    aria-hidden="true"
+                  />
+                )}
                 <span
                   className={`inline-flex h-5 w-5 sm:h-6 sm:w-6 shrink-0 items-center justify-center rounded-full text-[11px] sm:text-xs font-bold ${
                     step === index + 1
@@ -36,7 +47,16 @@ export default function QuestionProgressNav({
                       : 'border border-border-subtle bg-surface-sunken text-fg-muted'
                   }`}
                 >
-                  {step > index + 1 ? <Check size={13} aria-hidden="true" /> : index + 1}
+                  {step > index + 1 ? (
+                    <motion.span
+                      variants={checkmarkPop}
+                      initial="initial"
+                      animate="animate"
+                      className="inline-flex"
+                    >
+                      <Check size={13} aria-hidden="true" />
+                    </motion.span>
+                  ) : index + 1}
                 </span>
                 <span className="public-questions-progress-label truncate">{label}</span>
                 <span

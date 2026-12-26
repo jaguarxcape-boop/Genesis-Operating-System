@@ -17,8 +17,8 @@
   <div class="blog-post-grid">
     {% for post in posts %}
     <article class="blog-post-card">
-      {% if post.featured_image %}
-      <img src="{{ post.featured_image }}" alt="" class="post-thumbnail" loading="lazy" />
+      {% if post.resolved_featured_image %}
+      <img src="{{ post.resolved_featured_image }}" alt="" class="post-thumbnail" loading="lazy" />
       {% endif %}
       <div class="post-meta">
         <time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"M d, Y" }}</time>

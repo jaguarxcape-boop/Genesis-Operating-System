@@ -9,6 +9,7 @@ export const LEARN_PATHS = Object.freeze({
   MATERIALS: '/materials',
   PRIVACY: '/privacy',
   BLOG: '/blog',
+  BLOG_CATEGORY: '/blog/category/:slug',
   BLOG_POST: '/blog/:slug',
   AI_COACH: '/ai-coach',
   PRACTICE: '/practice',
@@ -164,6 +165,20 @@ export function getLearnPageMetadata(pathname) {
   if (normalizedPath === LEARN_PATHS.LEGACY_PLAN) {
     const createRoute = LEARN_ROUTES.find((candidate) => candidate.id === 'create');
     return { ...createRoute, canonicalPath: LEARN_PATHS.CREATE };
+  }
+
+  // Handle blog category routes: /blog/category/:slug
+  const blogCategoryMatch = normalizedPath.match(/^\/blog\/category\/([^/]+)$/);
+  if (blogCategoryMatch) {
+    const categoryLabel = decodeURIComponent(blogCategoryMatch[1])
+      .replace(/[-_]+/g, ' ')
+      .replace(/\b\w/g, (c) => c.toUpperCase());
+    return {
+      title: `${categoryLabel} | GenesisOs AI Coach Blog`,
+      description: `Browse ${categoryLabel} blog posts from GenesisOs AI Coach.`,
+      robots: 'index,follow,max-image-preview:large',
+      canonicalPath: `${normalizedPath}/`,
+    };
   }
 
   // Handle blog detail routes: /blog/:slug

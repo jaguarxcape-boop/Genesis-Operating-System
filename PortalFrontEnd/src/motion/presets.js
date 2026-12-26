@@ -105,3 +105,79 @@ export const iconTap = {
   whileTap: { scale: 0.92 },
   transition: SPRING.snappy,
 };
+
+export const playfulPageVariants = {
+  initial: (direction = 1) => ({
+    opacity: 0,
+    y: direction >= 0 ? 18 : -14,
+    scale: 0.985,
+  }),
+  animate: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: SPRING.page,
+  },
+  exit: (direction = 1) => ({
+    opacity: 0,
+    y: direction >= 0 ? -10 : 12,
+    scale: 0.992,
+    transition: { duration: DURATION.fast, ease: EASING.exit },
+  }),
+};
+
+export const playfulStaggerContainer = {
+  initial: {},
+  animate: {
+    transition: {
+      staggerChildren: 0.065,
+      delayChildren: 0.04,
+    },
+  },
+};
+
+export const playfulCardItem = {
+  initial: { opacity: 0, y: 24, scale: 0.95 },
+  animate: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: SPRING.bouncy,
+  },
+};
+
+export const playfulHeroItem = {
+  initial: { opacity: 0, y: 14, scale: 0.985 },
+  animate: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: SPRING.page,
+  },
+};
+
+export const stepSlideVariants = {
+  initial: (direction = 1) => ({
+    opacity: 0,
+    x: direction >= 0 ? 34 : -34,
+  }),
+  animate: {
+    opacity: 1,
+    x: 0,
+    transition: SPRING.bouncy,
+  },
+  exit: (direction = 1) => ({
+    opacity: 0,
+    x: direction >= 0 ? -24 : 24,
+    transition: { duration: 0.15, ease: EASING.exit },
+  }),
+};
+
+export const checkmarkPop = {
+  initial: { scale: 0, rotate: -25 },
+  animate: {
+    scale: 1,
+    rotate: 0,
+    transition: SPRING.bouncy,
+  },
+};

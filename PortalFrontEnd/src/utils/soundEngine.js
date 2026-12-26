@@ -22,6 +22,11 @@ const TYPE_TO_CATEGORY = {
   click: 'ui',
   tap: 'ui',
   navigate: 'ui',
+  page_enter: 'ui',
+  page_back: 'ui',
+  panel_open: 'ui',
+  panel_close: 'ui',
+  step_advance: 'ui',
   select: 'ui',
   toggle: 'ui',
   success: 'feedback',
@@ -313,6 +318,158 @@ export function playSound(type) {
 
         osc.start(now);
         osc.stop(now + 0.06);
+        break;
+      }
+
+      case 'page_enter': {
+        // Playful ascending two-note harmonic shimmer when a new page opens
+        const notes = [
+          { freq: 440, overtone: 880, time: 0.0, dur: 0.11 }, // A4
+          { freq: 659.25, overtone: 1318.5, time: 0.045, dur: 0.13 }, // E5
+        ];
+
+        notes.forEach(({ freq, overtone, time, dur }) => {
+          const noteTime = now + time;
+          const baseOsc = ctx.createOscillator();
+          const shimmerOsc = ctx.createOscillator();
+          const filter = ctx.createBiquadFilter();
+          const gain = ctx.createGain();
+          const shimmerGain = ctx.createGain();
+
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(2200, noteTime);
+
+          baseOsc.type = 'sine';
+          baseOsc.frequency.setValueAtTime(freq, noteTime);
+          shimmerOsc.type = 'triangle';
+          shimmerOsc.frequency.setValueAtTime(overtone, noteTime);
+
+          gain.gain.setValueAtTime(0.001, noteTime);
+          gain.gain.linearRampToValueAtTime(0.065, noteTime + 0.018);
+          gain.gain.exponentialRampToValueAtTime(0.0001, noteTime + dur);
+
+          shimmerGain.gain.setValueAtTime(0.22, noteTime);
+
+          baseOsc.connect(filter);
+          shimmerOsc.connect(shimmerGain);
+          shimmerGain.connect(filter);
+          filter.connect(gain);
+          gain.connect(masterGain);
+
+          baseOsc.start(noteTime);
+          shimmerOsc.start(noteTime);
+          baseOsc.stop(noteTime + dur);
+          shimmerOsc.stop(noteTime + dur);
+        });
+        break;
+      }
+
+      case 'page_back': {
+        // Gentle descending two-note resolve when navigating back
+        const notes = [
+          { freq: 587.33, time: 0.0, dur: 0.08 }, // D5
+          { freq: 440, time: 0.04, dur: 0.11 }, // A4
+        ];
+
+        notes.forEach(({ freq, time, dur }) => {
+          const noteTime = now + time;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, noteTime);
+
+          gain.gain.setValueAtTime(0.001, noteTime);
+          gain.gain.linearRampToValueAtTime(0.055, noteTime + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, noteTime + dur);
+
+          osc.connect(gain);
+          gain.connect(masterGain);
+
+          osc.start(noteTime);
+          osc.stop(noteTime + dur);
+        });
+        break;
+      }
+
+      case 'panel_open': {
+        // Soft upward wooden pop for drawers, menus, and accordions opening
+        const osc = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1100, now);
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(520, now + 0.065);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.06, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(masterGain);
+
+        osc.start(now);
+        osc.stop(now + 0.065);
+        break;
+      }
+
+      case 'panel_close': {
+        // Soft downward tuck when panels collapse or dismiss
+        const osc = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(900, now);
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.exponentialRampToValueAtTime(280, now + 0.055);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.05, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(masterGain);
+
+        osc.start(now);
+        osc.stop(now + 0.055);
+        break;
+      }
+
+      case 'step_advance': {
+        // Bright marimba-like double chime when advancing steps
+        const notes = [
+          { freq: 523.25, time: 0.0, dur: 0.085 }, // C5
+          { freq: 783.99, time: 0.04, dur: 0.11 }, // G5
+        ];
+
+        notes.forEach(({ freq, time, dur }) => {
+          const noteTime = now + time;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, noteTime);
+          osc.frequency.exponentialRampToValueAtTime(freq * 1.015, noteTime + dur);
+
+          gain.gain.setValueAtTime(0.001, noteTime);
+          gain.gain.linearRampToValueAtTime(0.07, noteTime + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.0001, noteTime + dur);
+
+          osc.connect(gain);
+          gain.connect(masterGain);
+
+          osc.start(noteTime);
+          osc.stop(noteTime + dur);
+        });
         break;
       }
 

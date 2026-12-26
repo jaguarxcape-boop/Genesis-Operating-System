@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 
 
 import GenesisLogo from '../../../components/GenesisLogo';
-import { PATHS, getLearnCoachUrl } from '../../../routes/paths';
+import { PATHS, getLearnBlogUrl, getLearnCoachUrl } from '../../../routes/paths';
 
 const MotionDiv = motion.div;
 
@@ -29,6 +29,17 @@ export default function MarketingNav({ scrolled, activeSection, onBookDemo }) {
           }}
         >
           GenesisOs AI Coach
+        </a>
+        <a
+          href={getLearnBlogUrl()}
+          className="hide-on-mobile"
+          style={{
+            color: '#1e293b',
+            fontWeight: 600,
+            textDecoration: 'none',
+          }}
+        >
+          Blog
         </a>
         <a 
           href={PATHS.AMBASSADOR.APPLY} 
@@ -79,6 +90,7 @@ export default function MarketingNav({ scrolled, activeSection, onBookDemo }) {
             
             <nav className="mobile-drawer-nav">
               <a href={getLearnCoachUrl()} onClick={() => setMenuOpen(false)}>GenesisOs AI Coach</a>
+              <a href={getLearnBlogUrl()} onClick={() => setMenuOpen(false)}>Blog</a>
               <a href={PATHS.AMBASSADOR.APPLY} onClick={() => setMenuOpen(false)}>Ambassador Program</a>
 
                <div className="mobile-drawer-footer">

@@ -190,3 +190,7 @@ export function getLearnCoachUrl() {
 
   return 'https://learn.genesisengine.org/';
 }
+
+export function getLearnBlogUrl() {
+  return `${getLearnCoachUrl().replace(/\/+$/, '')}/blog/`;
+}

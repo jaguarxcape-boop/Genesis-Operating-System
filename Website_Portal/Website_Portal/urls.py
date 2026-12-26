@@ -16,7 +16,7 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import path, include, re_path
 from django.views.generic import TemplateView
-from django.http import HttpResponse, JsonResponse
+from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.utils.html import escape as html_escape
 from xml.sax.saxutils import escape as xml_escape
 
@@ -133,7 +133,7 @@ def _learn_page_metadata(path):
             'description': 'Create Ghana NaCCA-aligned lesson plans and learner notes for Basic Schools. Choose a material, select your curriculum, then review and edit your draft.',
             'robots': 'index,follow,max-image-preview:large',
             'fallback': 'Create NaCCA-aligned lesson plans and learner notes for Ghanaian Basic Schools. Choose a starting point, then review and edit your draft before using it.',
-            'fallback_links': [('/guide', 'How it works'), ('/team', 'Meet the team')],
+            'fallback_links': [('/guide', 'How it works'), ('/team', 'Meet the team'), ('/blog/', 'Blog')],
         },
         '/team': {
             'title': 'Meet the Team | GenesisOs AI Coach',
@@ -240,6 +240,20 @@ def _is_genesis_learn_host(request):
     )
 
 
+def _serve_dist_asset(request, filename):
+    """Serve allowed root-level built assets (e.g. OG images) from FRONTEND_DIST."""
+    allowed = {'og-image.png': 'image/png', 'og-image-learn.png': 'image/png'}
+    content_type = allowed.get(filename)
+    if not content_type:
+        raise Http404('Asset not found.')
+    asset_path = Path(settings.FRONTEND_DIST) / filename
+    if not asset_path.is_file():
+        raise Http404('Asset not found.')
+    response = FileResponse(asset_path.open('rb'), content_type=content_type)
+    response['Cache-Control'] = 'public, max-age=86400'
+    return response
+
+
 def robots_txt(request):
     if _is_genesis_learn_host(request):
         body = (
@@ -263,13 +277,25 @@ def robots_txt(request):
 
 def sitemap_xml(request):
     if _is_genesis_learn_host(request):
-        from blog.models import BlogPost
+        from blog.models import BlogCategory, BlogPost
+        from django.utils import timezone
 
+        now = timezone.now()
         blog_urls = [
             '  <url><loc>https://learn.genesisengine.org/blog/{}/</loc><lastmod>{}</lastmod></url>'.format(
                 xml_escape(slug), updated_at.date().isoformat()
             )
             for slug, updated_at in BlogPost.objects.published().values_list('slug', 'updated_at')
+        ]
+        category_urls = [
+            '  <url><loc>https://learn.genesisengine.org/blog/category/{}/</loc></url>'.format(
+                xml_escape(slug)
+            )
+            for slug in BlogCategory.objects.filter(
+                posts__status=BlogPost.STATUS_PUBLISHED,
+                posts__is_published=True,
+                posts__published_at__lte=now,
+            ).distinct().order_by('slug').values_list('slug', flat=True)
         ]
         body = '\n'.join([
             '<?xml version="1.0" encoding="UTF-8"?>',
@@ -278,6 +304,7 @@ def sitemap_xml(request):
             '  <url><loc>https://learn.genesisengine.org/team</loc></url>',
             '  <url><loc>https://learn.genesisengine.org/guide</loc></url>',
             '  <url><loc>https://learn.genesisengine.org/blog/</loc></url>',
+            *category_urls,
             *blog_urls,
             '</urlset>',
         ])
@@ -483,6 +510,10 @@ urlpatterns = [
 
     # API 404 Catch-all (Ensures invalid API calls return JSON, not HTML)
     re_path(r'^api/.*$', lambda r: JsonResponse({'error': 'API endpoint not found', 'status': 404}, status=404)),
+
+    # Root-level social preview assets (also exist under /static/)
+    path('og-image.png', _serve_dist_asset, {'filename': 'og-image.png'}, name='og-image'),
+    path('og-image-learn.png', _serve_dist_asset, {'filename': 'og-image-learn.png'}, name='og-image-learn'),
 
     # Search crawler discovery endpoints; Learn has a separate public sitemap.
     path('robots.txt', robots_txt, name='robots-txt'),

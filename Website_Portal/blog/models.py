@@ -53,7 +53,7 @@ class BlogTag(models.Model):
         return self.name
 
 
-RESERVED_POST_SLUGS = {'category'}
+RESERVED_POST_SLUGS = {'category', 'preview'}
 
 
 class BlogPostQuerySet(models.QuerySet):
@@ -85,6 +85,12 @@ class BlogPost(models.Model):
                                help_text='Short summary for search results and social sharing.')
     content = models.TextField(
         help_text='Full article body. Supports paragraphs, headings, and lists.'
+    )
+    cover_image = models.ImageField(
+        upload_to='blog/covers/',
+        blank=True,
+        null=True,
+        help_text='Uploaded cover image (Cloudinary in production). Takes precedence over Featured Image URL.',
     )
     featured_image = models.URLField(blank=True,
                                      help_text='Open Graph / Twitter card image URL.')
@@ -118,8 +124,12 @@ class BlogPost(models.Model):
                                     help_text='Comma-separated keywords.')
     canonical_url = models.URLField(blank=True,
                                     help_text='Canonical URL if this post is syndicated elsewhere.')
-    reading_time = models.PositiveIntegerField(default=5, blank=True,
-                                               help_text='Estimated reading time in minutes (auto-calculated if blank).')
+    reading_time = models.PositiveIntegerField(
+        null=True,
+        blank=True,
+        default=None,
+        help_text='Estimated reading time in minutes (leave blank to auto-calculate from word count).',
+    )
 
     class Meta:
         verbose_name = 'Blog Post'
@@ -150,11 +160,13 @@ class BlogPost(models.Model):
     def save(self, *args, **kwargs):
         if not self.slug:
             self.slug = self._generate_unique_slug()
-        if self.status == self.STATUS_PUBLISHED and self.is_published and not self.published_at:
+        # Single source of truth: keep legacy is_published synchronized with status.
+        self.is_published = self.status == self.STATUS_PUBLISHED
+        if self.status == self.STATUS_PUBLISHED and not self.published_at:
             self.published_at = timezone.now()
-        if (not self.reading_time or self.reading_time == 0) and self.content:
-            word_count = len(self.content.split())
-            self.reading_time = max(1, round(word_count / 200))
+        if not self.reading_time and self.content:
+            from .markdown_renderer import estimate_reading_time
+            self.reading_time = estimate_reading_time(self.content)
         super().save(*args, **kwargs)
 
     def __str__(self):
@@ -169,8 +181,34 @@ class BlogPost(models.Model):
 
     @property
     def meta_description(self):
-        return self.seo_description or self.excerpt or self.content[:160]
+        if self.seo_description:
+            return self.seo_description
+        if self.excerpt:
+            return self.excerpt
+        from .markdown_renderer import strip_markdown_plain
+        return strip_markdown_plain(self.content)[:160]
+
+    @property
+    def resolved_featured_image(self):
+        if self.cover_image:
+            try:
+                return self.cover_image.url
+            except ValueError:
+                pass
+        return self.featured_image or ''
+
+    @property
+    def publish_state(self):
+        if self.status != self.STATUS_PUBLISHED:
+            return 'Draft'
+        if self.published_at and self.published_at > timezone.now():
+            return 'Scheduled'
+        return 'Published'
 
     @property
     def is_live(self):
-        return self.status == self.STATUS_PUBLISHED and self.is_published
+        return (
+            self.status == self.STATUS_PUBLISHED
+            and self.is_published
+            and (self.published_at is None or self.published_at <= timezone.now())
+        )

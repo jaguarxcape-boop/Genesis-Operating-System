@@ -8,6 +8,7 @@ import { fadeSlideUp, staggerContainer, staggerItem } from '../../../motion/pres
 import { Button } from '../../../components/ui/Button';
 import SoundControlPopover from '../../../components/Layout/SoundControlPopover';
 import { PageHeader } from '../../../components/ui/PageHeader';
+import { getLearnBlogUrl } from '../../../routes/paths';
 
 export default function LessonPlansLanding() {
   const [catalog, setCatalog] = useState(null);
@@ -73,12 +74,20 @@ export default function LessonPlansLanding() {
             <Link to="/" className="flex items-center gap-2 font-display font-bold text-lg text-fg-primary" aria-label="Genesis OS home">
               Genesis OS
             </Link>
-            <SoundControlPopover />
-            <Button asChild size="sm" variant="primary">
-              <Link to="/plan">
-                Generate a lesson plan <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-            </Button>
+            <div className="flex items-center gap-3">
+              <a
+                href={getLearnBlogUrl()}
+                className="inline-flex items-center min-h-11 px-2 text-sm font-semibold text-fg-secondary hover:text-fg-primary transition-colors"
+              >
+                Blog
+              </a>
+              <SoundControlPopover />
+              <Button asChild size="sm" variant="primary">
+                <Link to="/plan">
+                  Generate a lesson plan <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+              </Button>
+            </div>
           </div>
         </div>
       </header>

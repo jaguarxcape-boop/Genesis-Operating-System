@@ -12,6 +12,9 @@
   <header class="blog-list-header">
     <h1>{{ heading }}</h1>
     <p class="lead">{{ page_description }}</p>
+    {% if active_tag_slug %}
+    <p><a href="{% url 'blog:post_list' %}">Clear tag filter ×</a></p>
+    {% endif %}
   </header>
 
   {% if categories %}
@@ -27,8 +30,8 @@
   <div class="blog-post-grid">
     {% for post in posts %}
     <article class="blog-post-card">
-      {% if post.featured_image %}
-      <img src="{{ post.featured_image }}" alt="" class="post-thumbnail" loading="lazy" />
+      {% if post.resolved_featured_image %}
+      <img src="{{ post.resolved_featured_image }}" alt="" class="post-thumbnail" loading="lazy" />
       {% endif %}
       <div class="post-meta">
         {% if post.category %}<span class="post-category">{{ post.category.name }}</span>{% endif %}
@@ -40,7 +43,14 @@
       <a href="{% url 'blog:post_detail' post.slug %}" class="read-more" aria-label="Read more: {{ post.title }}">Read more →</a>
     </article>
     {% empty %}
-    <p>No blog posts available yet.</p>
+    <p>
+      {% if active_tag_slug %}
+      No blog posts found for tag #{{ active_tag_slug }}.
+      <a href="{% url 'blog:post_list' %}">View all posts</a>
+      {% else %}
+      No blog posts available yet.
+      {% endif %}
+    </p>
     {% endfor %}
   </div>
 

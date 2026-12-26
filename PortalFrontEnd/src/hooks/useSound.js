@@ -42,6 +42,11 @@ export function useSound() {
   const playClick = useCallback(() => playSound('click'), []);
   const playTap = useCallback(() => playSound('tap'), []);
   const playNavigate = useCallback(() => playSound('navigate'), []);
+  const playPageEnter = useCallback(() => playSound('page_enter'), []);
+  const playPageBack = useCallback(() => playSound('page_back'), []);
+  const playPanelOpen = useCallback(() => playSound('panel_open'), []);
+  const playPanelClose = useCallback(() => playSound('panel_close'), []);
+  const playStepAdvance = useCallback(() => playSound('step_advance'), []);
   const playSelect = useCallback(() => playSound('select'), []);
   const playGenerate = useCallback(() => playSound('generate'), []);
   const playSuccess = useCallback(() => playSound('success'), []);
@@ -94,6 +99,11 @@ export function useSound() {
     playClick,
     playTap,
     playNavigate,
+    playPageEnter,
+    playPageBack,
+    playPanelOpen,
+    playPanelClose,
+    playStepAdvance,
     playSelect,
     playGenerate,
     playSuccess,

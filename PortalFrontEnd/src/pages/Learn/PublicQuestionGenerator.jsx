@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState, useMemo } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { AlertCircle } from 'lucide-react';
+import { stepSlideVariants } from '../../motion/presets';
 import { API_BASE_URL } from '../../api/config';
 import { fetchCurriculumCatalog, fetchCurriculumTree } from '../../api/staff/lessons';
 import { useSound } from '../../hooks/useSound';
@@ -17,7 +19,7 @@ import {
 
 import {
   ACTIVE_BATCH_KEY, CORE_SUBJECTS, DEPARTMENTS, SINGLE_STAGES, STORAGE_KEY,
-  SAMPLE_TOPIC_TARGET, QUICK_START_STORAGE_KEY, DEFAULT_BLOOM_LEVELS, normalizeBloomLevels,
+  DEFAULT_BLOOM_LEVELS, normalizeBloomLevels,
   isGhanaianLanguageSubject, inferGhanaianLanguageDialect,
   isReadingLevelEligible, defaultReadingLevelForClass,
 } from './QuestionGenerator/constants';
@@ -83,7 +85,8 @@ async function request(url, options = {}) {
 }
 
 export default function PublicQuestionGenerator({ onWorkflowStateChange, onGenerationStateChange }) {
-  const { playNavigate, playSelect, playGenerate, playSuccess, playError, playClick } = useSound();
+  const { playNavigate, playStepAdvance, playPageBack, playSelect, playGenerate, playSuccess, playError, playClick } = useSound();
+  const [stepDirection, setStepDirection] = useState(1);
   const [step, setStep] = useState(() => {
     try {
       const search = new URLSearchParams(window.location.search);
@@ -265,17 +268,6 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
       setLanguageDialect(inferred);
     }
   }, [subject]);
-
-  const [showQuickStart, setShowQuickStart] = useState(() => {
-    try {
-      return localStorage.getItem(QUICK_START_STORAGE_KEY) !== 'true';
-    } catch {
-      return true;
-    }
-  });
-  const [sampleLoading, setSampleLoading] = useState(false);
-  const [sampleError, setSampleError] = useState(null);
-  const [isSampleActive, setIsSampleActive] = useState(false);
 
   useEffect(() => {
     if (historyInitRef.current) return undefined;
@@ -560,6 +552,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   const showHistory = searchParams.get('view') === 'history';
 
   function openQuestionHistory() {
+    setStepDirection(1);
     setShowGenerationSuccess(false);
     setError('');
     setSearchParams((previous) => {
@@ -567,16 +560,17 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
       next.set('view', 'history');
       return next;
     });
-    playNavigate?.();
+    playStepAdvance?.();
   }
 
   function closeQuestionHistory() {
+    setStepDirection(-1);
     setSearchParams((previous) => {
       const next = new URLSearchParams(previous);
       next.delete('view');
       return next;
     });
-    playNavigate?.();
+    playPageBack?.();
   }
 
   async function openHistoryBatch(historyId) {
@@ -897,7 +891,6 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
 
   function resetSetup() {
     setShowGenerationSuccess(false);
-    setIsSampleActive(false);
     setShowSelectionErrors(false);
     setShowQuantityError(false);
     setSearchParams(new URLSearchParams());
@@ -935,12 +928,15 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   }
 
   function goToSingleStage(stage) {
+    const prevIdx = SINGLE_STAGES.indexOf(singleStage);
+    const stageIdx = SINGLE_STAGES.indexOf(stage);
+    const goingBack = stageIdx < prevIdx || step > 1;
+    setStepDirection(goingBack ? -1 : 1);
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
       next.set('mode', 'single');
       next.set('stage', stage);
       next.delete('step');
-      const stageIdx = SINGLE_STAGES.indexOf(stage);
       if (stageIdx <= 0) {
         next.delete('department'); next.delete('level'); next.delete('strand'); next.delete('sub_strand'); next.delete('standard'); next.delete('indicator');
       } else if (stageIdx <= 1) {
@@ -959,7 +955,8 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     setSingleStage(stage);
     setStep(1);
     setError('');
-    playNavigate();
+    if (goingBack) playPageBack?.();
+    else playStepAdvance?.();
   }
 
   function jumpToRecentClass(rc) {
@@ -1102,8 +1099,9 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
         setStandardId(value); setIndicator(null);
       }
     }
+    setStepDirection(1);
     setSingleStage(nextStage);
-    playSelect();
+    playStepAdvance?.();
   }
 
   function handleSelectIndicatorFromSearch(item) {
@@ -1134,117 +1132,6 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     setIndicator(indObj);
     setError('');
     setStep(2);
-  }
-
-  function handleDismissQuickStart() {
-    setShowQuickStart(false);
-    try {
-      localStorage.setItem(QUICK_START_STORAGE_KEY, 'true');
-    } catch (e) {
-      console.warn('Could not save quick start dismissal preference.', e);
-    }
-  }
-
-  function handleRestoreQuickStart() {
-    setShowQuickStart(true);
-    setSampleError(null);
-    try {
-      localStorage.removeItem(QUICK_START_STORAGE_KEY);
-    } catch (e) {
-      console.warn('Could not reset quick start dismissal preference.', e);
-    }
-  }
-
-  async function handleApplySampleTopic() {
-    setSampleLoading(true);
-    setSampleError(null);
-    try {
-      const treeData = await fetchCurriculumTree({
-        level: SAMPLE_TOPIC_TARGET.level,
-        subject: SAMPLE_TOPIC_TARGET.subject,
-      });
-
-      let foundIndicator = null;
-      let foundStrand = null;
-      let foundSubStrand = null;
-      let foundStandard = null;
-
-      for (const st of treeData?.strands || []) {
-        for (const sub of st.sub_strands || []) {
-          for (const cs of sub.content_standards || []) {
-            for (const ind of cs.indicators || []) {
-              if (
-                ind.code === SAMPLE_TOPIC_TARGET.code ||
-                ind.description?.toLowerCase().includes('water pollution')
-              ) {
-                foundIndicator = ind;
-                foundStrand = st;
-                foundSubStrand = sub;
-                foundStandard = cs;
-                break;
-              }
-            }
-            if (foundIndicator) break;
-          }
-          if (foundIndicator) break;
-        }
-        if (foundIndicator) break;
-      }
-
-      if (!foundIndicator) {
-        setSampleError(
-          'The sample topic could not be located in the current curriculum index. Please select a topic from the list below.'
-        );
-        return;
-      }
-
-      const indObj = {
-        id: foundIndicator.id,
-        code: foundIndicator.code,
-        description: foundIndicator.description,
-        strand: foundStrand.name,
-        sub_strand: foundSubStrand.name,
-        standard: foundStandard.code,
-        subject: SAMPLE_TOPIC_TARGET.subject,
-        level: SAMPLE_TOPIC_TARGET.level,
-      };
-
-      setMode('single');
-      setSingleStage('indicator');
-      setSubject(SAMPLE_TOPIC_TARGET.subject);
-      setLevel(SAMPLE_TOPIC_TARGET.level);
-      setDepartment('JHS');
-      setStrandId(String(foundStrand.id));
-      setSubStrandId(String(foundSubStrand.id));
-      setStandardId(String(foundStandard.id));
-      setIndicator(indObj);
-      setQuantity(String(SAMPLE_TOPIC_TARGET.defaults.quantity));
-      setBloom(normalizeBloomLevels(SAMPLE_TOPIC_TARGET.defaults.bloom));
-      setDifficulty(SAMPLE_TOPIC_TARGET.defaults.difficulty);
-      setIsSampleActive(true);
-      setTree(treeData);
-      setError('');
-      moveTo(2, {
-        params: {
-          mode: 'single',
-          stage: 'indicator',
-          subject: SAMPLE_TOPIC_TARGET.subject,
-          level: SAMPLE_TOPIC_TARGET.level,
-          indicator: indObj.code,
-        },
-      });
-      playSelect();
-    } catch (err) {
-      console.error('Failed to resolve sample curriculum topic:', err);
-      setSampleError('Could not connect to the curriculum service. Please check your internet connection.');
-    } finally {
-      setSampleLoading(false);
-    }
-  }
-
-  function handleResetSampleTopic() {
-    setIsSampleActive(false);
-    resetSetup();
   }
 
   function handleToggleIndicatorFromSearch(item) {
@@ -1365,7 +1252,6 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     setBloom(normalizeBloomLevels(batch.bloom_levels ?? batch.bloom_level ?? batch.bloom, DEFAULT_BLOOM_LEVELS));
     setDifficulty(nextDifficulty);
     setAdvancedOptionsOpen(format === 'subjective');
-    setIsSampleActive(false);
     setError('');
     setSearchParams((previous) => {
       const next = new URLSearchParams(previous);
@@ -1702,6 +1588,27 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     }
   }
 
+  const workflowViewKey = showHistory
+    ? 'history'
+    : step === 1
+      ? (!mode ? 'landing' : mode === 'single' ? `single:${singleStage}` : mode)
+      : `step:${step}`;
+
+  const moveWithDirection = useCallback((nextStep, options) => {
+    const dir = nextStep < step ? -1 : 1;
+    setStepDirection(dir);
+    if (dir < 0) playPageBack?.();
+    else if (nextStep > step) playStepAdvance?.();
+    moveTo(nextStep, options);
+  }, [step, moveTo, playPageBack, playStepAdvance]);
+
+  const switchModeWithDirection = useCallback((nextMode, options) => {
+    setStepDirection(nextMode ? 1 : -1);
+    if (nextMode) playStepAdvance?.();
+    else playPageBack?.();
+    switchMode(nextMode, options);
+  }, [switchMode, playStepAdvance, playPageBack]);
+
   return (
     <section className="public-questions" aria-labelledby="questions-title">
       <div className="public-questions-panel">
@@ -1713,6 +1620,15 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
           goToSingleStage={goToSingleStage}
         />}
 
+        <AnimatePresence mode="wait" initial={false} custom={stepDirection}>
+          <motion.div
+            key={workflowViewKey}
+            custom={stepDirection}
+            variants={stepSlideVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+          >
         {showHistory && (
           <QuestionHistory
             summaries={historySummaries}
@@ -1736,26 +1652,13 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             handleResumeRepeat={handleResumeRepeat}
             handleResumeExplore={handleResumeExplore}
             jumpToRecentClass={jumpToRecentClass}
-            switchMode={switchMode}
+            switchMode={switchModeWithDirection}
             advanceSingleStage={advanceSingleStage}
             setScope={setScope}
             setSearch={setSearch}
             setPage={setPage}
             playNavigate={playNavigate}
-            moveTo={moveTo}
-            sampleInfo={{
-              subject: SAMPLE_TOPIC_TARGET.subject,
-              level: SAMPLE_TOPIC_TARGET.level,
-              code: SAMPLE_TOPIC_TARGET.code,
-              description: SAMPLE_TOPIC_TARGET.fallbackDescription,
-              loading: sampleLoading,
-              error: sampleError,
-              onRetry: handleApplySampleTopic,
-            }}
-            showQuickStart={showQuickStart}
-            onApplySample={handleApplySampleTopic}
-            onDismissQuickStart={handleDismissQuickStart}
-            onRestoreQuickStart={handleRestoreQuickStart}
+            moveTo={moveWithDirection}
             historyCount={historySummaries.length}
             onOpenHistory={openQuestionHistory}
           />
@@ -1938,8 +1841,6 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             languageDialect={languageDialect}
             setLanguageDialect={setLanguageDialect}
             playSelect={playSelect}
-            isSampleActive={isSampleActive}
-            onResetTopic={handleResetSampleTopic}
             onChangeTopic={() => moveTo(1)}
             onResetOptions={() => {
               setQuantity(defaultQuestionQuantity);
@@ -1989,6 +1890,9 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
           />
         )}
 
+          </motion.div>
+        </AnimatePresence>
+
         {error && (
           <div ref={errorRef} className="public-questions-notice public-questions-notice--error" role="alert" tabIndex={-1}>
             <AlertCircle size={19} aria-hidden="true" />
@@ -2019,9 +1923,9 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
           level={level}
           wholeStrands={wholeStrands}
           loading={loading}
-          switchMode={switchMode}
+          switchMode={switchModeWithDirection}
           goToSingleStage={goToSingleStage}
-          moveTo={moveTo}
+          moveTo={moveWithDirection}
           requestStepValidation={requestStepValidation}
           resetSetup={resetSetup}
           generate={requestGeneration}
