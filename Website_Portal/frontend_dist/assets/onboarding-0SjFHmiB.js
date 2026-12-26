@@ -1,0 +1,1 @@
+import{a as e}from"./client-BhBJUR0B.js";var t=`/academics/onboarding`,n=async n=>await e(`${t}/update_identity/`,n),r=async()=>await e(`${t}/apply_template/`),i=async()=>await e(`${t}/bypass/`),a=async()=>await e(`${t}/sync_assignments/`);export{n as i,i as n,a as r,r as t};
