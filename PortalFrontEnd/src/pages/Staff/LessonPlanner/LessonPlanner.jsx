@@ -2429,7 +2429,7 @@ export default function LessonPlanner({
             <p>
               {lastPayload?.weekly_plan
                 ? activeWeeklyJob?.outline && !activeWeeklyJob.outlineApproved
-                  ? 'Check the AI lesson-count recommendation, verify indicator coverage and curriculum evidence, then approve the sequence to generate your lesson plans.'
+                  ? 'Verify the proposed lessons and mapped outcomes below, then approve to generate full lesson plans.'
                   : generationProgress?.failedStep === 'outline_review'
                     ? 'The AI has estimated how many lessons are needed and mapped every performance indicator to teaching and assessment evidence. Review the sequence before full lesson generation begins.'
                   : lastPayload.artifact_type === 'indicator_based_lesson'
@@ -2503,101 +2503,19 @@ export default function LessonPlanner({
                           <span>outcomes mapped</span>
                         </div>
                         <details className="weekly-recommendation-why">
-                          <summary><span className="weekly-recommendation-why-icon" aria-hidden="true"><Sparkles size={20} /></span><span><strong>Why this number?</strong><small>{activeWeeklyJob.outline.sequence_rationale ? 'See the AI’s reasoning' : 'Based on the selected indicators and lesson time'}</small></span><ChevronDown size={20} aria-hidden="true" /></summary>
+                          <summary>
+                            <span className="weekly-recommendation-why-icon" aria-hidden="true"><Sparkles size={16} /></span>
+                            <span>
+                              <strong>Why this number?</strong>
+                              <small>{activeWeeklyJob.outline.sequence_rationale ? 'See the AI’s reasoning' : 'Based on the selected indicators and lesson time'}</small>
+                            </span>
+                            <ChevronDown size={18} aria-hidden="true" />
+                          </summary>
                           <p>{activeWeeklyJob.outline.sequence_rationale || 'The lesson count is based on the time needed to teach and assess the selected performance indicators.'}</p>
                         </details>
                       </section>
                     )}
-                    {!activeWeeklyJob.outlineApproved && (() => {
-                      const reviewLessons = activeWeeklyJob.outline.lessons;
-                      const curriculumIndicators = [...new Map(reviewLessons.flatMap((item) => (
-                        Array.isArray(item.official_indicators) && item.official_indicators.length
-                          ? item.official_indicators
-                          : (item.indicator_codes || []).map((code) => ({ code, description: '' }))
-                      )).filter((indicator) => indicator.code).map((indicator) => [indicator.code, indicator])).values()];
-                      const coverageRows = reviewLessons.flatMap((item, lessonIndex) => (
-                        (Array.isArray(item.indicator_coverage) ? item.indicator_coverage : []).map((coverage, coverageIndex) => ({
-                          ...coverage,
-                          lessonIndex,
-                          coverageIndex,
-                        }))
-                      ));
-                      const uniqueOutcomes = [...new Set(coverageRows.map((row) => row.performance_indicator).filter(Boolean))];
-                      const evidenceRows = coverageRows.flatMap((row) => (
-                        (Array.isArray(row.source_evidence) ? row.source_evidence : []).map((source) => ({ ...source, lessonIndex: row.lessonIndex, coverageIndex: row.coverageIndex }))
-                      ));
-                      const acceptedEvidence = evidenceRows.filter((source) => source.included !== false).length;
-                      return (
-                        <div className="weekly-review-sections">
-                          <details className="weekly-curriculum-summary">
-                            <summary>
-                              <span><strong>Official curriculum indicator{curriculumIndicators.length === 1 ? '' : 's'}</strong><small>{curriculumIndicators.map((indicator) => indicator.code).join(' · ') || 'No curriculum code supplied'}</small></span>
-                              <ChevronDown size={18} aria-hidden="true" />
-                            </summary>
-                            <div className="weekly-curriculum-summary-body">
-                              {curriculumIndicators.map((indicator) => (
-                                <article key={indicator.code}><strong>{indicator.code}</strong>{indicator.description && <p>{indicator.description}</p>}</article>
-                              ))}
-                            </div>
-                          </details>
-                          <details className="weekly-review-section" open>
-                            <summary>
-                              <span className="weekly-review-section-icon is-covered"><Check size={20} aria-hidden="true" /></span>
-                              <span className="weekly-review-section-copy"><strong>Performance indicator coverage</strong><small>{uniqueOutcomes.length ? `${uniqueOutcomes.length} outcomes mapped to the lesson sequence` : 'Review the objectives and their lesson assignments below'}</small></span>
-                              <ChevronDown className="weekly-review-chevron" size={20} aria-hidden="true" />
-                            </summary>
-                            <div className="weekly-review-section-body">
-                              {coverageRows.length ? coverageRows.map((row, rowIndex) => (
-                                <article className="weekly-review-coverage-row" key={`coverage-${row.lessonIndex}-${row.coverageIndex}-${rowIndex}`}>
-                                  <span className="weekly-review-coverage-check" aria-hidden="true"><Check size={15} /></span>
-                                  <div><strong>Outcome {Math.max(uniqueOutcomes.indexOf(row.performance_indicator) + 1, 1)}</strong><small>{row.indicator_code ? `${row.indicator_code} · ` : ''}Mapped to Lesson {row.lessonIndex + 1}</small></div>
-                                </article>
-                              )) : <p className="weekly-review-empty">No indicator mapping was supplied. Review each lesson objective before approving.</p>}
-                              <p className="weekly-review-caveat">Coverage means the sequence has mapped these outcomes; learner achievement is established through teaching and assessment.</p>
-                            </div>
-                          </details>
-                          <details className="weekly-review-section">
-                            <summary>
-                              <span className="weekly-review-section-icon is-evidence"><FileText size={20} aria-hidden="true" /></span>
-                              <span className="weekly-review-section-copy"><strong>Curriculum evidence</strong><small>{evidenceRows.length ? `${acceptedEvidence} of ${evidenceRows.length} matched excerpts included` : 'No matched excerpts found'}</small></span>
-                              <ChevronDown className="weekly-review-chevron" size={20} aria-hidden="true" />
-                            </summary>
-                            <div className="weekly-review-section-body">
-                              {evidenceRows.length ? evidenceRows.map((source, sourceIndex) => (
-                                <article className={`weekly-review-evidence-row ${source.included === false ? 'is-excluded' : ''}`} key={`evidence-${source.lessonIndex}-${source.coverageIndex}-${sourceIndex}`}>
-                                  <span className="weekly-review-evidence-status">{source.included === false ? 'Excluded' : 'Included'}</span>
-                                  <div><strong>{source.source_file || 'Curriculum source'}</strong><p>{source.excerpt}</p><small>Supports Lesson {source.lessonIndex + 1} · {source.planned_use || 'Matched to a performance indicator'}</small></div>
-                                </article>
-                              )) : <p className="weekly-review-empty">No curriculum excerpts were found for the selected indicators. Review the official indicator details and lesson coverage below before approving.</p>}
-                              {evidenceRows.length > 0 && <p className="weekly-review-hint">Change whether an excerpt is used from its performance indicator details in the lesson cards below.</p>}
-                            </div>
-                          </details>
-                        </div>
-                      );
-                    })()}
-                    {!activeWeeklyJob.outlineApproved && lastPayload.artifact_type !== 'indicator_based_lesson' && weeklySplitIndicatorCodes.length > 0 && (
-                      <div className="weekly-indicator-split-alert" role="status">
-                        <div>
-                          <strong>This curriculum indicator needs more than one lesson</strong>
-                          <p>
-                            The AI spread {weeklySplitIndicatorCodes.join(', ')} across multiple lessons because their performance indicators need separate teaching and assessment time. You can keep this weekly sequence or start an indicator-based lesson for one of these curriculum indicators. The subject, class, its performance indicators, week, duration, class size, and teacher guidance will be prefilled. This weekly draft remains saved.
-                          </p>
-                        </div>
-                        <div className="weekly-indicator-split-actions">
-                          {weeklySplitIndicatorCodes.map((code) => (
-                            <button
-                              type="button"
-                              className="weekly-indicator-split-action"
-                              key={code}
-                              onClick={() => handleSwitchToIndicatorBasedLesson(code)}
-                            >
-                              Switch for {code}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                    {!activeWeeklyJob.outlineApproved && <h4 className="weekly-proposed-heading"><span className="weekly-proposed-heading-title">Proposed lesson sequence</span><span className="weekly-proposed-count">{activeWeeklyJob.outline.lessons.length} lessons</span></h4>}
+                    {!activeWeeklyJob.outlineApproved && <h4 className="weekly-proposed-heading"><span className="weekly-proposed-heading-title">Proposed lesson sequence</span><span className="weekly-proposed-count">{activeWeeklyJob.outline.lessons.length} {activeWeeklyJob.outline.lessons.length === 1 ? 'lesson' : 'lessons'}</span></h4>}
                     <ol className="weekly-generation-lesson-list">
                       {activeWeeklyJob.outline.lessons.map((outlineLesson, index) => {
                         const lesson = activeWeeklyJob.lessons[index];
@@ -2672,10 +2590,12 @@ export default function LessonPlanner({
                                   <span className="weekly-lesson-summary-copy">
                                     <strong>{String(outlineLesson.title || `Lesson ${index + 1}`).replace(/^Lesson\s+\d+\s*:\s*/i, '')}</strong>
                                     <small>{outlineLesson.focus || 'Review the proposed lesson focus'}</small>
+                                    <span className="weekly-lesson-outcome-count">{isOutlineReview ? <><Check size={13} aria-hidden="true" />{Array.isArray(outlineLesson.indicator_coverage) ? outlineLesson.indicator_coverage.length : 0} mapped {outlineLesson.indicator_coverage?.length === 1 ? 'outcome' : 'outcomes'}</> : statusLabel}</span>
                                   </span>
-                                  <span className="weekly-lesson-outcome-count">{isOutlineReview ? <><Check size={16} aria-hidden="true" />{Array.isArray(outlineLesson.indicator_coverage) ? outlineLesson.indicator_coverage.length : 0} mapped {outlineLesson.indicator_coverage?.length === 1 ? 'outcome' : 'outcomes'}</> : statusLabel}</span>
-                                  <span className="weekly-lesson-expand-label">Review details</span>
-                                  <ChevronDown className="weekly-lesson-chevron" size={19} aria-hidden="true" />
+                                  <span className="weekly-lesson-summary-end">
+                                    <span className="weekly-lesson-expand-label">Review details</span>
+                                    <ChevronDown className="weekly-lesson-chevron" size={18} aria-hidden="true" />
+                                  </span>
                                 </summary>
                                 <div className="weekly-lesson-accordion-content">
                             <div className="weekly-generation-lesson-heading">
@@ -2929,6 +2849,102 @@ export default function LessonPlanner({
                         );
                       })}
                     </ol>
+                    {!activeWeeklyJob.outlineApproved && lastPayload.artifact_type !== 'indicator_based_lesson' && weeklySplitIndicatorCodes.length > 0 && (
+                      <div className="weekly-indicator-split-alert" role="status">
+                        <div className="weekly-indicator-split-copy">
+                          <strong>This curriculum indicator needs more than one lesson</strong>
+                          <p>
+                            {weeklySplitIndicatorCodes.join(', ')} is spread across multiple lessons for separate teaching and assessment time. Keep this weekly sequence or switch to an indicator-based lesson (your draft remains saved).
+                          </p>
+                        </div>
+                        <div className="weekly-indicator-split-actions">
+                          {weeklySplitIndicatorCodes.map((code) => (
+                            <button
+                              type="button"
+                              className="weekly-indicator-split-action"
+                              key={code}
+                              onClick={() => handleSwitchToIndicatorBasedLesson(code)}
+                            >
+                              Switch for {code}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {!activeWeeklyJob.outlineApproved && (() => {
+                      const reviewLessons = activeWeeklyJob.outline.lessons;
+                      const curriculumIndicators = [...new Map(reviewLessons.flatMap((item) => (
+                        Array.isArray(item.official_indicators) && item.official_indicators.length
+                          ? item.official_indicators
+                          : (item.indicator_codes || []).map((code) => ({ code, description: '' }))
+                      )).filter((indicator) => indicator.code).map((indicator) => [indicator.code, indicator])).values()];
+                      const coverageRows = reviewLessons.flatMap((item, lessonIndex) => (
+                        (Array.isArray(item.indicator_coverage) ? item.indicator_coverage : []).map((coverage, coverageIndex) => ({
+                          ...coverage,
+                          lessonIndex,
+                          coverageIndex,
+                        }))
+                      ));
+                      const uniqueOutcomes = [...new Set(coverageRows.map((row) => row.performance_indicator).filter(Boolean))];
+                      const evidenceRows = coverageRows.flatMap((row) => (
+                        (Array.isArray(row.source_evidence) ? row.source_evidence : []).map((source) => ({ ...source, lessonIndex: row.lessonIndex, coverageIndex: row.coverageIndex }))
+                      ));
+                      const acceptedEvidence = evidenceRows.filter((source) => source.included !== false).length;
+                      return (
+                        <div className="weekly-review-sections-wrap">
+                          <h5 className="weekly-supporting-heading">Supporting coverage &amp; evidence</h5>
+                          <div className="weekly-review-sections">
+                            <details className="weekly-curriculum-summary">
+                              <summary>
+                                <span className="weekly-review-section-icon is-standard"><BookOpen size={16} aria-hidden="true" /></span>
+                                <span className="weekly-review-section-copy">
+                                  <strong>Official curriculum indicator{curriculumIndicators.length === 1 ? '' : 's'}</strong>
+                                  <small>{curriculumIndicators.map((indicator) => indicator.code).join(' · ') || 'No curriculum code supplied'}</small>
+                                </span>
+                                <ChevronDown className="weekly-review-chevron" size={18} aria-hidden="true" />
+                              </summary>
+                              <div className="weekly-curriculum-summary-body">
+                                {curriculumIndicators.map((indicator) => (
+                                  <article key={indicator.code}><strong>{indicator.code}</strong>{indicator.description && <p>{indicator.description}</p>}</article>
+                                ))}
+                              </div>
+                            </details>
+                            <details className="weekly-review-section">
+                              <summary>
+                                <span className="weekly-review-section-icon is-covered"><Check size={16} aria-hidden="true" /></span>
+                                <span className="weekly-review-section-copy"><strong>Performance indicator coverage</strong><small>{uniqueOutcomes.length ? `${uniqueOutcomes.length} outcomes mapped to the lesson sequence` : 'Review the objectives and their lesson assignments above'}</small></span>
+                                <ChevronDown className="weekly-review-chevron" size={18} aria-hidden="true" />
+                              </summary>
+                              <div className="weekly-review-section-body">
+                                {coverageRows.length ? coverageRows.map((row, rowIndex) => (
+                                  <article className="weekly-review-coverage-row" key={`coverage-${row.lessonIndex}-${row.coverageIndex}-${rowIndex}`}>
+                                    <span className="weekly-review-coverage-check" aria-hidden="true"><Check size={14} /></span>
+                                    <div><strong>Outcome {Math.max(uniqueOutcomes.indexOf(row.performance_indicator) + 1, 1)}</strong><small>{row.indicator_code ? `${row.indicator_code} · ` : ''}Mapped to Lesson {row.lessonIndex + 1}</small></div>
+                                  </article>
+                                )) : <p className="weekly-review-empty">No indicator mapping was supplied. Review each lesson objective before approving.</p>}
+                                <p className="weekly-review-caveat">Coverage means the sequence has mapped these outcomes; learner achievement is established through teaching and assessment.</p>
+                              </div>
+                            </details>
+                            <details className="weekly-review-section">
+                              <summary>
+                                <span className="weekly-review-section-icon is-evidence"><FileText size={16} aria-hidden="true" /></span>
+                                <span className="weekly-review-section-copy"><strong>Curriculum evidence</strong><small>{evidenceRows.length ? `${acceptedEvidence} of ${evidenceRows.length} matched excerpts included` : 'No matched excerpts found'}</small></span>
+                                <ChevronDown className="weekly-review-chevron" size={18} aria-hidden="true" />
+                              </summary>
+                              <div className="weekly-review-section-body">
+                                {evidenceRows.length ? evidenceRows.map((source, sourceIndex) => (
+                                  <article className={`weekly-review-evidence-row ${source.included === false ? 'is-excluded' : ''}`} key={`evidence-${source.lessonIndex}-${source.coverageIndex}-${sourceIndex}`}>
+                                    <span className="weekly-review-evidence-status">{source.included === false ? 'Excluded' : 'Included'}</span>
+                                    <div><strong>{source.source_file || 'Curriculum source'}</strong><p>{source.excerpt}</p><small>Supports Lesson {source.lessonIndex + 1} · {source.planned_use || 'Matched to a performance indicator'}</small></div>
+                                  </article>
+                                )) : <p className="weekly-review-empty">No curriculum excerpts were found for the selected indicators. Review the official indicator details and lesson coverage above before approving.</p>}
+                                {evidenceRows.length > 0 && <p className="weekly-review-hint">Change whether an excerpt is used from its performance indicator details in the lesson cards above.</p>}
+                              </div>
+                            </details>
+                          </div>
+                        </div>
+                      );
+                    })()}
                     {!isGenerating && !activeWeeklyJob.outlineApproved && (
                       <>
                         <div className="weekly-approval-panel">

@@ -1771,76 +1771,199 @@
 
   .mobile-performance-indicators {
     display: grid;
-    gap: 8px;
-    margin: 6px 0 10px;
-    padding: 10px;
-    border-radius: 10px;
-    background: rgba(99, 102, 241, 0.08);
+    gap: 10px;
+    margin: 8px 0 12px;
+    padding: 12px;
+    border: 1px solid var(--apple-border);
+    border-radius: 14px;
+    background: var(--apple-surface-raised);
   }
 
   .mobile-performance-heading {
     display: grid;
-    gap: 2px;
-    font-size: 0.78rem;
+    gap: 3px;
+    font-size: 0.82rem;
+    color: var(--apple-text-primary);
   }
 
   .mobile-performance-heading span {
-    color: var(--color-text-muted, #94a3b8);
-    font-size: 0.7rem;
+    color: var(--apple-text-secondary);
+    font-size: 0.76rem;
+    line-height: 1.4;
   }
 
-  .mobile-performance-item,
-  .mobile-performance-add {
+  .mobile-performance-required-hint {
+    color: #fbbf24 !important;
+    font-weight: 600;
+  }
+
+  [data-theme='light'] .mobile-performance-required-hint {
+    color: #b45309 !important;
+  }
+
+  .mobile-performance-list {
     display: grid;
-    grid-template-columns: 28px minmax(0, 1fr) 44px;
-    align-items: center;
-    gap: 6px;
-    min-height: 44px;
+    gap: 10px;
   }
 
-  .mobile-performance-item > .action-verb-picker,
-  .mobile-performance-add > .action-verb-picker {
-    grid-column: 1 / -1;
+  .mobile-performance-card {
+    display: grid;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid var(--apple-border);
+    border-radius: 12px;
+    background: var(--apple-surface-card);
+    box-shadow: 0 2px 8px -4px rgba(0, 0, 0, 0.2);
+    transition: border-color 160ms var(--apple-spring-fast), box-shadow 160ms var(--apple-spring-fast);
   }
 
-  .mobile-performance-item > span {
-    text-align: center;
-    font-size: 0.72rem;
-    font-weight: 800;
+  .mobile-performance-card.is-editing {
+    border-color: var(--apple-accent);
+    box-shadow: 0 0 0 2px var(--apple-accent-soft);
   }
 
-  .mobile-performance-item input,
-  .mobile-performance-add input {
-    min-width: 0;
-    min-height: 44px;
-    padding: 8px 10px;
-    border: 1px solid rgba(148, 163, 184, 0.25);
-    border-radius: 8px;
-    background: var(--color-surface, #0f172a);
-    color: var(--color-text-primary, #f1f5f9);
-    font: inherit;
-    font-size: 16px;
+  .mobile-performance-card.is-added {
+    border-color: var(--apple-success);
+    box-shadow: 0 0 0 2px var(--apple-success-soft);
   }
 
-  .mobile-performance-item input.is-added {
-    border-color: var(--apple-success, #34c759);
-    box-shadow: 0 0 0 2px var(--apple-success, #34c759);
+  .mobile-performance-card-body {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
   }
 
-  .mobile-performance-item > button {
-    width: 44px;
-    height: 44px;
+  .mobile-performance-card-num {
+    width: 26px;
+    height: 26px;
     display: grid;
     place-items: center;
-    border: 0;
     border-radius: 8px;
-    background: rgba(148, 163, 184, 0.1);
-    color: var(--color-text-primary, #f1f5f9);
+    background: var(--apple-accent-soft);
+    color: var(--apple-accent);
+    font-size: 0.74rem;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .mobile-performance-card-text {
+    margin: 0;
+    color: var(--apple-text-primary);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .mobile-performance-card-edit-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mobile-performance-card-edit-header strong {
+    flex: 1;
+    min-width: 0;
+    color: var(--apple-text-primary);
+    font-size: 0.8rem;
+  }
+
+  .mobile-performance-card-done {
+    min-height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--apple-accent-border);
+    border-radius: 8px;
+    background: var(--apple-accent-soft);
+    color: var(--apple-accent);
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .mobile-performance-textarea,
+  .mobile-performance-add textarea {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 76px;
+    padding: 10px 12px;
+    border: 1px solid var(--apple-border-strong);
+    border-radius: 10px;
+    background: var(--apple-surface-card);
+    color: var(--apple-text-primary);
+    font: inherit;
+    font-size: 16px;
+    line-height: 1.48;
+    resize: vertical;
+  }
+
+  .mobile-performance-textarea:focus-visible,
+  .mobile-performance-add textarea:focus-visible {
+    outline: 2px solid var(--apple-accent);
+    outline-offset: 2px;
+    border-color: var(--apple-accent);
+  }
+
+  .mobile-performance-card-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--apple-border);
+  }
+
+  .mobile-performance-card-btn {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid var(--apple-border);
+    border-radius: 9px;
+    background: var(--apple-surface-subtle);
+    color: var(--apple-text-primary);
+    font-size: 0.8rem;
+    font-weight: 650;
+    cursor: pointer;
+    transition: transform var(--apple-press-duration) var(--apple-spring-fast), background-color 140ms var(--apple-spring-fast);
+  }
+
+  .mobile-performance-card-btn:active {
+    transform: scale(0.96);
+  }
+
+  .mobile-performance-card-btn:focus-visible,
+  .mobile-performance-card-done:focus-visible,
+  .mobile-performance-ai:focus-visible,
+  .mobile-sheet-done-btn:focus-visible {
+    outline: 2px solid var(--apple-accent);
+    outline-offset: 2px;
+  }
+
+  .mobile-performance-card-btn--remove {
+    color: #f87171;
+    border-color: rgba(248, 113, 113, 0.25);
+    background: rgba(239, 68, 68, 0.08);
+  }
+
+  [data-theme='light'] .mobile-performance-card-btn--remove {
+    color: #b91c1c;
+    border-color: #fecaca;
+    background: #fef2f2;
+  }
+
+  .mobile-performance-card-btn--save {
+    color: #ffffff;
+    border-color: transparent;
+    background: var(--apple-accent);
   }
 
   .mobile-performance-actions {
     display: grid;
-    gap: 8px;
+    gap: 10px;
   }
 
   .mobile-performance-ai {
@@ -1849,11 +1972,20 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    border: 1px solid rgba(129, 140, 248, 0.55);
-    border-radius: 8px;
-    background: rgba(99, 102, 241, 0.12);
-    color: #c7d2fe;
-    font-weight: 800;
+    padding: 0 14px;
+    border: 1px solid var(--apple-accent-border);
+    border-radius: 10px;
+    background: var(--apple-accent-soft);
+    color: var(--apple-accent);
+    font-size: 0.86rem;
+    font-weight: 750;
+    cursor: pointer;
+    transition: opacity 140ms ease, transform var(--apple-press-duration) var(--apple-spring-fast);
+  }
+
+  .mobile-performance-ai:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 
   .mobile-performance-save-continue {
@@ -1864,43 +1996,62 @@
     justify-content: center;
     gap: 8px;
     border: 0;
-    border-radius: 8px;
-    background: var(--wizard-primary, #4f46e5);
+    border-radius: 10px;
+    background: var(--apple-accent);
     color: #fff;
     font-weight: 800;
+    cursor: pointer;
+    transition: opacity 140ms ease, transform var(--apple-press-duration) var(--apple-spring-fast);
+  }
+
+  .mobile-performance-save-continue:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
   }
 
   .mobile-performance-add {
-    grid-template-columns: minmax(0, 1fr) auto;
+    display: grid;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--apple-border);
   }
 
-  .mobile-performance-add > button {
-    min-width: 76px;
+  .mobile-performance-add-row {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .mobile-performance-add-row > button {
+    min-width: 96px;
     min-height: 44px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 4px;
-    padding: 8px;
+    gap: 5px;
+    padding: 8px 16px;
     border: 0;
-    border-radius: 8px;
-    background: var(--wizard-primary, #4f46e5);
+    border-radius: 10px;
+    background: var(--apple-accent);
     color: #fff;
-    font-weight: 700;
+    font-weight: 750;
+    cursor: pointer;
   }
 
-  .mobile-performance-add > button:disabled {
-    opacity: 0.6;
+  .mobile-performance-add-row > button:disabled {
+    opacity: 0.45;
     cursor: not-allowed;
+    background: var(--apple-surface-subtle);
+    color: var(--apple-text-tertiary);
+    border: 1px solid var(--apple-border);
   }
 
-  .mobile-performance-add > input:disabled {
+  .mobile-performance-add > textarea:disabled {
     opacity: 0.55;
     cursor: not-allowed;
   }
 
-  .mobile-performance-add > button:focus-visible {
-    outline: 3px solid var(--apple-accent, #0071e3);
+  .mobile-performance-add-row > button:focus-visible {
+    outline: 2px solid var(--apple-accent);
     outline-offset: 2px;
   }
 
@@ -1936,31 +2087,62 @@
   }
 
   .mobile-indicator-option.is-selected .mobile-indicator-check {
-    background: var(--wizard-primary, #6366f1);
+    background: var(--apple-accent);
     color: #fff;
   }
 
   .mobile-standard-sheet-footer {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(120px, 0.7fr);
-    gap: 8px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
     align-items: center;
-    padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
-    border-top: 1px solid rgba(148, 163, 184, 0.18);
+    padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--apple-border);
+    background: var(--apple-surface-card);
   }
 
-  .mobile-standard-sheet-footer span {
-    color: var(--color-text-muted, #94a3b8);
-    font-size: 0.75rem;
+  .mobile-sheet-footer-status {
+    color: var(--apple-text-secondary);
+    font-size: 0.76rem;
+    line-height: 1.35;
   }
 
-  .mobile-standard-sheet-footer button {
+  .mobile-sheet-footer-status.is-warning {
+    color: #fbbf24;
+    font-weight: 600;
+  }
+
+  [data-theme='light'] .mobile-sheet-footer-status.is-warning {
+    color: #b45309;
+  }
+
+  .mobile-sheet-done-btn {
+    min-width: 112px;
     min-height: 44px;
+    padding: 0 18px;
     border: 0;
-    border-radius: 10px;
-    background: var(--wizard-primary, #6366f1);
+    border-radius: 11px;
+    background: var(--apple-accent);
     color: #fff;
-    font-weight: 800;
+    font-size: 0.9rem;
+    font-weight: 750;
+    cursor: pointer;
+    box-shadow: var(--apple-accent-glow);
+    transition: opacity 160ms ease, transform var(--apple-press-duration) var(--apple-spring-fast), background-color 160ms ease, box-shadow 160ms ease;
+  }
+
+  .mobile-sheet-done-btn:active:not(:disabled) {
+    transform: scale(0.96);
+  }
+
+  .mobile-sheet-done-btn:disabled {
+    background: var(--apple-surface-subtle);
+    color: var(--apple-text-tertiary);
+    border: 1px solid var(--apple-border);
+    opacity: 0.65;
+    box-shadow: none;
+    cursor: not-allowed;
+    transform: none;
   }
 
   .content-standard-toggle-btn {
@@ -2330,7 +2512,8 @@
 }
 
 .pi-item-input.pi-item-input--review-target,
-.mobile-performance-item input.pi-item-input--review-target {
+.mobile-performance-card.is-review-target,
+.mobile-performance-textarea.pi-item-input--review-target {
   border-color: var(--primary-accent, var(--wizard-primary, #38bdf8));
   outline: 3px solid color-mix(in srgb, var(--primary-accent, var(--wizard-primary, #38bdf8)) 38%, transparent);
   outline-offset: 2px;
@@ -2353,7 +2536,12 @@
 
 @media (prefers-reduced-motion: reduce) {
   .pi-item-input.pi-item-input--review-target,
-  .mobile-performance-item input.pi-item-input--review-target {
+  .mobile-performance-card.is-review-target,
+  .mobile-performance-textarea.pi-item-input--review-target,
+  .mobile-performance-card,
+  .mobile-performance-card-btn,
+  .mobile-sheet-done-btn {
     animation: none;
+    transition: none;
   }
 }
