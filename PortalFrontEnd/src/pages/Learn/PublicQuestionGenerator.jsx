@@ -514,28 +514,21 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     moveTo,
   } = useQuestionGeneratorNav({
     batch,
-    projecting,
     setProjecting,
-    step,
     setStep,
     mode,
     setMode,
     singleStage,
     setSingleStage,
-    subject,
     setSubject,
-    level,
     setLevel,
-    department,
     setDepartment,
-    strandId,
     setStrandId,
-    subStrandId,
     setSubStrandId,
-    standardId,
     setStandardId,
-    indicator,
     setIndicator,
+    setSelectedIds,
+    setWholeStrandIds,
     playNavigate,
     setError,
     suggestedQuantity: navigationSuggestedQuantity,
@@ -546,14 +539,21 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
 
   useEffect(() => {
     if (mode !== 'mock') return undefined;
+    const nextSelected = selectedIds.length > 0 ? selectedIds.join(',') : '';
+    const nextStrands = wholeStrandIds.length > 0 ? wholeStrandIds.join(',') : '';
     setSearchParams((prev) => {
+      const currentSelected = prev.get('selected_ids') || '';
+      const currentStrands = prev.get('strands') || '';
+      if (currentSelected === nextSelected && currentStrands === nextStrands) {
+        return null;
+      }
       const next = new URLSearchParams(prev);
-      if (selectedIds.length > 0) next.set('selected_ids', selectedIds.join(','));
+      if (nextSelected) next.set('selected_ids', nextSelected);
       else next.delete('selected_ids');
-      if (wholeStrandIds.length > 0) next.set('strands', wholeStrandIds.join(','));
+      if (nextStrands) next.set('strands', nextStrands);
       else next.delete('strands');
       return next;
-    });
+    }, { replace: true });
     return undefined;
   }, [mode, selectedIds, wholeStrandIds, setSearchParams]);
 

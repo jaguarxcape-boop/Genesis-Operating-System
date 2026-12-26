@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { AlertCircle, Check, ChevronRight, Layers3, LineChart, LoaderCircle, RefreshCw, Shapes, Table2 } from 'lucide-react';
+import { AlertCircle, Check, ChevronRight, Layers3, LineChart, LoaderCircle, Minus, RefreshCw, Shapes, Table2 } from 'lucide-react';
 import { getIndicatorVisualTag } from './constants';
 import { smartScrollTo } from '../../../utils/scrollUtils';
 import { indicatorIdsForStrand, indicatorIdsForSubStrand } from '../questionCoverage';
@@ -31,19 +31,21 @@ function BulkHierarchyToggle({
   const inputRef = useRef(null);
   const selectedCount = ids.filter((id) => selectedIds.has(id)).length;
   const checked = ids.length > 0 && selectedCount === ids.length;
+  const isIndeterminate = selectedCount > 0 && selectedCount < ids.length;
   const additionCount = ids.length - selectedCount;
+  const isDisabled = !checked && selectedIds.size + additionCount > 40;
 
   useEffect(() => {
     if (inputRef.current) {
-      inputRef.current.indeterminate = selectedCount > 0 && selectedCount < ids.length;
+      inputRef.current.indeterminate = isIndeterminate;
     }
-  }, [ids.length, selectedCount]);
+  }, [isIndeterminate]);
 
   return (
     <label
       className={cn(
-        'flex min-h-11 cursor-pointer items-center gap-3 rounded-[var(--radius-md)] px-3 py-2 text-sm text-fg-primary transition-colors hover:bg-surface-raised',
-        !checked && selectedIds.size + additionCount > 40 && 'cursor-not-allowed opacity-50',
+        'mock-hierarchy-toggle min-h-11 cursor-pointer rounded-[var(--radius-md)] px-3 py-2 text-sm text-fg-primary transition-colors hover:bg-surface-raised',
+        isDisabled && 'cursor-not-allowed opacity-50',
         className
       )}
     >
@@ -52,12 +54,26 @@ function BulkHierarchyToggle({
         type="checkbox"
         checked={checked}
         aria-label={label}
-        disabled={!checked && selectedIds.size + additionCount > 40}
+        disabled={isDisabled}
         onChange={(event) => onToggle(ids, event.target.checked)}
-        className="h-5 w-5 shrink-0 rounded accent-[var(--accent-primary)]"
+        className="sr-only"
       />
+      <span
+        aria-hidden="true"
+        className={cn(
+          'mock-strand-checkbox-box',
+          checked && 'is-checked',
+          isIndeterminate && 'is-indeterminate'
+        )}
+      >
+        {isIndeterminate ? (
+          <Minus className="h-3.5 w-3.5" strokeWidth={3} />
+        ) : checked ? (
+          <Check className="h-3.5 w-3.5" strokeWidth={3} />
+        ) : null}
+      </span>
       {children || (
-        <span className="space-y-0.5">
+        <span className="min-w-0 space-y-0.5">
           <strong className="block font-semibold">{label}</strong>
           {showCount && (
             <small className="block text-xs text-fg-muted">
@@ -78,67 +94,6 @@ function formatStrandTitle(name) {
     return lower.charAt(0).toUpperCase() + lower.slice(1);
   }
   return raw;
-}
-
-function summarizeHierarchySelection(hierarchy, indicatorIds) {
-  const selectedIds = new Set(indicatorIds);
-  let contentStandards = 0;
-  const subStrandNames = [];
-  const standardNames = [];
-
-  (hierarchy?.sub_strands || []).forEach((subStrand) => {
-    let subStrandHasSelection = false;
-    (subStrand.content_standards || []).forEach((standard) => {
-      const standardHasSelection = (standard.indicators || []).some((ind) =>
-        selectedIds.has(ind.id)
-      );
-      if (standardHasSelection) {
-        contentStandards += 1;
-        standardNames.push(`${standard.code} · ${standard.description}`);
-        subStrandHasSelection = true;
-      }
-    });
-    if (subStrandHasSelection) subStrandNames.push(subStrand.name);
-  });
-
-  return {
-    indicators: indicatorIds.length,
-    contentStandards,
-    subStrands: subStrandNames.length,
-    subStrandNames,
-    standardNames,
-  };
-}
-
-function buildHierarchyHeading(action, summary, strandLabel, isWholeStrand) {
-  const verb = action === 'remove' ? 'Remove' : 'Add';
-  if (isWholeStrand) {
-    return action === 'remove'
-      ? `Remove all ${summary.indicators} indicators in ${strandLabel}?`
-      : `Include all ${summary.indicators} indicators in ${strandLabel}?`;
-  }
-  if (summary.subStrands === 1 && summary.contentStandards === 1) {
-    const [standard] = summary.standardNames;
-    return `${verb} ${summary.indicators} indicators from ${standard}?`;
-  }
-  if (summary.subStrands === 1) {
-    return `${verb} ${summary.indicators} indicators to ${summary.subStrandNames[0]}?`;
-  }
-  return `${verb} ${summary.indicators} indicators across ${summary.subStrands} sub-strands?`;
-}
-
-function describeHierarchySelection(summary) {
-  const standardLabel = `${summary.contentStandards} content standard${
-    summary.contentStandards === 1 ? '' : 's'
-  }`;
-  if (summary.subStrands === 1 && summary.contentStandards === 1) {
-    return `Within ${summary.subStrandNames[0]}.`;
-  }
-  if (summary.subStrands === 1) {
-    return `${standardLabel} under ${summary.subStrandNames[0]}.`;
-  }
-  if (summary.subStrands > 1) return `${standardLabel} across ${summary.subStrands} sub-strands.`;
-  return `Selected from ${standardLabel}.`;
 }
 
 export default function MockCurriculumPicker({
@@ -208,19 +163,15 @@ export default function MockCurriculumPicker({
   const draftSelectionSet = new Set(draftSelectedIds);
   const pendingAddedCount = draftSelectedIds.filter((id) => !currentSelectionSet.has(id)).length;
   const pendingRemovedCount = safeSelectedIds.filter((id) => !draftSelectionSet.has(id)).length;
-  const pendingAddedIds = draftSelectedIds.filter((id) => !currentSelectionSet.has(id));
-  const pendingRemovedIds = safeSelectedIds.filter((id) => !draftSelectionSet.has(id));
-  const pendingAddedSummary = summarizeHierarchySelection(
-    pendingBulkAction?.hierarchy,
-    pendingAddedIds
-  );
-  const pendingRemovedSummary = summarizeHierarchySelection(
-    pendingBulkAction?.hierarchy,
-    pendingRemovedIds
-  );
   const pendingChangeCount = pendingAddedCount + pendingRemovedCount;
   const pendingAfterCount = draftSelectedIds.length;
   const pendingExceedsLimit = pendingAfterCount > 40;
+  const pendingSubStrands = pendingBulkAction?.hierarchy?.sub_strands || [];
+  const pendingSubStrandCount = pendingSubStrands.length;
+  const pendingStandardCount = pendingSubStrands.reduce(
+    (sum, sub) => sum + (sub.content_standards || []).length,
+    0
+  );
   const pendingStrandIds = pendingBulkAction?.hierarchy
     ? indicatorIdsForStrand(pendingBulkAction.hierarchy)
     : [];
@@ -288,38 +239,6 @@ export default function MockCurriculumPicker({
     safeWholeStrands.length,
     safeSelectedIndicators.length,
   ]);
-
-  const addingWholeStrand =
-    pendingAddedCount > 0 &&
-    pendingAddedCount === pendingStrandIds.length &&
-    pendingStrandSelectedCount === pendingStrandIds.length &&
-    pendingRemovedCount === 0;
-  const removingWholeStrand =
-    pendingRemovedCount > 0 &&
-    pendingRemovedCount === pendingStrandIds.length &&
-    pendingStrandSelectedCount === 0 &&
-    pendingAddedCount === 0;
-
-  const bulkSelectionHeading =
-    pendingAddedCount > 0 && pendingRemovedCount > 0
-      ? 'Update your indicator selection?'
-      : pendingAddedCount > 0
-      ? buildHierarchyHeading(
-          'add',
-          pendingAddedSummary,
-          pendingBulkAction?.label || '',
-          addingWholeStrand
-        )
-      : pendingRemovedCount > 0
-      ? buildHierarchyHeading(
-          'remove',
-          pendingRemovedSummary,
-          pendingBulkAction?.label || '',
-          removingWholeStrand
-        )
-      : pendingBulkAction?.mode === 'edit'
-      ? `Edit coverage in ${pendingBulkAction.label}?`
-      : 'No selection changes';
 
   const pendingBulkButtonLabel =
     pendingBulkAction?.mode === 'edit'
@@ -446,6 +365,8 @@ export default function MockCurriculumPicker({
                 else next.delete('subject');
                 next.delete('level');
                 next.delete('coverage_step');
+                next.delete('selected_ids');
+                next.delete('strands');
                 return next;
               });
               playSelect?.();
@@ -512,6 +433,8 @@ export default function MockCurriculumPicker({
                 if (val) next.set('level', val);
                 else next.delete('level');
                 next.delete('coverage_step');
+                next.delete('selected_ids');
+                next.delete('strands');
                 return next;
               });
               playSelect?.();
@@ -598,20 +521,28 @@ export default function MockCurriculumPicker({
             <EmptyState title="No curriculum found" description="Try another class or subject." />
           ) : (
             <div className="space-y-4">
-              <div className="relative z-10 flex flex-col items-stretch justify-between gap-3 rounded-[var(--radius-xl)] border border-border-subtle bg-surface-sunken/40 p-4 shadow-[0_8px_24px_-18px_rgba(15,23,42,0.45)] sm:flex-row sm:flex-wrap sm:items-start">
+              <div className="relative z-10 flex flex-col items-stretch justify-between gap-3 rounded-[var(--radius-xl)] border border-border-subtle bg-surface-sunken/40 px-4 py-3 shadow-[0_8px_24px_-18px_rgba(15,23,42,0.45)] sm:flex-row sm:flex-wrap sm:items-center">
                 <div className="min-w-0 space-y-0.5 sm:flex-1">
-                  <strong className="block text-sm font-semibold text-fg-primary">
-                    Choose one or more strands{' '}
-                    <span
-                      className={safeWholeStrands.length > 0 ? 'text-accent' : 'text-danger'}
-                      aria-hidden="true"
-                    >
-                      *
+                  <strong className="flex flex-wrap items-center gap-2 text-sm font-semibold text-fg-primary">
+                    <span>
+                      Choose one or more strands{' '}
+                      <span
+                        className={safeWholeStrands.length > 0 ? 'text-accent' : 'text-danger'}
+                        aria-hidden="true"
+                      >
+                        *
+                      </span>
                     </span>
+                    {safeSelectedIds.length > 0 && (
+                      <Badge variant="accent" className="text-[11px] font-semibold">
+                        {selectedStrandCount} {selectedStrandCount === 1 ? 'strand' : 'strands'} ·{' '}
+                        {safeSelectedIndicators.length}{' '}
+                        {safeSelectedIndicators.length === 1 ? 'indicator' : 'indicators'}
+                      </Badge>
+                    )}
                   </strong>
                   <span className="block text-xs text-fg-muted">
-                    Tick a strand to include all its indicators, or open a strand to pick specific
-                    indicators.
+                    Tick a strand to include all its indicators, or click Choose to pick specific ones.
                   </span>
                 </div>
 
@@ -681,25 +612,27 @@ export default function MockCurriculumPicker({
                   const selectedCount = ids.filter((indId) =>
                     safeSelectedIds.includes(indId)
                   ).length;
+                  const isAllSelected = ids.length > 0 && selectedCount === ids.length;
                   const isPartial = selectedCount > 0 && selectedCount < ids.length;
                   const isSelected = selectedCount > 0;
+                  const pct = ids.length ? Math.round((selectedCount / ids.length) * 100) : 0;
 
                   return (
                     <div
                       key={item.id}
                       className={cn(
-                        'mock-strand-card group min-h-[112px] rounded-[var(--radius-xl)] border p-4 shadow-[0_10px_30px_-24px_rgba(15,23,42,0.75)] transition-all duration-200 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-[0_14px_32px_-22px_rgba(15,23,42,0.75)]',
+                        'mock-strand-card group rounded-[var(--radius-xl)] border px-4 py-3.5 shadow-[0_8px_24px_-20px_rgba(15,23,42,0.7)] transition-all duration-200 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-[0_12px_28px_-20px_rgba(15,23,42,0.75)]',
                         isSelected
-                          ? 'border-accent bg-accent-soft/60 ring-1 ring-accent/20'
+                          ? 'border-accent/60 bg-accent-soft/50 ring-1 ring-accent/20'
                           : 'border-border-subtle bg-surface'
                       )}
                     >
                       <label className="mock-strand-toggle cursor-pointer">
                         <input
                           type="checkbox"
-                          checked={ids.length > 0 && selectedCount === ids.length}
+                          checked={isAllSelected}
                           aria-checked={
-                            isPartial ? 'mixed' : selectedCount === ids.length && ids.length > 0
+                            isPartial ? 'mixed' : isAllSelected
                           }
                           ref={(element) => {
                             if (element) element.indeterminate = isPartial;
@@ -715,35 +648,75 @@ export default function MockCurriculumPicker({
                               mode: checked ? 'add' : 'remove',
                             });
                           }}
-                          className="mock-strand-checkbox h-5 w-5 shrink-0 rounded accent-[var(--accent-primary)]"
+                          className="mock-strand-checkbox sr-only"
                         />
-                        <span className="min-w-0 space-y-1">
-                          <span className="flex flex-wrap items-center gap-1.5">
-                            <Badge variant="default" className="font-mono text-[11px]">
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            'mock-strand-checkbox-box',
+                            isAllSelected && 'is-checked',
+                            isPartial && 'is-indeterminate'
+                          )}
+                        >
+                          {isPartial ? (
+                            <Minus className="h-3.5 w-3.5" strokeWidth={3} />
+                          ) : isAllSelected ? (
+                            <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                          ) : null}
+                        </span>
+                        <span className="min-w-0 flex-1 space-y-1.5">
+                          <span className="flex flex-wrap items-center gap-2">
+                            <Badge
+                              variant={isSelected ? 'accent' : 'default'}
+                              className="font-mono text-[11px] font-semibold"
+                            >
                               {item.code}
                             </Badge>
-                            <strong className="text-sm font-semibold text-fg-primary">
+                            <strong className="text-sm font-semibold leading-snug text-fg-primary">
                               {formatStrandTitle(item.name)}
                             </strong>
                           </span>
-                          <small className="block text-xs text-fg-muted">
-                            {selectedCount}/{ids.length} selected
-                          </small>
+                          <span className="flex items-center gap-2.5">
+                            <span
+                              aria-hidden="true"
+                              className="h-1.5 w-14 shrink-0 overflow-hidden rounded-full bg-surface-sunken"
+                            >
+                              <span
+                                className="block h-full rounded-full bg-accent transition-[width] duration-200"
+                                style={{ width: `${pct}%` }}
+                              />
+                            </span>
+                            <small
+                              className={cn(
+                                'text-xs font-medium',
+                                isSelected ? 'text-accent' : 'text-fg-muted'
+                              )}
+                            >
+                              {isAllSelected
+                                ? `All ${ids.length} selected`
+                                : isPartial
+                                  ? `${selectedCount} of ${ids.length} selected`
+                                  : `${ids.length} ${ids.length === 1 ? 'indicator' : 'indicators'}`}
+                            </small>
+                          </span>
                         </span>
                       </label>
 
                       <Button
-                        variant="ghost"
+                        variant={isSelected ? 'outline' : 'secondary'}
                         size="sm"
-                        aria-label={`Choose indicators in ${item.code} ${formatStrandTitle(
+                        aria-label={`${isSelected ? 'Edit' : 'Choose'} indicators in ${item.code} ${formatStrandTitle(
                           item.name
                         )}`}
-                        title="Choose indicators"
+                        title={isSelected ? 'Edit selected indicators' : 'Choose specific indicators'}
                         onClick={() => requestEditSelection(item)}
-                        className="min-h-11 w-full shrink-0 border-border-subtle bg-surface-raised/60 sm:w-auto"
+                        className="group/pick min-h-10 w-full shrink-0 gap-1 sm:min-h-9 sm:w-auto"
                       >
-                        <span>Choose {ids.length}</span>
-                        <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                        <span>{isSelected ? `Edit ${selectedCount}/${ids.length}` : `Choose ${ids.length}`}</span>
+                        <ChevronRight
+                          className="h-3.5 w-3.5 transition-transform duration-150 group-hover/pick:translate-x-0.5"
+                          aria-hidden="true"
+                        />
                       </Button>
                     </div>
                   );
@@ -853,184 +826,264 @@ export default function MockCurriculumPicker({
           if (!open) setPendingBulkAction(null);
         }}
       >
-        <DialogContent className="bulk-selection-dialog flex max-h-[88dvh] max-w-2xl flex-col overflow-hidden border-white/10 bg-surface-raised p-0 shadow-[0_24px_80px_-28px_rgba(0,0,0,0.85)]">
+        <DialogContent className="bulk-selection-dialog flex max-h-[90dvh] max-w-3xl flex-col gap-0 overflow-hidden border border-border-subtle bg-surface-raised p-0 shadow-overlay">
           {pendingBulkAction && (
             <>
-              <DialogHeader className="border-b border-border-subtle bg-gradient-to-r from-accent-soft/70 to-transparent px-5 py-5 pr-14 sm:px-7">
-                <div className="mb-1 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-accent">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-accent/20 bg-accent-soft text-accent">
+              <DialogHeader className="shrink-0 border-b border-border-subtle bg-gradient-to-r from-accent-soft/50 to-transparent px-4 py-3 pr-14 sm:px-5 sm:py-3.5">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-accent/20 bg-accent-soft text-accent">
                     <Layers3 className="h-4 w-4" aria-hidden="true" />
                   </span>
-                  {pendingBulkAction.mode === 'edit' ? 'Edit coverage' : 'Review bulk selection'}
+                  <div className="min-w-0 flex-1 space-y-0.5">
+                    <DialogTitle className="truncate">{pendingBulkAction.label}</DialogTitle>
+                    <DialogDescription className="text-xs text-fg-muted">
+                      {pendingSubStrandCount}{' '}
+                      {pendingSubStrandCount === 1 ? 'sub-strand' : 'sub-strands'} ·{' '}
+                      {pendingStandardCount}{' '}
+                      {pendingStandardCount === 1 ? 'content standard' : 'content standards'} ·{' '}
+                      {pendingStrandSelectedCount} of {pendingStrandIds.length} indicators selected
+                    </DialogDescription>
+                  </div>
                 </div>
-                <DialogTitle className="text-xl">{bulkSelectionHeading}</DialogTitle>
-                <DialogDescription className="text-sm">{pendingBulkAction.label}</DialogDescription>
               </DialogHeader>
 
-              <div className="flex-1 space-y-4 overflow-y-auto px-5 py-5 text-sm sm:px-7">
-                <p className="text-xs text-fg-muted">
-                  {pendingAddedCount > 0 && describeHierarchySelection(pendingAddedSummary)}
-                  {pendingAddedCount > 0 && pendingRemovedCount > 0 && ' '}
-                  {pendingRemovedCount > 0 && describeHierarchySelection(pendingRemovedSummary)}
-                  {pendingChangeCount === 0 &&
-                    (pendingBulkAction.mode === 'edit'
-                      ? 'Your current coverage is selected. Make any changes, then save.'
-                      : 'Use the checkboxes below to change the selected coverage.')}
-                </p>
-
-                {pendingBulkAction.kind === 'strand' && pendingBulkAction.hierarchy && (
-                  <div className="space-y-3 rounded-[var(--radius-lg)] border border-border-subtle bg-surface-sunken/50 p-3.5">
-                    <BulkHierarchyToggle
-                      ids={pendingStrandIds}
-                      label={`Select all indicators in ${pendingBulkAction.label}`}
-                      selectedIds={draftSelectionSet}
-                      onToggle={toggleDraftSelection}
-                    >
-                      <span>
-                        <strong className="block font-semibold">Entire strand</strong>
-                        <small className="block text-xs text-fg-muted">
-                          {pendingStrandSelectedCount} of {pendingStrandIds.length} indicators
-                          selected
-                        </small>
+              {pendingBulkAction.kind === 'strand' && pendingBulkAction.hierarchy && (
+                <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border-subtle bg-surface-sunken/50 px-4 py-2 sm:px-5">
+                  <BulkHierarchyToggle
+                    ids={pendingStrandIds}
+                    label={`Select entire strand ${pendingBulkAction.label}`}
+                    selectedIds={draftSelectionSet}
+                    onToggle={toggleDraftSelection}
+                    showCount={false}
+                    className="min-h-9 px-1.5 py-1 hover:bg-surface/60"
+                  >
+                    <span className="flex items-center gap-2 text-xs">
+                      <strong className="font-semibold text-fg-primary">Select entire strand</strong>
+                      <span className="font-mono text-[11px] text-fg-muted">
+                        ({pendingStrandSelectedCount}/{pendingStrandIds.length})
                       </span>
-                    </BulkHierarchyToggle>
+                    </span>
+                  </BulkHierarchyToggle>
 
-                    <ul className="space-y-3 border-t border-border-subtle pt-3">
-                      {(pendingBulkAction.hierarchy.sub_strands || []).map((sub) => (
-                        <li key={sub.id} className="space-y-2 pl-2">
-                          <BulkHierarchyToggle
-                            ids={indicatorIdsForSubStrand(sub)}
-                            label={`Select all indicators in sub-strand ${sub.code} ${sub.name}`}
-                            selectedIds={draftSelectionSet}
-                            onToggle={toggleDraftSelection}
-                          >
-                            <span>
-                              <strong className="block text-xs font-semibold">
-                                {sub.code} · {sub.name}
-                              </strong>
-                              <small className="block text-xs text-fg-muted">
-                                {
-                                  indicatorIdsForSubStrand(sub).filter((id) =>
-                                    draftSelectionSet.has(id)
-                                  ).length
-                                }{' '}
-                                of {indicatorIdsForSubStrand(sub).length} indicators selected
-                              </small>
-                            </span>
-                          </BulkHierarchyToggle>
+                  {pendingChangeCount > 0 ? (
+                    <div className="flex items-center gap-1.5">
+                      {pendingAddedCount > 0 && (
+                        <Badge variant="accent" className="font-mono text-[11px] font-semibold">
+                          +{pendingAddedCount} adding
+                        </Badge>
+                      )}
+                      {pendingRemovedCount > 0 && (
+                        <Badge variant="danger" className="font-mono text-[11px] font-semibold">
+                          -{pendingRemovedCount} removing
+                        </Badge>
+                      )}
+                    </div>
+                  ) : (
+                    <span className="text-xs text-fg-muted">
+                      Select sub-strands, standards, or indicators below
+                    </span>
+                  )}
+                </div>
+              )}
 
-                          <ul className="space-y-2 pl-5">
-                            {(sub.content_standards || []).map((std) => (
-                              <li key={std.id} className="space-y-1.5">
-                                <BulkHierarchyToggle
-                                  ids={(std.indicators || []).map((item) => item.id)}
-                                  label={`Select content standard ${std.code} ${std.description}`}
-                                  selectedIds={draftSelectionSet}
-                                  onToggle={toggleDraftSelection}
-                                >
-                                  <span>
-                                    <strong className="block text-xs font-semibold text-accent">
-                                      {std.code}
-                                    </strong>
-                                    <small className="block text-xs text-fg-secondary">
-                                      {std.description}
-                                    </small>
+              <div className="bulk-selection-body flex-1 space-y-3 overflow-y-auto px-4 py-3.5 text-sm sm:px-5 sm:py-4">
+                {pendingBulkAction.kind === 'strand' && pendingBulkAction.hierarchy && (
+                  <ul className="space-y-3" aria-label={`Curriculum hierarchy for ${pendingBulkAction.label}`}>
+                    {pendingSubStrands.map((sub) => {
+                      const subIds = indicatorIdsForSubStrand(sub);
+                      const subSelected = subIds.filter((id) => draftSelectionSet.has(id)).length;
+                      return (
+                        <li
+                          key={sub.id}
+                          className="overflow-hidden rounded-[var(--radius-lg)] border border-border-subtle bg-surface/70"
+                        >
+                          <div className="border-b border-border-subtle bg-surface-sunken/40 px-2.5 py-1.5">
+                            <BulkHierarchyToggle
+                              ids={subIds}
+                              label={`Select all indicators in sub-strand ${sub.code} ${sub.name}`}
+                              selectedIds={draftSelectionSet}
+                              onToggle={toggleDraftSelection}
+                              showCount={false}
+                              className="min-h-10 w-full px-2 py-1.5"
+                            >
+                              <span className="flex min-w-0 flex-1 items-center justify-between gap-3">
+                                <span className="min-w-0 space-y-0.5">
+                                  <span className="block text-[10px] font-bold uppercase tracking-[0.08em] text-fg-muted">
+                                    Sub-strand
                                   </span>
-                                </BulkHierarchyToggle>
-
-                                <ul
-                                  className="space-y-1 pl-6"
-                                  aria-label={`Indicators for content standard ${std.code}`}
+                                  <strong className="block text-[13px] font-semibold leading-snug text-fg-primary">
+                                    {sub.code} · {sub.name}
+                                  </strong>
+                                </span>
+                                <span
+                                  className={cn(
+                                    'shrink-0 rounded-full px-2 py-0.5 font-mono text-[11px] font-semibold',
+                                    subSelected > 0
+                                      ? 'bg-accent-soft text-accent'
+                                      : 'bg-surface-sunken text-fg-muted'
+                                  )}
                                 >
-                                  {(std.indicators || []).map((ind) => {
-                                    const visualTag = getIndicatorVisualTag(ind);
-                                    const VisualIcon = visualTag?.kind === 'table'
-                                      ? Table2
-                                      : visualTag?.kind === 'chart'
-                                      ? LineChart
-                                      : Shapes;
-                                    return (
-                                      <li key={ind.id} className="flex flex-wrap items-start gap-2 text-xs">
-                                        <BulkHierarchyToggle
-                                          ids={[ind.id]}
-                                          label={`Select indicator ${ind.code} ${ind.description}`}
-                                          selectedIds={draftSelectionSet}
-                                          onToggle={toggleDraftSelection}
-                                          showCount={false}
-                                        >
-                                          <strong className="font-mono text-fg-primary">
-                                            {ind.code}
+                                  {subSelected}/{subIds.length}
+                                </span>
+                              </span>
+                            </BulkHierarchyToggle>
+                          </div>
+
+                          <ul className="divide-y divide-border-subtle/60 px-2.5 py-1.5">
+                            {(sub.content_standards || []).map((std) => {
+                              const stdIds = (std.indicators || []).map((item) => item.id);
+                              const stdSelected = stdIds.filter((id) =>
+                                draftSelectionSet.has(id)
+                              ).length;
+                              return (
+                                <li key={std.id} className="py-2 first:pt-1 last:pb-1">
+                                  <BulkHierarchyToggle
+                                    ids={stdIds}
+                                    label={`Select content standard ${std.code} ${std.description}`}
+                                    selectedIds={draftSelectionSet}
+                                    onToggle={toggleDraftSelection}
+                                    showCount={false}
+                                    className="min-h-9 w-full items-start px-2 py-1.5"
+                                  >
+                                    <span className="min-w-0 flex-1 space-y-0.5">
+                                      <span className="flex flex-wrap items-center justify-between gap-2">
+                                        <span className="flex items-center gap-2">
+                                          <strong className="font-mono text-xs font-bold text-accent">
+                                            {std.code}
                                           </strong>
-                                        </BulkHierarchyToggle>
-                                        {visualTag && (
-                                          <span
-                                            title={visualTag.title}
-                                            className="inline-flex items-center gap-1 rounded-full border border-border-subtle bg-surface-sunken px-2 py-0.5 text-[10px] font-medium text-fg-muted"
-                                          >
-                                            <VisualIcon className="h-3 w-3 shrink-0" aria-hidden="true" />
-                                            <span>{visualTag.label}</span>
+                                          <span className="text-[10px] font-semibold uppercase tracking-[0.06em] text-fg-muted">
+                                            Content standard
                                           </span>
-                                        )}
-                                        <span className="text-fg-muted">{ind.description}</span>
-                                      </li>
-                                    );
-                                  })}
-                                </ul>
-                              </li>
-                            ))}
+                                        </span>
+                                        <span className="font-mono text-[11px] font-medium text-fg-muted">
+                                          {stdSelected}/{stdIds.length}
+                                        </span>
+                                      </span>
+                                      <span className="block text-xs leading-snug text-fg-primary">
+                                        {std.description}
+                                      </span>
+                                    </span>
+                                  </BulkHierarchyToggle>
+
+                                  <ul
+                                    className="ml-4 mt-1 space-y-1 border-l-2 border-border-subtle/70 pl-2.5"
+                                    aria-label={`Indicators for content standard ${std.code}`}
+                                  >
+                                    {(std.indicators || []).map((ind) => {
+                                      const visualTag = getIndicatorVisualTag(ind);
+                                      const VisualIcon = visualTag?.kind === 'table'
+                                        ? Table2
+                                        : visualTag?.kind === 'chart'
+                                        ? LineChart
+                                        : Shapes;
+                                      return (
+                                        <li key={ind.id}>
+                                          <BulkHierarchyToggle
+                                            ids={[ind.id]}
+                                            label={`Select indicator ${ind.code} ${ind.description}`}
+                                            selectedIds={draftSelectionSet}
+                                            onToggle={toggleDraftSelection}
+                                            showCount={false}
+                                            className="min-h-9 w-full items-start rounded-[var(--radius-md)] px-2.5 py-1.5"
+                                          >
+                                            <span className="min-w-0 flex-1 space-y-0.5">
+                                              <span className="flex flex-wrap items-center gap-2">
+                                                <strong className="font-mono text-xs font-semibold text-fg-primary">
+                                                  {ind.code}
+                                                </strong>
+                                                {visualTag && (
+                                                  <span
+                                                    title={visualTag.title}
+                                                    className="inline-flex items-center gap-1 rounded-full border border-border-subtle bg-surface-sunken px-2 py-0.5 text-[10px] font-medium text-fg-muted"
+                                                  >
+                                                    <VisualIcon className="h-3 w-3 shrink-0" aria-hidden="true" />
+                                                    <span>{visualTag.label}</span>
+                                                  </span>
+                                                )}
+                                              </span>
+                                              <span className="block text-[13px] leading-snug text-fg-secondary">
+                                                {ind.description}
+                                              </span>
+                                            </span>
+                                          </BulkHierarchyToggle>
+                                        </li>
+                                      );
+                                    })}
+                                  </ul>
+                                </li>
+                              );
+                            })}
                           </ul>
                         </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                <dl className="sticky bottom-0 flex items-center gap-6 rounded-[var(--radius-lg)] border border-border-subtle bg-surface-raised px-4 py-3 text-xs shadow-[0_-8px_24px_-16px_rgba(15,23,42,0.7)]">
-                  <div className="flex items-center gap-2">
-                    <dt className="text-fg-muted">Current selection:</dt>
-                    <dd className="font-mono font-bold text-fg-primary">
-                      {safeSelectedIds.length}
-                    </dd>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <dt className="text-fg-muted">After this change:</dt>
-                    <dd className="font-mono font-bold text-accent">{pendingAfterCount}</dd>
-                  </div>
-                </dl>
-
-                {pendingExceedsLimit && (
-                  <div
-                    role="alert"
-                    className="flex items-center gap-2 rounded-[var(--radius-md)] border border-warning/30 bg-warning-soft px-3 py-2 text-xs text-warning"
-                  >
-                    <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>
-                      This selection exceeds the 40-indicator limit. Uncheck sub-strands, content
-                      standards, or indicators to continue.
-                    </span>
-                  </div>
+                      );
+                    })}
+                  </ul>
                 )}
               </div>
 
-              <DialogFooter className="border-t border-border-subtle bg-surface px-5 py-4 [&>button]:w-full sm:px-7 sm:[&>button]:w-auto">
-                <Button variant="outline" onClick={() => setPendingBulkAction(null)}>
-                  Cancel
-                </Button>
-                <Button
-                  variant={
-                    pendingAddedCount > 0 || pendingBulkAction.mode === 'edit'
-                      ? 'primary'
-                      : 'danger'
-                  }
-                  aria-label={pendingBulkButtonLabel}
-                  onClick={confirmBulkAction}
-                  disabled={
-                    pendingExceedsLimit ||
-                    (pendingChangeCount === 0 && pendingBulkAction.mode !== 'edit')
-                  }
-                >
-                  {pendingBulkButtonLabel}
-                </Button>
+              <DialogFooter className="flex shrink-0 flex-col gap-3 border-t border-border-subtle bg-surface px-4 py-3 pt-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                  <span className="text-fg-muted">
+                    Selected:{' '}
+                    {pendingChangeCount > 0 ? (
+                      <>
+                        <strong className="font-mono font-bold text-fg-primary">
+                          {safeSelectedIds.length}
+                        </strong>
+                        <span className="mx-1 text-fg-muted">→</span>
+                        <strong
+                          className={cn(
+                            'font-mono font-bold',
+                            pendingExceedsLimit ? 'text-warning' : 'text-accent'
+                          )}
+                        >
+                          {pendingAfterCount}
+                        </strong>
+                      </>
+                    ) : (
+                      <strong className="font-mono font-bold text-fg-primary">
+                        {pendingAfterCount}
+                      </strong>
+                    )}
+                    <span className="text-fg-muted"> / 40</span>
+                  </span>
+
+                  {pendingExceedsLimit && (
+                    <span
+                      role="alert"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-warning/30 bg-warning-soft px-2.5 py-0.5 text-[11px] font-medium text-warning"
+                    >
+                      <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>Remove {pendingAfterCount - 40} to stay within 40</span>
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-2 sm:shrink-0">
+                  <Button
+                    variant="outline"
+                    className="flex-1 sm:flex-none"
+                    onClick={() => setPendingBulkAction(null)}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    variant={
+                      pendingAddedCount > 0 || pendingBulkAction.mode === 'edit'
+                        ? 'primary'
+                        : 'danger'
+                    }
+                    className="flex-1 sm:flex-none"
+                    aria-label={pendingBulkButtonLabel}
+                    onClick={confirmBulkAction}
+                    disabled={
+                      pendingExceedsLimit ||
+                      (pendingChangeCount === 0 && pendingBulkAction.mode !== 'edit')
+                    }
+                  >
+                    {pendingBulkButtonLabel}
+                  </Button>
+                </div>
               </DialogFooter>
             </>
           )}

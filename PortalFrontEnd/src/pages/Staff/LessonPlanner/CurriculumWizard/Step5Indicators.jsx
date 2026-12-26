@@ -240,8 +240,23 @@ export default function Step5Indicators(props) {
                     selectedInStandard.some((indicator) => (
                       !(props.getIndicatorPiList(indicator.code) || []).some((item) => item.trim())
                     ));
-                  const isDrafting = Boolean(props.aiSuggestingForCode) || Boolean(props.isDraftingPerformanceIndicators);
-                  const canCompleteFromSheet = Boolean(props.isStep5Valid) && !isDrafting;
+                  const overLimitInStandard = selectedInStandard.some((indicator) => (
+                    (props.getIndicatorPiList(indicator.code) || []).filter((item) => item.trim()).length > 5
+                  ));
+                  const coverageInvalidInStandard = props.docType === 'coverage_plan' &&
+                    !props.isIndicatorBasedLesson &&
+                    !props.coveragePerformanceIndicatorsValid;
+                  const isSheetActionBusy = Boolean(
+                    props.aiSuggestingForCode ||
+                    props.isDraftingPerformanceIndicators ||
+                    props.isGenerating,
+                  );
+                  const isSheetDoneDisabled = isSheetActionBusy || (
+                    selectedInStandard.length > 0 && (
+                      missingPiInStandard || overLimitInStandard || coverageInvalidInStandard
+                    )
+                  );
+                  const canAdvanceDirectly = selectedInStandard.length > 0 && !isSheetDoneDisabled && Boolean(props.isStep5Valid);
 
                   return createPortal(
                   <>
@@ -345,11 +360,18 @@ export default function Step5Indicators(props) {
                                                   rows={3}
                                                   value={item}
                                                   onChange={(event) => {
+                                                    const sanitized = event.target.value.replace(/[\r\n]+/g, ' ');
                                                     setLastAddedIndicator(null);
                                                     if (isItemReviewTarget) {
                                                       props.onClearReviewSetupTarget?.();
                                                     }
-                                                    props.updateIndicatorPiItem(indicator.code, index, event.target.value);
+                                                    props.updateIndicatorPiItem(indicator.code, index, sanitized);
+                                                  }}
+                                                  onKeyDown={(event) => {
+                                                    if (event.key === 'Enter') {
+                                                      event.preventDefault();
+                                                      setEditingPiKey(null);
+                                                    }
                                                   }}
                                                   placeholder="Learners can..."
                                                   aria-label={`Performance indicator ${index + 1} for ${indicator.code}`}
@@ -481,21 +503,6 @@ export default function Step5Indicators(props) {
                                         This indicator has 5 outcomes. Remove some before adding or drafting more.
                                       </span>
                                     )}
-                                    {props.isIndicatorBasedLesson && (
-                                      <button
-                                        type="button"
-                                        className="mobile-performance-save-continue"
-                                        disabled={savedPiCount === 0 || Boolean(props.aiSuggestingForCode) || props.isGenerating}
-                                        onClick={() => {
-                                          setEditingPiKey(null);
-                                          setActiveStandardCode('');
-                                          props.onSaveIndicatorAndContinue?.(indicator.code);
-                                        }}
-                                      >
-                                        <span>Save and continue</span>
-                                        <ArrowRight size={16} aria-hidden="true" />
-                                      </button>
-                                    )}
                                     <div className="mobile-performance-add">
                                       <textarea
                                         ref={setPerformanceInputRef(`${indicator.code}:new`)}
@@ -503,10 +510,23 @@ export default function Step5Indicators(props) {
                                         value={customIndicatorText[indicator.code] || ''}
                                         disabled={atPiLimit}
                                         onChange={(event) => {
+                                          const sanitized = event.target.value.replace(/[\r\n]+/g, ' ');
                                           setCustomIndicatorText((current) => ({
                                             ...current,
-                                            [indicator.code]: event.target.value,
+                                            [indicator.code]: sanitized,
                                           }));
+                                        }}
+                                        onKeyDown={(event) => {
+                                          if (event.key === 'Enter') {
+                                            event.preventDefault();
+                                            const draft = (customIndicatorText[indicator.code] || '').trim();
+                                            if (draft && !atPiLimit) {
+                                              const index = piList.length;
+                                              props.addIndicatorPiItem(indicator.code, draft);
+                                              setCustomIndicatorText((current) => ({ ...current, [indicator.code]: '' }));
+                                              setLastAddedIndicator({ code: indicator.code, index });
+                                            }
+                                          }
                                         }}
                                         placeholder="Learners can..."
                                         aria-label={`Add performance indicator for ${indicator.code}`}
@@ -552,28 +572,49 @@ export default function Step5Indicators(props) {
                         })}
                       </div>
                       <footer className="mobile-standard-sheet-footer">
-                        <span className={`mobile-sheet-footer-status${missingPiInStandard ? ' is-warning' : ''}`}>
-                          {isDrafting
+                        <span className={`mobile-sheet-footer-status${(missingPiInStandard || overLimitInStandard || coverageInvalidInStandard) ? ' is-warning' : canAdvanceDirectly ? ' is-ready' : ''}`}>
+                          {isSheetActionBusy
                             ? 'Drafting performance indicators…'
-                            : missingPiInStandard
-                              ? 'Add at least 1 performance indicator to continue'
-                              : canCompleteFromSheet
-                                ? `${selectedInStandard.length} selected · ready for ${props.isLearnerNotes ? 'upload' : 'lesson time'}`
-                                : `${selectedInStandard.length} selected in this standard`}
+                            : selectedInStandard.length === 0
+                              ? 'No indicators selected'
+                              : missingPiInStandard
+                                ? 'Add at least 1 outcome to continue'
+                                : overLimitInStandard
+                                  ? 'Keep 5 outcomes or fewer'
+                                  : coverageInvalidInStandard
+                                    ? 'Match 1 shared outcome or 1 per exemplar'
+                                    : canAdvanceDirectly
+                                      ? `${selectedInStandard.length} selected · ready`
+                                      : `${selectedInStandard.length} selected in this standard`}
                         </span>
                         <button
                           type="button"
                           className="mobile-sheet-done-btn"
-                          disabled={!canCompleteFromSheet}
-                          aria-disabled={!canCompleteFromSheet}
+                          disabled={isSheetDoneDisabled}
+                          aria-disabled={isSheetDoneDisabled}
                           onClick={() => {
-                            if (!canCompleteFromSheet) return;
+                            if (isSheetDoneDisabled) return;
                             setEditingPiKey(null);
                             setActiveStandardCode('');
-                            props.goToStep(props.isLearnerNotes ? 7 : 5);
+                            if (canAdvanceDirectly) {
+                              if (props.isIndicatorBasedLesson && selectedInStandard.length === 1 && props.onSaveIndicatorAndContinue) {
+                                props.onSaveIndicatorAndContinue(selectedInStandard[0].code);
+                              } else {
+                                props.goToStep(props.isLearnerNotes ? 7 : 5);
+                              }
+                            }
                           }}
                         >
-                          Done
+                          {selectedInStandard.length === 0 ? (
+                            'Close'
+                          ) : canAdvanceDirectly ? (
+                            <>
+                              <span>Continue</span>
+                              <ArrowRight size={16} aria-hidden="true" />
+                            </>
+                          ) : (
+                            'Done'
+                          )}
                         </button>
                       </footer>
                     </section>

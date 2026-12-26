@@ -272,6 +272,12 @@ class CurriculumIndicator(models.Model):
     nb_alerts = models.JSONField(default=list, blank=True)
     projects = models.JSONField(default=list, blank=True)
     assessment = models.JSONField(default=dict, blank=True)
+    source_page = models.CharField(
+        max_length=32,
+        blank=True,
+        default='',
+        help_text="Printed page or page range in the official NaCCA curriculum PDF (e.g. '14' or '14-15').",
+    )
 
     # ---- Diagram & visual suitability metadata (audited per subject) ---------
     needs_diagram = models.BooleanField(

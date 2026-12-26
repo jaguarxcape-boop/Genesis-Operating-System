@@ -9,11 +9,15 @@ import re
 
 from lessons.prompting import read_prompt_text
 
+from .labeled_diagram_registry import LABELED_DIAGRAM_TEMPLATES, format_labeled_diagram_pin_guide
 from .math_checker import is_math_subject
 from .question_visuals import SUPPORTED_VISUAL_TYPES, determine_visual_labeling_policy
 
 SCIENCE_VISUAL_TYPES = frozenset({
     'table', 'sequence', 'bar_chart', 'line_graph', 'pie_chart', 'number_line',
+    'cycle_diagram', 'circuit_diagram', 'force_diagram', 'solar_system_diagram',
+    'optics_ray_diagram', 'food_web_pyramid', 'atom_bohr_diagram', 'particle_model',
+    'labeled_diagram',
 })
 
 
@@ -355,10 +359,20 @@ def resolve_indicator_visual_profile(indicator) -> dict:
 
     if is_science_subject(subject_name):
         db_needs = getattr(indicator, 'needs_diagram', None)
-        db_types = [
-            t for t in (getattr(indicator, 'diagram_types', None) or [])
-            if t in SUPPORTED_VISUAL_TYPES
-        ]
+        raw_db_types = getattr(indicator, 'diagram_types', None) or []
+        db_types: list[str] = []
+        preferred_templates: list[str] = []
+        for entry in raw_db_types:
+            s = str(entry or '').strip()
+            if s.startswith('labeled_diagram:'):
+                tpl_id = s.split(':', 1)[1].strip()
+                if tpl_id in LABELED_DIAGRAM_TEMPLATES:
+                    if tpl_id not in preferred_templates:
+                        preferred_templates.append(tpl_id)
+                    if 'labeled_diagram' not in db_types:
+                        db_types.append('labeled_diagram')
+            elif s in SUPPORTED_VISUAL_TYPES and s not in db_types:
+                db_types.append(s)
         db_note = str(getattr(indicator, 'diagram_note', '') or '').strip()
         if db_needs is True:
             preferred = db_types or ['table']
@@ -368,6 +382,7 @@ def resolve_indicator_visual_profile(indicator) -> dict:
                 'indicator_code': ind_code,
                 'diagram_suitability': 'high',
                 'preferred_visual_types': preferred,
+                'preferred_templates': preferred_templates,
                 'labeling_policy': {
                     'mode': 'measurements',
                     'allow_measurements': True,
@@ -385,6 +400,7 @@ def resolve_indicator_visual_profile(indicator) -> dict:
             'indicator_code': ind_code,
             'diagram_suitability': 'none',
             'preferred_visual_types': [],
+            'preferred_templates': [],
             'labeling_policy': {
                 'mode': 'none',
                 'allow_measurements': False,
@@ -839,10 +855,23 @@ _SCIENCE_TYPE_TO_SECTION_NUM = {
     'line_graph': '4',
     'pie_chart': '5',
     'number_line': '6',
+    'cycle_diagram': '7',
+    'circuit_diagram': '8',
+    'force_diagram': '9',
+    'solar_system_diagram': '10',
+    'optics_ray_diagram': '11',
+    'food_web_pyramid': '12',
+    'atom_bohr_diagram': '13',
+    'particle_model': '14',
+    'labeled_diagram': '15',
 }
 
 
-def build_science_visual_schemas(preferred_types=None, strip_escape_hatch: bool = True) -> str:
+def build_science_visual_schemas(
+    preferred_types=None,
+    strip_escape_hatch: bool = True,
+    preferred_templates=None,
+) -> str:
     """Slice science_visuals.txt down to the relevant visual schema sections + STRICT RULES."""
     raw = read_prompt_text('question_generation/science_visuals.txt')
     if strip_escape_hatch:
@@ -850,8 +879,11 @@ def build_science_visual_schemas(preferred_types=None, strip_escape_hatch: bool 
             line for line in raw.splitlines()
             if 'write a self-contained text question without' not in line.casefold()
         )
+    pin_guide = ''
+    if not preferred_types or 'labeled_diagram' in preferred_types:
+        pin_guide = format_labeled_diagram_pin_guide(preferred_templates)
     if not preferred_types:
-        return raw.strip()
+        return f'{raw.strip()}\n\n{pin_guide}'.strip() if pin_guide else raw.strip()
     wanted_sections = {
         _SCIENCE_TYPE_TO_SECTION_NUM[t]
         for t in preferred_types
@@ -868,7 +900,10 @@ def build_science_visual_schemas(preferred_types=None, strip_escape_hatch: bool 
     for block in blocks[1:]:
         match = re.match(r'^(\d+)\.\s+', block)
         if match and match.group(1) in wanted_sections:
-            selected.append(block.strip())
+            item_txt = block.strip()
+            if match.group(1) == '15' and pin_guide:
+                item_txt = f'{item_txt}\n\n{pin_guide}'
+            selected.append(item_txt)
     if not selected:
         return raw.strip()
     chunks = [header] + selected
@@ -925,12 +960,16 @@ def build_science_visual_prompt_block(profiles: list[dict], visual_mode: str, qu
         }
 
     preferred_types: list[str] = []
+    preferred_templates: list[str] = []
     for profile in diagram_profiles:
         for vtype in profile.get('preferred_visual_types') or []:
             if vtype in SCIENCE_VISUAL_TYPES and vtype not in preferred_types:
                 preferred_types.append(vtype)
             if len(preferred_types) >= 4:
                 break
+        for tpl_id in profile.get('preferred_templates') or []:
+            if tpl_id not in preferred_templates:
+                preferred_templates.append(tpl_id)
         if len(preferred_types) >= 4:
             break
 
@@ -955,8 +994,15 @@ def build_science_visual_prompt_block(profiles: list[dict], visual_mode: str, qu
         diagram_type_directive = (
             'Choose the best matching visual type from the allowed Science schemas below.'
         )
+    if preferred_templates and 'labeled_diagram' in preferred_types:
+        tpl_quoted = ', '.join(f'`"{t}"`' for t in preferred_templates)
+        diagram_type_directive += f' For `labeled_diagram`, use template: {tpl_quoted}.'
 
-    visual_schemas_text = build_science_visual_schemas(preferred_types, strip_escape_hatch=True)
+    visual_schemas_text = build_science_visual_schemas(
+        preferred_types,
+        strip_escape_hatch=True,
+        preferred_templates=preferred_templates,
+    )
 
     indicator_id_directive = ''
     if len(diagram_profiles) > 1:

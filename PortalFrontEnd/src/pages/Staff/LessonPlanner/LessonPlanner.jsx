@@ -2401,6 +2401,9 @@ export default function LessonPlanner({
             <Sparkles size={36} />
           </div>
           <div className="skeleton-copy">
+            {lastPayload?.weekly_plan && activeWeeklyJob?.outline && !activeWeeklyJob.outlineApproved && (
+              <span className="weekly-review-eyebrow">Sequence review</span>
+            )}
             <h3>{lastPayload?.weekly_plan
               ? activeWeeklyJob?.outline && !activeWeeklyJob.outlineApproved
                 ? 'Review your lesson sequence'
@@ -2443,7 +2446,11 @@ export default function LessonPlanner({
                     ? 'Writing detailed teacher-preparation notes grounded in your NaCCA indicator.'
                     : 'Preparing a teacher-facing GES lesson plan grounded in the selected curriculum indicator.'}
             </p>
-            {generateNotice ? (
+            {generateNotice && !(
+              activeWeeklyJob?.outline &&
+              !activeWeeklyJob.outlineApproved &&
+              generateNotice.startsWith('Review the AI lesson-count recommendation')
+            ) ? (
               <div
                 className="generating-inline-alert generating-inline-alert--notice"
                 role="status"
@@ -2492,8 +2499,21 @@ export default function LessonPlanner({
                   <div className="weekly-generation-results" aria-label="Weekly lesson generation progress">
                     {activeWeeklyJob.outlineApproved && <h4>Weekly lesson progress</h4>}
                     {activeWeeklyJob.outlineApproved && <p className="weekly-generation-disclaimer">Completed lessons are available to review now. This is a draft; it is not saved as a complete plan until all lessons are generated and validated.</p>}
-                    {!activeWeeklyJob.outlineApproved && (
+                    {!activeWeeklyJob.outlineApproved && (() => {
+                      const indicatorCodes = [...new Set(activeWeeklyJob.outline.lessons.flatMap((item) => (
+                        Array.isArray(item.official_indicators) && item.official_indicators.length
+                          ? item.official_indicators.map((ind) => ind.code)
+                          : (item.indicator_codes || [])
+                      )).filter(Boolean))];
+                      return (
                       <section className="weekly-recommendation" aria-label="Lesson sequence recommendation">
+                        {indicatorCodes.length > 0 && (
+                          <div className="weekly-recommendation-codes" aria-label="Curriculum indicators">
+                            {indicatorCodes.map((code) => (
+                              <span key={code} className="weekly-recommendation-code-pill">{code}</span>
+                            ))}
+                          </div>
+                        )}
                         <div className="weekly-recommendation-stat">
                           <strong>{activeWeeklyJob.outline.lessons.length}</strong>
                           <span>lessons recommended</span>
@@ -2514,7 +2534,8 @@ export default function LessonPlanner({
                           <p>{activeWeeklyJob.outline.sequence_rationale || 'The lesson count is based on the time needed to teach and assess the selected performance indicators.'}</p>
                         </details>
                       </section>
-                    )}
+                      );
+                    })()}
                     {!activeWeeklyJob.outlineApproved && <h4 className="weekly-proposed-heading"><span className="weekly-proposed-heading-title">Proposed lesson sequence</span><span className="weekly-proposed-count">{activeWeeklyJob.outline.lessons.length} {activeWeeklyJob.outline.lessons.length === 1 ? 'lesson' : 'lessons'}</span></h4>}
                     <ol className="weekly-generation-lesson-list">
                       {activeWeeklyJob.outline.lessons.map((outlineLesson, index) => {

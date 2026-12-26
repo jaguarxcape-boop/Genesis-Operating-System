@@ -48,17 +48,136 @@ _NACCA_CORE_COMPETENCY_LOOKUP = {
     for value in NACCA_CORE_COMPETENCIES
 }
 
+_NACCA_CODE_TO_COMPETENCY = {
+    'cp': 'Critical Thinking and Problem Solving (CP)',
+    'ci': 'Creativity and Innovation (CI)',
+    'cc': 'Communication and Collaboration (CC)',
+    'cg': 'Cultural Identity and Global Citizenship (CG)',
+    'pl': 'Personal Development and Leadership (PL)',
+    'dl': 'Digital Literacy (DL)',
+}
+
+_NACCA_LEADING_CODE_RE = re.compile(
+    r'^\s*(cp|ci|cc|cg|pl|dl|c1(?=\s*[.\d]))(?:\s*[.\d]+)?(?:\s*[:\-–.\u2013\u2014]|\s|$)',
+    re.IGNORECASE,
+)
+
+_NACCA_PAREN_CODE_RE = re.compile(r'\(\s*(cp|ci|cc|cg|pl|dl)\s*\)\s*$', re.IGNORECASE)
+
+
+def _match_nacca_core_competency(value):
+    raw = unicodedata.normalize('NFKC', str(value or '')).strip()
+    if not raw:
+        return None
+    direct = _NACCA_CORE_COMPETENCY_LOOKUP.get(_core_competency_key(raw))
+    if direct:
+        return direct
+    leading = _NACCA_LEADING_CODE_RE.match(raw)
+    if leading:
+        code = leading.group(1).lower()
+        if code == 'c1':
+            code = 'ci'
+        return _NACCA_CODE_TO_COMPETENCY.get(code)
+    paren = _NACCA_PAREN_CODE_RE.search(raw)
+    if paren:
+        return _NACCA_CODE_TO_COMPETENCY.get(paren.group(1).lower())
+    return None
+
 
 def normalise_nacca_core_competencies(values):
+    if isinstance(values, str):
+        values = [values]
     if not isinstance(values, (list, tuple, set)):
         return []
 
     normalised = []
     for value in values:
-        canonical = _NACCA_CORE_COMPETENCY_LOOKUP.get(_core_competency_key(value))
+        canonical = _match_nacca_core_competency(value)
         if canonical and canonical not in normalised:
             normalised.append(canonical)
     return normalised
+
+
+def infer_fallback_core_competencies(subject_name='', lesson_text=''):
+    """Last-resort deterministic guard strictly from the 6 official NaCCA competencies."""
+    subject = str(subject_name or '').strip().lower()
+    text = f"{subject} {str(lesson_text or '').strip().lower()}"
+
+    if any(token in subject for token in ('ghanaian language', 'english', 'french', 'arabic', 'language')):
+        return [
+            _NACCA_CODE_TO_COMPETENCY['cc'],
+            _NACCA_CODE_TO_COMPETENCY['cg'],
+        ]
+    if any(token in subject for token in ('computing', 'ict', 'information technology')):
+        return [
+            _NACCA_CODE_TO_COMPETENCY['dl'],
+            _NACCA_CODE_TO_COMPETENCY['cp'],
+        ]
+    if any(token in subject for token in ('creative arts', 'design', 'art', 'music')):
+        return [
+            _NACCA_CODE_TO_COMPETENCY['ci'],
+            _NACCA_CODE_TO_COMPETENCY['cg'],
+        ]
+    if any(token in subject for token in ('social studies', 'history', 'religious', 'rme', 'our world', 'owop', 'geography', 'government')):
+        return [
+            _NACCA_CODE_TO_COMPETENCY['cg'],
+            _NACCA_CODE_TO_COMPETENCY['cp'],
+        ]
+    if any(token in subject for token in ('mathematics', 'maths', 'science', 'physics', 'chemistry', 'biology', 'stem')):
+        return [
+            _NACCA_CODE_TO_COMPETENCY['cp'],
+            _NACCA_CODE_TO_COMPETENCY['cc'],
+        ]
+    if any(token in text for token in ('computer', 'digital', 'internet', 'spreadsheet', 'software')):
+        return [
+            _NACCA_CODE_TO_COMPETENCY['dl'],
+            _NACCA_CODE_TO_COMPETENCY['cp'],
+        ]
+    return [
+        _NACCA_CODE_TO_COMPETENCY['cp'],
+        _NACCA_CODE_TO_COMPETENCY['cc'],
+    ]
+
+
+def resolve_lesson_core_competencies(
+    ai_lesson_competencies=None,
+    phase2_steps=None,
+    db_indicator_competencies=None,
+    *,
+    subject_name='',
+    lesson_text='',
+    max_items=4,
+):
+    """Merge AI choices, Phase 2 applied competencies, and normalized DB entries.
+
+    Guarantees a non-empty list containing only exact ``NACCA_CORE_COMPETENCIES`` items.
+    """
+    resolved = []
+
+    def _add(items):
+        for canonical in normalise_nacca_core_competencies(items):
+            if canonical not in resolved:
+                resolved.append(canonical)
+                if len(resolved) >= max_items:
+                    return True
+        return False
+
+    if _add(ai_lesson_competencies):
+        return resolved
+
+    if isinstance(phase2_steps, list):
+        for step in phase2_steps:
+            if isinstance(step, dict):
+                if _add(step.get('core_competencies_applied')):
+                    return resolved
+
+    if _add(db_indicator_competencies):
+        return resolved
+
+    if not resolved:
+        _add(infer_fallback_core_competencies(subject_name, lesson_text))
+
+    return resolved
 
 
 def enforce_nacca_core_competencies(value):

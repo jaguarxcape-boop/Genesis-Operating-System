@@ -1,5 +1,6 @@
 import React from 'react';
 import { BoardNote, EditableBlock, EditableDuration, EditableList } from './components/PlanDocumentControls';
+import ApaReferenceText from './components/ApaReferenceText';
 import { formatSheetDate, toList, toTextList } from './planViewUtils';
 
 const DEFAULT_ACTIVITY_COLUMN_WIDTHS = [12, 29, 39, 20];
@@ -232,7 +233,15 @@ function LessonDetails({ lesson, index, total, lessonPath, editor, metadata, ove
   const indicators = (lesson.indicator_codes || []).map((code) => indicatorMap.get(code)).filter(Boolean);
   const standards = (metadata.content_standards || []).filter((standard) =>
     indicators.some((indicator) => indicator.content_standard_code === standard.code));
-  const competencies = [...new Set(rows.flatMap(({ phase }) => toTextList(phase.core_competencies_applied)))];
+  const competencies = (() => {
+    const direct = toTextList(lesson.core_competencies);
+    if (direct.length) return direct;
+    const fromPhases = [...new Set(rows.flatMap(({ phase }) => toTextList(phase.core_competencies_applied)))];
+    if (fromPhases.length) return fromPhases;
+    const fromOverview = toTextList(overview?.core_competencies);
+    if (fromOverview.length) return fromOverview;
+    return toTextList(metadata?.core_competencies);
+  })();
   const scheduledDate = scheduledDateFor(metadata.date_range?.end, lesson.weekday);
 
   return (
@@ -275,6 +284,36 @@ function LessonDetails({ lesson, index, total, lessonPath, editor, metadata, ove
           {competencies.length > 0 && (
             <tr><th>Core competencies</th><td colSpan="5">{competencies.join(', ')}</td></tr>
           )}
+          {Array.isArray(lesson.indicator_coverage) && lesson.indicator_coverage.length > 0 && (
+            <tr>
+              <th>Performance indicator coverage</th>
+              <td colSpan="5">
+                <ul className="weekly-learner-plain-list">
+                  {lesson.indicator_coverage.map((item, coverageIndex) => (
+                    <li key={`${item.indicator_code}-${coverageIndex}`}>
+                      <strong>{item.indicator_code}:</strong> {item.performance_indicator}
+                      {' '}Teaching: Main activity {item.teaching_activity_index}.
+                      {' '}Assessment: {item.assessment_evidence}
+                      {item.source_evidence?.length > 0 && (
+                        <> {' '}Source: {item.source_evidence.map((source) => `${source.source_file} (${source.planned_use})`).join('; ')}. {item.source_application}</>
+                      )}
+                      {!item.source_evidence?.length && item.source_note && <> {' '}Source review: {item.source_note}</>}
+                    </li>
+                  ))}
+                </ul>
+              </td>
+            </tr>
+          )}
+          <tr>
+            <th>References</th>
+            <td colSpan="5">
+              <ApaReferenceText
+                referenceApa={lesson.reference_apa || metadata.reference_apa}
+                fallbackText={lesson.reference || metadata.reference || ''}
+                meta={metadata}
+              />
+            </td>
+          </tr>
         </tbody>
       </table>
       </div>

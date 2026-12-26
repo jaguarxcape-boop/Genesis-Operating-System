@@ -59,6 +59,33 @@ export const PRINT_SVG_STYLE = `
   .qv-bar-group-2 { fill: #d1d5db; stroke: #111827; stroke-width: 1; }
   .qv-bar-group-3 { fill: #9ca3af; stroke: #111827; stroke-width: 1; }
   .qv-bar-value { font-size: 10px; font-weight: 600; fill: #111827; }
+  .qv-arrow-head { fill: #111827; }
+  .qv-wire { stroke: #111827; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+  .qv-component-mask { fill: #ffffff; stroke: none; }
+  .qv-component-fill { fill: #ffffff; stroke: #111827; stroke-width: 2; }
+  .qv-stage-box { fill: #f3f4f6; stroke: #111827; stroke-width: 1.75; }
+  .qv-electron { fill: #111827; stroke: #ffffff; stroke-width: 1; }
+  .qv-electron-cross { stroke: #111827; stroke-width: 2; stroke-linecap: round; }
+  .qv-nucleus { fill: #d1d5db; }
+  .qv-sun { fill: #e5e7eb; stroke: #111827; stroke-width: 1.5; }
+  .qv-shadow-umbra { fill: #9ca3af; stroke: none; }
+  .qv-shadow-penumbra { fill: #e5e7eb; stroke: none; }
+  .qv-medium-dense { fill: #f3f4f6; stroke: none; }
+  .qv-magnet-n { fill: #d1d5db; }
+  .qv-magnet-s { fill: #f3f4f6; }
+  .qv-space-bg { fill: #ffffff !important; stroke: #111827; stroke-width: 1; }
+  .qv-space-star, .qv-space-glow { display: none; }
+  .qv-space-label { fill: #111827 !important; }
+  .qv-orbit-arc { stroke: #6b7280; stroke-width: 1.2; stroke-dasharray: 4 4; fill: none; }
+  .qv-leader-line { stroke: #111827; stroke-width: 1.3; fill: none; }
+  .qv-leader-line--hl { stroke: #111827; stroke-width: 2; fill: none; }
+  .qv-pin-dot, .qv-pin-dot--hl { fill: #111827; stroke: #ffffff; stroke-width: 1.2; }
+  .qv-callout-box { fill: #ffffff; stroke: #111827; stroke-width: 1.1; }
+  .qv-callout-box--hl { fill: #f3f4f6; stroke: #111827; stroke-width: 2; }
+  .qv-bio-leaf, .qv-bio-organ, .qv-bio-tissue { fill: #e5e7eb; stroke: #111827; stroke-width: 1.6; }
+  .qv-lab-glass { fill: #ffffff; stroke: #111827; stroke-width: 1.8; }
+  .qv-lab-liquid { fill: #e5e7eb; stroke: none; }
+  .qv-lab-flame { fill: #d1d5db; stroke: #111827; stroke-width: 1.2; }
 `;
 
 async function renderSvgVisualToPngBytes(visual) {
@@ -121,7 +148,12 @@ async function renderSvgVisualToPngBytes(visual) {
 function buildVisualCaptions(visual) {
   const titleParagraphs = [];
   const footerParagraphs = [];
-  const titledTypes = new Set(['function_graph', 'coordinate_graph', 'line_graph', 'venn_diagram', 'bar_chart']);
+  const titledTypes = new Set([
+    'function_graph', 'coordinate_graph', 'line_graph', 'venn_diagram', 'bar_chart',
+    'cycle_diagram', 'circuit_diagram', 'force_diagram', 'solar_system_diagram',
+    'optics_ray_diagram', 'food_web_pyramid', 'atom_bohr_diagram', 'particle_model',
+    'labeled_diagram',
+  ]);
 
   if (titledTypes.has(visual.type) && visual.title) {
     titleParagraphs.push(
@@ -340,7 +372,7 @@ async function visualParagraphs(visual) {
   return [
     ...titleParagraphs,
     new Paragraph({
-      text: `[Diagram: ${visual.type.replace('_', ' ')}]`,
+      text: `[Diagram: ${visual.type.replace(/_/g, ' ')}]`,
       indent: { left: 360 },
       spacing: { after: 80 },
     }),

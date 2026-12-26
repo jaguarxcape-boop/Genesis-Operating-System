@@ -262,10 +262,22 @@ function PerformanceIndicatorItemInput({
 }) {
   const [localValue, setLocalValue] = useState(value);
   const timerRef = useRef(null);
+  const textareaRef = useRef(null);
+
+  const adjustHeight = useCallback(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight}px`;
+  }, []);
 
   useEffect(() => {
     setLocalValue(value);
   }, [value]);
+
+  useEffect(() => {
+    adjustHeight();
+  }, [localValue, adjustHeight]);
 
   useEffect(() => () => {
     if (timerRef.current) window.clearTimeout(timerRef.current);
@@ -280,15 +292,21 @@ function PerformanceIndicatorItemInput({
 
   return (
     <>
-      <input
-        type="text"
+      <textarea
+        rows={2}
         className={`pi-item-input${isReviewTarget ? ' pi-item-input--review-target' : ''}`}
         value={localValue}
         onChange={(e) => {
-          const nextVal = e.target.value;
+          const nextVal = e.target.value.replace(/[\r\n]+/g, ' ');
           setLocalValue(nextVal);
           if (isReviewTarget) onClearReviewSetupTarget?.();
           scheduleCommit(nextVal);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            e.currentTarget.blur();
+          }
         }}
         onBlur={() => {
           if (timerRef.current) {
@@ -301,7 +319,10 @@ function PerformanceIndicatorItemInput({
         }}
         placeholder="e.g. Learners can..."
         aria-label={`Performance indicator ${index + 1} for ${indicatorCode}`}
-        ref={inputRefCallback}
+        ref={(el) => {
+          textareaRef.current = el;
+          inputRefCallback?.(el);
+        }}
       />
       {isReviewTarget && reviewMessage && (
         <p className="pi-review-target-message" role="alert">{reviewMessage}</p>
@@ -1665,6 +1686,7 @@ export default function CurriculumSelector({
     setPerformanceIndicatorErrorAction(null);
     setShowMissingPerformanceIndicatorError(false);
     setEditingIndicatorCode('');
+    setActiveStandardCode('');
     setSavedEditorIndicatorCode('');
     goToStep(5);
   }, [getIndicatorPiList, goToStep, setIndicatorPiList]);

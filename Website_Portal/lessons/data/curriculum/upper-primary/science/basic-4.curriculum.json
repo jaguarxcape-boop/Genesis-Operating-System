@@ -146,10 +146,12 @@
                   "projects": [
                     "Separation of a mixture of immiscible liquids: Learners investigate to separate a mixture of immiscible liquids such as cooking oil and water."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "labeled_diagram:separating_funnel"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 3: separating_funnel] Separating liquid-liquid mixtures (immiscible oil/water in separating funnel or distillation)."
+                  "diagram_note": "Separating liquid-liquid mixtures (immiscible oil/water in separating funnel or distillation)."
                 }
               ]
             }
@@ -187,10 +189,13 @@
                   "projects": [
                     "Life Cycle of a Maize Plant: Learners investigate the life cycle of a maize plant and report on their findings."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "cycle_diagram",
+                    "sequence"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 2: cycle_diagram] Cyclic movements in the environment (day/night, seasons, circular cycles)."
+                  "diagram_note": "Cyclic movements in the environment (day/night, seasons, circular cycles)."
                 }
               ]
             },
@@ -237,10 +242,13 @@
                   ],
                   "nb_alerts": [],
                   "projects": [],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "cycle_diagram",
+                    "sequence"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 2: cycle_diagram] Evapotranspiration pathway (soil + plant leaves -> vapour -> atmosphere)."
+                  "diagram_note": "Evapotranspiration pathway (soil + plant leaves -> vapour -> atmosphere)."
                 }
               ]
             },
@@ -297,10 +305,12 @@
                   ],
                   "nb_alerts": [],
                   "projects": [],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "labeled_diagram:plant_basic"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 3: plant_basic] Observe, identify and give functions of the parts of a plant — standard labelled diagram."
+                  "diagram_note": "Observe, identify and give functions of the parts of a plant — standard labelled diagram."
                 },
                 {
                   "code": "B4.2.2.1.2",
@@ -320,10 +330,13 @@
                     "Report should include diagrams of each stage of germination."
                   ],
                   "projects": [],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "labeled_diagram:seed_germination",
+                    "sequence"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 3: seed_germination] Common seeds and germination stages (seed coat, cotyledon, radicle, plumule)."
+                  "diagram_note": "Common seeds and germination stages (seed coat, cotyledon, radicle, plumule)."
                 }
               ]
             }
@@ -361,10 +374,12 @@
                   ],
                   "nb_alerts": [],
                   "projects": [],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "labeled_diagram:digestive_system"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 3: digestive_system] Organs of the human digestive system and functions — classic labelled anatomy diagram."
+                  "diagram_note": "Organs of the human digestive system and functions — classic labelled anatomy diagram."
                 }
               ]
             }
@@ -398,10 +413,12 @@
                   "projects": [
                     "Learners mould stars, planets and satellites in the solar system."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "solar_system_diagram"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 2: solar_system_diagram] Sun at the centre of the solar system with orbiting planets."
+                  "diagram_note": "Sun at the centre of the solar system with orbiting planets."
                 }
               ]
             }
@@ -566,10 +583,12 @@
                   ],
                   "nb_alerts": [],
                   "projects": [],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "circuit_diagram"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 2: circuit_diagram] Basic components of electronic circuits (cell, switch, bulb/LED, wire)."
+                  "diagram_note": "Basic components of electronic circuits (cell, switch, bulb/LED, wire)."
                 }
               ]
             }
@@ -599,10 +618,12 @@
                   ],
                   "nb_alerts": [],
                   "projects": [],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "force_diagram"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 2: force_diagram] Elastic (stretching) vs compressional (pushing) force arrows on springs/bands."
+                  "diagram_note": "Elastic (stretching) vs compressional (pushing) force arrows on springs/bands."
                 }
               ]
             }

@@ -940,6 +940,15 @@ SCIENCE_DIAGRAM_TYPE_CHOICES = [
     'line_graph',
     'pie_chart',
     'number_line',
+    'cycle_diagram',
+    'circuit_diagram',
+    'force_diagram',
+    'solar_system_diagram',
+    'optics_ray_diagram',
+    'food_web_pyramid',
+    'atom_bohr_diagram',
+    'particle_model',
+    'labeled_diagram',
 ]
 
 

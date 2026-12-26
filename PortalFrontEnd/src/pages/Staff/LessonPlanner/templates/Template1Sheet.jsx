@@ -5,6 +5,8 @@ import { formatSheetDate, getConfiguredLessonDuration, normaliseKeyWords, toList
 import { noteToPlainText, richHtmlToPlainText } from '../richText';
 import CoverageRetryGuidance from './CoverageRetryGuidance';
 import { EditableBlock, EditableDate } from '../components/PlanDocumentControls';
+import ApaReferenceText from '../components/ApaReferenceText';
+import { resolvePhase2Competencies } from '../components/apaReferenceUtils';
 
 const unique = (values) => {
   const seen = new Set();
@@ -100,9 +102,11 @@ function resolveLessonIndicators(lesson, meta) {
   return [meta.indicator_code, meta.indicator_description].filter(Boolean).join(' - ');
 }
 
-function resolveLessonCompetencies(lesson, meta, overview) {
+function resolveLessonCompetencies(lesson, meta, overview, mainActivities = []) {
   const direct = toList(lesson.core_competencies);
   if (direct.length) return direct;
+  const fromPhase2 = resolvePhase2Competencies(lesson, { phase_2_main_activities: mainActivities });
+  if (fromPhase2.length) return fromPhase2;
   const codes = Array.isArray(lesson.indicator_codes) ? lesson.indicator_codes : [];
   if (codes.length && Array.isArray(meta.indicators)) {
     const matched = unique(
@@ -208,7 +212,6 @@ export default function Template1Sheet({
     !richHtmlToPlainText(editor?.value ? editor.value('lesson_overview.week', String(overview.week || '')) : String(overview.week || '')).trim() ||
     !richHtmlToPlainText(editor?.value ? editor.value('lesson_overview.date_range_start', meta.date_range?.start || '') : meta.date_range?.start || '').trim() ||
     !richHtmlToPlainText(editor?.value ? editor.value('lesson_overview.date_range_end', meta.date_range?.end || '') : meta.date_range?.end || '').trim();
-  const reference = meta.reference || [meta.curriculum || 'NaCCA 2019 Curriculum', meta.subject, meta.level].filter(Boolean).join(' - ');
 
   return (
     <div
@@ -229,7 +232,7 @@ export default function Template1Sheet({
         </div>
       )}
       <div className="template-1-header">
-        <p className="template-1-term">
+        <div className="template-1-term">
           <EditableBlock
             editor={editor}
             path="lesson_overview.term"
@@ -237,7 +240,7 @@ export default function Template1Sheet({
             label="Academic term"
             paragraphClass="template-1-term"
           />
-        </p>
+        </div>
         <h1 className="template-1-title">WEEKLY LESSON PLAN - {levelCode(meta.level)}</h1>
         <div className="template-1-week">
           <span>WEEK</span>
@@ -262,7 +265,7 @@ export default function Template1Sheet({
         const noteFallback = lesson.notes ? noteToPlainText(lesson.notes) : '';
         const lessonStandards = resolveLessonStandards(lesson.raw, meta);
         const lessonIndicators = resolveLessonIndicators(lesson.raw, meta);
-        const lessonCompetencies = resolveLessonCompetencies(lesson.raw, meta, overview);
+        const lessonCompetencies = resolveLessonCompetencies(lesson.raw, meta, overview, lesson.main);
         const lessonPerformanceIndicators = resolveLessonPerformanceIndicators(
           lesson.raw,
           lesson.basePath,
@@ -270,9 +273,6 @@ export default function Template1Sheet({
           editor,
           isSingleLesson,
         );
-        const lessonIndicatorCoverage = Array.isArray(lesson.raw.indicator_coverage)
-          ? lesson.raw.indicator_coverage
-          : [];
         const lessonKeywords = resolveLessonKeywords(lesson.raw, overview, isSingleLesson);
         const lessonResourcePath = lesson.basePath
           ? `${lesson.basePath}.teaching_learning_materials`
@@ -408,28 +408,15 @@ export default function Template1Sheet({
                       ) : <span> — </span>}
                     </td>
                   </tr>
-                  {weeklyPlanMode && lessonIndicatorCoverage.length > 0 && (
-                    <tr className="template-1-meta-row">
-                      <td colSpan={6} data-docx-fill="FBE4D5">
-                        <b>Performance Indicator Coverage:</b>
-                        <ul className="clean-list">
-                          {lessonIndicatorCoverage.map((item, coverageIndex) => (
-                            <li key={`${item.indicator_code}-${coverageIndex}`}>
-                              <b>{item.indicator_code}:</b> {richHtmlToPlainText(String(item.performance_indicator || ''))}
-                              {' '}Teaching: Main activity {item.teaching_activity_index}.
-                              {' '}Assessment: {richHtmlToPlainText(String(item.assessment_evidence || ''))}
-                              {item.source_evidence?.length > 0 && (
-                                <> {' '}Source: {item.source_evidence.map((source) => `${source.source_file} (${source.planned_use})`).join('; ')}. {richHtmlToPlainText(String(item.source_application || ''))}</>
-                              )}
-                              {!item.source_evidence?.length && item.source_note && <> {' '}Source review: {richHtmlToPlainText(String(item.source_note))}</>}
-                            </li>
-                          ))}
-                        </ul>
-                      </td>
-                    </tr>
-                  )}
                   <tr className="template-1-meta-row">
-                    <td colSpan={6} data-docx-fill="FBE4D5"><b>References:</b> {reference}</td>
+                    <td colSpan={6} data-docx-fill="FBE4D5">
+                      <b>References:</b>{' '}
+                      <ApaReferenceText
+                        referenceApa={lesson.raw.reference_apa || meta.reference_apa}
+                        fallbackText={lesson.raw.reference || meta.reference || ''}
+                        meta={meta}
+                      />
+                    </td>
                   </tr>
                   <tr className="template-1-meta-row">
                     <td colSpan={6} data-docx-fill="FBE4D5"><b>Keywords:</b> {lessonKeywords || '—'}</td>

@@ -36,10 +36,12 @@
                   ],
                   "nb_alerts": [],
                   "projects": [],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "labeled_diagram:root_systems"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 3: root_systems] Classifying plants by root system (taproot vs fibrous root illustration)."
+                  "diagram_note": "Classifying plants by root system (taproot vs fibrous root illustration)."
                 }
               ]
             }
@@ -189,10 +191,13 @@
                   ],
                   "nb_alerts": [],
                   "projects": [],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "cycle_diagram",
+                    "sequence"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 2: cycle_diagram] How rain falls from clouds (evaporation -> condensation -> precipitation)."
+                  "diagram_note": "How rain falls from clouds (evaporation -> condensation -> precipitation)."
                 }
               ]
             },
@@ -263,10 +268,12 @@
                   ],
                   "nb_alerts": [],
                   "projects": [],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "labeled_diagram:candle_jar_experiment"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 3: candle_jar_experiment] Classic inverted jar over burning candle experiment showing air supports burning."
+                  "diagram_note": "Classic inverted jar over burning candle experiment showing air supports burning."
                 }
               ]
             }
@@ -317,10 +324,13 @@
                   ],
                   "nb_alerts": [],
                   "projects": [],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "cycle_diagram",
+                    "sequence"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 2: cycle_diagram] Life cycle of okra/maize plant (seed -> seedling -> flowering -> fruiting)."
+                  "diagram_note": "Life cycle of okra/maize plant (seed -> seedling -> flowering -> fruiting)."
                 }
               ]
             }
@@ -360,10 +370,12 @@
                     "The lesson should mainly focus on the kidneys, lungs, skin, and their excretory products."
                   ],
                   "projects": [],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "labeled_diagram:excretory_system"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 3: excretory_system] Organs in human excretory system (kidneys, ureters, bladder, urethra)."
+                  "diagram_note": "Organs in human excretory system (kidneys, ureters, bladder, urethra)."
                 }
               ]
             }

@@ -6,7 +6,7 @@ Generate ONLY visual/data-based Science multiple-choice questions using the allo
 NON-NEGOTIABLE RULES:
 1. EVERY single question in the "questions" array MUST include a valid `"visual"` JSON object. The `"visual"` field is a REQUIRED 6th key — never optional, never `null`, and never omitted.
 2. Do NOT generate text-only questions. Frame every question so the learner must read, interpret, classify, compare, or deduce from the attached `"visual"` table, sequence, chart, graph, or scale.
-3. Do NOT fall back to "self-contained text questions without a visual". If an idea requires a freehand anatomical drawing or circuit schematic not in the allowed schemas, pivot to a valid question on the same indicator using one of the allowed visual schemas (e.g., `table`, `sequence`, `bar_chart`, `line_graph`, `pie_chart`, `number_line`).
+3. Do NOT fall back to "self-contained text questions without a visual". Use the exact allowed Science visual schemas provided in the prompt (Phase 1 data/process visuals: `table`, `sequence`, `bar_chart`, `line_graph`, `pie_chart`, `number_line`; Phase 2 parametric SVG diagrams: `cycle_diagram`, `circuit_diagram`, `force_diagram`, `solar_system_diagram`, `optics_ray_diagram`, `food_web_pyramid`, `atom_bohr_diagram`, `particle_model`; Phase 3 curated labeled diagrams: `labeled_diagram`).
 4. Every `"visual"` object MUST include `"version": 1` (integer) and a valid `"type"` matching the exact schema provided in the user prompt.
 5. Never output raw SVG, HTML, markdown image tags, image URLs, or unsupported visual types.
 6. Provide exactly four distinct, plausible options (`"A"`, `"B"`, `"C"`, `"D"`) from the same category with exactly ONE unquestionably correct answer. Derive distractors from realistic learner misconceptions. Do not use "All of the above" or "None of the above".
@@ -115,5 +115,85 @@ Example 4 (`bar_chart` — soil water retention experiment):
       {"label": "Loamy", "value": 55},
       {"label": "Clayey", "value": 85}
     ]
+  }
+}
+
+Example 5 (`circuit_diagram` — forward/reverse bias LED circuit):
+{
+  "question_text": "Study the circuit diagram shown. Which statement BEST explains whether the LED will light up?",
+  "options": {
+    "A": "It lights up because the diode is forward biased",
+    "B": "It stays off because the diode is reverse biased",
+    "C": "It stays off because the switch is open",
+    "D": "It stays off because there is no resistor"
+  },
+  "correct_answer": "B",
+  "explanation": "The diode is connected in reverse bias, so it blocks conventional current from flowing through the LED.",
+  "difficulty": "core",
+  "visual": {
+    "version": 1,
+    "type": "circuit_diagram",
+    "title": "Diode Bias Test Circuit",
+    "topology": "series",
+    "voltage": "6V",
+    "show_current_arrow": true,
+    "components": [
+      {"kind": "battery", "label": "6V"},
+      {"kind": "switch_closed", "label": "S"},
+      {"kind": "resistor", "label": "R"},
+      {"kind": "led", "label": "LED", "direction": "reverse"}
+    ]
+  }
+}
+
+Example 6 (`optics_ray_diagram` — solar eclipse):
+{
+  "question_text": "In the alignment shown in the diagram, which celestial body blocks sunlight from reaching part of Earth?",
+  "options": {
+    "A": "Earth",
+    "B": "Moon",
+    "C": "Mars",
+    "D": "Sun"
+  },
+  "correct_answer": "B",
+  "explanation": "During a solar eclipse, the Moon passes directly between the Sun and Earth, casting its shadow on Earth.",
+  "difficulty": "core",
+  "visual": {
+    "version": 1,
+    "type": "optics_ray_diagram",
+    "variant": "eclipse",
+    "title": "Eclipse Alignment",
+    "eclipse_type": "solar",
+    "sun_label": "Sun",
+    "middle_label": "?",
+    "far_label": "Earth",
+    "shadow_label": "Umbra"
+  }
+}
+
+Example 7 (`labeled_diagram` — curated plant cell with dynamic callout pins):
+{
+  "question_text": "Study the diagram of a plant cell. Which organelle is labeled '?' and is responsible for photosynthesis?",
+  "options": {
+    "A": "Nucleus",
+    "B": "Chloroplast",
+    "C": "Cell wall",
+    "D": "Large central vacuole"
+  },
+  "correct_answer": "B",
+  "explanation": "Chloroplasts contain chlorophyll, which absorbs sunlight to make food through photosynthesis.",
+  "difficulty": "core",
+  "visual": {
+    "version": 1,
+    "type": "labeled_diagram",
+    "template": "plant_cell",
+    "title": "Structure of a Plant Cell",
+    "labels": {
+      "A": "Cell wall",
+      "C": "?",
+      "D": "Nucleus",
+      "E": "Large central vacuole"
+    },
+    "highlight": "C"
   }
 }

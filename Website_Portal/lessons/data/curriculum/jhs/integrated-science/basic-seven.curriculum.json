@@ -27,10 +27,13 @@
                     "Discuss the differences among liquids, solids and gases.",
                     "Give examples of solids, liquids and gases that can be identified from your environment"
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "particle_model",
+                    "table"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 2: particle_model] Solids, liquids, gases — particle arrangement model + properties table."
+                  "diagram_note": "Solids, liquids, gases — particle arrangement model + properties table."
                 },
                 {
                   "code": "B7.1.1.1.2",
@@ -116,10 +119,12 @@
                     "Draw and label an animal cell.",
                     "Develop a model to represent an animal cell."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "labeled_diagram:animal_cell"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 3: animal_cell] Structure and function of animal cell organelles — BECE exam staple."
+                  "diagram_note": "Structure and function of animal cell organelles — BECE exam staple."
                 },
                 {
                   "code": "B7.1.2.1.2",
@@ -134,10 +139,12 @@
                     "Draw and label a plant cell.",
                     "Develop a model to represent a plant cell."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "labeled_diagram:plant_cell"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 3: plant_cell] Functions of each organelle in a plant cell — BECE exam staple."
+                  "diagram_note": "Functions of each organelle in a plant cell — BECE exam staple."
                 }
               ]
             }
@@ -169,10 +176,13 @@
                     "Draw a flow chart or diagram to show the order of the stages water cycle and how they are linked to each other.",
                     "Explain why the water cycle is a repeated pattern in nature by searching the internet, books, journals, TV news, radio news and any other sources."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "cycle_diagram",
+                    "sequence"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 2: cycle_diagram] Water cycle as a repeated pattern in nature."
+                  "diagram_note": "Water cycle as a repeated pattern in nature."
                 },
                 {
                   "code": "B7.2.1.1.2",
@@ -217,10 +227,13 @@
                     "Draw each stage of the life cycle of the housefly and use arrows link the stages to make the cycle complete.",
                     "Write notes on each of the stages of the housefly."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "cycle_diagram",
+                    "sequence"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 2: cycle_diagram] Life cycle of the housefly (complete metamorphosis: Egg -> Larva -> Pupa -> Adult)."
+                  "diagram_note": "Life cycle of the housefly (complete metamorphosis: Egg -> Larva -> Pupa -> Adult)."
                 },
                 {
                   "code": "B7.2.2.1.2",
@@ -411,10 +424,13 @@
                     "Research and describe what happens to food e.g. a piece of boiled yam / cassava / plantain / cocoyam / bread, egg, meat, orange, palm and many others when it gets into the mouth, stomach, large and small intestines.",
                     "Draw and label the digestive system of humans."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "labeled_diagram:digestive_system",
+                    "sequence"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 3: digestive_system] Stages of digestion along the human alimentary canal — BECE staple."
+                  "diagram_note": "Stages of digestion along the human alimentary canal — BECE staple."
                 },
                 {
                   "code": "B7.3.1.1.3",
@@ -457,10 +473,13 @@
                     "Describe the galaxy, milky way, and elliptical shape of the paths movement of the inner planets.",
                     "Design and construct a model of the solar system."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "solar_system_diagram",
+                    "table"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 2: solar_system_diagram] Inner planets (Mercury, Venus, Earth, Mars) orbital order & properties table."
+                  "diagram_note": "Inner planets (Mercury, Venus, Earth, Mars) orbital order & properties table."
                 },
                 {
                   "code": "B7.3.2.1.2",
@@ -502,10 +521,13 @@
                     "Differentiate among organisms in the different ecosystems mentioned in Exemplar 2.",
                     "Explain how the components of the different ecosystems affect another."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "food_web_pyramid",
+                    "sequence"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 2: food_web_pyramid] Ecosystem components and feeding/energy interactions."
+                  "diagram_note": "Ecosystem components and feeding/energy interactions."
                 }
               ]
             }
@@ -621,10 +643,12 @@
                     "Explain how heat is transferred through different media (gas, plastic, metal, liquid).",
                     "Carry out an activity to show how heat is transferred through different media."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "labeled_diagram:heat_transfer"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 3: heat_transfer] Heat transfer via conduction, convection currents, and radiation."
+                  "diagram_note": "Heat transfer via conduction, convection currents, and radiation."
                 }
               ]
             },
@@ -642,10 +666,12 @@
                     "Perform experiments to show that light travels in a straight line and can be reflected and refracted and produce reports, posters diagrams.",
                     "Perform an experiment to show dispersion of light into colours."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "optics_ray_diagram"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 2: optics_ray_diagram] Rectilinear propagation of light (3 aligned pinholes & candle ray diagram)."
+                  "diagram_note": "Rectilinear propagation of light (3 aligned pinholes & candle ray diagram)."
                 }
               ]
             }
@@ -703,10 +729,12 @@
                   "exemplars": [
                     "Examine electronic components such as types of LEDs, P - N Junction diodes, colour code resistors and capacitors, and arrange them in an electronic circuit."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "circuit_diagram"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 2: circuit_diagram] Assembling basic electronic components in a circuit — BECE staple."
+                  "diagram_note": "Assembling basic electronic components in a circuit — BECE staple."
                 },
                 {
                   "code": "B7.4.2.2.2",
@@ -720,10 +748,12 @@
                     "Identify the Positive (P) region and Negative (N) region of the P junction diode and construct a simple electronic circuit comprising 3V battery made of two dry cells in series with a switch and an",
                     "Explain what happens when the switch in an electronic circuit is closed and when it is opened."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "circuit_diagram"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 2: circuit_diagram] Function & interdependence of circuit components."
+                  "diagram_note": "Function & interdependence of circuit components."
                 },
                 {
                   "code": "B7.4.2.2.3",
@@ -736,10 +766,12 @@
                     "Discuss the roles and the significance of the following electronic components in a circuit and how they affect each other: i. LED, ii. Resistor, iii. Diode, and iv. Inductor.",
                     "Explain changes in brightness in an LED in relation to addition of resistors, diodes, and inductors in an electronic circuit"
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "circuit_diagram"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 2: circuit_diagram] Identifying resistor, diode, inductor symbols & role in electronic circuit."
+                  "diagram_note": "Identifying resistor, diode, inductor symbols & role in electronic circuit."
                 }
               ]
             }
@@ -821,10 +853,12 @@
                     "Explain inertia as a tendency of a body to resist motion.",
                     "Demonstrate how unbalanced forces cause motion."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "force_diagram"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 2: force_diagram] Unbalanced forces acting on an object (opposing force arrows & net force)."
+                  "diagram_note": "Unbalanced forces acting on an object (opposing force arrows & net force)."
                 },
                 {
                   "code": "B7.4.4.1.2",
@@ -870,10 +904,12 @@
                     "Demonstrate the characteristics (Repulsive, attractive, and orientation N - S direction) of a magnet.",
                     "Discuss the uses of magnet in everyday life."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "force_diagram"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 2: force_diagram] Magnet poles (N-S attraction/repulsion) and magnetic field lines."
+                  "diagram_note": "Magnet poles (N-S attraction/repulsion) and magnetic field lines."
                 }
               ]
             },
@@ -905,10 +941,12 @@
                     "Name the types of levers and explain their general functions.",
                     "Classify levers into first, second and third classes and demonstrate how the principals involved in each class make work easier in everyday life."
                   ],
-                  "needs_diagram": false,
-                  "diagram_types": [],
+                  "needs_diagram": true,
+                  "diagram_types": [
+                    "force_diagram"
+                  ],
                   "allow_diagram_labels": true,
-                  "diagram_note": "[Phase 2: force_diagram] 1st, 2nd, and 3rd class levers (Fulcrum, Load, Effort positions) — BECE staple."
+                  "diagram_note": "1st, 2nd, and 3rd class levers (Fulcrum, Load, Effort positions) — BECE staple."
                 },
                 {
                   "code": "B7.4.4.2.3",

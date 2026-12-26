@@ -15,7 +15,7 @@ assessment on it. Do not use exemplars to replace or expand that target. If no
 teacher indicator is present, derive the lesson outcome from the relevant
 official exemplar when available.
 
-Return ONLY a valid JSON object matching this schema:
+[[PHASE_LANGUAGE_REQUIREMENT]]Return ONLY a valid JSON object matching this schema:
 {
   "curriculum_metadata": {
     "subject": "[[SUBJECT_NAME]]",
@@ -41,6 +41,9 @@ Return ONLY a valid JSON object matching this schema:
     "performance_indicators": [
       "specific performance indicator achieved by learners by the end of THIS lesson ([[LESSON_LABEL]]) — required, 1-2 items maximum, must be fully taught in Phase 2"
     ],
+    "core_competencies": [
+      "1 to 3 exact official NaCCA Core Competencies selected for this lesson — REQUIRED, never empty, use only the 6 allowlist names"
+    ],
     "teaching_learning_materials": [
       "list of materials/resources needed for the lesson"
     ],
@@ -61,7 +64,7 @@ Return ONLY a valid JSON object matching this schema:
         "duration": "whole-minute estimate as 'X mins' for [[CLASS_SIZE]] learners to actually complete this step — REQUIRED, do not omit",
         "teacher_activities": "detailed teacher instructions teaching the approved performance indicator, or the relevant NaCCA exemplar when no teacher indicator was supplied",
         "learner_activities": "hands-on learner actions",
-        "core_competencies_applied": ["competency 1", "competency 2"]
+        "core_competencies_applied": ["exact official NaCCA competency name from allowlist"]
       },
       {
         "step": "Step 2",
@@ -69,7 +72,7 @@ Return ONLY a valid JSON object matching this schema:
         "duration": "whole-minute estimate as 'X mins'",
         "teacher_activities": "further step instructions",
         "learner_activities": "learner group work or experiment",
-        "core_competencies_applied": ["competency 1"]
+        "core_competencies_applied": ["exact official NaCCA competency name from allowlist"]
       }
     ],
     "class_exercises": [
@@ -92,6 +95,7 @@ Return ONLY a valid JSON object matching this schema:
       "focus": "the learning focus for this session, distinct from the other days",
       "duration": "[[DURATION_MINUTES]] mins",
       "performance_indicators": ["what learners will demonstrate by the end of this session"],
+      "core_competencies": ["1 to 3 exact official NaCCA Core Competencies selected for this session — REQUIRED, never empty"],
       "teaching_learning_materials": ["materials needed for this session"],
       "phases": {
         "phase_1_starter": {
@@ -106,7 +110,7 @@ Return ONLY a valid JSON object matching this schema:
             "duration": "whole-minute estimate as 'X mins'",
             "teacher_activities": "detailed, practical teacher instructions",
             "learner_activities": "hands-on learner actions",
-            "core_competencies_applied": ["competency 1"]
+            "core_competencies_applied": ["exact official NaCCA competency name from allowlist"]
           }
         ],
         "class_exercises": ["complete learner-facing question or task one, answerable in an exercise book", "complete learner-facing question or task two"],

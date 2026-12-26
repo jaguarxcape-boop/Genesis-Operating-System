@@ -18,8 +18,11 @@ from ..outcomes import (
     normalize_lesson_performance_indicators,
 )
 from ..pedagogy import (
+    build_ghanaian_language_phase_reminder,
     build_ghanaian_language_variant_directive,
     build_pedagogy_directive,
+    find_english_leaks_in_phases,
+    normalize_ghanaian_language_variant,
 )
 from ..prompting import render_prompt
 from ..richtext import normalise_note_blocks
@@ -33,18 +36,26 @@ from ..source_materials import (
 )
 
 
-def build_subject_guidance(subject_name, language_variant=''):
+def build_subject_guidance(
+    subject_name,
+    language_variant='',
+    *,
+    require_phases_in_target_language=False,
+):
     guidance = build_pedagogy_directive(subject_name)
     variant_guidance = build_ghanaian_language_variant_directive(
         subject_name,
         language_variant,
+        require_phases_in_target_language=require_phases_in_target_language,
     )
     return f'{guidance}\n\n{variant_guidance}' if variant_guidance else guidance
 
 
+from ..references import build_apa_curriculum_reference
 from .constants import (
     enforce_nacca_core_competencies,
     normalise_nacca_core_competencies,
+    resolve_lesson_core_competencies,
     _env_int,
     _env_seconds,
 )
@@ -837,6 +848,7 @@ class WeeklyPlanMixin:
     def _normalise_weekly_lesson(
         self, lesson, index, selected_by_code, available_minutes,
         indicator_source_materials_by_code=None, source_passages_by_code=None,
+        subject_name='', level_name='', offering=None, language_variant='',
     ):
         if not isinstance(lesson, dict):
             raise ValueError(f'Lesson {index + 1} must be an object.')
@@ -1123,6 +1135,42 @@ class WeeklyPlanMixin:
             kw.strip() for kw in (raw_keywords if isinstance(raw_keywords, list) else [])
             if isinstance(kw, str) and kw.strip()
         ]
+        db_competencies = [
+            comp
+            for item in lesson_items
+            for comp in (item.core_competencies or [])
+        ]
+        resolved_subject_name = subject_name
+        resolved_level_name = level_name
+        resolved_offering = offering
+        if lesson_items:
+            first_strand = getattr(
+                getattr(lesson_items[0].content_standard, 'sub_strand', None),
+                'strand',
+                None,
+            )
+            if first_strand is not None:
+                if not resolved_subject_name:
+                    resolved_subject_name = getattr(getattr(first_strand, 'subject', None), 'name', '')
+                if not resolved_level_name:
+                    resolved_level_name = getattr(getattr(first_strand, 'level', None), 'name', '')
+                if resolved_offering is None:
+                    resolved_offering = getattr(first_strand, 'offering', None)
+        resolved_competencies = resolve_lesson_core_competencies(
+            ai_lesson_competencies=lesson.get('core_competencies'),
+            phase2_steps=normalised_phases.get('phase_2_main_activities'),
+            db_indicator_competencies=db_competencies,
+            subject_name=resolved_subject_name,
+            lesson_text=f"{title} {focus} {' '.join(performance_indicators)}",
+        )
+        lesson_reference = build_apa_curriculum_reference(
+            resolved_subject_name,
+            resolved_level_name,
+            lesson_items,
+            offering=resolved_offering,
+            language_variant=language_variant,
+        )
+
         return {
             'day_number': index + 1,
             'title': title,
@@ -1136,18 +1184,20 @@ class WeeklyPlanMixin:
             'duration_adjustment_minutes': duration_adjustment,
             'indicator_codes': codes,
             'official_indicators': [
-                {'code': item.code, 'description': item.description}
+                {
+                    'code': item.code,
+                    'description': item.description,
+                    'source_page': getattr(item, 'source_page', '') or '',
+                }
                 for item in lesson_items
             ],
             'content_standards': [
                 {'code': std.code, 'description': std.description}
                 for std in lesson_standards
             ],
-            'core_competencies': normalise_nacca_core_competencies(list(dict.fromkeys(
-                comp
-                for item in lesson_items
-                for comp in (item.core_competencies or [])
-            ))),
+            'core_competencies': resolved_competencies,
+            'reference': lesson_reference['formatted'],
+            'reference_apa': lesson_reference,
             'key_words': lesson_keywords,
             'performance_indicators': performance_indicators,
             'indicator_coverage': normalized_coverage,
@@ -1517,7 +1567,7 @@ class WeeklyPlanMixin:
                 'indicator_description': item.description,
                 'content_standard_code': standard.code,
                 'content_standard_description': standard.description,
-                'core_competencies': item.core_competencies or [],
+                'core_competencies': normalise_nacca_core_competencies(item.core_competencies or []),
                 'subject_specific_practices': item.subject_specific_practices or [],
                 'official_exemplars': exemplars,
                 'nb_alerts': item.nb_alerts or [],
@@ -1694,6 +1744,15 @@ class WeeklyPlanMixin:
             teacher_source_material,
         )
 
+        language_variant = str(request.data.get('language_variant') or '').strip()
+        normalized_language_variant = (
+            normalize_ghanaian_language_variant(language_variant)
+            if is_ghanaian_language_subject(subject.name) else None
+        )
+        phase_language_requirement = build_ghanaian_language_phase_reminder(
+            subject.name,
+            language_variant,
+        )
         step = request.data.get('weekly_plan_step')
         if isinstance(step, str) and step in {'outline', 'lesson', 'phase'}:
             outline = None
@@ -2029,24 +2088,52 @@ class WeeklyPlanMixin:
                                 phase_name: (
                                     ({
                                         'phase_2_main_activities': [{
-                                            'title': 'A complete main activity title',
+                                            'title': (
+                                                f'<{normalized_language_variant} activity title>'
+                                                if normalized_language_variant
+                                                else 'A complete main activity title'
+                                            ),
                                             'duration_minutes': 20,
-                                            'teacher_activities': '1. State the first teacher action. 2. Demonstrate the next action.',
-                                            'learner_activities': '1. Learners complete the first task. 2. Learners share their work.',
+                                            'teacher_activities': (
+                                                f'<100% {normalized_language_variant} teacher instructions>'
+                                                if normalized_language_variant
+                                                else '1. State the first teacher action. 2. Demonstrate the next action.'
+                                            ),
+                                            'learner_activities': (
+                                                f'<100% {normalized_language_variant} learner instructions>'
+                                                if normalized_language_variant
+                                                else '1. Learners complete the first task. 2. Learners share their work.'
+                                            ),
                                             'core_competencies_applied': ['Communication and collaboration'],
                                         }],
                                         'detailed_student_notes': {
-                                            'title': 'Key concepts and vocabulary',
+                                            'title': (
+                                                f'<{normalized_language_variant} board notes title>'
+                                                if normalized_language_variant
+                                                else 'Key concepts and vocabulary'
+                                            ),
                                             'sections': [{
-                                                'heading': 'Key ideas',
+                                                'heading': (
+                                                    f'<{normalized_language_variant} heading>'
+                                                    if normalized_language_variant
+                                                    else 'Key ideas'
+                                                ),
                                                 'kind': 'bullets',
-                                                'points': ['Complete learner-facing point.'],
+                                                'points': [
+                                                    f'<100% {normalized_language_variant} learner-facing note>'
+                                                    if normalized_language_variant
+                                                    else 'Complete learner-facing point.'
+                                                ],
                                             }],
                                         },
                                     } | ({} if preserve_class_exercises else {
                                         'class_exercises': [
-                                            'Complete, answerable learner-facing exercise one.',
-                                            'Complete, answerable learner-facing exercise two.',
+                                            f'<100% {normalized_language_variant} exercise 1>'
+                                            if normalized_language_variant
+                                            else 'Complete, answerable learner-facing exercise one.',
+                                            f'<100% {normalized_language_variant} exercise 2>'
+                                            if normalized_language_variant
+                                            else 'Complete, answerable learner-facing exercise two.',
                                         ],
                                     })) if phase_name == 'phase_2_main_activities' else {'...': 'phase content'}
                                 )
@@ -2054,7 +2141,8 @@ class WeeklyPlanMixin:
                         }, ensure_ascii=False),
                         'SUBJECT_PEDAGOGY_GUIDANCE': build_subject_guidance(
                             subject.name,
-                            str(self.request.data.get('language_variant') or '').strip(),
+                            language_variant,
+                            require_phases_in_target_language=True,
                         ),
                     },
                 )
@@ -2069,6 +2157,7 @@ class WeeklyPlanMixin:
                         'TEACHER_GUIDANCE': teacher_notes or 'None provided.',
                         'PHASE_NAME': phase_name,
                         'PHASE_REQUIREMENTS': phase_instructions,
+                        'PHASE_LANGUAGE_REQUIREMENT': phase_language_requirement,
                     },
                 )
                 phase_keys = {
@@ -2116,6 +2205,17 @@ class WeeklyPlanMixin:
                         remaining_phases = updated_lesson.get('missing_phases', [])
                         if phase_name in remaining_phases:
                             raise ValueError('The returned phase did not pass validation.')
+                        if normalized_language_variant:
+                            leaking = find_english_leaks_in_phases(
+                                updated_lesson.get('phases'),
+                                subject.name,
+                                language_variant,
+                            )
+                            if phase_name in leaking:
+                                raise ValueError(
+                                    f'{phase_name} must be written entirely in '
+                                    f'{normalized_language_variant}, not English.'
+                                )
                         validation_error = None
                         break
                     except (TypeError, ValueError) as exc:
@@ -2158,7 +2258,8 @@ class WeeklyPlanMixin:
                     'DURATION_MINUTES': duration_minutes,
                     'SUBJECT_PEDAGOGY_GUIDANCE': build_subject_guidance(
                         subject.name,
-                        str(self.request.data.get('language_variant') or '').strip(),
+                        language_variant,
+                        require_phases_in_target_language=True,
                     ),
                 },
             )
@@ -2173,6 +2274,7 @@ class WeeklyPlanMixin:
                     'TEACHER_GUIDANCE': teacher_notes or 'None provided.',
                     'DURATION_MINUTES': duration_minutes,
                     'SELECTED_INDICATOR_CODES': json.dumps(selected_lesson['indicator_codes']),
+                    'PHASE_LANGUAGE_REQUIREMENT': phase_language_requirement,
                 },
             )
             result, error_response = self._weekly_ai_step(
@@ -2180,7 +2282,7 @@ class WeeklyPlanMixin:
                 system_message=step_system,
                 indicator_code=primary_indicator.code,
                 subject_name=subject.name,
-                language_variant=str(self.request.data.get('language_variant') or '').strip(),
+                language_variant=language_variant,
             )
             if error_response:
                 return error_response
@@ -2195,6 +2297,30 @@ class WeeklyPlanMixin:
                     {'error': f'Lesson {lesson_index + 1} was not returned. Retry this lesson.'},
                     status=status.HTTP_502_BAD_GATEWAY,
                 )
+            remaining_language_leaks = []
+            if isinstance(lesson.get('phases'), dict):
+                def _weekly_repair_caller(*, prompt, system_message, temperature=0.1, budget_seconds=None):
+                    del temperature, budget_seconds
+                    repair_result, repair_error_response = self._weekly_ai_step(
+                        prompt=prompt,
+                        system_message=system_message,
+                        indicator_code=primary_indicator.code,
+                        subject_name=subject.name,
+                        language_variant=language_variant,
+                    )
+                    if repair_error_response:
+                        return None, 'repair_failed', None
+                    repaired_payload, repaired_provider = repair_result
+                    return repaired_payload, None, repaired_provider
+
+                repaired_phases, remaining_language_leaks = self._repair_ghanaian_language_phases(
+                    lesson['phases'],
+                    subject_name=subject.name,
+                    language_variant=language_variant,
+                    ai_caller=_weekly_repair_caller,
+                    budget_seconds=WEEKLY_STEP_BUDGET_SECONDS,
+                )
+                lesson['phases'] = repaired_phases
             lesson['performance_indicators'] = selected_lesson['performance_indicators']
             try:
                 normalised = self._validate_partial_weekly_lesson(
@@ -2207,6 +2333,12 @@ class WeeklyPlanMixin:
                     {'error': f'Lesson {lesson_index + 1} was incomplete: {exc} Retry this lesson.'},
                     status=status.HTTP_502_BAD_GATEWAY,
                 )
+            if remaining_language_leaks:
+                existing_missing = list(normalised.get('missing_phases') or [])
+                for leak_phase in remaining_language_leaks:
+                    if leak_phase not in existing_missing:
+                        existing_missing.append(leak_phase)
+                normalised['missing_phases'] = existing_missing
             if set(normalised['indicator_codes']) != set(selected_lesson['indicator_codes']):
                 return Response(
                     {'error': f'Lesson {lesson_index + 1} did not match the approved indicator assignment. Retry this lesson.'},
@@ -2304,6 +2436,10 @@ class WeeklyPlanMixin:
                         lesson, index, by_code, int(duration_minutes),
                         indicator_source_materials_by_code=indicator_source_materials_by_code,
                         source_passages_by_code=source_passages_by_code,
+                        subject_name=subject.name,
+                        level_name=level.name,
+                        offering=getattr(strand, 'offering', None),
+                        language_variant=normalized_language_variant or language_variant,
                     )
                     for index, lesson in enumerate(raw_lessons)
                 ]
@@ -2390,7 +2526,8 @@ class WeeklyPlanMixin:
                 'DURATION_MINUTES': duration_minutes,
                 'SUBJECT_PEDAGOGY_GUIDANCE': build_subject_guidance(
                     subject.name,
-                    str(self.request.data.get('language_variant') or '').strip(),
+                    language_variant,
+                    require_phases_in_target_language=True,
                 ),
             },
         )
@@ -2406,6 +2543,7 @@ class WeeklyPlanMixin:
                 'INDICATOR_SOURCE_MATERIALS': json.dumps(
                     indicator_source_materials_by_code, ensure_ascii=False,
                 ),
+                'PHASE_LANGUAGE_REQUIREMENT': phase_language_requirement,
             },
         )
 
@@ -2453,6 +2591,16 @@ class WeeklyPlanMixin:
                     {'error': 'The AI service could not generate this weekly plan. Please try again.'},
                     status=status.HTTP_503_SERVICE_UNAVAILABLE,
                 )
+            if isinstance(generated.get('lessons'), list) and normalized_language_variant:
+                for generated_lesson in generated['lessons']:
+                    if isinstance(generated_lesson, dict) and isinstance(generated_lesson.get('phases'), dict):
+                        repaired_phases, _ = self._repair_ghanaian_language_phases(
+                            generated_lesson['phases'],
+                            subject_name=subject.name,
+                            language_variant=language_variant,
+                            budget_seconds=WEEKLY_STEP_BUDGET_SECONDS,
+                        )
+                        generated_lesson['phases'] = repaired_phases
 
         try:
             self._validate_weekly_generated_text(generated, path='Weekly plan')
@@ -2489,6 +2637,10 @@ class WeeklyPlanMixin:
                     lesson, index, by_code, int(duration_minutes),
                     indicator_source_materials_by_code=indicator_source_materials_by_code,
                     source_passages_by_code=source_passages_by_code,
+                    subject_name=subject.name,
+                    level_name=level.name,
+                    offering=getattr(strand, 'offering', None),
+                    language_variant=normalized_language_variant or language_variant,
                 )
                 for index, lesson in enumerate(raw_lessons)
             ]
@@ -2547,9 +2699,37 @@ class WeeklyPlanMixin:
             teacher_name = request.user.get_full_name().strip() or request.user.get_username()
             school = getattr(request.user, 'school', None)
             school_name = getattr(school, 'name', '') if school else ''
+        plan_reference = build_apa_curriculum_reference(
+            subject.name,
+            level.name,
+            indicators,
+            offering=getattr(strand, 'offering', None),
+            language_variant=normalized_language_variant or language_variant,
+        )
+        plan_core_competencies = list(dict.fromkeys(
+            competency
+            for lesson in teaching_days
+            for competency in normalise_nacca_core_competencies(lesson.get('core_competencies'))
+        ))
+        if not plan_core_competencies:
+            plan_core_competencies = resolve_lesson_core_competencies(
+                db_indicator_competencies=[
+                    competency
+                    for item in indicators
+                    for competency in (item.core_competencies or [])
+                ],
+                subject_name=subject.name,
+                lesson_text=sub_strand.name,
+            )
+
         metadata = {
             'artifact_type': 'indicator_based_lesson' if indicator_based_sequence else 'weekly_lesson_plan',
             'subject': subject.name,
+            **(
+                {'language_variant': normalized_language_variant or language_variant}
+                if is_ghanaian_language_subject(subject.name) and language_variant
+                else {}
+            ),
             'level': level.name,
             'teacher_name': teacher_name,
             'school_name': school_name,
@@ -2579,18 +2759,17 @@ class WeeklyPlanMixin:
                     'code': item.code,
                     'description': item.description,
                     'content_standard_code': item.content_standard.code,
-                    'core_competencies': item.core_competencies or [],
+                    'core_competencies': normalise_nacca_core_competencies(item.core_competencies or []),
                     'subject_specific_practices': item.subject_specific_practices or [],
                     'nb_alerts': item.nb_alerts or [],
                     'projects': item.projects or [],
+                    'source_page': getattr(item, 'source_page', '') or '',
                 }
                 for item in indicators
             ],
-            'core_competencies': normalise_nacca_core_competencies(list(dict.fromkeys(
-                competency
-                for item in indicators
-                for competency in (item.core_competencies or [])
-            ))),
+            'core_competencies': plan_core_competencies,
+            'reference': plan_reference['formatted'],
+            'reference_apa': plan_reference,
             'subject_specific_practices': list(dict.fromkeys(
                 practice
                 for item in indicators
@@ -2620,6 +2799,7 @@ class WeeklyPlanMixin:
                 'duration': f'{int(duration_minutes)} mins available per lesson',
                 'session_count': len(teaching_days),
                 'total_lessons': len(teaching_days),
+                'core_competencies': plan_core_competencies,
                 'performance_indicators': list(dict.fromkeys(
                     pi
                     for lesson in teaching_days

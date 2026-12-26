@@ -3,6 +3,8 @@
 import re
 from fractions import Fraction
 
+from .labeled_diagram_registry import LABELED_DIAGRAM_TEMPLATES
+
 
 VISUAL_REFERENCE = re.compile(
     r'\b(?:the\s+)?(?:figure|diagram|shape|image|picture|chart|graph|table|map|illustration|number line|venn diagram|triangle|cylinder|cone|cuboid|prism|circle|sector)\s+(?:below|above|shown|provided|illustrated)\b|'
@@ -29,10 +31,43 @@ _NUMBER_LINE_POINT_STYLES = frozenset({'open', 'closed'})
 _INEQ_OPS = frozenset({'<=', '<', '>=', '>'})
 _BAR_CHART_ORIENTATIONS = frozenset({'vertical', 'horizontal'})
 _EMOJI_PICTOGRAPH_RE = re.compile(r'[\U0001F300-\U0001FAFF]')
+_CIRCUIT_TOPOLOGIES = frozenset({'series', 'parallel'})
+_CIRCUIT_COMPONENT_KINDS = frozenset({
+    'cell', 'battery', 'bulb', 'resistor', 'switch_open', 'switch_closed',
+    'diode', 'led', 'capacitor', 'inductor', 'ammeter', 'voltmeter', 'unknown',
+})
+_CIRCUIT_KIND_ALIASES = {
+    'lamp': 'bulb',
+    'light_bulb': 'bulb',
+    'switch': 'switch_closed',
+    'open_switch': 'switch_open',
+    'closed_switch': 'switch_closed',
+    'power_supply': 'battery',
+    'dry_cell': 'cell',
+    'mystery': 'unknown',
+}
+_CIRCUIT_DIRECTIONS = frozenset({'forward', 'reverse'})
+_FORCE_VARIANTS = frozenset({'block_forces', 'lever', 'magnet', 'pressure', 'spring'})
+_FORCE_DIRECTIONS = frozenset({'left', 'right', 'up', 'down'})
+_MAGNET_POLES = frozenset({'N', 'S', '?', ''})
+_MAGNET_INTERACTIONS = frozenset({'attract', 'repel', 'neutral'})
+_SPRING_MODES = frozenset({'stretch', 'compress'})
+_SOLAR_VARIANTS = frozenset({'orbits', 'day_night'})
+_SOLAR_SIDES = frozenset({'day', 'night'})
+_OPTICS_VARIANTS = frozenset({'rectilinear', 'pinhole_camera', 'shadow', 'eclipse', 'refraction'})
+_SHADOW_SOURCE_SIZES = frozenset({'point', 'extended'})
+_ECLIPSE_TYPES = frozenset({'solar', 'lunar'})
+_FOOD_VARIANTS = frozenset({'pyramid', 'food_web'})
+_ATOM_VARIANTS = frozenset({'single_atom', 'bond_pair'})
+_BOND_TYPES = frozenset({'ionic', 'covalent'})
+_MATTER_STATES = frozenset({'solid', 'liquid', 'gas'})
 SUPPORTED_VISUAL_TYPES = frozenset({
     'venn_diagram', 'coordinate_graph', 'triangle_diagram', 'mensuration_shape',
     'angle_diagram', 'pie_chart', 'line_graph', 'function_graph', 'shaded_grid',
     'table', 'bar_chart', 'number_line', 'sequence',
+    'cycle_diagram', 'circuit_diagram', 'force_diagram', 'solar_system_diagram',
+    'optics_ray_diagram', 'food_web_pyramid', 'atom_bohr_diagram', 'particle_model',
+    'labeled_diagram',
 })
 
 
@@ -436,6 +471,321 @@ def _valid_bar_chart(visual):
     )
 
 
+def _has_emoji(obj):
+    if isinstance(obj, str):
+        return bool(_EMOJI_PICTOGRAPH_RE.search(obj))
+    if isinstance(obj, list):
+        return any(_has_emoji(item) for item in obj)
+    if isinstance(obj, dict):
+        return any(_has_emoji(k) or _has_emoji(v) for k, v in obj.items())
+    return False
+
+
+def _valid_cycle_diagram(visual):
+    if not _optional_text(visual.get('title'), 80) or not _optional_text(visual.get('center_label'), 40):
+        return False
+    stages = visual.get('stages')
+    if not isinstance(stages, list) or not (3 <= len(stages) <= 6):
+        return False
+    for stage in stages:
+        if not isinstance(stage, dict) or not _text(stage.get('label'), 40):
+            return False
+        if not _optional_text(stage.get('arrow_label'), 28):
+            return False
+    return True
+
+
+def _valid_circuit_component(comp):
+    if not isinstance(comp, dict) or comp.get('kind') not in _CIRCUIT_COMPONENT_KINDS:
+        return False
+    if not _optional_text(comp.get('label'), 24):
+        return False
+    direction = comp.get('direction')
+    if direction is not None and direction not in _CIRCUIT_DIRECTIONS:
+        return False
+    return True
+
+
+def _valid_circuit_diagram(visual):
+    if not _optional_text(visual.get('title'), 80) or not _optional_text(visual.get('voltage'), 20):
+        return False
+    if visual.get('show_current_arrow') is not None and not isinstance(visual.get('show_current_arrow'), bool):
+        return False
+    topology = visual.get('topology')
+    if topology not in _CIRCUIT_TOPOLOGIES:
+        return False
+    if topology == 'series':
+        comps = visual.get('components')
+        return isinstance(comps, list) and 2 <= len(comps) <= 6 and all(_valid_circuit_component(c) for c in comps)
+    branches = visual.get('branches')
+    if not isinstance(branches, list) or not (2 <= len(branches) <= 3):
+        return False
+    if not all(isinstance(b, list) and 1 <= len(b) <= 3 and all(_valid_circuit_component(c) for c in b) for b in branches):
+        return False
+    main_comps = visual.get('main_components')
+    if main_comps is not None:
+        if not isinstance(main_comps, list) or len(main_comps) > 3 or not all(_valid_circuit_component(c) for c in main_comps):
+            return False
+    return True
+
+
+def _valid_force_diagram(visual):
+    if not _optional_text(visual.get('title'), 80):
+        return False
+    variant = visual.get('variant')
+    if variant not in _FORCE_VARIANTS:
+        return False
+    if variant == 'block_forces':
+        if not _optional_text(visual.get('object_label'), 28) or not _optional_text(visual.get('surface_label'), 32):
+            return False
+        forces = visual.get('forces')
+        if not isinstance(forces, list) or not (1 <= len(forces) <= 4):
+            return False
+        for f in forces:
+            if not isinstance(f, dict) or f.get('direction') not in _FORCE_DIRECTIONS or not _text(f.get('label'), 32):
+                return False
+            if f.get('magnitude') is not None and not _number(f.get('magnitude'), 0.01, 100000):
+                return False
+        return True
+    if variant == 'lever':
+        lever_class = visual.get('lever_class')
+        return (
+            isinstance(lever_class, int) and not isinstance(lever_class, bool) and lever_class in (1, 2, 3)
+            and _optional_text(visual.get('fulcrum_label'), 20)
+            and _text(visual.get('load_label'), 28)
+            and _text(visual.get('effort_label'), 28)
+            and _optional_text(visual.get('load_arm'), 16)
+            and _optional_text(visual.get('effort_arm'), 16)
+        )
+    if variant == 'magnet':
+        left_p, right_p = visual.get('left_poles'), visual.get('right_poles')
+        interaction = visual.get('interaction', 'neutral')
+        if interaction is not None and interaction not in _MAGNET_INTERACTIONS:
+            return False
+        return (
+            isinstance(left_p, list) and len(left_p) == 2 and all(isinstance(p, str) and p in _MAGNET_POLES for p in left_p)
+            and isinstance(right_p, list) and len(right_p) == 2 and all(isinstance(p, str) and p in _MAGNET_POLES for p in right_p)
+        )
+    if variant == 'pressure':
+        blocks = visual.get('blocks')
+        if not isinstance(blocks, list) or not (1 <= len(blocks) <= 2):
+            return False
+        for b in blocks:
+            if (not isinstance(b, dict) or not _text(b.get('label'), 24)
+                    or not _text(b.get('force'), 20) or not _text(b.get('area'), 20)):
+                return False
+            if b.get('width_ratio') is not None and not _number(b.get('width_ratio'), 0.25, 1.0):
+                return False
+        return True
+    if variant == 'spring':
+        return (
+            visual.get('mode') in _SPRING_MODES
+            and _optional_text(visual.get('object_label'), 28)
+            and _optional_text(visual.get('force_label'), 28)
+        )
+    return False
+
+
+def _valid_solar_system_diagram(visual):
+    if not _optional_text(visual.get('title'), 80):
+        return False
+    variant = visual.get('variant')
+    if variant not in _SOLAR_VARIANTS:
+        return False
+    if variant == 'orbits':
+        if not _optional_text(visual.get('sun_label'), 20):
+            return False
+        planets = visual.get('planets')
+        if not isinstance(planets, list) or not (2 <= len(planets) <= 8):
+            return False
+        for p in planets:
+            if not isinstance(p, dict) or not _text(p.get('name'), 24):
+                return False
+            if p.get('orbit') is not None and not _integer(p.get('orbit'), 1, 8):
+                return False
+            for bk in ('highlight', 'ring', 'moon'):
+                if p.get(bk) is not None and not isinstance(p.get(bk), bool):
+                    return False
+        return True
+    if variant == 'day_night':
+        if not _optional_text(visual.get('sun_label'), 20) or not _optional_text(visual.get('earth_label'), 20):
+            return False
+        points = visual.get('points')
+        if points is not None:
+            if not isinstance(points, list) or len(points) > 4:
+                return False
+            for pt in points:
+                if not isinstance(pt, dict) or not _text(pt.get('label'), 16) or pt.get('side') not in _SOLAR_SIDES:
+                    return False
+        return True
+    return False
+
+
+def _valid_optics_ray_diagram(visual):
+    if not _optional_text(visual.get('title'), 80):
+        return False
+    variant = visual.get('variant')
+    if variant not in _OPTICS_VARIANTS:
+        return False
+    if variant == 'rectilinear':
+        if visual.get('aligned') is not None and not isinstance(visual.get('aligned'), bool):
+            return False
+        if visual.get('cards') is not None and not _integer(visual.get('cards'), 2, 4):
+            return False
+        if not _optional_text(visual.get('source_label'), 24) or not _optional_text(visual.get('eye_label'), 24):
+            return False
+        card_labels = visual.get('card_labels')
+        if card_labels is not None:
+            if not isinstance(card_labels, list) or not (2 <= len(card_labels) <= 4) or not all(_text(c, 16) for c in card_labels):
+                return False
+        return True
+    if variant == 'pinhole_camera':
+        return all(_optional_text(visual.get(k), 24) for k in ('object_label', 'image_label', 'pinhole_label', 'screen_label'))
+    if variant == 'shadow':
+        source_size = visual.get('source_size', 'extended')
+        if source_size is not None and source_size not in _SHADOW_SOURCE_SIZES:
+            return False
+        return all(_optional_text(visual.get(k), 24) for k in ('source_label', 'object_label', 'umbra_label', 'penumbra_label'))
+    if variant == 'eclipse':
+        return (
+            visual.get('eclipse_type') in _ECLIPSE_TYPES
+            and _optional_text(visual.get('sun_label'), 20)
+            and _optional_text(visual.get('middle_label'), 20)
+            and _optional_text(visual.get('far_label'), 20)
+            and _optional_text(visual.get('shadow_label'), 24)
+        )
+    if variant == 'refraction':
+        return (
+            _text(visual.get('medium_1'), 24)
+            and _text(visual.get('medium_2'), 24)
+            and _number(visual.get('angle_i'), 10, 80)
+            and _number(visual.get('angle_r'), 10, 80)
+            and _optional_text(visual.get('angle_i_label'), 16)
+            and _optional_text(visual.get('angle_r_label'), 16)
+            and _optional_text(visual.get('normal_label'), 20)
+        )
+    return False
+
+
+def _valid_food_web_pyramid(visual):
+    if not _optional_text(visual.get('title'), 80):
+        return False
+    variant = visual.get('variant')
+    if variant not in _FOOD_VARIANTS:
+        return False
+    if variant == 'pyramid':
+        levels = visual.get('levels')
+        if not isinstance(levels, list) or not (3 <= len(levels) <= 5):
+            return False
+        for lvl in levels:
+            if (not isinstance(lvl, dict) or not _text(lvl.get('organism'), 36)
+                    or not _optional_text(lvl.get('role'), 28)
+                    or not _optional_text(lvl.get('value'), 24)):
+                return False
+        return True
+    if variant == 'food_web':
+        nodes, edges = visual.get('nodes'), visual.get('edges')
+        if not isinstance(nodes, list) or not (3 <= len(nodes) <= 8):
+            return False
+        ids = set()
+        for n in nodes:
+            if (not isinstance(n, dict) or not _text(n.get('id'), 24)
+                    or not _text(n.get('label'), 28)
+                    or not _integer(n.get('level'), 0, 3)):
+                return False
+            nid = n['id']
+            if nid in ids:
+                return False
+            ids.add(nid)
+        if not isinstance(edges, list) or not (2 <= len(edges) <= 12):
+            return False
+        for e in edges:
+            if (not isinstance(e, list) or len(e) != 2
+                    or e[0] not in ids or e[1] not in ids or e[0] == e[1]):
+                return False
+        return True
+    return False
+
+
+def _valid_shells(shells):
+    if not isinstance(shells, list) or not (1 <= len(shells) <= 4):
+        return False
+    if not all(isinstance(s, int) and not isinstance(s, bool) for s in shells):
+        return False
+    caps = (2, 8, 18, 8)
+    if shells[0] < 1:
+        return False
+    for idx, val in enumerate(shells):
+        if val < 0 or val > caps[idx]:
+            return False
+    return 1 <= sum(shells) <= 30 and shells[-1] >= 1
+
+
+def _valid_atom_bohr_diagram(visual):
+    if not _optional_text(visual.get('title'), 80):
+        return False
+    variant = visual.get('variant')
+    if variant not in _ATOM_VARIANTS:
+        return False
+    if variant == 'single_atom':
+        if visual.get('show_legend') is not None and not isinstance(visual.get('show_legend'), bool):
+            return False
+        return (
+            _text(visual.get('nucleus_label'), 24)
+            and _valid_shells(visual.get('shells'))
+            and _optional_text(visual.get('charge'), 8)
+        )
+    if variant == 'bond_pair':
+        bond_type = visual.get('bond_type')
+        if bond_type not in _BOND_TYPES:
+            return False
+        atoms = visual.get('atoms')
+        if not isinstance(atoms, list) or len(atoms) != 2:
+            return False
+        for a in atoms:
+            if not isinstance(a, dict) or not _text(a.get('nucleus_label'), 20) or not _valid_shells(a.get('shells')):
+                return False
+        if visual.get('transfer_count') is not None and not _integer(visual.get('transfer_count'), 1, 3):
+            return False
+        if visual.get('shared_pairs') is not None and not _integer(visual.get('shared_pairs'), 1, 3):
+            return False
+        return True
+    return False
+
+
+def _valid_labeled_diagram(visual):
+    template = visual.get('template')
+    if not isinstance(template, str) or template not in LABELED_DIAGRAM_TEMPLATES:
+        return False
+    if not _optional_text(visual.get('title'), 80):
+        return False
+    allowed_pins = LABELED_DIAGRAM_TEMPLATES[template]['pins']
+    labels = visual.get('labels')
+    if not isinstance(labels, dict) or not (1 <= len(labels) <= 8):
+        return False
+    for pin, val in labels.items():
+        if not isinstance(pin, str) or pin not in allowed_pins or not _text(val, 36):
+            return False
+    highlight = visual.get('highlight')
+    if highlight is not None and (not isinstance(highlight, str) or highlight not in labels):
+        return False
+    return True
+
+
+def _valid_particle_model(visual):
+    if not _optional_text(visual.get('title'), 80):
+        return False
+    panels = visual.get('panels')
+    if not isinstance(panels, list) or not (1 <= len(panels) <= 4):
+        return False
+    for p in panels:
+        if not isinstance(p, dict) or not _text(p.get('label'), 28) or p.get('state') not in _MATTER_STATES:
+            return False
+        if p.get('show_motion_arrows') is not None and not isinstance(p.get('show_motion_arrows'), bool):
+            return False
+    return True
+
+
 def valid_visual(visual):
     if not isinstance(visual, dict) or visual.get('version') != 1 or isinstance(visual.get('version'), bool):
         return False
@@ -475,6 +825,24 @@ def valid_visual(visual):
         return _valid_line_graph(visual)
     if kind == 'function_graph':
         return _valid_function_graph(visual)
+    if kind == 'cycle_diagram':
+        return _valid_cycle_diagram(visual)
+    if kind == 'circuit_diagram':
+        return _valid_circuit_diagram(visual)
+    if kind == 'force_diagram':
+        return _valid_force_diagram(visual)
+    if kind == 'solar_system_diagram':
+        return _valid_solar_system_diagram(visual)
+    if kind == 'optics_ray_diagram':
+        return _valid_optics_ray_diagram(visual)
+    if kind == 'food_web_pyramid':
+        return _valid_food_web_pyramid(visual)
+    if kind == 'atom_bohr_diagram':
+        return _valid_atom_bohr_diagram(visual)
+    if kind == 'particle_model':
+        return _valid_particle_model(visual)
+    if kind == 'labeled_diagram':
+        return _valid_labeled_diagram(visual)
     return False
 
 
@@ -875,6 +1243,271 @@ def normalize_question_visual(visual):
                 cleaned['mode'] = 'fraction_bars'
             if cleaned.get('shaded') is None:
                 cleaned['shaded'] = sum(per_row)
+    elif kind == 'cycle_diagram':
+        if isinstance(cleaned.get('stages'), list):
+            norm_stages = []
+            for st in cleaned['stages']:
+                if isinstance(st, str):
+                    norm_stages.append({'label': st.strip()})
+                elif isinstance(st, dict):
+                    item = dict(st)
+                    if isinstance(item.get('arrow_label'), str) and not item['arrow_label'].strip():
+                        item.pop('arrow_label', None)
+                    norm_stages.append(item)
+                else:
+                    norm_stages.append(st)
+            cleaned['stages'] = norm_stages
+    elif kind == 'circuit_diagram':
+        if not cleaned.get('topology'):
+            cleaned['topology'] = 'parallel' if isinstance(cleaned.get('branches'), list) and cleaned['branches'] else 'series'
+        elif isinstance(cleaned.get('topology'), str):
+            cleaned['topology'] = cleaned['topology'].strip().casefold()
+        def _norm_comp_list(lst):
+            out = []
+            for c in lst:
+                if not isinstance(c, dict):
+                    out.append(c)
+                    continue
+                nc = dict(c)
+                raw_k = str(nc.get('kind') or '').strip().casefold().replace(' ', '_').replace('-', '_')
+                if raw_k == 'wire':
+                    continue
+                nc['kind'] = _CIRCUIT_KIND_ALIASES.get(raw_k, raw_k)
+                if isinstance(nc.get('label'), (int, float)) and not isinstance(nc.get('label'), bool):
+                    nc['label'] = str(nc['label'])
+                elif isinstance(nc.get('label'), str) and not nc['label'].strip():
+                    nc.pop('label', None)
+                if isinstance(nc.get('direction'), str):
+                    nc['direction'] = nc['direction'].strip().casefold()
+                out.append(nc)
+            return out
+        if isinstance(cleaned.get('components'), list):
+            cleaned['components'] = _norm_comp_list(cleaned['components'])
+        if isinstance(cleaned.get('main_components'), list):
+            cleaned['main_components'] = _norm_comp_list(cleaned['main_components'])
+        if isinstance(cleaned.get('branches'), list):
+            cleaned['branches'] = [_norm_comp_list(b) if isinstance(b, list) else b for b in cleaned['branches']]
+    elif kind == 'force_diagram':
+        if isinstance(cleaned.get('variant'), str):
+            cleaned['variant'] = cleaned['variant'].strip().casefold()
+        v = cleaned.get('variant')
+        if v == 'lever' and 'lever_class' in cleaned:
+            lc = _coerce_num(cleaned['lever_class'])
+            if isinstance(lc, float) and lc.is_integer():
+                lc = int(lc)
+            cleaned['lever_class'] = lc
+        elif v == 'block_forces' and isinstance(cleaned.get('forces'), list):
+            norm_f = []
+            for f in cleaned['forces']:
+                if isinstance(f, dict):
+                    nf = dict(f)
+                    if isinstance(nf.get('direction'), str):
+                        nf['direction'] = nf['direction'].strip().casefold()
+                    if 'magnitude' in nf and nf['magnitude'] is not None:
+                        nf['magnitude'] = _coerce_num(nf['magnitude'])
+                    norm_f.append(nf)
+                else:
+                    norm_f.append(f)
+            cleaned['forces'] = norm_f
+        elif v == 'magnet':
+            for key in ('left_poles', 'right_poles'):
+                if isinstance(cleaned.get(key), list):
+                    cleaned[key] = [str(p).strip().upper() if isinstance(p, str) else p for p in cleaned[key]]
+            if isinstance(cleaned.get('interaction'), str):
+                cleaned['interaction'] = cleaned['interaction'].strip().casefold()
+        elif v == 'pressure' and isinstance(cleaned.get('blocks'), list):
+            norm_b = []
+            for b in cleaned['blocks']:
+                if isinstance(b, dict):
+                    nb = dict(b)
+                    for key in ('force', 'area'):
+                        if isinstance(nb.get(key), (int, float)) and not isinstance(nb.get(key), bool):
+                            nb[key] = str(nb[key])
+                    if 'width_ratio' in nb and nb['width_ratio'] is not None:
+                        nb['width_ratio'] = _coerce_num(nb['width_ratio'])
+                    norm_b.append(nb)
+                else:
+                    norm_b.append(b)
+            cleaned['blocks'] = norm_b
+        elif v == 'spring' and isinstance(cleaned.get('mode'), str):
+            cleaned['mode'] = cleaned['mode'].strip().casefold()
+    elif kind == 'solar_system_diagram':
+        if not cleaned.get('variant'):
+            cleaned['variant'] = 'day_night' if cleaned.get('points') is not None and not cleaned.get('planets') else 'orbits'
+        elif isinstance(cleaned.get('variant'), str):
+            cleaned['variant'] = cleaned['variant'].strip().casefold()
+        if isinstance(cleaned.get('planets'), list):
+            norm_p = []
+            for idx, p in enumerate(cleaned['planets']):
+                if isinstance(p, str):
+                    np_item = {'name': p.strip(), 'orbit': idx + 1}
+                elif isinstance(p, dict):
+                    np_item = dict(p)
+                    if 'orbit' in np_item and np_item['orbit'] is not None:
+                        ov = _coerce_num(np_item['orbit'])
+                        if isinstance(ov, float) and ov.is_integer():
+                            ov = int(ov)
+                        np_item['orbit'] = ov
+                else:
+                    norm_p.append(p)
+                    continue
+                if isinstance(np_item.get('name'), str) and np_item['name'].strip().casefold() == 'saturn' and 'ring' not in np_item:
+                    np_item['ring'] = True
+                norm_p.append(np_item)
+            cleaned['planets'] = norm_p
+        if isinstance(cleaned.get('points'), list):
+            norm_pts = []
+            for pt in cleaned['points']:
+                if isinstance(pt, dict):
+                    npt = dict(pt)
+                    if isinstance(npt.get('side'), str):
+                        npt['side'] = npt['side'].strip().casefold()
+                    norm_pts.append(npt)
+                else:
+                    norm_pts.append(pt)
+            cleaned['points'] = norm_pts
+    elif kind == 'optics_ray_diagram':
+        if isinstance(cleaned.get('variant'), str):
+            cleaned['variant'] = cleaned['variant'].strip().casefold()
+        for key in ('angle_i', 'angle_r'):
+            if key in cleaned and cleaned[key] is not None:
+                cleaned[key] = _coerce_num(cleaned[key])
+        if 'cards' in cleaned and cleaned['cards'] is not None:
+            cv = _coerce_num(cleaned['cards'])
+            if isinstance(cv, float) and cv.is_integer():
+                cv = int(cv)
+            cleaned['cards'] = cv
+        if isinstance(cleaned.get('source_size'), str):
+            cleaned['source_size'] = cleaned['source_size'].strip().casefold()
+        if isinstance(cleaned.get('eclipse_type'), str):
+            cleaned['eclipse_type'] = cleaned['eclipse_type'].strip().casefold()
+    elif kind == 'food_web_pyramid':
+        if not cleaned.get('variant'):
+            cleaned['variant'] = 'food_web' if isinstance(cleaned.get('nodes'), list) else 'pyramid'
+        elif isinstance(cleaned.get('variant'), str):
+            cleaned['variant'] = cleaned['variant'].strip().casefold()
+        if isinstance(cleaned.get('levels'), list):
+            norm_lvls = []
+            for lvl in cleaned['levels']:
+                if isinstance(lvl, dict):
+                    nl = dict(lvl)
+                    if isinstance(nl.get('value'), (int, float)) and not isinstance(nl.get('value'), bool):
+                        nl['value'] = str(nl['value'])
+                    norm_lvls.append(nl)
+                else:
+                    norm_lvls.append(lvl)
+            cleaned['levels'] = norm_lvls
+        if isinstance(cleaned.get('nodes'), list):
+            norm_nodes = []
+            for n in cleaned['nodes']:
+                if isinstance(n, dict):
+                    nn = dict(n)
+                    if 'level' in nn:
+                        lv = _coerce_num(nn['level'])
+                        if isinstance(lv, float) and lv.is_integer():
+                            lv = int(lv)
+                        nn['level'] = lv
+                    norm_nodes.append(nn)
+                else:
+                    norm_nodes.append(n)
+            cleaned['nodes'] = norm_nodes
+        if isinstance(cleaned.get('edges'), list):
+            norm_edges = []
+            for e in cleaned['edges']:
+                if isinstance(e, dict):
+                    src = e.get('from') if 'from' in e else e.get('source')
+                    dst = e.get('to') if 'to' in e else e.get('target')
+                    norm_edges.append([src, dst])
+                else:
+                    norm_edges.append(e)
+            cleaned['edges'] = norm_edges
+    elif kind == 'atom_bohr_diagram':
+        if not cleaned.get('variant'):
+            cleaned['variant'] = 'bond_pair' if isinstance(cleaned.get('atoms'), list) else 'single_atom'
+        elif isinstance(cleaned.get('variant'), str):
+            cleaned['variant'] = cleaned['variant'].strip().casefold()
+        if isinstance(cleaned.get('bond_type'), str):
+            cleaned['bond_type'] = cleaned['bond_type'].strip().casefold()
+        def _norm_atom_dict(ad):
+            if not isinstance(ad, dict):
+                return ad
+            na = dict(ad)
+            if not na.get('nucleus_label'):
+                p_val, n_val = na.get('protons'), na.get('neutrons')
+                if isinstance(p_val, int) and not isinstance(p_val, bool) and isinstance(n_val, int) and not isinstance(n_val, bool):
+                    na['nucleus_label'] = f'{p_val}p⁺, {n_val}n⁰'
+            if isinstance(na.get('shells'), list):
+                ns = []
+                for s in na['shells']:
+                    sv = _coerce_num(s)
+                    if isinstance(sv, float) and sv.is_integer():
+                        sv = int(sv)
+                    ns.append(sv)
+                na['shells'] = ns
+            return na
+        cleaned = _norm_atom_dict(cleaned) if cleaned.get('variant') == 'single_atom' else cleaned
+        if isinstance(cleaned.get('atoms'), list):
+            cleaned['atoms'] = [_norm_atom_dict(a) for a in cleaned['atoms']]
+    elif kind == 'particle_model':
+        if isinstance(cleaned.get('panels'), list):
+            norm_panels = []
+            for p in cleaned['panels']:
+                if isinstance(p, dict):
+                    np_dict = dict(p)
+                    if isinstance(np_dict.get('state'), str):
+                        np_dict['state'] = np_dict['state'].strip().casefold()
+                    norm_panels.append(np_dict)
+                else:
+                    norm_panels.append(p)
+            cleaned['panels'] = norm_panels
+    elif kind == 'labeled_diagram':
+        raw_tpl = cleaned.get('template')
+        if isinstance(raw_tpl, str):
+            norm_tpl = raw_tpl.strip().casefold().replace(' ', '_').replace('-', '_')
+            if ':' in norm_tpl:
+                norm_tpl = norm_tpl.split(':', 1)[1].strip()
+            cleaned['template'] = norm_tpl
+        tpl_meta = LABELED_DIAGRAM_TEMPLATES.get(cleaned.get('template'))
+        raw_labels = cleaned.get('labels')
+        if isinstance(raw_labels, list):
+            mapped = {}
+            for entry in raw_labels:
+                if isinstance(entry, dict):
+                    pin = entry.get('pin') or entry.get('key') or entry.get('id')
+                    lbl = entry.get('label') or entry.get('text') or entry.get('name')
+                    if isinstance(pin, str) and isinstance(lbl, str):
+                        mapped[pin] = lbl
+            raw_labels = mapped
+        if isinstance(raw_labels, dict):
+            norm_labels = {}
+            pins_map = tpl_meta['pins'] if tpl_meta else {}
+            name_to_pin = {v.casefold(): k for k, v in pins_map.items()}
+            for k, v in raw_labels.items():
+                if not isinstance(k, str):
+                    continue
+                ks = k.strip()
+                ku = ks.upper()
+                if ku in pins_map:
+                    target_pin = ku
+                elif ks.casefold() in name_to_pin:
+                    target_pin = name_to_pin[ks.casefold()]
+                else:
+                    # Fuzzy substring match against canonical anatomical name
+                    kl = ks.casefold()
+                    match_pin = next(
+                        (p for p, nm in pins_map.items() if kl in nm.casefold() or nm.casefold().split('(')[0].strip() in kl),
+                        None,
+                    )
+                    target_pin = match_pin if match_pin is not None else ks
+                norm_labels[target_pin] = v.strip() if isinstance(v, str) else v
+            cleaned['labels'] = norm_labels
+        hl = cleaned.get('highlight')
+        if isinstance(hl, str):
+            hlu = hl.strip().upper()
+            if isinstance(cleaned.get('labels'), dict) and hlu in cleaned['labels']:
+                cleaned['highlight'] = hlu
+            else:
+                cleaned.pop('highlight', None)
     return cleaned
 
 
@@ -1513,6 +2146,9 @@ def diagnose_question_visual_coherence(question):
     if handler is not None:
         handler(question, visual, q_text, errors)
 
+    if kind != 'table' and _has_emoji(visual):
+        errors.append('visual_contains_emoji')
+
     # Generic unknown-variable check (triangle, angle, mensuration, pie, venn, table).
     if kind in _COHERENCE_CHECK_VISUAL_TYPES:
         visual_strings = _collect_visual_label_strings(visual)
@@ -1989,6 +2625,122 @@ def _diagnose_bar_chart(visual, errors):
             errors.append('duplicate_bar_labels')
 
 
+def _diagnose_cycle_diagram(visual, errors):
+    if not _optional_text(visual.get('title'), 80):
+        errors.append('invalid_title: must be non-empty str <= 80 chars')
+    if not _optional_text(visual.get('center_label'), 40):
+        errors.append('invalid_center_label: must be str <= 40 chars')
+    stages = visual.get('stages')
+    if not isinstance(stages, list) or not (3 <= len(stages) <= 6):
+        errors.append('invalid_stages: expected 3..6 stage objects')
+        return
+    for i, st in enumerate(stages):
+        if not isinstance(st, dict) or not _text(st.get('label'), 40):
+            errors.append(f'invalid_stage_{i}: label must be 1..40 chars')
+        elif not _optional_text(st.get('arrow_label'), 28):
+            errors.append(f'invalid_stage_{i}: arrow_label must be <= 28 chars')
+
+
+def _diagnose_circuit_diagram(visual, errors):
+    if not _optional_text(visual.get('title'), 80):
+        errors.append('invalid_title: must be non-empty str <= 80 chars')
+    topology = visual.get('topology')
+    if topology not in _CIRCUIT_TOPOLOGIES:
+        errors.append(f'invalid_topology: got {topology!r} (expected series or parallel)')
+        return
+    if topology == 'series':
+        comps = visual.get('components')
+        if not isinstance(comps, list) or not (2 <= len(comps) <= 6):
+            errors.append('invalid_components: expected 2..6 components for series circuit')
+        else:
+            for i, c in enumerate(comps):
+                if not _valid_circuit_component(c):
+                    errors.append(f'invalid_component_{i}: {c!r}')
+    else:
+        branches = visual.get('branches')
+        if not isinstance(branches, list) or not (2 <= len(branches) <= 3):
+            errors.append('invalid_branches: expected 2..3 branches for parallel circuit')
+        else:
+            for bi, b in enumerate(branches):
+                if not isinstance(b, list) or not (1 <= len(b) <= 3) or not all(_valid_circuit_component(c) for c in b):
+                    errors.append(f'invalid_branch_{bi}: expected 1..3 valid components')
+        main_c = visual.get('main_components')
+        if main_c is not None and (not isinstance(main_c, list) or len(main_c) > 3 or not all(_valid_circuit_component(c) for c in main_c)):
+            errors.append('invalid_main_components: expected 0..3 valid components')
+
+
+def _diagnose_force_diagram(visual, errors):
+    variant = visual.get('variant')
+    if variant not in _FORCE_VARIANTS:
+        errors.append(f'invalid_variant: got {variant!r} (expected block_forces, lever, magnet, pressure, or spring)')
+        return
+    if not _valid_force_diagram(visual):
+        errors.append(f'invalid_force_diagram_{variant}: check required fields and enums')
+
+
+def _diagnose_solar_system_diagram(visual, errors):
+    variant = visual.get('variant')
+    if variant not in _SOLAR_VARIANTS:
+        errors.append(f'invalid_variant: got {variant!r} (expected orbits or day_night)')
+        return
+    if not _valid_solar_system_diagram(visual):
+        errors.append(f'invalid_solar_system_{variant}: check planets/points fields')
+
+
+def _diagnose_optics_ray_diagram(visual, errors):
+    variant = visual.get('variant')
+    if variant not in _OPTICS_VARIANTS:
+        errors.append(f'invalid_variant: got {variant!r} (expected rectilinear, pinhole_camera, shadow, eclipse, or refraction)')
+        return
+    if not _valid_optics_ray_diagram(visual):
+        errors.append(f'invalid_optics_{variant}: check required fields and numeric ranges')
+
+
+def _diagnose_food_web_pyramid(visual, errors):
+    variant = visual.get('variant')
+    if variant not in _FOOD_VARIANTS:
+        errors.append(f'invalid_variant: got {variant!r} (expected pyramid or food_web)')
+        return
+    if not _valid_food_web_pyramid(visual):
+        errors.append(f'invalid_food_web_pyramid_{variant}: check levels/nodes/edges')
+
+
+def _diagnose_atom_bohr_diagram(visual, errors):
+    variant = visual.get('variant')
+    if variant not in _ATOM_VARIANTS:
+        errors.append(f'invalid_variant: got {variant!r} (expected single_atom or bond_pair)')
+        return
+    if not _valid_atom_bohr_diagram(visual):
+        errors.append(f'invalid_atom_bohr_{variant}: check nucleus_label and shells (caps 2,8,18,8; total 1..30)')
+
+
+def _diagnose_labeled_diagram(visual, errors):
+    template = visual.get('template')
+    if not isinstance(template, str) or template not in LABELED_DIAGRAM_TEMPLATES:
+        errors.append(f'invalid_template: got {template!r}')
+        return
+    if not _optional_text(visual.get('title'), 80):
+        errors.append('invalid_title: must be non-empty str <= 80 chars')
+    allowed_pins = LABELED_DIAGRAM_TEMPLATES[template]['pins']
+    labels = visual.get('labels')
+    if not isinstance(labels, dict) or not (1 <= len(labels) <= 8):
+        errors.append('invalid_labels: expected dict with 1..8 pin entries')
+        return
+    for pin, val in labels.items():
+        if pin not in allowed_pins:
+            errors.append(f'invalid_pin_{pin}: allowed {sorted(allowed_pins)}')
+        elif not _text(val, 36):
+            errors.append(f'invalid_label_value_{pin}: expected 1..36 chars')
+    hl = visual.get('highlight')
+    if hl is not None and (not isinstance(hl, str) or hl not in labels):
+        errors.append(f'invalid_highlight: {hl!r} must match a key in labels')
+
+
+def _diagnose_particle_model(visual, errors):
+    if not _valid_particle_model(visual):
+        errors.append('invalid_particle_model: expected 1..4 panels with label and state (solid, liquid, gas)')
+
+
 def diagnose_visual(visual):
     """Validate a visual and return (is_valid, error_reasons) without mutating valid_visual()."""
     if visual is None:
@@ -2119,6 +2871,24 @@ def diagnose_visual(visual):
         _diagnose_line_graph(visual, errors)
     elif kind == 'function_graph':
         _diagnose_function_graph(visual, errors)
+    elif kind == 'cycle_diagram':
+        _diagnose_cycle_diagram(visual, errors)
+    elif kind == 'circuit_diagram':
+        _diagnose_circuit_diagram(visual, errors)
+    elif kind == 'force_diagram':
+        _diagnose_force_diagram(visual, errors)
+    elif kind == 'solar_system_diagram':
+        _diagnose_solar_system_diagram(visual, errors)
+    elif kind == 'optics_ray_diagram':
+        _diagnose_optics_ray_diagram(visual, errors)
+    elif kind == 'food_web_pyramid':
+        _diagnose_food_web_pyramid(visual, errors)
+    elif kind == 'atom_bohr_diagram':
+        _diagnose_atom_bohr_diagram(visual, errors)
+    elif kind == 'particle_model':
+        _diagnose_particle_model(visual, errors)
+    elif kind == 'labeled_diagram':
+        _diagnose_labeled_diagram(visual, errors)
 
     if not errors:
         errors.append('failed_valid_visual_check')

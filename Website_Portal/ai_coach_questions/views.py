@@ -3685,6 +3685,7 @@ class PublicScienceDiagramGenerationView(APIView):
             policy_class_level = level_name
             ind_profile = resolve_indicator_visual_profile(indicator)
             preferred_types = ind_profile.get('preferred_visual_types') or []
+            preferred_templates = ind_profile.get('preferred_templates') or []
             labeling_policy = ind_profile['labeling_policy']
         else:
             context_block = (
@@ -3694,6 +3695,7 @@ class PublicScienceDiagramGenerationView(APIView):
             )
             policy_class_level = data['class_level']
             preferred_types = []
+            preferred_templates = []
             labeling_policy = {
                 'mode': 'measurements',
                 'allow_measurements': True,
@@ -3719,6 +3721,9 @@ class PublicScienceDiagramGenerationView(APIView):
                 f'EVERY single question MUST use `"type": "{diagram_type}"` for its `"visual"` object, '
                 f'following the `{diagram_type}` schema below exactly.'
             )
+        if preferred_templates and (schema_types is None or 'labeled_diagram' in schema_types):
+            tpl_quoted = ', '.join(f'`"{t}"`' for t in preferred_templates)
+            diagram_type_directive += f' For `labeled_diagram`, use template: {tpl_quoted}.'
 
         resolved_reading_level = resolve_reading_level(
             data.get('reading_level'),
@@ -3735,7 +3740,11 @@ class PublicScienceDiagramGenerationView(APIView):
                     resolved_reading_level, policy_class_level,
                 ),
                 'DIAGRAM_TYPE_DIRECTIVE': diagram_type_directive,
-                'VISUAL_SCHEMAS': build_science_visual_schemas(schema_types, strip_escape_hatch=True),
+                'VISUAL_SCHEMAS': build_science_visual_schemas(
+                    schema_types,
+                    strip_escape_hatch=True,
+                    preferred_templates=preferred_templates,
+                ),
                 'INDICATOR_ID_DIRECTIVE': '',
             },
         )

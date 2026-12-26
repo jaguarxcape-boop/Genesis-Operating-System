@@ -3,3 +3,4 @@ for Week [[WEEK_NUMBER]]. Class size: [[CLASS_SIZE]]. Teacher guidance:
 [[TEACHER_GUIDANCE]]
 Requested phase: [[PHASE_NAME]]. [[PHASE_REQUIREMENTS]]
 Do not change the lesson title, focus, indicators, outcomes, or any other phase.
+[[PHASE_LANGUAGE_REQUIREMENT]]

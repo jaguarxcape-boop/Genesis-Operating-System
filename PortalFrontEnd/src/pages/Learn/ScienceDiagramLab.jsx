@@ -18,6 +18,7 @@ import { fetchCurriculumCatalog, fetchCurriculumTree } from '../../api/staff/les
 import QuestionVisual from './QuestionVisual';
 import { isValidQuestionVisual } from './questionVisual';
 import MathContent from './MathContent';
+import { LABELED_DIAGRAM_TITLES } from './labeledDiagramTemplates';
 import './MathDiagramLab.css';
 
 const SCIENCE_DIAGRAM_API = `${API_BASE_URL}/ai-coach/question-generator/public/science-diagrams/generate/`;
@@ -73,16 +74,123 @@ const TOPIC_PRESETS = [
     classLevel: 'JHS 3',
     diagramType: 'bar_chart',
   },
+  {
+    id: 'b7-housefly-cycle',
+    label: 'JHS 1: Housefly Life Cycle',
+    topic: 'Describe the life cycle of the housefly (Egg, Larva, Pupa, Adult)',
+    classLevel: 'JHS 1',
+    diagramType: 'cycle_diagram',
+  },
+  {
+    id: 'b7-particles',
+    label: 'JHS 1: Solid, Liquid, Gas Particles',
+    topic: 'Classify materials into solids, liquids and gases using particle arrangement',
+    classLevel: 'JHS 1',
+    diagramType: 'particle_model',
+  },
+  {
+    id: 'b5-day-night',
+    label: 'Basic 5: Day & Night',
+    topic: 'Know how day and night are formed by Earth rotation facing the Sun',
+    classLevel: 'Basic 5',
+    diagramType: 'solar_system_diagram',
+  },
+  {
+    id: 'b9-circuits',
+    label: 'JHS 3: Series & Parallel Circuits',
+    topic: 'Series and parallel electric circuits and LED/diode forward and reverse bias',
+    classLevel: 'JHS 3',
+    diagramType: 'circuit_diagram',
+  },
+  {
+    id: 'b7-levers',
+    label: 'JHS 1: Classes of Levers',
+    topic: 'Describe the three classes of levers (fulcrum, load, effort)',
+    classLevel: 'JHS 1',
+    diagramType: 'force_diagram',
+  },
+  {
+    id: 'b9-eclipse',
+    label: 'JHS 3: Solar & Lunar Eclipse',
+    topic: 'Demonstrate the formation of solar and lunar eclipses and refraction of light',
+    classLevel: 'JHS 3',
+    diagramType: 'optics_ray_diagram',
+  },
+  {
+    id: 'b8-food-web',
+    label: 'JHS 2: Food Web & Energy Pyramid',
+    topic: 'Explore feeding relationships and energy pyramids within an ecosystem',
+    classLevel: 'JHS 2',
+    diagramType: 'food_web_pyramid',
+  },
+  {
+    id: 'b8-bohr-atom',
+    label: 'JHS 2: Bohr Atom Structure',
+    topic: 'Sub-atomic particles and electron shell arrangement of the first 20 elements',
+    classLevel: 'JHS 2',
+    diagramType: 'atom_bohr_diagram',
+  },
+  {
+    id: 'b7-plant-cell',
+    label: 'JHS 1: Plant Cell Organelles',
+    topic: 'State the functions of each organelle in a plant cell',
+    classLevel: 'JHS 1',
+    diagramType: 'labeled_diagram',
+  },
+  {
+    id: 'b9-human-heart',
+    label: 'JHS 3: Human Heart',
+    topic: 'Explain the circulatory system and chambers/vessels of the human heart',
+    classLevel: 'JHS 3',
+    diagramType: 'labeled_diagram',
+  },
+  {
+    id: 'b4-digestive',
+    label: 'Basic 4: Digestive System',
+    topic: 'Organs of the human digestive system and their functions',
+    classLevel: 'Basic 4',
+    diagramType: 'labeled_diagram',
+  },
+  {
+    id: 'b8-tooth',
+    label: 'JHS 2: Mammalian Tooth',
+    topic: 'Identify parts of a mammalian tooth (enamel, dentine, pulp, gum, root)',
+    classLevel: 'JHS 2',
+    diagramType: 'labeled_diagram',
+  },
+  {
+    id: 'b3-filtration',
+    label: 'Basic 3: Filtration Setup',
+    topic: 'Describe a solid-liquid mixture and explain how to separate the components by filtration',
+    classLevel: 'Basic 3',
+    diagramType: 'labeled_diagram',
+  },
+  {
+    id: 'b5-respiratory',
+    label: 'Basic 5: Respiratory System',
+    topic: 'Know the parts of the respiratory system in humans (trachea, bronchi, lungs, diaphragm)',
+    classLevel: 'Basic 5',
+    diagramType: 'labeled_diagram',
+  },
 ];
 
 const SCIENCE_DIAGRAM_TYPES = [
-  { value: 'any', label: 'Any Phase-1 science visual' },
+  { value: 'any', label: 'Any Science visual (Phases 1–3)' },
   { value: 'table', label: 'table (classification / data)' },
   { value: 'sequence', label: 'sequence (process / energy chain)' },
   { value: 'bar_chart', label: 'bar_chart (single / grouped)' },
   { value: 'line_graph', label: 'line_graph (trend / temp)' },
   { value: 'pie_chart', label: 'pie_chart (composition / share)' },
   { value: 'number_line', label: 'number_line (thermometer / pH)' },
+  { value: 'cycle_diagram', label: 'cycle_diagram (life / matter cycles)' },
+  { value: 'circuit_diagram', label: 'circuit_diagram (series / parallel / LED)' },
+  { value: 'force_diagram', label: 'force_diagram (forces / levers / magnets / pressure)' },
+  { value: 'solar_system_diagram', label: 'solar_system_diagram (3D orbits / day & night)' },
+  { value: 'optics_ray_diagram', label: 'optics_ray_diagram (rays / 3D eclipse / refraction)' },
+  { value: 'food_web_pyramid', label: 'food_web_pyramid (pyramid / food web)' },
+  { value: 'atom_bohr_diagram', label: 'atom_bohr_diagram (Bohr / bonding)' },
+  { value: 'particle_model', label: 'particle_model (solid / liquid / gas)' },
+  { value: 'labeled_diagram', label: 'labeled_diagram (20 curated textbook SVGs)' },
 ];
 
 const VISUAL_TYPE_LABELS = {
@@ -92,7 +200,25 @@ const VISUAL_TYPE_LABELS = {
   line_graph: 'Line graph',
   pie_chart: 'Pie chart',
   number_line: 'Number line',
+  cycle_diagram: 'Cycle diagram',
+  circuit_diagram: 'Circuit',
+  force_diagram: 'Force diagram',
+  solar_system_diagram: 'Solar system',
+  optics_ray_diagram: 'Optics rays',
+  food_web_pyramid: 'Food web / pyramid',
+  atom_bohr_diagram: 'Bohr atom',
+  particle_model: 'Particle model',
+  labeled_diagram: 'Labeled diagram',
 };
+
+function formatScienceTypeLabel(rawType) {
+  const s = String(rawType || '');
+  if (s.startsWith('labeled_diagram:')) {
+    const tpl = s.slice('labeled_diagram:'.length);
+    return `Labeled: ${LABELED_DIAGRAM_TITLES[tpl] || tpl}`;
+  }
+  return VISUAL_TYPE_LABELS[s] || s;
+}
 
 const CLASS_LEVELS = [
   'Basic 1', 'Basic 2', 'Basic 3',
@@ -288,7 +414,7 @@ function renderVisualTypePills(audit) {
           key={type}
           className={`mdl-type-pill${type === 'table' ? ' mdl-type-pill--table' : ''}`}
         >
-          {VISUAL_TYPE_LABELS[type] || type}
+          {formatScienceTypeLabel(type)}
         </span>
       ))}
     </div>
@@ -647,13 +773,14 @@ export default function ScienceDiagramLab() {
           <div className="mdl-header-copy">
             <div className="mdl-badge">
               <FlaskConical size={15} aria-hidden="true" />
-              <span>Diagnostic Lab · Basic 1–9 Science (Phase 1)</span>
+              <span>Diagnostic Lab · Basic 1–9 Science (Phases 1–3 · 100 Ready)</span>
             </div>
             <h1 id="sdl-title">Science Diagram Lab</h1>
             <p>
-              Inspect every Basic 1–9 (JHS 3) Science strand, review Phase 1 ready indicators
-              (Table, Sequence, Bar chart, Line graph, Pie chart, Number line) alongside Phase 2/3
-              planned diagrams, and test visual question generation indicator by indicator.
+              Inspect every Basic 1–9 (JHS 3) Science strand, review all 100 diagram-ready
+              indicators (data/process visuals, 8 parametric Physics &amp; Chemistry SVGs, and 20
+              curated textbook illustrations with dynamic A–H callout pins), and test generation
+              indicator by indicator.
             </p>
           </div>
           <div className="mdl-tabs" role="tablist" aria-label="Question source">
@@ -763,7 +890,7 @@ export default function ScienceDiagramLab() {
                         className={`mdl-filter-pill${diagramFilter === 'diagram' ? ' is-active' : ''}`}
                         onClick={() => setDiagramFilter('diagram')}
                       >
-                        Phase 1 Ready ({auditCounts.diagramNeeded})
+                        Diagram Ready ({auditCounts.diagramNeeded})
                       </button>
                       <button
                         type="button"

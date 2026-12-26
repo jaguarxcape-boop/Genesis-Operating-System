@@ -1449,12 +1449,19 @@
 
 .pi-item-input {
   flex: 1;
+  width: 100%;
+  box-sizing: border-box;
   background: transparent;
   border: none;
   outline: none;
   color: var(--color-text-primary, #f8fafc);
   font-size: 0.88rem;
   font-family: inherit;
+  line-height: 1.45;
+  resize: none;
+  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
 }
 
 .pi-item-editor,
@@ -1870,13 +1877,14 @@
   }
 
   .mobile-performance-card-done {
-    min-height: 36px;
-    padding: 0 12px;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 14px;
     border: 1px solid var(--apple-accent-border);
     border-radius: 8px;
     background: var(--apple-accent-soft);
     color: var(--apple-accent);
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 700;
     cursor: pointer;
   }
@@ -2112,11 +2120,24 @@
     font-weight: 600;
   }
 
+  .mobile-sheet-footer-status.is-ready {
+    color: var(--apple-success, #34d399);
+    font-weight: 600;
+  }
+
   [data-theme='light'] .mobile-sheet-footer-status.is-warning {
     color: #b45309;
   }
 
+  [data-theme='light'] .mobile-sheet-footer-status.is-ready {
+    color: #047857;
+  }
+
   .mobile-sheet-done-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
     min-width: 112px;
     min-height: 44px;
     padding: 0 18px;
