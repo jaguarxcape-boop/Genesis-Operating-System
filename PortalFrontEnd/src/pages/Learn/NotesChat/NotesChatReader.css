@@ -1547,11 +1547,10 @@
 
 .gptn-scroll-down-btn {
   position: absolute;
-  bottom: calc(100% + 10px);
-  left: 50%;
-  transform: translateX(-50%);
-  width: 32px;
-  height: 32px;
+  bottom: calc(100% + 12px);
+  right: 0;
+  width: 34px;
+  height: 34px;
   border-radius: 999px;
   border: 1px solid var(--gptn-border-strong);
   background: var(--gptn-surface-elevated);
@@ -2025,6 +2024,264 @@
   align-items: center;
 }
 
+/* ── Dual-Mode Copilot: Inline Patch Preview, Starter Chips, Board Mode, Highlight ── */
+.gptn-ask-prose {
+  white-space: pre-wrap;
+  line-height: 1.65;
+}
+
+.gptn-patch-preview-card {
+  margin-top: 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--gptn-border-strong);
+  background: var(--gptn-surface-elevated);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gptn-patch-preview-card.is-pending-proposal {
+  border-color: var(--gptn-accent-line, rgba(56, 189, 248, 0.45));
+}
+
+.gptn-patch-badge.is-proposal {
+  background: rgba(56, 189, 248, 0.14);
+  color: var(--gptn-text);
+}
+
+.gptn-patch-badge.is-dismissed {
+  opacity: 0.7;
+}
+
+.gptn-proposal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding-top: 2px;
+}
+
+.gptn-apply-proposal-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 5px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--gptn-send-bg);
+  color: var(--gptn-send-ink);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+
+.gptn-apply-proposal-btn:hover:not(:disabled) {
+  opacity: 0.88;
+}
+
+.gptn-apply-proposal-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.gptn-refused-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--gptn-border-strong);
+  background: var(--gptn-surface-elevated);
+}
+
+.gptn-refused-icon {
+  flex: 0 0 auto;
+  margin-top: 3px;
+  color: var(--gptn-muted);
+}
+
+.gptn-toolbar-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gptn-mode-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--gptn-hover);
+  border: 1px solid var(--gptn-border);
+}
+
+.gptn-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--gptn-muted);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.gptn-mode-btn.is-active {
+  background: var(--gptn-surface-elevated);
+  color: var(--gptn-text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+
+.gptn-mode-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.gptn-patch-preview-card.is-undone {
+  opacity: 0.65;
+}
+
+.gptn-patch-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.gptn-patch-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--gptn-hover);
+  color: var(--gptn-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.gptn-patch-preview-body {
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--gptn-text-secondary);
+  white-space: pre-wrap;
+  max-height: 168px;
+  overflow-y: auto;
+}
+
+.gptn-starter-chips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 4px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.gptn-starter-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.gptn-starter-chip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--gptn-border-strong);
+  background: var(--gptn-surface-elevated);
+  color: var(--gptn-text-secondary);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.gptn-starter-chip:hover {
+  background: var(--gptn-hover);
+  color: var(--gptn-text);
+}
+
+.gptn-board-mode-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.gptn-board-mode-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid var(--gptn-border-strong);
+  background: var(--gptn-surface-elevated);
+}
+
+.gptn-board-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--gptn-text-secondary);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.gptn-board-mode-btn.is-active {
+  background: var(--gptn-send-bg);
+  color: var(--gptn-send-ink);
+}
+
+.gptn-section.is-just-updated {
+  border-radius: 12px;
+  animation: gptn-slot-highlight 2.2s ease-out;
+}
+
+@keyframes gptn-slot-highlight {
+  0% {
+    background-color: rgba(56, 189, 248, 0.16);
+    box-shadow: 0 0 0 8px rgba(56, 189, 248, 0.16);
+  }
+  100% {
+    background-color: transparent;
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gptn-section.is-just-updated {
+    animation: none;
+    outline: 2px solid var(--gptn-border-strong);
+    outline-offset: 6px;
+  }
+}
+
 @media (max-width: 768px) {
   .gptn-text-toggle-btn,
   .gptn-answer-preparing {
@@ -2034,6 +2291,12 @@
 
   .gptn-text-toggle-btn {
     margin-left: -14px;
+  }
+
+  .gptn-starter-chip,
+  .gptn-board-mode-btn,
+  .gptn-reply-link-btn {
+    min-height: 40px;
   }
 }
 

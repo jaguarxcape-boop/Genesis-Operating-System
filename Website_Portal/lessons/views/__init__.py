@@ -45,6 +45,11 @@ from .stream_notes import (
     PublicStreamLearnerNotesView,
     StreamLearnerNotesView,
 )
+from .study_notes_chat import (
+    PublicStudyNotesChatStreamView,
+    StudyNotesChatStateSyncView,
+    StudyNotesChatStreamView,
+)
 from .support_notes import LessonSupportNotesView, PublicLessonSupportNotesView
 from .source_extraction import (
     LessonSourceMaterialExtractionView,
@@ -81,6 +86,9 @@ __all__ = [
     'PublicPlanFeedbackView',
     'StreamLearnerNotesView',
     'PublicStreamLearnerNotesView',
+    'StudyNotesChatStreamView',
+    'PublicStudyNotesChatStreamView',
+    'StudyNotesChatStateSyncView',
     'GeneratedLessonPlanDetailView',
     'GeneratedLessonPlanListView',
     'CurriculumIndicatorDetailView',

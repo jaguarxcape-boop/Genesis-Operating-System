@@ -2402,6 +2402,11 @@ export default function LessonPlanner({
         setActiveView(standalone && initialView === 'saved' ? 'saved' : 'selector');
       }}
       onSaved={handlePlanSaved}
+      onPlanUpdated={(nextPlan) => {
+        if (!nextPlan) return;
+        setCurrentPlanData(nextPlan);
+        loadSavedHistory();
+      }}
       onRegenerateRemaining={handleRegenerateRemaining}
       rateLimitBlocked={rateLimitBlocked}
       isRegenerating={isRegenerating}

@@ -7,6 +7,7 @@
 import { useAuthStore } from '../store/authStore';
 import useTenantStore from '../store/tenantStore';
 import { getPublicLessonVisitorId } from '../utils/publicLessonAnalytics';
+import { apiPost } from './auth/client';
 import { API_BASE_URL } from './config';
 import { parseSseFrame, streamSsePost } from './sseClient';
 
@@ -87,5 +88,60 @@ export async function streamStudyNotes(
     preFirstTokenTimeoutMs,
     idleTimeoutMs,
     fetchImpl,
+  });
+}
+
+/**
+ * Stream a Dual-Mode NaCCA Study Notes Copilot turn (`ask`, `patch_slot`,
+ * `append_example`, `generate_quiz`, or `board_summary`).
+ */
+export async function streamStudyNotesChat(
+  payload,
+  {
+    isPublic = false,
+    signal,
+    onEvent,
+    preFirstTokenTimeoutMs = 35000,
+    idleTimeoutMs = 20000,
+    fetchImpl = fetch,
+  } = {},
+) {
+  const endpoint = isPublic ? '/lessons/public/study-notes-chat/' : '/lessons/study-notes-chat/';
+  const url = `${API_BASE_URL}${endpoint}`;
+  const requestBody = isPublic
+    ? { ...payload, visitor_id: getPublicLessonVisitorId() }
+    : payload;
+
+  const headers = isPublic ? {} : buildAuthHeaders();
+  const onUnauthorized = isPublic
+    ? undefined
+    : async () => {
+      const { refreshAccessToken } = useAuthStore.getState();
+      if (typeof refreshAccessToken !== 'function') return null;
+      const refreshed = await refreshAccessToken();
+      if (!refreshed) return null;
+      const nextToken = useAuthStore.getState().accessToken;
+      return buildAuthHeaders(nextToken);
+    };
+
+  return await streamSsePost(url, requestBody, {
+    headers,
+    credentials: isPublic ? undefined : 'include',
+    signal,
+    onEvent,
+    onUnauthorized,
+    preFirstTokenTimeoutMs,
+    idleTimeoutMs,
+    fetchImpl,
+  });
+}
+
+/**
+ * Synchronize deterministic non-LLM study chat actions (Undo / Add-to-notes)
+ * for an authenticated teacher's persisted GeneratedLessonPlan.
+ */
+export async function syncStudyNotesChatState(planId, payload) {
+  return await apiPost(`/lessons/plans/${encodeURIComponent(planId)}/study-chat-state/`, payload, {
+    timeoutMs: 20000,
   });
 }

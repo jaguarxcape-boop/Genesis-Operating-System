@@ -668,6 +668,7 @@ export default function LessonPlanView({
   liveThinkingLabel = '',
   streamedLive = false,
   onRetryGeneration = null,
+  onPlanUpdated = null,
 }) {
   const [copied, setCopied] = useState(false);
   const [copiedForWord, setCopiedForWord] = useState(false);
@@ -718,6 +719,7 @@ export default function LessonPlanView({
         <NotesChatReader
           planData={planData}
           planId={planId}
+          onPlanUpdated={onPlanUpdated}
           onBack={onBack}
           backLabel={backLabel}
           actionDockContent={actionDockContent}
@@ -753,6 +755,7 @@ export default function LessonPlanView({
         <NotesStudyReader
           planData={planData}
           planId={planId}
+          onPlanUpdated={onPlanUpdated}
           onBack={onBack}
           backLabel={backLabel}
           onOpenRoadmap={onOpenRoadmap}

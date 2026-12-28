@@ -1,23 +1,44 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AlertCircle, ArrowLeft, Check, Copy, FileText, MessageCircle } from 'lucide-react';
+import {
+  AlertCircle,
+  ArrowLeft,
+  Check,
+  Copy,
+  FileText,
+  LoaderCircle,
+  MessageCircle,
+  Sparkles,
+} from 'lucide-react';
 import { isStudyNotesChatEnabled } from '../../../api/config';
-import { generateStudyNotesQuiz, refineStudyNotes } from '../../../api/public/lessons';
+import { streamStudyNotesChat, syncStudyNotesChatState } from '../../../api/lessonsStream';
+import { useAuthStore } from '../../../store/authStore';
 import { useThemeStore } from '../../../store/themeStore';
-import { getPublicSavedPlans } from '../../../utils/publicLessonStorage';
+import { getPublicSavedPlans, savePublicPlan } from '../../../utils/publicLessonStorage';
 import useLearnerSpeech from '../useLearnerSpeech';
 import {
   adaptStudyNotes,
   buildBoardCopyData,
   buildLessonTimeline,
   buildWhatsAppText,
-  isFinalizeIntent,
 } from '../NotesStudio/studyNotesAdapter';
 import NotesChatSidebar from './NotesChatSidebar';
 import NotesChatHeader from './NotesChatHeader';
 import NotesChatMessageStream from './NotesChatMessageStream';
 import NotesChatComposer from './NotesChatComposer';
+import StreamingNoteText from './StreamingNoteText';
 import { liveBlocksToAdapted } from './liveBlocksToAdapted';
+import {
+  MAX_STORED_CHAT_TURNS,
+  MAX_STORED_UNDO_ENTRIES,
+  applySlotPatchToNotes,
+  applyUndoEntryToNotes,
+  createUndoRecordForSlot,
+  insertAnswerIntoSlot,
+  normalizeStudyChatState,
+  serializeStudyChatState,
+  slotIdToDomId,
+} from './notesSlots';
 import { countAdaptedChars, sliceAdaptedByBudget } from './notesStreamSlicer';
 import './NotesChatReader.css';
 
@@ -67,9 +88,11 @@ function readRecentLearnerNotes() {
 
 function NotesChatSession({
   initialPlanData,
+  planId = '',
   activePlanKey,
   recentNotes,
   onSelectRecentNote,
+  onPlanUpdated = null,
   onBack,
   backLabel,
   actionDockContent,
@@ -92,18 +115,30 @@ function NotesChatSession({
   const notesTopRef = useRef(null);
   const chatEndRef = useRef(null);
   const userScrolledUpRef = useRef(false);
+  const lastScrollTopRef = useRef(0);
   const wasGeneratingRef = useRef(isGenerating);
   const thinkingStartedAtRef = useRef(null);
+  const chatAbortRef = useRef(null);
+  const highlightTimerRef = useRef(null);
   const speech = useLearnerSpeech();
+
+  const initialChatState = useMemo(
+    () => normalizeStudyChatState(initialPlanData?._study_chat),
+    // Hydrate once per mounted session key
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
 
   const [sidebarOpen, setSidebarOpen] = useState(
     () => (typeof window !== 'undefined' ? window.innerWidth > 1024 : true),
   );
   const [viewMode, setViewMode] = useState('chat'); // 'chat' | 'board' | 'print'
+  const [boardVariant, setBoardVariant] = useState(() => (initialChatState.boardSummary ? 'chalkboard15' : 'full'));
   const [actionsOpen, setActionsOpen] = useState(false);
   const [lessonMinutes, setLessonMinutes] = useState(40);
   const [scanMode, setScanMode] = useState(false);
   const [activeSectionId, setActiveSectionId] = useState('');
+  const [highlightedSectionId, setHighlightedSectionId] = useState('');
   const [showScrollDown, setShowScrollDown] = useState(false);
   const [copiedKey, setCopiedKey] = useState('');
   const [speakingKey, setSpeakingKey] = useState('');
@@ -113,13 +148,20 @@ function NotesChatSession({
     () => typeof document !== 'undefined' && Boolean(document.querySelector('.learn-app-root')),
   );
 
-  // Version history & conversation state (reset naturally by session key)
-  const [versions, setVersions] = useState(() => (initialPlanData ? [initialPlanData] : []));
-  const [activeVersionIndex, setActiveVersionIndex] = useState(0);
-  const [chatTurns, setChatTurns] = useState([]);
-  const [isRefiningFull, setIsRefiningFull] = useState(false);
+  // Dual-Mode Copilot & lightweight persisted state
+  const [currentPlan, setCurrentPlan] = useState(() => initialPlanData || null);
+  const [chatTurns, setChatTurns] = useState(() => initialChatState.turns);
+  const [undoStack, setUndoStack] = useState(() => initialChatState.undoStack);
+  const [boardSummary, setBoardSummary] = useState(() => initialChatState.boardSummary);
+  const [notesLocked, setNotesLocked] = useState(() => Boolean(initialChatState.notesLocked));
+  const [chatMode, setChatMode] = useState('ask'); // 'ask' (read-only default) | 'edit' (propose diffs)
+  const [isChatStreaming, setIsChatStreaming] = useState(false);
+  const [chatBusyLabel, setChatBusyLabel] = useState('');
   const [refiningSectionIndex, setRefiningSectionIndex] = useState(null);
   const [refineError, setRefineError] = useState('');
+  const [quizCount, setQuizCount] = useState(5);
+  const [isGeneratingQuiz, setIsGeneratingQuiz] = useState(false);
+  const [isGeneratingBoard, setIsGeneratingBoard] = useState(false);
 
   // Simulated thinking & high-speed character streaming state
   const [thoughtSeconds, setThoughtSeconds] = useState(0);
@@ -127,15 +169,17 @@ function NotesChatSession({
   const [streamChars, setStreamChars] = useState(null);
   const [hasStreamed, setHasStreamed] = useState(false);
 
-  // Post-finalization quiz state
-  const [isFinalized, setIsFinalized] = useState(false);
-  const [quizCount, setQuizCount] = useState(5);
-  const [isGeneratingQuiz, setIsGeneratingQuiz] = useState(false);
-  const [quizError, setQuizError] = useState('');
-
   const isLiveStreaming = Boolean(isGenerating && liveStreamStatus === 'streaming');
   const isLiveInterrupted = Boolean(!isGenerating && liveStreamStatus === 'interrupted');
   const isThinking = Boolean(isGenerating && !isLiveStreaming);
+
+  // Cleanup active chat abort controller & highlight timer on unmount
+  useEffect(() => () => {
+    chatAbortRef.current?.abort();
+    if (highlightTimerRef.current) {
+      window.clearTimeout(highlightTimerRef.current);
+    }
+  }, []);
 
   // Track thinking start time and collapse cleanly when the first live block arrives
   useEffect(() => {
@@ -176,8 +220,12 @@ function NotesChatSession({
     const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
 
     const rafId = window.requestAnimationFrame(() => {
-      setVersions([initialPlanData]);
-      setActiveVersionIndex(0);
+      setCurrentPlan(initialPlanData);
+      const hydrated = normalizeStudyChatState(initialPlanData?._study_chat);
+      setChatTurns(hydrated.turns);
+      setUndoStack(hydrated.undoStack);
+      setBoardSummary(hydrated.boardSummary);
+      setNotesLocked(Boolean(hydrated.notesLocked));
       if (hadThinkingStart) {
         setThoughtSeconds(elapsed);
       }
@@ -196,7 +244,7 @@ function NotesChatSession({
     return () => window.cancelAnimationFrame(rafId);
   }, [isGenerating, initialPlanData, streamedLive]);
 
-  const activePlanData = versions[activeVersionIndex] || initialPlanData;
+  const activePlanData = currentPlan || initialPlanData;
   const adapted = useMemo(() => adaptStudyNotes(activePlanData), [activePlanData]);
   const totalStreamChars = useMemo(
     () => (!isGenerating && !isLiveInterrupted && adapted.hasContent ? countAdaptedChars(adapted) : 0),
@@ -290,10 +338,15 @@ function NotesChatSession({
     return map;
   }, [timeline]);
   const boardCopy = useMemo(() => buildBoardCopyData(adapted), [adapted]);
+  const activeBoardData = boardVariant === 'chalkboard15' && boardSummary ? boardSummary : boardCopy;
 
   const resolvedActiveSectionId = activeSectionId || outline[0]?.id || '';
   const activeSpeakingKey = speech.speaking ? speakingKey : '';
-  const isBusy = isRefiningFull || refiningSectionIndex !== null || isGeneratingQuiz;
+  const isBusy = isChatStreaming || refiningSectionIndex !== null || isGeneratingQuiz || isGeneratingBoard;
+
+  const resolvedPlanId = planId || activePlanData?.plan_id || '';
+  const isLocalPlan = !resolvedPlanId || String(resolvedPlanId).startsWith('local_');
+  const numericPlanId = !isLocalPlan && Number.isInteger(Number(resolvedPlanId)) ? Number(resolvedPlanId) : null;
 
   const userPromptText = useMemo(() => {
     const levelSubject = [displayMeta.level, displayMeta.subject].filter(Boolean).join(' ');
@@ -354,32 +407,54 @@ function NotesChatSession({
     return () => document.removeEventListener('keydown', handleKey, true);
   }, [sidebarOpen]);
 
-  // Track scroll position for floating scroll-to-bottom button
+  // Track scroll position for floating scroll-to-bottom button.
+  // Only mark userScrolledUpRef when the user actively scrolls upward; never flip
+  // it on layout growth from newly appended chat turns or streaming tokens.
   useEffect(() => {
     const scroller = scrollRef.current;
     if (viewMode !== 'chat' || !scroller) return undefined;
+    lastScrollTopRef.current = scroller.scrollTop;
     const handleScroll = () => {
-      const distanceFromBottom = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
+      const currentTop = scroller.scrollTop;
+      const distanceFromBottom = scroller.scrollHeight - currentTop - scroller.clientHeight;
       setShowScrollDown(distanceFromBottom > 180);
-      if (distanceFromBottom > 90) {
+      if (currentTop < lastScrollTopRef.current - 4 && distanceFromBottom > 72) {
         userScrolledUpRef.current = true;
-      } else if (distanceFromBottom <= 36) {
+      } else if (distanceFromBottom <= 48) {
         userScrolledUpRef.current = false;
       }
+      lastScrollTopRef.current = currentTop;
     };
-    handleScroll();
+    const initialDist = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
+    setShowScrollDown(initialDist > 180);
     scroller.addEventListener('scroll', handleScroll, { passive: true });
     return () => scroller.removeEventListener('scroll', handleScroll);
-  }, [viewMode, chatTurns.length]);
+  }, [viewMode]);
 
-  // Auto-follow streaming / thinking output unless the user scrolled up manually
+  // Auto-follow streaming / thinking / chat output unless the user scrolled up manually
   useEffect(() => {
     const scroller = scrollRef.current;
     if (viewMode !== 'chat' || !scroller) return;
-    if ((isGenerating || isStreaming) && !userScrolledUpRef.current) {
+    if ((isGenerating || isStreaming || isChatStreaming) && !userScrolledUpRef.current) {
       scroller.scrollTop = scroller.scrollHeight - scroller.clientHeight;
+      lastScrollTopRef.current = scroller.scrollTop;
+      setShowScrollDown(false);
     }
-  }, [streamChars, liveStreamBlocks, isGenerating, isStreaming, viewMode]);
+  }, [streamChars, liveStreamBlocks, chatTurns, isGenerating, isStreaming, isChatStreaming, viewMode]);
+
+  // Settle cleanly at the bottom when initial generation completes or a new chat turn lands
+  useEffect(() => {
+    const scroller = scrollRef.current;
+    if (viewMode !== 'chat' || !scroller || userScrolledUpRef.current) return undefined;
+    if (chatTurns.length === 0 && !isBusy && !hasStreamed) return undefined;
+    const rafId = window.requestAnimationFrame(() => {
+      if (userScrolledUpRef.current) return;
+      scroller.scrollTop = scroller.scrollHeight - scroller.clientHeight;
+      lastScrollTopRef.current = scroller.scrollTop;
+      setShowScrollDown(false);
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, [chatTurns.length, isBusy, isStreaming, hasStreamed, viewMode]);
 
   // Scroll-spy for sidebar timeline & timestamp strip
   useEffect(() => {
@@ -406,12 +481,17 @@ function NotesChatSession({
     return () => observer.disconnect();
   }, [viewMode, outline]);
 
-  // Scroll smoothly to bottom when new follow-up turns or thinking indicator appear
-  useEffect(() => {
-    if (viewMode !== 'chat' || (chatTurns.length === 0 && !isBusy)) return;
-    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    chatEndRef.current?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'end' });
-  }, [chatTurns.length, isBusy, viewMode]);
+  const pulseSectionHighlight = useCallback((domId) => {
+    if (!domId) return;
+    if (highlightTimerRef.current) {
+      window.clearTimeout(highlightTimerRef.current);
+    }
+    setHighlightedSectionId(domId);
+    highlightTimerRef.current = window.setTimeout(() => {
+      setHighlightedSectionId('');
+      highlightTimerRef.current = null;
+    }, 2400);
+  }, []);
 
   const scrollToSection = useCallback((id) => {
     if (viewMode !== 'chat') setViewMode('chat');
@@ -427,6 +507,16 @@ function NotesChatSession({
     }
   }, [viewMode]);
 
+  const handleJumpToSlot = useCallback((slotId) => {
+    const domId = slotIdToDomId(slotId, adapted);
+    if (!domId) {
+      notesTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    scrollToSection(domId);
+    pulseSectionHighlight(domId);
+  }, [adapted, scrollToSection, pulseSectionHighlight]);
+
   const scrollToNotesTop = useCallback(() => {
     const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     notesTopRef.current?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
@@ -439,6 +529,10 @@ function NotesChatSession({
   }, []);
 
   const handleStop = useCallback(() => {
+    if (isChatStreaming) {
+      chatAbortRef.current?.abort();
+      return;
+    }
     if (isGenerating) {
       onCancelGeneration?.();
       return;
@@ -446,7 +540,7 @@ function NotesChatSession({
     if (isStreaming) {
       setStreamChars(null);
     }
-  }, [isGenerating, isStreaming, onCancelGeneration]);
+  }, [isChatStreaming, isGenerating, isStreaming, onCancelGeneration]);
 
   const copyWithFeedback = useCallback(async (key, text) => {
     try {
@@ -463,8 +557,8 @@ function NotesChatSession({
     [adapted, copyWithFeedback],
   );
   const handleCopyBoard = useCallback(
-    () => copyWithFeedback('board', boardCopy.plainText),
-    [boardCopy, copyWithFeedback],
+    () => copyWithFeedback('board', activeBoardData.plainText),
+    [activeBoardData, copyWithFeedback],
   );
   const handleCopyWhatsApp = useCallback(
     () => copyWithFeedback('whatsapp', buildWhatsAppText(adapted)),
@@ -506,212 +600,598 @@ function NotesChatSession({
     setStatusMap((prev) => ({ ...prev, [questionId]: status }));
   }, []);
 
-  const buildCurrentStudyNotesSnapshot = useCallback(() => ({
-    topic: adapted.topic,
-    introduction: adapted.introduction,
-    sections: sections.map((sec) => ({
-      heading: sec.heading,
-      points: Array.isArray(sec.rawPoints)
-        ? sec.rawPoints
-        : (sec.points || []).map((p) => (typeof p === 'string' ? p : p?.text || '')),
-    })),
-    key_words: keyWords.map((kw) => ({
-      term: kw.term,
-      meaning: kw.meaning,
-      ...(kw.l1 ? { l1: kw.l1 } : {}),
-    })),
-    examples: examples.map((ex) => ex.raw),
-    activity,
-    summary,
-    review_questions: reviewQuestions.map((rq) => (
-      rq.answer ? `${rq.question} (Answer: ${rq.answer})` : rq.question
-    )),
-  }), [adapted.topic, adapted.introduction, sections, keyWords, examples, activity, summary, reviewQuestions]);
+  const buildCurrentStudyNotesSnapshot = useCallback(() => {
+    if (activePlanData?.study_notes && typeof activePlanData.study_notes === 'object') {
+      return activePlanData.study_notes;
+    }
+    return {
+      topic: adapted.topic,
+      introduction: adapted.introduction,
+      sections: sections.map((sec) => ({
+        heading: sec.heading,
+        points: Array.isArray(sec.rawPoints)
+          ? sec.rawPoints
+          : (sec.points || []).map((p) => (typeof p === 'string' ? p : p?.text || '')),
+      })),
+      key_words: keyWords.map((kw) => ({
+        term: kw.term,
+        meaning: kw.meaning,
+        ...(kw.l1 ? { l1: kw.l1 } : {}),
+      })),
+      examples: examples.map((ex) => ex.raw),
+      activity,
+      summary,
+      review_questions: reviewQuestions.map((rq) => (
+        rq.answer ? `${rq.question} (Answer: ${rq.answer})` : rq.question
+      )),
+    };
+  }, [activePlanData?.study_notes, adapted.topic, adapted.introduction, sections, keyWords, examples, activity, summary, reviewQuestions]);
 
-  const pushNextVersion = useCallback((nextPlanData) => {
-    const nextIndex = activeVersionIndex + 1;
-    setVersions((prev) => [...prev.slice(0, activeVersionIndex + 1), nextPlanData]);
-    setActiveVersionIndex(nextIndex);
-    setRefineError('');
-    return nextIndex;
-  }, [activeVersionIndex]);
-
-  const appendTurns = useCallback((...newTurns) => {
-    setChatTurns((prev) => [...prev, ...newTurns.filter(Boolean)]);
-  }, []);
-
-  const handleFinalizeNotes = useCallback((userMessage = '') => {
-    setIsFinalized(true);
-    setRefineError('');
-    setQuizError('');
-    if (viewMode !== 'chat') setViewMode('chat');
-    const cleanUser = typeof userMessage === 'string' ? userMessage.trim() : '';
-    appendTurns(
-      cleanUser ? { id: makeTurnId('user'), role: 'user', text: cleanUser } : null,
-      {
-        id: makeTurnId('finalize'),
-        role: 'assistant',
-        kind: 'finalize_prompt',
-        text: 'Your notes are finalized. Ready for a short understanding quiz grounded in these notes?',
-      },
-    );
-  }, [appendTurns, viewMode]);
-
-  const handleGenerateQuiz = useCallback(async () => {
-    if (isBusy) return;
-    setIsGeneratingQuiz(true);
-    setQuizError('');
-    try {
-      const snapshot = buildCurrentStudyNotesSnapshot();
-      const res = await generateStudyNotesQuiz({
-        question_count: quizCount,
-        study_notes: snapshot,
-        curriculum_metadata: {
-          subject: meta.subject,
-          level: meta.level,
-          indicator_code: meta.indicatorCode,
-          indicator_description: meta.indicatorDescription,
-        },
-      });
-      if (!res?.success || !Array.isArray(res?.review_questions) || !res.review_questions.length) {
-        throw new Error(res?.detail || 'Could not generate a quiz from these notes right now.');
+  const persistNextPlan = useCallback((nextPlan) => {
+    setCurrentPlan(nextPlan);
+    onPlanUpdated?.(nextPlan);
+    if (isLocalPlan && nextPlan) {
+      try {
+        savePublicPlan(nextPlan);
+      } catch (err) {
+        console.warn('Could not persist updated study notes to localStorage:', err);
       }
+    }
+  }, [isLocalPlan, onPlanUpdated]);
+
+  const runCopilotStream = useCallback(async ({
+    message = '',
+    explicitIntent = '',
+    targetSlotId = '',
+    chatModeOverride = null,
+    questionCount = quizCount,
+    displayUserText = null,
+    stayInBoardView = false,
+  }) => {
+    if (isBusy || isGenerating || isStreaming) return;
+    if (!stayInBoardView && viewMode !== 'chat') setViewMode('chat');
+
+    const resolvedMode = notesLocked ? 'ask' : (chatModeOverride || chatMode || 'ask');
+    const snapshot = buildCurrentStudyNotesSnapshot();
+    const isAuthenticated = Boolean(useAuthStore.getState().accessToken);
+    const usePublicEndpoint = !isAuthenticated || !numericPlanId;
+
+    const controller = new AbortController();
+    chatAbortRef.current = controller;
+    userScrolledUpRef.current = false;
+    setRefineError('');
+    setIsChatStreaming(true);
+    if (explicitIntent === 'generate_quiz') setIsGeneratingQuiz(true);
+    if (explicitIntent === 'board_summary') setIsGeneratingBoard(true);
+    setChatBusyLabel(
+      explicitIntent === 'generate_quiz'
+        ? `Creating ${questionCount}-question class exercise…`
+        : explicitIntent === 'board_summary'
+          ? 'Distilling 15-minute chalkboard summary…'
+          : explicitIntent === 'patch_slot' || explicitIntent === 'append_example' || resolvedMode === 'edit'
+            ? 'Drafting proposed revision…'
+            : 'Thinking…',
+    );
+
+    const userBubbleText = displayUserText !== null ? displayUserText : message;
+    const optimisticUserTurn = userBubbleText
+      ? { id: makeTurnId('user'), role: 'user', text: userBubbleText, created_at: Date.now() }
+      : null;
+    const streamTurnId = makeTurnId('stream');
+    const streamingPlaceholder = {
+      id: streamTurnId,
+      role: 'assistant',
+      kind: 'streaming',
+      text: '',
+      preview: '',
+      slot_label: '',
+      isStreaming: true,
+    };
+
+    const baseTurnsBefore = chatTurns;
+    setChatTurns((prev) => [
+      ...prev,
+      ...(optimisticUserTurn ? [optimisticUserTurn] : []),
+      streamingPlaceholder,
+    ]);
+
+    try {
+      const complete = await streamStudyNotesChat(
+        {
+          plan_id: numericPlanId || undefined,
+          chat_mode: resolvedMode,
+          chat_session_token: usePublicEndpoint ? (activePlanData?._chat_token || undefined) : undefined,
+          message,
+          explicit_intent: explicitIntent || undefined,
+          target_slot_id: targetSlotId || undefined,
+          question_count: questionCount,
+          study_notes: snapshot,
+          recent_turns: baseTurnsBefore.slice(-6).map((t) => ({
+            role: t.role,
+            intent: t.intent,
+            slot_id: t.slot_id,
+            text: t.text,
+          })),
+          curriculum_metadata: {
+            subject: meta.subject,
+            level: meta.level,
+            indicator_id: activePlanData?.curriculum_metadata?.indicator_id,
+            indicator_code: meta.indicatorCode,
+            indicator_description: meta.indicatorDescription,
+            language_variant: meta.languageVariant || activePlanData?.curriculum_metadata?.language_variant || '',
+          },
+        },
+        {
+          isPublic: usePublicEndpoint,
+          signal: controller.signal,
+          onEvent: ({ event, data }) => {
+            if (event === 'meta') {
+              const intent = data?.intent || '';
+              if (intent === 'ask') {
+                setChatBusyLabel('Answering…');
+              } else if (intent === 'patch_slot' || intent === 'append_example') {
+                setChatBusyLabel(`Drafting proposal for ${data?.slot_label || 'section'}…`);
+                setChatTurns((prev) => prev.map((t) => (
+                  t.id === streamTurnId ? { ...t, slot_label: data?.slot_label || '' } : t
+                )));
+              } else if (intent === 'generate_quiz') {
+                setChatBusyLabel(`Creating ${data?.question_count || questionCount}-question class exercise…`);
+              } else if (intent === 'board_summary') {
+                setChatBusyLabel('Distilling 15-minute chalkboard summary…');
+              }
+              return;
+            }
+            if (event === 'reply_delta' && data?.text) {
+              setChatTurns((prev) => prev.map((t) => (
+                t.id === streamTurnId ? { ...t, text: `${t.text || ''}${data.text}` } : t
+              )));
+              return;
+            }
+            if (event === 'patch_delta' && data?.text && data?.slot_id !== 'board_summary') {
+              setChatTurns((prev) => prev.map((t) => (
+                t.id === streamTurnId ? { ...t, preview: `${t.preview || ''}${data.text}` } : t
+              )));
+            }
+          },
+        },
+      );
+
+      const finalTurn = complete?.turn || {
+        id: makeTurnId(complete?.intent || 'reply'),
+        role: 'assistant',
+        kind: complete?.intent === 'refuse_off_topic' ? 'refused' : complete?.intent === 'ask' ? 'ask' : 'reply',
+        intent: complete?.intent || 'ask',
+        text: complete?.reply || 'Done.',
+        created_at: Date.now(),
+      };
+
+      const nextTurns = [
+        ...baseTurnsBefore,
+        ...(optimisticUserTurn ? [optimisticUserTurn] : []),
+        finalTurn,
+      ].slice(-MAX_STORED_CHAT_TURNS);
+
+      // CRITICAL: Never auto-mutate study_notes on patch_proposal, ask, refuse_off_topic, or board_summary!
+      let nextStudyNotes = snapshot;
+      let nextUndoStack = undoStack;
+      let nextBoardSummary = boardSummary;
+
+      if (
+        (complete?.intent === 'patch_slot' || complete?.intent === 'append_example')
+        && !complete?.requires_confirmation
+        && finalTurn.kind !== 'patch_proposal'
+        && complete?.slot_id
+      ) {
+        nextStudyNotes = applySlotPatchToNotes(snapshot, complete.slot_id, complete.patched_value);
+        if (complete.undo_entry) {
+          nextUndoStack = [...undoStack, complete.undo_entry].slice(-MAX_STORED_UNDO_ENTRIES);
+        }
+        const domId = slotIdToDomId(complete.slot_id, adapted);
+        if (domId) pulseSectionHighlight(domId);
+      } else if (complete?.intent === 'generate_quiz' && Array.isArray(complete?.review_questions)) {
+        nextStudyNotes = applySlotPatchToNotes(snapshot, 'review_questions', complete.review_questions);
+        if (complete.undo_entry) {
+          nextUndoStack = [...undoStack, complete.undo_entry].slice(-MAX_STORED_UNDO_ENTRIES);
+        }
+        setRevealedMap({});
+        setStatusMap({});
+      } else if (complete?.intent === 'board_summary' && complete?.board_summary) {
+        nextBoardSummary = complete.board_summary;
+        setBoardSummary(nextBoardSummary);
+        setBoardVariant('chalkboard15');
+        if (!stayInBoardView) {
+          setViewMode('board');
+        }
+      }
+
+      setChatTurns(nextTurns);
+      setUndoStack(nextUndoStack);
+
+      const nextChatToken = complete?.chat_session_token || activePlanData?._chat_token;
       const nextPlanData = {
         ...activePlanData,
-        study_notes: {
-          ...snapshot,
-          review_questions: res.review_questions,
-          structured_blocks: undefined,
-        },
+        ...(complete?.version ? { version: complete.version } : {}),
+        ...(nextChatToken ? { _chat_token: nextChatToken } : {}),
+        study_notes: nextStudyNotes,
         edits: {},
+        _study_chat: serializeStudyChatState({
+          turns: nextTurns,
+          undoStack: nextUndoStack,
+          boardSummary: nextBoardSummary,
+          notesLocked,
+        }),
       };
-      const nextVersionIndex = pushNextVersion(nextPlanData);
-      setRevealedMap({});
-      setStatusMap({});
-      if (viewMode !== 'chat') setViewMode('chat');
-      appendTurns({
-        id: makeTurnId('quiz'),
-        role: 'assistant',
-        kind: 'quiz',
-        versionIndex: nextVersionIndex,
-        text: res.reply || `Here is a ${res.review_questions.length}-question check-for-understanding quiz from your finalized notes.`,
-      });
+      persistNextPlan(nextPlanData);
     } catch (error) {
-      const message = error?.data?.detail || error?.message || 'Could not generate a quiz right now. Please try again.';
-      setQuizError(message);
-      appendTurns({ id: makeTurnId('error'), role: 'assistant', kind: 'error', text: message });
+      if (error?.name === 'AbortError') {
+        // Clean user stop: drop empty streaming placeholder without error banner
+        setChatTurns(baseTurnsBefore);
+        return;
+      }
+      const errMsg = error?.data?.detail || error?.data?.error || error?.message || 'Could not complete your request right now. Please try again.';
+      setRefineError(errMsg);
+      setChatTurns([
+        ...baseTurnsBefore,
+        ...(optimisticUserTurn ? [optimisticUserTurn] : []),
+        { id: makeTurnId('error'), role: 'assistant', kind: 'error', text: errMsg },
+      ].slice(-MAX_STORED_CHAT_TURNS));
     } finally {
+      chatAbortRef.current = null;
+      setIsChatStreaming(false);
       setIsGeneratingQuiz(false);
+      setIsGeneratingBoard(false);
+      setRefiningSectionIndex(null);
+      setChatBusyLabel('');
     }
-  }, [isBusy, buildCurrentStudyNotesSnapshot, quizCount, meta, activePlanData, pushNextVersion, viewMode, appendTurns]);
+  }, [
+    isBusy,
+    isGenerating,
+    isStreaming,
+    viewMode,
+    notesLocked,
+    chatMode,
+    quizCount,
+    buildCurrentStudyNotesSnapshot,
+    numericPlanId,
+    chatTurns,
+    meta,
+    activePlanData,
+    undoStack,
+    boardSummary,
+    adapted,
+    pulseSectionHighlight,
+    persistNextPlan,
+  ]);
 
-  const handleRefineFull = useCallback(async (instruction) => {
-    if (isBusy) return;
-    if (isFinalizeIntent(instruction)) {
-      handleFinalizeNotes(instruction);
+  const handleSubmitChatMessage = useCallback((instruction) => {
+    void runCopilotStream({ message: instruction });
+  }, [runCopilotStream]);
+
+  const handleSubmitEditPreset = useCallback((instruction) => {
+    if (notesLocked) return;
+    void runCopilotStream({ message: instruction, chatModeOverride: 'edit' });
+  }, [notesLocked, runCopilotStream]);
+
+  const handleQuickAction = useCallback((item) => {
+    if (!item) return;
+    if (item.kind === 'generate_quiz') {
+      const count = item.questionCount || quizCount;
+      setQuizCount(count);
+      void runCopilotStream({
+        explicitIntent: 'generate_quiz',
+        questionCount: count,
+        message: '',
+        displayUserText: `Create a ${count}-question class exercise`,
+      });
       return;
     }
-    if (viewMode !== 'chat') setViewMode('chat');
-    setIsRefiningFull(true);
-    setRefineError('');
-    appendTurns({ id: makeTurnId('user'), role: 'user', text: instruction });
-    try {
-      const res = await refineStudyNotes({
-        instruction,
-        study_notes: buildCurrentStudyNotesSnapshot(),
-        curriculum_metadata: {
-          subject: meta.subject,
-          level: meta.level,
-          indicator_code: meta.indicatorCode,
-          indicator_description: meta.indicatorDescription,
-        },
-      });
-      if (!res?.success || !res?.study_notes) {
-        throw new Error(res?.detail || 'Could not refine these notes right now.');
+    if (item.kind === 'board_summary') {
+      if (boardSummary) {
+        setBoardVariant('chalkboard15');
+        setViewMode('board');
+        return;
       }
-      const nextPlanData = {
-        ...activePlanData,
-        study_notes: {
-          ...res.study_notes,
-          structured_blocks: undefined,
-        },
-        edits: {},
-      };
-      const nextVersionIndex = pushNextVersion(nextPlanData);
-      appendTurns({
-        id: makeTurnId('reply'),
-        role: 'assistant',
-        kind: 'reply',
-        versionIndex: nextVersionIndex,
-        text: res.reply || 'Updated your study notes above.',
+      void runCopilotStream({
+        explicitIntent: 'board_summary',
+        message: '',
+        displayUserText: 'Create a 15-minute chalkboard summary',
       });
-    } catch (error) {
-      const message = error?.data?.detail || error?.message || 'Could not refine these notes right now. Please try again.';
-      setRefineError(message);
-      appendTurns({ id: makeTurnId('error'), role: 'assistant', kind: 'error', text: message });
-    } finally {
-      setIsRefiningFull(false);
+      return;
     }
-  }, [isBusy, handleFinalizeNotes, viewMode, appendTurns, buildCurrentStudyNotesSnapshot, meta, activePlanData, pushNextVersion]);
+    if (item.kind === 'append_example') {
+      if (notesLocked) return;
+      void runCopilotStream({
+        explicitIntent: 'append_example',
+        targetSlotId: 'examples:append',
+        chatModeOverride: 'edit',
+        message: item.instruction,
+        displayUserText: item.label,
+      });
+      return;
+    }
+    if (item.kind === 'edit_message') {
+      if (notesLocked) return;
+      void runCopilotStream({
+        chatModeOverride: 'edit',
+        message: item.instruction,
+        displayUserText: item.label,
+      });
+    }
+  }, [quizCount, boardSummary, notesLocked, runCopilotStream]);
 
-  const handleRefineSection = useCallback(async (sectionIndex, instruction) => {
-    if (isBusy) return;
-    const targetSection = sections[sectionIndex];
-    if (!targetSection) return;
-    setRefiningSectionIndex(sectionIndex);
-    setRefineError('');
-    appendTurns({
-      id: makeTurnId('user'),
-      role: 'user',
-      text: `Update “${targetSection.heading}”: ${instruction}`,
+  const handleGenerateQuiz = useCallback((countOverride) => {
+    const count = Number.isInteger(countOverride) ? countOverride : quizCount;
+    setQuizCount(count);
+    void runCopilotStream({
+      explicitIntent: 'generate_quiz',
+      questionCount: count,
+      message: '',
+      displayUserText: `Create a ${count}-question class exercise`,
     });
-    try {
-      const res = await refineStudyNotes({
-        instruction,
-        section_index: sectionIndex,
-        section: {
-          heading: targetSection.heading,
-          points: Array.isArray(targetSection.rawPoints)
-            ? targetSection.rawPoints
-            : (targetSection.points || []).map((p) => (typeof p === 'string' ? p : p?.text || '')),
-        },
-        curriculum_metadata: {
-          subject: meta.subject,
-          level: meta.level,
-          indicator_code: meta.indicatorCode,
-          indicator_description: meta.indicatorDescription,
-        },
+  }, [quizCount, runCopilotStream]);
+
+  const handleOpenOrGenerateBoardSummary = useCallback((stayInBoardView = false) => {
+    if (boardSummary) {
+      setBoardVariant('chalkboard15');
+      setViewMode('board');
+      return;
+    }
+    void runCopilotStream({
+      explicitIntent: 'board_summary',
+      message: '',
+      displayUserText: stayInBoardView ? '' : 'Create a 15-minute chalkboard summary',
+      stayInBoardView,
+    });
+  }, [boardSummary, runCopilotStream]);
+
+  const handleRefineSection = useCallback((sectionIndex, instruction) => {
+    const targetSection = sections[sectionIndex];
+    if (!targetSection || isBusy || notesLocked) return;
+    setRefiningSectionIndex(sectionIndex);
+    void runCopilotStream({
+      explicitIntent: 'patch_slot',
+      targetSlotId: `section:${sectionIndex}`,
+      chatModeOverride: 'edit',
+      message: instruction,
+      displayUserText: `Propose edit for “${targetSection.heading}”: ${instruction}`,
+    });
+  }, [sections, isBusy, notesLocked, runCopilotStream]);
+
+  const handleApplyPatchProposal = useCallback(async (turn) => {
+    if (isBusy || notesLocked || !turn?.slot_id || turn.proposal_status !== 'pending') return;
+    const snapshot = buildCurrentStudyNotesSnapshot();
+    const undoEntry = createUndoRecordForSlot(snapshot, turn.slot_id, turn.slot_label || '', {
+      ...(turn.undo_chat_token ? { undo_chat_token: turn.undo_chat_token } : {}),
+    });
+    const nextStudyNotes = applySlotPatchToNotes(snapshot, turn.slot_id, turn.patched_value);
+    const nextUndoStack = [...undoStack, undoEntry].slice(-MAX_STORED_UNDO_ENTRIES);
+    const nextTurns = chatTurns.map((item) => (
+      item.id === turn.id
+        ? { ...item, kind: 'patch', proposal_status: 'applied', undo_id: undoEntry.id, undone: false }
+        : item
+    ));
+
+    setUndoStack(nextUndoStack);
+    setChatTurns(nextTurns);
+
+    const nextChatToken = turn.applied_chat_token || activePlanData?._chat_token;
+    const nextPlanData = {
+      ...activePlanData,
+      ...(nextChatToken ? { _chat_token: nextChatToken } : {}),
+      study_notes: nextStudyNotes,
+      edits: {},
+      _study_chat: serializeStudyChatState({
+        turns: nextTurns,
+        undoStack: nextUndoStack,
+        boardSummary,
+        notesLocked,
+      }),
+    };
+    persistNextPlan(nextPlanData);
+
+    const domId = slotIdToDomId(turn.slot_id, adapted);
+    if (domId) pulseSectionHighlight(domId);
+
+    const isAuthenticated = Boolean(useAuthStore.getState().accessToken);
+    if (numericPlanId && isAuthenticated) {
+      syncStudyNotesChatState(numericPlanId, {
+        action: 'apply_patch',
+        slot_id: turn.slot_id,
+        slot_label: turn.slot_label,
+        patched_value: turn.patched_value,
+        turn_id: turn.id,
+      }).catch((err) => {
+        console.warn('Could not sync applied patch proposal to server:', err);
       });
-      if (!res?.success || !res?.section) {
-        throw new Error(res?.detail || 'Could not refine this section right now.');
-      }
-      const snapshot = buildCurrentStudyNotesSnapshot();
-      const nextSections = snapshot.sections.map((sec, idx) => (idx === sectionIndex ? res.section : sec));
+    }
+  }, [
+    isBusy,
+    notesLocked,
+    buildCurrentStudyNotesSnapshot,
+    undoStack,
+    chatTurns,
+    activePlanData,
+    boardSummary,
+    persistNextPlan,
+    adapted,
+    pulseSectionHighlight,
+    numericPlanId,
+  ]);
+
+  const handleDismissPatchProposal = useCallback((turn) => {
+    if (isBusy || !turn?.id || turn.proposal_status !== 'pending') return;
+    const nextTurns = chatTurns.map((item) => (
+      item.id === turn.id ? { ...item, proposal_status: 'dismissed' } : item
+    ));
+    setChatTurns(nextTurns);
+
+    const nextPlanData = {
+      ...activePlanData,
+      _study_chat: serializeStudyChatState({
+        turns: nextTurns,
+        undoStack,
+        boardSummary,
+        notesLocked,
+      }),
+    };
+    persistNextPlan(nextPlanData);
+
+    const isAuthenticated = Boolean(useAuthStore.getState().accessToken);
+    if (numericPlanId && isAuthenticated) {
+      syncStudyNotesChatState(numericPlanId, {
+        action: 'dismiss_patch',
+        turn_id: turn.id,
+      }).catch((err) => {
+        console.warn('Could not sync dismissed patch proposal to server:', err);
+      });
+    }
+  }, [
+    isBusy,
+    chatTurns,
+    activePlanData,
+    undoStack,
+    boardSummary,
+    notesLocked,
+    persistNextPlan,
+    numericPlanId,
+  ]);
+
+  const handleToggleNotesLocked = useCallback(() => {
+    setNotesLocked((prev) => {
+      const next = !prev;
+      if (next) setChatMode('ask');
       const nextPlanData = {
         ...activePlanData,
-        study_notes: {
-          ...snapshot,
-          sections: nextSections,
-          structured_blocks: undefined,
-        },
-        edits: {},
+        _study_chat: serializeStudyChatState({
+          turns: chatTurns,
+          undoStack,
+          boardSummary,
+          notesLocked: next,
+        }),
       };
-      const nextVersionIndex = pushNextVersion(nextPlanData);
-      appendTurns({
-        id: makeTurnId('reply'),
-        role: 'assistant',
-        kind: 'reply',
-        versionIndex: nextVersionIndex,
-        text: res.reply || `Updated “${res.section.heading}”.`,
+      persistNextPlan(nextPlanData);
+      return next;
+    });
+  }, [activePlanData, chatTurns, undoStack, boardSummary, persistNextPlan]);
+
+  const handleUndo = useCallback(async (undoId) => {
+    if (isBusy || !undoStack.length) return;
+    const targetIdx = undoId
+      ? undoStack.findIndex((entry) => String(entry.id) === String(undoId))
+      : undoStack.length - 1;
+    if (targetIdx < 0) return;
+
+    const entry = undoStack[targetIdx];
+    const snapshot = buildCurrentStudyNotesSnapshot();
+    const revertedNotes = applyUndoEntryToNotes(snapshot, entry);
+    const nextUndoStack = undoStack.filter((_, idx) => idx !== targetIdx);
+    const nextTurns = chatTurns.map((turn) => (
+      String(turn.undo_id || '') === String(entry.id) ? { ...turn, undone: true } : turn
+    ));
+
+    setUndoStack(nextUndoStack);
+    setChatTurns(nextTurns);
+
+    const nextChatToken = entry.undo_chat_token || activePlanData?._chat_token;
+    const nextPlanData = {
+      ...activePlanData,
+      ...(nextChatToken ? { _chat_token: nextChatToken } : {}),
+      study_notes: revertedNotes,
+      edits: {},
+      _study_chat: serializeStudyChatState({
+        turns: nextTurns,
+        undoStack: nextUndoStack,
+        boardSummary,
+        notesLocked,
+      }),
+    };
+    persistNextPlan(nextPlanData);
+
+    const domId = slotIdToDomId(entry.slot_id, adapted);
+    if (domId) pulseSectionHighlight(domId);
+
+    const isAuthenticated = Boolean(useAuthStore.getState().accessToken);
+    if (numericPlanId && isAuthenticated) {
+      syncStudyNotesChatState(numericPlanId, { action: 'undo', undo_id: entry.id }).catch((err) => {
+        console.warn('Could not sync study chat undo to server:', err);
       });
-    } catch (error) {
-      const message = error?.data?.detail || error?.message || 'Could not refine this section right now. Please try again.';
-      setRefineError(message);
-      appendTurns({ id: makeTurnId('error'), role: 'assistant', kind: 'error', text: message });
-    } finally {
-      setRefiningSectionIndex(null);
     }
-  }, [isBusy, sections, appendTurns, meta, buildCurrentStudyNotesSnapshot, activePlanData, pushNextVersion]);
+  }, [
+    isBusy,
+    undoStack,
+    buildCurrentStudyNotesSnapshot,
+    chatTurns,
+    activePlanData,
+    boardSummary,
+    notesLocked,
+    persistNextPlan,
+    adapted,
+    pulseSectionHighlight,
+    numericPlanId,
+  ]);
+
+  const handleInsertAnswerToNotes = useCallback(async (turn) => {
+    if (isBusy || notesLocked || !turn?.text || turn.inserted) return;
+    const snapshot = buildCurrentStudyNotesSnapshot();
+    const slotId = turn.suggested_slot_id || (sections.length ? 'section:0' : 'overview');
+    const slotLabel = turn.suggested_slot_label || '';
+    const { studyNotes: nextStudyNotes, undoEntry } = insertAnswerIntoSlot(snapshot, slotId, turn.text, slotLabel);
+    if (!undoEntry) return;
+
+    const enrichedUndo = turn.undo_chat_token
+      ? { ...undoEntry, undo_chat_token: turn.undo_chat_token }
+      : undoEntry;
+    const nextUndoStack = [...undoStack, enrichedUndo].slice(-MAX_STORED_UNDO_ENTRIES);
+    const nextTurns = chatTurns.map((item) => (
+      item.id === turn.id ? { ...item, inserted: true, undo_id: enrichedUndo.id } : item
+    ));
+
+    setUndoStack(nextUndoStack);
+    setChatTurns(nextTurns);
+
+    const nextChatToken = turn.inserted_chat_token || activePlanData?._chat_token;
+    const nextPlanData = {
+      ...activePlanData,
+      ...(nextChatToken ? { _chat_token: nextChatToken } : {}),
+      study_notes: nextStudyNotes,
+      edits: {},
+      _study_chat: serializeStudyChatState({
+        turns: nextTurns,
+        undoStack: nextUndoStack,
+        boardSummary,
+        notesLocked,
+      }),
+    };
+    persistNextPlan(nextPlanData);
+
+    const domId = slotIdToDomId(enrichedUndo.slot_id, adapted);
+    if (domId) pulseSectionHighlight(domId);
+
+    const isAuthenticated = Boolean(useAuthStore.getState().accessToken);
+    if (numericPlanId && isAuthenticated) {
+      syncStudyNotesChatState(numericPlanId, {
+        action: 'insert_note',
+        turn_id: turn.id,
+        slot_id: enrichedUndo.slot_id,
+        text: turn.text,
+      }).catch((err) => {
+        console.warn('Could not sync inserted answer to server:', err);
+      });
+    }
+  }, [
+    isBusy,
+    notesLocked,
+    buildCurrentStudyNotesSnapshot,
+    sections.length,
+    undoStack,
+    chatTurns,
+    activePlanData,
+    boardSummary,
+    persistNextPlan,
+    adapted,
+    pulseSectionHighlight,
+    numericPlanId,
+  ]);
 
   const handleSelectRecentFromSidebar = useCallback((entry) => {
     onSelectRecentNote?.(entry);
@@ -770,13 +1250,15 @@ function NotesChatSession({
           onToggleActions={() => setActionsOpen((prev) => !prev)}
           onCloseActions={() => setActionsOpen(false)}
           isBusy={isBusy || isGenerating || isStreaming}
-          isFinalized={isFinalized}
           hasContent={!isGenerating && !isLiveInterrupted && adapted.hasContent}
           chatEnabled={chatEnabled}
+          notesLocked={notesLocked}
+          onToggleNotesLocked={handleToggleNotesLocked}
           copiedKey={copiedKey}
           isLearnShell={isLearnShell}
-          onRefinePreset={handleRefineFull}
-          onFinalize={() => handleFinalizeNotes()}
+          onRefinePreset={handleSubmitEditPreset}
+          onGenerateQuiz={handleGenerateQuiz}
+          onGenerateBoardSummary={() => handleOpenOrGenerateBoardSummary(false)}
           onCopyPlain={handleCopyPlain}
           onCopyWhatsApp={handleCopyWhatsApp}
           onSwitchToClassic={onSwitchToClassic}
@@ -855,19 +1337,69 @@ function NotesChatSession({
                 </div>
               </div>
 
-              <div className="gptn-board-meta">
-                <span>Chalkboard / Exercise Book Copy</span>
-                <span>·</span>
-                <span>{boardCopy.wordCount} words</span>
-                <span>·</span>
-                <span>~{boardCopy.copyMinutes} min to copy</span>
+              <div className="gptn-board-mode-bar">
+                <div className="gptn-board-meta">
+                  <span>
+                    {boardVariant === 'chalkboard15' && boardSummary
+                      ? '15-Min Chalkboard Summary'
+                      : 'Chalkboard / Exercise Book Copy'}
+                  </span>
+                  <span>·</span>
+                  <span>{activeBoardData.wordCount} words</span>
+                  <span>·</span>
+                  <span>~{activeBoardData.copyMinutes} min to copy</span>
+                </div>
+
+                {chatEnabled && (
+                  <div className="gptn-board-mode-seg" role="group" aria-label="Board copy length">
+                    <button
+                      type="button"
+                      className={`gptn-board-mode-btn${boardVariant === 'full' ? ' is-active' : ''}`}
+                      aria-pressed={boardVariant === 'full'}
+                      onClick={() => setBoardVariant('full')}
+                    >
+                      <span>Full Notes</span>
+                    </button>
+                    <button
+                      type="button"
+                      className={`gptn-board-mode-btn${boardVariant === 'chalkboard15' && boardSummary ? ' is-active' : ''}`}
+                      aria-pressed={boardVariant === 'chalkboard15' && Boolean(boardSummary)}
+                      disabled={isGeneratingBoard || isChatStreaming}
+                      onClick={() => {
+                        if (boardSummary) {
+                          setBoardVariant('chalkboard15');
+                        } else {
+                          handleOpenOrGenerateBoardSummary(true);
+                        }
+                      }}
+                    >
+                      {isGeneratingBoard ? (
+                        <>
+                          <LoaderCircle size={13} className="gptn-spin" aria-hidden="true" />
+                          <span>Distilling…</span>
+                        </>
+                      ) : (
+                        <>
+                          <Sparkles size={13} aria-hidden="true" />
+                          <span>15-Min Chalkboard</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                )}
               </div>
 
-              <h1 className="gptn-topic-title">{boardCopy.topic}</h1>
-              {boardCopy.intro && <p className="gptn-paragraph">{boardCopy.intro}</p>}
+              <h1 className="gptn-topic-title">
+                <StreamingNoteText value={activeBoardData.topic} />
+              </h1>
+              {activeBoardData.intro && (
+                <p className="gptn-paragraph">
+                  <StreamingNoteText value={activeBoardData.intro} />
+                </p>
+              )}
 
-              {boardCopy.sections.map((sec, idx) => (
-                <section key={sec.id} className="gptn-section">
+              {(activeBoardData.sections || []).map((sec, idx) => (
+                <section key={sec.id || idx} className="gptn-section">
                   <h2 className="gptn-heading">{idx + 1}. {sec.heading}</h2>
                   {sec.kind === 'table' && sec.table ? (
                     <div className="gptn-table-wrap">
@@ -875,7 +1407,7 @@ function NotesChatSession({
                         <thead>
                           <tr>
                             {sec.table.columns.map((col, cIdx) => (
-                              <th key={cIdx}>{col}</th>
+                              <th key={cIdx}><StreamingNoteText value={col} /></th>
                             ))}
                           </tr>
                         </thead>
@@ -883,7 +1415,7 @@ function NotesChatSession({
                           {sec.table.rows.map((row, rIdx) => (
                             <tr key={rIdx}>
                               {row.map((cell, cIdx) => (
-                                <td key={cIdx}>{cell}</td>
+                                <td key={cIdx}><StreamingNoteText value={cell} /></td>
                               ))}
                             </tr>
                           ))}
@@ -892,33 +1424,33 @@ function NotesChatSession({
                     </div>
                   ) : (
                     <ul className="gptn-bullet-list">
-                      {sec.points.map((point, pIdx) => (
-                        <li key={pIdx}>{point}</li>
+                      {(sec.points || []).map((point, pIdx) => (
+                        <li key={pIdx}><StreamingNoteText value={point} /></li>
                       ))}
                     </ul>
                   )}
                 </section>
               ))}
 
-              {boardCopy.examples.length > 0 && (
+              {(activeBoardData.examples || []).length > 0 && (
                 <section className="gptn-section">
                   <h2 className="gptn-heading">Examples</h2>
                   <ol className="gptn-ordered-list">
-                    {boardCopy.examples.map((ex, idx) => (
-                      <li key={idx}>{ex.raw}</li>
+                    {activeBoardData.examples.map((ex, idx) => (
+                      <li key={idx}><StreamingNoteText value={ex.raw} /></li>
                     ))}
                   </ol>
                 </section>
               )}
 
-              {boardCopy.keyWords.length > 0 && (
+              {(activeBoardData.keyWords || []).length > 0 && (
                 <section className="gptn-section">
                   <h2 className="gptn-heading">Key Words</h2>
                   <dl className="gptn-glossary-list">
-                    {boardCopy.keyWords.map((kw, idx) => (
+                    {activeBoardData.keyWords.map((kw, idx) => (
                       <div key={idx} className="gptn-glossary-row">
-                        <dt>{kw.term}</dt>
-                        <dd>{kw.meaning}</dd>
+                        <dt><StreamingNoteText value={kw.term} /></dt>
+                        <dd><StreamingNoteText value={kw.meaning} /></dd>
                       </div>
                     ))}
                   </dl>
@@ -938,12 +1470,14 @@ function NotesChatSession({
               timeline={timeline}
               timeById={timeById}
               activeSectionId={resolvedActiveSectionId}
+              highlightedSectionId={highlightedSectionId}
               scanMode={scanMode}
-              versionsCount={versions.length}
-              activeVersionIndex={activeVersionIndex}
+              undoStack={undoStack}
               chatTurns={chatTurns}
               latestQuizTurnId={latestQuizTurnId}
               isBusy={isBusy}
+              isChatStreaming={isChatStreaming}
+              chatBusyLabel={chatBusyLabel}
               isGenerating={isGenerating}
               isThinking={isThinking}
               isStreaming={isStreaming}
@@ -961,7 +1495,6 @@ function NotesChatSession({
               isGeneratingQuiz={isGeneratingQuiz}
               refiningSectionIndex={refiningSectionIndex}
               quizCount={quizCount}
-              quizError={quizError}
               copiedKey={copiedKey}
               speechSupported={speech.supported}
               activeSpeakingKey={activeSpeakingKey}
@@ -969,13 +1502,19 @@ function NotesChatSession({
               statusMap={statusMap}
               actionDockContent={actionDockContent}
               onSelectSection={scrollToSection}
+              onJumpToSlot={handleJumpToSlot}
               onJumpToNotesTop={scrollToNotesTop}
               onCopyPlain={handleCopyPlain}
               onCopySection={handleCopySection}
               onToggleSpeak={handleToggleSpeak}
-              onSelectVersion={setActiveVersionIndex}
+              onUndo={handleUndo}
+              notesLocked={notesLocked}
+              onApplyPatchProposal={handleApplyPatchProposal}
+              onDismissPatchProposal={handleDismissPatchProposal}
+              onInsertAnswerToNotes={handleInsertAnswerToNotes}
+              onOpenBoardSummary={() => handleOpenOrGenerateBoardSummary(false)}
               onToggleActions={() => setActionsOpen((prev) => !prev)}
-              onRefineSection={handleRefineSection}
+              onRefineSection={notesLocked ? null : handleRefineSection}
               onChangeQuizCount={setQuizCount}
               onGenerateQuiz={handleGenerateQuiz}
               onToggleReveal={handleToggleReveal}
@@ -988,14 +1527,18 @@ function NotesChatSession({
               isBusy={isBusy}
               isGenerating={isGenerating}
               isStreaming={isStreaming}
-              isFinalized={isFinalized}
-              chatEnabled={chatEnabled}
+              isChatStreaming={isChatStreaming}
+              chatEnabled={chatEnabled && !isLiveInterrupted}
+              chatMode={chatMode}
+              onChangeChatMode={setChatMode}
+              notesLocked={notesLocked}
+              chatTurnsCount={chatTurns.length}
               errorMessage={refineError}
               showScrollDown={showScrollDown}
               onScrollDown={scrollToBottom}
               onStop={handleStop}
-              onFinalize={() => handleFinalizeNotes()}
-              onSubmitInstruction={handleRefineFull}
+              onSubmitInstruction={handleSubmitChatMessage}
+              onQuickAction={handleQuickAction}
             />
           </>
         )}
@@ -1010,6 +1553,7 @@ function NotesChatSession({
 export default function NotesChatReader({
   planData,
   planId = '',
+  onPlanUpdated = null,
   onBack,
   backLabel = 'New Notes',
   actionDockContent = null,
@@ -1048,9 +1592,11 @@ export default function NotesChatReader({
     <NotesChatSession
       key={generationSessionKey || activePlanKey}
       initialPlanData={activePlan}
+      planId={selectedRecent && selectedRecent.baseKey === propPlanKey ? selectedRecent.key : planId}
       activePlanKey={activePlanKey}
       recentNotes={recentNotes}
       onSelectRecentNote={handleSelectRecentNote}
+      onPlanUpdated={onPlanUpdated}
       onBack={onBack}
       backLabel={backLabel}
       actionDockContent={actionDockContent}

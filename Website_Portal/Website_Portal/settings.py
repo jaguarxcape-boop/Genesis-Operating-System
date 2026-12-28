@@ -101,7 +101,7 @@ ANSWER_CHALLENGE_ENABLED = env_bool("ANSWER_CHALLENGE_ENABLED", default=True)
 MATH_DIAGRAM_LAB_ENABLED = env_bool("MATH_DIAGRAM_LAB_ENABLED", default=DEBUG)
 ENHANCED_MATH_VISUALS_ENABLED = env_bool("ENHANCED_MATH_VISUALS_ENABLED", default=True)
 STUDY_NOTES_STREAMING_ENABLED = env_bool("STUDY_NOTES_STREAMING_ENABLED", default=True)
-STUDY_NOTES_CHAT_ENABLED = env_bool("STUDY_NOTES_CHAT_ENABLED", default=False)
+STUDY_NOTES_CHAT_ENABLED = env_bool("STUDY_NOTES_CHAT_ENABLED", default=True)
 
 SENTRY_DSN = os.environ.get("SENTRY_DSN", "").strip()
 if SENTRY_DSN and not TESTING:
@@ -529,6 +529,9 @@ REST_FRAMEWORK = {
         "public_question_speech": env_str("THROTTLE_PUBLIC_QUESTION_SPEECH", "120/hour"),
         "voice_tutor_streaming_diagnostic": "5/hour",
         "public_quick_help": env_str("THROTTLE_PUBLIC_QUICK_HELP", "60/hour"),
+        "public_study_notes_chat": env_str("THROTTLE_PUBLIC_STUDY_NOTES_CHAT", "20/hour"),
+        "public_study_notes_chat_burst": env_str("THROTTLE_PUBLIC_STUDY_NOTES_CHAT_BURST", "6/minute"),
+        "auth_study_notes_chat": env_str("THROTTLE_AUTH_STUDY_NOTES_CHAT", "120/hour"),
         "public_weekly_plan_steps": env_str("THROTTLE_PUBLIC_WEEKLY_PLAN_STEPS", "120/hour"),
         "public_plan_feedback": env_str("THROTTLE_PUBLIC_PLAN_FEEDBACK", "30/hour"),
         "user": "1000/day",

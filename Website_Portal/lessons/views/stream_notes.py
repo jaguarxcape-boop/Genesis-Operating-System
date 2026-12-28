@@ -48,6 +48,7 @@ from portal.tenant_context import (
     set_current_school_id,
 )
 
+from ..chat_security import issue_guest_chat_token
 from ..curriculum import format_shs_curriculum_enrichment
 from ..models import (
     CurriculumIndicator,
@@ -509,6 +510,7 @@ class StreamLearnerNotesView(APIView):
                         'sub_strand_name': sub_strand_name,
                         'content_standard_code': cs_code,
                         'content_standard_description': cs_desc,
+                        'indicator_id': indicator_pk,
                         'indicator_code': indicator_code_val,
                         'indicator_description': indicator_desc,
                         'indicator_source_page': source_page,
@@ -563,6 +565,17 @@ class StreamLearnerNotesView(APIView):
                 else:
                     plan_data['plan_id'] = None
 
+                chat_session_token = None
+                if plan_data.get('plan_id') is None and isinstance(plan_data.get('study_notes'), dict):
+                    chat_session_token = issue_guest_chat_token(
+                        indicator_id=indicator_pk,
+                        indicator_code=indicator_code_val,
+                        study_notes=plan_data['study_notes'],
+                        turns_used=0,
+                        language_variant=language_variant or '',
+                    )
+                    plan_data['_chat_token'] = chat_session_token
+
                 duration_ms = max(0, int((time.monotonic() - started_at) * 1000))
                 if generation_pk and not stream_state['public_finalized']:
                     stream_state['public_finalized'] = True
@@ -595,6 +608,7 @@ class StreamLearnerNotesView(APIView):
                         'plan_id': plan_id,
                         'version': version,
                         'usage_id': generation_pk,
+                        'chat_session_token': chat_session_token,
                         'plan_data': plan_data,
                         'stats': {
                             'duration_ms': duration_ms,

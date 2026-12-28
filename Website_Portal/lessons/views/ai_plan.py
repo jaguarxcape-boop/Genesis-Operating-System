@@ -15,6 +15,7 @@ from django.utils import timezone
 
 from portal.services.ai_service import AIService
 from ..curriculum import format_shs_curriculum_enrichment
+from ..chat_security import issue_guest_chat_token
 from ..models import (
     CurriculumIndicator,
     GeneratedLessonPlan,
@@ -1419,6 +1420,7 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
             "sub_strand_name": sub_strand.name,
             "content_standard_code": content_standard.code,
             "content_standard_description": content_standard.description,
+            "indicator_id": indicator.id,
             "indicator_code": indicator.code,
             "indicator_description": indicator.description,
             "indicator_source_page": getattr(indicator, 'source_page', '') or '',
@@ -1531,6 +1533,19 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                 parsed_plan['version'] = plan_record.version
         else:
             parsed_plan['plan_id'] = None
+
+        if (
+            doc_type == GeneratedLessonPlan.DOC_TYPE_LEARNER_NOTES
+            and parsed_plan.get('plan_id') is None
+            and isinstance(parsed_plan.get('study_notes'), dict)
+        ):
+            parsed_plan['_chat_token'] = issue_guest_chat_token(
+                indicator_id=indicator.id,
+                indicator_code=indicator.code,
+                study_notes=parsed_plan['study_notes'],
+                turns_used=0,
+                language_variant=parsed_plan.get('curriculum_metadata', {}).get('language_variant', ''),
+            )
 
         return Response(parsed_plan, status=status.HTTP_200_OK)
 
