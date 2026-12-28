@@ -9,6 +9,7 @@ Return {"title":"weekly title","sequence_rationale":"why this number of lessons 
 "indicator_codes":["selected official indicator code"],
 "performance_indicators":["Learners can [observable action verb] [specific lesson content]."],
 "indicator_coverage":[{"indicator_code":"selected official indicator code",
+"outcome_id":"exact outcome_id from teacher-approved outcomes when supplied",
 "performance_indicator":"exact matching lesson performance indicator",
 "teaching_evidence":"specific learner activity or practice",
 "assessment_evidence":"specific learner work or question that verifies achievement",

@@ -7,12 +7,15 @@ Teacher-approved performance indicators by selected indicator code:
 Indicator-specific extracted source passages, grouped by curriculum code. Each passage has a stable source_id, exact source filename, and server-extracted text:
 [[INDICATOR_SOURCE_MATERIALS]]
 
-For any selected code with teacher-approved performance indicators, use those
-outcomes verbatim and make the lesson focus and sequence serve them. Do not use
+For any selected code with teacher-approved performance indicators, each outcome
+has a stable outcome_id (for example, PI1, PI2). Reference each approved outcome
+by returning its exact outcome_id inside indicator_coverage; the server attaches
+the canonical teacher-approved wording automatically. Make the lesson focus and
+sequence serve those outcomes. Do not use
 that code's official exemplars to select or change lesson content. For a code
-without teacher-approved outcomes, derive its lesson performance indicators
-from its official exemplars when available, otherwise from its official
-indicator description.
+without teacher-approved outcomes, derive its lesson performance indicators from
+its official exemplars when available, otherwise from its official indicator
+description.
 The teacher selected exactly these indicators for this plan. Every listed code
 must appear in at least one lesson's indicator_codes:
 [[SELECTED_INDICATORS]]
@@ -49,14 +52,15 @@ impressive verb. Never use vague or unobservable verbs such as "understand", "kn
 "appreciate", "learn" or "comprehend". Each indicator must be achievable in this
 single [[DURATION_MINUTES]]-minute lesson.
 For every lesson performance indicator, include an indicator_coverage entry naming
-the selected official indicator code it belongs to, repeating the performance
-indicator verbatim, and specifying concrete teaching_evidence and assessment_evidence.
-Teaching evidence must describe what learners will actually do; assessment evidence
-must describe observable learner work or a question that can verify that outcome.
-Every lesson performance indicator must have exactly one such entry. Every
-teacher-approved performance indicator must appear in at least one entry across the
-sequence. Do not claim coverage with vague phrases such as "discussion" or "class
-participation" alone.
+the selected official indicator code it belongs to, its exact outcome_id when
+referencing a teacher-approved outcome, the performance indicator text (the server
+restores exact canonical wording from outcome_id), and specifying concrete
+teaching_evidence and assessment_evidence. Teaching evidence must describe what
+learners will actually do; assessment evidence must describe observable learner work
+or a question that can verify that outcome. Every lesson performance indicator must
+have exactly one such entry. Every listed teacher-approved outcome_id must appear in
+at least one entry across the sequence. Do not claim coverage with vague phrases
+such as "discussion" or "class participation" alone.
 Review all uploaded source passages before planning. For each performance indicator,
 select up to three directly relevant passage IDs from its matching indicator source.
 Return the exact source_id and set planned_use to exactly one of these enum values:

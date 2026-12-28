@@ -1369,7 +1369,8 @@ export default function LessonPlanner({
       if (!rateLimitErrorMessage) {
         setGenerateError(errMsg);
         const status = err?.status || err?.response?.status;
-        setGenerateErrorAction(status === 400 || status === 422
+        const shouldReviewSetup = status === 400 || status === 422 || err?.data?.recovery_target === 'source_material';
+        setGenerateErrorAction(shouldReviewSetup
           ? {
               label: 'Review setup',
               onClick: () => {
@@ -1380,11 +1381,13 @@ export default function LessonPlanner({
               },
             }
           : {
-              label: failedWeeklyStep?.type === 'finalize'
-                ? 'Retry finalization'
-                : failedWeeklyStep?.type === 'lesson'
-                  ? `Retry lesson ${failedWeeklyStep.index + 1}`
-                  : 'Retry generation',
+              label: failedWeeklyStep?.type === 'outline'
+                ? 'Retry outline'
+                : failedWeeklyStep?.type === 'finalize'
+                  ? 'Retry finalization'
+                  : failedWeeklyStep?.type === 'lesson'
+                    ? `Retry lesson ${failedWeeklyStep.index + 1}`
+                    : 'Retry generation',
               onClick: () => handleGeneratePlan(payload),
             });
       }

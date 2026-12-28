@@ -57,8 +57,12 @@ export function classifyWeeklyStepError(error) {
     };
   }
 
-  // Transient server errors.
+  // Transient server errors (respect explicit server opt-out such as after
+  // backend outline repair has already run).
   if (status === 500 || status === 502 || status === 503 || status === 504) {
+    if (data?.retryable === false) {
+      return { retryable: false, delayMs: 0, reason: 'non_retryable_server_error' };
+    }
     return {
       retryable: true,
       delayMs: RETRY_INTERVAL_MS,
