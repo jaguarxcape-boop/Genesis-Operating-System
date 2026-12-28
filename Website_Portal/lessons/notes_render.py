@@ -259,4 +259,43 @@ def build_study_notes(block, meta=None, notes_mode=None):
         'review_questions': [_text(item.get('question')) for item in self_test],
         'notes_mode': mode,
         'content_status': _text(meta.get('content_status') or block.get('status')),
+        'structured_blocks': {
+            'rule': rule,
+            'table': (
+                {
+                    'caption': _text(table.get('caption')),
+                    'columns': _clean_list(table.get('columns')),
+                    'rows': [
+                        [_text(cell) for cell in row]
+                        for row in (table.get('rows') or [])
+                        if row
+                    ],
+                }
+                if table_lines
+                else None
+            ),
+            'worked_example': (
+                {
+                    'question': worked_question,
+                    'steps': _clean_list(worked.get('steps')),
+                    'answer': _text(worked.get('answer')),
+                }
+                if worked_question
+                else None
+            ),
+            'misconceptions': [
+                {
+                    'wrong': _text(item.get('wrong')),
+                    'right': _text(item.get('right')),
+                }
+                for item in misconceptions
+            ],
+            'self_test': [
+                {
+                    'question': _text(item.get('question')),
+                    'answer': _text(item.get('answer')),
+                }
+                for item in self_test
+            ],
+        },
     }

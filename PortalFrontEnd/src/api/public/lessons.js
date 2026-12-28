@@ -115,3 +115,30 @@ export async function submitPublicPlanFeedback(payload) {
     skipAuth: true,
   });
 }
+
+/**
+ * Refine generated study notes (whole note or a single section) using the public
+ * AI Lesson Copilot endpoint.
+ */
+export async function refineStudyNotes(payload) {
+  return await apiPost('/lessons/copilot/', {
+    action: 'refine_study_notes',
+    ...payload,
+  }, {
+    skipAuth: true,
+    timeoutMs: 90000,
+  });
+}
+
+/**
+ * Generate a short check-for-understanding quiz grounded in finalized study notes.
+ */
+export async function generateStudyNotesQuiz(payload) {
+  return await apiPost('/lessons/copilot/', {
+    action: 'generate_notes_quiz',
+    ...payload,
+  }, {
+    skipAuth: true,
+    timeoutMs: 90000,
+  });
+}

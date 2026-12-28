@@ -5,7 +5,7 @@ export function Skeleton({ className, ...props }) {
   return (
     <div
       aria-hidden="true"
-      className={cn('animate-pulse rounded-[var(--radius-md)] bg-surface-raised/80', className)}
+      className={cn('gn-neu-skeleton', className)}
       {...props}
     />
   );

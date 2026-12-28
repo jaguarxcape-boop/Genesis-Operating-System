@@ -1,3 +1,4 @@
+import json
 import logging
 
 from django.db import DatabaseError
@@ -21,6 +22,9 @@ FIELD_HELP_ACTIONS = {
     'enrich_field', 'align_nacca', 'generate_example',
     'simplify', 'fix_grammar', 'regenerate_field',
 }
+NOTES_REFINE_ACTION = 'refine_study_notes'
+NOTES_QUIZ_ACTION = 'generate_notes_quiz'
+PUBLIC_COPILOT_ACTIONS = FIELD_HELP_ACTIONS | {NOTES_REFINE_ACTION, NOTES_QUIZ_ACTION}
 
 
 class PublicQuickHelpThrottle(AnonRateThrottle):
@@ -36,27 +40,268 @@ class AILessonCopilotView(APIView):
     - 'differentiate': Scaffolding & extension strategies for remedial/fast learners.
     - 'warmup_game': Interactive 5-minute Phase 1 starter game.
     - 'ghana_context': Authentic Ghanaian cultural, environmental, & industry context.
+    - 'refine_study_notes': ChatGPT-style whole-note or single-section refinement.
     """
     permission_classes = [permissions.IsAuthenticated]
 
-    def _is_field_help_request(self):
-        return str(self.request.data.get('action') or '').strip().lower() in FIELD_HELP_ACTIONS
+    def _is_public_copilot_request(self):
+        return str(self.request.data.get('action') or '').strip().lower() in PUBLIC_COPILOT_ACTIONS
 
     def get_permissions(self):
-        # Field-level suggestions only return text for the browser to review;
-        # they never load or modify a saved school plan. Permit these six
-        # actions in the public planner while keeping plan-level actions private.
+        # Field-level suggestions and study-notes refinements only return JSON
+        # for the browser to review; they never load or modify a saved school plan.
+        # Permit these actions in the public planner while keeping plan-level
+        # actions private.
         permission_classes = (
             [permissions.AllowAny]
-            if self._is_field_help_request()
+            if self._is_public_copilot_request()
             else self.permission_classes
         )
         return [permission() for permission in permission_classes]
 
     def get_throttles(self):
-        if self._is_field_help_request() and not self.request.user.is_authenticated:
+        if self._is_public_copilot_request() and not self.request.user.is_authenticated:
             return [PublicQuickHelpThrottle()]
         return super().get_throttles()
+
+    def _handle_refine_study_notes(self, request):
+        instruction = str(request.data.get('instruction') or '').strip()
+        if not instruction:
+            return Response(
+                {'error': 'Please enter an instruction for how to refine these notes.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if len(instruction) > 600:
+            return Response(
+                {'error': 'Instruction must be 600 characters or fewer.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        raw_meta = request.data.get('curriculum_metadata')
+        meta = raw_meta if isinstance(raw_meta, dict) else {}
+        curriculum_context = {
+            'subject': str(meta.get('subject') or '').strip(),
+            'level': str(meta.get('level') or '').strip(),
+            'indicator_code': str(meta.get('indicator_code') or '').strip(),
+            'indicator_description': str(meta.get('indicator_description') or '').strip(),
+        }
+
+        section = request.data.get('section')
+        section_index = request.data.get('section_index')
+        if isinstance(section, dict) and section_index is not None:
+            try:
+                resolved_index = int(section_index)
+            except (TypeError, ValueError):
+                return Response(
+                    {'error': "Invalid 'section_index'; must be an integer."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            section_payload = {
+                'heading': str(section.get('heading') or '').strip(),
+                'points': list(section.get('points') or []) if isinstance(section.get('points'), list) else [],
+            }
+            system_message = (
+                'You are a careful Ghanaian NaCCA curriculum assistant helping a teacher revise ONE section '
+                'of their study notes. Keep the content accurate, age-appropriate, and aligned to the supplied '
+                'NaCCA indicator. Do not mention JSON or formatting rules inside the reply. '
+                'Return JSON only with shape: '
+                '{"reply": "<1-2 sentence friendly confirmation>", "section": {"heading": "...", "points": ["..."]}}.'
+            )
+            prompt = json.dumps({
+                'curriculum': curriculum_context,
+                'instruction': instruction,
+                'section': section_payload,
+            }, ensure_ascii=False)
+            try:
+                parsed_data, err, _provider = AIService.generate_chat_json(
+                    prompt=prompt,
+                    system_message=system_message,
+                    temperature=0.25,
+                    max_tokens=2048,
+                    budget_seconds=_env_seconds('AI_COPILOT_BUDGET_SECONDS', 45.0),
+                    provider_override=AIService.PROVIDER_OPENROUTER,
+                )
+            except Exception:
+                logger.exception('Study notes section refinement raised an exception.')
+                parsed_data, err = None, 'exception'
+
+            refined_section = parsed_data.get('section') if isinstance(parsed_data, dict) else None
+            if (
+                err
+                or not isinstance(refined_section, dict)
+                or not str(refined_section.get('heading') or '').strip()
+                or not isinstance(refined_section.get('points'), list)
+            ):
+                logger.warning('Study notes section refinement failed: %s', err or 'invalid section payload')
+                return Response({
+                    'success': False,
+                    'action': NOTES_REFINE_ACTION,
+                    'detail': 'Could not refine this section right now. Your notes were not changed. Please try again.',
+                }, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+
+            cleaned_section = {
+                'heading': str(refined_section['heading']).strip(),
+                'points': [str(p).strip() for p in refined_section['points'] if str(p).strip()],
+            }
+            reply = str(parsed_data.get('reply') or 'Updated this section based on your request.').strip()
+            return Response({
+                'success': True,
+                'action': NOTES_REFINE_ACTION,
+                'mode': 'section',
+                'section_index': resolved_index,
+                'section': cleaned_section,
+                'reply': reply,
+            }, status=status.HTTP_200_OK)
+
+        study_notes = request.data.get('study_notes')
+        if isinstance(study_notes, dict):
+            compact_notes = {
+                key: study_notes.get(key)
+                for key in (
+                    'topic', 'introduction', 'sections', 'key_words',
+                    'examples', 'activity', 'summary', 'review_questions',
+                )
+                if key in study_notes
+            }
+            system_message = (
+                'You are a careful Ghanaian NaCCA curriculum assistant helping a teacher refine their study notes. '
+                'Apply the teacher instruction accurately while preserving curriculum alignment, clear structure, '
+                'and all keys of the study_notes object (topic, introduction, sections, key_words, examples, '
+                'activity, summary, review_questions). Each section must be {"heading": "...", "points": ["..."]}. '
+                'Return JSON only with shape: '
+                '{"reply": "<1-2 sentence friendly confirmation of what changed>", "study_notes": {...}}.'
+            )
+            prompt = json.dumps({
+                'curriculum': curriculum_context,
+                'instruction': instruction,
+                'study_notes': compact_notes,
+            }, ensure_ascii=False)
+            try:
+                parsed_data, err, _provider = AIService.generate_chat_json(
+                    prompt=prompt,
+                    system_message=system_message,
+                    temperature=0.25,
+                    max_tokens=6144,
+                    budget_seconds=_env_seconds('AI_COPILOT_BUDGET_SECONDS', 60.0),
+                    provider_override=AIService.PROVIDER_OPENROUTER,
+                )
+            except Exception:
+                logger.exception('Study notes refinement raised an exception.')
+                parsed_data, err = None, 'exception'
+
+            refined_notes = parsed_data.get('study_notes') if isinstance(parsed_data, dict) else None
+            if err or not isinstance(refined_notes, dict):
+                logger.warning('Study notes refinement failed: %s', err or 'invalid study_notes payload')
+                return Response({
+                    'success': False,
+                    'action': NOTES_REFINE_ACTION,
+                    'detail': 'Could not refine these notes right now. Your current draft is unchanged. Please try again.',
+                }, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+
+            merged_notes = dict(study_notes)
+            for key, value in refined_notes.items():
+                if value is not None:
+                    merged_notes[key] = value
+            reply = str(parsed_data.get('reply') or 'Updated your study notes based on your request.').strip()
+            return Response({
+                'success': True,
+                'action': NOTES_REFINE_ACTION,
+                'mode': 'full',
+                'study_notes': merged_notes,
+                'reply': reply,
+            }, status=status.HTTP_200_OK)
+
+        return Response(
+            {'error': "Provide either 'study_notes' or both 'section' and 'section_index'."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    def _handle_generate_notes_quiz(self, request):
+        study_notes = request.data.get('study_notes')
+        if not isinstance(study_notes, dict) or not study_notes:
+            return Response(
+                {'error': "Please provide finalized 'study_notes' to generate a quiz."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        raw_count = request.data.get('question_count', 5)
+        try:
+            question_count = max(3, min(10, int(raw_count)))
+        except (TypeError, ValueError):
+            question_count = 5
+
+        raw_meta = request.data.get('curriculum_metadata')
+        meta = raw_meta if isinstance(raw_meta, dict) else {}
+        curriculum_context = {
+            'subject': str(meta.get('subject') or '').strip(),
+            'level': str(meta.get('level') or '').strip(),
+            'indicator_code': str(meta.get('indicator_code') or '').strip(),
+            'indicator_description': str(meta.get('indicator_description') or '').strip(),
+        }
+        compact_notes = {
+            key: study_notes.get(key)
+            for key in ('topic', 'introduction', 'sections', 'key_words', 'examples', 'activity', 'summary')
+            if key in study_notes
+        }
+        system_message = (
+            'You are a careful Ghanaian NaCCA curriculum assistant creating a short check-for-understanding '
+            'quiz grounded strictly in the teacher\'s finalized study notes. '
+            f'Generate exactly {question_count} age-appropriate questions spanning recall, explanation, '
+            'comparison, and application, each paired with a concise expected answer. '
+            'Return JSON only with shape: '
+            '{"reply": "<1 sentence friendly confirmation>", '
+            '"questions": [{"question": "...", "answer": "..."}]}.'
+        )
+        prompt = json.dumps({
+            'curriculum': curriculum_context,
+            'question_count': question_count,
+            'study_notes': compact_notes,
+        }, ensure_ascii=False)
+
+        try:
+            parsed_data, err, _provider = AIService.generate_chat_json(
+                prompt=prompt,
+                system_message=system_message,
+                temperature=0.25,
+                max_tokens=2048,
+                budget_seconds=_env_seconds('AI_COPILOT_BUDGET_SECONDS', 45.0),
+                provider_override=AIService.PROVIDER_OPENROUTER,
+            )
+        except Exception:
+            logger.exception('Study notes quiz generation raised an exception.')
+            parsed_data, err = None, 'exception'
+
+        raw_questions = parsed_data.get('questions') if isinstance(parsed_data, dict) else None
+        cleaned = []
+        if isinstance(raw_questions, list):
+            for item in raw_questions:
+                if not isinstance(item, dict):
+                    continue
+                q_text = str(item.get('question') or '').strip()
+                a_text = str(item.get('answer') or '').strip()
+                if q_text:
+                    cleaned.append({'question': q_text, 'answer': a_text})
+
+        if err or not cleaned:
+            logger.warning('Study notes quiz generation failed: %s', err or 'empty questions')
+            return Response({
+                'success': False,
+                'action': NOTES_QUIZ_ACTION,
+                'detail': 'Could not generate a quiz from these notes right now. Please try again.',
+            }, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+
+        review_questions = [
+            f"{item['question']} (Answer: {item['answer']})" if item['answer'] else item['question']
+            for item in cleaned
+        ]
+        reply = str(parsed_data.get('reply') or f'Generated {len(cleaned)} check-for-understanding questions from your finalized notes.').strip()
+        return Response({
+            'success': True,
+            'action': NOTES_QUIZ_ACTION,
+            'questions': cleaned,
+            'review_questions': review_questions,
+            'reply': reply,
+        }, status=status.HTTP_200_OK)
 
     def post(self, request, *args, **kwargs):
         action = str(request.data.get('action') or '').strip().lower()
@@ -66,13 +311,19 @@ class AILessonCopilotView(APIView):
 
         valid_copilot_actions = {'differentiate', 'warmup_game', 'ghana_context'}
         field_help_actions = FIELD_HELP_ACTIONS
-        all_valid_actions = valid_copilot_actions | field_help_actions
+        all_valid_actions = valid_copilot_actions | PUBLIC_COPILOT_ACTIONS
 
         if action not in all_valid_actions:
             return Response(
                 {"error": f"Invalid copilot action '{action}'. Must be one of: {', '.join(sorted(all_valid_actions))}."},
                 status=status.HTTP_400_BAD_REQUEST
             )
+
+        if action == NOTES_REFINE_ACTION:
+            return self._handle_refine_study_notes(request)
+
+        if action == NOTES_QUIZ_ACTION:
+            return self._handle_generate_notes_quiz(request)
 
         # Handle field-level quick help actions
         if action in field_help_actions:

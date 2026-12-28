@@ -17,6 +17,7 @@ import re
 from django.core.management.base import BaseCommand, CommandError
 from pypdf import PdfReader
 
+from lessons.curriculum_cache import bump_curriculum_version
 from lessons.models import CurriculumIndicator
 
 DEFAULT_CORPUS_DIR = (
@@ -325,6 +326,8 @@ class Command(BaseCommand):
                         total_updated_db += updated
 
         if do_write:
+            if do_seed and total_updated_db:
+                bump_curriculum_version()
             self.stdout.write(
                 self.style.SUCCESS(
                     f'Done: updated {total_updated_json} JSON indicator entries'

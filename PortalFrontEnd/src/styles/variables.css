@@ -295,52 +295,54 @@
 /* Redundant system media query removed - source of truth is now data-theme attribute */
 
 /* Global Styles */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
 
-body {
-  margin: 0;
-  font-family: var(--font-family-base);
-  background: var(--color-background);
-  color: var(--color-text-primary);
-  line-height: var(--line-height-normal);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
+  body {
+    margin: 0;
+    font-family: var(--font-family-base);
+    background: var(--color-background);
+    color: var(--color-text-primary);
+    line-height: var(--line-height-normal);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
 
-/* Responsive Font Sizes using clamp */
-h1 {
-  font-size: var(--font-size-4xl);
-  font-weight: var(--font-weight-bold);
-  line-height: var(--line-height-tight);
-  margin: var(--spacing-2xl) 0 var(--spacing-xl);
-}
+  /* Responsive Font Sizes using clamp */
+  h1 {
+    font-size: var(--font-size-4xl);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-tight);
+    margin: var(--spacing-2xl) 0 var(--spacing-xl);
+  }
 
-h2 {
-  font-size: var(--font-size-3xl);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-tight);
-  margin: var(--spacing-2xl) 0 var(--spacing-lg);
-}
+  h2 {
+    font-size: var(--font-size-3xl);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-tight);
+    margin: var(--spacing-2xl) 0 var(--spacing-lg);
+  }
 
-h3 {
-  font-size: var(--font-size-2xl);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-tight);
-  margin: var(--spacing-xl) 0 var(--spacing-md);
-}
+  h3 {
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-tight);
+    margin: var(--spacing-xl) 0 var(--spacing-md);
+  }
 
-h4 {
-  font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-semibold);
-  margin: var(--spacing-lg) 0 var(--spacing-sm);
-}
+  h4 {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-semibold);
+    margin: var(--spacing-lg) 0 var(--spacing-sm);
+  }
 
-p {
-  margin: var(--spacing-md) 0;
+  p {
+    margin: var(--spacing-md) 0;
+  }
 }
 
 .btn {

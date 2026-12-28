@@ -1,0 +1,1278 @@
+/* ==========================================================================
+   GenesisOs AI Coach (http://learn.localhost)
+   Unified Glassmorphic + Neumorphic ("Glassneumorphic") Layer
+   Loaded last in LearnWorkspace.jsx so every route, overlay, widget, and
+   embedded module shares one coherent visual & tactile design language.
+
+   Hybrid Rules:
+   - Glassmorphism  -> chrome, topbars, sidebars, docks, floating cards,
+                       showcase panels, modals, popovers, dropdowns, HUD.
+   - Neumorphism    -> raised buttons, icon buttons, active pills, option
+                       cards, toggles, nodes; recessed inputs, search wells,
+                       progress tracks, segmented trays, status chips.
+   - Strict Guards  -> printable document sheets stay crisp opaque paper;
+                       high-contrast projection mode stays pure B/W opaque.
+   ========================================================================== */
+
+/* ── 1. Atmospheric Canvas & Global Typography Polish ────────────────────── */
+.learn-app-root {
+  background-color: var(--gn-bg-canvas);
+  background-image: var(--gn-canvas-atmosphere);
+  background-attachment: fixed;
+  color: var(--gn-text-primary);
+  font-family: var(--gn-font-sans);
+  transition: background-color 260ms var(--gn-ease-standard), color 220ms var(--gn-ease-standard);
+}
+
+.learn-app-root :is(h1, h2, h3, h4) {
+  font-family: var(--gn-font-display);
+  letter-spacing: var(--gn-tracking-heading);
+}
+
+.learn-app-root h1 {
+  letter-spacing: var(--gn-tracking-display);
+}
+
+.learn-app-root .learn-eyebrow,
+.learn-app-root .learn-timeline-caption,
+.learn-app-root .learn-nav-caption {
+  font-family: var(--gn-font-display);
+  letter-spacing: var(--gn-tracking-eyebrow);
+}
+
+.learn-ambient-orb {
+  opacity: 0.16;
+  filter: blur(92px);
+}
+
+.learn-app-root.light .learn-ambient-orb {
+  opacity: 0.14;
+}
+
+.learn-app-loading {
+  background-color: var(--gn-bg-canvas);
+  background-image: var(--gn-canvas-atmosphere);
+  color: var(--gn-text-secondary);
+  font-family: var(--gn-font-display);
+  font-weight: 600;
+}
+
+/* ── 2. Navigation Chrome — Frosted Glass + Tactile Controls ─────────────── */
+.learn-app-root .learn-topbar,
+.learn-app-root .learner-topbar {
+  background: var(--gn-glass-chrome);
+  backdrop-filter: var(--gn-blur-md);
+  -webkit-backdrop-filter: var(--gn-blur-md);
+  border-bottom: 1px solid var(--gn-glass-border);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 10px 30px -16px rgba(2, 7, 16, 0.45);
+}
+
+.learn-app-root.light .learn-topbar,
+.learn-app-root.light .learner-topbar {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    0 10px 26px -14px rgba(15, 23, 42, 0.16);
+}
+
+.learn-app-root .learn-sidebar {
+  background: var(--gn-glass-chrome);
+  backdrop-filter: var(--gn-blur-md);
+  -webkit-backdrop-filter: var(--gn-blur-md);
+  border-right: 1px solid var(--gn-glass-border);
+  box-shadow:
+    inset -1px 0 0 rgba(255, 255, 255, 0.04),
+    10px 0 32px -20px rgba(2, 7, 16, 0.42);
+}
+
+.learn-app-root.light .learn-sidebar {
+  box-shadow:
+    inset -1px 0 0 rgba(255, 255, 255, 0.85),
+    10px 0 28px -18px rgba(15, 23, 42, 0.14);
+}
+
+@media (max-width: 720px) {
+  .learn-app-root .learn-sidebar {
+    background: var(--gn-glass-overlay);
+    backdrop-filter: var(--gn-blur-lg);
+    -webkit-backdrop-filter: var(--gn-blur-lg);
+    border-right: 1px solid var(--gn-glass-border-strong);
+    box-shadow:
+      var(--gn-glass-specular),
+      20px 0 48px -12px rgba(2, 7, 16, 0.55);
+  }
+
+  .learn-app-root .learn-sidebar-backdrop {
+    background: var(--gn-glass-scrim);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+}
+
+.learn-app-root .learn-brand-icon {
+  background: var(--gn-accent-gradient);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow:
+    var(--gn-accent-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  color: #ffffff;
+}
+
+/* Raised Tactile Icon Buttons (Topbar & Drawer) */
+.learn-app-root .learn-sidebar-toggle,
+.learn-app-root .learn-sidebar-close,
+.learn-app-root .learn-sound-toggle,
+.learn-app-root .learn-theme-toggle {
+  background: var(--gn-surface-raised);
+  color: var(--gn-text-secondary);
+  border: 1px solid var(--gn-glass-border);
+  border-radius: var(--gn-radius-sm);
+  box-shadow: var(--gn-neu-raised-sm);
+  transition:
+    transform var(--gn-dur-press) var(--gn-ease-standard),
+    box-shadow var(--gn-dur-fast) var(--gn-ease-standard),
+    color var(--gn-dur-fast) var(--gn-ease-standard),
+    border-color var(--gn-dur-fast) var(--gn-ease-standard);
+}
+
+.learn-app-root .learn-sidebar-toggle:hover,
+.learn-app-root .learn-sidebar-close:hover,
+.learn-app-root .learn-sound-toggle:hover,
+.learn-app-root .learn-theme-toggle:hover {
+  color: var(--gn-text-primary);
+  background: var(--gn-surface-raised);
+  border-color: var(--gn-glass-border-strong);
+  box-shadow: var(--gn-neu-raised);
+  transform: translateY(-1px);
+}
+
+.learn-app-root .learn-sidebar-toggle:active,
+.learn-app-root .learn-sidebar-close:active,
+.learn-app-root .learn-sound-toggle:active,
+.learn-app-root .learn-theme-toggle:active {
+  box-shadow: var(--gn-neu-pressed);
+  transform: scale(0.95);
+}
+
+.learn-app-root .learn-sound-toggle[aria-pressed='true'] {
+  color: var(--gn-accent);
+  border-color: var(--gn-accent-border);
+}
+
+/* Recessed Status Chips */
+.learn-app-root .learn-country-chip,
+.learn-app-root .learn-local-save-chip {
+  background: var(--gn-surface-recessed);
+  border: 1px solid var(--gn-glass-border);
+  box-shadow: var(--gn-neu-recessed-sm);
+  color: var(--gn-text-secondary);
+  opacity: 1;
+}
+
+.learn-app-root .learn-country-chip > span {
+  background: var(--gn-accent-soft);
+  color: var(--gn-accent);
+  box-shadow: inset 0 0 0 1px var(--gn-accent-border);
+}
+
+/* Profile View Toggle — Recessed Tactile Pill & Desktop Deduplication */
+@media (min-width: 721px) {
+  .learn-app-root .learn-sidebar-profile-toggle {
+    display: none;
+  }
+}
+
+.learn-app-root .learn-profile-toggle {
+  background: var(--gn-surface-recessed);
+  border: 1px solid var(--gn-glass-border);
+  box-shadow: var(--gn-neu-recessed-sm);
+}
+
+.learn-app-root .learn-profile-toggle-btn.is-active {
+  background: var(--gn-accent-gradient);
+  color: var(--gn-text-inverse);
+  box-shadow:
+    var(--gn-accent-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+/* Tactile Auth Pill Buttons */
+.learn-app-root .learn-auth-signin-button {
+  background: var(--gn-accent-gradient);
+  color: var(--gn-text-inverse);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow:
+    var(--gn-accent-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.36);
+  transition:
+    transform var(--gn-dur-press) var(--gn-ease-standard),
+    box-shadow var(--gn-dur-fast) var(--gn-ease-standard),
+    filter var(--gn-dur-fast) var(--gn-ease-standard);
+}
+
+.learn-app-root .learn-auth-signin-button:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow:
+    0 10px 24px -4px rgba(56, 189, 248, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42);
+}
+
+.learn-app-root .learn-auth-signin-button:active:not(:disabled) {
+  transform: scale(0.96);
+  box-shadow: inset 0 2px 6px rgba(2, 7, 16, 0.32);
+}
+
+.learn-app-root .learn-auth-account-button {
+  background: var(--gn-surface-raised);
+  color: var(--gn-text-primary);
+  border: 1px solid var(--gn-glass-border);
+  box-shadow: var(--gn-neu-raised-sm);
+  transition:
+    transform var(--gn-dur-press) var(--gn-ease-standard),
+    box-shadow var(--gn-dur-fast) var(--gn-ease-standard),
+    border-color var(--gn-dur-fast) var(--gn-ease-standard);
+}
+
+.learn-app-root .learn-auth-account-button:hover {
+  border-color: var(--gn-glass-border-strong);
+  box-shadow: var(--gn-neu-raised);
+  transform: translateY(-1px);
+}
+
+.learn-app-root .learn-auth-account-button:active {
+  box-shadow: var(--gn-neu-pressed);
+  transform: scale(0.97);
+}
+
+/* Sidebar Links & Active Pill */
+.learn-app-root .learn-nav-link,
+.learn-app-root .learn-nav-group-toggle {
+  border-radius: var(--gn-radius-sm);
+  color: var(--gn-text-muted);
+  transition:
+    color var(--gn-dur-fast) var(--gn-ease-standard),
+    background-color var(--gn-dur-fast) var(--gn-ease-standard),
+    box-shadow var(--gn-dur-fast) var(--gn-ease-standard),
+    transform var(--gn-dur-press) var(--gn-ease-standard);
+}
+
+.learn-app-root .learn-nav-link:hover,
+.learn-app-root .learn-nav-group-toggle:hover {
+  color: var(--gn-text-primary);
+  background: var(--gn-surface-raised);
+  box-shadow: var(--gn-neu-raised-sm);
+}
+
+.learn-app-root .learn-nav-link:active,
+.learn-app-root .learn-nav-group-toggle:active {
+  box-shadow: var(--gn-neu-pressed);
+  transform: scale(0.98);
+}
+
+.learn-app-root .learn-nav-active-pill {
+  background: var(--gn-surface-raised);
+  border: 1px solid var(--gn-accent-border);
+  box-shadow: var(--gn-neu-raised-sm), 0 0 0 1px var(--gn-accent-soft);
+}
+
+.learn-app-root .learn-nav-link.is-active,
+.learn-app-root .learn-nav-group-toggle.is-active {
+  color: var(--gn-text-primary);
+  background: var(--gn-accent-soft);
+  border-color: var(--gn-accent-border);
+  box-shadow: var(--gn-neu-recessed-sm);
+}
+
+/* Mobile Floating Glass Bottom Dock & Popover */
+@media (max-width: 720px) {
+  .learn-app-root .learn-mobile-nav {
+    left: 10px;
+    right: 10px;
+    bottom: max(10px, env(safe-area-inset-bottom, 10px));
+    padding: 6px;
+    background: var(--gn-glass-overlay);
+    backdrop-filter: var(--gn-blur-lg);
+    -webkit-backdrop-filter: var(--gn-blur-lg);
+    border: 1px solid var(--gn-glass-border-strong);
+    border-radius: 22px;
+    box-shadow:
+      var(--gn-glass-specular),
+      0 14px 36px -8px rgba(2, 7, 16, 0.55);
+  }
+
+  .learn-app-root.light .learn-mobile-nav {
+    box-shadow:
+      var(--gn-glass-specular),
+      0 14px 32px -8px rgba(15, 23, 42, 0.2);
+  }
+
+  .learn-app-root .learn-mobile-nav-pill {
+    background: var(--gn-surface-raised);
+    border: 1px solid var(--gn-accent-border);
+    box-shadow: var(--gn-neu-raised-sm);
+  }
+
+  .learn-app-root .learn-saved-bottom-backdrop {
+    background: var(--gn-glass-scrim);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  .learn-app-root .learn-saved-bottom-popup {
+    background: var(--gn-glass-overlay);
+    backdrop-filter: var(--gn-blur-lg);
+    -webkit-backdrop-filter: var(--gn-blur-lg);
+    border: 1px solid var(--gn-glass-border-strong);
+    border-radius: var(--gn-radius-lg);
+    box-shadow: var(--gn-glass-specular), var(--gn-shadow-glass);
+  }
+
+  .learn-app-root .learn-saved-bottom-popup::before {
+    border-top-color: var(--gn-glass-border-strong);
+  }
+
+  .learn-app-root .learn-saved-bottom-popup::after {
+    border-top-color: var(--gn-glass-overlay);
+  }
+
+  .learn-app-root .learn-saved-bottom-option:hover,
+  .learn-app-root .learn-saved-bottom-option:focus-visible {
+    background: var(--gn-surface-raised);
+    box-shadow: var(--gn-neu-raised-sm);
+  }
+
+  .learn-app-root .learn-saved-bottom-option.is-active {
+    background: var(--gn-accent-soft);
+    box-shadow: var(--gn-neu-recessed-sm), inset 0 0 0 1px var(--gn-accent-border);
+  }
+
+  .learn-app-root .learn-timeline-column {
+    background: var(--gn-glass-chrome);
+    backdrop-filter: var(--gn-blur-md);
+    -webkit-backdrop-filter: var(--gn-blur-md);
+    border-bottom: 1px solid var(--gn-glass-border);
+    border-radius: 0 0 var(--gn-radius-md) var(--gn-radius-md);
+    padding: 8px 6px 10px;
+  }
+
+  .learn-app-root .learn-timeline-mobile-pill {
+    background: var(--gn-surface-raised);
+    border: 1px solid var(--gn-accent-border);
+    box-shadow: var(--gn-neu-raised-sm);
+  }
+}
+
+.learn-app-root .learn-footer,
+.learn-app-root .learner-footer {
+  border-top: 1px solid var(--gn-glass-border);
+  color: var(--gn-text-muted);
+}
+
+/* ── 3. Home, Category Dashboards, Create Choices, Guide & Team ──────────── */
+.learn-app-root .learn-audience-card,
+.learn-app-root .learn-category-card,
+.learn-app-root .learn-dashboard-tool-card,
+.learn-app-root .learn-create-page .learn-choice-card,
+.learn-app-root .learn-choice-card,
+.learn-app-root .learn-team-profile,
+.learn-app-root .learn-recent-card {
+  background: var(--gn-glass-surface);
+  backdrop-filter: var(--gn-blur-sm);
+  -webkit-backdrop-filter: var(--gn-blur-sm);
+  border: 1px solid var(--gn-glass-border);
+  border-radius: var(--gn-radius-lg);
+  box-shadow: var(--gn-glass-specular), var(--gn-neu-raised);
+  transition:
+    transform var(--gn-dur-ui) var(--gn-ease-spring),
+    border-color var(--gn-dur-fast) var(--gn-ease-standard),
+    box-shadow var(--gn-dur-ui) var(--gn-ease-spring),
+    background-color var(--gn-dur-fast) var(--gn-ease-standard);
+}
+
+.learn-app-root .learn-audience-card,
+.learn-app-root .learn-category-card,
+.learn-app-root .learn-dashboard-tool-card {
+  border-top: 3px solid var(--gn-accent);
+}
+
+.learn-app-root .learn-category-card--learning {
+  border-top-color: var(--gn-success);
+}
+
+.learn-app-root .learn-audience-card:hover,
+.learn-app-root .learn-category-card:hover,
+.learn-app-root .learn-dashboard-tool-card:hover,
+.learn-app-root .learn-create-page .learn-choice-card:hover,
+.learn-app-root .learn-choice-card:hover,
+.learn-app-root .learn-team-profile:hover,
+.learn-app-root .learn-recent-card:hover {
+  border-color: var(--gn-glass-border-strong);
+  box-shadow: var(--gn-glass-specular), var(--gn-neu-raised-hover);
+}
+
+.learn-app-root .learn-audience-icon,
+.learn-app-root .learn-choice-icon,
+.learn-app-root .learn-category-icon,
+.learn-app-root .learn-dashboard-tool-icon,
+.learn-app-root .learn-home-context-icon,
+.learn-app-root .learn-guide-note-icon {
+  background: var(--gn-surface-raised);
+  border: 1px solid var(--gn-glass-border);
+  box-shadow: var(--gn-neu-raised-sm);
+  color: var(--gn-accent);
+}
+
+.learn-app-root .learn-audience-action,
+.learn-app-root .learn-create-page .learn-choice-action,
+.learn-app-root .learn-primary-action,
+.learn-app-root .learn-guide-cta,
+.learn-app-root .learn-preview-cta {
+  background: var(--gn-accent-gradient);
+  color: var(--gn-text-inverse);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow:
+    var(--gn-accent-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition:
+    transform var(--gn-dur-press) var(--gn-ease-standard),
+    box-shadow var(--gn-dur-fast) var(--gn-ease-standard),
+    filter var(--gn-dur-fast) var(--gn-ease-standard);
+}
+
+.learn-app-root .learn-create-page .learn-choice-card--learner-notes .learn-choice-action {
+  background: linear-gradient(145deg, #34d399 0%, #059669 100%);
+  color: #052016;
+  box-shadow:
+    0 6px 20px -4px rgba(16, 185, 129, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.38);
+}
+
+.learn-app-root .learn-audience-card:hover .learn-audience-action,
+.learn-app-root .learn-create-page .learn-choice-card:hover .learn-choice-action,
+.learn-app-root .learn-primary-action:hover,
+.learn-app-root .learn-guide-cta:hover,
+.learn-app-root .learn-preview-cta:hover {
+  filter: brightness(1.06);
+  box-shadow:
+    0 10px 26px -4px rgba(56, 189, 248, 0.46),
+    inset 0 1px 0 rgba(255, 255, 255, 0.44);
+}
+
+.learn-app-root .learn-home-context,
+.learn-app-root .learn-guide-note,
+.learn-app-root .learn-empty-recent {
+  background: var(--gn-glass-surface);
+  backdrop-filter: var(--gn-blur-sm);
+  -webkit-backdrop-filter: var(--gn-blur-sm);
+  border: 1px solid var(--gn-glass-border);
+  border-radius: var(--gn-radius-md);
+  box-shadow: var(--gn-glass-specular), var(--gn-neu-raised-sm);
+}
+
+.learn-app-root .learn-home-context {
+  border-left: 3px solid var(--gn-accent);
+}
+
+.learn-app-root .learn-secondary-action,
+.learn-app-root .learn-guide-cta-secondary,
+.learn-app-root .learn-team-profile-social,
+.learn-app-root .learn-preview-nav-btn,
+.learn-app-root .learn-sim-action-btn,
+.learn-app-root .learn-category-back {
+  background: var(--gn-surface-raised);
+  color: var(--gn-text-primary);
+  border: 1px solid var(--gn-glass-border);
+  border-radius: var(--gn-radius-sm);
+  box-shadow: var(--gn-neu-raised-sm);
+  transition:
+    transform var(--gn-dur-press) var(--gn-ease-standard),
+    box-shadow var(--gn-dur-fast) var(--gn-ease-standard),
+    border-color var(--gn-dur-fast) var(--gn-ease-standard),
+    color var(--gn-dur-fast) var(--gn-ease-standard);
+}
+
+.learn-app-root .learn-category-back {
+  padding: 0 14px;
+  font-weight: 600;
+}
+
+.learn-app-root .learn-secondary-action:hover:not(:disabled),
+.learn-app-root .learn-guide-cta-secondary:hover,
+.learn-app-root .learn-team-profile-social:hover,
+.learn-app-root .learn-preview-nav-btn:hover:not(:disabled),
+.learn-app-root .learn-sim-action-btn:hover,
+.learn-app-root .learn-category-back:hover {
+  border-color: var(--gn-accent-border);
+  color: var(--gn-accent);
+  box-shadow: var(--gn-neu-raised);
+  transform: translateY(-1px);
+}
+
+.learn-app-root .learn-secondary-action:active:not(:disabled),
+.learn-app-root .learn-guide-cta-secondary:active,
+.learn-app-root .learn-preview-nav-btn:active:not(:disabled),
+.learn-app-root .learn-sim-action-btn:active,
+.learn-app-root .learn-category-back:active {
+  box-shadow: var(--gn-neu-pressed);
+  transform: scale(0.97);
+}
+
+/* Guide Roadmap Timeline & Glass Preview Window */
+.learn-app-root .learn-timeline-item {
+  background: var(--gn-glass-surface);
+  backdrop-filter: var(--gn-blur-sm);
+  -webkit-backdrop-filter: var(--gn-blur-sm);
+  border: 1px solid var(--gn-glass-border);
+  border-radius: var(--gn-radius-md);
+  box-shadow: var(--gn-glass-specular), var(--gn-neu-raised-sm);
+}
+
+.learn-app-root .learn-timeline-item:hover {
+  border-color: var(--gn-glass-border-strong);
+  box-shadow: var(--gn-glass-specular), var(--gn-neu-raised);
+}
+
+.learn-app-root .learn-timeline-item.is-active {
+  background: var(--gn-surface-raised);
+  border-color: var(--gn-accent-border);
+  box-shadow: var(--gn-neu-raised), 0 0 0 1px var(--gn-accent-soft);
+}
+
+.learn-app-root .learn-timeline-node {
+  background: var(--gn-surface-recessed);
+  border: 1px solid var(--gn-glass-border);
+  box-shadow: var(--gn-neu-recessed-sm);
+}
+
+.learn-app-root .learn-timeline-item.is-active .learn-timeline-node {
+  background: var(--gn-accent-gradient);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow: var(--gn-accent-glow);
+}
+
+.learn-app-root .learn-timeline-tag {
+  background: var(--gn-surface-recessed);
+  border: 1px solid var(--gn-glass-border);
+  box-shadow: var(--gn-neu-recessed-sm);
+}
+
+.learn-app-root .learn-preview-card {
+  background: var(--gn-glass-surface);
+  backdrop-filter: var(--gn-blur-md);
+  -webkit-backdrop-filter: var(--gn-blur-md);
+  border: 1px solid var(--gn-glass-border-strong);
+  border-radius: var(--gn-radius-lg);
+  box-shadow: var(--gn-glass-specular), var(--gn-shadow-glass);
+}
+
+.learn-app-root .learn-preview-topbar,
+.learn-app-root .learn-preview-footer {
+  background: var(--gn-surface-recessed);
+  border-color: var(--gn-glass-border);
+}
+
+.learn-app-root .learn-sim-option-card,
+.learn-app-root .learn-sim-sheet {
+  background: var(--gn-surface-raised);
+  border: 1px solid var(--gn-glass-border);
+  box-shadow: var(--gn-neu-raised-sm);
+}
+
+.learn-app-root .learn-sim-option-card:hover {
+  border-color: var(--gn-accent-border);
+  box-shadow: var(--gn-neu-raised);
+}
+
+.learn-app-root .learn-sim-val,
+.learn-app-root .learn-sim-phase {
+  background: var(--gn-surface-recessed);
+  border: 1px solid var(--gn-glass-border);
+  box-shadow: var(--gn-neu-recessed-sm);
+}
+
+/* ── 4. Leave Dialog & Shared Resource (Auth Modal lives in LearnAuthModal.css) */
+.learn-app-root .learn-leave-dialog {
+  background: var(--gn-glass-overlay);
+  backdrop-filter: var(--gn-blur-lg);
+  -webkit-backdrop-filter: var(--gn-blur-lg);
+  border: 1px solid var(--gn-glass-border-strong);
+  box-shadow: var(--gn-glass-specular), var(--gn-shadow-glass);
+  color: var(--gn-text-primary);
+}
+
+.learn-app-root .learn-leave-dialog::backdrop {
+  background: var(--gn-glass-scrim);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.learn-app-root .learn-leave-dialog-stay {
+  min-height: 46px;
+  border-radius: 14px;
+  background: var(--gn-accent-gradient);
+  color: var(--gn-text-inverse);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  box-shadow: var(--gn-accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.36);
+  font-weight: 700;
+  transition: transform var(--gn-dur-press), box-shadow var(--gn-dur-fast), filter var(--gn-dur-fast);
+}
+
+.learn-app-root .learn-leave-dialog-stay:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1.5px);
+}
+
+.learn-app-root .learn-leave-dialog-stay:active {
+  filter: brightness(0.96);
+  transform: scale(0.975);
+}
+
+.learn-app-root .learn-leave-dialog-leave,
+.learn-app-root .learn-shared-report button {
+  background: var(--gn-surface-raised);
+  color: var(--gn-text-primary);
+  border: 1px solid var(--gn-glass-border);
+  box-shadow: var(--gn-neu-raised-sm);
+  transition: transform var(--gn-dur-press), box-shadow var(--gn-dur-fast), border-color var(--gn-dur-fast);
+}
+
+.learn-app-root .learn-leave-dialog-leave:hover,
+.learn-app-root .learn-shared-report button:hover {
+  border-color: var(--gn-glass-border-strong);
+  box-shadow: var(--gn-neu-raised);
+  transform: translateY(-1px);
+}
+
+.learn-app-root .learn-leave-dialog-leave:active,
+.learn-app-root .learn-shared-report button:active {
+  box-shadow: var(--gn-neu-pressed);
+  transform: scale(0.97);
+}
+
+.learn-app-root .learn-shared-content {
+  background: var(--gn-glass-surface);
+  border: 1px solid var(--gn-glass-border);
+  border-radius: var(--gn-radius-lg);
+  box-shadow: var(--gn-glass-specular), var(--gn-neu-raised-sm);
+}
+
+.learn-app-root .learn-shared-report-confirm {
+  padding: 12px 16px;
+  border-radius: var(--gn-radius-sm);
+  background: var(--gn-success-soft);
+  border: 1px solid color-mix(in srgb, var(--gn-success) 35%, transparent);
+  color: var(--gn-success);
+  font-weight: 600;
+}
+
+/* ── 5. Learner Practice (/practice) & Answer Challenge ──────────────────── */
+.learn-app-root .learner-nav-tabs {
+  background: var(--gn-surface-recessed);
+  border: 1px solid var(--gn-glass-border);
+  border-radius: var(--gn-radius-md);
+  box-shadow: var(--gn-neu-recessed-sm);
+  padding: 4px;
+}
+
+.learn-app-root .learner-nav-tab {
+  border-radius: var(--gn-radius-sm);
+  transition: background-color var(--gn-dur-fast), color var(--gn-dur-fast), box-shadow var(--gn-dur-fast), transform var(--gn-dur-press);
+}
+
+.learn-app-root .learner-nav-tab.is-active {
+  background: var(--gn-surface-raised);
+  color: var(--gn-accent);
+  border: 1px solid var(--gn-glass-border);
+  box-shadow: var(--gn-neu-raised-sm);
+}
+
+.learn-app-root .learner-labeled-icon-btn {
+  background: var(--gn-surface-raised);
+  border: 1px solid var(--gn-glass-border);
+  box-shadow: var(--gn-neu-raised-sm);
+}
+
+.learn-app-root .learner-path,
+.learn-app-root .learner-practice-card,
+.learn-app-root .learner-setup-panel,
+.learn-app-root .learner-review-panel,
+.learn-app-root .learner-library-card,
+.learn-app-root .learner-goal-history-empty,
+.learn-app-root .learner-notice {
+  background: var(--gn-glass-surface);
+  backdrop-filter: var(--gn-blur-sm);
+  -webkit-backdrop-filter: var(--gn-blur-sm);
+  border: 1px solid var(--gn-glass-border);
+  border-radius: var(--gn-radius-lg);
+  box-shadow: var(--gn-glass-specular), var(--gn-neu-raised-sm);
+}
+
+.learn-app-root .learner-path-number {
+  background: var(--gn-surface-raised);
+  border: 1px solid var(--gn-glass-border);
+  box-shadow: var(--gn-neu-raised-sm);
+}
+
+.learn-app-root .learner-progress progress,
+.learn-app-root .learner-progress progress::-webkit-progress-bar,
+.learn-app-root .learner-game-progress-track {
+  background: var(--gn-surface-recessed);
+  box-shadow: var(--gn-neu-recessed-sm);
+}
+
+.learn-app-root .learner-goal-options label,
+.learn-app-root .learner-practice-source label,
+.learn-app-root .learner-practice-answers label,
+.learn-app-root .learner-level-chip,
+.learn-app-root .learner-goal-filter-tab,
+.learn-app-root .learner-class-change-btn {
+  background: var(--gn-surface-raised);
+  border: 1px solid var(--gn-glass-border);
+  box-shadow: var(--gn-neu-raised-sm);
+  transition:
+    transform var(--gn-dur-press) var(--gn-ease-standard),
+    box-shadow var(--gn-dur-fast) var(--gn-ease-standard),
+    border-color var(--gn-dur-fast) var(--gn-ease-standard),
+    background-color var(--gn-dur-fast) var(--gn-ease-standard);
+}
+
+.learn-app-root .learner-goal-options label:hover,
+.learn-app-root .learner-practice-source label:hover,
+.learn-app-root .learner-practice-answers label:hover,
+.learn-app-root .learner-level-chip:hover {
+  border-color: var(--gn-accent-border);
+  box-shadow: var(--gn-neu-raised);
+  transform: translateY(-1px);
+}
+
+.learn-app-root .learner-goal-options label:has(input:checked),
+.learn-app-root .learner-practice-source label:has(input:checked),
+.learn-app-root .learner-practice-answers label:has(input:checked),
+.learn-app-root .learner-goal-filter-tab.is-active,
+.learn-app-root .learner-level-chip.is-selected {
+  background: var(--gn-accent-soft);
+  border-color: var(--gn-accent-border);
+  box-shadow: var(--gn-neu-recessed-sm);
+}
+
+.learn-app-root .learner-goal-filter-tabs {
+  background: var(--gn-surface-recessed);
+  border: 1px solid var(--gn-glass-border);
+  border-radius: var(--gn-radius-md);
+  box-shadow: var(--gn-neu-recessed-sm);
+  padding: 4px;
+}
+
+.learn-app-root .learner-practice :is(input[type="text"], input[type="search"], select, textarea),
+.learn-app-root .ai-challenge-textarea {
+  background: var(--gn-surface-recessed);
+  border: 1px solid var(--gn-glass-border);
+  box-shadow: var(--gn-neu-recessed-sm);
+  color: var(--gn-text-primary);
+}
+
+.learn-app-root .ai-challenge-btn {
+  background: var(--gn-surface-raised);
+  border: 1px solid var(--gn-glass-border);
+  box-shadow: var(--gn-neu-raised-sm);
+  transition: transform var(--gn-dur-press), box-shadow var(--gn-dur-fast), border-color var(--gn-dur-fast);
+}
+
+.learn-app-root .ai-challenge-btn:hover:not(:disabled) {
+  border-color: var(--gn-accent-border);
+  box-shadow: var(--gn-neu-raised);
+}
+
+.learn-app-root .ai-challenge-btn:active:not(:disabled) {
+  box-shadow: var(--gn-neu-pressed);
+  transform: scale(0.97);
+}
+
+.learn-app-root .ai-challenge-btn--primary {
+  background: var(--gn-accent-gradient);
+  color: var(--gn-text-inverse);
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow: var(--gn-accent-glow);
+}
+
+/* ── 6. Question Generator (/ai-coach), Search, QuickStart & History ─────── */
+.learn-app-root .quick-start-banner {
+  background: var(--gn-glass-surface);
+  backdrop-filter: var(--gn-blur-sm);
+  -webkit-backdrop-filter: var(--gn-blur-sm);
+  border: 1px solid var(--gn-glass-border);
+  border-radius: var(--gn-radius-lg);
+  box-shadow: var(--gn-glass-specular), var(--gn-neu-raised-sm);
+}
+
+.learn-app-root .quick-start-topic-card {
+  background: var(--gn-surface-recessed);
+  border: 1px solid var(--gn-glass-border);
+  box-shadow: var(--gn-neu-recessed-sm);
+}
+
+.learn-app-root .public-questions-panel,
+.learn-app-root .public-questions-next-indicator-card,
+.learn-app-root .public-questions-generation-dialog,
+.learn-app-root .public-questions-bulk-dialog {
+  background: var(--gn-glass-surface);
+  backdrop-filter: var(--gn-blur-sm);
+  -webkit-backdrop-filter: var(--gn-blur-sm);
+  border: 1px solid var(--gn-glass-border);
+  border-radius: var(--gn-radius-lg);
+  box-shadow: var(--gn-glass-specular), var(--gn-neu-raised-sm);
+}
+
+.learn-app-root .public-questions-generation-dialog,
+.learn-app-root .public-questions-bulk-dialog {
+  background: var(--gn-glass-overlay);
+  backdrop-filter: var(--gn-blur-lg);
+  -webkit-backdrop-filter: var(--gn-blur-lg);
+  border-color: var(--gn-glass-border-strong);
+  box-shadow: var(--gn-glass-specular), var(--gn-shadow-glass);
+}
+
+.learn-app-root .curriculum-search-bar,
+.learn-app-root .public-questions :is(input[type="text"], input[type="search"], input[type="number"], select, textarea) {
+  background: var(--gn-surface-recessed);
+  border: 1px solid var(--gn-glass-border);
+  box-shadow: var(--gn-neu-recessed-sm);
+  color: var(--gn-text-primary);
+}
+
+.learn-app-root .curriculum-search-bar:focus-within,
+.learn-app-root .public-questions :is(input[type="text"], input[type="search"], input[type="number"], select, textarea):focus {
+  border-color: var(--gn-accent-border);
+  box-shadow: var(--gn-neu-recessed-sm), 0 0 0 3px var(--gn-accent-soft);
+}
+
+.learn-app-root .curriculum-search-toolbar {
+  background: var(--gn-glass-surface);
+  backdrop-filter: var(--gn-blur-sm);
+  -webkit-backdrop-filter: var(--gn-blur-sm);
+  border: 1px solid var(--gn-glass-border);
+  box-shadow: var(--gn-glass-specular), var(--gn-neu-raised-sm);
+}
+
+.learn-app-root .mock-strand-checkbox-box {
+  background: var(--gn-surface-recessed);
+  box-shadow: var(--gn-neu-recessed-sm);
+}
+
+.learn-app-root .mock-strand-checkbox-box.is-checked,
+.learn-app-root .mock-strand-checkbox-box.is-indeterminate {
+  background: var(--gn-accent-gradient);
+  border-color: var(--gn-accent-border);
+  box-shadow: var(--gn-accent-glow);
+}
+
+/* Question History Token Bridge + Glassneumorphic Surfaces */
+.learn-app-root .qh-page-container {
+  --qh-page-bg: transparent;
+  --qh-text-primary: var(--gn-text-primary);
+  --qh-text-secondary: var(--gn-text-secondary);
+  --qh-text-muted: var(--gn-text-muted);
+  --qh-border-subtle: var(--gn-glass-border);
+  --qh-border-hover: var(--gn-accent-border);
+  --qh-primary: var(--gn-accent);
+  --qh-primary-hover: var(--gn-accent-hover);
+  --qh-card-bg: var(--gn-glass-surface);
+  --qh-card-border: var(--gn-glass-border);
+  --qh-card-hover-border: var(--gn-accent-border);
+  --qh-card-shadow: var(--gn-glass-specular), var(--gn-neu-raised-sm);
+  --qh-search-bg: var(--gn-surface-recessed);
+  --qh-search-border: var(--gn-glass-border);
+  --qh-search-focus-bg: var(--gn-surface-recessed);
+  --qh-search-focus-border: var(--gn-accent-border);
+  --qh-pill-bg: var(--gn-surface-raised);
+  --qh-pill-border: var(--gn-glass-border);
+  --qh-pill-text: var(--gn-text-secondary);
+  --qh-pill-hover-bg: var(--gn-surface-raised);
+  --qh-pill-active-bg: var(--gn-accent);
+  --qh-pill-active-text: var(--gn-text-inverse);
+  --qh-menu-bg: var(--gn-glass-overlay);
+  --qh-menu-border: var(--gn-glass-border-strong);
+  --qh-menu-shadow: var(--gn-glass-specular), var(--gn-shadow-glass);
+}
+
+.learn-app-root .qh-history-card,
+.learn-app-root .qh-empty-box {
+  backdrop-filter: var(--gn-blur-sm);
+  -webkit-backdrop-filter: var(--gn-blur-sm);
+  border-radius: var(--gn-radius-lg);
+}
+
+.learn-app-root .qh-search-bar-wrap {
+  box-shadow: var(--gn-neu-recessed-sm);
+}
+
+.learn-app-root .qh-menu-dropdown,
+.learn-app-root .qh-card-dropdown,
+.learn-app-root .qh-more-filters-popover,
+.learn-app-root .qh-modal-box {
+  background: var(--gn-glass-overlay);
+  backdrop-filter: var(--gn-blur-lg);
+  -webkit-backdrop-filter: var(--gn-blur-lg);
+  border: 1px solid var(--gn-glass-border-strong);
+  box-shadow: var(--gn-glass-specular), var(--gn-shadow-glass);
+}
+
+.learn-app-root .qh-filter-pill,
+.learn-app-root .qh-action-btn,
+.learn-app-root .qh-card-more-btn,
+.learn-app-root .qh-back-btn {
+  box-shadow: var(--gn-neu-raised-sm);
+  transition: transform var(--gn-dur-press), box-shadow var(--gn-dur-fast), border-color var(--gn-dur-fast);
+}
+
+.learn-app-root .qh-filter-pill:active,
+.learn-app-root .qh-action-btn:active,
+.learn-app-root .qh-card-more-btn:active,
+.learn-app-root .qh-back-btn:active {
+  box-shadow: var(--gn-neu-pressed);
+  transform: scale(0.97);
+}
+
+.learn-app-root .qh-filter-pill.is-active {
+  box-shadow: var(--gn-neu-recessed-sm);
+}
+
+/* ── 7. Lesson Planner & Curriculum Wizard (/create & /materials) ────────── */
+.learn-app-root .wizard-navigation-dock {
+  background: var(--gn-glass-overlay);
+  backdrop-filter: var(--gn-blur-lg);
+  -webkit-backdrop-filter: var(--gn-blur-lg);
+  border: 1px solid var(--gn-glass-border-strong);
+  box-shadow: var(--gn-glass-specular), var(--gn-shadow-glass);
+}
+
+.learn-app-root .summary-card {
+  background: var(--gn-glass-surface);
+  backdrop-filter: var(--gn-blur-md);
+  -webkit-backdrop-filter: var(--gn-blur-md);
+  border: 1px solid var(--gn-glass-border);
+  box-shadow: var(--gn-glass-specular), var(--gn-neu-raised-sm);
+}
+
+.learn-app-root .btn-dock-back,
+.learn-app-root .nav-dock-drafts-trigger {
+  background: var(--gn-surface-raised);
+  border: 1px solid var(--gn-glass-border);
+  box-shadow: var(--gn-neu-raised-sm);
+}
+
+.learn-app-root .btn-dock-back:active:not(:disabled),
+.learn-app-root .nav-dock-drafts-trigger:active:not(:disabled) {
+  box-shadow: var(--gn-neu-pressed);
+}
+
+.learn-app-root .btn-dock-next,
+.learn-app-root .btn-dock-generate {
+  box-shadow: var(--gn-accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+}
+
+.learn-app-root .experience-type-card,
+.learn-app-root .wizard-choice-option {
+  background: var(--gn-glass-surface);
+  backdrop-filter: var(--gn-blur-sm);
+  -webkit-backdrop-filter: var(--gn-blur-sm);
+  border: 1px solid var(--gn-glass-border);
+  box-shadow: var(--gn-glass-specular), var(--gn-neu-raised-sm);
+}
+
+.learn-app-root .experience-type-card:hover,
+.learn-app-root .wizard-choice-option:hover {
+  border-color: var(--gn-accent-border);
+  box-shadow: var(--gn-glass-specular), var(--gn-neu-raised);
+}
+
+.learn-app-root .learner-plan-wizard :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea),
+.learn-app-root .learn-library-page .saved-plans-search,
+.learn-app-root .learn-library-page .saved-plans-filter {
+  background: var(--gn-surface-recessed);
+  border: 1px solid var(--gn-glass-border);
+  box-shadow: var(--gn-neu-recessed-sm);
+  color: var(--gn-text-primary);
+}
+
+.learn-app-root .learn-library-page .saved-note-card {
+  background: var(--gn-glass-surface);
+  backdrop-filter: var(--gn-blur-sm);
+  -webkit-backdrop-filter: var(--gn-blur-sm);
+  border: 1px solid var(--gn-glass-border);
+  border-radius: var(--gn-radius-md);
+  box-shadow: var(--gn-glass-specular), var(--gn-neu-raised-sm);
+  transition: transform var(--gn-dur-ui) var(--gn-ease-spring), border-color var(--gn-dur-fast), box-shadow var(--gn-dur-ui);
+}
+
+.learn-app-root .learn-library-page .saved-note-card:hover {
+  border-color: var(--gn-accent-border);
+  box-shadow: var(--gn-glass-specular), var(--gn-neu-raised);
+  transform: translateY(-2px);
+}
+
+/* Printable document sheet isolation guard — always crisp opaque paper */
+.learn-app-root :is(.template-sheet, .lesson-plan-document, .gdocs-paper, .lp-print-sheet) {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* ── 8. Blog (/blog, /blog/:slug) ────────────────────────────────────────── */
+.learn-app-root .learn-blog-list,
+.learn-app-root .learn-blog-detail {
+  background: transparent;
+}
+
+.learn-app-root .blog-search-form {
+  background: var(--gn-surface-recessed);
+  border: 1px solid var(--gn-glass-border);
+  border-radius: var(--gn-radius-sm);
+  box-shadow: var(--gn-neu-recessed-sm);
+}
+
+.learn-app-root .blog-post-card,
+.learn-app-root .blog-related-card,
+.learn-app-root .blog-author-card,
+.learn-app-root .blog-footer-cta {
+  background: var(--gn-glass-surface);
+  backdrop-filter: var(--gn-blur-sm);
+  -webkit-backdrop-filter: var(--gn-blur-sm);
+  border: 1px solid var(--gn-glass-border);
+  border-radius: var(--gn-radius-lg);
+  box-shadow: var(--gn-glass-specular), var(--gn-neu-raised-sm);
+}
+
+.learn-app-root .blog-post-card:hover,
+.learn-app-root .blog-related-card:hover {
+  border-color: var(--gn-accent-border);
+  box-shadow: var(--gn-glass-specular), var(--gn-neu-raised);
+}
+
+.learn-app-root .blog-category-tab,
+.learn-app-root .blog-filter-chip,
+.learn-app-root .blog-page-btn,
+.learn-app-root .blog-back-link {
+  background: var(--gn-surface-raised);
+  border: 1px solid var(--gn-glass-border);
+  box-shadow: var(--gn-neu-raised-sm);
+  transition: transform var(--gn-dur-press), box-shadow var(--gn-dur-fast), border-color var(--gn-dur-fast);
+}
+
+.learn-app-root .blog-category-tab:active,
+.learn-app-root .blog-filter-chip:active,
+.learn-app-root .blog-page-btn:active {
+  box-shadow: var(--gn-neu-pressed);
+  transform: scale(0.97);
+}
+
+.learn-app-root .blog-category-tab.is-active,
+.learn-app-root .blog-category-active-pill {
+  background: var(--gn-accent-soft);
+  border-color: var(--gn-accent-border);
+  box-shadow: var(--gn-neu-recessed-sm);
+}
+
+/* ── 9. Smart Classroom Projection HUD (High-Contrast Safe) ──────────────── */
+.question-projection:not(.question-projection--contrast-high):not(.question-projection--contrast-soft) .projection-smart-navbar {
+  background: rgba(10, 19, 34, 0.78);
+  backdrop-filter: var(--gn-blur-md);
+  -webkit-backdrop-filter: var(--gn-blur-md);
+  border-bottom: 1px solid rgba(148, 178, 214, 0.16);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.04), 0 10px 28px -12px rgba(0, 0, 0, 0.55);
+}
+
+.question-projection:not(.question-projection--contrast-high):not(.question-projection--contrast-soft) .projection-settings-tray,
+.question-projection:not(.question-projection--contrast-high):not(.question-projection--contrast-soft) .projection-toast,
+.question-projection:not(.question-projection--contrast-high):not(.question-projection--contrast-soft) .projection-leave-confirm {
+  background: rgba(14, 25, 44, 0.88);
+  backdrop-filter: var(--gn-blur-lg);
+  -webkit-backdrop-filter: var(--gn-blur-lg);
+  border: 1px solid rgba(148, 178, 214, 0.24);
+  box-shadow: var(--gn-glass-specular), var(--gn-shadow-glass);
+}
+
+.question-projection:not(.question-projection--contrast-high):not(.question-projection--contrast-soft) :is(.projection-card-option-item, .projection-duration-pill, .projection-class-choice-pill, .projection-footer-nav-btn, .projection-footer-reveal-btn) {
+  box-shadow: var(--gn-neu-raised-sm);
+  transition: transform var(--gn-dur-press), box-shadow var(--gn-dur-fast), border-color var(--gn-dur-fast);
+}
+
+.question-projection:not(.question-projection--contrast-high):not(.question-projection--contrast-soft) :is(.projection-card-option-item, .projection-duration-pill, .projection-class-choice-pill, .projection-footer-nav-btn, .projection-footer-reveal-btn):active {
+  box-shadow: var(--gn-neu-pressed);
+  transform: scale(0.97);
+}
+
+/* Strict high-contrast accessibility guard for low-lumen classroom projectors */
+.question-projection--contrast-high,
+.question-projection--contrast-high :is(.projection-smart-navbar, .projection-settings-tray, .projection-toast, .projection-leave-confirm) {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
+/* ── 10. Full-Width Workspace Canvas & Create Page Proportions ──────────── */
+.learn-app-root .learn-main-content {
+  padding: 22px clamp(18px, 2.4vw, 34px) 20px;
+}
+
+.learn-app-root .learn-page,
+.learn-app-root .learn-create-page,
+.learn-app-root .learn-audience-home,
+.learn-app-root .learn-category-dashboard,
+.learn-app-root .learn-guide-page,
+.learn-app-root .learn-dashboard,
+.learn-app-root .learn-tool-heading,
+.learn-app-root.is-sidebar-collapsed .learn-dashboard,
+.learn-app-root .learn-workspace-layout.is-sidebar-collapsed .learn-dashboard {
+  width: 100%;
+  max-width: 1560px;
+  margin-inline: auto;
+}
+
+.learn-app-root .learn-shared-resource {
+  max-width: 920px;
+}
+
+.learn-app-root .learner-practice,
+.learn-app-root .public-questions,
+.learn-app-root .learn-tool-page .learner-plan-wizard,
+.learn-app-root .learn-workspace-layout.is-sidebar-collapsed .public-questions,
+.learn-app-root .learn-workspace-layout.is-sidebar-collapsed .learn-tool-page .learner-plan-wizard {
+  width: 100%;
+  max-width: 1520px;
+  margin-inline: auto;
+}
+
+/* Create Page (/create) — Balanced above-the-fold layout & single-line alignment */
+.learn-app-root .learn-create-page .learn-page-intro {
+  margin-bottom: 22px;
+}
+
+.learn-app-root .learn-create-page .learn-page-intro h1 {
+  max-width: none;
+  font-size: clamp(1.75rem, 2.6vw, 2.45rem);
+  line-height: 1.16;
+}
+
+.learn-app-root .learn-create-page .learn-page-intro p {
+  max-width: 78ch;
+  font-size: 0.96rem;
+}
+
+.learn-app-root .learn-create-page .learn-choice-grid--three {
+  width: 100%;
+  max-width: none;
+  gap: clamp(16px, 1.8vw, 24px);
+  align-items: stretch;
+}
+
+.learn-app-root .learn-create-page .learn-choice-card {
+  display: flex;
+  flex-direction: column;
+  min-height: clamp(320px, 44vh, 385px);
+  padding: clamp(22px, 2vw, 28px);
+}
+
+.learn-app-root .learn-create-page .learn-choice-card-heading {
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.learn-app-root .learn-create-page .learn-choice-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+}
+
+.learn-app-root .learn-create-page .learn-choice-card-heading .learn-choice-eyebrow {
+  white-space: nowrap;
+  padding: 6px 13px;
+  font-size: 0.68rem;
+  line-height: 1.2;
+}
+
+.learn-app-root .learn-create-page .learn-choice-title {
+  font-size: clamp(1.4rem, 1.85vw, 1.85rem);
+  line-height: 1.2;
+}
+
+.learn-app-root .learn-create-page .learn-choice-description {
+  max-width: none;
+  margin-top: 10px;
+  font-size: 0.96rem;
+  line-height: 1.48;
+}
+
+.learn-app-root .learn-create-page .learn-choice-details {
+  margin-top: 16px;
+  margin-bottom: 20px;
+  padding-top: 16px;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.learn-app-root .learn-create-page .learn-choice-action {
+  margin-top: auto;
+  padding: 0 22px;
+  min-height: 44px;
+  font-size: 0.92rem;
+}
+
+@media (max-width: 1040px) {
+  .learn-app-root .learn-create-page .learn-choice-grid--three {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .learn-app-root .learn-main-content {
+    padding: 14px 12px calc(104px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .learn-app-root .learn-create-page .learn-choice-grid--three {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .learn-app-root .learn-create-page .learn-choice-card {
+    min-height: 0;
+    padding: 20px;
+  }
+
+  .learn-app-root .learn-create-page .learn-choice-card-heading {
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .learn-app-root .learn-create-page .learn-choice-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+  }
+
+  .learn-app-root .learn-create-page .learn-choice-action {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 360px) {
+  .learn-app-root .learn-create-page .learn-choice-card-heading .learn-choice-eyebrow {
+    white-space: normal;
+  }
+}
+
+/* ── 11. Print Cleanup ───────────────────────────────────────────────────── */
+@media print {
+  .learn-ambient-canvas {
+    display: none !important;
+  }
+
+  .learn-app-root {
+    background: #ffffff !important;
+    background-image: none !important;
+  }
+}

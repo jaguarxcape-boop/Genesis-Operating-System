@@ -26,7 +26,7 @@ def _ghanaian_language_provider_kwargs(subject_name):
     return {
         'provider_override': AIService.PROVIDER_OPENROUTER,
         'model_overrides': {
-            'openrouter': 'google/gemini-3.1-flash-lite',
+            'openrouter': AIService.get_provider_config()['ghanaian_language_openrouter_models'],
         },
     }
 

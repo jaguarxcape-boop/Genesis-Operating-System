@@ -14,6 +14,21 @@ from .curriculum import (
 )
 
 
+class CurriculumDatasetVersion(models.Model):
+    """Single-row monotonic token invalidating all curriculum bootstrap caches."""
+
+    singleton_key = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
+    version = models.UUIDField(default=uuid.uuid4, editable=False)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def save(self, *args, **kwargs):
+        self.singleton_key = 1
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return str(self.version)
+
+
 class CurriculumSubject(models.Model):
     """
     National curriculum subject taxonomy (e.g., Science, Mathematics, English).

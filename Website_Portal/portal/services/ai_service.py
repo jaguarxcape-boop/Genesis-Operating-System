@@ -104,6 +104,16 @@ def _env_seconds(name, default):
 		return float(default)
 
 
+def _env_csv(name, default_tuple):
+	"""Comma-separated non-empty strings from the environment, or ``default_tuple``."""
+	items = [
+		item.strip()
+		for item in os.environ.get(name, '').split(',')
+		if item.strip()
+	]
+	return items if items else list(default_tuple)
+
+
 class AIProviderPermanentError(RuntimeError):
 	"""
 	A provider failure that retrying cannot fix: unknown/EOL model, bad key, or a
@@ -113,12 +123,16 @@ class AIProviderPermanentError(RuntimeError):
 	cannot catch it and burn three attempts on a permanent fault.
 	"""
 
+	def __init__(self, message, status_code=None):
+		super().__init__(message)
+		self.status_code = status_code
+
 
 class AIProviderRateLimitError(AIProviderPermanentError):
 	"""A provider rate limit with its advertised retry delay, when available."""
 
-	def __init__(self, message, retry_after_seconds=None):
-		super().__init__(message)
+	def __init__(self, message, retry_after_seconds=None, status_code=429):
+		super().__init__(message, status_code=status_code)
 		self.retry_after_seconds = retry_after_seconds
 
 
@@ -202,15 +216,39 @@ class AIService:
 	OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions'
 	OPENROUTER_RESPONSES_URL = 'https://openrouter.ai/api/v1/responses'
 	DEFAULT_GROQ_MODEL = 'openai/gpt-oss-20b'
-	DEFAULT_OPENROUTER_MODEL = 'deepseek/deepseek-chat'
+	DEFAULT_OPENROUTER_MODEL = 'google/gemini-2.5-flash-lite'
+	DEFAULT_OPENROUTER_MODELS = (
+		'google/gemini-2.5-flash-lite',
+		'openai/gpt-oss-120b',
+		'deepseek/deepseek-v3.2',
+	)
+	DEFAULT_VISION_OPENROUTER_MODELS = (
+		'google/gemini-2.5-flash-lite',
+		'google/gemini-3.1-flash-lite',
+		'google/gemini-3.5-flash-lite',
+	)
+	DEFAULT_GROUNDED_OPENROUTER_MODELS = (
+		'google/gemini-2.5-flash-lite',
+		'google/gemini-3.1-flash-lite',
+		'google/gemini-3.5-flash-lite',
+	)
 	LESSON_SOURCE_IMAGE_MODEL = 'google/gemini-3.1-flash-lite'
+	DEFAULT_LESSON_SOURCE_IMAGE_MODELS = (
+		'google/gemini-3.1-flash-lite',
+		'google/gemini-2.5-flash-lite',
+		'google/gemini-3.5-flash-lite',
+	)
 	DEFAULT_GEMINI_GROUNDED_MODEL = 'gemini-2.5-flash'
 	DEFAULT_GHANAIAN_LANGUAGE_GEMINI_MODEL = 'gemini-3.1-flash-lite'
 	DEFAULT_GHANAIAN_LANGUAGE_OPENROUTER_MODELS = (
 		'google/gemini-3.1-flash-lite',
+		'google/gemini-2.5-flash-lite',
 		'anthropic/claude-sonnet-4.5',
 	)
 	DEFAULT_TIMEOUT = 60
+	MODEL_PERMANENT_COOLDOWN_SECONDS = 900.0
+	MODEL_TRANSIENT_COOLDOWN_SECONDS = 60.0
+	_openrouter_model_cooldowns = {}
 	RATE_LIMIT_WAIT_RE = re.compile(
 		r'(?:please\s+)?try again in\s+([0-9]+(?:\.[0-9]+)?)\s*(?:s|sec(?:onds?)?)\b',
 		re.IGNORECASE,
@@ -242,6 +280,66 @@ class AIService:
 	PROVIDER_OPENROUTER = 'openrouter'
 
 	@classmethod
+	def _clear_openrouter_model_cooldowns(cls):
+		"""Clear in-memory OpenRouter model cooldown entries (primarily for tests)."""
+		cls._openrouter_model_cooldowns.clear()
+
+	@classmethod
+	def _mark_model_cooldown(cls, model, seconds):
+		if not model:
+			return
+		cls._openrouter_model_cooldowns[model] = time.monotonic() + float(seconds)
+
+	@classmethod
+	def _clear_model_cooldown(cls, model):
+		if model:
+			cls._openrouter_model_cooldowns.pop(model, None)
+
+	@classmethod
+	def _order_candidates_with_cooldown(cls, candidates):
+		"""
+		Deduplicate model candidates preserving order, pushing cooled models behind
+		healthy ones. If every model is cooled, all are still returned in order.
+		"""
+		seen = set()
+		deduped = []
+		for item in candidates or ():
+			name = str(item).strip() if item is not None else ''
+			if name and name not in seen:
+				seen.add(name)
+				deduped.append(name)
+		if not cls._openrouter_model_cooldowns or len(deduped) <= 1:
+			return deduped
+
+		now = time.monotonic()
+		healthy = []
+		cooled = []
+		for name in deduped:
+			expiry = cls._openrouter_model_cooldowns.get(name)
+			if expiry is None:
+				healthy.append(name)
+			elif now >= expiry:
+				cls._openrouter_model_cooldowns.pop(name, None)
+				healthy.append(name)
+			else:
+				cooled.append(name)
+		return healthy + cooled if healthy else deduped
+
+	@classmethod
+	def _candidate_deadline(cls, deadline, remaining_candidates_count):
+		"""
+		Allocate a fair slice of ``deadline`` to the current candidate when fallback
+		models remain, so one slow/hanging model cannot exhaust the whole budget.
+		"""
+		if deadline is None or remaining_candidates_count <= 1:
+			return deadline
+		remaining = deadline - time.monotonic()
+		if remaining <= 0:
+			return deadline
+		slice_seconds = min(remaining, max(12.0, remaining * 0.55))
+		return time.monotonic() + slice_seconds
+
+	@classmethod
 	def get_provider_config(cls):
 		"""
 		Returns the full provider configuration.
@@ -250,18 +348,25 @@ class AIService:
 		must be able to ask "is anything configured?" without a KeyError, which is
 		exactly what broke vision_views' error branch.
 		"""
-		openrouter_models = [
+		env_openrouter_models = [
 			item.strip()
 			for item in os.environ.get('OPENROUTER_MODELS', '').split(',')
 			if item.strip()
 		]
-		openrouter_model = os.environ.get(
-			'OPENROUTER_MODEL', cls.DEFAULT_OPENROUTER_MODEL,
-		).strip()
-		if not openrouter_models:
-			openrouter_models = [openrouter_model or cls.DEFAULT_OPENROUTER_MODEL]
-		elif openrouter_model and openrouter_model not in openrouter_models:
-			openrouter_models.insert(0, openrouter_model)
+		raw_openrouter_model = os.environ.get('OPENROUTER_MODEL', '').strip()
+		openrouter_model = raw_openrouter_model or cls.DEFAULT_OPENROUTER_MODEL
+
+		if env_openrouter_models:
+			openrouter_models = list(env_openrouter_models)
+			if raw_openrouter_model and raw_openrouter_model not in openrouter_models:
+				openrouter_models.insert(0, raw_openrouter_model)
+		elif raw_openrouter_model:
+			openrouter_models = [raw_openrouter_model]
+			for fallback in cls.DEFAULT_OPENROUTER_MODELS:
+				if fallback not in openrouter_models:
+					openrouter_models.append(fallback)
+		else:
+			openrouter_models = list(cls.DEFAULT_OPENROUTER_MODELS)
 
 		return {
 			'ai_provider': os.environ.get('AI_PROVIDER', cls.PROVIDER_AUTO).strip().lower() or cls.PROVIDER_AUTO,
@@ -277,17 +382,28 @@ class AIService:
 			'groq_api_key': os.environ.get('GROQ_API_KEY', '').strip(),
 			'groq_model': os.environ.get('GROQ_MODEL', cls.DEFAULT_GROQ_MODEL).strip(),
 			'openrouter_api_key': os.environ.get('OPENROUTER_API_KEY', '').strip(),
-			'openrouter_model': openrouter_model or cls.DEFAULT_OPENROUTER_MODEL,
+			'openrouter_model': openrouter_model,
 			'openrouter_models': openrouter_models,
+			'openrouter_vision_models': _env_csv(
+				'OPENROUTER_VISION_MODELS',
+				cls.DEFAULT_VISION_OPENROUTER_MODELS,
+			),
+			'openrouter_grounded_models': _env_csv(
+				'OPENROUTER_GROUNDED_MODELS',
+				cls.DEFAULT_GROUNDED_OPENROUTER_MODELS,
+			),
+			'openrouter_lesson_source_image_models': _env_csv(
+				'OPENROUTER_LESSON_SOURCE_IMAGE_MODELS',
+				cls.DEFAULT_LESSON_SOURCE_IMAGE_MODELS,
+			),
 			'ghanaian_language_gemini_model': (
 				os.environ.get('GHANAIAN_LANGUAGE_GEMINI_MODEL', '').strip()
 				or cls.DEFAULT_GHANAIAN_LANGUAGE_GEMINI_MODEL
 			),
-			'ghanaian_language_openrouter_models': [
-				item.strip()
-				for item in os.environ.get('GHANAIAN_LANGUAGE_OPENROUTER_MODELS', '').split(',')
-				if item.strip()
-			] or list(cls.DEFAULT_GHANAIAN_LANGUAGE_OPENROUTER_MODELS),
+			'ghanaian_language_openrouter_models': _env_csv(
+				'GHANAIAN_LANGUAGE_OPENROUTER_MODELS',
+				cls.DEFAULT_GHANAIAN_LANGUAGE_OPENROUTER_MODELS,
+			),
 		}
 
 	@classmethod
@@ -476,6 +592,7 @@ class AIService:
 				max_tokens=max_tokens,
 				deadline=deadline,
 				models=config.get('openrouter_models'),
+				require_json=True,
 			)
 		else:
 			combined_prompt = f"{system_message}\n\n{prompt}" if system_message else prompt
@@ -499,108 +616,193 @@ class AIService:
 	@classmethod
 	def extract_vision_json(cls, base64_image, mime_type, system_prompt, temperature=0.0, budget_seconds=None):
 		"""
-		Returns ``(rows, error, provider)`` extracted from an image.
+		Returns ``(rows, error, provider)`` extracted from an image via OpenRouter.
 
 		``budget_seconds`` caps the whole extraction (attempts plus backoff);
 		when omitted the class ``GENERATION_BUDGET`` applies.
-
-		Deliberately Gemini-only. This is a capability choice rather than a
-		failover order, so a missing Gemini key is a hard, visible error instead of
-		a silent downgrade onto a provider that was not chosen for the job.
 		"""
 		config = cls.get_provider_config()
 
-		if not config['gemini_api_key']:
+		if not config.get('openrouter_api_key'):
 			return None, (
-				'Gemini API key is not configured in environment (GEMINI_API_KEY); '
-				'vision extraction requires Gemini.'
+				'OpenRouter API key is not configured in environment (OPENROUTER_API_KEY); '
+				'vision extraction requires OpenRouter.'
 			), None
 
 		try:
+			budget = float(budget_seconds) if budget_seconds is not None else cls.GENERATION_BUDGET
+		except (TypeError, ValueError):
+			budget = cls.GENERATION_BUDGET
+		budget = max(1.0, min(budget, cls.GENERATION_BUDGET))
+		deadline = time.monotonic() + budget
+
+		candidates = cls._order_candidates_with_cooldown(
+			config.get('openrouter_vision_models') or cls.DEFAULT_VISION_OPENROUTER_MODELS,
+		)
+		errors = []
+		max_retries = 1 if len(candidates) > 1 else 3
+		for idx, candidate in enumerate(candidates):
+			if time.monotonic() >= deadline:
+				errors.append(f'{candidate} skipped: the generation time budget was exhausted')
+				break
+			model_deadline = cls._candidate_deadline(deadline, len(candidates) - idx)
 			try:
-				budget = float(budget_seconds) if budget_seconds is not None else cls.GENERATION_BUDGET
-			except (TypeError, ValueError):
-				budget = cls.GENERATION_BUDGET
-			budget = max(1.0, min(budget, cls.GENERATION_BUDGET))
-			text = cls._gemini_request(
-				api_key=config['gemini_api_key'],
-				model=config['gemini_model'],
-				system_prompt=system_prompt,
-				base64_image=base64_image,
-				mime_type=mime_type,
-				temperature=temperature,
-				# Same worker, same timeout: an extraction that cannot finish inside
-				# the budget is better reported than left to get the worker killed.
-				deadline=time.monotonic() + budget,
-			)
-			parsed = cls._parse_json(text)
-			if parsed is None:
-				raise ValueError('Gemini returned invalid or unparseable JSON.')
-			return parsed, None, cls.PROVIDER_GEMINI
-		except Exception as exc:
-			err_msg = cls._redact_error(exc)
-			logger.warning('AI provider Gemini vision failed: %s', err_msg)
-			return None, f"Gemini failed: {err_msg}", None
+				text = cls._post_with_retry(
+					f"OpenRouter ({candidate}) vision",
+					cls.OPENROUTER_URL,
+					headers={
+						"Authorization": f"Bearer {config['openrouter_api_key']}",
+						"Content-Type": "application/json",
+						"HTTP-Referer": "https://genesisengine.org",
+						"X-Title": "Genesis OS",
+					},
+					json_payload={
+						"model": candidate,
+						"messages": [{
+							"role": "user",
+							"content": [
+								{"type": "text", "text": system_prompt},
+								{
+									"type": "image_url",
+									"image_url": {"url": f"data:{mime_type};base64,{base64_image}"},
+								},
+							],
+						}],
+						"response_format": {"type": "json_object"},
+						"reasoning": {"exclude": True},
+						"temperature": temperature,
+					},
+					extract=cls._extract_openrouter_response,
+					deadline=model_deadline,
+					max_retries=max_retries,
+				)
+				parsed = cls._parse_json(text)
+				if parsed is None:
+					cls._mark_model_cooldown(candidate, cls.MODEL_TRANSIENT_COOLDOWN_SECONDS)
+					errors.append(f'{candidate}: returned invalid or unparseable JSON')
+					logger.warning('OpenRouter vision model %s returned invalid JSON; trying next model', candidate)
+					continue
+				cls._clear_model_cooldown(candidate)
+				return parsed, None, cls.PROVIDER_OPENROUTER
+			except AIProviderPermanentError as exc:
+				cooldown = (
+					cls.MODEL_PERMANENT_COOLDOWN_SECONDS
+					if exc.status_code in (404, 410)
+					else cls.MODEL_TRANSIENT_COOLDOWN_SECONDS
+				)
+				cls._mark_model_cooldown(candidate, cooldown)
+				err_msg = cls._redact_error(exc)
+				errors.append(f'{candidate}: {err_msg}')
+				logger.warning('OpenRouter vision model %s failed; trying next model: %s', candidate, err_msg)
+			except (requests.RequestException, ValueError, KeyError, TypeError) as exc:
+				cls._mark_model_cooldown(candidate, cls.MODEL_TRANSIENT_COOLDOWN_SECONDS)
+				err_msg = cls._redact_error(exc)
+				errors.append(f'{candidate}: {err_msg}')
+				logger.warning('OpenRouter vision model %s failed; trying next model: %s', candidate, err_msg)
+			except Exception as exc:
+				err_msg = cls._redact_error(exc)
+				logger.warning('AI provider OpenRouter vision failed: %s', err_msg)
+				return None, f"OpenRouter vision failed: {err_msg}", None
+
+		combined_error = '; '.join(errors) if errors else 'no vision models configured'
+		logger.warning('AI provider OpenRouter vision failed: %s', combined_error)
+		return None, f"OpenRouter vision failed: {combined_error}", None
 
 	@classmethod
 	def extract_lesson_source_image_json(
 		cls, base64_image, mime_type, system_prompt, temperature=0.0, budget_seconds=None,
 	):
-		"""Extract lesson-source image content through the pinned OpenRouter Gemini model."""
+		"""Extract lesson-source image content through OpenRouter Gemini vision models."""
 		config = cls.get_provider_config()
-		if not config['openrouter_api_key']:
+		if not config.get('openrouter_api_key'):
 			return None, (
 				'OpenRouter API key is not configured in environment (OPENROUTER_API_KEY); '
 				'lesson source image extraction requires OpenRouter.'
 			), None
 
 		try:
+			budget = float(budget_seconds) if budget_seconds is not None else cls.GENERATION_BUDGET
+		except (TypeError, ValueError):
+			budget = cls.GENERATION_BUDGET
+		budget = max(1.0, min(budget, cls.GENERATION_BUDGET))
+		deadline = time.monotonic() + budget
+
+		candidates = cls._order_candidates_with_cooldown(
+			config.get('openrouter_lesson_source_image_models') or cls.DEFAULT_LESSON_SOURCE_IMAGE_MODELS,
+		)
+		errors = []
+		max_retries = 1 if len(candidates) > 1 else 3
+		for idx, candidate in enumerate(candidates):
+			if time.monotonic() >= deadline:
+				errors.append(f'{candidate} skipped: the generation time budget was exhausted')
+				break
+			model_deadline = cls._candidate_deadline(deadline, len(candidates) - idx)
 			try:
-				budget = float(budget_seconds) if budget_seconds is not None else cls.GENERATION_BUDGET
-			except (TypeError, ValueError):
-				budget = cls.GENERATION_BUDGET
-			budget = max(1.0, min(budget, cls.GENERATION_BUDGET))
-			text = cls._post_with_retry(
-				f"OpenRouter ({cls.LESSON_SOURCE_IMAGE_MODEL}) vision",
-				cls.OPENROUTER_RESPONSES_URL,
-				headers={
-					"Authorization": f"Bearer {config['openrouter_api_key']}",
-					"Content-Type": "application/json",
-					"HTTP-Referer": "https://genesisengine.org",
-					"X-Title": "Genesis OS",
-				},
-				json_payload={
-					"model": cls.LESSON_SOURCE_IMAGE_MODEL,
-					"input": [{
-						"role": "user",
-						"content": [
-							{"type": "input_text", "text": system_prompt},
-							{
-								"type": "input_image",
-								"image_url": f"data:{mime_type};base64,{base64_image}",
-								"detail": "auto",
-							},
-						],
-					}],
-					"text": {"format": {"type": "json_object"}},
-					"temperature": temperature,
-					"max_output_tokens": 4096,
-					"store": False,
-				},
-				extract=cls._extract_openrouter_responses_text,
-				deadline=time.monotonic() + budget,
-			)
-			parsed = cls._parse_json(text)
-			if parsed is None:
-				raise ValueError('Gemini returned invalid or unparseable JSON.')
-			return parsed, None, cls.PROVIDER_OPENROUTER
-		except Exception as exc:
-			err_msg = cls._redact_error(exc)
-			logger.warning('OpenRouter Gemini lesson-source image extraction failed: %s', err_msg)
-			return None, f"OpenRouter Gemini image extraction failed: {err_msg}", None
+				text = cls._post_with_retry(
+					f"OpenRouter ({candidate}) vision",
+					cls.OPENROUTER_RESPONSES_URL,
+					headers={
+						"Authorization": f"Bearer {config['openrouter_api_key']}",
+						"Content-Type": "application/json",
+						"HTTP-Referer": "https://genesisengine.org",
+						"X-Title": "Genesis OS",
+					},
+					json_payload={
+						"model": candidate,
+						"input": [{
+							"role": "user",
+							"content": [
+								{"type": "input_text", "text": system_prompt},
+								{
+									"type": "input_image",
+									"image_url": f"data:{mime_type};base64,{base64_image}",
+									"detail": "auto",
+								},
+							],
+						}],
+						"text": {"format": {"type": "json_object"}},
+						"temperature": temperature,
+						"max_output_tokens": 4096,
+						"store": False,
+					},
+					extract=cls._extract_openrouter_responses_text,
+					deadline=model_deadline,
+					max_retries=max_retries,
+				)
+				parsed = cls._parse_json(text)
+				if parsed is None:
+					cls._mark_model_cooldown(candidate, cls.MODEL_TRANSIENT_COOLDOWN_SECONDS)
+					errors.append(f'{candidate}: returned invalid or unparseable JSON')
+					logger.warning('OpenRouter lesson-source model %s returned invalid JSON; trying next model', candidate)
+					continue
+				cls._clear_model_cooldown(candidate)
+				return parsed, None, cls.PROVIDER_OPENROUTER
+			except AIProviderPermanentError as exc:
+				cooldown = (
+					cls.MODEL_PERMANENT_COOLDOWN_SECONDS
+					if exc.status_code in (404, 410)
+					else cls.MODEL_TRANSIENT_COOLDOWN_SECONDS
+				)
+				cls._mark_model_cooldown(candidate, cooldown)
+				err_msg = cls._redact_error(exc)
+				errors.append(f'{candidate}: {err_msg}')
+				logger.warning('OpenRouter lesson-source model %s failed; trying next model: %s', candidate, err_msg)
+			except (requests.RequestException, ValueError, KeyError, TypeError) as exc:
+				cls._mark_model_cooldown(candidate, cls.MODEL_TRANSIENT_COOLDOWN_SECONDS)
+				err_msg = cls._redact_error(exc)
+				errors.append(f'{candidate}: {err_msg}')
+				logger.warning('OpenRouter lesson-source model %s failed; trying next model: %s', candidate, err_msg)
+			except Exception as exc:
+				err_msg = cls._redact_error(exc)
+				logger.warning('OpenRouter Gemini lesson-source image extraction failed: %s', err_msg)
+				return None, f"OpenRouter Gemini image extraction failed: {err_msg}", None
+
+		combined_error = '; '.join(errors) if errors else 'no lesson-source vision models configured'
+		logger.warning('OpenRouter Gemini lesson-source image extraction failed: %s', combined_error)
+		return None, f"OpenRouter Gemini image extraction failed: {combined_error}", None
 
 	@classmethod
-	def _post_with_retry(cls, label, url, *, json_payload, extract, headers=None, params=None, deadline=None):
+	def _post_with_retry(cls, label, url, *, json_payload, extract, headers=None, params=None, deadline=None, max_retries=3):
 		"""
 		POSTs a provider request, retrying ONLY transient faults.
 
@@ -612,7 +814,7 @@ class AIService:
 		costing ~6s and three requests per generation on faults that could never
 		succeed.
 		"""
-		max_retries = 3
+		max_retries = max(1, int(max_retries or 3))
 		backoff_seconds = 2.0
 
 		for attempt in range(1, max_retries + 1):
@@ -686,7 +888,8 @@ class AIService:
 			if response.status_code not in cls.RETRYABLE_STATUSES:
 				logger.error("%s returned permanent %s: %s", label, response.status_code, detail)
 				raise AIProviderPermanentError(
-					f"{label} returned {response.status_code}: {detail}"
+					f"{label} returned {response.status_code}: {detail}",
+					status_code=response.status_code,
 				)
 
 			if attempt >= max_retries:
@@ -695,7 +898,8 @@ class AIService:
 					label, max_retries, response.status_code, detail,
 				)
 				raise AIProviderPermanentError(
-					f"{label} returned {response.status_code} after {max_retries} attempts: {detail}"
+					f"{label} returned {response.status_code} after {max_retries} attempts: {detail}",
+					status_code=response.status_code,
 				)
 
 			logger.warning(
@@ -772,30 +976,52 @@ class AIService:
 		)
 
 	@classmethod
-	def _openrouter_request(cls, api_key, model, prompt, system_prompt, temperature, deadline=None, max_tokens=None, models=None):
-		"""Text request through OpenRouter's OpenAI-compatible API."""
+	def _openrouter_request(
+		cls, api_key, model, prompt, system_prompt, temperature,
+		deadline=None, max_tokens=None, models=None, require_json=False,
+	):
+		"""Text request through OpenRouter's OpenAI-compatible API with failover."""
 		messages = []
 		if system_prompt:
 			messages.append({"role": "system", "content": system_prompt})
 		messages.append({"role": "user", "content": prompt})
 
-		candidates = [
+		raw_candidates = [
 			item.strip()
 			for item in (models or [])
 			if isinstance(item, str) and item.strip()
 		]
-		if not candidates:
-			candidates = [model or cls.DEFAULT_OPENROUTER_MODEL]
-		elif model and model not in candidates:
-			candidates.insert(0, model)
+		if not raw_candidates:
+			raw_candidates = [model or cls.DEFAULT_OPENROUTER_MODEL]
+		elif model and model not in raw_candidates:
+			raw_candidates.insert(0, model)
 
-		seen = set()
-		candidates = [item for item in candidates if not (item in seen or seen.add(item))]
+		candidates = cls._order_candidates_with_cooldown(raw_candidates)
 		errors = []
 		last_rate_limit = None
-		for candidate in candidates:
+		max_retries = 1 if len(candidates) > 1 else 3
+
+		for idx, candidate in enumerate(candidates):
+			if deadline is not None and time.monotonic() >= deadline:
+				errors.append(f'{candidate}: skipped, the generation time budget was exhausted')
+				break
+			model_deadline = cls._candidate_deadline(deadline, len(candidates) - idx)
+			json_payload = {
+				"model": candidate,
+				"messages": messages,
+				"temperature": temperature,
+				"response_format": {"type": "json_object"},
+				"reasoning": {"exclude": True},
+			}
+			if max_tokens is not None:
+				try:
+					parsed_max_tokens = int(max_tokens)
+					if parsed_max_tokens > 0:
+						json_payload["max_tokens"] = parsed_max_tokens
+				except (TypeError, ValueError):
+					pass
 			try:
-				return cls._post_with_retry(
+				content = cls._post_with_retry(
 					f"OpenRouter ({candidate})",
 					cls.OPENROUTER_URL,
 					headers={
@@ -804,17 +1030,23 @@ class AIService:
 						"HTTP-Referer": "https://genesisengine.org",
 						"X-Title": "Genesis OS",
 					},
-					json_payload={
-						"model": candidate,
-						"messages": messages,
-						"temperature": temperature,
-						"response_format": {"type": "json_object"},
-						"reasoning": {"exclude": True},
-					},
+					json_payload=json_payload,
 					extract=lambda response: cls._extract_openrouter_response(response),
-					deadline=deadline,
+					deadline=model_deadline,
+					max_retries=max_retries,
 				)
+				if require_json and cls._parse_json(content) is None:
+					cls._mark_model_cooldown(candidate, cls.MODEL_TRANSIENT_COOLDOWN_SECONDS)
+					errors.append(f'{candidate}: returned invalid or unparseable JSON')
+					logger.warning(
+						'OpenRouter model %s returned invalid or unparseable JSON; trying the next configured model',
+						candidate,
+					)
+					continue
+				cls._clear_model_cooldown(candidate)
+				return content
 			except AIProviderRateLimitError as exc:
+				cls._mark_model_cooldown(candidate, cls.MODEL_TRANSIENT_COOLDOWN_SECONDS)
 				last_rate_limit = exc
 				errors.append(f'{candidate}: {cls._redact_error(exc)}')
 				logger.warning(
@@ -822,11 +1054,26 @@ class AIService:
 					candidate,
 				)
 			except AIProviderPermanentError as exc:
+				cooldown = (
+					cls.MODEL_PERMANENT_COOLDOWN_SECONDS
+					if exc.status_code in (404, 410)
+					else cls.MODEL_TRANSIENT_COOLDOWN_SECONDS
+				)
+				cls._mark_model_cooldown(candidate, cooldown)
 				errors.append(f'{candidate}: {cls._redact_error(exc)}')
 				logger.warning(
 					'OpenRouter model %s failed permanently; trying the next configured model: %s',
 					candidate,
 					cls._redact_error(exc),
+				)
+			except (requests.RequestException, ValueError, KeyError, TypeError) as exc:
+				cls._mark_model_cooldown(candidate, cls.MODEL_TRANSIENT_COOLDOWN_SECONDS)
+				safe_error = cls._redact_error(exc)
+				errors.append(f'{candidate}: {safe_error}')
+				logger.warning(
+					'OpenRouter model %s failed (%s); trying the next configured model',
+					candidate,
+					safe_error,
 				)
 
 		if last_rate_limit is not None:
@@ -867,118 +1114,151 @@ class AIService:
 		budget_seconds=25,
 	):
 		"""
-		Run a Google-Search-grounded Gemini request and parse JSON plus citations.
+		Run a web-search-grounded OpenRouter request and parse JSON plus citations.
 
 		Returns ``(parsed, sources, supports, error, provider)``.
-		Deliberately Gemini-only: never falls back to an ungrounded provider.
-		Sources are extracted strictly from ``groundingMetadata.groundingChunks``.
+		Never falls back to an ungrounded request.
+		Sources are extracted strictly from ``message.annotations`` ``url_citation`` entries.
 		"""
 		config = cls.get_provider_config()
-		if not config['gemini_api_key']:
+		if not config.get('openrouter_api_key'):
 			return (
 				None,
 				[],
 				[],
-				'Gemini API key is not configured (GEMINI_API_KEY); grounded verification requires Gemini.',
+				'OpenRouter API key is not configured (OPENROUTER_API_KEY); grounded verification requires OpenRouter.',
 				None,
 			)
 
-		model = config.get('gemini_model') or cls.DEFAULT_GEMINI_GROUNDED_MODEL
 		try:
-			try:
-				budget = float(budget_seconds) if budget_seconds is not None else cls.GENERATION_BUDGET
-			except (TypeError, ValueError):
-				budget = cls.GENERATION_BUDGET
-			budget = max(1.0, min(budget, cls.GENERATION_BUDGET))
+			budget = float(budget_seconds) if budget_seconds is not None else cls.GENERATION_BUDGET
+		except (TypeError, ValueError):
+			budget = cls.GENERATION_BUDGET
+		budget = max(1.0, min(budget, cls.GENERATION_BUDGET))
+		deadline = time.monotonic() + budget
 
+		candidates = cls._order_candidates_with_cooldown(
+			config.get('openrouter_grounded_models') or cls.DEFAULT_GROUNDED_OPENROUTER_MODELS,
+		)
+		errors = []
+		last_rate_limit = None
+		max_retries = 1 if len(candidates) > 1 else 3
+
+		for idx, candidate in enumerate(candidates):
+			if time.monotonic() >= deadline:
+				errors.append(f'{candidate}: skipped, the generation time budget was exhausted')
+				break
+			model_deadline = cls._candidate_deadline(deadline, len(candidates) - idx)
 			payload = {
-				'systemInstruction': {'parts': [{'text': system_message}]},
-				'contents': [{'role': 'user', 'parts': [{'text': prompt}]}],
-				'tools': [{'google_search': {}}],
-				'generationConfig': {
-					'temperature': temperature,
-					**({'maxOutputTokens': max_tokens} if max_tokens else {}),
-				},
+				'model': candidate,
+				'plugins': [{'id': 'web', 'max_results': 5}],
+				'messages': [
+					{'role': 'system', 'content': system_message},
+					{'role': 'user', 'content': prompt},
+				],
+				'temperature': temperature,
+				**({'max_tokens': max_tokens} if max_tokens else {}),
+				'reasoning': {'exclude': True},
 			}
-			# Do NOT set responseMimeType: application/json alongside google_search.
-			raw = cls._post_with_retry(
-				f'Gemini grounded ({model})',
-				cls.GEMINI_URL.format(model=model),
-				params={'key': config['gemini_api_key']},
-				json_payload=payload,
-				extract=lambda response: response.json(),
-				deadline=time.monotonic() + budget,
-			)
-			candidates = raw.get('candidates') if isinstance(raw, dict) else None
-			candidate = candidates[0] if isinstance(candidates, list) and candidates else {}
-			parts = (candidate.get('content') or {}).get('parts') or []
-			text = ''.join(part.get('text', '') for part in parts if isinstance(part, dict))
-			parsed = cls._parse_json(text)
-			if parsed is None:
-				raise ValueError('Gemini grounded verification returned invalid or unparseable JSON.')
+			try:
+				raw = cls._post_with_retry(
+					f'OpenRouter grounded ({candidate})',
+					cls.OPENROUTER_URL,
+					headers={
+						'Authorization': f"Bearer {config['openrouter_api_key']}",
+						'Content-Type': 'application/json',
+						'HTTP-Referer': 'https://genesisengine.org',
+						'X-Title': 'Genesis OS',
+					},
+					json_payload=payload,
+					extract=lambda response: response.json(),
+					deadline=model_deadline,
+					max_retries=max_retries,
+				)
+				choices = raw.get('choices') if isinstance(raw, dict) else None
+				choice = choices[0] if isinstance(choices, list) and choices else {}
+				message = choice.get('message') if isinstance(choice, dict) else {}
+				content = (message.get('content') or '') if isinstance(message, dict) else ''
+				parsed = cls._parse_json(content)
+				if parsed is None:
+					cls._mark_model_cooldown(candidate, cls.MODEL_TRANSIENT_COOLDOWN_SECONDS)
+					errors.append(f'{candidate}: returned invalid or unparseable JSON')
+					logger.warning(
+						'OpenRouter grounded model %s returned invalid JSON; trying next model',
+						candidate,
+					)
+					continue
 
-			grounding_metadata = candidate.get('groundingMetadata') or {}
-			sources = []
-			chunk_index_map = {}
-			for chunk_idx, chunk in enumerate(grounding_metadata.get('groundingChunks') or []):
-				if not isinstance(chunk, dict):
-					continue
-				web = chunk.get('web') or {}
-				if not isinstance(web, dict):
-					continue
-				uri = (web.get('uri') or '').strip()
-				if not uri:
-					continue
-				parsed_uri = urlsplit(uri)
-				if parsed_uri.scheme not in ('http', 'https') or not parsed_uri.netloc:
-					continue
-				title = (web.get('title') or '').strip()
-				domain = parsed_uri.netloc.lower().removeprefix('www.')
-				if (
-					domain == 'vertexaisearch.cloud.google.com'
-					and title
-					and '.' in title
-					and ' ' not in title
-				):
-					domain = title.lower().removeprefix('www.')
-				new_id = len(sources)
-				sources.append({
-					'id': new_id,
-					'title': title or domain,
-					'url': uri,
-					'domain': domain,
-				})
-				chunk_index_map[chunk_idx] = new_id
-
-			supports = []
-			for sup in grounding_metadata.get('groundingSupports') or []:
-				if not isinstance(sup, dict):
-					continue
-				raw_indices = sup.get('groundingChunkIndices') or []
-				mapped_ids = []
-				for idx in raw_indices:
-					if idx in chunk_index_map and chunk_index_map[idx] not in mapped_ids:
-						mapped_ids.append(chunk_index_map[idx])
-				if mapped_ids:
-					segment = sup.get('segment') or {}
-					supports.append({
-						'text': (segment.get('text') or '') if isinstance(segment, dict) else '',
-						'source_ids': mapped_ids,
+				sources = []
+				supports = []
+				seen_urls = set()
+				annotations = (message.get('annotations') or []) if isinstance(message, dict) else []
+				for ann in annotations:
+					if not isinstance(ann, dict) or ann.get('type') != 'url_citation':
+						continue
+					cit = ann.get('url_citation') or {}
+					if not isinstance(cit, dict):
+						continue
+					uri = (cit.get('url') or '').strip()
+					if not uri or uri in seen_urls:
+						continue
+					parsed_uri = urlsplit(uri)
+					if parsed_uri.scheme not in ('http', 'https') or not parsed_uri.netloc:
+						continue
+					seen_urls.add(uri)
+					domain = parsed_uri.netloc.lower().removeprefix('www.')
+					title = (cit.get('title') or '').strip() or domain
+					new_id = len(sources)
+					sources.append({
+						'id': new_id,
+						'title': title,
+						'url': uri,
+						'domain': domain,
 					})
+					snippet = cit.get('content')
+					if isinstance(snippet, str) and snippet.strip():
+						supports.append({
+							'text': snippet.strip()[:400],
+							'source_ids': [new_id],
+						})
 
-			return parsed, sources, supports, None, cls.PROVIDER_GEMINI
-		except AIProviderRateLimitError as exc:
-			safe_error = cls._redact_error(exc)
-			logger.warning('AI provider Gemini grounded rate limited: %s', safe_error)
+				cls._clear_model_cooldown(candidate)
+				return parsed, sources, supports, None, cls.PROVIDER_OPENROUTER
+			except AIProviderRateLimitError as exc:
+				cls._mark_model_cooldown(candidate, cls.MODEL_TRANSIENT_COOLDOWN_SECONDS)
+				last_rate_limit = exc
+				safe_error = cls._redact_error(exc)
+				errors.append(f'{candidate}: {safe_error}')
+				logger.warning('OpenRouter grounded model %s rate limited: %s', candidate, safe_error)
+			except AIProviderPermanentError as exc:
+				cooldown = (
+					cls.MODEL_PERMANENT_COOLDOWN_SECONDS
+					if exc.status_code in (404, 410)
+					else cls.MODEL_TRANSIENT_COOLDOWN_SECONDS
+				)
+				cls._mark_model_cooldown(candidate, cooldown)
+				safe_error = cls._redact_error(exc)
+				errors.append(f'{candidate}: {safe_error}')
+				logger.warning('OpenRouter grounded model %s failed permanently: %s', candidate, safe_error)
+			except (requests.RequestException, ValueError, KeyError, TypeError) as exc:
+				cls._mark_model_cooldown(candidate, cls.MODEL_TRANSIENT_COOLDOWN_SECONDS)
+				safe_error = cls._redact_error(exc)
+				errors.append(f'{candidate}: {safe_error}')
+				logger.warning('OpenRouter grounded model %s failed: %s', candidate, safe_error)
+			except Exception as exc:
+				safe_error = cls._redact_error(exc)
+				logger.warning('AI provider OpenRouter grounded failed: %s', safe_error)
+				return None, [], [], f'OpenRouter grounded failed: {safe_error}', None
+
+		combined_error = '; '.join(errors) if errors else 'no grounded models configured'
+		logger.warning('AI provider OpenRouter grounded failed: %s', combined_error)
+		if last_rate_limit is not None:
 			marker = '[RATE_LIMITED'
-			if exc.retry_after_seconds:
-				marker += f' retry_after_seconds={exc.retry_after_seconds:g}'
+			if last_rate_limit.retry_after_seconds:
+				marker += f' retry_after_seconds={last_rate_limit.retry_after_seconds:g}'
 			marker += '] '
-			return None, [], [], f'{marker}Gemini grounded failed: {safe_error}', None
-		except Exception as exc:
-			safe_error = cls._redact_error(exc)
-			logger.warning('AI provider Gemini grounded failed: %s', safe_error)
-			return None, [], [], f'Gemini grounded failed: {safe_error}', None
+			return None, [], [], f'{marker}OpenRouter grounded failed: {combined_error}', None
+		return None, [], [], f'OpenRouter grounded failed: {combined_error}', None
 
 	@classmethod
 	def _gemini_request(cls, api_key, model, system_prompt, base64_image, mime_type, temperature, deadline=None):
@@ -1462,14 +1742,11 @@ Every question's difficulty field must be exactly "{difficulty}", and every ques
 		# Call AIService
 		try:
 			config_data = cls.get_provider_config()
+			effective_provider_override = provider_override
 			call_kwargs = {}
 			if ghanaian_language and provider_override is None:
-				call_kwargs['provider_order_override'] = [
-					cls.PROVIDER_GEMINI,
-					cls.PROVIDER_OPENROUTER,
-				]
+				effective_provider_override = cls.PROVIDER_OPENROUTER
 				call_kwargs['model_overrides'] = {
-					'gemini': config_data['ghanaian_language_gemini_model'],
 					'openrouter': config_data['ghanaian_language_openrouter_models'],
 				}
 			parsed, error_msg, provider = cls.generate_chat_json(
@@ -1478,7 +1755,7 @@ Every question's difficulty field must be exactly "{difficulty}", and every ques
 				temperature=temperature,
 				max_tokens=max_tokens,
 				budget_seconds=budget_seconds,
-				provider_override=provider_override,
+				provider_override=effective_provider_override,
 				**call_kwargs,
 			)
 

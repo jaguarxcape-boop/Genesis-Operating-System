@@ -27,6 +27,7 @@ const DEPARTMENT_LEVELS = {
   'Lower Primary': ['Basic 1', 'Basic 2', 'Basic 3'],
   'Upper Primary': ['Basic 4', 'Basic 5', 'Basic 6'],
   JHS: ['JHS 1', 'JHS 2', 'JHS 3', 'Basic 7', 'Basic 8', 'Basic 9'],
+  SHS: ['SHS 1', 'SHS 2', 'SHS 3'],
 };
 
 const SUBJECT_ACRONYM_MAP = {
@@ -564,6 +565,11 @@ export default function CurriculumSearchEngine({
                 Add
               </>
             )
+          ) : isSelected ? (
+            <>
+              <Check size={15} aria-hidden="true" />
+              Selected
+            </>
           ) : (
             <>
               Select

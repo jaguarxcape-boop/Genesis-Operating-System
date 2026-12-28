@@ -75,7 +75,7 @@ export default function Step8ReviewGenerate({
         <dl className="weekly-final-review-list">
           <div><dt>Material</dt><dd>{docType === 'learner_notes' ? 'Study notes' : docType === 'coverage_plan' ? (isExemplarCoveragePlan ? 'Full exemplar coverage' : 'Indicator-based lesson sequence') : 'Weekly lesson plan'}</dd></div>
           <div><dt>Class and subject</dt><dd>{selectedLevel}, {selectedSubject}<button type="button" className="weekly-final-review-edit" onClick={() => goToStep(2)}>Edit class &amp; subject</button></dd></div>
-          <div><dt>Curriculum area</dt><dd>{currentStrand?.name || 'No strand selected'}{currentSubStrand ? `, ${currentSubStrand.name}` : ''}<button type="button" className="weekly-final-review-edit" onClick={() => goToStep(3)}>Edit topic</button></dd></div>
+          <div><dt>Curriculum area</dt><dd>{currentStrand?.name || 'No strand selected'}{currentSubStrand ? `, ${currentSubStrand.name}` : ''}<button type="button" className="weekly-final-review-edit" onClick={() => goToStep(isLearnerNotes ? 2 : 3)}>Edit topic</button></dd></div>
           <div className="weekly-final-review-indicators">
             <dt>NaCCA indicators</dt>
             <dd>

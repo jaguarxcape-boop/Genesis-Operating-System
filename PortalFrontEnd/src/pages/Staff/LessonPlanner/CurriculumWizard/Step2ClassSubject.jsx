@@ -13,6 +13,7 @@ export default function Step2ClassSubject({
   handleLevelChange,
   handleSubjectChange,
   setIsChangingLevel,
+  progressStepIndex = 1,
 }) {
   const languageVariantSectionRef = useRef(null);
   const prevSubjectRef = useRef(selectedSubject);
@@ -42,7 +43,7 @@ export default function Step2ClassSubject({
   return (
     <div className="wizard-step-container class-subject-step">
       <header className="class-subject-intro">
-        <p className="class-subject-eyebrow">Step 2 · Curriculum calibration</p>
+        <p className="class-subject-eyebrow">Step {progressStepIndex + 1} · Curriculum calibration</p>
         <h1>Choose your class and subject</h1>
         <p>Pick the learners and subject you’re planning for. You can change these choices later.</p>
       </header>

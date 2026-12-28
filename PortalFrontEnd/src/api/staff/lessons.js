@@ -5,9 +5,25 @@
 
 import { apiDelete, apiGet, apiPatch, apiPost, apiPut } from '../auth/client';
 import { postWeeklyLessonPlanStep } from '../lessonPlanRequests';
+import { API_BASE_URL } from '../config';
 
 let memoryCatalogCache = null;
 let inFlightCatalogPromise = null;
+let memoryBootstrapCache = null;
+let inFlightBootstrapPromise = null;
+let memoryTreeCache = new Map();
+let inFlightTreeCache = new Map();
+
+async function fetchPublicCurriculum(path) {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    method: 'GET',
+    headers: { Accept: 'application/json' },
+  });
+  if (!response.ok) {
+    throw new Error(`Curriculum request failed: ${response.status}`);
+  }
+  return await response.json();
+}
 
 /**
  * Fetch every seeded (subject, level) pair with indicator counts.
@@ -20,7 +36,7 @@ export async function fetchCurriculumCatalog() {
     return memoryCatalogCache;
   }
   if (!inFlightCatalogPromise) {
-    inFlightCatalogPromise = apiGet('/lessons/catalog/', { skipAuth: true })
+    inFlightCatalogPromise = fetchPublicCurriculum('/lessons/catalog/')
       .then((data) => {
         memoryCatalogCache = data;
         return data;
@@ -32,58 +48,108 @@ export async function fetchCurriculumCatalog() {
   return await inFlightCatalogPromise;
 }
 
-let memoryIndexCache = null;
-let inFlightIndexPromise = null;
-
 /**
- * Fetch the complete, compact list of all curriculum indicators for high-speed
- * in-memory searching on the client. Cached in memory and sessionStorage, and
- * deduplicated across concurrent callers.
- * @returns {Promise<Array<object>>}
+ * Fetch the slim full-curriculum bootstrap once and deduplicate concurrent calls.
+ * @returns {Promise<object>}
  */
-export async function fetchCurriculumSearchIndex() {
-  if (memoryIndexCache && memoryIndexCache.length > 0) {
-    return memoryIndexCache;
-  }
-
-  const STORAGE_KEY = 'genesis_curriculum_search_index_v1';
-  try {
-    const cached = sessionStorage.getItem(STORAGE_KEY);
-    if (cached) {
-      const parsed = JSON.parse(cached);
-      if (Array.isArray(parsed?.indicators) && parsed.indicators.length > 0) {
-        memoryIndexCache = parsed.indicators;
-        return memoryIndexCache;
-      }
-    }
-  } catch (err) {
-    console.warn('Could not read curriculum search index from sessionStorage', err);
-  }
-
-  if (!inFlightIndexPromise) {
-    inFlightIndexPromise = apiGet('/lessons/search-index/', { skipAuth: true })
+export async function fetchCurriculumBootstrap() {
+  if (memoryBootstrapCache) return memoryBootstrapCache;
+  if (!inFlightBootstrapPromise) {
+    inFlightBootstrapPromise = fetchPublicCurriculum('/lessons/bootstrap/')
       .then((data) => {
-        if (Array.isArray(data?.indicators)) {
-          memoryIndexCache = data.indicators;
-          try {
-            sessionStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-          } catch (err) {
-            // QuotaExceededError or private browsing
-          }
-          return memoryIndexCache;
+        if (!data?.catalog || !data?.trees) {
+          throw new Error('Invalid curriculum bootstrap response.');
         }
-        return [];
+        memoryBootstrapCache = data;
+        memoryCatalogCache = data.catalog;
+        return data;
       })
       .catch((err) => {
-        console.error('Failed to fetch curriculum search index', err);
+        console.error('Failed to fetch curriculum bootstrap', err);
         throw err;
       })
       .finally(() => {
-        inFlightIndexPromise = null;
+        inFlightBootstrapPromise = null;
       });
   }
+  return await inFlightBootstrapPromise;
+}
 
-  return await inFlightIndexPromise;
+let memoryIndexCache = null;
+
+/**
+ * Derive the legacy flat search index from the bootstrap so search and practice
+ * share one curriculum download.
+ */
+export async function fetchCurriculumSearchIndex() {
+  if (memoryIndexCache) return memoryIndexCache;
+  const bootstrap = await fetchCurriculumBootstrap();
+  const indicators = [];
+  const seen = new Set();
+
+  Object.values(bootstrap.trees || {}).forEach((tree) => {
+    const subject = tree.subject;
+    const level = tree.level;
+    const department = tree.department || '';
+    const subjectType = tree.subject_type || '';
+    const programmes = tree.programmes || [];
+    (tree.strands || []).forEach((strand) => {
+      (strand.sub_strands || []).forEach((sub) => {
+        (sub.content_standards || []).forEach((standard) => {
+          (standard.indicators || []).forEach((indicator) => {
+            if (seen.has(indicator.id)) return;
+            seen.add(indicator.id);
+            indicators.push({
+              id: indicator.id,
+              code: indicator.code,
+              description: indicator.description,
+              subject,
+              level,
+              department,
+              subject_type: subjectType,
+              programme: programmes[0] || null,
+              programmes,
+              strand: strand.name,
+              sub_strand: sub.name,
+              standard: standard.description,
+              needs_diagram: indicator.needs_diagram,
+              diagram_types: indicator.diagram_types || [],
+              allow_diagram_labels: indicator.allow_diagram_labels,
+              diagram_note: indicator.diagram_note || '',
+            });
+          });
+        });
+      });
+    });
+  });
+
+  memoryIndexCache = indicators;
+  return indicators;
+}
+
+/**
+ * Resolve a slim navigation tree from bootstrap without issuing a network request.
+ * Use only for selectors that need hierarchy navigation, not full Lesson Planner data.
+ */
+export function fetchNavigationTree({ subject = 'Science', level = 'Basic 5' } = {}) {
+  if (!memoryBootstrapCache) return Promise.resolve(null);
+  const pair = memoryBootstrapCache.catalog?.pairs?.find(
+    (item) => item.subject === subject && item.level === level,
+  );
+  if (!pair) return Promise.resolve(null);
+
+  const strands = (pair.tree_keys || []).flatMap((treeKey) => {
+    const tree = memoryBootstrapCache.trees?.[treeKey];
+    return tree?.strands || [];
+  });
+  return Promise.resolve({
+    subject,
+    level,
+    department: pair.department,
+    offerings: (pair.offerings || pair.offering_ids || []).map((id) => ({ id })),
+    meta: pair.meta,
+    strands,
+  });
 }
 
 /**
@@ -93,9 +159,33 @@ export async function fetchCurriculumSearchIndex() {
  * @param {object} [options] - { subject, level } e.g. { subject: 'Mathematics', level: 'Basic 5' }
  * @returns {Promise<object>} - Nested curriculum tree (Strands -> Sub-strands -> Content Standards -> Indicators)
  */
-export async function fetchCurriculumTree({ subject = 'Science', level = 'Basic 5' } = {}) {
+export async function fetchCurriculumTree({
+  subject = 'Science',
+  level = 'Basic 5',
+  programme = '',
+  subjectType = '',
+} = {}) {
+  const cacheKey = JSON.stringify({ subject, level, programme, subjectType });
+  if (memoryTreeCache.has(cacheKey)) {
+    return memoryTreeCache.get(cacheKey);
+  }
+  if (inFlightTreeCache.has(cacheKey)) {
+    return inFlightTreeCache.get(cacheKey);
+  }
   const params = new URLSearchParams({ subject, level });
-  return await apiGet(`/lessons/tree/?${params.toString()}`, { skipAuth: true });
+  if (programme) params.set('programme', programme);
+  if (subjectType) params.set('subject_type', subjectType);
+  const inFlight = apiGet(`/lessons/tree/?${params.toString()}`, { skipAuth: true })
+    .then((result) => {
+      memoryTreeCache.set(cacheKey, result);
+      return result;
+    })
+    .finally(() => {
+      inFlightTreeCache.delete(cacheKey);
+    });
+  inFlightTreeCache.set(cacheKey, inFlight);
+  const result = await inFlight;
+  return result;
 }
 
 /**

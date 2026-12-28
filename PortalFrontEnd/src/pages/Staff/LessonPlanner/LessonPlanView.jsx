@@ -32,6 +32,8 @@ import {
 } from './templates/templateRegistry';
 import GoogleDocsPlanEditor from './components/GoogleDocsPlanEditor';
 import ApaReferenceText from './components/ApaReferenceText';
+import NotesStudyReader from '../../Learn/NotesStudio/reader/NotesStudyReader';
+import NotesChatReader from '../../Learn/NotesChat/NotesChatReader';
 import {
   formatApaReferencePlainText,
   resolvePhase2Competencies,
@@ -649,6 +651,7 @@ export default function LessonPlanView({ planData, planId, onBack, onSaved, onRe
   const [isPublishedToPortal, setIsPublishedToPortal] = useState(planData?.is_published || false);
   const [templateId, setTemplateId] = useState(getStoredTemplateId);
   const [docEditorSeedHtml, setDocEditorSeedHtml] = useState('');
+  const [notesUiMode, setNotesUiMode] = useState('chatgpt');
   const editor = usePlanEditor({ planData, planId, onSaved });
   const savedCustomHtml = typeof planData?.edits?.custom_document_html === 'string'
     ? planData.edits.custom_document_html
@@ -682,9 +685,10 @@ export default function LessonPlanView({ planData, planId, onBack, onSaved, onRe
   // sheet so a teacher who asked for "notes for the learners" never sees the
   // Phase 1/2/3 teaching sequence again.
   if (planData.doc_type === 'learner_notes') {
-    return (
+    const renderNotesPrintSheet = (activePlan) => (
       <LearnerNotesDocument
-        planData={planData}
+        embeddedInReader
+        planData={activePlan || planData}
         planId={planId}
         onBack={onBack}
         onSaved={onSaved}
@@ -695,6 +699,47 @@ export default function LessonPlanView({ planData, planId, onBack, onSaved, onRe
         onOpenRoadmap={onOpenRoadmap}
         onOpenCopilot={onOpenCopilot}
       />
+    );
+
+    if (notesUiMode === 'chatgpt') {
+      return (
+        <NotesChatReader
+          planData={planData}
+          planId={planId}
+          onBack={onBack}
+          backLabel={backLabel}
+          actionDockContent={actionDockContent}
+          actionPortalTarget={actionPortalTarget}
+          renderPrintSheet={renderNotesPrintSheet}
+          onSwitchToClassic={() => setNotesUiMode('classic')}
+        />
+      );
+    }
+
+    return (
+      <>
+        <div className="gptn-classic-switch-bar no-print">
+          <button
+            type="button"
+            className="gptn-classic-switch-btn"
+            onClick={() => setNotesUiMode('chatgpt')}
+          >
+            <Sparkles size={14} aria-hidden="true" />
+            <span>Switch to ChatGPT View</span>
+          </button>
+        </div>
+        <NotesStudyReader
+          planData={planData}
+          planId={planId}
+          onBack={onBack}
+          backLabel={backLabel}
+          onOpenRoadmap={onOpenRoadmap}
+          onOpenCopilot={onOpenCopilot}
+          actionDockContent={actionDockContent}
+          actionPortalTarget={actionPortalTarget}
+          renderPrintSheet={renderNotesPrintSheet}
+        />
+      </>
     );
   }
 
@@ -1971,7 +2016,7 @@ function CoverageLessonSheet({ lesson, index, total, editor, text, isPending, ca
  * NaCCA fallback) returns `study_notes` content written for the learner, with no
  * teaching steps, so this sheet deliberately contains no Phase 1/2/3 table.
  */
-function LearnerNotesDocument({ planData, planId, onBack, onSaved, actionDockContent, actionPortalTarget, backLabel, onOpenRoadmap, onOpenCopilot }) {
+function LearnerNotesDocument({ planData, planId, onBack, onSaved, actionDockContent, actionPortalTarget, backLabel, onOpenRoadmap, onOpenCopilot, embeddedInReader = false }) {
   const [copied, setCopied] = useState(false);
   const [copiedForWord, setCopiedForWord] = useState(false);
   const [showSmartboard, setShowSmartboard] = useState(false);
@@ -2091,7 +2136,7 @@ ${items('study_notes.review_questions', toList(notes.review_questions)).map((que
       )}
 
       <DocumentToolbar
-        onBack={handleBack}
+        onBack={embeddedInReader ? null : handleBack}
         planId={planId}
         onDownloadWord={handleDownloadWord}
         onDownloadPdf={handleDownloadPdf}
@@ -2103,7 +2148,7 @@ ${items('study_notes.review_questions', toList(notes.review_questions)).map((que
         onOpenRoadmap={onOpenRoadmap}
         onOpenCopilot={onOpenCopilot}
       >
-        <SupportNotesActions planId={planId} planData={planData} />
+        {!embeddedInReader && <SupportNotesActions planId={planId} planData={planData} />}
       </DocumentToolbar>
       <div id="support-notes-previews" />
       <EditorNotice notice={editor.notice} onDismiss={editor.clearNotice} />

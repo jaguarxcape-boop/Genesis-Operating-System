@@ -237,17 +237,12 @@ const loadWeekPreferences = () => {
 };
 
 // Step metadata for the progress bar
-import { LEARNER_NOTES_STEPS } from './CurriculumWizard/constants';
-
-const LESSON_PLAN_STEPS = [
-  { id: 1, label: 'Material Type' },
-  { id: 2, label: 'Class & Subject' },
-  { id: 3, label: 'Topic' },
-  { id: 4, label: 'Indicators' },
-  { id: 5, label: 'Teaching Time' },
-  { id: 6, label: 'Class Details' },
-  { id: 7, label: 'Review & Generate' },
-];
+import {
+  getVisibleWizardSteps,
+  resolveInitialWizardStep,
+  resolveSearchParamWizardStep,
+  resolveTargetWizardStep,
+} from './CurriculumWizard/wizardSteps';
 
 function PerformanceIndicatorItemInput({
   indicatorCode,
@@ -429,6 +424,7 @@ function PerformanceIndicatorAddRow({
 
 export default function CurriculumSelector({
   initialDocType = null,
+  skipMaterialTypeStep = false,
   initialDraft: providedInitialDraft = null,
   draftId,
   isPublic = false,
@@ -501,7 +497,15 @@ export default function CurriculumSelector({
     providedInitialDraft.docType !== initialDocType
     ? null
     : providedInitialDraft;
-  const startsWithLearnerNotes = (initialDocType || initialDraft?.docType) === 'learner_notes';
+  const initialResolvedDocType = (() => {
+    try {
+      const search = new URLSearchParams(window.location.search);
+      const m = search.get('material');
+      if (m && ['lesson_plan', 'learner_notes', 'coverage_plan'].includes(m)) return m;
+    } catch {}
+    return initialDocType || initialDraft?.docType || null;
+  })();
+  const startsWithLearnerNotes = initialResolvedDocType === 'learner_notes';
 
   // Clamp the restored draft step or URL param to the current wizard.
   const [activeStep, setActiveStep] = useState(() => {
@@ -512,29 +516,12 @@ export default function CurriculumSelector({
       if (param >= 1 && param <= 9) rawStep = param;
     } catch {}
 
-    const s = Number.isInteger(initialDraft?.activeStep)
-      ? initialDraft.activeStep
-      : rawStep;
-    const restoredStep = initialDraft?.wizardStepVersion === WIZARD_STEP_VERSION
-      ? s
-      : s === 1 || s === 2
-        ? s
-        : s === 3 || s === 4 || s === 5
-          ? 3
-          : s === 6
-            ? 4
-            : s === 7
-              ? 5
-              : s === 8
-                ? 6
-                : s === 9
-                  ? 7
-                  : s;
-    if (startsWithLearnerNotes && [3, 4, 5, 6].includes(restoredStep)) {
-      return 4;
-    }
-    if (startsWithLearnerNotes && restoredStep === 7) return 7;
-    return (restoredStep >= 1 && restoredStep <= 7) ? restoredStep : 1;
+    return resolveInitialWizardStep({
+      initialDraft,
+      rawSearchStep: rawStep,
+      isLearnerNotes: startsWithLearnerNotes,
+      skipMaterialTypeStep,
+    });
   });
   const [stepDirection, setStepDirection] = useState('forward');
   const activeStepRef = useRef(activeStep);
@@ -645,14 +632,7 @@ export default function CurriculumSelector({
   const updateTeacherSourceMaterial = (updates) => {
     setTeacherSourceMaterial((current) => ({ ...current, ...updates }));
   };
-  const [docType, setDocType] = useState(() => {
-    try {
-      const search = new URLSearchParams(window.location.search);
-      const m = search.get('material');
-      if (m && ['lesson_plan', 'learner_notes', 'coverage_plan'].includes(m)) return m;
-    } catch {}
-    return initialDocType || initialDraft?.docType || null;
-  });
+  const [docType, setDocType] = useState(initialResolvedDocType);
   const [aiSuggestingForCode, setAiSuggestingForCode] = useState(null);
   const [isAddingForCode, setIsAddingForCode] = useState(null);
   const [newPiText, setNewPiText] = useState('');
@@ -726,11 +706,17 @@ export default function CurriculumSelector({
     Boolean(initialDraft?.approvedPerformanceIndicators?.length)
   );
   const isLearnerNotes = docType === 'learner_notes';
-  const visibleSteps = isLearnerNotes ? LEARNER_NOTES_STEPS : LESSON_PLAN_STEPS;
+  const shouldSkipMaterialTypeStep = Boolean(skipMaterialTypeStep && isLearnerNotes);
+  const defaultStep = shouldSkipMaterialTypeStep ? 2 : 1;
+  const visibleSteps = getVisibleWizardSteps({
+    isLearnerNotes,
+    skipMaterialTypeStep: shouldSkipMaterialTypeStep,
+  });
   const progressStepIndex = Math.max(0, visibleSteps.findIndex((step) => step.id === activeStep));
 
   const hasMeaningfulDraft = Boolean(
-    activeStep > 1 ||
+    activeStep > defaultStep ||
+    (shouldSkipMaterialTypeStep && Boolean(selectedLevel || selectedSubject)) ||
     teacherNotes.trim() ||
     teacherSourceMaterial.mode !== 'not_required' ||
     teacherSourceMaterial.title.trim() ||
@@ -767,15 +753,16 @@ export default function CurriculumSelector({
 
   // Navigate to a step. The active-step effect below handles scrolling after render.
   const goToStep = useCallback((step, { replace = false } = {}) => {
-    const targetStep = isLearnerNotes
-      ? ({ 3: 2, 4: 4, 5: 4, 6: 7, 7: 7, 8: 7, 9: 7 }[step] || step)
-      : step;
+    const targetStep = resolveTargetWizardStep(step, {
+      isLearnerNotes,
+      skipMaterialTypeStep: shouldSkipMaterialTypeStep,
+    });
     setStepDirection(targetStep < activeStepRef.current ? 'backward' : 'forward');
     activeStepRef.current = targetStep;
     setActiveStep(targetStep);
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
-      if (targetStep === 1) {
+      if (targetStep === defaultStep) {
         next.delete('step');
       } else {
         next.set('step', String(targetStep));
@@ -783,7 +770,7 @@ export default function CurriculumSelector({
       return next;
     }, { replace });
     playSound('navigate');
-  }, [isLearnerNotes, setSearchParams]);
+  }, [isLearnerNotes, shouldSkipMaterialTypeStep, defaultStep, setSearchParams]);
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
@@ -801,19 +788,17 @@ export default function CurriculumSelector({
 
   // Sync activeStep with URL searchParams (supports browser Back / Forward and mobile swipe-to-back)
   useEffect(() => {
-    const raw = searchParams.get('step');
-    const paramStep = raw ? Number(raw) : 1;
-    const clampedStep = paramStep >= 1 && paramStep <= 9 ? paramStep : 1;
-    const safeStep = isLearnerNotes
-      ? ({ 3: 2, 5: 4, 6: 7, 8: 7, 9: 7 }[clampedStep] || clampedStep)
-      : clampedStep;
+    const safeStep = resolveSearchParamWizardStep(searchParams.get('step'), {
+      isLearnerNotes,
+      skipMaterialTypeStep: shouldSkipMaterialTypeStep,
+    });
 
     if (safeStep !== activeStepRef.current) {
       setStepDirection(safeStep < activeStepRef.current ? 'backward' : 'forward');
       activeStepRef.current = safeStep;
       setActiveStep(safeStep);
     }
-  }, [searchParams, isLearnerNotes]);
+  }, [searchParams, isLearnerNotes, shouldSkipMaterialTypeStep]);
 
   const handleResetForm = () => {
     if (isGenerating || isDraftingPerformanceIndicators) return;
@@ -832,8 +817,8 @@ export default function CurriculumSelector({
     });
 
     const week = getCurrentWeekDates();
-    activeStepRef.current = 1;
-    setActiveStep(1);
+    activeStepRef.current = defaultStep;
+    setActiveStep(defaultStep);
     setStepDirection('backward');
     setSelectedSubject('');
     setSelectedLevel('');

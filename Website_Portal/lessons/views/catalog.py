@@ -1,4 +1,8 @@
 from django.db.models import Prefetch, Q
+from django.core.cache import caches
+from django.http import JsonResponse
+from django.views.decorators.gzip import gzip_page
+from django.utils.decorators import method_decorator
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status, permissions
@@ -329,6 +333,231 @@ class CurriculumTreeView(APIView):
             },
             "strands": tree
         }, status=status.HTTP_200_OK)
+
+
+@method_decorator(gzip_page, name='dispatch')
+class CurriculumBootstrapView(APIView):
+    """Slim, public curriculum bundle for navigation and in-memory search."""
+
+    permission_classes = [permissions.AllowAny]
+
+    @staticmethod
+    def _slim_nodes(strands):
+        tree = []
+        for strand in strands:
+            sub_strands = []
+            for sub in strand.sub_strands.all():
+                standards = []
+                for standard in sub.content_standards.all():
+                    indicators = []
+                    for indicator in standard.indicators.all():
+                        indicators.append({
+                            'id': indicator.id,
+                            'code': indicator.code,
+                            'description': indicator.description,
+                            'needs_diagram': indicator.needs_diagram,
+                            'diagram_types': indicator.diagram_types or [],
+                            'allow_diagram_labels': indicator.allow_diagram_labels,
+                            'diagram_note': indicator.diagram_note or '',
+                        })
+                    standards.append({
+                        'id': standard.id,
+                        'code': standard.code,
+                        'description': standard.description,
+                        'indicators': indicators,
+                    })
+                sub_strands.append({
+                    'id': sub.id,
+                    'code': sub.code,
+                    'name': sub.name,
+                    'content_standards': standards,
+                })
+            tree.append({
+                'id': strand.id,
+                'code': strand.code,
+                'name': strand.name,
+                'sub_strands': sub_strands,
+            })
+        return tree
+
+    def get(self, request, *args, **kwargs):
+        from lessons.curriculum_cache import get_curriculum_version
+
+        version = get_curriculum_version()
+        cache = caches['curriculum']
+        cache_key = f'curriculum_bootstrap_slim:{version}'
+        payload = cache.get(cache_key)
+
+        if payload is None:
+            pairs = []
+            trees = {}
+            offerings_meta = {}
+
+            offerings = list(
+                CurriculumSubjectOffering.objects
+                .select_related('subject', 'level', 'programme')
+                .prefetch_related('programmes')
+                .order_by('subject__name', 'level__name', 'id')
+            )
+            offerings_by_id = {offering.id: offering for offering in offerings}
+
+            strands = list(
+                CurriculumStrand.objects
+                .select_related('subject', 'level')
+                .prefetch_related(
+                    Prefetch(
+                        'sub_strands',
+                        queryset=CurriculumSubStrand.objects.order_by('code').prefetch_related(
+                            Prefetch(
+                                'content_standards',
+                                queryset=CurriculumContentStandard.objects.order_by('code').prefetch_related(
+                                    Prefetch(
+                                        'indicators',
+                                        queryset=CurriculumIndicator.objects.order_by('code'),
+                                    )
+                                ),
+                            )
+                        ),
+                    )
+                )
+                .order_by('subject__name', 'level__name', 'code')
+            )
+
+            strands_by_tree = {}
+            pair_strands = {}
+            for strand in strands:
+                if _excluded_from_planner(strand.level.name):
+                    continue
+                pair_key = f'pair:{strand.subject_id}:{strand.level_id}'
+                pair_strands.setdefault(pair_key, []).append(strand)
+                tree_key = (
+                    f'offering:{strand.offering_id}'
+                    if strand.offering_id
+                    else f'legacy:{strand.subject_id}:{strand.level_id}'
+                )
+                strands_by_tree.setdefault(tree_key, []).append(strand)
+
+            for tree_key, tree_strands in strands_by_tree.items():
+                first = tree_strands[0]
+                if tree_key.startswith('offering:'):
+                    offering = offerings_by_id.get(first.offering_id)
+                    subject = offering.subject if offering else first.subject
+                    level = offering.level if offering else first.level
+                    programme_names = offering.programme_names() if offering else []
+                    subject_type = offering.subject_type if offering else None
+                else:
+                    subject = first.subject
+                    level = first.level
+                    programme_names = []
+                    subject_type = None
+
+                trees[tree_key] = {
+                    'subject': subject.name,
+                    'level': level.name,
+                    'department': _department_for_level(level.name),
+                    'subject_type': subject_type,
+                    'programmes': programme_names,
+                    'strands': self._slim_nodes(tree_strands),
+                }
+
+            for pair_key, paired_strands in pair_strands.items():
+                first = paired_strands[0]
+                subject = first.subject
+                level = first.level
+                pair_offerings = [
+                    offering for offering in offerings
+                    if offering.subject_id == subject.id and offering.level_id == level.id
+                ]
+
+                tree_keys = []
+                pair_programmes = []
+                subject_types = []
+                for offering in pair_offerings:
+                    key = f'offering:{offering.id}'
+                    if key in trees:
+                        tree_keys.append(key)
+                    names = offering.programme_names()
+                    pair_programmes.extend(names)
+                    subject_types.append(offering.subject_type)
+                if any(strand.offering_id is None for strand in paired_strands):
+                    legacy_key = f'legacy:{subject.id}:{level.id}'
+                    if legacy_key in trees:
+                        tree_keys.append(legacy_key)
+
+                sub_strands_count = sum(
+                    len(strand.sub_strands.all()) for strand in paired_strands
+                )
+                content_standards_count = sum(
+                    len(sub.content_standards.all())
+                    for strand in paired_strands
+                    for sub in strand.sub_strands.all()
+                )
+                indicators_count = sum(
+                    len(standard.indicators.all())
+                    for strand in paired_strands
+                    for sub in strand.sub_strands.all()
+                    for standard in sub.content_standards.all()
+                )
+                pair_programmes = sorted(set(pair_programmes))
+                framework = (
+                    pair_offerings[0].framework
+                    if pair_offerings and pair_offerings[0].framework
+                    else subject.framework
+                )
+                source_offering = next(
+                    (offering for offering in pair_offerings if offering.source_title),
+                    None,
+                )
+                source = (
+                    {
+                        'title': source_offering.source_title,
+                        'publisher': source_offering.source_publisher,
+                        'year': source_offering.source_year,
+                    }
+                    if source_offering else None
+                )
+                pairs.append({
+                    'subject': subject.name,
+                    'level': level.name,
+                    'department': _department_for_level(level.name),
+                    'country': subject.country,
+                    'framework': framework,
+                    'offering_ids': [offering.id for offering in pair_offerings],
+                    'pair_key': pair_key,
+                    'tree_keys': tree_keys,
+                    'subject_type': sorted(set(subject_types))[0] if subject_types else None,
+                    'programme': pair_programmes[0] if pair_programmes else None,
+                    'programmes': pair_programmes,
+                    'source': source,
+                    'meta': {
+                        'strands_count': len(paired_strands),
+                        'sub_strands_count': sub_strands_count,
+                        'content_standards_count': content_standards_count,
+                        'indicators_count': indicators_count,
+                    },
+                })
+
+            payload = {
+                'version': version,
+                'catalog': {
+                    'pairs': pairs,
+                    'subjects': sorted({pair['subject'] for pair in pairs}),
+                    'levels': sorted({pair['level'] for pair in pairs}),
+                    'programmes': [
+                        {'code': programme.code, 'name': programme.name}
+                        for programme in CurriculumProgramme.objects.all()
+                    ],
+                },
+                'trees': trees,
+                'offerings': offerings_meta,
+            }
+            cache.set(cache_key, payload, timeout=86400)
+
+        etag = f'"curriculum-{payload["version"]}"'
+        response = JsonResponse(payload, status=status.HTTP_200_OK)
+        response['ETag'] = etag
+        response['Cache-Control'] = 'public, max-age=300, stale-while-revalidate=86400'
+        return response
 
 
 class B5ScienceCurriculumTreeView(CurriculumTreeView):

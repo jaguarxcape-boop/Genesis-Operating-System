@@ -15,6 +15,7 @@ from lessons.models import (
     CurriculumSubject,
     CurriculumSubStrand,
 )
+from lessons.curriculum_cache import bump_curriculum_version
 
 
 CURRICULUM_MODELS = {
@@ -157,6 +158,7 @@ class Command(BaseCommand):
                 )
             current_collector.delete()
             cache.delete('curriculum_search_index_v1')
+            bump_curriculum_version()
 
         total = sum(current_counts.values())
         self.stdout.write(self.style.SUCCESS(

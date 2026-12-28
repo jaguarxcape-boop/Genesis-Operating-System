@@ -12,11 +12,11 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        'flex flex-col items-center justify-center rounded-[var(--radius-lg)] border border-dashed border-border-subtle bg-surface/60 px-6 py-12 text-center',
+        'gn-glass-panel flex flex-col items-center justify-center border-dashed px-6 py-12 text-center',
         className
       )}
     >
-      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-[var(--radius-lg)] bg-accent-soft text-accent">
+      <div className="gn-neu-raised mb-4 flex h-12 w-12 items-center justify-center rounded-[var(--gn-radius-md)] text-accent">
         <Icon className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
       </div>
       <h3 className="font-display text-base font-semibold text-fg-primary">{title}</h3>

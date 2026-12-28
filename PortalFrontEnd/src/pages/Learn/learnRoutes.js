@@ -16,6 +16,8 @@ export const LEARN_PATHS = Object.freeze({
   PRACTICE_MOCKUP: '/practice-mockup',
   MATH_DIAGRAM_LAB: '/math-diagram-lab',
   SCIENCE_DIAGRAM_LAB: '/science-diagram-lab',
+  NOTES_CHAT_PREVIEW: '/notes-chat-preview',
+  SHARE: '/share/:token',
   LEGACY_PLAN: '/plan',
 });
 
@@ -138,6 +140,14 @@ export const LEARN_ROUTES = Object.freeze([
     title: 'Science Diagram Lab | GenesisOs',
     heading: 'Science Diagram Lab',
     description: 'Diagnostic workbench for Basic 1-9 science visual and diagram question generation.',
+    robots: 'noindex,nofollow',
+  },
+  {
+    id: 'notes-chat-preview',
+    path: LEARN_PATHS.NOTES_CHAT_PREVIEW,
+    title: 'ChatGPT Notes Reader Preview | GenesisOs',
+    heading: 'Notes Chat Preview',
+    description: 'Preview of the standalone ChatGPT-style post-generation learner notes reader.',
     robots: 'noindex,nofollow',
   },
   {

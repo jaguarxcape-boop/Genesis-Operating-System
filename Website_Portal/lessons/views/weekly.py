@@ -2855,7 +2855,7 @@ class WeeklyPlanMixin:
         if is_ghanaian_language_subject(subject_name):
             kwargs['provider_override'] = AIService.PROVIDER_OPENROUTER
             kwargs['model_overrides'] = {
-                'openrouter': 'google/gemini-3.1-flash-lite',
+                'openrouter': AIService.get_provider_config()['ghanaian_language_openrouter_models'],
             }
         else:
             kwargs['provider_override'] = AIService.PROVIDER_OPENROUTER

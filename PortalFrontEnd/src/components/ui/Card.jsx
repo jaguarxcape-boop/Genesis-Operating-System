@@ -5,8 +5,8 @@ export const Card = React.forwardRef(({ className, interactive = false, ...props
   <div
     ref={ref}
     className={cn(
-      'rounded-[var(--radius-lg)] border border-border-subtle bg-surface text-fg-primary shadow-surface transition-all duration-200',
-      interactive && 'hover:-translate-y-0.5 hover:border-border-strong hover:shadow-raised',
+      'gn-glass-card text-fg-primary',
+      interactive && 'gn-glass-card--interactive',
       className
     )}
     {...props}

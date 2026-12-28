@@ -31,7 +31,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '../../../components/ui/DropdownMenu';
-import { fadeSlideUp, playfulCardItem, playfulStaggerContainer } from '../../../motion/presets';
+import { fadeSlideUp, playfulStaggerContainer } from '../../../motion/presets';
 import { SPRING } from '../../../motion/tokens';
 import { cn } from '../../../lib/utils';
 
@@ -453,7 +453,11 @@ export default function QuestionReviewStep({
           <motion.li
             key={index}
             {...(index < 2
-              ? { variants: playfulCardItem }
+              ? {
+                initial: { opacity: 0, y: 22, scale: 0.97 },
+                animate: { opacity: 1, y: 0, scale: 1 },
+                transition: { ...SPRING.bouncy, delay: index * 0.06 },
+              }
               : {
                 initial: { opacity: 0, y: 22, scale: 0.97 },
                 whileInView: { opacity: 1, y: 0, scale: 1 },

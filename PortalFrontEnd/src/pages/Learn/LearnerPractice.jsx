@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import * as Sentry from '@sentry/react';
 import { AnimatePresence, motion, useIsPresent, useReducedMotion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, Award, BookOpen, Calculator, Check, ChevronDown, Clock, Compass, Dumbbell, Flag, Flame, FlaskConical, Globe, HeartHandshake, Info, Languages, Laptop, Lightbulb, Map, Maximize2, Palette, PencilLine, Rocket, Search, ShieldCheck, Sparkles, Target, Trash2, Trophy, Volume2, VolumeX, Wrench, X, Zap } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Award, BookOpen, Calculator, Check, ChevronDown, Clock, Dumbbell, Flag, Flame, FlaskConical, Globe, HeartHandshake, Info, Languages, Laptop, Lightbulb, Map, Maximize2, Palette, PencilLine, Rocket, Search, ShieldCheck, Sparkles, Target, Trash2, Trophy, Volume2, VolumeX, Wrench, X, Zap } from 'lucide-react';
 import { API_BASE_URL } from '../../api/config';
 import { fetchCurriculumSearchIndex } from '../../api/staff/lessons';
 import practiceKeepGoing from '../../assets/learn/practice-keep-going.svg';
@@ -30,13 +30,16 @@ import { FAMILIARITY_EMOJIS, getSubjectMeta, LEARNER_STRINGS, LEVEL_OPTIONS, LEV
 import { formatTopicDescription, getKidTopicTitle } from './kidTopicTitles';
 import { LEARN_PATHS } from './learnRoutes';
 import { isValidPracticeQuestion, readPracticeQuestions, saveFirstPracticeQuestions } from './learnerPracticeCache';
-import { isOverturnedChallenge, practiceIllustrationTier, summarizePractice } from './learnerPracticeResults';
+import { isOverturnedChallenge, summarizePractice } from './learnerPracticeResults';
 import { LearnerRequestError, readLearnerResponse } from './learnerRequest';
 import { getTopicSuggestions } from './topicSuggestions';
 import useLearnerRequest from './useLearnerRequest';
 import useLearnerSpeech from './useLearnerSpeech';
 import { useSound } from '../../hooks/useSound';
 import { fadeSlideUp, scaleFade } from '../../motion/presets';
+import { useLearnAuthStore } from './learnAuthStore';
+import { upsertLearnArtifact } from './learnAuthApi';
+import { canSyncLearnArtifact } from './learnProfileMode';
 import './LearnerPractice.css';
 
 const INITIAL_TOPIC_LIMIT = 6;
@@ -333,11 +336,19 @@ function readSavedDraft() {
 }
 
 export default function LearnerPractice({ onUnsavedStateChange }) {
+  const learnArtifacts = useLearnAuthStore((state) => state.artifacts);
   const [searchParams, setSearchParams] = useSearchParams();
   const location = useLocation();
   const [saved] = useState(readSavedSession);
   const [savedDraft] = useState(readSavedDraft);
   const [session, setSession] = useState(saved.session);
+  useEffect(() => {
+    if (session) return;
+    const serverPractice = learnArtifacts.find((artifact) => (
+      artifact.kind === 'practice' && artifact.external_id === 'current-session'
+    ));
+    if (serverPractice?.payload) setSession(serverPractice.payload);
+  }, [learnArtifacts, session]);
   const [storageError, setStorageError] = useState(saved.error);
   const [cacheError, setCacheError] = useState('');
   const [historyError, setHistoryError] = useState('');
@@ -621,6 +632,16 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
         console.error('Could not save learner goal history.', historySaveError);
         setHistoryError('Your goal history could not be updated in this browser. Your current practice may still be available while this page stays open.');
       }
+    }
+    const { session: learnSession, activeViewMode } = useLearnAuthStore.getState();
+    if (canSyncLearnArtifact(learnSession, activeViewMode, 'practice')) {
+      upsertLearnArtifact({
+        kind: 'practice',
+        externalId: next.attemptId || 'current-session',
+        payload: next,
+      }).catch((syncError) => {
+        console.warn('Practice progress could not sync to Learn.', syncError);
+      });
     }
   }
 

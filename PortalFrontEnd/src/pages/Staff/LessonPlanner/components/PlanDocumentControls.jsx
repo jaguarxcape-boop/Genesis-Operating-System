@@ -409,17 +409,19 @@ export function DocumentToolbar({
 
   return (
     <div ref={toolbarRef} className="no-print lesson-toolbar">
-      <button
-        type="button"
-        onClick={() => {
-          playSound('navigate');
-          onBack();
-        }}
-        className="btn-toolbar btn-toolbar--ghost"
-      >
-        <ArrowLeft size={16} />
-        <span className="btn-toolbar-label">{backLabel || 'New Plan'}</span>
-      </button>
+      {onBack && (
+        <button
+          type="button"
+          onClick={() => {
+            playSound('navigate');
+            onBack();
+          }}
+          className="btn-toolbar btn-toolbar--ghost"
+        >
+          <ArrowLeft size={16} />
+          <span className="btn-toolbar-label">{backLabel || 'New Plan'}</span>
+        </button>
+      )}
 
       {children}
 

@@ -12,7 +12,7 @@ export const DialogOverlay = React.forwardRef(({ className, ...props }, ref) => 
   <DialogPrimitive.Overlay
     ref={ref}
     className={cn(
-      'fixed inset-0 z-50 bg-[var(--bg-overlay)] backdrop-blur-sm transition-opacity duration-200 data-[state=closed]:opacity-0 data-[state=open]:opacity-100',
+      'fixed inset-0 z-50 bg-[var(--gn-glass-scrim)] backdrop-blur-md transition-opacity duration-200 data-[state=closed]:opacity-0 data-[state=open]:opacity-100',
       className
     )}
     {...props}
@@ -27,7 +27,7 @@ export const DialogContent = React.forwardRef(
       <DialogPrimitive.Content
         ref={ref}
         className={cn(
-          'dialog-responsive fixed left-1/2 top-1/2 z-50 grid w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 rounded-[var(--radius-xl)] border border-border-subtle bg-surface-raised p-6 text-fg-primary shadow-overlay duration-200 focus:outline-none',
+          'dialog-responsive gn-glass-overlay fixed left-1/2 top-1/2 z-50 grid w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 p-6 text-fg-primary duration-200 focus:outline-none',
           className
         )}
         {...props}
@@ -36,7 +36,7 @@ export const DialogContent = React.forwardRef(
         {showClose && (
           <DialogPrimitive.Close
             aria-label="Close dialog"
-            className="absolute right-3 top-3 inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] text-fg-muted transition-colors hover:bg-surface hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-accent"
+            className="gn-neu-btn gn-neu-btn--icon absolute right-3 top-3 text-fg-muted hover:text-fg-primary"
           >
             <X className="h-4 w-4" strokeWidth={1.75} />
           </DialogPrimitive.Close>

@@ -384,7 +384,7 @@ def _inject_runtime_config(content, request):
         'currentHost': request.get_host().split(':', 1)[0].lower(),
         'answerChallengeEnabled': (
             bool(getattr(settings, 'ANSWER_CHALLENGE_ENABLED', True))
-            and bool(AIService.get_provider_config().get('gemini_api_key'))
+            and bool(AIService.get_provider_config().get('openrouter_api_key'))
         ),
     }
     config_script = (
@@ -474,6 +474,7 @@ urlpatterns = [
     path('api/', include('portal.api.api_urls')),
     # Shared/Public API Endpoints
     path('api/accounts/', include('accounts.public_urls')),
+    path('api/learn/auth/', include('learn_auth.urls')),
     
     # Admin-Specific Namespace
     path('api/admin/accounts/', include('accounts.urls')),
