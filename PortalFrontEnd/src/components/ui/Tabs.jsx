@@ -17,7 +17,7 @@ export const TabsList = React.forwardRef(({ className, ...props }, ref) => (
   <TabsPrimitive.List
     ref={ref}
     className={cn(
-      'inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-[var(--radius-lg)] border border-border-subtle bg-surface-sunken p-1 text-fg-muted',
+      'gn-neu-segmented max-w-full overflow-x-auto text-fg-muted',
       className
     )}
     {...props}
@@ -29,7 +29,7 @@ export const TabsTrigger = React.forwardRef(({ className, ...props }, ref) => (
   <TabsPrimitive.Trigger
     ref={ref}
     className={cn(
-      'inline-flex min-h-10 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[var(--radius-md)] px-3.5 py-1.5 text-sm font-medium transition-all duration-150 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-surface-raised data-[state=active]:text-fg-primary data-[state=active]:shadow-sm md:min-h-9',
+      'inline-flex min-h-10 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[var(--gn-radius-sm)] px-3.5 py-1.5 text-sm font-medium transition-all duration-150 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-50 data-[state=active]:border data-[state=active]:border-[var(--gn-glass-border)] data-[state=active]:bg-[var(--gn-surface-raised)] data-[state=active]:text-fg-primary data-[state=active]:shadow-[var(--gn-neu-raised-sm)] md:min-h-9',
       className
     )}
     {...props}

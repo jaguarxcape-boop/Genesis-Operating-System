@@ -25,7 +25,9 @@ export {
   DropdownMenuTrigger,
 } from './DropdownMenu';
 export { EmptyState } from './EmptyState';
+export { GlassSurface } from './GlassSurface';
 export { Input } from './Input';
+export { NeuSurface } from './NeuSurface';
 export { PageHeader } from './PageHeader';
 export { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from './Select';
 export { Skeleton } from './Skeleton';

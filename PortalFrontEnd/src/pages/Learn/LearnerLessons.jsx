@@ -11,6 +11,9 @@ import LearnerNotice from './LearnerNotice';
 import LearnerPreparing from './LearnerPreparing';
 import { deleteLesson, readLessons, saveLesson } from './learnerLessonStorage';
 import { updateLessonAttempt } from './learnerGoalHistory';
+import { useLearnAuthStore } from './learnAuthStore';
+import { upsertLearnArtifact } from './learnAuthApi';
+import { canSyncLearnArtifact } from './learnProfileMode';
 import { LearnerRequestError } from './learnerRequest';
 import useLearnerRequest from './useLearnerRequest';
 import './LearnerPractice.css';
@@ -25,6 +28,22 @@ export default function LearnerLessons({ initialLesson, initialError, onClose, o
     }
   });
   const [lessons, setLessons] = useState(initial.lessons);
+  const learnArtifacts = useLearnAuthStore((state) => state.artifacts);
+  useEffect(() => {
+    const serverLessons = learnArtifacts
+      .filter((artifact) => artifact.kind === 'lesson')
+      .map((artifact) => artifact.payload)
+      .filter((lesson) => lesson && typeof lesson === 'object');
+    if (serverLessons.length) {
+      setLessons((localLessons) => {
+        const merged = new Map(localLessons.map((lesson) => [lesson.id, lesson]));
+        serverLessons.forEach((lesson) => {
+          if (!merged.has(lesson.id)) merged.set(lesson.id, lesson);
+        });
+        return Array.from(merged.values());
+      });
+    }
+  }, [learnArtifacts]);
   const [active, setActive] = useState(() => (
     initial.error ? initialLesson : initial.lessons.find((entry) => entry.id === initialLesson?.id) || null
   ));
@@ -94,6 +113,16 @@ export default function LearnerLessons({ initialLesson, initialError, onClose, o
       console.error('Could not update learner goal history.', error);
       setSavedMessage('Your lesson is saved, but its goal history could not be updated.');
       setStorageError('Goal history could not be updated in this browser. Your saved lesson is still available.');
+    }
+    const { session: learnSession, activeViewMode } = useLearnAuthStore.getState();
+    if (canSyncLearnArtifact(learnSession, activeViewMode, 'lesson')) {
+      upsertLearnArtifact({
+        kind: 'lesson',
+        externalId: entry.id,
+        payload: entry,
+      }).catch((syncError) => {
+        console.warn('Lesson progress could not sync to Learn.', syncError);
+      });
     }
   }
 

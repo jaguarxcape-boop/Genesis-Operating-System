@@ -16,6 +16,7 @@ from pathlib import Path
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
+from lessons.curriculum_cache import bump_curriculum_version
 from lessons.models import (
     CurriculumContentStandard,
     CurriculumIndicator,
@@ -316,4 +317,6 @@ class Command(BaseCommand):
                     gen.indicator_codes = updated
                     gen.save(update_fields=['indicator_codes'])
                     count += 1
+        if count:
+            bump_curriculum_version()
         return count

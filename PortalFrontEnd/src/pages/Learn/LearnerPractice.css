@@ -805,6 +805,24 @@
   gap: 6px;
 }
 
+.learner-topbar-account {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.learner-topbar-account .learn-auth-account-button,
+.learner-topbar-account .learn-auth-signin-button {
+  min-height: 40px;
+  padding: 0 12px;
+  font-size: 0.82rem;
+}
+
+.learner-topbar-account .learn-auth-account-button {
+  max-width: 156px;
+}
+
 .learner-topbar .learner-labeled-icon-btn,
 .learner-topbar .learner-labeled-icon-btn.learn-sound-toggle,
 .learner-topbar .learner-labeled-icon-btn.learn-theme-toggle {
@@ -1942,6 +1960,11 @@
   .learner-topbar-nav { width: 100%; justify-content: space-between; gap: 6px; }
   .learner-nav-tabs { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
   .learner-topbar nav a.learner-nav-tab { justify-content: center; font-size: 0.9rem; padding-inline: 8px; }
+  .learner-topbar-account { width: 100%; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+  .learner-topbar-account .learn-profile-toggle { flex: 1 1 auto; display: grid; grid-template-columns: 1fr 1fr; }
+  .learner-topbar-account .learn-profile-toggle-btn { min-height: 44px; width: 100%; }
+  .learner-topbar-account .learn-auth-account-button,
+  .learner-topbar-account .learn-auth-signin-button { min-height: 44px; max-width: none; }
   .learner-nav-actions { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
   .learner-nav-actions > button { width: 100%; padding-inline: 6px; }
   .learner-topbar .learner-labeled-icon-btn,

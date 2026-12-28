@@ -94,7 +94,7 @@ export function BottomSheet({
             animate="animate"
             exit="exit"
             onClick={onClose}
-            className="fixed inset-0 bg-[var(--bg-overlay)] backdrop-blur-sm"
+            className="fixed inset-0 bg-[var(--gn-glass-scrim)] backdrop-blur-md"
             aria-hidden="true"
           />
 
@@ -119,10 +119,10 @@ export function BottomSheet({
               }
             }}
             className={cn(
-              'relative z-10 flex max-h-[90dvh] w-full flex-col border border-border-subtle bg-surface text-fg-primary shadow-overlay',
+              'gn-glass-overlay relative z-10 flex max-h-[90dvh] w-full flex-col text-fg-primary',
               isModal
-                ? 'max-w-xl rounded-[var(--radius-xl)]'
-                : 'rounded-t-[var(--radius-xl)] sm:max-w-lg sm:rounded-[var(--radius-xl)]',
+                ? 'max-w-xl rounded-[var(--gn-radius-xl)]'
+                : 'rounded-t-[var(--gn-radius-xl)] rounded-b-none sm:max-w-lg sm:rounded-[var(--gn-radius-xl)]',
               className
             )}
           >
@@ -141,7 +141,7 @@ export function BottomSheet({
                     type="button"
                     onClick={onClose}
                     aria-label="Close"
-                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-fg-muted transition-colors hover:bg-surface-raised hover:text-fg-primary"
+                    className="gn-neu-btn gn-neu-btn--icon shrink-0 text-fg-muted hover:text-fg-primary"
                   >
                     <X className="h-5 w-5" strokeWidth={1.75} />
                   </button>

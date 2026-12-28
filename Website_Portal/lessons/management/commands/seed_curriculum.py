@@ -47,6 +47,7 @@ from lessons.models import (
     CurriculumSubjectOffering,
     CurriculumSubStrand,
 )
+from lessons.curriculum_cache import bump_curriculum_version
 
 DEFAULT_INDEX = (
     Path(__file__).resolve().parent.parent.parent / 'data' / 'curriculum' / 'index.json'
@@ -379,6 +380,8 @@ class Command(BaseCommand):
 
         if prune:
             self._report_prune(expected_by_set, dry_run, options)
+        if not dry_run:
+            bump_curriculum_version()
 
     def _report_prune(self, expected_by_set, dry_run, options):
         """Prunes seeded sets, then flags whole sets no corpus file covers."""

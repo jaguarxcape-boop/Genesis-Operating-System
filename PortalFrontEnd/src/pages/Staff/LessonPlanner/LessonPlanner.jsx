@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import JSZip from 'jszip';
 import { useSearchParams } from 'react-router-dom';
 import { 
+  ArrowLeft,
   Sparkles, 
   BookOpen, 
   History, 
@@ -20,6 +21,7 @@ import {
 } from 'lucide-react';
 import CurriculumSelector from './CurriculumSelector';
 import LessonPlanView from './LessonPlanView';
+import NotesComposer from '../../Learn/NotesStudio/composer/NotesComposer';
 import { generateLessonPlan, fetchSavedLessonPlans, fetchSavedLessonPlan, persistGeneratedLessonPlan, runCopilotAction } from '../../../api/staff/lessons';
 import { generateLessonPlanPublic } from '../../../api/public/lessons';
 import PublicPlanFeedback from './components/PublicPlanFeedback';
@@ -270,17 +272,28 @@ export default function LessonPlanner({
     initialDraftState.activeDraftData,
   );
   const restoredWeeklyJob = initialGenerationCheckpoint?.weeklyJob || readWeeklyProgress();
-  const hasRecoverableGeneration = Boolean(
+  const allowCheckpointRestore = initialView !== 'saved';
+  const hasRecoverableGeneration = allowCheckpointRestore && Boolean(
     initialGenerationCheckpoint?.payload &&
     ['running', 'interrupted'].includes(initialGenerationCheckpoint.status),
   );
-  const hasRecoverableResult = Boolean(
+  const hasRecoverableResult = allowCheckpointRestore && Boolean(
     initialGenerationCheckpoint?.status === 'result_ready' &&
     initialGenerationCheckpoint.planData,
   );
   const [activeView, setActiveView] = useState(
-    hasRecoverableResult ? 'viewer' : hasRecoverableGeneration ? 'generating' : initialView,
+    initialView === 'saved'
+      ? 'saved'
+      : hasRecoverableResult
+        ? 'viewer'
+        : hasRecoverableGeneration
+          ? 'generating'
+          : initialView,
   ); // 'selector' | 'generating' | 'viewer' | 'saved'
+  const [forceLegacySelector, setForceLegacySelector] = useState(false);
+  useEffect(() => {
+    setForceLegacySelector(false);
+  }, [initialDocType]);
   const [activeDraftId, setActiveDraftId] = useState(initialDraftState.activeDraftId);
   const [activeDraftData, setActiveDraftData] = useState(initialDraftState.activeDraftData);
   const [localDrafts, setLocalDrafts] = useState(initialDraftState.drafts);
@@ -1245,6 +1258,42 @@ export default function LessonPlanner({
         created_on: response.created_on || new Date().toISOString(),
       };
 
+      const isOfflineFallback = documentResponse._ai_generated === false;
+      const sn = documentResponse.study_notes || {};
+      const isBlankLearnerFallback =
+        isOfflineFallback &&
+        (payload.mode === 'learner_notes' || documentResponse.doc_type === 'learner_notes') &&
+        !sn.introduction &&
+        !(Array.isArray(sn.sections) && sn.sections.length > 0) &&
+        !(Array.isArray(sn.examples) && sn.examples.length > 0) &&
+        !(Array.isArray(sn.review_questions) && sn.review_questions.length > 0);
+
+      if (isPublic && isBlankLearnerFallback) {
+        setCurrentPlanData(planWithInputs);
+        setCurrentPlanId(null);
+        setCurrentUsageId(usageId || null);
+        setFeedbackStatus('pending');
+        setFeedbackHelpful(null);
+        persistGenerationCheckpoint({
+          status: 'idle',
+          payload: null,
+          planData: null,
+          planId: null,
+          weeklyJob: null,
+          progress: null,
+        });
+        setActiveView('viewer');
+        updatePublicGenerationStatus(generationHistoryId, 'failed');
+        showToast(
+          documentResponse._fallback_reason ||
+            'AI could not generate notes right now. Showing a blank template — retry or edit manually.',
+          'error',
+          'Retry generation',
+          () => handleGeneratePlan(payload),
+        );
+        return;
+      }
+
       if (isPublic) {
         const savedEnvelope = savePublicPlan({ ...planWithInputs, usage_id: usageId });
         const savedPlanData = applyPlanEnvelope(savedEnvelope);
@@ -1359,11 +1408,14 @@ export default function LessonPlanner({
         setActiveView('generating');
       } else {
         persistGenerationCheckpoint({
-          status: 'interrupted',
-          payload,
-          progress: currentProgress || generationProgress,
+          status: 'idle',
+          payload: null,
+          planData: null,
+          planId: null,
+          weeklyJob: null,
+          progress: null,
         });
-        setActiveView('generating');
+        setActiveView('selector');
       }
     } finally {
       generationAbortRef.current = null;
@@ -2443,7 +2495,7 @@ export default function LessonPlanner({
                   : lastPayload?.artifact_type === 'indicator_based_lesson'
                     ? 'Planning one lesson or a short sequence from the approved performance indicators. Official exemplars are supporting references only.'
                   : lastPayload?.mode === 'learner_notes'
-                    ? 'Writing detailed teacher-preparation notes grounded in your NaCCA indicator.'
+                    ? 'Writing detailed, concept-focused study notes grounded in your NaCCA indicator.'
                     : 'Preparing a teacher-facing GES lesson plan grounded in the selected curriculum indicator.'}
             </p>
             {generateNotice && !(
@@ -3133,7 +3185,15 @@ export default function LessonPlanner({
                 generationAbortRef.current?.abort();
                 setAutoRetryState(null);
                 setIsGenerating(false);
-                setActiveView('selector');
+                persistGenerationCheckpoint({
+                  status: 'idle',
+                  payload: null,
+                  planData: null,
+                  planId: null,
+                  weeklyJob: null,
+                  progress: null,
+                });
+                setActiveView(isSavedPlansLibrary ? 'saved' : 'selector');
               }}
             >
               Cancel and return to editor
@@ -3142,11 +3202,29 @@ export default function LessonPlanner({
         </div>
       )}
 
-      {/* View 2: Curriculum Selector (kept mounted to preserve all teacher configuration across timeouts/retries) */}
+      {/* View 2: Curriculum Selector / Learner Notes Studio Composer (kept mounted to preserve selections across timeouts/retries) */}
       <div style={{ display: activeView === 'selector' ? 'block' : 'none' }}>
+        {!forceLegacySelector && (activeDraftData?.docType || initialDocType) === 'learner_notes' ? (
+          <NotesComposer
+            key={activeDraftId || 'notes-studio'}
+            isPublic={isPublic}
+            standalone={standalone}
+            draftId={activeDraftId}
+            isGenerating={isGenerating}
+            rateLimitBlocked={rateLimitBlocked}
+            savedCount={savedPlans.length}
+            onOpenSaved={() => {
+              setActiveView('saved');
+              loadSavedHistory();
+            }}
+            onSwitchToLessonPlan={() => setForceLegacySelector(true)}
+            onGenerate={handleGeneratePlan}
+          />
+        ) : (
         <CurriculumSelector
           key={activeDraftId}
           initialDocType={activeDraftData?.docType || initialDocType}
+          skipMaterialTypeStep={initialDocType === 'learner_notes'}
           initialDraft={activeDraftData}
           draftId={activeDraftId}
           isPublic={isPublic}
@@ -3178,6 +3256,7 @@ export default function LessonPlanner({
             setDraftSaveStatus('ready');
           }}
         />
+        )}
       </div>
 
       {/* View 3: 3-Pane Modular Teaching Workspace View */}
@@ -3211,18 +3290,30 @@ export default function LessonPlanner({
                     : 'Browse previously generated and persisted plans for every subject and level. Select any plan to preview or print.'}
                 </p>
               </div>
-              <button
-                type="button"
-                className="saved-plans-download-button"
-                onClick={handleDownloadAllSavedPlans}
-                disabled={loadingSaved || downloadingAllPlans || savedPlans.length === 0}
-                aria-label={`Download all ${savedPlans.length} saved plans as a ZIP archive`}
-              >
-                {downloadingAllPlans
-                  ? <Loader2 className="saved-plans-download-spinner" size={18} aria-hidden="true" />
-                  : <Download size={18} aria-hidden="true" />}
-                <span>{downloadingAllPlans ? 'Preparing ZIP...' : 'Download All as ZIP'}</span>
-              </button>
+              <div className="selector-header-actions" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
+                {!isSavedPlansLibrary && (
+                  <button
+                    type="button"
+                    className="lns-ghost-btn"
+                    onClick={() => setActiveView('selector')}
+                  >
+                    <ArrowLeft size={16} aria-hidden="true" />
+                    <span>Back to Create Study Notes</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="saved-plans-download-button"
+                  onClick={handleDownloadAllSavedPlans}
+                  disabled={loadingSaved || downloadingAllPlans || savedPlans.length === 0}
+                  aria-label={`Download all ${savedPlans.length} saved plans as a ZIP archive`}
+                >
+                  {downloadingAllPlans
+                    ? <Loader2 className="saved-plans-download-spinner" size={18} aria-hidden="true" />
+                    : <Download size={18} aria-hidden="true" />}
+                  <span>{downloadingAllPlans ? 'Preparing ZIP...' : 'Download All as ZIP'}</span>
+                </button>
+              </div>
             </div>
           </div>
 
@@ -3340,8 +3431,14 @@ export default function LessonPlanner({
                           <span className="saved-note-facts">
                             <span>{metadata.subject || plan.subject || 'Subject'} · {metadata.level || plan.level || 'Class'}</span>
                             {(overview.week || plan.week) ? <span>Week {overview.week || plan.week}</span> : null}
-                            <span>{lessonCount} {lessonCount === 1 ? 'lesson' : 'lessons'}</span>
-                            <span><Clock size={12} /> {plan.class_duration || planData.class_duration || 60} mins per lesson</span>
+                            {artifactType === 'single_indicator_learner_notes' ? (
+                              <span>NaCCA Study Notes</span>
+                            ) : (
+                              <>
+                                <span>{lessonCount} {lessonCount === 1 ? 'lesson' : 'lessons'}</span>
+                                <span><Clock size={12} /> {plan.class_duration || planData.class_duration || 60} mins per lesson</span>
+                              </>
+                            )}
                           </span>
                         </span>
 

@@ -1,6 +1,7 @@
 from django.urls import path
 from .views import (
     B5ScienceCurriculumTreeView,
+    CurriculumBootstrapView,
     CurriculumCatalogView,
     CurriculumTreeView,
     CurriculumSearchIndexView,
@@ -22,6 +23,7 @@ from .views import (
 app_name = 'lessons'
 
 urlpatterns = [
+    path('bootstrap/', CurriculumBootstrapView.as_view(), name='curriculum_bootstrap'),
     # Every seeded (subject, level) pair: drives the frontend dropdowns.
     path('catalog/', CurriculumCatalogView.as_view(), name='curriculum_catalog'),
 

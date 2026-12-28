@@ -17,6 +17,7 @@ from portal.tests.test_ai_service import (
     _both_providers_configured,
     _FakeResponse,
     _gemini_payload,
+    _groq_payload,
     _openrouter_responses_payload,
 )
 
@@ -35,35 +36,43 @@ class ComputeBatchBudgetTests(SimpleTestCase):
 
 
 class ExtractVisionBudgetTests(SimpleTestCase):
-    def test_budget_seconds_caps_the_transport_timeout(self):
+    def setUp(self):
+        AIService._clear_openrouter_model_cooldowns()
+        self.addCleanup(AIService._clear_openrouter_model_cooldowns)
+
+    def _openrouter_config(self):
         config = _both_providers_configured()
+        config['openrouter_api_key'] = 'openrouter-test-key'
+        return config
+
+    def test_budget_seconds_caps_the_transport_timeout(self):
+        config = self._openrouter_config()
         with patch.object(AIService, 'get_provider_config', return_value=config), \
                 patch('portal.services.ai_service.requests.post') as post:
-            post.return_value = _FakeResponse(200, payload=_gemini_payload('[{"student_id": 1}]'))
+            post.return_value = _FakeResponse(200, payload=_groq_payload('[{"student_id": 1}]'))
             rows, error, provider = AIService.extract_vision_json(
                 'b64data', 'image/png', 'extract marks', budget_seconds=5.0,
             )
         self.assertIsNone(error)
-        self.assertEqual(provider, 'gemini')
+        self.assertEqual(provider, AIService.PROVIDER_OPENROUTER)
         self.assertEqual(rows, [{'student_id': 1}])
         timeout = post.call_args.kwargs['timeout']
         self.assertLessEqual(timeout, 5.0)
         self.assertGreater(timeout, 0)
 
     def test_default_budget_matches_generation_budget(self):
-        config = _both_providers_configured()
+        config = self._openrouter_config()
         with patch.object(AIService, 'get_provider_config', return_value=config), \
                 patch.object(AIService, 'GENERATION_BUDGET', 30.0), \
                 patch('portal.services.ai_service.requests.post') as post:
-            post.return_value = _FakeResponse(200, payload=_gemini_payload('[]'))
+            post.return_value = _FakeResponse(200, payload=_groq_payload('[]'))
             rows, error, provider = AIService.extract_vision_json('b64data', 'image/png', 'extract marks')
         self.assertIsNone(error)
         self.assertEqual(rows, [])
         self.assertLessEqual(post.call_args.kwargs['timeout'], 30.0)
 
     def test_lesson_image_budget_caps_openrouter_timeout(self):
-        config = _both_providers_configured()
-        config['openrouter_api_key'] = 'openrouter-test-key'
+        config = self._openrouter_config()
         with patch.object(AIService, 'get_provider_config', return_value=config), \
                 patch('portal.services.ai_service.requests.post') as post:
             post.return_value = _FakeResponse(
@@ -81,7 +90,7 @@ class ExtractVisionBudgetTests(SimpleTestCase):
         self.assertGreater(timeout, 0)
 
     def test_exhausted_budget_skips_the_network_call(self):
-        config = _both_providers_configured()
+        config = self._openrouter_config()
         start = 1000.0
         with patch.object(AIService, 'get_provider_config', return_value=config), \
                 patch('portal.services.ai_service.time.monotonic', side_effect=[start, start + 60.0]), \

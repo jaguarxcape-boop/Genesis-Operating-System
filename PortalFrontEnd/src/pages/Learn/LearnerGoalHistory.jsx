@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, BookOpen, Check, Clock3, RotateCcw } from 'lucid
 import { readLessons } from './learnerLessonStorage';
 import { GOAL_STATUS, readGoalHistory } from './learnerGoalHistory';
 import LearnerNotice from './LearnerNotice';
+import { useLearnAuthStore } from './learnAuthStore';
 import './LearnerPractice.css';
 
 const STATUS_SECTIONS = [
@@ -29,6 +30,7 @@ function getStartedDate(record) {
 }
 
 export default function LearnerGoalHistory({ onClose, onOpen }) {
+  const learnArtifacts = useLearnAuthStore((state) => state.artifacts);
   const [filterTab, setFilterTab] = useState('all');
   const [saved] = useState(() => {
     let records = [];
@@ -50,7 +52,15 @@ export default function LearnerGoalHistory({ onClose, onOpen }) {
   });
   const grouped = useMemo(() => STATUS_SECTIONS.map((status) => {
     const bySubject = new Map();
-    saved.records.filter((record) => record.status === status.id)
+    const serverRecords = learnArtifacts
+      .filter((artifact) => artifact.kind === 'goal')
+      .map((artifact) => artifact.payload)
+      .filter((record) => record && record.status);
+    const mergedRecords = new Map(saved.records.map((record) => [record.id, record]));
+    serverRecords.forEach((record) => {
+      if (!mergedRecords.has(record.id)) mergedRecords.set(record.id, record);
+    });
+    Array.from(mergedRecords.values()).filter((record) => record.status === status.id)
       .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
       .forEach((record) => {
         const subject = record.subject || 'My topics';
@@ -59,7 +69,7 @@ export default function LearnerGoalHistory({ onClose, onOpen }) {
       });
     const total = [...bySubject.values()].reduce((sum, list) => sum + list.length, 0);
     return { ...status, total, subjects: [...bySubject.entries()] };
-  }), [saved.records]);
+  }), [saved.records, learnArtifacts]);
 
   const visibleGroups = useMemo(() => {
     if (filterTab === 'in_progress') {

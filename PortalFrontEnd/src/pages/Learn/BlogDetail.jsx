@@ -21,6 +21,7 @@ import { fadeSlideUp } from '../../motion/presets';
 import { SPRING } from '../../motion/tokens';
 import { fetchBlogPost, fetchRelatedBlogPosts } from '../../api/public/blog';
 import { LEARN_PATHS } from './learnRoutes';
+import { useLearnAuthStore } from './learnAuthStore';
 import './Blog.css';
 
 const FALLBACK_AUTHOR = 'Genesis Curriculum Team';
@@ -111,6 +112,7 @@ function getContextualCta(categorySlug) {
 
 export default function BlogDetail() {
   const { playCopy, playNavigate, playClick } = useSound();
+  const activeViewMode = useLearnAuthStore((state) => state.activeViewMode);
   const { slug } = useParams();
   const navigate = useNavigate();
   const [post, setPost] = useState(null);
@@ -647,12 +649,16 @@ export default function BlogDetail() {
           <h3>{contextualCta.heading}</h3>
           <p>{contextualCta.body}</p>
           <div className="blog-cta-actions">
-            <Link to={contextualCta.primaryTo} className="blog-cta-btn" onClick={() => playNavigate()}>
-              {contextualCta.primaryLabel}
-            </Link>
-            <Link to={LEARN_PATHS.PRACTICE} className="blog-cta-btn blog-cta-btn--secondary" onClick={() => playNavigate()}>
-              Practice Questions
-            </Link>
+            {activeViewMode !== 'learner' && (
+              <Link to={contextualCta.primaryTo} className="blog-cta-btn" onClick={() => playNavigate()}>
+                {contextualCta.primaryLabel}
+              </Link>
+            )}
+            {activeViewMode !== 'teacher' && (
+              <Link to={LEARN_PATHS.PRACTICE} className="blog-cta-btn blog-cta-btn--secondary" onClick={() => playNavigate()}>
+                Practice Questions
+              </Link>
+            )}
           </div>
         </section>
       </motion.article>

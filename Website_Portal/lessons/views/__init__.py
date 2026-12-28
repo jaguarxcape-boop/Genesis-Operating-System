@@ -25,6 +25,7 @@ from .fallbacks import DeterministicPlanMixin
 from .coverage import ExemplarCoverageMixin
 from .catalog import (
     B5ScienceCurriculumTreeView,
+    CurriculumBootstrapView,
     CurriculumCatalogView,
     CurriculumTreeView,
     CurriculumSearchIndexView,
@@ -67,6 +68,7 @@ __all__ = [
     'ExemplarCoverageMixin',
     # Views
     'CurriculumCatalogView',
+    'CurriculumBootstrapView',
     'CurriculumTreeView',
     'B5ScienceCurriculumTreeView',
     'CurriculumSearchIndexView',

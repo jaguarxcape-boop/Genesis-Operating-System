@@ -263,8 +263,8 @@
 }
 
 .curriculum-result-level::before {
-  content: '·';
-  margin-right: 0.45rem;
+  content: '· ';
+  margin-right: 0.35rem;
 }
 
 .curriculum-result-hierarchy {
@@ -838,9 +838,14 @@
     padding: 0.8rem;
   }
 
+  .curriculum-filter-control select {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
   .curriculum-result-action {
-    min-width: 66px;
-    min-height: 38px;
+    min-width: 76px;
+    min-height: 44px;
   }
 
   .curriculum-search-status {

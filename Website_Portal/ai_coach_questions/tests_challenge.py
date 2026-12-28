@@ -168,18 +168,19 @@ class PublicAnswerChallengeTests(TestCase):
 
     @patch('portal.services.ai_service.requests.post')
     @patch('portal.services.ai_service.AIService.get_provider_config')
-    def test_missing_gemini_key_returns_503_without_fallback(self, get_config, post):
+    def test_missing_openrouter_key_returns_503_without_fallback(self, get_config, post):
         get_config.return_value = {
             'ai_provider': 'auto',
-            'gemini_api_key': '',
+            'gemini_api_key': 'gem-key',
             'gemini_model': '',
             'nvidia_api_key': 'nv-key',
             'nvidia_model': 'nv-model',
             'groq_api_key': 'gq-key',
             'groq_model': 'gq-model',
-            'openrouter_api_key': 'or-key',
+            'openrouter_api_key': '',
             'openrouter_model': 'or-model',
             'openrouter_models': ['or-model'],
+            'openrouter_grounded_models': ['or-model'],
         }
         resp = self.client.post(self.url, _science_payload(), format='json')
         self.assertEqual(resp.status_code, 503)
@@ -301,17 +302,17 @@ class PublicAnswerChallengeTests(TestCase):
 
 
 class RuntimeConfigAnswerChallengeTests(SimpleTestCase):
-    def _inject(self, *, enabled, gemini_key):
+    def _inject(self, *, enabled, openrouter_key):
         from Website_Portal.urls import _inject_runtime_config
 
         request = RequestFactory().get('/', HTTP_HOST='genesisengine.org')
         with override_settings(ANSWER_CHALLENGE_ENABLED=enabled), patch(
             'portal.services.ai_service.AIService.get_provider_config',
-            return_value={'gemini_api_key': gemini_key},
+            return_value={'openrouter_api_key': openrouter_key},
         ):
             return _inject_runtime_config('<html><head></head></html>', request)
 
-    def test_enabled_only_when_flag_and_gemini_key_are_set(self):
-        self.assertIn('"answerChallengeEnabled": true', self._inject(enabled=True, gemini_key='test-key'))
-        self.assertIn('"answerChallengeEnabled": false', self._inject(enabled=True, gemini_key=''))
-        self.assertIn('"answerChallengeEnabled": false', self._inject(enabled=False, gemini_key='test-key'))
+    def test_enabled_only_when_flag_and_openrouter_key_are_set(self):
+        self.assertIn('"answerChallengeEnabled": true', self._inject(enabled=True, openrouter_key='test-key'))
+        self.assertIn('"answerChallengeEnabled": false', self._inject(enabled=True, openrouter_key=''))
+        self.assertIn('"answerChallengeEnabled": false', self._inject(enabled=False, openrouter_key='test-key'))

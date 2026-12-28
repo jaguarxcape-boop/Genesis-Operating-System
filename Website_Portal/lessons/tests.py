@@ -1976,7 +1976,7 @@ class AILessonPlanModeTests(TestCase):
         notes = data['study_notes']
         self.assertTrue(notes['sections'])
         self.assertTrue(notes['introduction'])
-        self.assertTrue(notes['review_questions'])
+        self.assertEqual(notes.get('review_questions', []), [])
 
     def test_learner_notes_payload_has_no_teaching_step_markers(self):
         notes = self._generate(mode='learner_notes').json()['study_notes']
@@ -2016,6 +2016,124 @@ class AILessonPlanModeTests(TestCase):
             if exemplar in curriculum_text:
                 continue
             self.assertNotIn(exemplar, rendered)
+
+    def test_build_study_notes_emits_legacy_keys_and_structured_blocks(self):
+        from .notes_render import build_study_notes
+
+        block = {
+            'topic': 'States of Matter',
+            'introduction': 'Matter exists in three common states.',
+            'definitions': [{'term': 'Matter', 'meaning': 'Anything with mass and volume.'}],
+            'decision_rule': 'Compare particle spacing to identify the state.',
+            'table': {
+                'caption': 'Compare the three states',
+                'columns': ['State', 'Shape'],
+                'rows': [['Solid', 'Fixed'], ['Liquid', 'Takes container shape']],
+            },
+            'worked_example': {
+                'question': 'Classify ice melting in the sun.',
+                'steps': ['Observe solid ice warming.', 'Note liquid water forming.'],
+                'answer': 'Solid changing to liquid (melting).',
+            },
+            'misconceptions': [
+                {'wrong': 'Melting destroys matter.', 'right': 'Melting only changes state.'},
+            ],
+            'key_words': [{'term': 'Melting', 'meaning': 'Solid turning to liquid', 'l1': 'Nane'}],
+            'examples': ['Ice turning to water.'],
+            'summary': ['Matter changes state when heated or cooled.'],
+            'self_test': [
+                {'question': 'What is melting?', 'answer': 'Changing from solid to liquid.'},
+            ],
+        }
+
+        notes = build_study_notes(block, meta={'week': 2, 'content_status': 'approved'})
+
+        for key in (
+            'topic', 'week', 'introduction', 'sections', 'key_words',
+            'examples', 'summary', 'review_questions', 'notes_mode', 'content_status',
+        ):
+            self.assertIn(key, notes)
+
+        sb = notes['structured_blocks']
+        self.assertEqual(sb['rule'], 'Compare particle spacing to identify the state.')
+        self.assertEqual(sb['table']['caption'], 'Compare the three states')
+        self.assertEqual(sb['table']['columns'], ['State', 'Shape'])
+        self.assertEqual(len(sb['table']['rows']), 2)
+        self.assertEqual(sb['worked_example']['question'], 'Classify ice melting in the sun.')
+        self.assertEqual(len(sb['worked_example']['steps']), 2)
+        self.assertEqual(sb['worked_example']['answer'], 'Solid changing to liquid (melting).')
+        self.assertEqual(sb['misconceptions'][0]['wrong'], 'Melting destroys matter.')
+        self.assertEqual(sb['self_test'][0]['answer'], 'Changing from solid to liquid.')
+
+    def test_duplicate_code_same_subject_and_level_disambiguated_by_indicator_id(self):
+        from .models import CurriculumStrand
+
+        strand = self.indicator.content_standard.sub_strand.strand
+        shs_subject = strand.subject
+        shs_level = strand.level
+        dup_strand = CurriculumStrand.objects.create(
+            subject=shs_subject,
+            level=shs_level,
+            code='SHS-DUP-S1',
+            name='Modelling with Algebra',
+        )
+        sub1 = CurriculumSubStrand.objects.create(
+            strand=dup_strand, code='1.1.1', name='Number And Algebraic Patterns',
+        )
+        sub2 = CurriculumSubStrand.objects.create(
+            strand=dup_strand, code='1.1.2', name='Surds',
+        )
+        cs1 = CurriculumContentStandard.objects.create(
+            sub_strand=sub1, code='1.1.1.CS.1', description='Binary operations',
+        )
+        cs2 = CurriculumContentStandard.objects.create(
+            sub_strand=sub2, code='1.1.1.CS.2', description='Rationalise surds',
+        )
+        ind1 = CurriculumIndicator.objects.create(
+            content_standard=cs1,
+            code='1.1.1.LI.2',
+            description='Describe commutative, associative, distributive and closure properties.',
+        )
+        CurriculumIndicator.objects.create(
+            content_standard=cs2,
+            code='1.1.1.LI.2',
+            description='Rationalise surds with binomial denominators.',
+        )
+
+        # Without indicator_id -> 400 naming indicator_id (not "multiple subjects")
+        ambiguous = self._generate(
+            indicator_code='1.1.1.LI.2',
+            subject=shs_subject.name,
+            level=shs_level.name,
+            mode='learner_notes',
+        )
+        self.assertEqual(ambiguous.status_code, 400, ambiguous.content)
+        self.assertIn('indicator_id', ambiguous.json()['error'])
+        self.assertNotIn('multiple subjects', ambiguous.json()['error'])
+
+        # With non-integer indicator_id -> 400
+        invalid = self._generate(
+            indicator_code='1.1.1.LI.2',
+            indicator_id='abc',
+            subject=shs_subject.name,
+            level=shs_level.name,
+            mode='learner_notes',
+        )
+        self.assertEqual(invalid.status_code, 400, invalid.content)
+
+        # With valid indicator_id -> resolves uniquely to ind1
+        resolved = self._generate(
+            indicator_code='1.1.1.LI.2',
+            indicator_id=ind1.id,
+            subject=shs_subject.name,
+            level=shs_level.name,
+            mode='learner_notes',
+        )
+        self.assertEqual(resolved.status_code, 200, resolved.content)
+        self.assertEqual(
+            resolved.json()['curriculum_metadata']['indicator_description'],
+            ind1.description,
+        )
 
     # ------------------------------------------- lesson plan learner-notes block
 

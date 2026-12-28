@@ -4,7 +4,7 @@ import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
 import { BookOpen, Search, X } from 'lucide-react';
 import { useSound } from '../../hooks/useSound';
-import { playfulCardItem, playfulStaggerContainer } from '../../motion/presets';
+import { playfulStaggerContainer } from '../../motion/presets';
 import { SPRING } from '../../motion/tokens';
 import { fetchBlogCategories, fetchBlogPosts, fetchBlogStats } from '../../api/public/blog';
 import { getLearnPageMetadata, LEARN_PATHS } from './learnRoutes';
@@ -382,7 +382,11 @@ export default function BlogList() {
             key={post.slug || post.id}
             className="blog-post-card"
             {...(index < 2
-              ? { variants: playfulCardItem }
+              ? {
+                initial: { opacity: 0, y: 22, scale: 0.96 },
+                animate: { opacity: 1, y: 0, scale: 1 },
+                transition: { ...SPRING.bouncy, delay: index * 0.06 },
+              }
               : {
                 initial: { opacity: 0, y: 22, scale: 0.96 },
                 whileInView: { opacity: 1, y: 0, scale: 1 },

@@ -101,6 +101,11 @@
   a:hover {
     color: var(--color-primary-dark);
   }
+
+  h1, h2, h3, h4 {
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
 }
 
 #root {
@@ -136,12 +141,6 @@
 .glass-card:hover {
   border-color: var(--primary-accent);
   transform: translateY(-2px);
-}
-
-/* Typography Enhancements */
-h1, h2, h3, h4 {
-  font-weight: 600;
-  letter-spacing: -0.02em;
 }
 
 .text-gradient {

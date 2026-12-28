@@ -1,10 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion, useScroll, useSpring } from 'framer-motion';
-import { playfulCardItem } from '../../motion/presets';
 import { SPRING } from '../../motion/tokens';
-
-const MotionLink = motion.create(Link);
 
 const VIBRATION_KEY = 'genesis_learner_vibration_enabled';
 
@@ -90,23 +87,29 @@ export function SpotlightLinkCard({
       transition: { ...SPRING.bouncy, delay: revealDelay },
     }
     : {
-      variants: playfulCardItem,
+      initial: { opacity: 0, y: 22, scale: 0.96 },
+      animate: { opacity: 1, y: 0, scale: 1 },
+      transition: { ...SPRING.bouncy, delay: revealDelay },
     };
 
   return (
-    <MotionLink
-      to={to}
-      className={`learn-spotlight-card${className ? ` ${className}` : ''}`}
+    <motion.div
+      className="learn-spotlight-wrap"
       {...motionProps}
       whileHover={{ y: -5, scale: 1.012, transition: SPRING.bouncy }}
       whileTap={{ scale: 0.975, transition: SPRING.snappy }}
-      onPointerMove={handlePointerMove}
-      onPointerDown={handlePointerDown}
-      onClick={onClick}
-      {...rest}
     >
-      {children}
-    </MotionLink>
+      <Link
+        to={to}
+        className={`learn-spotlight-card${className ? ` ${className}` : ''}`}
+        onPointerMove={handlePointerMove}
+        onPointerDown={handlePointerDown}
+        onClick={onClick}
+        {...rest}
+      >
+        {children}
+      </Link>
+    </motion.div>
   );
 }
 

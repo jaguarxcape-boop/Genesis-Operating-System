@@ -55,13 +55,16 @@ class GhanaianLanguageVariantDirectiveTests(SimpleTestCase):
         self.assertEqual(directive, '')
 
     def test_ghanaian_language_generation_pins_openrouter_gemini(self):
+        from portal.services.ai_service import AIService
         call_kwargs = _ghanaian_language_ai_call_kwargs('Ghanaian Language')
 
         self.assertEqual(call_kwargs['provider_override'], 'openrouter')
+        models = call_kwargs['model_overrides']['openrouter']
         self.assertEqual(
-            call_kwargs['model_overrides']['openrouter'],
-            'google/gemini-3.1-flash-lite',
+            models,
+            AIService.get_provider_config()['ghanaian_language_openrouter_models'],
         )
+        self.assertEqual(models[0], 'google/gemini-3.1-flash-lite')
 
     def test_other_subject_does_not_override_provider(self):
         call_kwargs = _ghanaian_language_ai_call_kwargs('Science')

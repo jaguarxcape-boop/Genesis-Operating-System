@@ -3,9 +3,11 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { AlertCircle } from 'lucide-react';
 import { stepSlideVariants } from '../../motion/presets';
 import { API_BASE_URL } from '../../api/config';
-import { fetchCurriculumCatalog, fetchCurriculumTree } from '../../api/staff/lessons';
+import { fetchCurriculumBootstrap, fetchCurriculumCatalog, fetchNavigationTree, fetchCurriculumTree } from '../../api/staff/lessons';
 import { useSound } from '../../hooks/useSound';
-import { Button } from '../../components/ui/Button';
+import { useLearnAuthStore } from './learnAuthStore';
+import { upsertLearnArtifact } from './learnAuthApi';
+import { canSyncLearnArtifact } from './learnProfileMode';
 import QuestionProjection from './QuestionProjection';
 import CurriculumSearchEngine from './CurriculumSearchEngine';
 import {
@@ -846,14 +848,22 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
 
   useEffect(() => {
     let active = true;
-    fetchCurriculumCatalog().then((data) => {
+    fetchCurriculumBootstrap().then((bootstrap) => {
       if (active) {
-        setCatalog(data);
+        setCatalog(bootstrap.catalog);
         setCatalogError('');
       }
-    }).catch((err) => {
-      console.error('Could not load curriculum classes and subjects.', err);
-      if (active) setCatalogError('Could not load classes and subjects. Check your connection and try again.');
+    }).catch((bootstrapError) => {
+      console.error('Could not load curriculum bootstrap.', bootstrapError);
+      fetchCurriculumCatalog().then((data) => {
+        if (active) {
+          setCatalog(data);
+          setCatalogError('');
+        }
+      }).catch((catalogError) => {
+        console.error('Could not load curriculum classes and subjects.', catalogError);
+        if (active) setCatalogError('Could not load classes and subjects. Check your connection and try again.');
+      });
     });
     return () => { active = false; };
   }, [catalogAttempt]);
@@ -861,7 +871,14 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   useEffect(() => {
     if (!mode || !level || !subject) return undefined;
     let active = true;
-    fetchCurriculumTree({ level, subject }).then((data) => {
+    const loadTree = async () => {
+      const navigation = await fetchNavigationTree({ level, subject });
+      if (navigation) return navigation;
+      await fetchCurriculumBootstrap().catch(() => undefined);
+      return await fetchNavigationTree({ level, subject })
+        || await fetchCurriculumTree({ level, subject });
+    };
+    loadTree().then((data) => {
       if (active) {
         setTree(data);
         setTreeContext({ subject, level });
@@ -1320,6 +1337,16 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
       const saved = await saveQuestionHistoryBatch(result);
       setBatch(saved);
       setStorageError('');
+      const { session: learnSession, activeViewMode } = useLearnAuthStore.getState();
+      if (canSyncLearnArtifact(learnSession, activeViewMode, 'teacher_resource')) {
+        upsertLearnArtifact({
+          kind: 'teacher_resource',
+          externalId: saved.history_id,
+          payload: saved,
+        }).catch((syncError) => {
+          console.warn('Teacher question set could not sync to Learn.', syncError);
+        });
+      }
       try {
         window.localStorage.setItem(ACTIVE_BATCH_KEY, saved.history_id);
       } catch (err) {

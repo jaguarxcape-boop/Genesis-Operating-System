@@ -2,7 +2,7 @@ import React from 'react';
 import { cn } from '../../lib/utils';
 
 export const Table = React.forwardRef(({ className, ...props }, ref) => (
-  <div className="relative w-full overflow-x-auto rounded-[var(--radius-lg)] border border-border-subtle bg-surface">
+  <div className="gn-glass-panel relative w-full overflow-x-auto">
     <table
       ref={ref}
       className={cn('w-full caption-bottom text-left text-sm text-fg-secondary', className)}
@@ -15,7 +15,7 @@ Table.displayName = 'Table';
 export const TableHeader = React.forwardRef(({ className, ...props }, ref) => (
   <thead
     ref={ref}
-    className={cn('border-b border-border-subtle bg-surface-sunken/70 text-xs font-semibold uppercase tracking-wider text-fg-muted', className)}
+    className={cn('border-b border-[var(--gn-glass-border)] bg-[var(--gn-surface-recessed)] text-xs font-semibold uppercase tracking-wider text-fg-muted', className)}
     {...props}
   />
 ));

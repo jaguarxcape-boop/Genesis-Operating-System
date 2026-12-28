@@ -16,7 +16,7 @@ Depth requirements:
 - Include 4 to 6+ concrete, fully worked or step-by-step examples (showing the situation, reasoning, steps, and conclusion).
 - Include one practical, no-special-equipment activity or demonstration idea.
 - Write a rich 8 to 10+ sentence summary synthesizing the core ideas, relationships, and applications.
-- Include 6 to 10+ multi-level review questions (recall, explanation, comparison, worked application, and transfer), each paired with a concise answer or key point (e.g., "Question text (Answer: ...)").
+- Do NOT generate review_questions or short quizzes yet; set "review_questions": [] (the teacher can generate a quiz after finalizing the notes).
 
 Return ONLY a valid JSON object matching this schema:
 {
@@ -55,12 +55,6 @@ Return ONLY a valid JSON object matching this schema:
     ],
     "activity": "one concise practical or reflection activity needing no special equipment",
     "summary": "8-10 sentence synthesis of the main ideas, relationships, distinctions, and applications",
-    "review_questions": [
-      "Recall question checking an essential fact or definition (Answer: concise key point)",
-      "Explanation question checking understanding of a mechanism or relationship (Answer: concise explanation)",
-      "Comparison question addressing a common misconception (Answer: key distinction)",
-      "Worked application or problem-solving question (Answer: step-by-step result)",
-      "Transfer question applying the concept to a real-world situation (Answer: expected reasoning)"
-    ]
+    "review_questions": []
   }
 }

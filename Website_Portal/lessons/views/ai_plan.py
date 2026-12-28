@@ -69,7 +69,7 @@ def _ghanaian_language_ai_call_kwargs(subject_name):
     return {
         'provider_override': AIService.PROVIDER_OPENROUTER,
         'model_overrides': {
-            'openrouter': 'google/gemini-3.1-flash-lite',
+            'openrouter': config['ghanaian_language_openrouter_models'],
         },
     }
 
@@ -216,12 +216,22 @@ class AILessonPlanView(WeeklyPlanMixin, PlanGuardsMixin, DeterministicPlanMixin,
         subject_name = str(request.data.get('subject') or '').strip()
         level_name = str(request.data.get('level') or '').strip()
         language_variant = str(request.data.get('language_variant') or '').strip()
+        raw_indicator_id = request.data.get('indicator_id')
+        indicator_id = None
+        if raw_indicator_id is not None and str(raw_indicator_id).strip() != '':
+            try:
+                indicator_id = int(str(raw_indicator_id).strip())
+            except (TypeError, ValueError):
+                return Response(
+                    {"error": "Invalid 'indicator_id'; must be an integer."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
 
         # NaCCA indicator codes (e.g. B5.1.1.1.1) are reused across subjects at
         # the same level. Without subject+level the query is ambiguous and
         # .first() silently returns whichever row was seeded first — potentially
         # the wrong subject entirely.
-        if not subject_name or not level_name:
+        if indicator_id is None and (not subject_name or not level_name):
             logger.warning(
                 "subject and/or level not supplied for indicator %s; the "
                 "indicator code is shared across subjects and the result may "
@@ -239,10 +249,12 @@ class AILessonPlanView(WeeklyPlanMixin, PlanGuardsMixin, DeterministicPlanMixin,
             qs = qs.filter(content_standard__sub_strand__strand__subject__name__iexact=subject_name)
         if level_name:
             qs = qs.filter(content_standard__sub_strand__strand__level__name__iexact=level_name)
+        if indicator_id is not None:
+            qs = qs.filter(pk=indicator_id)
 
         # Guard against ambiguity: if the query still matches more than one
-        # indicator (e.g. subject was missing and the code exists in both
-        # Science and Mathematics), refuse rather than guess.
+        # indicator (e.g. subject was missing or SHS reuses the same code across
+        # multiple content standards within one subject+level), refuse rather than guess.
         match_count = qs.count()
         if match_count > 1:
             matched_subjects = list(
@@ -250,6 +262,24 @@ class AILessonPlanView(WeeklyPlanMixin, PlanGuardsMixin, DeterministicPlanMixin,
                     'content_standard__sub_strand__strand__subject__name', flat=True
                 ).distinct()
             )
+            if len(matched_subjects) == 1:
+                only_subject = matched_subjects[0]
+                logger.error(
+                    "Ambiguous indicator code %s matched %d rows inside subject %s (%s). "
+                    "Refusing to guess — the client must send 'indicator_id'.",
+                    indicator_code, match_count, only_subject, level_name or 'unspecified level',
+                )
+                return Response(
+                    {
+                        "error": (
+                            f"Indicator code '{indicator_code}' appears in {match_count} different "
+                            f"strands or content standards in {only_subject}"
+                            f"{f' ({level_name})' if level_name else ''}. "
+                            f"Please include 'indicator_id' to select the exact indicator."
+                        ),
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
             logger.error(
                 "Ambiguous indicator code %s matched %d rows across subjects %s. "
                 "Refusing to guess — the client must send 'subject' and 'level'.",
@@ -1117,6 +1147,12 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
             metadata = parsed_plan.setdefault('curriculum_metadata', {})
             if isinstance(metadata, dict):
                 metadata['approved_performance_indicators'] = approved_performance_indicators
+
+        if doc_type == GeneratedLessonPlan.DOC_TYPE_LEARNER_NOTES and isinstance(parsed_plan.get('study_notes'), dict):
+            parsed_plan['study_notes']['review_questions'] = []
+            structured = parsed_plan['study_notes'].get('structured_blocks')
+            if isinstance(structured, dict) and 'self_test' in structured:
+                structured['self_test'] = []
 
         # The board note is a structured document, whatever the model returned:
         # a structured response is validated, a legacy markdown string is parsed

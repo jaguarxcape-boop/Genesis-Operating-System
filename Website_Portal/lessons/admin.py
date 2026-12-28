@@ -15,6 +15,21 @@ from .models import (
     PublicPlanFeedback,
     PublicPlanGeneration,
 )
+from .curriculum_cache import bump_curriculum_version
+
+
+class CurriculumAdminMixin:
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        bump_curriculum_version()
+
+    def delete_model(self, request, obj):
+        super().delete_model(request, obj)
+        bump_curriculum_version()
+
+    def delete_queryset(self, request, queryset):
+        super().delete_queryset(request, queryset)
+        bump_curriculum_version()
 
 
 def safe_register(model, admin_class):
@@ -23,21 +38,21 @@ def safe_register(model, admin_class):
     admin.site.register(model, admin_class)
 
 
-class CurriculumSubjectAdmin(admin.ModelAdmin):
+class CurriculumSubjectAdmin(CurriculumAdminMixin, admin.ModelAdmin):
     list_display = ('name', 'code', 'country', 'framework')
     search_fields = ('name', 'code')
 
 safe_register(CurriculumSubject, CurriculumSubjectAdmin)
 
 
-class CurriculumLevelAdmin(admin.ModelAdmin):
+class CurriculumLevelAdmin(CurriculumAdminMixin, admin.ModelAdmin):
     list_display = ('name', 'code')
     search_fields = ('name', 'code')
 
 safe_register(CurriculumLevel, CurriculumLevelAdmin)
 
 
-class CurriculumStrandAdmin(admin.ModelAdmin):
+class CurriculumStrandAdmin(CurriculumAdminMixin, admin.ModelAdmin):
     list_display = ('code', 'name', 'subject', 'level')
     list_filter = ('subject', 'level')
     search_fields = ('code', 'name')
@@ -45,7 +60,7 @@ class CurriculumStrandAdmin(admin.ModelAdmin):
 safe_register(CurriculumStrand, CurriculumStrandAdmin)
 
 
-class CurriculumSubStrandAdmin(admin.ModelAdmin):
+class CurriculumSubStrandAdmin(CurriculumAdminMixin, admin.ModelAdmin):
     list_display = ('code', 'name', 'strand')
     list_filter = ('strand__subject', 'strand__level')
     search_fields = ('code', 'name')
@@ -53,7 +68,7 @@ class CurriculumSubStrandAdmin(admin.ModelAdmin):
 safe_register(CurriculumSubStrand, CurriculumSubStrandAdmin)
 
 
-class CurriculumContentStandardAdmin(admin.ModelAdmin):
+class CurriculumContentStandardAdmin(CurriculumAdminMixin, admin.ModelAdmin):
     list_display = ('code', 'description_preview', 'sub_strand')
     search_fields = ('code', 'description')
 
@@ -64,7 +79,7 @@ class CurriculumContentStandardAdmin(admin.ModelAdmin):
 safe_register(CurriculumContentStandard, CurriculumContentStandardAdmin)
 
 
-class CurriculumIndicatorAdmin(admin.ModelAdmin):
+class CurriculumIndicatorAdmin(CurriculumAdminMixin, admin.ModelAdmin):
     list_display = ('code', 'description_preview', 'content_standard', 'needs_diagram')
     list_filter = ('needs_diagram',)
     search_fields = ('code', 'description')

@@ -117,8 +117,10 @@ class ProviderOrderTests(SimpleTestCase):
 
 class _FailoverTestBase(SimpleTestCase):
 	def setUp(self):
+		AIService._clear_openrouter_model_cooldowns()
 		patch.object(AIService, 'get_provider_config', return_value=_both_providers_configured()).start()
 		self.addCleanup(patch.stopall)
+		self.addCleanup(AIService._clear_openrouter_model_cooldowns)
 		self.calls = []
 
 	def _fake_post(self, nvidia_status, nvidia_text='', nvidia_payload=None,
@@ -260,6 +262,10 @@ class TextFailoverTests(_FailoverTestBase):
 
 
 class OpenRouterModelFallbackTests(SimpleTestCase):
+	def setUp(self):
+		AIService._clear_openrouter_model_cooldowns()
+		self.addCleanup(AIService._clear_openrouter_model_cooldowns)
+
 	def test_json_parser_removes_em_dashes_recursively(self):
 		parsed = AIService._parse_json(
 			'{"title":"Plants — growth","nested":{"items":["Light — energy"]},"count":1}'
@@ -268,24 +274,37 @@ class OpenRouterModelFallbackTests(SimpleTestCase):
 		self.assertEqual(parsed['title'], 'Plants - growth')
 		self.assertEqual(parsed['nested']['items'], ['Light - energy'])
 
+	def test_config_defaults_to_cheapest_gemini_then_openai_then_deepseek(self):
+		with patch.dict(os.environ, {
+			'OPENROUTER_MODEL': '',
+			'OPENROUTER_MODELS': '',
+		}, clear=False):
+			config = AIService.get_provider_config()
+
+		self.assertEqual(config['openrouter_models'], [
+			'google/gemini-2.5-flash-lite',
+			'openai/gpt-oss-120b',
+			'deepseek/deepseek-v3.2',
+		])
+
 	def test_config_reads_ordered_model_list(self):
 		with patch.dict(os.environ, {
-			'OPENROUTER_MODEL': 'qwen/qwen3-235b-a22b-2507',
+			'OPENROUTER_MODEL': 'google/gemini-2.5-flash-lite',
 			'OPENROUTER_MODELS': (
-				'qwen/qwen3-235b-a22b-2507,'
-				'deepseek/deepseek-v3.2,'
-				'google/gemini-2.5-flash'
+				'google/gemini-2.5-flash-lite,'
+				'openai/gpt-oss-120b,'
+				'deepseek/deepseek-v3.2'
 			),
 		}, clear=False):
 			config = AIService.get_provider_config()
 
 		self.assertEqual(config['openrouter_models'], [
-			'qwen/qwen3-235b-a22b-2507',
+			'google/gemini-2.5-flash-lite',
+			'openai/gpt-oss-120b',
 			'deepseek/deepseek-v3.2',
-			'google/gemini-2.5-flash',
 		])
 
-	def test_rate_limited_primary_model_moves_to_next_openrouter_model(self):
+	def test_rate_limited_primary_model_moves_immediately_to_next_openrouter_model(self):
 		models = ['first/model', 'fallback/model']
 		attempted_models = []
 
@@ -305,11 +324,136 @@ class OpenRouterModelFallbackTests(SimpleTestCase):
 				prompt='p',
 				system_prompt='s',
 				temperature=0.2,
+				max_tokens=1024,
 			)
 
-		self.assertEqual(attempted_models[:3], ['first/model'] * 3)
-		self.assertIn('fallback/model', attempted_models)
+		self.assertEqual(attempted_models, ['first/model', 'fallback/model'])
 		self.assertIn('"ok": true', content)
+
+	def test_max_tokens_is_forwarded_when_provided(self):
+		with patch('portal.services.ai_service.requests.post') as post:
+			post.return_value = _FakeResponse(200, payload={'choices': [{'message': {'content': '{"ok": true}'}}]})
+			AIService._openrouter_request(
+				api_key='test-key',
+				model='google/gemini-2.5-flash-lite',
+				models=['google/gemini-2.5-flash-lite'],
+				prompt='p',
+				system_prompt='s',
+				temperature=0.2,
+				max_tokens=4096,
+			)
+
+		self.assertEqual(post.call_args.kwargs['json']['max_tokens'], 4096)
+
+	def test_timeout_fails_over_to_next_openrouter_model(self):
+		import requests as _requests
+		models = ['slow/model', 'fast/model']
+		attempted_models = []
+
+		def fake_post(url, **kwargs):
+			model = kwargs['json']['model']
+			attempted_models.append(model)
+			if model == 'slow/model':
+				raise _requests.ReadTimeout('read timed out')
+			return _FakeResponse(200, payload={'choices': [{'message': {'content': '{"ok": true}'}}]})
+
+		with patch('portal.services.ai_service.requests.post', side_effect=fake_post):
+			content = AIService._openrouter_request(
+				api_key='test-key',
+				model=models[0],
+				models=models,
+				prompt='p',
+				system_prompt='s',
+				temperature=0.2,
+				deadline=time.monotonic() + 30.0,
+				require_json=True,
+			)
+
+		self.assertEqual(attempted_models, ['slow/model', 'fast/model'])
+		self.assertIn('"ok": true', content)
+
+	def test_invalid_json_fails_over_to_next_openrouter_model(self):
+		models = ['bad-json/model', 'good-json/model']
+		attempted_models = []
+
+		def fake_post(url, **kwargs):
+			model = kwargs['json']['model']
+			attempted_models.append(model)
+			if model == 'bad-json/model':
+				return _FakeResponse(200, payload={'choices': [{'message': {'content': 'not json at all'}}]})
+			return _FakeResponse(200, payload={'choices': [{'message': {'content': '{"ok": true}'}}]})
+
+		with patch('portal.services.ai_service.requests.post', side_effect=fake_post):
+			content = AIService._openrouter_request(
+				api_key='test-key',
+				model=models[0],
+				models=models,
+				prompt='p',
+				system_prompt='s',
+				temperature=0.2,
+				require_json=True,
+			)
+
+		self.assertEqual(attempted_models, ['bad-json/model', 'good-json/model'])
+		self.assertIn('"ok": true', content)
+
+	def test_per_model_budget_slicing_leaves_time_for_fallbacks(self):
+		models = ['first/model', 'second/model']
+		timeouts = []
+
+		def fake_post(url, **kwargs):
+			timeouts.append((kwargs['json']['model'], kwargs['timeout']))
+			return _FakeResponse(503, text='upstream error')
+
+		with patch('portal.services.ai_service.requests.post', side_effect=fake_post):
+			with self.assertRaises(AIProviderPermanentError):
+				AIService._openrouter_request(
+					api_key='test-key',
+					model=models[0],
+					models=models,
+					prompt='p',
+					system_prompt='s',
+					temperature=0.2,
+					deadline=time.monotonic() + 30.0,
+				)
+
+		self.assertEqual([m for m, _ in timeouts], ['first/model', 'second/model'])
+		# First model gets ~55% of 30s (~16.5s), leaving time for second model.
+		self.assertLess(timeouts[0][1], 20.0)
+		self.assertGreater(timeouts[1][1], 10.0)
+
+	def test_retired_model_cooldown_skips_bad_model_and_falls_back_when_all_cooled(self):
+		models = ['retired/model', 'healthy/model']
+		calls = []
+
+		def fake_post(url, **kwargs):
+			model = kwargs['json']['model']
+			calls.append(model)
+			if model == 'retired/model':
+				return _FakeResponse(404, text='no longer available')
+			return _FakeResponse(200, payload={'choices': [{'message': {'content': '{"ok": true}'}}]})
+
+		with patch('portal.services.ai_service.requests.post', side_effect=fake_post):
+			AIService._openrouter_request(
+				api_key='test-key', model=models[0], models=models,
+				prompt='p', system_prompt='s', temperature=0.2,
+			)
+			# Second call should try healthy/model first, skipping retired/model.
+			calls.clear()
+			AIService._openrouter_request(
+				api_key='test-key', model=models[0], models=models,
+				prompt='p', system_prompt='s', temperature=0.2,
+			)
+			self.assertEqual(calls, ['healthy/model'])
+
+			# If ALL models are cooled, we still attempt them instead of deadlocking.
+			AIService._mark_model_cooldown('healthy/model', 60.0)
+			calls.clear()
+			AIService._openrouter_request(
+				api_key='test-key', model=models[0], models=models,
+				prompt='p', system_prompt='s', temperature=0.2,
+			)
+			self.assertEqual(calls, ['retired/model', 'healthy/model'])
 
 
 class RetryPolicyTests(SimpleTestCase):
@@ -350,35 +494,42 @@ class RetryPolicyTests(SimpleTestCase):
 
 class VisionRoutingTests(SimpleTestCase):
 	def setUp(self):
-		patch.object(AIService, 'get_provider_config', return_value=_both_providers_configured()).start()
+		AIService._clear_openrouter_model_cooldowns()
+		config = _both_providers_configured()
+		config['openrouter_api_key'] = 'openrouter-test-key'
+		config['gemini_api_key'] = ''
+		patch.object(AIService, 'get_provider_config', return_value=config).start()
 		self.addCleanup(patch.stopall)
+		self.addCleanup(AIService._clear_openrouter_model_cooldowns)
 
-	def test_vision_is_routed_to_gemini_and_never_nvidia(self):
+	def test_vision_is_routed_to_openrouter_and_never_direct_gemini(self):
 		with patch('portal.services.ai_service.requests.post') as post:
-			post.return_value = _FakeResponse(200, payload=_gemini_payload('[{"score": 5}]'))
+			post.return_value = _FakeResponse(200, payload=_groq_payload('[{"score": 5}]'))
 			rows, error, provider = AIService.extract_vision_json('b64data', 'image/png', 'extract marks')
 
 		self.assertIsNone(error)
-		self.assertEqual(provider, 'gemini')
+		self.assertEqual(provider, AIService.PROVIDER_OPENROUTER)
 		self.assertEqual(rows, [{'score': 5}])
+		self.assertEqual(post.call_args.args[0], AIService.OPENROUTER_URL)
 		for call in post.call_args_list:
+			self.assertNotIn('generativelanguage.googleapis.com', call.args[0])
 			self.assertNotIn('integrate.api.nvidia.com', call.args[0])
 
-	def test_vision_sends_the_image_as_inline_data(self):
+	def test_vision_sends_the_image_as_data_url(self):
 		with patch('portal.services.ai_service.requests.post') as post:
-			post.return_value = _FakeResponse(200, payload=_gemini_payload('[]'))
+			post.return_value = _FakeResponse(200, payload=_groq_payload('[]'))
 			AIService.extract_vision_json('b64data', 'image/png', 'extract marks')
 
 		body = post.call_args.kwargs['json']
-		inline = body['contents'][0]['parts'][1]['inline_data']
-		self.assertEqual(inline['mime_type'], 'image/png')
-		self.assertEqual(inline['data'], 'b64data')
+		image_url = body['messages'][0]['content'][1]['image_url']['url']
+		self.assertEqual(image_url, 'data:image/png;base64,b64data')
 
-	def test_a_missing_gemini_key_is_a_hard_error_not_a_downgrade(self):
-		"""Vision is pinned to Gemini, so an unconfigured key must fail loudly."""
+	def test_a_missing_openrouter_key_is_a_hard_error_not_a_downgrade(self):
+		"""Vision uses OpenRouter only, so an unconfigured key must fail loudly."""
 		stubbed = {
 			'ai_provider': 'auto',
-			'gemini_api_key': '',
+			'openrouter_api_key': '',
+			'gemini_api_key': 'gemini-test-key',
 			'gemini_model': '',
 			'nvidia_api_key': 'nvidia-test-key',
 			'nvidia_model': 'nvidia/test-model',
@@ -391,17 +542,19 @@ class VisionRoutingTests(SimpleTestCase):
 			rows, error, provider = AIService.extract_vision_json('b64data', 'image/png', 'extract marks')
 
 		self.assertIsNone(provider)
-		self.assertIn('GEMINI_API_KEY', error)
+		self.assertIn('OPENROUTER_API_KEY', error)
 		post.assert_not_called()
 
 
 class LessonSourceImageRoutingTests(SimpleTestCase):
 	def setUp(self):
+		AIService._clear_openrouter_model_cooldowns()
 		config = _both_providers_configured()
 		config['openrouter_api_key'] = 'openrouter-test-key'
 		config['gemini_api_key'] = ''
 		patch.object(AIService, 'get_provider_config', return_value=config).start()
 		self.addCleanup(patch.stopall)
+		self.addCleanup(AIService._clear_openrouter_model_cooldowns)
 
 	def test_lesson_images_use_the_pinned_gemini_model_through_openrouter(self):
 		with patch('portal.services.ai_service.requests.post') as post:
@@ -515,9 +668,14 @@ class GenerationBudgetTests(SimpleTestCase):
 
 
 class GroundedVerificationTests(SimpleTestCase):
-	def test_requires_gemini_api_key_without_falling_back(self):
+	def setUp(self):
+		AIService._clear_openrouter_model_cooldowns()
+		self.addCleanup(AIService._clear_openrouter_model_cooldowns)
+
+	def test_requires_openrouter_api_key_without_falling_back(self):
 		config = _both_providers_configured()
-		config['gemini_api_key'] = ''
+		config['openrouter_api_key'] = ''
+		config['gemini_api_key'] = 'gemini-test-key'
 
 		with patch.object(AIService, 'get_provider_config', return_value=config), \
 			patch('portal.services.ai_service.requests.post') as post:
@@ -527,28 +685,48 @@ class GroundedVerificationTests(SimpleTestCase):
 		self.assertEqual(sources, [])
 		self.assertEqual(supports, [])
 		self.assertIsNone(provider)
-		self.assertIn('GEMINI_API_KEY', error)
+		self.assertIn('OPENROUTER_API_KEY', error)
 		post.assert_not_called()
 
-	def test_uses_google_search_tool_and_extracts_valid_http_sources(self):
+	def test_uses_openrouter_web_plugin_and_extracts_valid_http_sources(self):
 		config = _both_providers_configured()
-		config['gemini_model'] = ''
+		config['openrouter_api_key'] = 'openrouter-test-key'
 
-		gemini_raw = {
-			'candidates': [{
-				'content': {
-					'parts': [{
-						'text': '{"verdict":"learner_correct","confidence":"high","summary":"Ok","evidence":[]}'
-					}]
-				},
-				'groundingMetadata': {
-					'groundingChunks': [
-						{'web': {'uri': 'https://climate.nasa.gov/air', 'title': 'NASA Air'}},
-						{'web': {'uri': 'javascript:alert(1)', 'title': 'Bad'}},
-						{'web': {'uri': 'https://vertexaisearch.cloud.google.com/grounding-api-redirect/abc', 'title': 'britannica.com'}},
-					],
-					'groundingSupports': [
-						{'segment': {'text': 'Nitrogen is 78%.'}, 'groundingChunkIndices': [0, 1, 2]},
+		openrouter_raw = {
+			'choices': [{
+				'message': {
+					'content': '{"verdict":"learner_correct","confidence":"high","summary":"Ok","evidence":[]}',
+					'annotations': [
+						{
+							'type': 'url_citation',
+							'url_citation': {
+								'url': 'https://climate.nasa.gov/air',
+								'title': 'NASA Air',
+								'content': 'Nitrogen is 78%.',
+							},
+						},
+						{
+							'type': 'url_citation',
+							'url_citation': {
+								'url': 'javascript:alert(1)',
+								'title': 'Bad',
+							},
+						},
+						{
+							'type': 'url_citation',
+							'url_citation': {
+								'url': 'https://climate.nasa.gov/air',
+								'title': 'Duplicate NASA Air',
+							},
+						},
+						{
+							'type': 'url_citation',
+							'url_citation': {
+								'url': 'https://www.britannica.com/science/atmosphere',
+								'title': 'Britannica',
+								'content': 'Earth atmosphere overview.',
+							},
+						},
 					],
 				},
 			}]
@@ -556,22 +734,23 @@ class GroundedVerificationTests(SimpleTestCase):
 
 		with patch.object(AIService, 'get_provider_config', return_value=config), \
 			patch('portal.services.ai_service.requests.post') as post:
-			post.return_value = _FakeResponse(200, payload=gemini_raw)
+			post.return_value = _FakeResponse(200, payload=openrouter_raw)
 			parsed, sources, supports, error, provider = AIService.generate_grounded_json('p', 's')
 
 		self.assertIsNone(error)
-		self.assertEqual(provider, 'gemini')
+		self.assertEqual(provider, AIService.PROVIDER_OPENROUTER)
 		self.assertEqual(parsed['verdict'], 'learner_correct')
 		self.assertEqual(len(sources), 2)
 		self.assertEqual(sources[0]['domain'], 'climate.nasa.gov')
 		self.assertEqual(sources[1]['domain'], 'britannica.com')
-		self.assertEqual(supports[0]['source_ids'], [0, 1])
+		self.assertEqual(supports[0]['source_ids'], [0])
+		self.assertEqual(supports[1]['source_ids'], [1])
 
 		sent_url = post.call_args.args[0]
 		sent_payload = post.call_args.kwargs['json']
-		self.assertIn(AIService.DEFAULT_GEMINI_GROUNDED_MODEL, sent_url)
-		self.assertEqual(sent_payload['tools'], [{'google_search': {}}])
-		self.assertNotIn('responseMimeType', sent_payload['generationConfig'])
+		self.assertEqual(sent_url, AIService.OPENROUTER_URL)
+		self.assertEqual(sent_payload['model'], config['openrouter_grounded_models'][0])
+		self.assertEqual(sent_payload['plugins'], [{'id': 'web', 'max_results': 5}])
 
 
 class GhanaianLanguageRoutingTests(SimpleTestCase):

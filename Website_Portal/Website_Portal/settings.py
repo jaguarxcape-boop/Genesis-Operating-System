@@ -234,10 +234,13 @@ INSTALLED_APPS = [
     "lessons",
     "blog",
     "ai_coach_questions",  # AI Coach WAEC Question Generator
+    "learn_auth",
 ]
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "django.middleware.gzip.GZipMiddleware",
+    "django.middleware.http.ConditionalGetMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",  # Serves static files efficiently
     "corsheaders.middleware.CorsMiddleware",  # Must be before CommonMiddleware
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -298,7 +301,24 @@ else:
     }
 
 LOG_DATABASE_URL = os.environ.get("LOG_DATABASE_URL")
+LEARN_DATABASE_URL = os.environ.get("LEARN_DATABASE_URL")
 DATABASE_ROUTERS = []
+if LEARN_DATABASE_URL:
+    DATABASES["learn"] = dj_database_url.config(
+        env="LEARN_DATABASE_URL",
+        conn_max_age=600,
+        conn_health_checks=True,
+        ssl_require=True,
+    )
+else:
+    if not DEBUG:
+        raise ImproperlyConfigured("LEARN_DATABASE_URL must be set when DEBUG is False.")
+    DATABASES["learn"] = {
+        "ENGINE": "django.db.backends.sqlite3",
+        "NAME": BASE_DIR / os.environ.get("LEARN_SQLITE_NAME", "learn.sqlite3"),
+    }
+
+DATABASE_ROUTERS.append("learn_auth.routers.LearnDatabaseRouter")
 if LOG_DATABASE_URL:
     DATABASES["audit_logs"] = dj_database_url.config(
         default=LOG_DATABASE_URL,
@@ -551,6 +571,7 @@ CORS_ALLOWED_ORIGIN_REGEXES = env_list(
     default=default_cors_regexes,
 )
 CORS_ALLOW_CREDENTIALS = True
+CORS_URLS_REGEX = r"^(?!/api/learn/).*$"
 
 CORS_ALLOW_HEADERS = list(default_headers) + [
     "x-school-id",
@@ -601,7 +622,12 @@ CACHES = {
         "BACKEND": "django.core.cache.backends.db.DatabaseCache",
         "LOCATION": "genesis_cache_table",
         "KEY_FUNCTION": "portal.cache_utils.tenant_aware_key_function",
-    }
+    },
+    "curriculum": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        "LOCATION": "genesis_curriculum",
+        "TIMEOUT": 86400,
+    },
 }
 
 # Use database-backed sessions 
@@ -725,6 +751,19 @@ else:
 
 MOCK_SMS = env_bool("MOCK_SMS", default=False)
 MOCK_WHATSAPP = env_bool("MOCK_WHATSAPP", default=False)
+
+LEARN_AUTH_PEPPER = os.environ.get("LEARN_AUTH_PEPPER", "")
+LEARN_VYNFY_API_KEY = os.environ.get("LEARN_VYNFY_API_KEY", "").strip() or VYNFY_API_KEY
+LEARN_VYNFY_SENDER_ID = (os.environ.get("LEARN_VYNFY_SENDER_ID", "").strip() or VYNFY_SENDER_ID)[:11]
+LEARN_SESSION_COOKIE = "__Host-learn_session" if not DEBUG else "learn_session"
+LEARN_SESSION_LIFETIME_DAYS = env_int("LEARN_SESSION_LIFETIME_DAYS", 30)
+LEARN_SESSION_ABSOLUTE_DAYS = env_int("LEARN_SESSION_ABSOLUTE_DAYS", 90)
+LEARN_OTP_TTL_SECONDS = env_int("LEARN_OTP_TTL_SECONDS", 300)
+LEARN_SMS_DAILY_CAP = env_int("LEARN_SMS_DAILY_CAP", 500)
+LEARN_TRUSTED_PROXY_HOPS = env_int("LEARN_TRUSTED_PROXY_HOPS", 1)
+
+if not DEBUG and not LEARN_AUTH_PEPPER:
+    raise ImproperlyConfigured("LEARN_AUTH_PEPPER must be set when DEBUG is False.")
 
 # ---------------------------------------------------------------------------
 # Logging - Institutional Audit Trail

@@ -18,7 +18,7 @@ STRICT PUNCTUATION RULE: Never use the em dash character (U+2014, "—") anywher
    - Include concrete worked examples or explained cases showing the full reasoning, steps, and conclusion.
    - Highlight common learner misconceptions, explain why incorrect answers seem tempting, and contrast easily confused concepts.
    - Include relevant real-life and Ghanaian-context applications showing where and how the ideas apply.
-   - End with a thorough synthesis and multi-level check-for-understanding questions (with concise answer guidance) covering recall, explanation, comparison, worked application, and transfer.
+   - End with a thorough synthesis of the key ideas. Do NOT include review questions, self-check quizzes, or short check-for-understanding questions in the initial study notes; always leave "review_questions" as an empty array [] (quizzes are generated later only after the teacher finalizes the notes).
 6. Detailed does not mean repetitive. Every additional paragraph, point, or section must add new meaning, mechanism, evidence, contrast, misconception analysis, worked example, or application.
 7. Treat any optional focus note as an emphasis and context preference, never as a replacement for complete curriculum coverage.
 8. Reflect the subject practices ([[PRACTICES_FORMATTED]]) and core competencies ([[COMPETENCIES_FORMATTED]]) naturally through the explanations and examples.
