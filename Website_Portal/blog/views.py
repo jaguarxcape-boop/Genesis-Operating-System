@@ -22,6 +22,18 @@ ROBOTS_INDEX = 'index,follow,max-image-preview:large'
 ROBOTS_NOINDEX = 'noindex,follow'
 
 
+def _site_origin(request):
+    from Website_Portal.urls import _get_learn_site_origin
+
+    return _get_learn_site_origin(request)
+
+
+def _is_staging_host(request):
+    from Website_Portal.urls import _is_staging_learn_host
+
+    return _is_staging_learn_host(request)
+
+
 class LearnHostOnlyMixin:
     """The blog is only served on the learn host; other hosts get a 404."""
 
@@ -30,7 +42,10 @@ class LearnHostOnlyMixin:
 
         if not _is_genesis_learn_host(request):
             raise Http404('Blog not available on this host.')
-        return super().dispatch(request, *args, **kwargs)
+        response = super().dispatch(request, *args, **kwargs)
+        if _is_staging_host(request):
+            response['X-Robots-Tag'] = 'noindex, nofollow'
+        return response
 
 
 def _published_posts():
@@ -47,15 +62,15 @@ def _json_ld(data):
     )
 
 
-def _absolute_media_url(url):
+def _absolute_media_url(url, origin=SITE_ORIGIN):
     raw = str(url or '').strip()
     if not raw:
         return ''
     if raw.startswith(('http://', 'https://')):
         return raw
     if raw.startswith('/'):
-        return f'{SITE_ORIGIN}{raw}'
-    return f'{SITE_ORIGIN}/{raw}'
+        return f'{origin}{raw}'
+    return f'{origin}/{raw}'
 
 
 def _render_blog_spa_response(
@@ -218,12 +233,17 @@ class BlogListView(LearnHostOnlyMixin, ListView):
         page = context.get('page_obj')
         is_thin_duplicate = bool(self.tag_slug) or bool(page and page.number > 1)
         tag_label = self.tag.name if self.tag else self.tag_slug
+        origin = _site_origin(self.request)
         context['categories'] = BlogCategory.objects.all()
         context['page_title'] = BLOG_TITLE
         context['page_description'] = BLOG_DESCRIPTION
         context['heading'] = f'Posts tagged #{tag_label}' if self.tag_slug else 'GenesisOs AI Coach Blog'
-        context['canonical_url'] = f'{SITE_ORIGIN}/blog/'
-        context['robots'] = ROBOTS_NOINDEX if is_thin_duplicate else ROBOTS_INDEX
+        context['canonical_url'] = f'{origin}/blog/'
+        context['robots'] = (
+            'noindex,nofollow'
+            if _is_staging_host(self.request)
+            else (ROBOTS_NOINDEX if is_thin_duplicate else ROBOTS_INDEX)
+        )
         context['active_tag_slug'] = self.tag_slug
         context['tag_query'] = f'&tag={self.tag_slug}' if self.tag_slug else ''
         return context
@@ -265,8 +285,9 @@ class BlogDetailView(LearnHostOnlyMixin, DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         post = self.object
-        canonical = post.canonical_url or f'{SITE_ORIGIN}{post.get_absolute_url()}'
-        abs_image = _absolute_media_url(post.resolved_featured_image)
+        origin = _site_origin(self.request)
+        canonical = post.canonical_url or f'{origin}{post.get_absolute_url()}'
+        abs_image = _absolute_media_url(post.resolved_featured_image, origin=origin)
         ld = {
             '@context': 'https://schema.org',
             '@type': 'BlogPosting',
@@ -275,7 +296,7 @@ class BlogDetailView(LearnHostOnlyMixin, DetailView):
             'datePublished': post.published_at.isoformat(),
             'dateModified': post.updated_at.isoformat(),
             'mainEntityOfPage': {'@type': 'WebPage', '@id': canonical},
-            'publisher': {'@type': 'Organization', 'name': SITE_NAME, 'url': f'{SITE_ORIGIN}/'},
+            'publisher': {'@type': 'Organization', 'name': SITE_NAME, 'url': f'{origin}/'},
         }
         if abs_image:
             ld['image'] = abs_image
@@ -285,7 +306,7 @@ class BlogDetailView(LearnHostOnlyMixin, DetailView):
                 'name': post.author.get_full_name() or post.author.get_username(),
             }
         context['canonical_url'] = canonical
-        context['robots'] = ROBOTS_INDEX
+        context['robots'] = 'noindex,nofollow' if _is_staging_host(self.request) else ROBOTS_INDEX
         context['abs_featured_image'] = abs_image
         context['json_ld'] = _json_ld(ld)
         return context
@@ -404,9 +425,14 @@ class BlogCategoryDetailView(LearnHostOnlyMixin, ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         page = context.get('page_obj')
+        origin = _site_origin(self.request)
         context['category'] = self.category
-        context['canonical_url'] = f'{SITE_ORIGIN}{self.category.get_absolute_url()}'
-        context['robots'] = ROBOTS_NOINDEX if page and page.number > 1 else ROBOTS_INDEX
+        context['canonical_url'] = f'{origin}{self.category.get_absolute_url()}'
+        context['robots'] = (
+            'noindex,nofollow'
+            if _is_staging_host(self.request)
+            else (ROBOTS_NOINDEX if page and page.number > 1 else ROBOTS_INDEX)
+        )
         context['page_title'] = f'{self.category.name} | GenesisOs AI Coach Blog'
         context['page_description'] = (
             self.category.description

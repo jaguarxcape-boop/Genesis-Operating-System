@@ -16,7 +16,7 @@ import departmentsVideoMp4 from '../../assets/marketing/AD/motion ad/compressed/
 import departmentsVideoWebm from '../../assets/marketing/AD/motion ad/compressed/view_departments_big.webm';
 import teacherVideoMp4 from '../../assets/marketing/AD/motion ad/compressed/teacher_dashboard_big.mp4';
 import teacherVideoWebm from '../../assets/marketing/AD/motion ad/compressed/teacher_dashboard_big.webm';
-import { API_BASE_URL } from '../../api/config';
+import { API_BASE_URL, isStagingNoIndexHostname } from '../../api/config';
 import { usePremiumNotification } from '../../context/PremiumNotificationProvider';
 import { LandingPageContent, MarketingNav } from './LandingPageSections';
 import LandingZoomModals from './LandingZoomModals';
@@ -182,6 +182,7 @@ export default function LandingPage() {
       <Helmet>
         <title>Genesis OS — Agentic AI School Management for Ghana</title>
         <meta name="description" content="AI-powered school management for Ghanaian JHS, SHS, and Basic schools. Automate grading, report cards, promotions, and fee collection with Genesis OS." />
+        {isStagingNoIndexHostname() && <meta name="robots" content="noindex,nofollow" />}
         <link rel="canonical" href="https://genesisengine.org/" />
       </Helmet>
 

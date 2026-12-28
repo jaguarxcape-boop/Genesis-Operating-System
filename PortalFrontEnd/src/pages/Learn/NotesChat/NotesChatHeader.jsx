@@ -61,6 +61,7 @@ export default function NotesChatHeader({
   isBusy = false,
   isFinalized = false,
   hasContent = true,
+  chatEnabled = false,
   copiedKey = '',
   isLearnShell = false,
   onRefinePreset,
@@ -266,46 +267,50 @@ export default function NotesChatHeader({
 
               {hasContent && (
                 <>
-                  <div className="gptn-popover-divider" role="separator" />
-                  <div className="gptn-menu-section">
-                    <div className="gptn-popover-heading">Refine</div>
-                    {REFINE_PRESETS.map((preset) => (
-                      <button
-                        key={preset.id}
-                        type="button"
-                        role="menuitem"
-                        className="gptn-menu-item"
-                        disabled={isBusy}
-                        onClick={() => {
-                          onCloseActions?.();
-                          onRefinePreset?.(preset.instruction);
-                        }}
-                      >
-                        <Sparkles size={15} aria-hidden="true" />
-                        <span>{preset.label}</span>
-                      </button>
-                    ))}
-                    {isFinalized ? (
-                      <div className="gptn-menu-status">
-                        <CheckCircle2 size={15} aria-hidden="true" />
-                        <span>Finalized</span>
+                  {chatEnabled && (
+                    <>
+                      <div className="gptn-popover-divider" role="separator" />
+                      <div className="gptn-menu-section">
+                        <div className="gptn-popover-heading">Refine</div>
+                        {REFINE_PRESETS.map((preset) => (
+                          <button
+                            key={preset.id}
+                            type="button"
+                            role="menuitem"
+                            className="gptn-menu-item"
+                            disabled={isBusy}
+                            onClick={() => {
+                              onCloseActions?.();
+                              onRefinePreset?.(preset.instruction);
+                            }}
+                          >
+                            <Sparkles size={15} aria-hidden="true" />
+                            <span>{preset.label}</span>
+                          </button>
+                        ))}
+                        {isFinalized ? (
+                          <div className="gptn-menu-status">
+                            <CheckCircle2 size={15} aria-hidden="true" />
+                            <span>Finalized</span>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            role="menuitem"
+                            className="gptn-menu-item is-finalize"
+                            disabled={isBusy}
+                            onClick={() => {
+                              onCloseActions?.();
+                              onFinalize?.();
+                            }}
+                          >
+                            <CheckCircle2 size={15} aria-hidden="true" />
+                            <span>Finalize notes</span>
+                          </button>
+                        )}
                       </div>
-                    ) : (
-                      <button
-                        type="button"
-                        role="menuitem"
-                        className="gptn-menu-item is-finalize"
-                        disabled={isBusy}
-                        onClick={() => {
-                          onCloseActions?.();
-                          onFinalize?.();
-                        }}
-                      >
-                        <CheckCircle2 size={15} aria-hidden="true" />
-                        <span>Finalize notes</span>
-                      </button>
-                    )}
-                  </div>
+                    </>
+                  )}
 
                   <div className="gptn-popover-divider" role="separator" />
                   <div className="gptn-menu-section">

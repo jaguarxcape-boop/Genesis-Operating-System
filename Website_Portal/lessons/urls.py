@@ -8,6 +8,8 @@ from .views import (
     AILessonPlanView,
     PublicAILessonPlanView,
     PublicPlanFeedbackView,
+    StreamLearnerNotesView,
+    PublicStreamLearnerNotesView,
     GeneratedLessonPlanDetailView,
     GeneratedLessonPlanListView,
     CurriculumIndicatorDetailView,
@@ -39,6 +41,7 @@ urlpatterns = [
 
     # Public Unauthenticated AI Lesson Plan Generator (rate-limited, localStorage persisted)
     path('public/generate-plan/', PublicAILessonPlanView.as_view(), name='public_generate_plan'),
+    path('public/stream-notes/', PublicStreamLearnerNotesView.as_view(), name='public_stream_learner_notes'),
     path(
         'public/source-material/extract/',
         PublicLessonSourceMaterialExtractionView.as_view(),
@@ -50,6 +53,7 @@ urlpatterns = [
     path('ai-plan/', AILessonPlanView.as_view(), name='ai_lesson_plan'),
     path('generate-plan/', AILessonPlanView.as_view(), name='generate_plan'),
     path('generate-ai-plan/', AILessonPlanView.as_view(), name='generate_ai_lesson_plan'),
+    path('stream-notes/', StreamLearnerNotesView.as_view(), name='stream_learner_notes'),
     path(
         'source-material/extract/',
         LessonSourceMaterialExtractionView.as_view(),

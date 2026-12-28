@@ -210,6 +210,38 @@ class LearnAuthTests(TestCase):
         )
         self.assertEqual(evil_origin.status_code, 403)
 
+    @override_settings(
+        DEBUG=False,
+        SECURE_SSL_REDIRECT=False,
+        LEARN_HOSTS=["learn.genesisengine.org", "study.genesisengine.org"],
+    )
+    def test_cors_and_origin_allow_study_staging_host_in_production_mode(self):
+        allowed_preflight = self.client.options(
+            "/api/learn/auth/me/",
+            HTTP_ORIGIN="https://study.genesisengine.org",
+            HTTP_HOST="study.genesisengine.org",
+            HTTP_ACCESS_CONTROL_REQUEST_METHOD="GET",
+        )
+        self.assertEqual(
+            allowed_preflight.headers.get("Access-Control-Allow-Origin"),
+            "https://study.genesisengine.org",
+        )
+
+        allowed_csrf = self.client.get(
+            "/api/learn/auth/csrf/",
+            HTTP_ORIGIN="https://study.genesisengine.org",
+            HTTP_HOST="study.genesisengine.org",
+        )
+        self.assertEqual(allowed_csrf.status_code, 200)
+
+        untrusted_study = self.client.get(
+            "/api/learn/auth/csrf/",
+            HTTP_ORIGIN="https://study.evil.example",
+            HTTP_HOST="study.genesisengine.org",
+        )
+        self.assertEqual(untrusted_study.status_code, 403)
+        self.assertNotIn("Access-Control-Allow-Origin", untrusted_study.headers)
+
     def test_otp_lockout_after_five_failures_and_expiry(self):
         self._issue_known_otp(phone="0241234567", code="987654")
         for wrong in ("000001", "000002", "000003", "000004", "000005"):

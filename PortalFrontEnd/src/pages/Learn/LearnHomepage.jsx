@@ -17,6 +17,7 @@ import {
 import { Link } from 'react-router-dom';
 import FeaturedBadges from '../../components/Marketing/FeaturedBadges';
 import { useThemeStore } from '../../store/themeStore';
+import { isStagingLearnHostname } from '../../api/config';
 import { LEARN_PATHS, getLearnPageMetadata } from './learnRoutes';
 import './LearnHomepage.css';
 
@@ -89,7 +90,7 @@ export default function LearnHomepage() {
       <Helmet>
         <title>{pageMetadata.title}</title>
         <meta name="description" content={pageMetadata.description} />
-        <meta name="robots" content={pageMetadata.robots} />
+        <meta name="robots" content={isStagingLearnHostname() ? 'noindex,nofollow' : pageMetadata.robots} />
         <link rel="canonical" href={canonicalUrl} />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="GenesisOs AI Coach" />

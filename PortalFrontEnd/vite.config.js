@@ -1,16 +1,102 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
+function parseDotEnvFile(envPath) {
+  const values = {}
+  if (!fs.existsSync(envPath)) return values
+  const lines = fs.readFileSync(envPath, 'utf-8').split(/\r?\n/)
+  for (const rawLine of lines) {
+    const line = rawLine.trim()
+    if (!line || line.startsWith('#')) continue
+    const eqIdx = line.indexOf('=')
+    if (eqIdx <= 0) continue
+    const key = line.slice(0, eqIdx).trim()
+    let val = line.slice(eqIdx + 1).trim()
+    if (
+      (val.startsWith('"') && val.endsWith('"'))
+      || (val.startsWith("'") && val.endsWith("'"))
+    ) {
+      val = val.slice(1, -1)
+    }
+    values[key] = val
+  }
+  return values
+}
+
+function readBackendRuntimeConfig(repoRoot, hostHeader = '') {
+  const fileEnv = parseDotEnvFile(path.join(repoRoot, 'Website_Portal', '.env'))
+  const getVal = (key, fallback = '') => {
+    const fromProc = process.env[key]
+    if (fromProc !== undefined && fromProc !== '') return fromProc
+    if (fileEnv[key] !== undefined && fileEnv[key] !== '') return fileEnv[key]
+    return fallback
+  }
+  const getBool = (key, defaultValue) => {
+    const raw = getVal(key, '')
+    if (!raw) return defaultValue
+    return ['1', 'true', 'yes', 'on'].includes(raw.trim().toLowerCase())
+  }
+  const getCsv = (key, defaultList) => {
+    const raw = getVal(key, '')
+    if (!raw) return defaultList
+    return raw.split(',').map((s) => s.trim()).filter(Boolean)
+  }
+
+  // Strict non-secret allowlist mirroring Website_Portal/Website_Portal/urls.py::_inject_runtime_config
+  return {
+    parentHosts: getCsv('PARENT_HOSTS', ['genesisengine.org', 'genesisengine.net']),
+    learnHosts: getCsv('LEARN_HOSTS', [
+      'learn.localhost',
+      'learn.genesisengine.org',
+      'learn.genesisengine.net',
+    ]),
+    currentHost: String(hostHeader || '').split(':', 1)[0].toLowerCase(),
+    environment: getVal('DJANGO_ENV', 'development'),
+    learnAppUrl: getVal('LEARN_APP_URL', ''),
+    answerChallengeEnabled: (
+      getBool('ANSWER_CHALLENGE_ENABLED', true)
+      && Boolean(getVal('OPENROUTER_API_KEY', ''))
+    ),
+    studyNotesStreamingEnabled: getBool('STUDY_NOTES_STREAMING_ENABLED', true),
+    studyNotesChatEnabled: getBool('STUDY_NOTES_CHAT_ENABLED', false),
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    {
+      name: 'inject-backend-runtime-config',
+      apply: 'serve',
+      transformIndexHtml: {
+        order: 'pre',
+        handler(html, ctx) {
+          const projectRoot = path.resolve(fileURLToPath(import.meta.url), '..')
+          const repoRoot = path.resolve(projectRoot, '..')
+          const reqHost = ctx?.req?.headers?.host || ''
+          const config = readBackendRuntimeConfig(repoRoot, reqHost)
+          return {
+            html,
+            tags: [
+              {
+                tag: 'script',
+                attrs: { id: 'genesis-runtime-config' },
+                children: `window.__GENESIS_CONFIG__=${JSON.stringify(config)};`,
+                injectTo: 'head-prepend',
+              },
+            ],
+          }
+        },
+      },
+    },
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: 'auto',

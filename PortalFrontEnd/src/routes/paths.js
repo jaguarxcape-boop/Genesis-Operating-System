@@ -1,5 +1,5 @@
 // src/routes/paths.js
-import { PLATFORM_DOMAIN } from '../api/config';
+import { PLATFORM_DOMAIN, getRuntimeConfig, isLearnHostname, isStagingNoIndexHostname } from '../api/config';
 /**
  * Global Routing Registry
  * This emulates Django's reverse() mapping natively for React Router, preventing 404 string typos
@@ -172,16 +172,39 @@ export const PATHS = {
   }
 };
 
+const STAGING_PLATFORM_DOMAINS = new Set([
+  'genesis-operating-system.st.addinysite.com',
+  'genesis-operating-system-2.st.addinysite.com',
+]);
+
 export function getLearnCoachUrl() {
   const configuredUrl = import.meta.env.VITE_LEARN_APP_URL;
   if (configuredUrl) return configuredUrl;
 
   if (typeof window !== 'undefined') {
-    const { port, protocol } = window.location;
+    const { hostname, host, port, protocol } = window.location;
+    const normalizedHost = (hostname || '').toLowerCase();
     if (port === '5173') {
-      return `${protocol}//learn.localhost:5173/static/`;
+      const devHost = isLearnHostname(normalizedHost) ? normalizedHost : 'learn.localhost';
+      return `${protocol}//${devHost}:5173/static/`;
     }
+    if (isLearnHostname(normalizedHost)) {
+      return `${protocol}//${host}/`;
+    }
+
+    const runtimeConfig = getRuntimeConfig();
+    if (runtimeConfig?.learnAppUrl) {
+      return runtimeConfig.learnAppUrl;
+    }
+
     const domain = PLATFORM_DOMAIN;
+    if (
+      STAGING_PLATFORM_DOMAINS.has(domain) ||
+      isStagingNoIndexHostname(normalizedHost) ||
+      runtimeConfig?.environment === 'staging'
+    ) {
+      return 'https://study.genesisengine.org/';
+    }
     if (domain && domain !== 'localhost') {
       const portStr = port && port !== '80' && port !== '443' ? `:${port}` : '';
       return `${protocol}//learn.${domain}${portStr}/`;

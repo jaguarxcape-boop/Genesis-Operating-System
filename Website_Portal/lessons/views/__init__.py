@@ -41,6 +41,10 @@ from .ai_plan import (
     PublicAILessonPlanView,
     PublicPlanFeedbackView,
 )
+from .stream_notes import (
+    PublicStreamLearnerNotesView,
+    StreamLearnerNotesView,
+)
 from .support_notes import LessonSupportNotesView, PublicLessonSupportNotesView
 from .source_extraction import (
     LessonSourceMaterialExtractionView,
@@ -75,6 +79,8 @@ __all__ = [
     'AILessonPlanView',
     'PublicAILessonPlanView',
     'PublicPlanFeedbackView',
+    'StreamLearnerNotesView',
+    'PublicStreamLearnerNotesView',
     'GeneratedLessonPlanDetailView',
     'GeneratedLessonPlanListView',
     'CurriculumIndicatorDetailView',

@@ -1,0 +1,51 @@
+Write comprehensive, detailed study notes for teacher preparation on:
+- Subject: [[SUBJECT_NAME]]
+- Level: [[LEVEL_NAME]]
+- Strand: [[STRAND_CODE]] - [[STRAND_NAME]]
+- Sub-Strand: [[SUB_STRAND_CODE]] - [[SUB_STRAND_NAME]]
+- Content Standard: [[CONTENT_STANDARD_CODE]] ([[CONTENT_STANDARD_DESCRIPTION]])
+- Official Indicator: [[INDICATOR_CODE]] ([[INDICATOR_DESCRIPTION]])
+- Optional emphasis / context supplied by the teacher (must not replace full topic coverage):
+  [[TEACHER_GUIDANCE]]
+
+Depth requirements:
+- Write a complete, textbook-grade subject-matter guide, NOT a brief outline or summary bullet list.
+- Include 4 to 7+ substantive concept sections (scaled to topic complexity), each with multiple thorough, multi-sentence bullet points explaining definitions, mechanisms, processes, causes and effects, comparisons, exceptions, and Ghanaian context.
+- Include a misconceptions block contrasting common mistakes against accurate reasoning.
+- Include 4 to 6+ concrete worked examples (each in its own `<!-- block:example -->` block with `Question:`, `Steps:`, numbered steps, and `Answer:`).
+- Include one practical, no-special-equipment activity or demonstration idea.
+- Include 8 to 12+ key words with clear, accurate definitions explained in context (use `(L1: gloss)` when a Ghanaian Language gloss helps).
+- Write a rich 8 to 10+ sentence summary synthesizing the core ideas, relationships, and applications.
+- Do NOT include review questions or quizzes.
+
+Follow this EXACT delimiter-framed Markdown structure (start immediately with `<!-- block:topic -->`, no preamble, no closing chatter):
+
+<!-- block:topic -->
+[[SUB_STRAND_NAME]]
+
+<!-- block:overview -->
+5-8 complete sentences orienting the topic, activating prior knowledge, explaining why it matters, and connecting it to the content standard and indicator.
+
+<!-- block:concept title="Clear Section Heading" -->
+- Thorough multi-sentence explanation covering the core concept, precise definition, or principle.
+- 2-4 linked sentences explaining mechanisms, sequence, cause and effect, evidence, or comparisons.
+- Ghanaian-context application or contrast where relevant.
+
+<!-- block:misconceptions -->
+- Wrong: Common learner mistake or confusion. | Right: Clear, accurate explanation of what is actually true and why.
+
+<!-- block:example -->
+Question: Concrete problem or real-life scenario.
+Steps:
+1. First reasoning step.
+2. Second reasoning step.
+Answer: Concise final answer or conclusion.
+
+<!-- block:activity -->
+One concise practical or reflection activity needing no special equipment.
+
+<!-- block:keywords -->
+- Term: Clear, accurate definition explained in context.
+
+<!-- block:summary -->
+8-10 sentence synthesis of the main ideas, relationships, distinctions, and applications.

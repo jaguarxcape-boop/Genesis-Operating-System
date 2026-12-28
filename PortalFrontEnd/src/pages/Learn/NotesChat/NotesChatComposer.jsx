@@ -7,6 +7,7 @@ import {
   LoaderCircle,
   Plus,
   Sparkles,
+  Square,
 } from 'lucide-react';
 
 const COMPOSER_QUICK_ACTIONS = [
@@ -34,10 +35,14 @@ const COMPOSER_QUICK_ACTIONS = [
 
 export default function NotesChatComposer({
   isBusy = false,
+  isGenerating = false,
+  isStreaming = false,
   isFinalized = false,
+  chatEnabled = false,
   errorMessage = '',
   showScrollDown = false,
   onScrollDown,
+  onStop = null,
   onFinalize,
   onSubmitInstruction,
 }) {
@@ -96,7 +101,50 @@ export default function NotesChatComposer({
     }
   };
 
-  const canSend = !isBusy && Boolean(draft.trim());
+  const canStop = Boolean((isGenerating || isStreaming) && onStop);
+  const inputLocked = isBusy || isGenerating || isStreaming;
+  const canSend = !inputLocked && Boolean(draft.trim());
+
+  if (!chatEnabled) {
+    if (!canStop && !showScrollDown) {
+      return null;
+    }
+    return (
+      <div className={`gptn-composer-dock is-minimal${canStop ? ' has-stop' : ''}`}>
+        <div className="gptn-composer-inner">
+          {showScrollDown && (
+            <button
+              type="button"
+              className="gptn-scroll-down-btn"
+              onClick={onScrollDown}
+              aria-label="Scroll to latest content"
+              title="Scroll to bottom"
+            >
+              <ArrowDown size={16} aria-hidden="true" />
+            </button>
+          )}
+          {canStop && (
+            <button
+              type="button"
+              className="gptn-stop-float-btn"
+              onClick={onStop}
+              aria-label={isGenerating ? 'Stop generating notes' : 'Show full notes now'}
+              title={isGenerating ? 'Stop generating' : 'Show full notes now'}
+            >
+              <Square size={11} fill="currentColor" aria-hidden="true" />
+              <span>{isGenerating ? 'Stop generating' : 'Skip animation'}</span>
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  const placeholderText = isGenerating
+    ? 'Thinking through your study notes…'
+    : isStreaming
+      ? 'Streaming your study notes…'
+      : 'Ask to refine notes, or say “I’m ready”…';
 
   return (
     <div className="gptn-composer-dock">
@@ -133,13 +181,13 @@ export default function NotesChatComposer({
             rows={1}
             maxLength={600}
             value={draft}
-            disabled={isBusy}
+            disabled={inputLocked}
             onChange={(event) => {
               setDraft(event.target.value);
               resizeTextarea(event.target);
             }}
             onKeyDown={handleKeyDown}
-            placeholder="Ask to refine notes, or say “I’m ready”…"
+            placeholder={placeholderText}
             aria-label="Ask to adjust these notes"
           />
 
@@ -148,7 +196,7 @@ export default function NotesChatComposer({
               <button
                 type="button"
                 className={`gptn-plus-btn${plusOpen ? ' is-open' : ''}`}
-                disabled={isBusy}
+                disabled={inputLocked}
                 aria-expanded={plusOpen}
                 aria-haspopup="menu"
                 aria-label="Quick refine options"
@@ -195,18 +243,30 @@ export default function NotesChatComposer({
               )}
             </div>
 
-            <button
-              type="submit"
-              className="gptn-send-btn"
-              disabled={!canSend}
-              aria-label={isBusy ? 'Updating notes' : 'Send message'}
-            >
-              {isBusy ? (
-                <LoaderCircle size={16} className="gptn-spin" aria-hidden="true" />
-              ) : (
-                <ArrowUp size={18} strokeWidth={2.2} aria-hidden="true" />
-              )}
-            </button>
+            {canStop ? (
+              <button
+                type="button"
+                className="gptn-stop-btn"
+                onClick={onStop}
+                aria-label={isGenerating ? 'Stop generating notes' : 'Show full notes now'}
+                title={isGenerating ? 'Stop generating' : 'Show full notes now'}
+              >
+                <Square size={12} fill="currentColor" aria-hidden="true" />
+              </button>
+            ) : (
+              <button
+                type="submit"
+                className="gptn-send-btn"
+                disabled={!canSend}
+                aria-label={isBusy ? 'Updating notes' : 'Send message'}
+              >
+                {isBusy ? (
+                  <LoaderCircle size={16} className="gptn-spin" aria-hidden="true" />
+                ) : (
+                  <ArrowUp size={18} strokeWidth={2.2} aria-hidden="true" />
+                )}
+              </button>
+            )}
           </div>
         </form>
 

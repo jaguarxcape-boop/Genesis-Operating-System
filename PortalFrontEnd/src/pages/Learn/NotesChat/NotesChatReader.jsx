@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AlertCircle, ArrowLeft, Check, Copy, FileText, MessageCircle } from 'lucide-react';
+import { isStudyNotesChatEnabled } from '../../../api/config';
 import { generateStudyNotesQuiz, refineStudyNotes } from '../../../api/public/lessons';
 import { useThemeStore } from '../../../store/themeStore';
 import { getPublicSavedPlans } from '../../../utils/publicLessonStorage';
@@ -16,6 +17,8 @@ import NotesChatSidebar from './NotesChatSidebar';
 import NotesChatHeader from './NotesChatHeader';
 import NotesChatMessageStream from './NotesChatMessageStream';
 import NotesChatComposer from './NotesChatComposer';
+import { liveBlocksToAdapted } from './liveBlocksToAdapted';
+import { countAdaptedChars, sliceAdaptedByBudget } from './notesStreamSlicer';
 import './NotesChatReader.css';
 
 let gptnTurnCounter = 0;
@@ -73,11 +76,24 @@ function NotesChatSession({
   actionPortalTarget,
   renderPrintSheet,
   onSwitchToClassic,
+  isGenerating = false,
+  pendingMeta = null,
+  autoRetryState = null,
+  onCancelGeneration = null,
+  liveStreamBlocks = null,
+  liveStreamStatus = 'idle',
+  liveThinkingLabel = '',
+  streamedLive = false,
+  chatEnabled = false,
+  onRetryGeneration = null,
 }) {
   const { theme, toggleTheme } = useThemeStore();
   const scrollRef = useRef(null);
   const notesTopRef = useRef(null);
   const chatEndRef = useRef(null);
+  const userScrolledUpRef = useRef(false);
+  const wasGeneratingRef = useRef(isGenerating);
+  const thinkingStartedAtRef = useRef(null);
   const speech = useLearnerSpeech();
 
   const [sidebarOpen, setSidebarOpen] = useState(
@@ -98,12 +114,18 @@ function NotesChatSession({
   );
 
   // Version history & conversation state (reset naturally by session key)
-  const [versions, setVersions] = useState(() => [initialPlanData]);
+  const [versions, setVersions] = useState(() => (initialPlanData ? [initialPlanData] : []));
   const [activeVersionIndex, setActiveVersionIndex] = useState(0);
   const [chatTurns, setChatTurns] = useState([]);
   const [isRefiningFull, setIsRefiningFull] = useState(false);
   const [refiningSectionIndex, setRefiningSectionIndex] = useState(null);
   const [refineError, setRefineError] = useState('');
+
+  // Simulated thinking & high-speed character streaming state
+  const [thoughtSeconds, setThoughtSeconds] = useState(0);
+  const [thinkingExpanded, setThinkingExpanded] = useState(isGenerating);
+  const [streamChars, setStreamChars] = useState(null);
+  const [hasStreamed, setHasStreamed] = useState(false);
 
   // Post-finalization quiz state
   const [isFinalized, setIsFinalized] = useState(false);
@@ -111,9 +133,153 @@ function NotesChatSession({
   const [isGeneratingQuiz, setIsGeneratingQuiz] = useState(false);
   const [quizError, setQuizError] = useState('');
 
+  const isLiveStreaming = Boolean(isGenerating && liveStreamStatus === 'streaming');
+  const isLiveInterrupted = Boolean(!isGenerating && liveStreamStatus === 'interrupted');
+  const isThinking = Boolean(isGenerating && !isLiveStreaming);
+
+  // Track thinking start time and collapse cleanly when the first live block arrives
+  useEffect(() => {
+    if (isThinking) {
+      wasGeneratingRef.current = true;
+      if (thinkingStartedAtRef.current === null) {
+        thinkingStartedAtRef.current = Date.now();
+      }
+      return undefined;
+    }
+
+    if (isLiveStreaming) {
+      const startedAt = thinkingStartedAtRef.current || Date.now();
+      const elapsed = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
+      thinkingStartedAtRef.current = null;
+      const rafId = window.requestAnimationFrame(() => {
+        setThoughtSeconds(elapsed);
+        setThinkingExpanded(false);
+        setHasStreamed(true);
+      });
+      return () => window.cancelAnimationFrame(rafId);
+    }
+
+    return undefined;
+  }, [isThinking, isLiveStreaming]);
+
+  // Hand off seamlessly when `planData` arrives; skip post-hoc replay when already streamed live
+  useEffect(() => {
+    if (isGenerating || !wasGeneratingRef.current || !initialPlanData) {
+      return undefined;
+    }
+
+    const hadThinkingStart = thinkingStartedAtRef.current !== null;
+    const startedAt = thinkingStartedAtRef.current || Date.now();
+    const elapsed = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
+    wasGeneratingRef.current = false;
+    thinkingStartedAtRef.current = null;
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+
+    const rafId = window.requestAnimationFrame(() => {
+      setVersions([initialPlanData]);
+      setActiveVersionIndex(0);
+      if (hadThinkingStart) {
+        setThoughtSeconds(elapsed);
+      }
+      setThinkingExpanded(false);
+      userScrolledUpRef.current = false;
+      if (streamedLive || reduceMotion) {
+        if (streamedLive) {
+          setHasStreamed(true);
+        }
+        setStreamChars(null);
+      } else {
+        setHasStreamed(true);
+        setStreamChars(0);
+      }
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, [isGenerating, initialPlanData, streamedLive]);
+
   const activePlanData = versions[activeVersionIndex] || initialPlanData;
   const adapted = useMemo(() => adaptStudyNotes(activePlanData), [activePlanData]);
-  const { meta, outline, sections, keyWords, examples, activity, summary, reviewQuestions } = adapted;
+  const totalStreamChars = useMemo(
+    () => (!isGenerating && !isLiveInterrupted && adapted.hasContent ? countAdaptedChars(adapted) : 0),
+    [isGenerating, isLiveInterrupted, adapted],
+  );
+  const isPostHocStreaming = Boolean(
+    !isGenerating
+    && !isLiveInterrupted
+    && streamChars !== null
+    && totalStreamChars > 0
+    && streamChars < totalStreamChars,
+  );
+  const isStreaming = isLiveStreaming || isPostHocStreaming;
+
+  // Adaptive high-speed character streaming loop (~260–620 chars/sec) for non-SSE fallback
+  useEffect(() => {
+    if (!isPostHocStreaming || totalStreamChars <= 0) return undefined;
+
+    const baseCharsPerSec = Math.max(260, Math.min(620, Math.round(totalStreamChars / 9.5)));
+    let rafId = null;
+    let lastTime = 0;
+    let acc = streamChars ?? 0;
+
+    const tick = (now) => {
+      if (!lastTime) {
+        lastTime = now;
+      }
+      const deltaMs = Math.min(64, now - lastTime);
+      lastTime = now;
+
+      const cadence = 0.88 + 0.24 * Math.sin(now / 140);
+      acc += (baseCharsPerSec * cadence * deltaMs) / 1000;
+      const next = Math.min(totalStreamChars, Math.floor(acc));
+
+      if (next >= totalStreamChars) {
+        setStreamChars(null);
+        return;
+      }
+
+      setStreamChars((prev) => (prev === next ? prev : next));
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isPostHocStreaming, totalStreamChars]);
+
+  const displayMeta = useMemo(
+    () => (isGenerating || isLiveInterrupted ? {
+      level: pendingMeta?.level || '',
+      subject: pendingMeta?.subject || '',
+      indicatorCode: pendingMeta?.indicatorCode || pendingMeta?.indicator_code || '',
+      indicatorDescription: pendingMeta?.indicatorDescription || pendingMeta?.indicator_description || '',
+      strandName: pendingMeta?.strandName || pendingMeta?.strand || '',
+      subStrandName: pendingMeta?.subStrandName || pendingMeta?.sub_strand || '',
+      topic: pendingMeta?.topic || '',
+      languageVariant: pendingMeta?.languageVariant || pendingMeta?.language_variant || '',
+      hasSourceMaterial: Boolean(pendingMeta?.hasSourceMaterial || pendingMeta?.has_source_material),
+    } : adapted.meta),
+    [isGenerating, isLiveInterrupted, pendingMeta, adapted.meta],
+  );
+
+  const liveAdaptedResult = useMemo(
+    () => ((isLiveStreaming || isLiveInterrupted) && Array.isArray(liveStreamBlocks)
+      ? liveBlocksToAdapted(liveStreamBlocks, displayMeta, { isStreaming: isLiveStreaming })
+      : null),
+    [isLiveStreaming, isLiveInterrupted, liveStreamBlocks, displayMeta],
+  );
+
+  const streamSlice = useMemo(
+    () => (liveAdaptedResult
+      ? { adapted: liveAdaptedResult.adapted, activeFieldId: liveAdaptedResult.activeFieldId, totalChars: 0, isComplete: !isLiveStreaming }
+      : isPostHocStreaming
+        ? sliceAdaptedByBudget(adapted, streamChars)
+        : { adapted, activeFieldId: '', totalChars: totalStreamChars, isComplete: true }),
+    [liveAdaptedResult, isLiveStreaming, isPostHocStreaming, adapted, streamChars, totalStreamChars],
+  );
+
+  const visibleAdapted = streamSlice.adapted;
+  const { meta, outline, sections, keyWords, examples, activity, summary, reviewQuestions } = visibleAdapted;
   const timeline = useMemo(
     () => buildLessonTimeline(outline, lessonMinutes),
     [outline, lessonMinutes],
@@ -130,9 +296,9 @@ function NotesChatSession({
   const isBusy = isRefiningFull || refiningSectionIndex !== null || isGeneratingQuiz;
 
   const userPromptText = useMemo(() => {
-    const levelSubject = [meta.level, meta.subject].filter(Boolean).join(' ');
-    const code = meta.indicatorCode || '';
-    const topicPart = adapted.topic || meta.subStrandName || '';
+    const levelSubject = [displayMeta.level, displayMeta.subject].filter(Boolean).join(' ');
+    const code = displayMeta.indicatorCode || '';
+    const topicPart = (isGenerating ? displayMeta.topic : adapted.topic) || displayMeta.subStrandName || '';
     if (levelSubject && code && topicPart) {
       return `Prepare ${levelSubject} study notes for ${code} — ${topicPart}`;
     }
@@ -146,7 +312,7 @@ function NotesChatSession({
       return `Prepare study notes on ${topicPart}${code ? ` (${code})` : ''}`;
     }
     return 'Prepare NaCCA-aligned study notes for this indicator.';
-  }, [meta.level, meta.subject, meta.indicatorCode, meta.subStrandName, adapted.topic]);
+  }, [displayMeta, isGenerating, adapted.topic]);
 
   const latestQuizTurnId = useMemo(() => {
     for (let i = chatTurns.length - 1; i >= 0; i -= 1) {
@@ -195,11 +361,25 @@ function NotesChatSession({
     const handleScroll = () => {
       const distanceFromBottom = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
       setShowScrollDown(distanceFromBottom > 180);
+      if (distanceFromBottom > 90) {
+        userScrolledUpRef.current = true;
+      } else if (distanceFromBottom <= 36) {
+        userScrolledUpRef.current = false;
+      }
     };
     handleScroll();
     scroller.addEventListener('scroll', handleScroll, { passive: true });
     return () => scroller.removeEventListener('scroll', handleScroll);
   }, [viewMode, chatTurns.length]);
+
+  // Auto-follow streaming / thinking output unless the user scrolled up manually
+  useEffect(() => {
+    const scroller = scrollRef.current;
+    if (viewMode !== 'chat' || !scroller) return;
+    if ((isGenerating || isStreaming) && !userScrolledUpRef.current) {
+      scroller.scrollTop = scroller.scrollHeight - scroller.clientHeight;
+    }
+  }, [streamChars, liveStreamBlocks, isGenerating, isStreaming, viewMode]);
 
   // Scroll-spy for sidebar timeline & timestamp strip
   useEffect(() => {
@@ -253,9 +433,20 @@ function NotesChatSession({
   }, []);
 
   const scrollToBottom = useCallback(() => {
+    userScrolledUpRef.current = false;
     const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     chatEndRef.current?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'end' });
   }, []);
+
+  const handleStop = useCallback(() => {
+    if (isGenerating) {
+      onCancelGeneration?.();
+      return;
+    }
+    if (isStreaming) {
+      setStreamChars(null);
+    }
+  }, [isGenerating, isStreaming, onCancelGeneration]);
 
   const copyWithFeedback = useCallback(async (key, text) => {
     try {
@@ -536,11 +727,19 @@ function NotesChatSession({
     }
   }, []);
 
+  const handleNewNotesClick = useCallback(() => {
+    if (isGenerating) {
+      onCancelGeneration?.();
+      return;
+    }
+    onBack?.();
+  }, [isGenerating, onCancelGeneration, onBack]);
+
   const shellContent = (
     <div className={`gptn-shell${theme === 'light' ? ' is-light' : ''}`}>
       <NotesChatSidebar
         isOpen={sidebarOpen}
-        meta={meta}
+        meta={displayMeta}
         timeline={timeline}
         lessonMinutes={lessonMinutes}
         activeSectionId={resolvedActiveSectionId}
@@ -549,7 +748,7 @@ function NotesChatSession({
         theme={theme}
         onToggleTheme={toggleTheme}
         onClose={() => setSidebarOpen(false)}
-        onNewNotes={onBack}
+        onNewNotes={onBack || onCancelGeneration ? handleNewNotesClick : undefined}
         onSelectSection={scrollToSection}
         onSelectRecentNote={handleSelectRecentFromSidebar}
         onSwitchToClassic={onSwitchToClassic}
@@ -559,8 +758,8 @@ function NotesChatSession({
         <NotesChatHeader
           sidebarOpen={sidebarOpen}
           onOpenSidebar={() => setSidebarOpen(true)}
-          onNewNotes={onBack}
-          meta={meta}
+          onNewNotes={onBack || onCancelGeneration ? handleNewNotesClick : undefined}
+          meta={displayMeta}
           lessonMinutes={lessonMinutes}
           onChangeLessonMinutes={setLessonMinutes}
           viewMode={viewMode}
@@ -570,9 +769,10 @@ function NotesChatSession({
           actionsOpen={actionsOpen}
           onToggleActions={() => setActionsOpen((prev) => !prev)}
           onCloseActions={() => setActionsOpen(false)}
-          isBusy={isBusy}
+          isBusy={isBusy || isGenerating || isStreaming}
           isFinalized={isFinalized}
-          hasContent={adapted.hasContent}
+          hasContent={!isGenerating && !isLiveInterrupted && adapted.hasContent}
+          chatEnabled={chatEnabled}
           copiedKey={copiedKey}
           isLearnShell={isLearnShell}
           onRefinePreset={handleRefineFull}
@@ -582,7 +782,7 @@ function NotesChatSession({
           onSwitchToClassic={onSwitchToClassic}
         />
 
-        {viewMode === 'print' ? (
+        {viewMode === 'print' && !isGenerating ? (
           <div className="gptn-print-pane">
             <div className="gptn-print-bar no-print">
               <button
@@ -601,7 +801,7 @@ function NotesChatSession({
               {renderPrintSheet?.(activePlanData)}
             </div>
           </div>
-        ) : !adapted.hasContent ? (
+        ) : !isGenerating && !isLiveInterrupted && !adapted.hasContent ? (
           <div className="gptn-stream-scroll">
             <div className="gptn-thread">
               <div className="gptn-empty-card" role="status">
@@ -631,7 +831,7 @@ function NotesChatSession({
               </div>
             </div>
           </div>
-        ) : viewMode === 'board' ? (
+        ) : viewMode === 'board' && !isGenerating ? (
           <div className="gptn-stream-scroll">
             <div className="gptn-thread gptn-board-view" aria-label="Chalkboard copy view">
               <div className="gptn-board-top">
@@ -734,7 +934,7 @@ function NotesChatSession({
               chatEndRef={chatEndRef}
               sidebarOpen={sidebarOpen}
               userPromptText={userPromptText}
-              adapted={adapted}
+              adapted={visibleAdapted}
               timeline={timeline}
               timeById={timeById}
               activeSectionId={resolvedActiveSectionId}
@@ -744,6 +944,20 @@ function NotesChatSession({
               chatTurns={chatTurns}
               latestQuizTurnId={latestQuizTurnId}
               isBusy={isBusy}
+              isGenerating={isGenerating}
+              isThinking={isThinking}
+              isStreaming={isStreaming}
+              hasStreamed={hasStreamed}
+              chatEnabled={chatEnabled}
+              liveStreamStatus={liveStreamStatus}
+              liveThinkingLabel={liveThinkingLabel}
+              onRetryGeneration={onRetryGeneration}
+              activeFieldId={streamSlice.activeFieldId}
+              thoughtSeconds={thoughtSeconds}
+              thinkingExpanded={thinkingExpanded}
+              onToggleThinkingExpanded={() => setThinkingExpanded((prev) => !prev)}
+              thinkingMeta={displayMeta}
+              autoRetryState={autoRetryState}
               isGeneratingQuiz={isGeneratingQuiz}
               refiningSectionIndex={refiningSectionIndex}
               quizCount={quizCount}
@@ -772,10 +986,14 @@ function NotesChatSession({
 
             <NotesChatComposer
               isBusy={isBusy}
+              isGenerating={isGenerating}
+              isStreaming={isStreaming}
               isFinalized={isFinalized}
+              chatEnabled={chatEnabled}
               errorMessage={refineError}
               showScrollDown={showScrollDown}
               onScrollDown={scrollToBottom}
+              onStop={handleStop}
               onFinalize={() => handleFinalizeNotes()}
               onSubmitInstruction={handleRefineFull}
             />
@@ -798,6 +1016,17 @@ export default function NotesChatReader({
   actionPortalTarget = null,
   renderPrintSheet,
   onSwitchToClassic,
+  isGenerating = false,
+  pendingMeta = null,
+  generationSessionKey = null,
+  autoRetryState = null,
+  onCancelGeneration = null,
+  liveStreamBlocks = null,
+  liveStreamStatus = 'idle',
+  liveThinkingLabel = '',
+  streamedLive = false,
+  chatEnabled = isStudyNotesChatEnabled(),
+  onRetryGeneration = null,
 }) {
   const [selectedRecent, setSelectedRecent] = useState(null);
   const recentNotes = useMemo(() => readRecentLearnerNotes(), []);
@@ -811,13 +1040,13 @@ export default function NotesChatReader({
     : propPlanKey;
 
   const handleSelectRecentNote = useCallback((entry) => {
-    if (!entry?.planData) return;
+    if (isGenerating || !entry?.planData) return;
     setSelectedRecent({ baseKey: propPlanKey, key: entry.key, planData: entry.planData });
-  }, [propPlanKey]);
+  }, [isGenerating, propPlanKey]);
 
   return (
     <NotesChatSession
-      key={activePlanKey}
+      key={generationSessionKey || activePlanKey}
       initialPlanData={activePlan}
       activePlanKey={activePlanKey}
       recentNotes={recentNotes}
@@ -828,6 +1057,16 @@ export default function NotesChatReader({
       actionPortalTarget={actionPortalTarget}
       renderPrintSheet={renderPrintSheet}
       onSwitchToClassic={onSwitchToClassic}
+      isGenerating={isGenerating}
+      pendingMeta={pendingMeta}
+      autoRetryState={autoRetryState}
+      onCancelGeneration={onCancelGeneration}
+      liveStreamBlocks={liveStreamBlocks}
+      liveStreamStatus={liveStreamStatus}
+      liveThinkingLabel={liveThinkingLabel}
+      streamedLive={streamedLive}
+      chatEnabled={chatEnabled}
+      onRetryGeneration={onRetryGeneration}
     />
   );
 }

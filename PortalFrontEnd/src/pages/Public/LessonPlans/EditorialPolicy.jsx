@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Badge } from '../../../components/ui/Badge';
+import { isStagingNoIndexHostname } from '../../../api/config';
 import { Card, CardContent } from '../../../components/ui/Card';
 import { fadeSlideUp } from '../../../motion/presets';
 
@@ -17,7 +18,7 @@ export default function EditorialPolicy() {
           content="Learn how Genesis OS organises Ghana curriculum data, treats AI-generated plans and handles corrections."
         />
         <link rel="canonical" href="https://genesisengine.org/lesson-plans/editorial-policy" />
-        <meta name="robots" content="index,follow" />
+        <meta name="robots" content={isStagingNoIndexHostname() ? 'noindex,nofollow' : 'index,follow'} />
       </Helmet>
 
       <motion.main

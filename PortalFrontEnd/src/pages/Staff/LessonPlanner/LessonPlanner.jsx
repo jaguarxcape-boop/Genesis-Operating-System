@@ -24,6 +24,8 @@ import LessonPlanView from './LessonPlanView';
 import NotesComposer from '../../Learn/NotesStudio/composer/NotesComposer';
 import { generateLessonPlan, fetchSavedLessonPlans, fetchSavedLessonPlan, persistGeneratedLessonPlan, runCopilotAction } from '../../../api/staff/lessons';
 import { generateLessonPlanPublic } from '../../../api/public/lessons';
+import { isStudyNotesStreamingEnabled } from '../../../api/config';
+import { streamStudyNotes } from '../../../api/lessonsStream';
 import PublicPlanFeedback from './components/PublicPlanFeedback';
 import StudyNotesGeneratingView from './components/StudyNotesGeneratingView';
 import WeeklyPlanReview from './components/WeeklyPlanReview';
@@ -291,6 +293,34 @@ export default function LessonPlanner({
           : initialView,
   ); // 'selector' | 'generating' | 'viewer' | 'saved'
   const [forceLegacySelector, setForceLegacySelector] = useState(false);
+  const [pendingNotesMeta, setPendingNotesMeta] = useState(null);
+  const [activeNotesStreamKey, setActiveNotesStreamKey] = useState(null);
+  const [liveStreamBlocks, setLiveStreamBlocks] = useState(null);
+  const [liveStreamStatus, setLiveStreamStatus] = useState('idle');
+  const [liveThinkingLabel, setLiveThinkingLabel] = useState('');
+  const [streamedLive, setStreamedLive] = useState(false);
+  const lastRawPayloadRef = useRef(null);
+  const liveBlocksRef = useRef([]);
+  const liveRafRef = useRef(null);
+
+  const resetLiveStreamState = useCallback(() => {
+    if (liveRafRef.current !== null) {
+      window.cancelAnimationFrame(liveRafRef.current);
+      liveRafRef.current = null;
+    }
+    liveBlocksRef.current = [];
+    setLiveStreamBlocks(null);
+    setLiveStreamStatus('idle');
+    setLiveThinkingLabel('');
+    setStreamedLive(false);
+  }, []);
+
+  useEffect(() => () => {
+    if (liveRafRef.current !== null) {
+      window.cancelAnimationFrame(liveRafRef.current);
+      liveRafRef.current = null;
+    }
+  }, []);
   useEffect(() => {
     setForceLegacySelector(false);
   }, [initialDocType]);
@@ -1057,9 +1087,12 @@ export default function LessonPlanner({
     }
   };
 
-  const handleGeneratePlan = async (payload, resumeJobOverride = null) => {
+  const handleGeneratePlan = async (rawPayload, resumeJobOverride = null) => {
+    const { _ui_meta: uiMeta, ...payload } = rawPayload || {};
     if (rateLimitBlocked) return;
     if (generationInFlightRef.current) return;
+    lastRawPayloadRef.current = rawPayload;
+    resetLiveStreamState();
     setRateLimitNotice(null);
     setRateLimitUntil(null);
     generationInFlightRef.current = true;
@@ -1067,6 +1100,28 @@ export default function LessonPlanner({
     setReviewSetupTarget(null);
     setPlannerError(null);
     setLastPayload(payload);
+    if (payload.mode === 'learner_notes' && !payload.weekly_plan) {
+      setCurrentPlanData(null);
+      setCurrentPlanId(null);
+      setPendingNotesMeta({
+        indicator_code: payload.indicator_code || '',
+        subject: payload.subject || '',
+        level: payload.level || '',
+        language_variant: payload.language_variant || '',
+        topic: uiMeta?.topic || '',
+        strand: uiMeta?.strand || '',
+        sub_strand: uiMeta?.sub_strand || '',
+        indicator_description: uiMeta?.indicator_description || '',
+        has_source_material: Boolean(
+          uiMeta?.has_source_material
+          || (payload.indicator_source_materials_by_code && Object.keys(payload.indicator_source_materials_by_code).length > 0),
+        ),
+      });
+      setActiveNotesStreamKey(`notes-gen-${Date.now()}`);
+    } else {
+      setPendingNotesMeta(null);
+      setActiveNotesStreamKey(null);
+    }
     generationDraftIdRef.current = activeDraftId;
     const generationHistoryId = isPublic && payload.mode !== 'learner_notes'
       ? recordPublicGenerationSettings(payload)
@@ -1243,6 +1298,118 @@ export default function LessonPlanner({
         }
         setWeeklyJob(null);
         setGenerationProgress(null);
+      } else if (payload.mode === 'learner_notes' && !payload.weekly_plan && isStudyNotesStreamingEnabled()) {
+        setLiveStreamStatus('thinking');
+        setLiveStreamBlocks([]);
+        liveBlocksRef.current = [];
+        let sawBlockStart = false;
+
+        const flushLiveBlocks = () => {
+          liveRafRef.current = null;
+          setLiveStreamBlocks(liveBlocksRef.current.map((block) => ({ ...block })));
+        };
+        const scheduleFlush = () => {
+          if (liveRafRef.current === null) {
+            liveRafRef.current = window.requestAnimationFrame(flushLiveBlocks);
+          }
+        };
+
+        try {
+          const completePayload = await streamStudyNotes(payload, {
+            isPublic,
+            signal: abortController.signal,
+            onEvent: ({ event, data }) => {
+              if (event === 'thinking' && data?.label) {
+                setLiveThinkingLabel(data.label);
+                return;
+              }
+              if (event === 'block_start' && data?.slot_id) {
+                sawBlockStart = true;
+                setLiveStreamStatus('streaming');
+                liveBlocksRef.current.push({
+                  slot_id: data.slot_id,
+                  kind: data.kind || 'concept',
+                  title: data.title || '',
+                  text: '',
+                  closed: false,
+                });
+                scheduleFlush();
+                return;
+              }
+              if (event === 'delta' && data?.slot_id) {
+                const blocks = liveBlocksRef.current;
+                let target = blocks[blocks.length - 1];
+                if (!target || target.slot_id !== data.slot_id) {
+                  target = blocks.find((b) => b.slot_id === data.slot_id);
+                }
+                if (target) {
+                  target.text += data.text || '';
+                  scheduleFlush();
+                }
+                return;
+              }
+              if (event === 'block_end' && data?.slot_id) {
+                const blocks = liveBlocksRef.current;
+                let target = blocks[blocks.length - 1];
+                if (!target || target.slot_id !== data.slot_id) {
+                  target = blocks.find((b) => b.slot_id === data.slot_id);
+                }
+                if (target) {
+                  target.closed = true;
+                  scheduleFlush();
+                }
+              }
+            },
+          });
+
+          if (liveRafRef.current !== null) {
+            window.cancelAnimationFrame(liveRafRef.current);
+            liveRafRef.current = null;
+          }
+          response = {
+            ...(completePayload?.plan_data || {}),
+            ...(completePayload?.plan_id ? { plan_id: completePayload.plan_id } : {}),
+            ...(completePayload?.version ? { version: completePayload.version } : {}),
+            ...(completePayload?.usage_id ? { usage_id: completePayload.usage_id } : {}),
+          };
+          setStreamedLive(true);
+          setLiveStreamStatus('complete');
+        } catch (streamErr) {
+          if (liveRafRef.current !== null) {
+            window.cancelAnimationFrame(liveRafRef.current);
+            liveRafRef.current = null;
+          }
+          if (streamErr?.name === 'AbortError') {
+            throw streamErr;
+          }
+          if (streamErr?.status === 429 || streamErr?.code === 'rate_limited') {
+            throw streamErr;
+          }
+          if (!sawBlockStart) {
+            console.warn(
+              'Streaming study notes unavailable before first token; falling back to JSON endpoint:',
+              streamErr,
+            );
+            resetLiveStreamState();
+            response = isPublic
+              ? await generateLessonPlanPublic(payload)
+              : await generateLessonPlan(payload);
+          } else {
+            // Mid-stream disconnect: keep streamed blocks visible and let user Regenerate cleanly.
+            setLiveStreamBlocks(liveBlocksRef.current.map((block) => ({ ...block })));
+            setLiveStreamStatus('interrupted');
+            persistGenerationCheckpoint({
+              status: 'idle',
+              payload: null,
+              planData: null,
+              planId: null,
+              weeklyJob: null,
+              progress: null,
+            });
+            setActiveView('viewer');
+            return;
+          }
+        }
       } else {
         response = isPublic
           ? await generateLessonPlanPublic(payload)
@@ -1410,6 +1577,9 @@ export default function LessonPlanner({
         });
         setActiveView('generating');
       } else {
+        resetLiveStreamState();
+        setActiveNotesStreamKey(null);
+        setPendingNotesMeta(null);
         persistGenerationCheckpoint({
           status: 'idle',
           payload: null,
@@ -1968,8 +2138,29 @@ export default function LessonPlanner({
     };
   };
 
+  const handleCancelLearnerNotesGeneration = useCallback(() => {
+    generationAbortRef.current?.abort();
+    resetLiveStreamState();
+    setAutoRetryState(null);
+    setIsGenerating(false);
+    setActiveNotesStreamKey(null);
+    setPendingNotesMeta(null);
+    persistGenerationCheckpoint({
+      status: 'idle',
+      payload: null,
+      planData: null,
+      planId: null,
+      weeklyJob: null,
+      progress: null,
+    });
+    setActiveView(standalone && initialView === 'saved' ? 'saved' : 'selector');
+  }, [resetLiveStreamState, persistGenerationCheckpoint, standalone, initialView]);
+
   const handleOpenSavedPlan = async (planId) => {
     generationDraftIdRef.current = null;
+    resetLiveStreamState();
+    setActiveNotesStreamKey(null);
+    setPendingNotesMeta(null);
     setPlannerError(null);
     try {
       if (isPublic) {
@@ -2179,12 +2370,37 @@ export default function LessonPlanner({
       return savedPlanSort === 'newest' ? secondDate - firstDate : firstDate - secondDate;
     });
   const isSavedPlansLibrary = standalone && initialView === 'saved';
+  const isChatGeneratingLearnerNotes = (
+    activeView === 'generating'
+    && !showWeeklyPlanReview
+    && lastPayload?.mode === 'learner_notes'
+    && !lastPayload?.weekly_plan
+  );
   const renderPlanViewer = (actionPortalTarget, backLabel) => (
     <LessonPlanView
-      key={currentPlanId || 'unsaved-plan'}
+      key={activeNotesStreamKey || currentPlanId || 'unsaved-plan'}
       planData={currentPlanData}
       planId={currentPlanId}
-      onBack={() => setActiveView(standalone && initialView === 'saved' ? 'saved' : 'selector')}
+      isGeneratingNotes={isChatGeneratingLearnerNotes}
+      pendingNotesMeta={pendingNotesMeta}
+      notesStreamKey={activeNotesStreamKey}
+      autoRetryState={autoRetryState}
+      onCancelGeneration={handleCancelLearnerNotesGeneration}
+      liveStreamBlocks={liveStreamBlocks}
+      liveStreamStatus={liveStreamStatus}
+      liveThinkingLabel={liveThinkingLabel}
+      streamedLive={streamedLive}
+      onRetryGeneration={() => {
+        if (lastRawPayloadRef.current) {
+          void handleGeneratePlan(lastRawPayloadRef.current);
+        }
+      }}
+      onBack={() => {
+        resetLiveStreamState();
+        setActiveNotesStreamKey(null);
+        setPendingNotesMeta(null);
+        setActiveView(standalone && initialView === 'saved' ? 'saved' : 'selector');
+      }}
       onSaved={handlePlanSaved}
       onRegenerateRemaining={handleRegenerateRemaining}
       rateLimitBlocked={rateLimitBlocked}
@@ -2450,7 +2666,7 @@ export default function LessonPlanner({
       )}
 
       {/* View 1: Generating State Animation */}
-      {activeView === 'generating' && !showWeeklyPlanReview && (
+      {activeView === 'generating' && !showWeeklyPlanReview && !isChatGeneratingLearnerNotes && (
         <div className="generating-skeleton-container">
           <div className="ai-pulse-icon">
             <Sparkles size={36} />
@@ -3262,9 +3478,9 @@ export default function LessonPlanner({
         )}
       </div>
 
-      {/* View 3: 3-Pane Modular Teaching Workspace View */}
-      {activeView === 'viewer' && (
-        isSavedPlansLibrary ? (
+      {/* View 3: 3-Pane Modular Teaching Workspace View (and ChatGPT Thinking->Streaming view for learner notes) */}
+      {(activeView === 'viewer' || isChatGeneratingLearnerNotes) && (
+        isSavedPlansLibrary && !isChatGeneratingLearnerNotes ? (
           <SavedPlanViewerDialog onClose={() => setActiveView('saved')}>
             {(actionPortalTarget) => renderPlanViewer(actionPortalTarget, 'Back to saved plans')}
           </SavedPlanViewerDialog>

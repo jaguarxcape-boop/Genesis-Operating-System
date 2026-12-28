@@ -100,6 +100,8 @@ LEARNER_QUESTION_VISUALS_ENABLED = env_bool("LEARNER_QUESTION_VISUALS_ENABLED", 
 ANSWER_CHALLENGE_ENABLED = env_bool("ANSWER_CHALLENGE_ENABLED", default=True)
 MATH_DIAGRAM_LAB_ENABLED = env_bool("MATH_DIAGRAM_LAB_ENABLED", default=DEBUG)
 ENHANCED_MATH_VISUALS_ENABLED = env_bool("ENHANCED_MATH_VISUALS_ENABLED", default=True)
+STUDY_NOTES_STREAMING_ENABLED = env_bool("STUDY_NOTES_STREAMING_ENABLED", default=True)
+STUDY_NOTES_CHAT_ENABLED = env_bool("STUDY_NOTES_CHAT_ENABLED", default=False)
 
 SENTRY_DSN = os.environ.get("SENTRY_DSN", "").strip()
 if SENTRY_DSN and not TESTING:
@@ -129,7 +131,10 @@ elif not DEBUG:
 # Platform Domains Configuration (Multi-Tenant & Root Apex Domains)
 # ---------------------------------------------------------------------------
 # Accepts comma-separated list of apex domains in PARENT_HOSTS or PARENT_HOST
-_raw_parent_hosts = os.environ.get("PARENT_HOSTS") or os.environ.get("PARENT_HOST", "genesisengine.org,genesisengine.net,genesis-operating-system.st.addinysite.com")
+_raw_parent_hosts = os.environ.get("PARENT_HOSTS") or os.environ.get(
+    "PARENT_HOST",
+    "genesisengine.org,genesisengine.net,genesis-operating-system.st.addinysite.com,genesis-operating-system-2.st.addinysite.com",
+)
 PARENT_HOSTS = [
     h.strip().lower().replace("https://", "").replace("http://", "").split(":")[0]
     for h in _raw_parent_hosts.split(",")
@@ -141,6 +146,13 @@ if not PARENT_HOSTS:
 # Primary apex host for single-domain references
 PARENT_HOST = PARENT_HOSTS[0]
 
+# Staging hosts that must never be indexed by search engines
+STAGING_NOINDEX_HOSTS = [
+    "study.genesisengine.org",
+    "genesis-operating-system.st.addinysite.com",
+    "genesis-operating-system-2.st.addinysite.com",
+]
+
 # Learn workspace app domains
 _raw_learn_hosts = os.environ.get("LEARN_HOSTS", "")
 if _raw_learn_hosts:
@@ -150,7 +162,20 @@ if _raw_learn_hosts:
         if h.strip()
     ]
 else:
-    LEARN_HOSTS = ["learn.localhost"] + [f"learn.{d}" for d in PARENT_HOSTS]
+    LEARN_HOSTS = list(
+        dict.fromkeys(
+            ["learn.localhost", "study.localhost"]
+            + [f"learn.{d}" for d in PARENT_HOSTS]
+            + [f"study.{d}" for d in PARENT_HOSTS]
+            + ["study.genesisengine.org"]
+        )
+    )
+
+# Primary Learn workspace URL for outbound links from the marketing site.
+# Defaults to study.genesisengine.org on staging when not explicitly overridden.
+LEARN_APP_URL = os.environ.get("LEARN_APP_URL", "").strip()
+if not LEARN_APP_URL and ENVIRONMENT == "staging":
+    LEARN_APP_URL = "https://study.genesisengine.org/"
 
 default_hosts = ["localhost", ".localhost", "127.0.0.1", "testserver"] if DEBUG else []
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", default=default_hosts)
@@ -163,10 +188,14 @@ for domain in PARENT_HOSTS:
     if f".{domain}" not in ALLOWED_HOSTS:
         ALLOWED_HOSTS.append(f".{domain}")
 
-# Allow explicit learn hosts
+# Allow explicit learn hosts and staging hosts
 for lhost in LEARN_HOSTS:
     if lhost not in ALLOWED_HOSTS:
         ALLOWED_HOSTS.append(lhost)
+
+for shost in STAGING_NOINDEX_HOSTS:
+    if shost not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(shost)
 
 # Automatically trust Render domains
 IS_ON_RENDER = os.environ.get("RENDER") == "true"
@@ -183,23 +212,8 @@ if IS_ON_RENDER or not DEBUG:
 if not DEBUG and not ALLOWED_HOSTS:
     raise ImproperlyConfigured("DJANGO_ALLOWED_HOSTS must be set when DEBUG is False.")
 
-CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS", default=[])
-
-# Auto-trust CSRF origins for all parent domains and learn hosts
-for domain in PARENT_HOSTS:
-    for scheme in ("https://", "http://"):
-        origin = f"{scheme}{domain}"
-        wildcard_origin = f"{scheme}*.{domain}"
-        if origin not in CSRF_TRUSTED_ORIGINS:
-            CSRF_TRUSTED_ORIGINS.append(origin)
-        if wildcard_origin not in CSRF_TRUSTED_ORIGINS:
-            CSRF_TRUSTED_ORIGINS.append(wildcard_origin)
-
-for lhost in LEARN_HOSTS:
-    for scheme in ("https://", "http://"):
-        origin = f"{scheme}{lhost}"
-        if origin not in CSRF_TRUSTED_ORIGINS:
-            CSRF_TRUSTED_ORIGINS.append(origin)
+# CSRF_TRUSTED_ORIGINS is initialized in the CSRF section below using
+# DJANGO_CSRF_TRUSTED_ORIGINS, PARENT_HOSTS, and LEARN_HOSTS.
 
 
 # Application definition
@@ -239,6 +253,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "portal.middleware.NoIndexStagingMiddleware",
     "django.middleware.gzip.GZipMiddleware",
     "django.middleware.http.ConditionalGetMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",  # Serves static files efficiently
@@ -586,7 +601,7 @@ CORS_EXPOSE_HEADERS = [
 ]
 
 # ---------------------------------------------------------------------------
-# CSRF – allow requests from institutional subdomains
+# CSRF – allow requests from institutional subdomains & Learn hosts
 # ---------------------------------------------------------------------------
 # Trusted origins for CSRF
 default_csrf = (
@@ -601,15 +616,25 @@ default_csrf = (
 )
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS", default=default_csrf)
 # Add support for dynamic subdomains in CSRF
-CSRF_TRUSTED_ORIGINS += ["http://*.localhost:8000", "http://*.localhost:5173"]
+for origin in ("http://*.localhost:8000", "http://*.localhost:5173"):
+    if origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(origin)
 
-# Production Domains for CSRF
-if not DEBUG:
-    for domain in ["genesisengine.org"]:
-        urls = [f"https://{domain}", f"https://www.{domain}", f"https://*.{domain}"]
-        for url in urls:
+# Auto-trust CSRF origins for all configured parent domains and Learn hosts
+_csrf_schemes = ("https://", "http://") if DEBUG else ("https://",)
+for domain in list(dict.fromkeys([*PARENT_HOSTS, "genesisengine.org"])):
+    for scheme in _csrf_schemes:
+        for url in (f"{scheme}{domain}", f"{scheme}www.{domain}", f"{scheme}*.{domain}"):
             if url not in CSRF_TRUSTED_ORIGINS:
                 CSRF_TRUSTED_ORIGINS.append(url)
+
+for lhost in list(dict.fromkeys([*LEARN_HOSTS, *STAGING_NOINDEX_HOSTS])):
+    if lhost.endswith(".localhost") and not DEBUG:
+        continue
+    for scheme in _csrf_schemes:
+        origin = f"{scheme}{lhost}"
+        if origin not in CSRF_TRUSTED_ORIGINS:
+            CSRF_TRUSTED_ORIGINS.append(origin)
 
 # ---------------------------------------------------------------------------
 # Caching - DatabaseCache for centralized state without Redis

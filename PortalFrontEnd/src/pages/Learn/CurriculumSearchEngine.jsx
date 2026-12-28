@@ -206,6 +206,7 @@ export default function CurriculumSearchEngine({
   const resultsRef = useRef(null);
   const itemRefs = useRef([]);
   const touchStartY = useRef(0);
+  const closedBySelectionRef = useRef(false);
 
   useModalBackIntercept(isMobileSheetOpen, () => setIsMobileSheetOpen(false));
 
@@ -251,10 +252,14 @@ export default function CurriculumSearchEngine({
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = previousOverflow;
-      const launchRef = window.matchMedia('(max-width: 768px)').matches
-        ? mobileSearchLaunchRef
-        : desktopSearchLaunchRef;
-      launchRef.current?.focus();
+      const closedBySelection = closedBySelectionRef.current;
+      closedBySelectionRef.current = false;
+      if (!closedBySelection) {
+        const launchRef = window.matchMedia('(max-width: 768px)').matches
+          ? mobileSearchLaunchRef
+          : desktopSearchLaunchRef;
+        launchRef.current?.focus();
+      }
     };
   }, [isMobileSheetOpen]);
 
@@ -378,8 +383,9 @@ export default function CurriculumSearchEngine({
       if (mode === 'mock') {
         onToggleIndicator?.(item);
       } else {
-        onSelectIndicator?.(item);
+        closedBySelectionRef.current = true;
         setIsMobileSheetOpen(false);
+        onSelectIndicator?.(item);
       }
     },
     [mode, onSelectIndicator, onToggleIndicator],

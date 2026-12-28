@@ -8,6 +8,71 @@ from .tenant_context import set_current_school_id, clear_current_school_id, get_
 
 request_logger = logging.getLogger("django.request")
 
+STAGING_PLATFORM_HOSTS = frozenset({
+    "genesis-operating-system.st.addinysite.com",
+    "genesis-operating-system-2.st.addinysite.com",
+})
+
+STAGING_NOINDEX_HOSTS = frozenset({
+    "study.genesisengine.org",
+    *STAGING_PLATFORM_HOSTS,
+})
+
+
+def is_staging_noindex_host(hostname, environment=None):
+    """
+    Returns True when requests for this host or environment must never be
+    indexed by search engines (study.genesisengine.org, Addinysite staging
+    addresses, or any host served with DJANGO_ENV=staging).
+    """
+    from django.conf import settings
+
+    env = (
+        environment
+        if environment is not None
+        else getattr(settings, "ENVIRONMENT", "development")
+    )
+    if str(env).strip().lower() == "staging":
+        return True
+
+    host = str(hostname or "").split(":", 1)[0].strip().lower()
+    if not host:
+        return False
+
+    configured_hosts = {
+        str(h).strip().lower()
+        for h in (getattr(settings, "STAGING_NOINDEX_HOSTS", None) or [])
+        if str(h).strip()
+    }
+    return (
+        host in STAGING_NOINDEX_HOSTS
+        or host in configured_hosts
+        or host.startswith("study.")
+        or host.endswith(".st.addinysite.com")
+        or host.endswith(".addinysite.com")
+    )
+
+
+class NoIndexStagingMiddleware:
+    """
+    Adds X-Robots-Tag: noindex, nofollow to every HTTP response on staging
+    hosts so crawlers do not index study.genesisengine.org or Addinysite
+    staging URLs (HTML, blog, static assets, or API routes).
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        response = self.get_response(request)
+        try:
+            hostname = request.get_host()
+        except Exception:
+            hostname = request.META.get("HTTP_HOST", "")
+        if is_staging_noindex_host(hostname):
+            response["X-Robots-Tag"] = "noindex, nofollow"
+        return response
+
 
 class RequestLoggingMiddleware:
     """Write concise request outcomes to the deployment's console log."""
@@ -109,15 +174,22 @@ class TenantMiddleware:
             configured_parent = getattr(settings, 'PARENT_HOST', 'genesisengine.org')
             parent_hosts = [p.strip() for p in str(configured_parent).split(',') if p.strip()]
 
-        learn_hosts = getattr(settings, 'LEARN_HOSTS', [])
+        learn_hosts = {
+            str(h).strip().lower()
+            for h in (getattr(settings, 'LEARN_HOSTS', []) or [])
+            if str(h).strip()
+        }
 
         # Check if root domain on any recognized platform domain
         for p in parent_hosts:
             if host == p or host == f"www.{p}":
                 return None  # Root domain — no school context
 
+        if host in STAGING_PLATFORM_HOSTS or host in {f"www.{h}" for h in STAGING_PLATFORM_HOSTS}:
+            return None  # Staging platform root — no school context
+
         # Check if Learn workspace app on any recognized platform domain
-        if host in learn_hosts or host.startswith('learn.'):
+        if host in learn_hosts or host.startswith(('learn.', 'study.')):
             return None  # Learn workspace app — no school context
 
         subdomain = None
@@ -131,7 +203,7 @@ class TenantMiddleware:
             parts = host.split('.')
             subdomain = parts[0]
 
-        if subdomain in ('localhost', 'www', '127', '0', 'learn') or host in parent_hosts:
+        if subdomain in ('localhost', 'www', '127', '0', 'learn', 'study') or host in parent_hosts:
             return None
 
         school = School.objects.filter(subdomain=subdomain).first()

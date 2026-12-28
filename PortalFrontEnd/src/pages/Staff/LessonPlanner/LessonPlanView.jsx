@@ -644,7 +644,31 @@ const formatEditedAt = (value) => {
   });
 };
 
-export default function LessonPlanView({ planData, planId, onBack, onSaved, onRegenerateRemaining, isRegenerating, regeneratingIndex, actionDockContent, actionPortalTarget, backLabel, onOpenRoadmap, onOpenCopilot, rateLimitBlocked = false }) {
+export default function LessonPlanView({
+  planData,
+  planId,
+  onBack,
+  onSaved,
+  onRegenerateRemaining,
+  isRegenerating,
+  regeneratingIndex,
+  actionDockContent,
+  actionPortalTarget,
+  backLabel,
+  onOpenRoadmap,
+  onOpenCopilot,
+  rateLimitBlocked = false,
+  isGeneratingNotes = false,
+  pendingNotesMeta = null,
+  notesStreamKey = null,
+  autoRetryState = null,
+  onCancelGeneration = null,
+  liveStreamBlocks = null,
+  liveStreamStatus = 'idle',
+  liveThinkingLabel = '',
+  streamedLive = false,
+  onRetryGeneration = null,
+}) {
   const [copied, setCopied] = useState(false);
   const [copiedForWord, setCopiedForWord] = useState(false);
   const [showSmartboard, setShowSmartboard] = useState(false);
@@ -668,23 +692,11 @@ export default function LessonPlanView({ planData, planId, onBack, onSaved, onRe
     editor.begin();
   };
 
-  if (!planData) {
-    return (
-      <div className="planner-empty-state">
-        <p>No lesson note data available to display.</p>
-        <button type="button" onClick={onBack} className="btn-retry">
-          <ArrowLeft size={16} />
-          <span>Return to Selector</span>
-        </button>
-      </div>
-    );
-  }
-
   // Learner Notes are a different artifact from the GES lesson plan: they are
-  // learner-facing study notes with no teaching steps. Render the dedicated
-  // sheet so a teacher who asked for "notes for the learners" never sees the
-  // Phase 1/2/3 teaching sequence again.
-  if (planData.doc_type === 'learner_notes') {
+  // learner-facing study notes with no teaching steps. Keep this branch above
+  // `if (!planData)` so the ChatGPT interface stays continuously mounted across
+  // `isGeneratingNotes: true -> false` when the generated notes arrive.
+  if (isGeneratingNotes || liveStreamStatus === 'interrupted' || planData?.doc_type === 'learner_notes') {
     const renderNotesPrintSheet = (activePlan) => (
       <LearnerNotesDocument
         embeddedInReader
@@ -701,7 +713,7 @@ export default function LessonPlanView({ planData, planId, onBack, onSaved, onRe
       />
     );
 
-    if (notesUiMode === 'chatgpt') {
+    if (isGeneratingNotes || liveStreamStatus === 'interrupted' || notesUiMode === 'chatgpt') {
       return (
         <NotesChatReader
           planData={planData}
@@ -712,6 +724,16 @@ export default function LessonPlanView({ planData, planId, onBack, onSaved, onRe
           actionPortalTarget={actionPortalTarget}
           renderPrintSheet={renderNotesPrintSheet}
           onSwitchToClassic={() => setNotesUiMode('classic')}
+          isGenerating={isGeneratingNotes}
+          pendingMeta={pendingNotesMeta}
+          generationSessionKey={notesStreamKey}
+          autoRetryState={autoRetryState}
+          onCancelGeneration={onCancelGeneration}
+          liveStreamBlocks={liveStreamBlocks}
+          liveStreamStatus={liveStreamStatus}
+          liveThinkingLabel={liveThinkingLabel}
+          streamedLive={streamedLive}
+          onRetryGeneration={onRetryGeneration}
         />
       );
     }
@@ -740,6 +762,18 @@ export default function LessonPlanView({ planData, planId, onBack, onSaved, onRe
           renderPrintSheet={renderNotesPrintSheet}
         />
       </>
+    );
+  }
+
+  if (!planData) {
+    return (
+      <div className="planner-empty-state">
+        <p>No lesson note data available to display.</p>
+        <button type="button" onClick={onBack} className="btn-retry">
+          <ArrowLeft size={16} />
+          <span>Return to Selector</span>
+        </button>
+      </div>
     );
   }
 

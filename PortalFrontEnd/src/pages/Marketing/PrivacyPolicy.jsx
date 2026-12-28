@@ -12,6 +12,7 @@ import {
 import ReactMarkdown from 'react-markdown';
 import { Helmet } from 'react-helmet-async';
 import GenesisLoader from '../../components/Common/GenesisLoader';
+import { isStagingNoIndexHostname } from '../../api/config';
 import { PATHS } from '../../routes/paths';
 import './PrivacyPolicy.css';
 
@@ -148,6 +149,7 @@ export default function PrivacyPolicy({ canonicalUrl = 'https://genesisengine.or
         <Helmet>
           <title>Privacy Policy | GenesisOs</title>
           <meta name="description" content="Read the GenesisOs Privacy Policy. Learn how we collect, use, and protect data for Ghanaian educational institutions." />
+          {isStagingNoIndexHostname() && <meta name="robots" content="noindex,nofollow" />}
           <link rel="canonical" href={canonicalUrl} />
         </Helmet>
       )}

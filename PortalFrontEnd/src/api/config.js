@@ -15,31 +15,76 @@ export const getRuntimeConfig = () => {
     return null;
 };
 
+export const isStudyNotesStreamingEnabled = () => {
+    const runtimeConfig = getRuntimeConfig();
+    if (runtimeConfig !== null && 'studyNotesStreamingEnabled' in runtimeConfig) {
+        return Boolean(runtimeConfig.studyNotesStreamingEnabled);
+    }
+    return Boolean(
+        import.meta.env?.DEV
+        && import.meta.env?.VITE_STUDY_NOTES_STREAMING_ENABLED !== 'false',
+    );
+};
+
+export const isStudyNotesChatEnabled = () => {
+    const runtimeConfig = getRuntimeConfig();
+    if (runtimeConfig !== null && 'studyNotesChatEnabled' in runtimeConfig) {
+        return Boolean(runtimeConfig.studyNotesChatEnabled);
+    }
+    return false;
+};
+
 const KNOWN_PLATFORM_DOMAINS = [
     'genesis-operating-system.st.addinysite.com',
+    'genesis-operating-system-2.st.addinysite.com',
     'genesisengine.org',
     'genesisengine.net',
 ];
 
 export const isLearnHostname = (hostname = (typeof window !== 'undefined' ? window.location.hostname : '')) => {
     if (!hostname) return false;
+    const normalizedHostname = hostname.toLowerCase();
 
     // 1. Dynamic runtime config injected by Django
     const runtimeConfig = getRuntimeConfig();
     if (runtimeConfig?.learnHosts && Array.isArray(runtimeConfig.learnHosts)) {
-        if (runtimeConfig.learnHosts.includes(hostname)) return true;
+        if (runtimeConfig.learnHosts.some((host) => String(host).toLowerCase() === normalizedHostname)) {
+            return true;
+        }
     }
 
-    // 2. Generic learn prefix (learn.*)
-    if (hostname.startsWith('learn.')) return true;
+    // 2. Generic learn/study prefixes (learn.*, study.*)
+    if (normalizedHostname.startsWith('learn.') || normalizedHostname.startsWith('study.')) return true;
 
     // 3. Fallback known hosts
     return (
-        hostname === 'learn.genesisengine.org' ||
-        hostname === 'learn.localhost' ||
-        hostname === 'learn.genesis-operating-system.st.addinysite.com'
+        normalizedHostname === 'learn.genesisengine.org' ||
+        normalizedHostname === 'study.genesisengine.org' ||
+        normalizedHostname === 'learn.localhost' ||
+        normalizedHostname === 'study.localhost' ||
+        normalizedHostname === 'learn.genesis-operating-system.st.addinysite.com' ||
+        normalizedHostname === 'study.genesis-operating-system.st.addinysite.com' ||
+        normalizedHostname === 'learn.genesis-operating-system-2.st.addinysite.com' ||
+        normalizedHostname === 'study.genesis-operating-system-2.st.addinysite.com'
     );
 };
+
+export const isStagingNoIndexHostname = (hostname = (typeof window !== 'undefined' ? window.location.hostname : '')) => {
+    const runtimeConfig = getRuntimeConfig();
+    if (runtimeConfig?.environment === 'staging') return true;
+    if (!hostname) return false;
+    const normalizedHostname = hostname.toLowerCase();
+    return (
+        normalizedHostname === 'study.genesisengine.org' ||
+        normalizedHostname.startsWith('study.') ||
+        normalizedHostname === 'genesis-operating-system.st.addinysite.com' ||
+        normalizedHostname === 'genesis-operating-system-2.st.addinysite.com' ||
+        normalizedHostname.endsWith('.st.addinysite.com') ||
+        normalizedHostname.endsWith('.addinysite.com')
+    );
+};
+
+export const isStagingLearnHostname = isStagingNoIndexHostname;
 
 const getPlatformDomain = () => {
     if (typeof window === 'undefined') return 'localhost';
