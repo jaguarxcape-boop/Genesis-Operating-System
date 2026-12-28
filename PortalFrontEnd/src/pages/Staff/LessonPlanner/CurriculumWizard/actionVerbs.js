@@ -9,13 +9,13 @@ export const BLOOM_ACTION_VERB_GROUPS = Object.freeze([
     id: 'understand',
     label: 'Understand',
     description: 'Explain meaning and show comprehension',
-    verbs: 'categorise categorize classify describe discuss exemplify explain illustrate interpret match order paraphrase relate represent sequence summarise summarize translate'.split(' '),
+    verbs: 'categorise categorize classify communicate describe discuss exemplify explain illustrate inform interpret match order paraphrase relate report represent sequence share summarise summarize translate'.split(' '),
   },
   {
     id: 'apply',
     label: 'Apply',
     description: 'Use knowledge, methods, or skills',
-    verbs: 'act add apply calculate collect complete compute conduct convert demonstrate draw execute graph map measure mix multiply operate perform plant plot pronounce record respond show sing solve speak subtract transcribe use'.split(' '),
+    verbs: 'act add apply calculate collect complete compute conduct convert demonstrate dramatise dramatize draw educate execute graph map measure mix multiply operate participate perform plant plot practice practise pronounce record respond show sing solve speak subtract survey transcribe use'.split(' '),
   },
   {
     id: 'analyze',
@@ -27,13 +27,13 @@ export const BLOOM_ACTION_VERB_GROUPS = Object.freeze([
     id: 'evaluate',
     label: 'Evaluate',
     description: 'Judge ideas using evidence or criteria',
-    verbs: 'appraise assess check choose critique estimate evaluate judge justify prove recommend review select support test verify'.split(' '),
+    verbs: 'advocate appraise assess check choose critique debate estimate evaluate judge justify prove recommend review select support test verify'.split(' '),
   },
   {
     id: 'create',
     label: 'Create',
     description: 'Produce or plan something new',
-    verbs: 'arrange assemble build compose construct create design develop draft formulate generate make model modify paint plan prepare present produce sketch weave write'.split(' '),
+    verbs: 'arrange assemble build compose construct create design develop draft formulate generate make model modify paint plan prepare present produce propose sketch weave write'.split(' '),
   },
 ].map((group) => Object.freeze({
   ...group,

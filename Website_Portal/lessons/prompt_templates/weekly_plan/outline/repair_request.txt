@@ -6,6 +6,7 @@ Preserve sequence rationale, lesson order, and all other valid lesson content.
 
 Selected indicators: [[SELECTED_INDICATORS]]
 Missing codes: [[MISSING_INDICATOR_CODES]]
+Missing teacher-approved outcomes: [[MISSING_APPROVED_OUTCOMES]]
 Validation issue to correct: [[OUTLINE_VALIDATION_ERROR]]
 Uploaded source material, grouped by official indicator: [[INDICATOR_SOURCE_MATERIALS]]
 Original outline:

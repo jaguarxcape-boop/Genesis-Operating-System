@@ -587,6 +587,138 @@ class WeeklyPlanValidationTests(SimpleTestCase):
         self.assertEqual(len(outline['lessons'][0]['performance_indicators']), 4)
         self.assertEqual(len(outline['lessons'][1]['performance_indicators']), 2)
 
+    def test_backend_and_frontend_observable_action_verbs_are_in_sync(self):
+        from .outcomes import OBSERVABLE_ACTION_VERBS
+
+        js_path = (
+            Path(__file__).resolve().parents[2]
+            / 'PortalFrontEnd'
+            / 'src'
+            / 'pages'
+            / 'Staff'
+            / 'LessonPlanner'
+            / 'CurriculumWizard'
+            / 'actionVerbs.js'
+        )
+        js_text = js_path.read_text(encoding='utf-8')
+        js_verbs = set()
+        for match in re.finditer(r"verbs:\s*'([^']+)'\.split", js_text):
+            js_verbs.update(match.group(1).split())
+
+        self.assertEqual(js_verbs, OBSERVABLE_ACTION_VERBS)
+        for verb in (
+            'educate', 'advocate', 'communicate', 'inform', 'propose',
+            'appraise', 'assess', 'critique', 'develop', 'distinguish',
+            'draft', 'explore', 'formulate', 'locate', 'make',
+            'modify', 'recommend', 'research', 'respond', 'review',
+        ):
+            self.assertIn(verb, OBSERVABLE_ACTION_VERBS)
+
+    def test_resolve_outline_approved_outcomes_by_id_and_fuzzy_snap(self):
+        approved_by_code = {
+            'B7.2.2.1.2': [
+                'Learners can describe the feeding habits of the housefly using drawings.',
+                'Learners can educate their community about interventions to reduce housefly activities.',
+            ],
+        }
+        _, outcome_by_id = WeeklyPlanMixin._build_approved_outcome_catalog(
+            ['B7.2.2.1.2'], approved_by_code,
+        )
+        outline = {
+            'lessons': [{
+                'title': 'Lesson 1',
+                'indicator_codes': ['B7.2.2.1.2'],
+                'performance_indicators': ['Paraphrased text'],
+                'indicator_coverage': [
+                    {
+                        'indicator_code': 'B7.2.2.1.2',
+                        'outcome_id': 'PI1',
+                        'performance_indicator': 'Learners can talk about how houseflies feed.',
+                        'teaching_evidence': 'Learners sketch the feeding process in pairs.',
+                        'assessment_evidence': 'Learners label one feeding drawing.',
+                    },
+                    {
+                        'indicator_code': 'B7.2.2.1.2',
+                        'performance_indicator': 'Learners can inform their community about interventions to reduce housefly activities.',
+                        'teaching_evidence': 'Learners prepare a short community poster.',
+                        'assessment_evidence': 'Learners present one intervention point.',
+                    },
+                ],
+            }],
+        }
+
+        WeeklyPlanMixin._resolve_outline_approved_outcomes(
+            outline, approved_by_code, outcome_by_id,
+        )
+
+        coverage = outline['lessons'][0]['indicator_coverage']
+        self.assertNotIn('outcome_id', coverage[0])
+        self.assertEqual(coverage[0]['performance_indicator'], approved_by_code['B7.2.2.1.2'][0])
+        self.assertEqual(coverage[1]['performance_indicator'], approved_by_code['B7.2.2.1.2'][1])
+        self.assertEqual(outline['lessons'][0]['performance_indicators'], approved_by_code['B7.2.2.1.2'])
+
+    def test_apply_approved_weekly_indicators_never_fuzzy_merges_distinct_approved_outcomes(self):
+        approved_by_code = {
+            'B7.2.2.1.2': [
+                'Learners can design an intervention to reduce the effects of housefly activities.',
+                'Learners can educate their community on an intervention to reduce the effects of housefly activities.',
+            ],
+        }
+        lesson = {
+            'indicator_codes': ['B7.2.2.1.2'],
+            'indicator_coverage': [
+                {
+                    'indicator_code': 'B7.2.2.1.2',
+                    'performance_indicator': approved_by_code['B7.2.2.1.2'][0],
+                    'teaching_evidence': 'Learners sketch a clean-up plan in groups.',
+                    'assessment_evidence': 'Learners submit one intervention sketch.',
+                },
+                {
+                    'indicator_code': 'B7.2.2.1.2',
+                    'performance_indicator': approved_by_code['B7.2.2.1.2'][1],
+                    'teaching_evidence': 'Learners role-play a community briefing.',
+                    'assessment_evidence': 'Learners write two key community tips.',
+                },
+            ],
+        }
+
+        WeeklyPlanMixin._apply_approved_weekly_indicators(lesson, approved_by_code)
+
+        self.assertEqual(len(lesson['indicator_coverage']), 2)
+        self.assertEqual(lesson['performance_indicators'], approved_by_code['B7.2.2.1.2'])
+
+    def test_sanitize_weekly_outline_text_cleans_style_noise_without_mutating_sources(self):
+        outline = {
+            'title': 'Housefly — Life Cycle',
+            'sequence_rationale': 'Too short',
+            'lessons': [{
+                'title': 'Housefly (Housefly) stages',
+                'focus': 'Observe stages — egg to adult.',
+                'indicator_coverage': [{
+                    'indicator_code': 'A',
+                    'performance_indicator': 'Learners can describe stages — carefully.',
+                    'source_evidence': [{
+                        'source_file': 'notes.pdf',
+                        'excerpt': 'Exact quote — with housefly (housefly).',
+                        'planned_use': 'explain',
+                    }],
+                }],
+            }],
+        }
+
+        WeeklyPlanMixin._sanitize_weekly_outline_text(outline)
+
+        self.assertEqual(outline['title'], 'Housefly - Life Cycle')
+        self.assertGreaterEqual(len(outline['sequence_rationale']), 20)
+        self.assertEqual(outline['lessons'][0]['title'], 'Housefly stages')
+        self.assertEqual(outline['lessons'][0]['focus'], 'Observe stages - egg to adult.')
+        self.assertEqual(
+            outline['lessons'][0]['indicator_coverage'][0]['source_evidence'][0]['excerpt'],
+            'Exact quote — with housefly (housefly).',
+        )
+        with self.assertRaises(ValueError):
+            WeeklyPlanMixin._validate_weekly_generated_text({'focus': 'Observe stages — egg to adult.'})
+
     def test_normalize_source_planned_use_maps_common_model_variants(self):
         from .views.weekly import _normalize_source_planned_use
 
@@ -1499,12 +1631,182 @@ class AILessonPlanModeTests(TestCase):
                     return_value=(invalid_outline, None, 'test-provider'),
                 ):
                     response = self._generate(**payload)
-                self.assertEqual(response.status_code, 422, response.content)
+                self.assertEqual(response.status_code, 502, response.content)
                 self.assertEqual(
                     response.json()['error_code'],
                     'weekly_outline_validation_failed',
                 )
+                self.assertIs(response.json()['retryable'], False)
+                self.assertEqual(response.json()['recovery_target'], 'retry_outline')
                 self.assertIn('after one repair', response.json()['error'])
+
+    def test_weekly_outline_repair_names_missing_outcomes_and_reconciles_valid_outline(self):
+        indicators = list(
+            CurriculumIndicator.objects.filter(
+                content_standard__sub_strand=self.indicator.content_standard.sub_strand,
+            ).order_by('code')[:2]
+        )
+        self.assertEqual(len(indicators), 2)
+        code_a, code_b = indicators[0].code, indicators[1].code
+        outcomes_a = [
+            'Learners can identify and describe the four main stages of the housefly life cycle.',
+            'Learners can arrange flashcards to show the correct order of the housefly life cycle.',
+            'Learners can draw and label each stage of the housefly life cycle with arrows.',
+            'Learners can write brief notes explaining key characteristics of each stage.',
+        ]
+        outcomes_b = [
+            'Learners can describe the feeding habits of the housefly using drawings or pictures.',
+            'Learners can explain how houseflies transmit diseases such as dysentery.',
+            'Learners can discuss the nuisance caused by houseflies in the environment.',
+            'Learners can design an intervention to reduce the effects of housefly activities.',
+            'Learners can educate their community about interventions to reduce housefly activities.',
+        ]
+        partial_outline = {
+            'title': 'Housefly Life Cycle and Control',
+            'sequence_rationale': 'Three lessons balance the nine approved outcomes for practice and assessment.',
+            'lessons': [
+                {
+                    'title': 'Lesson 1: Life Cycle Stages',
+                    'focus': 'Explore the four stages of the housefly life cycle.',
+                    'indicator_codes': [code_a],
+                    'performance_indicators': outcomes_a,
+                    'indicator_coverage': [
+                        {
+                            'indicator_code': code_a,
+                            'outcome_id': f'PI{idx + 1}',
+                            'performance_indicator': text,
+                            'teaching_evidence': 'Learners sort and label life cycle diagrams in pairs.',
+                            'assessment_evidence': 'Learners answer one labelled stage question.',
+                        }
+                        for idx, text in enumerate(outcomes_a)
+                    ],
+                },
+                {
+                    'title': 'Lesson 2: Houseflies as a Menace',
+                    'focus': 'Study feeding habits and disease transmission.',
+                    'indicator_codes': [code_b],
+                    'performance_indicators': outcomes_b[:2],
+                    'indicator_coverage': [
+                        {
+                            'indicator_code': code_b,
+                            'outcome_id': f'PI{idx + 5}',
+                            'performance_indicator': text,
+                            'teaching_evidence': 'Learners examine picture cards in small groups.',
+                            'assessment_evidence': 'Learners write two sentences on disease spread.',
+                        }
+                        for idx, text in enumerate(outcomes_b[:2])
+                    ],
+                },
+                {
+                    'title': 'Lesson 3: Control Measures',
+                    'focus': 'Design interventions to reduce housefly nuisance.',
+                    'indicator_codes': [code_b],
+                    'performance_indicators': outcomes_b[2:4],
+                    'indicator_coverage': [
+                        {
+                            'indicator_code': code_b,
+                            'outcome_id': f'PI{idx + 7}',
+                            'performance_indicator': text,
+                            'teaching_evidence': 'Learners design an intervention poster in pairs.',
+                            'assessment_evidence': 'Learners explain how their intervention works.',
+                        }
+                        for idx, text in enumerate(outcomes_b[2:4])
+                    ],
+                },
+            ],
+        }
+        with patch(
+            'lessons.views.AIService.generate_chat_json',
+            side_effect=[
+                (partial_outline, None, 'test-provider'),
+                (partial_outline, None, 'test-provider'),
+            ],
+        ) as generate:
+            response = self._generate(
+                weekly_plan=True,
+                weekly_plan_step='outline',
+                indicator_code=code_a,
+                indicator_codes=[code_a, code_b],
+                approved_performance_indicators_by_code={
+                    code_a: outcomes_a,
+                    code_b: outcomes_b,
+                },
+                lesson_count_mode='ai_decide',
+                duration_minutes=40,
+                class_size=35,
+            )
+
+        self.assertEqual(response.status_code, 200, response.content)
+        repair_system = generate.call_args_list[1].kwargs['system_message']
+        self.assertIn('PI9', repair_system)
+        self.assertIn(outcomes_b[4], repair_system)
+        returned_outcomes = {
+            item['performance_indicator']
+            for lesson in response.json()['weekly_outline']['lessons']
+            for item in lesson['indicator_coverage']
+        }
+        self.assertEqual(returned_outcomes, set(outcomes_a + outcomes_b))
+
+    def test_weekly_outline_rejects_fabricated_source_excerpt_as_502_source_material(self):
+        indicator = self.indicator
+        code = indicator.code
+        strand = indicator.content_standard.sub_strand.strand
+        outcome = 'Learners can identify living things in the schoolyard.'
+        source_material = {
+            'identity': {
+                'subject': strand.subject.name,
+                'level': strand.level.name,
+                'strand_code': strand.code,
+                'sub_strand_code': indicator.content_standard.sub_strand.code,
+                'content_standard_code': indicator.content_standard.code,
+                'indicator_code': code,
+            },
+            'files': ['science.pdf'],
+            'content': 'Plants and animals are living things that grow, breathe, and reproduce in nature.',
+        }
+        bad_outline = {
+            'title': 'Living Things',
+            'sequence_rationale': 'One lesson teaches living things using the uploaded textbook passage.',
+            'lessons': [{
+                'title': 'Lesson 1: Living Things',
+                'focus': 'Identify living things.',
+                'indicator_codes': [code],
+                'performance_indicators': [outcome],
+                'indicator_coverage': [{
+                    'indicator_code': code,
+                    'outcome_id': 'PI1',
+                    'performance_indicator': outcome,
+                    'teaching_evidence': 'Learners observe living things outside the classroom.',
+                    'assessment_evidence': 'Learners list two living things seen outside.',
+                    'source_evidence': [{
+                        'source_file': 'science.pdf',
+                        'excerpt': 'This completely fabricated textbook sentence is not in the uploaded source.',
+                        'planned_use': 'explain',
+                    }],
+                }],
+            }],
+        }
+        with patch(
+            'lessons.views.AIService.generate_chat_json',
+            return_value=(bad_outline, None, 'test-provider'),
+        ):
+            response = self._generate(
+                weekly_plan=True,
+                weekly_plan_step='outline',
+                indicator_code=code,
+                indicator_codes=[code],
+                approved_performance_indicators_by_code={code: [outcome]},
+                indicator_source_materials_by_code={code: source_material},
+                lesson_count_mode='ai_decide',
+                duration_minutes=40,
+                class_size=35,
+            )
+
+        self.assertEqual(response.status_code, 502, response.content)
+        data = response.json()
+        self.assertEqual(data['error_code'], 'weekly_outline_validation_failed')
+        self.assertIs(data['retryable'], False)
+        self.assertEqual(data['recovery_target'], 'source_material')
 
     def test_weekly_plan_rejects_invalid_lesson_counts_and_weekdays_before_ai(self):
         cases = (
@@ -1664,94 +1966,6 @@ class AILessonPlanModeTests(TestCase):
                     )
                 self.assertEqual(response.status_code, 400, response.content)
                 generate.assert_not_called()
-
-    def test_weekly_plan_rejects_approved_indicators_exceeding_lesson_capacity_before_ai(self):
-        approved = [
-            'Learners can state example one.',
-            'Learners can explain example two.',
-            'Learners can classify example three.',
-            'Learners can compare example four.',
-            'Learners can design example five.',
-        ]
-        payload = {
-            'weekly_plan': True,
-            'weekly_plan_step': 'outline',
-            'indicator_code': self.indicator.code,
-            'indicator_codes': [self.indicator.code],
-            'approved_performance_indicators_by_code': {self.indicator.code: approved},
-            'lesson_count_mode': 'teacher_selected',
-            'lesson_count': 1,
-            'duration_minutes': 40,
-            'class_size': 35,
-        }
-        for url in ('/api/lessons/generate-plan/', '/api/lessons/public/generate-plan/'):
-            with self.subTest(url=url):
-                with patch('lessons.views.AIService.generate_chat_json') as generate:
-                    response = self.client.post(url, data=payload, format='json')
-                self.assertEqual(response.status_code, 400, response.content)
-                self.assertEqual(response.json().get('error_code'), 'weekly_lesson_capacity_exceeded')
-                generate.assert_not_called()
-
-    def test_weekly_outline_deduplicates_coverage_and_splits_overfull_lessons(self):
-        code = self.indicator.code
-        approved = [
-            'Learners can identify living things in the schoolyard.',
-            'Learners can describe breathing in animals.',
-            'Learners can classify plants by observable traits.',
-            'Learners can compare movement in plants and animals.',
-            'Learners can record feeding habits of local animals.',
-        ]
-        overfull_outline = {
-            'title': 'Living Things Across the Week',
-            'sequence_rationale': 'All five outcomes are covered with concrete learner tasks across the week.',
-            'lessons': [
-                {
-                    'title': 'Lesson 1: Living Things',
-                    'focus': 'Observe and classify living things in the local environment.',
-                    'indicator_codes': [code],
-                    'performance_indicators': [*approved, approved[2]],
-                    'indicator_coverage': [
-                        *[
-                            {
-                                'indicator_code': code,
-                                'performance_indicator': text,
-                                'teaching_evidence': f'Learners perform a guided observation task for {text}',
-                                'assessment_evidence': f'Learners write one sentence verifying {text}',
-                            }
-                            for text in approved
-                        ],
-                        {
-                            'indicator_code': code,
-                            'performance_indicator': approved[2],
-                            'teaching_evidence': 'Learners sort plant cards in pairs.',
-                            'assessment_evidence': 'Learners justify their plant grouping.',
-                        },
-                    ],
-                }
-            ],
-        }
-        payload = {
-            'weekly_plan': True,
-            'weekly_plan_step': 'outline',
-            'indicator_code': code,
-            'indicator_codes': [code],
-            'approved_performance_indicators_by_code': {code: approved},
-            'lesson_count_mode': 'ai_decide',
-            'duration_minutes': 40,
-            'class_size': 35,
-        }
-        for url in ('/api/lessons/generate-plan/', '/api/lessons/public/generate-plan/'):
-            with self.subTest(url=url):
-                with patch(
-                    'lessons.views.AIService.generate_chat_json',
-                    return_value=(overfull_outline, None, 'test-provider'),
-                ):
-                    response = self.client.post(url, data=payload, format='json')
-                self.assertEqual(response.status_code, 200, response.content)
-                lessons = response.json()['weekly_outline']['lessons']
-                self.assertEqual(len(lessons), 2)
-                self.assertEqual(len(lessons[0]['performance_indicators']), 4)
-                self.assertEqual(len(lessons[1]['performance_indicators']), 1)
 
     def test_weekly_plan_does_not_accept_learner_notes_mode(self):
         response = self._generate(

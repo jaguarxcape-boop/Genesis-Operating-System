@@ -4,6 +4,7 @@ import math
 import re
 import threading
 from datetime import date
+from difflib import SequenceMatcher
 
 from ai_coach_questions.ghanaian_language import is_ghanaian_language_subject
 
@@ -14,6 +15,7 @@ from rest_framework.response import Response
 from ..rate_limits import ai_rate_limit_response
 from ..models import GeneratedLessonPlan, CurriculumIndicator
 from ..outcomes import (
+    _OUTCOME_COMPARISON_STOP_WORDS,
     deduplicate_performance_indicators,
     normalize_lesson_performance_indicators,
 )
@@ -437,9 +439,296 @@ class WeeklyPlanMixin:
             existing['source_evidence'] = merged_sources[:3]
 
     @staticmethod
+    def _build_approved_outcome_catalog(codes, approved_by_code):
+        """Assign stable outcome_id values (PI1..PIn) to teacher-approved outcomes."""
+        catalog_by_code = {}
+        outcome_by_id = {}
+        counter = 1
+        for code in codes:
+            outcomes = (approved_by_code or {}).get(code) or []
+            if not outcomes:
+                continue
+            entries = []
+            for outcome in outcomes:
+                outcome_id = f'PI{counter}'
+                counter += 1
+                entries.append({
+                    'outcome_id': outcome_id,
+                    'performance_indicator': outcome,
+                })
+                outcome_by_id[outcome_id] = {
+                    'outcome_id': outcome_id,
+                    'indicator_code': code,
+                    'performance_indicator': outcome,
+                }
+            catalog_by_code[code] = entries
+        return catalog_by_code, outcome_by_id
+
+    @staticmethod
+    def _sanitize_weekly_outline_text(outline):
+        """Clean mechanical style noise in AI outline text without weakening semantic guards."""
+        if not isinstance(outline, dict):
+            return
+
+        def clean_string(text):
+            cleaned = re.sub(r'\s*\u2014\s*', ' - ', text)
+            cleaned = re.sub(
+                r'\b([A-Za-z0-9_]+)\s*\(\s*\1\s*\)',
+                r'\1',
+                cleaned,
+                flags=re.IGNORECASE,
+            )
+            return cleaned
+
+        def walk(node, *, inside_source_evidence=False):
+            if isinstance(node, dict):
+                for key, value in list(node.items()):
+                    if key == 'source_evidence':
+                        continue
+                    if isinstance(value, str):
+                        node[key] = clean_string(value)
+                    else:
+                        walk(value, inside_source_evidence=inside_source_evidence)
+            elif isinstance(node, list) and not inside_source_evidence:
+                for index, value in enumerate(node):
+                    if isinstance(value, str):
+                        node[index] = clean_string(value)
+                    else:
+                        walk(value, inside_source_evidence=inside_source_evidence)
+
+        walk(outline)
+        lessons = outline.get('lessons')
+        if isinstance(lessons, list) and lessons:
+            rationale = outline.get('sequence_rationale')
+            if not isinstance(rationale, str) or len(rationale.strip()) < 20:
+                count = len(lessons)
+                noun = 'lesson' if count == 1 else 'lessons'
+                outline['sequence_rationale'] = (
+                    f'This {count}-{noun} sequence distributes the selected indicators '
+                    'and learning outcomes for guided practice and assessment.'
+                )
+
+    @staticmethod
+    def _outcome_body_tokens(text):
+        normalized = re.sub(r'[^a-z0-9]+', ' ', str(text or '').casefold()).strip()
+        body = re.sub(r'^learners can\s+', '', normalized)
+        return [
+            token for token in body.split()
+            if token not in _OUTCOME_COMPARISON_STOP_WORDS
+        ]
+
+    @staticmethod
+    def _resolve_outline_approved_outcomes(outline, approved_by_code, outcome_by_id):
+        """Resolve outcome_id and slightly paraphrased outcomes back to canonical approved text."""
+        if not isinstance(outline, dict) or not isinstance(outline.get('lessons'), list):
+            return
+        approved_by_code = approved_by_code or {}
+        outcome_by_id = outcome_by_id or {}
+        exact_lookup = {
+            (code, outcome.strip().rstrip('.!?').casefold()): outcome
+            for code, outcomes in approved_by_code.items()
+            for outcome in outcomes
+            if isinstance(outcome, str) and outcome.strip()
+        }
+
+        for lesson in outline['lessons']:
+            if not isinstance(lesson, dict):
+                continue
+            coverage = lesson.get('indicator_coverage')
+            if not isinstance(coverage, list):
+                continue
+            lesson_codes = lesson.get('indicator_codes')
+            for item in coverage:
+                if not isinstance(item, dict):
+                    continue
+                raw_oid = item.pop('outcome_id', None)
+                canonical = None
+                if isinstance(raw_oid, str):
+                    canonical = outcome_by_id.get(raw_oid.strip().upper())
+                if canonical is not None:
+                    canonical_code = canonical['indicator_code']
+                    item['indicator_code'] = canonical_code
+                    item['performance_indicator'] = canonical['performance_indicator']
+                    if (
+                        isinstance(lesson_codes, list)
+                        and canonical_code not in lesson_codes
+                    ):
+                        lesson_codes.append(canonical_code)
+                    continue
+
+                code = item.get('indicator_code')
+                raw_outcome = item.get('performance_indicator')
+                if not isinstance(code, str) or code not in approved_by_code:
+                    continue
+                if not isinstance(raw_outcome, str) or not raw_outcome.strip():
+                    continue
+                norm_key = raw_outcome.strip().rstrip('.!?').casefold()
+                exact = exact_lookup.get((code, norm_key))
+                if exact is not None:
+                    item['performance_indicator'] = exact
+                    continue
+
+                candidates = approved_by_code[code]
+                if not candidates:
+                    continue
+                raw_tokens = WeeklyPlanMixin._outcome_body_tokens(raw_outcome)
+                raw_set = set(raw_tokens)
+                raw_joined = ' '.join(raw_tokens)
+                scored = []
+                for candidate in candidates:
+                    cand_tokens = WeeklyPlanMixin._outcome_body_tokens(candidate)
+                    cand_set = set(cand_tokens)
+                    cand_joined = ' '.join(cand_tokens)
+                    jaccard = (
+                        len(raw_set & cand_set) / len(raw_set | cand_set)
+                        if (raw_set or cand_set) else 0.0
+                    )
+                    seq_ratio = SequenceMatcher(None, raw_joined, cand_joined).ratio()
+                    scored.append((max(jaccard, seq_ratio), candidate))
+                scored.sort(key=lambda pair: pair[0], reverse=True)
+                best_score, best_candidate = scored[0]
+                second_score = scored[1][0] if len(scored) > 1 else 0.0
+                if best_score >= 0.72 and (len(scored) == 1 or (best_score - second_score) >= 0.08):
+                    item['performance_indicator'] = best_candidate
+
+            synced = [
+                item['performance_indicator']
+                for item in coverage
+                if isinstance(item, dict)
+                and isinstance(item.get('performance_indicator'), str)
+                and item['performance_indicator'].strip()
+            ]
+            if synced:
+                lesson['performance_indicators'] = synced
+
+    @staticmethod
+    def _missing_weekly_approved_outcomes(outline, approved_by_code, outcome_by_id):
+        """Return exact teacher-approved outcomes not yet mapped in the outline."""
+        del approved_by_code
+        if not outcome_by_id:
+            return []
+        covered = set()
+        lessons = outline.get('lessons') if isinstance(outline, dict) else None
+        if isinstance(lessons, list):
+            for lesson in lessons:
+                if not isinstance(lesson, dict):
+                    continue
+                coverage = lesson.get('indicator_coverage')
+                if not isinstance(coverage, list):
+                    continue
+                for item in coverage:
+                    if not isinstance(item, dict):
+                        continue
+                    code = item.get('indicator_code')
+                    outcome = item.get('performance_indicator')
+                    if isinstance(code, str) and isinstance(outcome, str) and outcome.strip():
+                        covered.add((code, outcome.strip().rstrip('.!?').casefold()))
+        return [
+            dict(entry)
+            for entry in outcome_by_id.values()
+            if (entry['indicator_code'], entry['performance_indicator'].strip().rstrip('.!?').casefold()) not in covered
+        ]
+
+    @staticmethod
+    def _reconcile_missing_approved_outcomes(
+        outline,
+        codes,
+        approved_by_code,
+        outcome_by_id,
+        *,
+        expected_count=None,
+        indicator_source_materials_by_code=None,
+    ):
+        """Place remaining missing approved outcomes into valid outline lessons for teacher review."""
+        if not approved_by_code or not outcome_by_id:
+            return 0
+        if not isinstance(outline, dict) or not isinstance(outline.get('lessons'), list) or not outline['lessons']:
+            return 0
+        lessons = outline['lessons']
+        if expected_count is not None and len(lessons) != expected_count:
+            return 0
+        selected = set(codes)
+        for lesson in lessons:
+            if not isinstance(lesson, dict):
+                return 0
+            lesson_codes = lesson.get('indicator_codes')
+            if (
+                not isinstance(lesson_codes, list)
+                or not lesson_codes
+                or any(not isinstance(code, str) or code not in selected for code in lesson_codes)
+            ):
+                return 0
+            if not isinstance(lesson.get('indicator_coverage'), list):
+                return 0
+
+        missing = WeeklyPlanMixin._missing_weekly_approved_outcomes(
+            outline, approved_by_code, outcome_by_id,
+        )
+        if not missing:
+            return 0
+
+        current_total = sum(len(lesson['indicator_coverage']) for lesson in lessons)
+        max_capacity = (expected_count if expected_count is not None else MAX_WEEKLY_LESSONS) * 4
+        if current_total + len(missing) > max_capacity:
+            return 0
+
+        indicator_source_materials_by_code = indicator_source_materials_by_code or {}
+        for entry in missing:
+            code = entry['indicator_code']
+            outcome_text = entry['performance_indicator']
+            matching_lessons = [
+                lesson for lesson in lessons
+                if code in lesson['indicator_codes']
+            ]
+            underfull_matching = [
+                lesson for lesson in matching_lessons
+                if len(lesson['indicator_coverage']) < 4
+            ]
+            if underfull_matching:
+                target = min(underfull_matching, key=lambda lesson: len(lesson['indicator_coverage']))
+            elif matching_lessons:
+                target = min(matching_lessons, key=lambda lesson: len(lesson['indicator_coverage']))
+            else:
+                target = min(lessons, key=lambda lesson: len(lesson['indicator_coverage']))
+                target['indicator_codes'].append(code)
+
+            clause = re.sub(r'^learners\s+can\s+', '', outcome_text.strip(), flags=re.IGNORECASE).rstrip('.!? ')
+            if not clause:
+                clause = 'demonstrate the assigned outcome'
+            source_note = (
+                'No uploaded source excerpt was automatically matched; review and select relevant passages before approving.'
+                if indicator_source_materials_by_code.get(code) else ''
+            )
+            target['indicator_coverage'].append({
+                'indicator_code': code,
+                'performance_indicator': outcome_text,
+                'teaching_evidence': f'Guide learners through structured practice activities where they {clause}.',
+                'assessment_evidence': f'Learners complete an individual written or oral task demonstrating they can {clause}.',
+                'source_evidence': [],
+                'source_note': source_note,
+            })
+            if not isinstance(target.get('performance_indicators'), list):
+                target['performance_indicators'] = []
+            target['performance_indicators'].append(outcome_text)
+
+        WeeklyPlanMixin._repartition_overfull_outline_lessons(
+            outline, expected_count=expected_count,
+        )
+        return len(missing)
+
+    @staticmethod
     def _apply_approved_weekly_indicators(lesson, approved_by_code):
         if not isinstance(lesson, dict):
             return
+        approved_norm_by_code = {
+            code: {
+                outcome.strip().rstrip('.!?').casefold()
+                for outcome in outcomes
+                if isinstance(outcome, str) and outcome.strip()
+            }
+            for code, outcomes in (approved_by_code or {}).items()
+            if isinstance(outcomes, list)
+        }
         coverage = lesson.get('indicator_coverage')
         if isinstance(coverage, list):
             merged_coverage = []
@@ -464,6 +753,12 @@ class WeeklyPlanMixin:
 
                 if match_index is None:
                     code_kept = kept_texts_by_code.get(code, [])
+                    approved_norm_set = approved_norm_by_code.get(code, set())
+                    if norm_key in approved_norm_set and code_kept:
+                        code_kept = [
+                            candidate for candidate in code_kept
+                            if candidate.strip().rstrip('.!?').casefold() not in approved_norm_set
+                        ]
                     if code_kept:
                         _, removed = deduplicate_performance_indicators(
                             [outcome], existing=code_kept,
@@ -1727,6 +2022,12 @@ class WeeklyPlanMixin:
         teacher_indicators_context = json.dumps(
             approved_indicators_by_code, ensure_ascii=False,
         )
+        approved_catalog_by_code, approved_outcome_by_id = (
+            self._build_approved_outcome_catalog(codes, approved_indicators_by_code)
+        )
+        outline_teacher_indicators_context = json.dumps(
+            approved_catalog_by_code, ensure_ascii=False,
+        )
         poetry_source_context = has_poetry_source_context(
             contexts,
             approved_indicators_by_code,
@@ -1818,7 +2119,7 @@ class WeeklyPlanMixin:
                         'SUB_STRAND_NAME': sub_strand.name,
                         'OFFICIAL_CURRICULUM_CONTEXT': context_json,
                         'SELECTED_INDICATORS': selected_indicators_json,
-                        'TEACHER_APPROVED_PERFORMANCE_INDICATORS': teacher_indicators_context,
+                        'TEACHER_APPROVED_PERFORMANCE_INDICATORS': outline_teacher_indicators_context,
                         'INDICATOR_SOURCE_MATERIALS': json.dumps(
                             source_passages_context,
                             ensure_ascii=False,
@@ -1859,6 +2160,10 @@ class WeeklyPlanMixin:
                 if error_response:
                     return error_response
                 generated, provider = result
+                self._sanitize_weekly_outline_text(generated)
+                self._resolve_outline_approved_outcomes(
+                    generated, approved_indicators_by_code, approved_outcome_by_id,
+                )
                 self._apply_approved_weekly_indicators_to_outline(
                     generated, approved_indicators_by_code,
                 )
@@ -1878,13 +2183,19 @@ class WeeklyPlanMixin:
                     )
                 except ValueError as exc:
                     missing_codes = self._missing_weekly_outline_codes(generated, codes)
+                    missing_approved_outcomes = self._missing_weekly_approved_outcomes(
+                        generated, approved_indicators_by_code, approved_outcome_by_id,
+                    )
 
                     repair_system = render_prompt(
                         'weekly_plan/outline/repair_instructions.txt',
                         {
                             'SELECTED_INDICATORS': selected_indicators_json,
                             'MISSING_INDICATOR_CODES': json.dumps(missing_codes),
-                            'TEACHER_APPROVED_PERFORMANCE_INDICATORS': teacher_indicators_context,
+                            'MISSING_APPROVED_OUTCOMES': json.dumps(
+                                missing_approved_outcomes, ensure_ascii=False,
+                            ),
+                            'TEACHER_APPROVED_PERFORMANCE_INDICATORS': outline_teacher_indicators_context,
                             'INDICATOR_SOURCE_MATERIALS': json.dumps(
                                 source_passages_context,
                                 ensure_ascii=False,
@@ -1907,6 +2218,9 @@ class WeeklyPlanMixin:
                             'ORIGINAL_OUTLINE': json.dumps(generated, ensure_ascii=False),
                             'SELECTED_INDICATORS': selected_indicators_json,
                             'MISSING_INDICATOR_CODES': json.dumps(missing_codes),
+                            'MISSING_APPROVED_OUTCOMES': json.dumps(
+                                missing_approved_outcomes, ensure_ascii=False,
+                            ),
                             'OUTLINE_VALIDATION_ERROR': str(exc),
                             'INDICATOR_SOURCE_MATERIALS': json.dumps(
                                 source_passages_context,
@@ -1928,11 +2242,19 @@ class WeeklyPlanMixin:
                                     'The generated weekly outline failed coverage validation '
                                     'and automatic repair failed. Retry the outline step.'
                                 ),
+                                'error_code': 'weekly_outline_validation_failed',
+                                'retryable': False,
+                                'recovery_target': 'retry_outline',
                                 'missing_indicator_codes': missing_codes,
+                                'missing_approved_outcomes': missing_approved_outcomes,
                             },
                             status=status.HTTP_502_BAD_GATEWAY,
                         )
                     repaired_outline, provider = repaired_result
+                    self._sanitize_weekly_outline_text(repaired_outline)
+                    self._resolve_outline_approved_outcomes(
+                        repaired_outline, approved_indicators_by_code, approved_outcome_by_id,
+                    )
                     self._apply_approved_weekly_indicators_to_outline(
                         repaired_outline, approved_indicators_by_code,
                     )
@@ -1953,55 +2275,98 @@ class WeeklyPlanMixin:
                         )
                     except ValueError as repair_exc:
                         source_mismatch = 'source excerpt does not match the uploaded text' in str(repair_exc)
-                        diagnostic = {
-                            'error': str(repair_exc),
-                            'lessons': [
-                                {
-                                    'title': lesson.get('title'),
-                                    'source_evidence': [
-                                        {
-                                            'indicator_code': coverage.get('indicator_code'),
-                                            'performance_indicator': coverage.get('performance_indicator'),
-                                            'source_file': evidence.get('source_file'),
-                                            'excerpt': evidence.get('excerpt'),
-                                            'planned_use': evidence.get('planned_use'),
-                                        }
-                                        for coverage in lesson.get('indicator_coverage', [])
-                                        if isinstance(coverage, dict)
-                                        for evidence in coverage.get('source_evidence', [])
-                                        if isinstance(evidence, dict)
-                                    ],
-                                }
-                                for lesson in repaired_outline.get('lessons', [])
-                                if isinstance(lesson, dict)
-                            ],
-                        }
-                        if settings.DEBUG:
-                            logger.warning(
-                                'Rejected weekly outline source citations: %s',
-                                json.dumps(diagnostic, ensure_ascii=False),
+                        clean_outline = None
+                        if not source_mismatch:
+                            reconciled_count = self._reconcile_missing_approved_outcomes(
+                                repaired_outline,
+                                codes,
+                                approved_indicators_by_code,
+                                approved_outcome_by_id,
+                                expected_count=expected_lesson_count,
+                                indicator_source_materials_by_code=indicator_source_materials_by_code,
                             )
-                        return Response(
-                            {
-                                'error': (
-                                    (
-                                        'The lesson outline quoted text that does not match the uploaded source '
-                                        'after one repair. Your setup is saved. Review or re-extract the source '
-                                        'material, then retry generation. '
-                                    ) if source_mismatch else (
-                                        'The lesson outline did not pass validation after one repair. '
-                                        'Review the lesson count or uploaded source, then retry generation. '
+                            if reconciled_count > 0:
+                                try:
+                                    clean_outline = self._validate_weekly_outline(
+                                        repaired_outline, codes,
+                                        expected_count=expected_lesson_count,
+                                        indicator_descriptions={
+                                            code: by_code[code].description for code in codes
+                                        },
+                                        repair_generated_verbs=True,
+                                        approved_performance_indicators_by_code=approved_indicators_by_code,
+                                        indicator_source_materials_by_code=indicator_source_materials_by_code,
+                                        source_passages_by_code=source_passages_by_code,
                                     )
-                                ) + f'Detail: {repair_exc}',
-                                'error_code': 'weekly_outline_validation_failed',
-                                'recovery_target': 'source_material' if source_mismatch else 'lesson_setup',
-                                **({'debug_source_diagnostic': diagnostic} if settings.DEBUG else {}),
-                                'missing_indicator_codes': self._missing_weekly_outline_codes(
-                                    repaired_outline, codes,
-                                ),
-                            },
-                            status=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                        )
+                                    logger.info(
+                                        'Reconciled %s missing teacher-approved weekly outline outcome(s) for %s.',
+                                        reconciled_count, primary_indicator.code,
+                                    )
+                                except ValueError as reconciled_exc:
+                                    repair_exc = reconciled_exc
+                                    source_mismatch = 'source excerpt does not match the uploaded text' in str(repair_exc)
+
+                        if clean_outline is None:
+                            remaining_missing_codes = self._missing_weekly_outline_codes(
+                                repaired_outline, codes,
+                            )
+                            remaining_missing_outcomes = self._missing_weekly_approved_outcomes(
+                                repaired_outline, approved_indicators_by_code, approved_outcome_by_id,
+                            )
+                            reason = 'source_citation_mismatch' if source_mismatch else 'outline_validation_failed'
+                            diagnostic = {
+                                'reason': reason,
+                                'error': str(repair_exc),
+                                'missing_indicator_codes': remaining_missing_codes,
+                                'missing_approved_outcomes': remaining_missing_outcomes,
+                                'lessons': [
+                                    {
+                                        'title': lesson.get('title'),
+                                        'source_evidence': [
+                                            {
+                                                'indicator_code': coverage.get('indicator_code'),
+                                                'performance_indicator': coverage.get('performance_indicator'),
+                                                'source_file': evidence.get('source_file'),
+                                                'excerpt': evidence.get('excerpt'),
+                                                'planned_use': evidence.get('planned_use'),
+                                            }
+                                            for coverage in lesson.get('indicator_coverage', [])
+                                            if isinstance(coverage, dict)
+                                            for evidence in coverage.get('source_evidence', [])
+                                            if isinstance(evidence, dict)
+                                        ],
+                                    }
+                                    for lesson in (repaired_outline.get('lessons', []) if isinstance(repaired_outline, dict) else [])
+                                    if isinstance(lesson, dict)
+                                ],
+                            }
+                            if settings.DEBUG:
+                                logger.warning(
+                                    'Rejected weekly outline (reason=%s): %s',
+                                    reason,
+                                    json.dumps(diagnostic, ensure_ascii=False),
+                                )
+                            return Response(
+                                {
+                                    'error': (
+                                        (
+                                            'The lesson outline quoted text that does not match the uploaded source '
+                                            'after one repair. Your setup is saved. Review or re-extract the source '
+                                            'material, then retry generation. '
+                                        ) if source_mismatch else (
+                                            'The AI-generated lesson outline did not pass validation after one repair. '
+                                            'Your setup is saved. Retry the outline step. '
+                                        )
+                                    ) + f'Detail: {repair_exc}',
+                                    'error_code': 'weekly_outline_validation_failed',
+                                    'retryable': False,
+                                    'recovery_target': 'source_material' if source_mismatch else 'retry_outline',
+                                    **({'debug_source_diagnostic': diagnostic} if settings.DEBUG else {}),
+                                    'missing_indicator_codes': remaining_missing_codes,
+                                    'missing_approved_outcomes': remaining_missing_outcomes,
+                                },
+                                status=status.HTTP_502_BAD_GATEWAY,
+                            )
 
                 try:
                     for index, outline_lesson in enumerate(clean_outline['lessons']):
@@ -2019,12 +2384,14 @@ class WeeklyPlanMixin:
                         {
                             'error': (
                                 'The lesson outline could not be completed after validation. '
-                                'Review the lesson count or uploaded source, then try again. '
+                                'Your setup is saved. Retry the outline step. '
                                 f'Detail: {exc}'
                             ),
                             'error_code': 'weekly_outline_validation_failed',
+                            'retryable': False,
+                            'recovery_target': 'retry_outline',
                         },
-                        status=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                        status=status.HTTP_502_BAD_GATEWAY,
                     )
                 return Response({
                     'weekly_plan': True,
