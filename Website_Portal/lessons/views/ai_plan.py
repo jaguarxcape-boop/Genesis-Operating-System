@@ -55,6 +55,7 @@ from .constants import (
     normalise_nacca_core_competencies,
     resolve_lesson_core_competencies,
 )
+from .error_responses import build_pi_error_metadata, validation_error_response
 from .guards import PlanGuardsMixin
 from .fallbacks import DeterministicPlanMixin
 from .coverage import ExemplarCoverageMixin
@@ -206,9 +207,9 @@ class AILessonPlanView(WeeklyPlanMixin, PlanGuardsMixin, DeterministicPlanMixin,
     def post(self, request, *args, **kwargs):
         indicator_code = request.data.get('indicator_code')
         if not indicator_code or not str(indicator_code).strip():
-            return Response(
-                {"error": "Missing required field: 'indicator_code' (e.g. 'B5.1.1.1.1')."},
-                status=status.HTTP_400_BAD_REQUEST
+            return validation_error_response(
+                "Missing required field: 'indicator_code' (e.g. 'B5.1.1.1.1').",
+                source_field='nacca_indicators',
             )
 
         indicator_code = str(indicator_code).strip()
@@ -270,41 +271,36 @@ class AILessonPlanView(WeeklyPlanMixin, PlanGuardsMixin, DeterministicPlanMixin,
                     "Refusing to guess — the client must send 'indicator_id'.",
                     indicator_code, match_count, only_subject, level_name or 'unspecified level',
                 )
-                return Response(
-                    {
-                        "error": (
-                            f"Indicator code '{indicator_code}' appears in {match_count} different "
-                            f"strands or content standards in {only_subject}"
-                            f"{f' ({level_name})' if level_name else ''}. "
-                            f"Please include 'indicator_id' to select the exact indicator."
-                        ),
-                    },
-                    status=status.HTTP_400_BAD_REQUEST,
+                return validation_error_response(
+                    (
+                        f"Indicator code '{indicator_code}' appears in {match_count} different "
+                        f"strands or content standards in {only_subject}"
+                        f"{f' ({level_name})' if level_name else ''}. "
+                        f"Please include 'indicator_id' to select the exact indicator."
+                    ),
+                    source_field='nacca_indicators',
                 )
             logger.error(
                 "Ambiguous indicator code %s matched %d rows across subjects %s. "
                 "Refusing to guess — the client must send 'subject' and 'level'.",
                 indicator_code, match_count, matched_subjects,
             )
-            return Response(
-                {
-                    "error": (
-                        f"Indicator code '{indicator_code}' exists in multiple subjects: "
-                        f"{', '.join(matched_subjects)}. Please specify 'subject' and 'level' "
-                        f"to select the correct one."
-                    ),
-                },
-                status=status.HTTP_400_BAD_REQUEST,
+            return validation_error_response(
+                (
+                    f"Indicator code '{indicator_code}' exists in multiple subjects: "
+                    f"{', '.join(matched_subjects)}. Please specify 'subject' and 'level' "
+                    f"to select the correct one."
+                ),
+                source_field='class_subject',
             )
 
         indicator = qs.first()
         if not indicator:
-            return Response(
-                {
-                    "error": f"Curriculum indicator with code '{indicator_code}' was not found in the NaCCA database.",
-                    "hint": "Ensure the database has been seeded using 'python manage.py seed_curriculum --auto'."
-                },
-                status=status.HTTP_404_NOT_FOUND
+            return validation_error_response(
+                f"Curriculum indicator with code '{indicator_code}' was not found in the NaCCA database.",
+                source_field='nacca_indicators',
+                http_status=status.HTTP_404_NOT_FOUND,
+                extra={"hint": "Ensure the database has been seeded using 'python manage.py seed_curriculum --auto'."},
             )
 
         # 2. Extract authoritative curriculum hierarchy
@@ -356,11 +352,10 @@ class AILessonPlanView(WeeklyPlanMixin, PlanGuardsMixin, DeterministicPlanMixin,
             and requires_approved_performance_indicators
             and not approved_performance_indicators
         ):
-            return Response(
-                {
-                    'error': 'Add at least one performance indicator before generating the lesson plan.',
-                },
-                status=status.HTTP_400_BAD_REQUEST,
+            return validation_error_response(
+                'Add at least one performance indicator before generating the lesson plan.',
+                source_field='performance_indicators',
+                field_context={'indicator_code': indicator.code},
             )
         if (
             doc_type == GeneratedLessonPlan.DOC_TYPE_LEARNER_NOTES
@@ -371,13 +366,20 @@ class AILessonPlanView(WeeklyPlanMixin, PlanGuardsMixin, DeterministicPlanMixin,
                     approved_performance_indicators, minimum=1, maximum=5,
                 )
             except ValueError as exc:
-                return Response({'error': str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+                field_ctx, fix = build_pi_error_metadata(exc, indicator_code=indicator.code)
+                return validation_error_response(
+                    str(exc),
+                    source_field='performance_indicators',
+                    error_code='invalid_performance_indicator',
+                    field_context=field_ctx,
+                    suggested_fix=fix,
+                )
 
         if request.data.get('weekly_plan') is True:
             if doc_type != GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN:
-                return Response(
-                    {'error': 'Weekly planning is available for lesson plans, not learner notes.'},
-                    status=status.HTTP_400_BAD_REQUEST,
+                return validation_error_response(
+                    'Weekly planning is available for lesson plans, not learner notes.',
+                    source_field='material_type',
                 )
             raw_duration = request.data.get('duration_minutes', 60)
             raw_class_size = request.data.get('class_size', 35)
@@ -387,9 +389,14 @@ class AILessonPlanView(WeeklyPlanMixin, PlanGuardsMixin, DeterministicPlanMixin,
                 or not str(raw_class_size).isdigit()
                 or (raw_week is not None and not str(raw_week).isdigit())
             ):
-                return Response(
-                    {'error': 'Week number, available lesson minutes, and class size must be whole numbers.'},
-                    status=status.HTTP_400_BAD_REQUEST,
+                bad_field = (
+                    'teaching_time'
+                    if not str(raw_duration).isdigit()
+                    else ('class_details' if not str(raw_class_size).isdigit() else 'schedule')
+                )
+                return validation_error_response(
+                    'Week number, available lesson minutes, and class size must be whole numbers.',
+                    source_field=bad_field,
                 )
             week_number_int = int(raw_week) if raw_week is not None else None
             return self._generate_weekly_plan(
@@ -450,19 +457,28 @@ class AILessonPlanView(WeeklyPlanMixin, PlanGuardsMixin, DeterministicPlanMixin,
                     approved_performance_indicators, minimum=1, maximum=5,
                 )
             except ValueError as exc:
-                return Response({'error': f'Approve 1 to 5 performance indicators before generating this lesson. {exc}'}, status=status.HTTP_400_BAD_REQUEST)
+                field_ctx, fix = build_pi_error_metadata(exc, indicator_code=indicator.code)
+                return validation_error_response(
+                    f'Approve 1 to 5 performance indicators before generating this lesson. {exc}',
+                    source_field='performance_indicators',
+                    error_code='invalid_performance_indicator',
+                    field_context=field_ctx,
+                    suggested_fix=fix,
+                )
         approved_performance_indicators_by_exemplar = []
         raw_exemplar_indicators = request.data.get('approved_performance_indicators_by_exemplar')
         if artifact_type == 'coverage_plan' and raw_exemplar_indicators is not None:
             if isinstance(raw_exemplar_indicators, list) and len(raw_exemplar_indicators) > 5:
-                return Response(
-                    {'error': 'A curriculum indicator can have at most 5 performance indicators. Remove some exemplar outcomes before continuing.'},
-                    status=status.HTTP_400_BAD_REQUEST,
+                return validation_error_response(
+                    'A curriculum indicator can have at most 5 performance indicators. Remove some exemplar outcomes before continuing.',
+                    source_field='performance_indicators',
+                    field_context={'indicator_code': indicator.code},
                 )
             if not isinstance(raw_exemplar_indicators, list) or len(raw_exemplar_indicators) != len(exemplars):
-                return Response(
-                    {'error': 'Provide exactly one performance indicator per official exemplar, in curriculum order, or clear them to have AI draft the outcomes.'},
-                    status=status.HTTP_400_BAD_REQUEST,
+                return validation_error_response(
+                    'Provide exactly one performance indicator per official exemplar, in curriculum order, or clear them to have AI draft the outcomes.',
+                    source_field='performance_indicators',
+                    field_context={'indicator_code': indicator.code},
                 )
             try:
                 approved_performance_indicators_by_exemplar = [
@@ -479,9 +495,13 @@ class AILessonPlanView(WeeklyPlanMixin, PlanGuardsMixin, DeterministicPlanMixin,
                     for value in raw_exemplar_indicators
                 ]
             except ValueError as exc:
-                return Response(
-                    {'error': f'Check the performance indicator for its matching exemplar: {exc}'},
-                    status=status.HTTP_400_BAD_REQUEST,
+                field_ctx, fix = build_pi_error_metadata(exc, indicator_code=indicator.code)
+                return validation_error_response(
+                    f'Check the performance indicator for its matching exemplar: {exc}',
+                    source_field='performance_indicators',
+                    error_code='invalid_performance_indicator',
+                    field_context=field_ctx,
+                    suggested_fix=fix,
                 )
             if len(exemplars) == 1:
                 approved_performance_indicators = list(approved_performance_indicators_by_exemplar)
@@ -512,7 +532,17 @@ class AILessonPlanView(WeeklyPlanMixin, PlanGuardsMixin, DeterministicPlanMixin,
                 poetry_context=poetry_source_context,
             )
         except ValueError as exc:
-            return Response({'error': str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+            source_fix = (
+                {'kind': 'set_source_type_poem', 'label': 'Switch material type to Poem'}
+                if poetry_source_context and 'poem' in str(exc).lower()
+                else {'kind': 'skip_source_material', 'label': 'Skip source for now'}
+            )
+            return validation_error_response(
+                str(exc),
+                source_field='source_material',
+                field_context={'scope': 'teacher_source'},
+                suggested_fix=source_fix,
+            )
         teacher_source_directive = build_teacher_source_directive(
             teacher_source_material,
         )

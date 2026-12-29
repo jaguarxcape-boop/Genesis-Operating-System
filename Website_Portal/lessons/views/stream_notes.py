@@ -70,6 +70,7 @@ from ..source_materials import (
 )
 from .ai_plan import PublicLessonPlanThrottle, _ghanaian_language_ai_call_kwargs
 from .constants import _env_seconds, normalise_nacca_core_competencies
+from .error_responses import validation_error_response
 from .guards import PlanGuardsMixin
 
 logger = logging.getLogger('portal')
@@ -178,9 +179,9 @@ class StreamLearnerNotesView(APIView):
         level_name_filter = str(request.data.get('level') or '').strip()
 
         if not indicator_code and indicator_id is None:
-            return Response(
-                {'error': "Missing required 'indicator_code'."},
-                status=status.HTTP_400_BAD_REQUEST,
+            return validation_error_response(
+                "Missing required 'indicator_code'.",
+                source_field='nacca_indicators',
             )
 
         qs = CurriculumIndicator.objects.select_related(
@@ -244,11 +245,10 @@ class StreamLearnerNotesView(APIView):
         if is_ghanaian_language_subject(subject.name):
             language_variant = normalize_ghanaian_language_variant(raw_language_variant)
             if not language_variant:
-                return Response(
-                    {
-                        'error': 'Select a valid Ghanaian Language variety (Asante Twi, Akuapem Twi, or Fante).',
-                    },
-                    status=status.HTTP_400_BAD_REQUEST,
+                return validation_error_response(
+                    'Select a valid Ghanaian Language variety (Asante Twi, Akuapem Twi, or Fante).',
+                    source_field='class_subject',
+                    field_context={'field': 'language_variant'},
                 )
 
         try:
@@ -256,7 +256,12 @@ class StreamLearnerNotesView(APIView):
                 request.data.get('teacher_source_material')
             )
         except ValueError as exc:
-            return Response({'error': str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+            return validation_error_response(
+                str(exc),
+                source_field='source_material',
+                field_context={'scope': 'teacher_source'},
+                suggested_fix={'kind': 'skip_source_material', 'label': 'Continue without material'},
+            )
 
         study_notes_sources = []
         raw_by_code = request.data.get('indicator_source_materials_by_code')

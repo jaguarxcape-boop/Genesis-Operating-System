@@ -229,16 +229,21 @@ export function areQuestionOptionsDefault({
   visualMode = 'auto',
   level = '',
   readingLevel = '',
+  indicatorFocus = '',
+  indicatorFocusById = null,
   defaultQuestionQuantity,
 }) {
   const selectedBlooms = normalizeBloomLevels(bloom)
   const expectedReadingLevel = defaultReadingLevelForClass(level)
   const readingIsDefault = !expectedReadingLevel || !readingLevel || readingLevel === expectedReadingLevel
+  const hasIndicatorFocus = Boolean(String(indicatorFocus || '').trim())
+    || Boolean(indicatorFocusById && Object.values(indicatorFocusById).some((val) => String(val || '').trim()))
   return questionFormat === 'multiple_choice'
     && Number(quantity) === defaultQuestionQuantity
     && difficulty === 'core'
     && visualMode === 'auto'
     && readingIsDefault
+    && !hasIndicatorFocus
     && selectedBlooms.length === DEFAULT_BLOOM_LEVELS.length
     && selectedBlooms.every((item, index) => item === DEFAULT_BLOOM_LEVELS[index])
 }

@@ -570,6 +570,23 @@ class PublicQuestionGenerationSerializer(serializers.Serializer):
         allow_null=True,
         default='',
     )
+    focus_note = serializers.CharField(
+        max_length=500,
+        required=False,
+        allow_blank=True,
+        allow_null=True,
+        default='',
+        trim_whitespace=True,
+    )
+    indicator_focus_notes = serializers.DictField(
+        child=serializers.CharField(
+            max_length=300,
+            allow_blank=True,
+            trim_whitespace=True,
+        ),
+        required=False,
+        default=dict,
+    )
 
     def validate(self, attrs):
         if 'bloom_levels' in attrs:
@@ -585,6 +602,19 @@ class PublicQuestionGenerationSerializer(serializers.Serializer):
         has_indicators = 'indicators' in attrs
         has_source_material = 'source_material' in attrs
 
+        attrs['focus_note'] = (attrs.get('focus_note') or '').strip()
+        raw_indicator_focus = attrs.get('indicator_focus_notes') or {}
+        if len(raw_indicator_focus) > 40:
+            raise serializers.ValidationError({
+                'indicator_focus_notes': 'Provide focus notes for at most 40 indicators.'
+            })
+        cleaned_indicator_focus = {
+            str(key).strip(): value.strip()
+            for key, value in raw_indicator_focus.items()
+            if str(key).strip() and isinstance(value, str) and value.strip()
+        }
+        attrs['indicator_focus_notes'] = cleaned_indicator_focus
+
         if has_source_material:
             if has_indicator or has_indicators:
                 raise serializers.ValidationError(
@@ -595,6 +625,7 @@ class PublicQuestionGenerationSerializer(serializers.Serializer):
                     'question_format': 'Written response generation is not yet available for uploaded materials. Choose multiple choice.'
                 })
             attrs['indicators'] = []
+            attrs['indicator_focus_notes'] = {}
             return attrs
 
         if has_indicator == has_indicators:
@@ -617,6 +648,15 @@ class PublicQuestionGenerationSerializer(serializers.Serializer):
                     'question_format': 'Subjective generation is currently available for Primary Mathematics (Basic 1 to Basic 6) only.'
                 })
         attrs['indicators'] = indicators
+        selected_id_set = {str(item.pk) for item in indicators}
+        invalid_focus_keys = [
+            key for key in attrs['indicator_focus_notes']
+            if key not in selected_id_set
+        ]
+        if invalid_focus_keys:
+            raise serializers.ValidationError({
+                'indicator_focus_notes': 'Each indicator focus note must match one of the selected indicators.'
+            })
         return attrs
 
 

@@ -39,6 +39,83 @@ GENERATED_VERB_REPLACEMENTS = {
     'understand': 'explain',
 }
 
+
+class PerformanceIndicatorValidationError(ValueError):
+    """Structured ``ValueError`` carrying item location and an optional teacher-approvable fix."""
+
+    def __init__(
+        self,
+        message,
+        *,
+        item_index=None,
+        item_text='',
+        invalid_verb='',
+        suggested_replacement='',
+    ):
+        super().__init__(message)
+        self.item_index = item_index
+        self.item_text = item_text
+        self.invalid_verb = invalid_verb
+        self.suggested_replacement = suggested_replacement
+
+
+def suggest_performance_indicator_fix(value):
+    """Return a valid, observable rewrite of a teacher's outcome for explicit approval, or ''."""
+    if not isinstance(value, str) or not value.strip():
+        return ''
+
+    candidate = re.sub(r'\s+', ' ', value.strip()).strip(' "\'')
+    candidate = re.sub(r'^(?:[-*•]\s*|\d+[.)]\s*)', '', candidate)
+    candidate = re.sub(
+        r'^(?:By the end of (?:this|the) lesson,?\s*)',
+        '',
+        candidate,
+        flags=re.IGNORECASE,
+    )
+    # Common phrasing errors teachers write:
+    # "Learners can be able to identify...", "Learners should be able to...",
+    # "Students/Pupils will/can/should..."
+    candidate = re.sub(
+        r'^(?:learners?|students?|pupils?)\s+(?:(?:will|should|must|can|may|are)\s+)*be\s+able\s+to\s+',
+        'Learners can ',
+        candidate,
+        flags=re.IGNORECASE,
+    )
+    candidate = re.sub(
+        r'^(?:learners?|students?|pupils?)\s+(?:should|must|will|can)\s+',
+        'Learners can ',
+        candidate,
+        flags=re.IGNORECASE,
+    )
+    # Collapse multi-sentence input into one concise sentence joined with "; "
+    candidate = candidate.rstrip(' .!?')
+    if re.search(r'[.!?]\s+\S', candidate):
+        candidate = re.sub(r'[.!?]+\s+', '; ', candidate)
+
+    # First try without replacing the verb (e.g. "Learners can be able to identify..." -> "Learners can identify...")
+    try:
+        fixed = normalize_lesson_performance_indicator(
+            candidate, repair_generated_verb=False, _suggest_fix=False,
+        )
+        if fixed.casefold() != value.strip().casefold():
+            return fixed
+    except ValueError:
+        pass
+
+    # Next try canonical replacement for known abstract verbs (understand -> explain, know -> state, etc.)
+    try:
+        action = re.match(r'^Learners can\s+([A-Za-z]+)\b', candidate, re.IGNORECASE)
+        if action and action.group(1).lower() in GENERATED_VERB_REPLACEMENTS:
+            fixed = normalize_lesson_performance_indicator(
+                candidate, repair_generated_verb=True, _suggest_fix=False,
+            )
+            if fixed.casefold() != value.strip().casefold():
+                return fixed
+    except ValueError:
+        pass
+
+    return ''
+
 _OUTCOME_COMPARISON_STOP_WORDS = {
     'a', 'an', 'and', 'as', 'at', 'by', 'for', 'from', 'in', 'into', 'of', 'on',
     'or', 'the', 'their', 'this', 'to', 'using', 'with', 'learners', 'can',
@@ -100,7 +177,9 @@ def deduplicate_performance_indicators(values, *, existing=None, threshold=0.82)
     return kept, removed
 
 
-def normalize_lesson_performance_indicator(value, *, repair_generated_verb=False):
+def normalize_lesson_performance_indicator(
+    value, *, repair_generated_verb=False, _suggest_fix=True,
+):
     """Return one sentence using ``Learners can + observable verb + context``."""
     if not isinstance(value, str) or not value.strip():
         raise ValueError('A lesson performance indicator must be non-empty text.')
@@ -139,12 +218,19 @@ def normalize_lesson_performance_indicator(value, *, repair_generated_verb=False
     verb = action.group(1).lower()
     if verb in ABSTRACT_ACTION_VERBS or verb not in OBSERVABLE_ACTION_VERBS:
         if not repair_generated_verb:
+            suggested = suggest_performance_indicator_fix(value) if _suggest_fix else ''
             if verb in ABSTRACT_ACTION_VERBS:
-                raise ValueError(
-                    f'“{verb}” is not observable; choose a measurable action verb.'
+                raise PerformanceIndicatorValidationError(
+                    f'“{verb}” is not observable; choose a measurable action verb.',
+                    item_text=value.strip(),
+                    invalid_verb=verb,
+                    suggested_replacement=suggested,
                 )
-            raise ValueError(
-                f'“{verb}” is not an approved observable action verb for a lesson outcome.'
+            raise PerformanceIndicatorValidationError(
+                f'“{verb}” is not an approved observable action verb for a lesson outcome.',
+                item_text=value.strip(),
+                invalid_verb=verb,
+                suggested_replacement=suggested,
             )
         replacement = GENERATED_VERB_REPLACEMENTS.get(verb, 'identify')
         text = f'{text[:action.start(1)]}{replacement}{text[action.end(1):]}'
@@ -152,9 +238,16 @@ def normalize_lesson_performance_indicator(value, *, repair_generated_verb=False
 
     text = text.rstrip(' .!?')
     if re.search(r'[.!?]\s+\S', text):
-        raise ValueError('Each lesson performance indicator must be exactly one sentence.')
+        raise PerformanceIndicatorValidationError(
+            'Each lesson performance indicator must be exactly one sentence.',
+            item_text=value.strip(),
+            suggested_replacement=suggest_performance_indicator_fix(value) if _suggest_fix else '',
+        )
     if len(text) <= len('Learners can ') + len(verb):
-        raise ValueError('Add specific lesson content to the performance indicator.')
+        raise PerformanceIndicatorValidationError(
+            'Add specific lesson content to the performance indicator.',
+            item_text=value.strip(),
+        )
     return f'{text}.'
 
 
@@ -163,7 +256,7 @@ def normalize_lesson_performance_indicators(
 ):
     """Normalize and validate a bounded list of lesson outcomes."""
     if not isinstance(values, list) or not minimum <= len(values) <= maximum:
-        raise ValueError(
+        raise PerformanceIndicatorValidationError(
             f'Provide between {minimum} and {maximum} lesson performance indicators.'
         )
     normalized = []
@@ -181,7 +274,17 @@ def normalize_lesson_performance_indicators(
                 location = f'Performance indicator {index} ("{source}")'
             else:
                 location = f'Performance indicator {index}'
-            raise ValueError(f'{location}: {exc}') from exc
+            invalid_verb = getattr(exc, 'invalid_verb', '')
+            suggested = getattr(exc, 'suggested_replacement', '') or (
+                suggest_performance_indicator_fix(item) if isinstance(item, str) else ''
+            )
+            raise PerformanceIndicatorValidationError(
+                f'{location}: {exc}',
+                item_index=index,
+                item_text=item.strip() if isinstance(item, str) else '',
+                invalid_verb=invalid_verb,
+                suggested_replacement=suggested,
+            ) from exc
     return normalized
 
 

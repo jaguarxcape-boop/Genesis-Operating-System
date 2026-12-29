@@ -4496,3 +4496,504 @@ class AILessonCopilotViewTests(TestCase):
         }, format='json')
         self.assertEqual(stale.status_code, 409)
         self.assertEqual(stale.json()['code'], 'stale_plan')
+
+
+class WeeklyLessonNeedsAttentionRegressionTests(TestCase):
+    """Regression tests for Bug #1: preventing spurious 'Needs attention' after all phases create."""
+
+    def setUp(self):
+        self.school = School.objects.create(name='BugOne Academy', subdomain='bugone-academy')
+        self.teacher = get_user_model().objects.create_user(
+            username='bugone.teacher@bugone-academy',
+            password='test-password',
+            school=self.school,
+        )
+        self.client = APIClient(HTTP_HOST='bugone-academy.genesisengine.org')
+        self.client.force_authenticate(user=self.teacher)
+        self.subject = CurriculumSubject.objects.create(name='Science', code='SCI-B1')
+        self.level = CurriculumLevel.objects.create(name='JHS 1', code='B7')
+        self.strand = CurriculumStrand.objects.create(
+            subject=self.subject, level=self.level, code='B7.2', name='Cycles',
+        )
+        self.sub_strand = CurriculumSubStrand.objects.create(
+            strand=self.strand, code='B7.2.2', name='Life Cycle of Organisms',
+        )
+        self.standard = CurriculumContentStandard.objects.create(
+            sub_strand=self.sub_strand,
+            code='B7.2.2.1',
+            description='Demonstrate skills of carrying out activities to show the stages of the life cycle of a housefly.',
+        )
+        self.indicator = CurriculumIndicator.objects.create(
+            content_standard=self.standard,
+            code='B7.2.2.1.1',
+            description='Describe the life cycle of the housefly.',
+            exemplars=['Observe stages of a housefly.'],
+        )
+        self.outcome = 'Learners can describe the four stages of the life cycle of the housefly.'
+        self.outline = {
+            'title': 'Housefly Life Cycle',
+            'sequence_rationale': 'One focused 60-minute lesson covers the four stages of the housefly life cycle.',
+            'lessons': [{
+                'day_number': 1,
+                'weekday': 'Monday',
+                'title': 'Lesson 1: Stages of the Housefly Life Cycle',
+                'focus': 'Describe egg, larva, pupa, and adult stages.',
+                'indicator_codes': [self.indicator.code],
+                'official_indicators': [{'code': self.indicator.code, 'description': self.indicator.description}],
+                'performance_indicators': [self.outcome],
+                'indicator_coverage': [{
+                    'indicator_code': self.indicator.code,
+                    'performance_indicator': self.outcome,
+                    'teaching_evidence': 'Learners examine flashcards of the four stages.',
+                    'assessment_evidence': 'Learners order and label the four stages.',
+                    'source_evidence': [],
+                    'source_note': '',
+                }],
+            }],
+        }
+        self.base_payload = {
+            'indicator_code': self.indicator.code,
+            'weekly_plan': True,
+            'indicator_codes': [self.indicator.code],
+            'lesson_count_mode': 'teacher_selected',
+            'lesson_count': 1,
+            'duration_minutes': 60,
+            'class_size': 35,
+            'approved_performance_indicators_by_code': {self.indicator.code: [self.outcome]},
+        }
+
+    def _base_ai_lesson(self):
+        return {
+            'title': 'Lesson 1: Stages of the Housefly Life Cycle',
+            'focus': 'Describe egg, larva, pupa, and adult stages.',
+            'indicator_codes': [self.indicator.code],
+            'performance_indicators': [self.outcome],
+            'indicator_coverage': [{
+                'indicator_code': self.indicator.code,
+                'performance_indicator': self.outcome,
+                'teaching_activity_index': 1,
+                'assessment_type': 'class_exercise',
+                'assessment_index': 1,
+                'assessment_evidence': 'List the four stages in order.',
+                'source_evidence': [],
+                'source_application': '',
+                'source_note': '',
+            }],
+            'teaching_learning_materials': ['Flashcards', 'Chalkboard chart'],
+            'phases': {
+                'phase_1_starter': {
+                    'duration_minutes': 10,
+                    'teacher_activities': 'Show a diagram of a housefly and ask learners where flies breed.',
+                    'learner_activities': 'Share observations from their community in pairs.',
+                },
+                'phase_2_main_activities': [{
+                    'title': 'Sequencing the four stages',
+                    'duration_minutes': 40,
+                    'teacher_activities': 'Guide learners through egg, larva, pupa, and adult stages.',
+                    'learner_activities': 'Arrange stage cards in order and describe each stage.',
+                    'core_competencies_applied': ['Critical Thinking and Problem Solving'],
+                }],
+                'detailed_student_notes': {
+                    'title': 'Life Cycle of the Housefly',
+                    'sections': [{
+                        'heading': 'Four Stages',
+                        'kind': 'bullets',
+                        'points': ['Egg hatches into larva (maggot).', 'Larva develops into pupa and then adult fly.'],
+                    }],
+                },
+                'class_exercises': [
+                    'List the four stages of the housefly life cycle in order.',
+                    'State one feature of the larva stage.',
+                ],
+                'phase_3_reflection': {
+                    'duration_minutes': 10,
+                    'summary_plenary': 'Review the four stages together and clarify common misconceptions.',
+                    'formative_assessment_questions': [
+                        'Which stage feeds actively on decaying matter?',
+                        'How does the pupa differ from the adult fly?',
+                    ],
+                    'homework_or_project': ['Draw and label the four stages of the housefly life cycle.'],
+                },
+            },
+        }
+
+    def test_lesson_with_em_dashes_string_homework_paraphrased_coverage_and_float_minutes_passes(self):
+        ai_lesson = self._base_ai_lesson()
+        # Inject all real-world AI quirks that previously triggered HTTP 502 or silent phase_3_reflection rejection:
+        ai_lesson['phases']['phase_1_starter']['duration_minutes'] = 10.0
+        ai_lesson['phases']['phase_1_starter']['teacher_activities'] = 'Show a chart — ask learners about flies (flies).'
+        ai_lesson['phases']['phase_2_main_activities'][0]['duration_minutes'] = '35 mins.'
+        ai_lesson['phases']['class_exercises'] = [
+            {'question': 'List the four stages — in order.'},
+            {'prompt': 'State one feature of the larva stage.'},
+        ]
+        ai_lesson['phases']['phase_3_reflection']['duration_minutes'] = '15-20 mins'
+        ai_lesson['phases']['phase_3_reflection']['summary_plenary'] = 'Recap all four stages — egg to adult.'
+        ai_lesson['phases']['phase_3_reflection']['homework_or_project'] = 'Draw the four stages in your exercise book.'
+        # Paraphrased indicator_coverage outcome
+        ai_lesson['indicator_coverage'][0]['performance_indicator'] = (
+            'Learners describe all four stages of a housefly life cycle'
+        )
+
+        with patch(
+            'lessons.views.AIService.generate_chat_json',
+            return_value=({'lesson': ai_lesson}, None, 'openrouter'),
+        ):
+            response = self.client.post(
+                '/api/lessons/ai-plan/',
+                {
+                    **self.base_payload,
+                    'weekly_plan_step': 'lesson',
+                    'weekly_outline': self.outline,
+                    'lesson_index': 0,
+                },
+                format='json',
+            )
+
+        self.assertEqual(response.status_code, 200, response.content)
+        result = response.json()['lesson']
+        self.assertNotIn('missing_phases', result)
+        self.assertEqual(result['planned_duration_minutes'], 60)
+        self.assertEqual(
+            result['phases']['phase_3_reflection']['homework_or_project'],
+            ['Draw the four stages in your exercise book.'],
+        )
+        self.assertEqual(result['indicator_coverage'][0]['performance_indicator'], self.outcome)
+        self.assertNotIn('\u2014', json.dumps(result))
+
+    def test_lesson_with_omitted_homework_on_completed_reflection_synthesizes_fallback_instead_of_needs_attention(self):
+        ai_lesson = self._base_ai_lesson()
+        ai_lesson['phases']['phase_3_reflection']['homework_or_project'] = []
+        # Duration sum = 90 mins (>20% off 60 mins) -> proportionally fits instead of 502
+        ai_lesson['phases']['phase_1_starter']['duration_minutes'] = 15
+        ai_lesson['phases']['phase_2_main_activities'][0]['duration_minutes'] = 60
+        ai_lesson['phases']['phase_3_reflection']['duration_minutes'] = 15
+
+        with patch(
+            'lessons.views.AIService.generate_chat_json',
+            return_value=({'lesson': ai_lesson}, None, 'openrouter'),
+        ):
+            response = self.client.post(
+                '/api/lessons/ai-plan/',
+                {
+                    **self.base_payload,
+                    'weekly_plan_step': 'lesson',
+                    'weekly_outline': self.outline,
+                    'lesson_index': 0,
+                },
+                format='json',
+            )
+
+        self.assertEqual(response.status_code, 200, response.content)
+        result = response.json()['lesson']
+        self.assertNotIn('missing_phases', result)
+        self.assertEqual(result['planned_duration_minutes'], 60)
+        self.assertGreaterEqual(len(result['phases']['phase_3_reflection']['homework_or_project']), 1)
+
+    def test_phase_retry_for_reflection_sends_concrete_schema_and_sanitizes_em_dash(self):
+        partial_lesson = self._base_ai_lesson()
+        del partial_lesson['phases']['phase_3_reflection']
+        partial_lesson['missing_phases'] = ['phase_3_reflection']
+
+        replacement_reflection = {
+            'duration_minutes': 10,
+            'summary_plenary': 'Summarise the cycle — check understanding.',
+            'formative_assessment_questions': [
+                'Name the four stages.',
+                'Which stage comes after larva?',
+            ],
+            'homework_or_project': 'Draw the housefly life cycle.',
+        }
+
+        with patch(
+            'lessons.views.AIService.generate_chat_json',
+            return_value=({'phase': replacement_reflection}, None, 'openrouter'),
+        ) as generate:
+            response = self.client.post(
+                '/api/lessons/ai-plan/',
+                {
+                    **self.base_payload,
+                    'weekly_plan_step': 'phase',
+                    'weekly_outline': self.outline,
+                    'lesson_index': 0,
+                    'phase_name': 'phase_3_reflection',
+                    'weekly_lesson': partial_lesson,
+                },
+                format='json',
+            )
+
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertNotIn('missing_phases', response.json()['lesson'])
+        system_msg = generate.call_args.kwargs['system_message']
+        self.assertIn('summary_plenary', system_msg)
+        self.assertIn('formative_assessment_questions', system_msg)
+        self.assertIn('homework_or_project', system_msg)
+        self.assertNotIn('phase content', system_msg)
+
+
+class ReviewErrorSourceMetadataTests(TestCase):
+    """Tests for structured source_field attribution and conspicuous teacher-approvable suggested_fix payloads."""
+
+    def setUp(self):
+        self.school = School.objects.create(name='Review Error Academy', subdomain='review-err')
+        self.teacher = get_user_model().objects.create_user(
+            username='review.teacher@review-err',
+            password='test-password',
+            school=self.school,
+        )
+        self.client = APIClient(HTTP_HOST='review-err.genesisengine.org')
+        self.client.force_authenticate(user=self.teacher)
+
+        # English B1 indicator matching the reported screenshot scenario
+        self.english = CurriculumSubject.objects.create(name='English Language', code='ENG-RE')
+        self.b1 = CurriculumLevel.objects.create(name='Basic 1', code='B1-RE')
+        self.strand = CurriculumStrand.objects.create(
+            subject=self.english, level=self.b1, code='B1.5', name='Using Writing Conventions/Grammar Usage',
+        )
+        self.sub_strand = CurriculumSubStrand.objects.create(
+            strand=self.strand, code='B1.5.5', name='Using Qualifying Words - Adjectives',
+        )
+        self.standard = CurriculumContentStandard.objects.create(
+            sub_strand=self.sub_strand,
+            code='B1.5.5.1',
+            description='Apply knowledge of adjectives in communication.',
+        )
+        self.indicator = CurriculumIndicator.objects.create(
+            content_standard=self.standard,
+            code='B1.5.5.1.1',
+            description='Identify adjectives and use them to describe self and other people.',
+        )
+
+        # Poetry indicator for source_material type validation
+        self.poetry_sub = CurriculumSubStrand.objects.create(
+            strand=self.strand, code='B1.2.8', name='Poetry',
+        )
+        self.poetry_std = CurriculumContentStandard.objects.create(
+            sub_strand=self.poetry_sub,
+            code='B1.2.8.1',
+            description='Respond to poems.',
+        )
+        self.poetry_indicator = CurriculumIndicator.objects.create(
+            content_standard=self.poetry_std,
+            code='B1.2.8.1.1',
+            description='Recite short poems and identify rhyming words.',
+        )
+
+        # Ghanaian Language indicator for dialect validation
+        self.gh_lang = CurriculumSubject.objects.create(name='Ghanaian Language', code='GHL-RE')
+        self.gh_strand = CurriculumStrand.objects.create(
+            subject=self.gh_lang, level=self.b1, code='B1.1', name='Oral Language',
+        )
+        self.gh_sub = CurriculumSubStrand.objects.create(
+            strand=self.gh_strand, code='B1.1.1', name='Songs',
+        )
+        self.gh_std = CurriculumContentStandard.objects.create(
+            sub_strand=self.gh_sub, code='B1.1.1.1', description='Sing traditional songs.',
+        )
+        self.gh_indicator = CurriculumIndicator.objects.create(
+            content_standard=self.gh_std,
+            code='B1.1.1.1.1',
+            description='Sing familiar songs of more than six lines.',
+        )
+
+        self.valid_outcome = 'Learners can identify adjectives in simple sentences.'
+        self.base_weekly_payload = {
+            'indicator_code': self.indicator.code,
+            'weekly_plan': True,
+            'weekly_plan_step': 'outline',
+            'indicator_codes': [self.indicator.code],
+            'lesson_count_mode': 'teacher_selected',
+            'lesson_count': 1,
+            'duration_minutes': 60,
+            'class_size': 35,
+            'approved_performance_indicators_by_code': {
+                self.indicator.code: [self.valid_outcome],
+            },
+        }
+
+    def test_performance_indicator_be_able_to_returns_source_field_and_suggested_fix(self):
+        payload = {
+            **self.base_weekly_payload,
+            'approved_performance_indicators_by_code': {
+                self.indicator.code: [
+                    'Learners can be able to identify adjectives in sentences',
+                    'Learners can form sentences with adjectives.',
+                ],
+            },
+        }
+        with override_settings(LESSON_PLAN_STREAMING_ENABLED=True), patch(
+            'lessons.views.stream_lesson.AIService.get_provider_config',
+            return_value={'openrouter_api_key': 'test-key'},
+        ):
+            response = self.client.post('/api/lessons/stream-plan/', payload, format='json')
+        self.assertEqual(response.status_code, 400, response.content)
+        data = response.json()
+        self.assertEqual(data['source_field'], 'performance_indicators')
+        self.assertEqual(data['field_context']['indicator_code'], self.indicator.code)
+        self.assertEqual(data['field_context']['item_index'], 1)
+        self.assertEqual(data['field_context']['invalid_verb'], 'be')
+        self.assertEqual(data['suggested_fix']['kind'], 'replace_performance_indicator')
+        self.assertEqual(
+            data['suggested_fix']['replacement_text'],
+            'Learners can identify adjectives in sentences.',
+        )
+
+    def test_performance_indicator_abstract_verb_suggests_observable_replacement(self):
+        payload = {
+            **self.base_weekly_payload,
+            'approved_performance_indicators_by_code': {
+                self.indicator.code: [
+                    'Learners can understand adjectives in simple sentences.',
+                ],
+            },
+        }
+        response = self.client.post('/api/lessons/ai-plan/', payload, format='json')
+        self.assertEqual(response.status_code, 400, response.content)
+        data = response.json()
+        self.assertEqual(data['source_field'], 'performance_indicators')
+        self.assertEqual(data['field_context']['invalid_verb'], 'understand')
+        self.assertEqual(
+            data['suggested_fix']['replacement_text'],
+            'Learners can explain adjectives in simple sentences.',
+        )
+
+        # Unfixable unknown verb should cleanly return HTTP 400 without recursion or fabricated fix
+        unfixable_resp = self.client.post(
+            '/api/lessons/ai-plan/',
+            {
+                **self.base_weekly_payload,
+                'approved_performance_indicators_by_code': {
+                    self.indicator.code: ['Learners can xyzzy adjectives in simple sentences.'],
+                },
+            },
+            format='json',
+        )
+        self.assertEqual(unfixable_resp.status_code, 400, unfixable_resp.content)
+        self.assertEqual(unfixable_resp.json()['source_field'], 'performance_indicators')
+        self.assertNotIn('suggested_fix', unfixable_resp.json())
+
+    def test_weekly_lesson_capacity_exceeded_returns_teaching_time_secondary_pi_and_tap_fix(self):
+        payload = {
+            **self.base_weekly_payload,
+            'lesson_count': 1,
+            'approved_performance_indicators_by_code': {
+                self.indicator.code: [
+                    'Learners can identify adjectives in simple sentences.',
+                    'Learners can classify adjectives by colour and size.',
+                    'Learners can match adjectives to familiar classroom objects.',
+                    'Learners can compare two objects using adjectives.',
+                    'Learners can write three short sentences using adjectives.',
+                ],
+            },
+        }
+        response = self.client.post('/api/lessons/ai-plan/', payload, format='json')
+        self.assertEqual(response.status_code, 400, response.content)
+        data = response.json()
+        self.assertEqual(data['error_code'], 'weekly_lesson_capacity_exceeded')
+        self.assertEqual(data['source_field'], 'teaching_time')
+        self.assertEqual(data['secondary_field'], 'performance_indicators')
+        self.assertEqual(data['suggested_fix']['kind'], 'set_lesson_count')
+        self.assertEqual(data['suggested_fix']['lesson_count'], 2)
+
+    def test_duration_class_size_notes_and_week_number_return_exact_sources_and_fixes(self):
+        # 1. Duration out of bounds
+        resp_dur = self.client.post(
+            '/api/lessons/ai-plan/',
+            {**self.base_weekly_payload, 'duration_minutes': 20},
+            format='json',
+        )
+        self.assertEqual(resp_dur.status_code, 400)
+        self.assertEqual(resp_dur.json()['source_field'], 'teaching_time')
+        self.assertEqual(resp_dur.json()['suggested_fix']['kind'], 'set_duration')
+        self.assertEqual(resp_dur.json()['suggested_fix']['duration_minutes'], 30)
+
+        # 2. Class size out of bounds
+        resp_size = self.client.post(
+            '/api/lessons/ai-plan/',
+            {**self.base_weekly_payload, 'class_size': 150},
+            format='json',
+        )
+        self.assertEqual(resp_size.status_code, 400)
+        self.assertEqual(resp_size.json()['source_field'], 'class_details')
+        self.assertEqual(resp_size.json()['suggested_fix']['kind'], 'set_class_size')
+        self.assertEqual(resp_size.json()['suggested_fix']['class_size'], 100)
+
+        # 3. Teacher notes too long
+        resp_notes = self.client.post(
+            '/api/lessons/ai-plan/',
+            {**self.base_weekly_payload, 'teacher_notes': 'A' * 2100},
+            format='json',
+        )
+        self.assertEqual(resp_notes.status_code, 400)
+        self.assertEqual(resp_notes.json()['source_field'], 'class_details')
+        self.assertEqual(resp_notes.json()['field_context']['field'], 'teacher_notes')
+        self.assertEqual(resp_notes.json()['suggested_fix']['kind'], 'trim_teacher_notes')
+
+        # 4. Week number out of bounds
+        resp_week = self.client.post(
+            '/api/lessons/ai-plan/',
+            {**self.base_weekly_payload, 'week_number': 99},
+            format='json',
+        )
+        self.assertEqual(resp_week.status_code, 400)
+        self.assertEqual(resp_week.json()['source_field'], 'schedule')
+        self.assertEqual(resp_week.json()['suggested_fix']['kind'], 'set_week_number')
+        self.assertEqual(resp_week.json()['suggested_fix']['week_number'], 53)
+
+    def test_ghanaian_language_missing_dialect_returns_class_subject_across_endpoints(self):
+        with override_settings(LESSON_PLAN_STREAMING_ENABLED=True), patch(
+            'lessons.views.stream_lesson.AIService.get_provider_config',
+            return_value={'openrouter_api_key': 'test-key'},
+        ):
+            weekly_resp = self.client.post(
+                '/api/lessons/stream-plan/',
+                {
+                    **self.base_weekly_payload,
+                    'indicator_code': self.gh_indicator.code,
+                    'indicator_codes': [self.gh_indicator.code],
+                    'approved_performance_indicators_by_code': {
+                        self.gh_indicator.code: ['Learners can recite a traditional six-line song.'],
+                    },
+                },
+                format='json',
+            )
+        self.assertEqual(weekly_resp.status_code, 400, weekly_resp.content)
+        self.assertEqual(weekly_resp.json()['source_field'], 'class_subject')
+        self.assertEqual(weekly_resp.json()['field_context']['field'], 'language_variant')
+
+        with override_settings(STUDY_NOTES_STREAMING_ENABLED=True), patch(
+            'lessons.views.stream_notes.AIService.get_provider_config',
+            return_value={'openrouter_api_key': 'test-key'},
+        ):
+            notes_resp = self.client.post(
+                '/api/lessons/stream-notes/',
+                {'indicator_code': self.gh_indicator.code, 'mode': 'learner_notes'},
+                format='json',
+            )
+        self.assertEqual(notes_resp.status_code, 400, notes_resp.content)
+        self.assertEqual(notes_resp.json()['source_field'], 'class_subject')
+        self.assertEqual(notes_resp.json()['field_context']['field'], 'language_variant')
+
+    def test_poetry_source_material_type_returns_source_material_and_poem_fix(self):
+        resp = self.client.post(
+            '/api/lessons/ai-plan/',
+            {
+                **self.base_weekly_payload,
+                'indicator_code': self.poetry_indicator.code,
+                'indicator_codes': [self.poetry_indicator.code],
+                'approved_performance_indicators_by_code': {
+                    self.poetry_indicator.code: ['Learners can identify rhyming words in a short poem.'],
+                },
+                'teacher_source_material': {
+                    'mode': 'teacher_provided',
+                    'type': 'story',
+                    'title': 'Short verse',
+                    'content': 'The sun shines bright across the hills.',
+                },
+            },
+            format='json',
+        )
+        self.assertEqual(resp.status_code, 400, resp.content)
+        data = resp.json()
+        self.assertEqual(data['source_field'], 'source_material')
+        self.assertEqual(data['suggested_fix']['kind'], 'set_source_type_poem')

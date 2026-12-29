@@ -464,6 +464,7 @@ def _inject_runtime_config(content, request):
         ),
         'studyNotesStreamingEnabled': bool(getattr(settings, 'STUDY_NOTES_STREAMING_ENABLED', False)),
         'studyNotesChatEnabled': bool(getattr(settings, 'STUDY_NOTES_CHAT_ENABLED', False)),
+        'lessonPlanStreamingEnabled': bool(getattr(settings, 'LESSON_PLAN_STREAMING_ENABLED', False)),
     }
     config_script = (
         '<script id="genesis-runtime-config">'

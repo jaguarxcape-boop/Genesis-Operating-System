@@ -137,6 +137,52 @@ export async function streamStudyNotesChat(
 }
 
 /**
+ * Stream a weekly or indicator-based teacher lesson plan step
+ * (`outline`, `lesson`, or `phase`) from the backend SSE endpoint.
+ * Resolves with the final `event: complete` payload matching `AILessonPlanView`.
+ */
+export async function streamWeeklyLessonStep(
+  payload,
+  {
+    isPublic = false,
+    signal,
+    onEvent,
+    preFirstTokenTimeoutMs = 35000,
+    idleTimeoutMs = 25000,
+    fetchImpl = fetch,
+  } = {},
+) {
+  const endpoint = isPublic ? '/lessons/public/stream-plan/' : '/lessons/stream-plan/';
+  const url = `${API_BASE_URL}${endpoint}`;
+  const requestBody = isPublic
+    ? { ...payload, visitor_id: getPublicLessonVisitorId() }
+    : payload;
+
+  const headers = isPublic ? {} : buildAuthHeaders();
+  const onUnauthorized = isPublic
+    ? undefined
+    : async () => {
+      const { refreshAccessToken } = useAuthStore.getState();
+      if (typeof refreshAccessToken !== 'function') return null;
+      const refreshed = await refreshAccessToken();
+      if (!refreshed) return null;
+      const nextToken = useAuthStore.getState().accessToken;
+      return buildAuthHeaders(nextToken);
+    };
+
+  return await streamSsePost(url, requestBody, {
+    headers,
+    credentials: isPublic ? undefined : 'include',
+    signal,
+    onEvent,
+    onUnauthorized,
+    preFirstTokenTimeoutMs,
+    idleTimeoutMs,
+    fetchImpl,
+  });
+}
+
+/**
  * Synchronize deterministic non-LLM study chat actions (Undo / Add-to-notes)
  * for an authenticated teacher's persisted GeneratedLessonPlan.
  */

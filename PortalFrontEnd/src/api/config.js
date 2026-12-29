@@ -34,6 +34,17 @@ export const isStudyNotesChatEnabled = () => {
     return false;
 };
 
+export const isLessonPlanStreamingEnabled = () => {
+    const runtimeConfig = getRuntimeConfig();
+    if (runtimeConfig !== null && 'lessonPlanStreamingEnabled' in runtimeConfig) {
+        return Boolean(runtimeConfig.lessonPlanStreamingEnabled);
+    }
+    return Boolean(
+        import.meta.env?.DEV
+        && import.meta.env?.VITE_LESSON_PLAN_STREAMING_ENABLED !== 'false',
+    );
+};
+
 const KNOWN_PLATFORM_DOMAINS = [
     'genesis-operating-system.st.addinysite.com',
     'genesis-operating-system-2.st.addinysite.com',

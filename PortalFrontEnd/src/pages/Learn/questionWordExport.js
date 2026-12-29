@@ -384,7 +384,7 @@ function subjectivePromptParagraphs(part, depth = 0) {
   const children = Array.isArray(part.sub_questions) ? part.sub_questions : [];
   return [
     new Paragraph({
-      children: [new TextRun({ text: `(${part.label}) ${part.prompt_text}`, bold: true })],
+      children: [new TextRun({ text: `(${part.label}) ${part.prompt_text}` })],
       indent: { left: 360 * (depth + 1) },
       spacing: { before: 120, after: 60 },
       keepNext: children.length > 0,
@@ -400,7 +400,7 @@ function subjectiveMarkingParagraphs(part, depth = 0) {
   const children = Array.isArray(part.sub_questions) ? part.sub_questions : [];
   if (children.length) {
     return [
-      new Paragraph({ text: `(${part.label}) ${part.prompt_text}`, bold: true, indent: { left: 360 * (depth + 1) }, spacing: { before: 100, after: 60 } }),
+      new Paragraph({ text: `(${part.label}) ${part.prompt_text}`, indent: { left: 360 * (depth + 1) }, spacing: { before: 100, after: 60 } }),
       ...children.flatMap((child) => subjectiveMarkingParagraphs(child, depth + 1)),
     ];
   }
@@ -440,7 +440,7 @@ export async function createQuestionDocument(batch) {
   const questionBlocks = await Promise.all(
     batch.questions.map(async (question, index) => [
       new Paragraph({
-        children: [new TextRun({ text: `${index + 1}. ${question.question_text}`, bold: true })],
+        children: [new TextRun({ text: `${index + 1}. ${question.question_text}` })],
         spacing: { before: 200, after: 100 },
         keepNext: true,
       }),

@@ -45,6 +45,10 @@ from .stream_notes import (
     PublicStreamLearnerNotesView,
     StreamLearnerNotesView,
 )
+from .stream_lesson import (
+    PublicStreamLessonPlanView,
+    StreamLessonPlanView,
+)
 from .study_notes_chat import (
     PublicStudyNotesChatStreamView,
     StudyNotesChatStateSyncView,
@@ -86,6 +90,8 @@ __all__ = [
     'PublicPlanFeedbackView',
     'StreamLearnerNotesView',
     'PublicStreamLearnerNotesView',
+    'StreamLessonPlanView',
+    'PublicStreamLessonPlanView',
     'StudyNotesChatStreamView',
     'PublicStudyNotesChatStreamView',
     'StudyNotesChatStateSyncView',

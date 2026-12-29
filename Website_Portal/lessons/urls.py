@@ -10,6 +10,8 @@ from .views import (
     PublicPlanFeedbackView,
     StreamLearnerNotesView,
     PublicStreamLearnerNotesView,
+    StreamLessonPlanView,
+    PublicStreamLessonPlanView,
     StudyNotesChatStreamView,
     PublicStudyNotesChatStreamView,
     StudyNotesChatStateSyncView,
@@ -45,6 +47,7 @@ urlpatterns = [
     # Public Unauthenticated AI Lesson Plan Generator (rate-limited, localStorage persisted)
     path('public/generate-plan/', PublicAILessonPlanView.as_view(), name='public_generate_plan'),
     path('public/stream-notes/', PublicStreamLearnerNotesView.as_view(), name='public_stream_learner_notes'),
+    path('public/stream-plan/', PublicStreamLessonPlanView.as_view(), name='public_stream_lesson_plan'),
     path('public/study-notes-chat/', PublicStudyNotesChatStreamView.as_view(), name='public_study_notes_chat'),
     path(
         'public/source-material/extract/',
@@ -58,6 +61,7 @@ urlpatterns = [
     path('generate-plan/', AILessonPlanView.as_view(), name='generate_plan'),
     path('generate-ai-plan/', AILessonPlanView.as_view(), name='generate_ai_lesson_plan'),
     path('stream-notes/', StreamLearnerNotesView.as_view(), name='stream_learner_notes'),
+    path('stream-plan/', StreamLessonPlanView.as_view(), name='stream_lesson_plan'),
     path('study-notes-chat/', StudyNotesChatStreamView.as_view(), name='study_notes_chat'),
     path(
         'source-material/extract/',

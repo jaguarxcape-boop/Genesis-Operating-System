@@ -194,6 +194,9 @@ class QuestionGeneratorConfigViewSet(viewsets.ModelViewSet):
             requested_dialect = request.data.get('language_dialect')
             if requested_dialect:
                 curriculum_context.setdefault('config', {})['language_dialect'] = requested_dialect
+            requested_focus = str(request.data.get('focus_note') or '').strip()[:500]
+            if requested_focus:
+                curriculum_context.setdefault('config', {})['focus_note'] = requested_focus
             
             # Check if this is a test request (use mock data)
             use_mock = request.data.get('use_mock', False)
@@ -859,6 +862,8 @@ class PublicQuestionGenerationView(APIView):
             data.get('reading_level'),
             level_name,
         )
+        focus_note = (data.get('focus_note') or '').strip()
+        indicator_focus_notes = data.get('indicator_focus_notes') or {}
         math_visual_plan = None
         math_profiles_by_id = {}
         if is_uploaded_source:
@@ -895,6 +900,11 @@ class PublicQuestionGenerationView(APIView):
                 context['config']['language_dialect'] = resolved_dialect
             if resolved_reading_level:
                 context['config']['reading_level'] = resolved_reading_level
+            if focus_note:
+                context['config']['focus_note'] = focus_note
+            first_indicator_focus = indicator_focus_notes.get(str(indicators[0].pk), '')
+            if first_indicator_focus:
+                context['indicator']['specific_focus'] = first_indicator_focus
             config_quantity = config.quantity
             config_bloom_level = config.bloom_level
             config_difficulty_level = config.difficulty_level
@@ -942,6 +952,9 @@ class PublicQuestionGenerationView(APIView):
                 for indicator in indicators:
                     config.indicator = indicator
                     indicator_context = config.get_context_for_ai()['indicator']
+                    ind_focus = indicator_focus_notes.get(str(indicator.pk), '')
+                    if ind_focus:
+                        indicator_context = {**indicator_context, 'specific_focus': ind_focus}
                     context['indicators'].append({'id': indicator.pk, **indicator_context})
 
         if data['question_format'] == 'subjective':
@@ -971,6 +984,13 @@ class PublicQuestionGenerationView(APIView):
                 prompt += '\n\n' + build_reading_level_prompt_block(
                     resolved_reading_level, level_name,
                 )
+            specific_focus_block = AIService.build_specific_focus_prompt_block(
+                focus_note=focus_note,
+                indicators=context.get('indicators'),
+                single_indicator=context.get('indicator'),
+            )
+            if specific_focus_block:
+                prompt += '\n\n' + specific_focus_block
             ai_service_started_at = time.monotonic()
             paper, error, provider = AIService.generate_chat_json(
                 prompt=prompt,
@@ -1060,6 +1080,8 @@ class PublicQuestionGenerationView(APIView):
                 'part_layout': data['part_layout'],
                 'subquestion_count': data['subquestion_count'],
                 **({'reading_level': resolved_reading_level} if resolved_reading_level else {}),
+                **({'focus_note': focus_note} if focus_note else {}),
+                **({'indicator_focus_notes': indicator_focus_notes} if indicator_focus_notes else {}),
                 'exam_metadata': {
                     'class_level': level_name,
                     'subject': subject_name,
@@ -1106,6 +1128,10 @@ class PublicQuestionGenerationView(APIView):
             diagram_context['config']['bloom_levels'] = bloom_levels
             if resolved_reading_level:
                 diagram_context['config']['reading_level'] = resolved_reading_level
+            if focus_note:
+                diagram_context['config']['focus_note'] = focus_note
+            if indicator_focus_notes.get(str(diagram_indicators[0].pk)):
+                diagram_context['indicator']['specific_focus'] = indicator_focus_notes[str(diagram_indicators[0].pk)]
             diagram_context['config']['learner_visuals'] = True
             diagram_context['config']['learner_practice'] = True
             diagram_context['config']['visual_mode'] = math_visual_plan['visual_mode']
@@ -1123,7 +1149,10 @@ class PublicQuestionGenerationView(APIView):
                 diagram_context['indicators'] = []
                 for ind in diagram_indicators:
                     diag_cfg.indicator = ind
-                    diagram_context['indicators'].append({'id': ind.pk, **diag_cfg.get_context_for_ai()['indicator']})
+                    ind_ctx = diag_cfg.get_context_for_ai()['indicator']
+                    if indicator_focus_notes.get(str(ind.pk)):
+                        ind_ctx = {**ind_ctx, 'specific_focus': indicator_focus_notes[str(ind.pk)]}
+                    diagram_context['indicators'].append({'id': ind.pk, **ind_ctx})
 
             if text_count > len(text_only_indicators):
                 slice_text_indicators = text_only_indicators + diagram_indicators
@@ -1141,6 +1170,10 @@ class PublicQuestionGenerationView(APIView):
             text_context['config']['bloom_levels'] = bloom_levels
             if resolved_reading_level:
                 text_context['config']['reading_level'] = resolved_reading_level
+            if focus_note:
+                text_context['config']['focus_note'] = focus_note
+            if indicator_focus_notes.get(str(slice_text_indicators[0].pk)):
+                text_context['indicator']['specific_focus'] = indicator_focus_notes[str(slice_text_indicators[0].pk)]
             text_context['config']['learner_visuals'] = False
             text_context['config']['learner_practice'] = True
             text_context['config']['math_visual_plan'] = {
@@ -1156,7 +1189,10 @@ class PublicQuestionGenerationView(APIView):
                 text_context['indicators'] = []
                 for ind in slice_text_indicators:
                     text_cfg.indicator = ind
-                    text_context['indicators'].append({'id': ind.pk, **text_cfg.get_context_for_ai()['indicator']})
+                    ind_ctx = text_cfg.get_context_for_ai()['indicator']
+                    if indicator_focus_notes.get(str(ind.pk)):
+                        ind_ctx = {**ind_ctx, 'specific_focus': indicator_focus_notes[str(ind.pk)]}
+                    text_context['indicators'].append({'id': ind.pk, **ind_ctx})
 
             def _run_slice(ctx, qty):
                 return AIService.generate_waec_questions(
@@ -1552,6 +1588,8 @@ class PublicQuestionGenerationView(APIView):
                 **({'source_files': source_material.get('files', [])} if is_uploaded_source else {}),
                 **({'language_review_required': True, 'language_dialect': resolved_dialect} if ghanaian_language else {}),
                 **({'reading_level': resolved_reading_level} if resolved_reading_level else {}),
+                **({'focus_note': focus_note} if focus_note else {}),
+                **({'indicator_focus_notes': indicator_focus_notes} if indicator_focus_notes else {}),
                 **({'visual_summary': visual_summary} if visual_summary is not None else {}),
                 **feedback,
             },

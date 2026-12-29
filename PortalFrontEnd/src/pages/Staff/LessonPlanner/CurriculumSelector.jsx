@@ -437,6 +437,8 @@ export default function CurriculumSelector({
   onTreeLoaded,
   isGenerating,
   generateError,
+  activeReviewError = null,
+  onClearReviewError,
   reviewSetupTarget = null,
   onClearReviewSetupTarget,
   generationProgress,
@@ -452,6 +454,7 @@ export default function CurriculumSelector({
     isPublic ? getPublicGenerationHistory() : []
   ));
   const [isGenerationHistoryOpen, setIsGenerationHistoryOpen] = useState(false);
+  const [appliedFixBanner, setAppliedFixBanner] = useState(null);
   const generationHistoryToggleRef = useRef(null);
   const generationHistoryContainerRef = useRef(null);
 
@@ -629,9 +632,9 @@ export default function CurriculumSelector({
   const hasLegacySourceMaterial = Boolean(
     legacySourcePreview?.content?.trim() || legacySourcePreview?.sources?.length,
   );
-  const updateTeacherSourceMaterial = (updates) => {
+  const updateTeacherSourceMaterial = useCallback((updates) => {
     setTeacherSourceMaterial((current) => ({ ...current, ...updates }));
-  };
+  }, []);
   const [docType, setDocType] = useState(initialResolvedDocType);
   const [aiSuggestingForCode, setAiSuggestingForCode] = useState(null);
   const [isAddingForCode, setIsAddingForCode] = useState(null);
@@ -1475,24 +1478,64 @@ export default function CurriculumSelector({
     });
   }, [currentSubStrand, selectedIndicatorCodes, getIndicatorPiList]);
 
-  useEffect(() => {
-    if (!reviewSetupTarget || handledReviewSetupRequestRef.current === reviewSetupTarget.requestId) return;
-    handledReviewSetupRequestRef.current = reviewSetupTarget.requestId;
-    goToStep(reviewSetupTarget.step || 6, { replace: true });
+  const focusStepField = useCallback((target) => {
+    if (!target) return;
+    const step = target.step || 4;
+    goToStep(step, { replace: true });
 
-    if (reviewSetupTarget.step !== 6) {
+    if (step === 7) {
       window.requestAnimationFrame(() => {
-        const step = wizardTopRef.current?.querySelector('.wizard-step-container');
-        step?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        step?.classList.add('wizard-review-target-highlight');
-        window.setTimeout(() => step?.classList.remove('wizard-review-target-highlight'), 2800);
+        const containerSelector = target.sourceField === 'class_details'
+          ? '.weekly-class-guidance-card'
+          : '.teacher-source-material-card';
+        const card = wizardTopRef.current?.querySelector(containerSelector)
+          || document.querySelector(containerSelector);
+        card?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const focusTarget = (target.focusSubfield === 'source_type' && card?.querySelector('#teacher-source-type'))
+          || card?.querySelector('#teacher-source-content, textarea, select, input, button');
+        focusTarget?.focus({ preventScroll: true });
       });
       onClearReviewSetupTarget?.();
       return;
     }
 
-    const code = selectedIndicatorCodes.includes(reviewSetupTarget.indicatorCode)
-      ? reviewSetupTarget.indicatorCode
+    if (step !== 4) {
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          let focusEl = null;
+          if (step === 2) {
+            focusEl = target.focusSubfield === 'language_variant'
+              ? document.querySelector('[aria-labelledby="curriculum-language-variant-label"] button')
+              : levelSelectRef.current || wizardTopRef.current?.querySelector('.curriculum-choice-card');
+          } else if (step === 5) {
+            if (target.focusSubfield === 'duration_minutes') {
+              focusEl = document.getElementById('planner-duration');
+            } else if (target.focusSubfield === 'teaching_days') {
+              focusEl = document.querySelector('.teaching-days-fieldset input');
+            } else if (target.focusSubfield === 'lesson_count') {
+              focusEl = document.querySelector('#planner-requested-lessons button, #planner-lesson-count-mode button');
+            } else {
+              focusEl = document.getElementById('planner-duration');
+            }
+          } else if (step === 6) {
+            focusEl = target.focusSubfield === 'teacher_notes'
+              ? document.getElementById('planner-teacher-notes')
+              : classSizeInputRef.current || document.getElementById('planner-class-size');
+          }
+          const stepEl = wizardTopRef.current?.querySelector('.wizard-step-container');
+          (focusEl || stepEl)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          focusEl?.focus({ preventScroll: true });
+          stepEl?.classList.add('wizard-review-target-highlight');
+          window.setTimeout(() => stepEl?.classList.remove('wizard-review-target-highlight'), 2800);
+        });
+      });
+      onClearReviewSetupTarget?.();
+      return;
+    }
+
+    // Step 4 (Indicators & Performance Indicators)
+    const code = selectedIndicatorCodes.includes(target.indicatorCode)
+      ? target.indicatorCode
       : selectedIndicatorCodes[0];
     const standard = (currentSubStrand?.content_standards || []).find((item) => (
       (item.indicators || []).some((indicator) => indicator.code === code)
@@ -1510,7 +1553,7 @@ export default function CurriculumSelector({
     if (!isMobile) {
       window.requestAnimationFrame(() => {
         window.requestAnimationFrame(() => {
-          const index = Math.max(0, Number(reviewSetupTarget.performanceIndicatorIndex || 1) - 1);
+          const index = Math.max(0, Number(target.itemIndex || target.performanceIndicatorIndex || 1) - 1);
           const input = performanceIndicatorInputRefs.current.get(`${code}:item:${index}`)
             || performanceIndicatorInputRefs.current.get(`${code}:item:0`)
             || performanceIndicatorInputRefs.current.get(`${code}:new`);
@@ -1520,12 +1563,133 @@ export default function CurriculumSelector({
       });
     }
   }, [
-    reviewSetupTarget,
     goToStep,
     currentSubStrand,
     selectedIndicatorCodes,
     onClearReviewSetupTarget,
   ]);
+
+  useEffect(() => {
+    if (!reviewSetupTarget || handledReviewSetupRequestRef.current === reviewSetupTarget.requestId) return;
+    handledReviewSetupRequestRef.current = reviewSetupTarget.requestId;
+    focusStepField(reviewSetupTarget);
+  }, [reviewSetupTarget, focusStepField]);
+
+  const handleApplySuggestedFix = useCallback((suggestedFix) => {
+    if (!suggestedFix?.kind) return;
+    let summary = 'Suggested fix applied.';
+
+    switch (suggestedFix.kind) {
+      case 'replace_performance_indicator': {
+        const targetCode = (suggestedFix.indicatorCode && selectedIndicatorCodes.includes(suggestedFix.indicatorCode))
+          ? suggestedFix.indicatorCode
+          : selectedIndicatorCodes[0];
+        const replacement = String(suggestedFix.previewAfter || suggestedFix.replacement_text || '').trim();
+        if (targetCode && replacement) {
+          const itemIdx = Math.max(0, Number(suggestedFix.itemIndex || suggestedFix.item_index || 1) - 1);
+          const currentList = getIndicatorPiList(targetCode);
+          if (itemIdx < currentList.length) {
+            updateIndicatorPiItem(targetCode, itemIdx, replacement);
+          } else if (currentList.length > 0) {
+            updateIndicatorPiItem(targetCode, 0, replacement);
+          } else {
+            setIndicatorPiList(targetCode, [replacement]);
+          }
+          summary = `Updated performance indicator #${itemIdx + 1} to “${replacement}”.`;
+        }
+        break;
+      }
+      case 'set_lesson_count': {
+        const nextCount = Number(suggestedFix.lesson_count);
+        if (Number.isInteger(nextCount) && nextCount >= 1 && nextCount <= 5) {
+          setLessonCountMode('teacher_selected');
+          setRequestedLessonCount(nextCount);
+          setTeachingDays((current) => (current.length && current.length !== nextCount ? [] : current));
+          summary = `Updated lesson count to ${nextCount} ${nextCount === 1 ? 'lesson' : 'lessons'}.`;
+        }
+        break;
+      }
+      case 'set_duration': {
+        const nextDuration = Number(suggestedFix.duration_minutes);
+        if (Number.isInteger(nextDuration) && nextDuration >= 30 && nextDuration <= 120) {
+          setDurationMinutes(nextDuration);
+          summary = `Updated duration to ${nextDuration} minutes per lesson.`;
+        }
+        break;
+      }
+      case 'set_class_size': {
+        const nextSize = Number(suggestedFix.class_size);
+        if (Number.isInteger(nextSize) && nextSize >= 5 && nextSize <= 100) {
+          setClassSize(nextSize);
+          summary = `Updated number of learners to ${nextSize}.`;
+        }
+        break;
+      }
+      case 'trim_teacher_notes': {
+        const maxLen = Number(suggestedFix.max_length) || 2000;
+        setTeacherNotes((current) => String(current || '').slice(0, maxLen).trim());
+        summary = `Trimmed teacher guidance to ${maxLen.toLocaleString()} characters.`;
+        break;
+      }
+      case 'set_week_number': {
+        const nextWeek = Number(suggestedFix.week_number);
+        if (Number.isInteger(nextWeek) && nextWeek >= 1 && nextWeek <= 53) {
+          setWeekNumber(nextWeek);
+          summary = `Updated teaching week to Week ${nextWeek}.`;
+        }
+        break;
+      }
+      case 'set_source_type_poem': {
+        updateTeacherSourceMaterial({ type: 'poem' });
+        summary = 'Switched source material type to Poem.';
+        break;
+      }
+      case 'skip_source_material': {
+        if (isLearnerNotes) {
+          setStudyNotesSourceChoice('no_material');
+          summary = 'Switched to generating study notes without uploaded material.';
+        } else {
+          updateTeacherSourceMaterial({ mode: 'not_required' });
+          summary = 'Skipped source material for this lesson.';
+        }
+        break;
+      }
+      default:
+        return;
+    }
+
+    playSound('success');
+    setAppliedFixBanner(summary);
+    onClearError?.();
+    onClearReviewError?.();
+    onClearReviewSetupTarget?.();
+  }, [
+    selectedIndicatorCodes,
+    getIndicatorPiList,
+    updateIndicatorPiItem,
+    setIndicatorPiList,
+    isLearnerNotes,
+    updateTeacherSourceMaterial,
+    onClearError,
+    onClearReviewError,
+    onClearReviewSetupTarget,
+  ]);
+
+  // Clear applied-fix confirmation once a new generation starts or a new error occurs
+  useEffect(() => {
+    if (isGenerating || generateError || activeReviewError) {
+      setAppliedFixBanner(null);
+    }
+  }, [isGenerating, generateError, activeReviewError]);
+
+  const handleRemediateReviewError = useCallback((target) => {
+    if (!target) return;
+    onClearError?.();
+    if (target.step !== 7) {
+      onClearReviewError?.();
+    }
+    focusStepField(target);
+  }, [focusStepField, onClearError, onClearReviewError]);
 
   const handleDragStart = useCallback((e, code, index) => {
     dragRef.current = { code, index };
@@ -3041,6 +3205,17 @@ export default function CurriculumSelector({
             selectedIndicators={selectedIndicators}
             requiresPerformanceIndicators={requiresPerformanceIndicators}
             targetPerformanceIndicator={selectedIndicatorCodes.flatMap((code) => getIndicatorPiList(code)).join('\n')}
+            performanceIndicatorEntries={selectedIndicatorCodes.flatMap((code) => (
+              getIndicatorPiList(code)
+                .map((item, idx) => ({ code, itemIndex: idx + 1, text: String(item || '').trim() }))
+                .filter((entry) => entry.text)
+            ))}
+            selectedLanguageVariant={selectedLanguageVariant}
+            activeReviewError={activeReviewError}
+            appliedFixBanner={appliedFixBanner}
+            onDismissAppliedFixBanner={() => setAppliedFixBanner(null)}
+            onApplySuggestedFix={handleApplySuggestedFix}
+            onRemediateReviewError={handleRemediateReviewError}
             coverageOutcomes={isExemplarCoveragePlan && currentLessonPerformanceIndicators.length === 1
               ? resolveCoverageOutcomes(currentLessonPerformanceIndicators, currentExemplars, coverageOverrides[currentIndicator.code])
               : null}
@@ -3053,11 +3228,26 @@ export default function CurriculumSelector({
             requestedLessonCount={requestedLessonCount}
             classSize={classSize}
             teacherNotes={teacherNotes}
-            setTeacherNotes={setTeacherNotes}
+            setTeacherNotes={(value) => {
+              setTeacherNotes(value);
+              if (activeReviewError?.sourceField === 'class_details') {
+                onClearReviewError?.();
+              }
+            }}
             teacherSourceMaterial={teacherSourceMaterial}
-            updateTeacherSourceMaterial={updateTeacherSourceMaterial}
+            updateTeacherSourceMaterial={(updates) => {
+              updateTeacherSourceMaterial(updates);
+              if (activeReviewError?.sourceField === 'source_material') {
+                onClearReviewError?.();
+              }
+            }}
             studyNotesSourceChoice={studyNotesSourceChoice}
-            setStudyNotesSourceChoice={setStudyNotesSourceChoice}
+            setStudyNotesSourceChoice={(choice) => {
+              setStudyNotesSourceChoice(choice);
+              if (activeReviewError?.sourceField === 'source_material') {
+                onClearReviewError?.();
+              }
+            }}
             hasStudyNotesUploadedContent={hasStudyNotesUploadedContent}
             renderStudyNotesSourceUpload={() => (
               <TeacherSourceUpload

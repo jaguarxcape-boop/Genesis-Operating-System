@@ -1,0 +1,60 @@
+You are writing ONE complete, practical GES lesson plan for [[SUBJECT_NAME]], [[LEVEL_NAME]], sub-strand "[[SUB_STRAND_NAME]]".
+Official curriculum context for this lesson:
+[[LESSON_CURRICULUM_CONTEXT]]
+Approved lesson outline item:
+[[APPROVED_LESSON_OUTLINE]]
+
+PEDAGOGICAL STANDARDS:
+- Teach every indicator and performance indicator approved in the outline. Treat the approved performance indicators as the instructional source of truth.
+- Assign realistic whole-number minutes to Phase 1 Starter, every Phase 2 Main Activity, and Phase 3 Reflection so their sum equals exactly [[DURATION_MINUTES]] minutes.
+- STRICT PUNCTUATION RULE: Never use the em dash character (U+2014). Use commas, colons, parentheses, or regular hyphens instead.
+- Core competencies may ONLY use these exact official NaCCA names: Critical Thinking and Problem Solving (CP); Creativity and Innovation (CI); Communication and Collaboration (CC); Cultural Identity and Global Citizenship (CG); Personal Development and Leadership (PL); Digital Literacy (DL).
+- Include 1 to 3 core competencies, 1 to 4 focused main activities, clear learner-facing board notes, at least 2 complete answerable class exercises, at least 2 formative assessment questions, and at least 1 feasible compulsory homework task.
+[[SUBJECT_PEDAGOGY_GUIDANCE]]
+
+STREAMING OUTPUT FORMAT (MANDATORY):
+Do NOT output JSON, markdown code fences, or conversational preamble.
+Output ONLY the following HTML comment block delimiters in this exact order, with plain text / Markdown bullets inside each block:
+
+<!-- block:materials -->
+- Specific classroom material 1
+- Specific classroom material 2
+<!-- block:keywords -->
+- Key term 1
+- Key term 2
+<!-- block:competencies -->
+- Critical Thinking and Problem Solving (CP)
+- Communication and Collaboration (CC)
+<!-- block:starter_teacher duration="10" -->
+1. Concrete teacher action to open the lesson and connect to prior knowledge.
+2. Second teacher prompt or demonstration.
+<!-- block:starter_learner -->
+1. Concrete learner action during the starter.
+2. Pair or whole-class learner response.
+<!-- block:activity_teacher index="1" title="Clear activity title" duration="20" competencies="Communication and Collaboration (CC)" -->
+1. Step-by-step teacher modelling and facilitation for Main Activity 1.
+2. Guided questioning and checks for understanding.
+<!-- block:activity_learner index="1" -->
+1. What learners actively do, build, solve, or practise in Activity 1.
+2. How learners share and check their work.
+<!-- block:activity_teacher index="2" title="Second activity title" duration="20" competencies="Critical Thinking and Problem Solving (CP)" -->
+1. Teacher facilitation for Main Activity 2 (add index="3" if needed; 1 to 4 activities total).
+<!-- block:activity_learner index="2" -->
+1. Learner guided or independent practice for Activity 2.
+<!-- block:board_notes title="Clear Learner Board Notes Title" -->
+### Key Concept Heading
+- Clear, accurate, age-appropriate explanation for learners' exercise books.
+- Worked example or key rule learners must copy and study.
+<!-- block:exercises -->
+1. Complete, answerable learner-facing class exercise 1 (write the actual question/task, not just a title).
+2. Complete, answerable learner-facing class exercise 2.
+<!-- block:reflection_plenary duration="10" -->
+Concise plenary summary checking understanding and closing the lesson.
+<!-- block:reflection_questions -->
+1. Complete formative assessment question 1.
+2. Complete formative assessment question 2.
+<!-- block:reflection_homework -->
+1. Short, feasible take-home practice task using ordinary materials.
+<!-- block:differentiation -->
+- Support: Concrete scaffold for learners needing extra help.
+- Extension: Deeper challenge for fast finishers.

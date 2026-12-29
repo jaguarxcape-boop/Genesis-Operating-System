@@ -68,7 +68,7 @@ export default function NotesComposer({
   onSwitchToLessonPlan,
   onGenerate,
 }) {
-  const [finderMode, setFinderMode] = useState('search'); // 'search' | 'browse'
+  const [finderMode, setFinderMode] = useState('browse'); // 'browse' | 'search'
   const [selectedIndicator, setSelectedIndicator] = useState(null);
   const [languageVariant, setLanguageVariant] = useState('');
   const [sourcePreview, setSourcePreview] = useState(null);
@@ -249,7 +249,7 @@ export default function NotesComposer({
           <span className="lns-eyebrow">NaCCA Curriculum Grounded</span>
           <h1 id="lns-composer-title">Create Study Notes</h1>
           <p>
-            Search any topic or official indicator code to generate detailed, structured study notes in seconds.
+            Choose your class and subject or search any topic or official indicator code to generate detailed, structured study notes in seconds.
           </p>
         </div>
 
@@ -320,7 +320,7 @@ export default function NotesComposer({
                 onClick={() => setFinderMode('browse')}
               >
                 <FolderTree size={15} aria-hidden="true" />
-                <span>Browse tree</span>
+                <span>Browse Classes/Subjects</span>
               </button>
             </div>
           </div>
