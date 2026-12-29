@@ -111,7 +111,7 @@ test('resolveTargetWizardStep clamps step 1 to 2 for learner notes when skipping
 test('lesson plan and non-skipped learner notes retain step 1 and start on step 1', () => {
   assert.deepEqual(
     getVisibleWizardSteps({ isLearnerNotes: false, skipMaterialTypeStep: true }).map((step) => step.id),
-    [1, 2, 3, 4, 5, 6, 7],
+    [1, 2, 3, 4, 6, 7],
   );
   assert.deepEqual(
     getVisibleWizardSteps({ isLearnerNotes: true, skipMaterialTypeStep: false }).map((step) => step.id),
@@ -134,5 +134,32 @@ test('lesson plan and non-skipped learner notes retain step 1 and start on step 
       skipMaterialTypeStep: false,
     }),
     1,
+  );
+});
+
+test('legacy step 5 (Teaching Time) drafts, targets, and search params redirect cleanly to step 6 (Class Details)', () => {
+  assert.equal(
+    resolveInitialWizardStep({
+      initialDraft: { wizardStepVersion: WIZARD_STEP_VERSION, activeStep: 5 },
+      rawSearchStep: null,
+      isLearnerNotes: false,
+    }),
+    6,
+  );
+  assert.equal(
+    resolveInitialWizardStep({
+      initialDraft: { wizardStepVersion: 5, activeStep: 7 },
+      rawSearchStep: null,
+      isLearnerNotes: false,
+    }),
+    6,
+  );
+  assert.equal(
+    resolveTargetWizardStep(5, { isLearnerNotes: false }),
+    6,
+  );
+  assert.equal(
+    resolveSearchParamWizardStep('5', { isLearnerNotes: false }),
+    6,
   );
 });

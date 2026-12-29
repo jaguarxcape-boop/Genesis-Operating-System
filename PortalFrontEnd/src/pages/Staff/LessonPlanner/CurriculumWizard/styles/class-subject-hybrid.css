@@ -8,6 +8,7 @@
   flex-direction: column;
   gap: clamp(14px, 2vw, 22px);
   padding: clamp(18px, 2.5vw, 28px);
+  margin-bottom: 24px;
   color: var(--apple-text-primary);
   background: var(--apple-surface-card);
   border: 1px solid var(--apple-border);

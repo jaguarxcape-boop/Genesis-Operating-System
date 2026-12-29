@@ -4,12 +4,14 @@ import { usePremiumNotification } from '../../context/PremiumNotificationProvide
 import { User, Mail, Phone, MapPin, Map, AlertCircle, ShieldCheck, BookOpen, Megaphone, Wallet, ArrowRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import GenesisLogo from '../../components/GenesisLogo';
+import { useThemeStore } from '../../store/themeStore';
 import { PATHS } from '../../routes/paths';
 import '../Auth/Login.css'; // Inherit premium base styles
 import './Ambassador.css';  // Ambassador specific overrides
 
 const AmbassadorApplication = () => {
     const navigate = useNavigate();
+    const theme = useThemeStore((s) => s.theme);
     const { notify } = usePremiumNotification();
     const [isLoading, setIsLoading] = useState(false);
     const [localError, setLocalError] = useState(null);
@@ -17,21 +19,21 @@ const AmbassadorApplication = () => {
     const [isSubmitted, setIsSubmitted] = useState(false);
     
     const formRef = useRef(null);
-    const isFirstRender = useRef(true);
 
     // Desktop users start at Step 1 (form) since they see the pitch on the right.
     // Mobile users start at Step 0 (pitch) since the right side is hidden.
-    const isDesktop = window.innerWidth > 900;
     const [currentStep, setCurrentStep] = useState(0);
+    const prevStepRef = useRef(currentStep);
 
-    // Scroll form into view when currentStep changes (except on first mount)
+    // Scroll form into view only when the user actually transitions between steps
+    // (safe under React 18 StrictMode double-effect invocation).
     useEffect(() => {
-        if (isFirstRender.current) {
-            isFirstRender.current = false;
+        if (prevStepRef.current === currentStep) {
             return;
         }
+        prevStepRef.current = currentStep;
         if (formRef.current) {
-            formRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            formRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
     }, [currentStep]);
     
@@ -112,7 +114,7 @@ const AmbassadorApplication = () => {
             {/* Top Navigation Header */}
             <div className="ambassador-header">
                 <Link to={PATHS.MARKETING.HOME} className="ambassador-logo-link">
-                    <GenesisLogo className="ambassador-logo" />
+                    <GenesisLogo className="ambassador-logo" theme={theme} />
                 </Link>
                 <a href={PATHS.AUTH.LOGIN} className="ambassador-header-link hide-on-mobile" style={{ color: 'var(--text-secondary)', textDecoration: 'none', fontWeight: '500', transition: 'color 0.2s', fontSize: '0.95rem' }}>
                     Sign in to Dashboard
@@ -166,13 +168,13 @@ const AmbassadorApplication = () => {
                                          <h1 style={{ fontSize: 'clamp(1.5rem, 8vw, 2rem)', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '1.25rem', textAlign: 'center' }}>
                                              Become an Ambassador
                                          </h1>
-                                         <div className="progress-bar-bg" style={{ height: '4px', backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: '2px', marginBottom: '1.5rem', display: 'flex', overflow: 'hidden' }}>
+                                         <div className="progress-bar-bg" style={{ height: '4px', backgroundColor: 'var(--navy-border)', borderRadius: '2px', marginBottom: '1.5rem', display: 'flex', overflow: 'hidden' }}>
                                              <motion.div 
                                                  className="progress-bar-fill"
                                                  initial={{ width: '33%' }}
                                                  animate={{ width: `${(currentStep / 3) * 100}%` }}
                                                  transition={{ duration: 0.3 }}
-                                                 style={{ height: '100%', backgroundColor: '#007BFF', borderRadius: '2px' }}
+                                                 style={{ height: '100%', backgroundColor: 'var(--primary-accent)', borderRadius: '2px' }}
                                              />
                                          </div>
                                          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1.5rem', color: 'var(--text-secondary)', fontSize: '0.8rem' }}>
@@ -193,13 +195,13 @@ const AmbassadorApplication = () => {
                                             style={{ textAlign: 'center', padding: '0', marginTop: '-1rem' }}
                                         >
                                             <div className="feature-icon-box" style={{ margin: '0 auto 1.5rem auto', display: 'flex', justifyContent: 'center' }}>
-                                                <Megaphone size={48} color="#007BFF" />
+                                                <Megaphone size={48} color="var(--primary-accent)" />
                                             </div>
                                             <h1 style={{ fontSize: 'clamp(1.5rem, 8vw, 2rem)', fontWeight: '700', color: 'var(--text-primary)' }}>
                                                 Become an Ambassador
                                             </h1>
                                             <p style={{ color: 'var(--text-secondary)', fontSize: '1rem', lineHeight: '1.6', marginTop: '1rem', maxWidth: '380px', margin: '1rem auto 0 auto' }}>
-                                                Partner with Genesis OS, bring schools on board, and earn up to <strong style={{ color: '#007BFF', fontSize: '1.05em' }}>GH₵500</strong> for every successful referral.
+                                                Partner with Genesis OS, bring schools on board, and earn up to <strong style={{ color: 'var(--primary-accent)', fontSize: '1.05em' }}>GH₵500</strong> for every successful referral.
                                             </p>
                                         </motion.div>
                                     )}
@@ -313,7 +315,7 @@ const AmbassadorApplication = () => {
 
                                 <div className="login-actions" style={{ marginTop: '1.5rem', display: 'flex', gap: '1rem' }}>
                                     {currentStep > 0 && (
-                                        <button type="button" onClick={prevStep} disabled={isLoading} className="login-button premium-btn" style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.05)', color: 'white', border: '1px solid rgba(255,255,255,0.1)' }}>
+                                        <button type="button" onClick={prevStep} disabled={isLoading} className="login-button premium-btn ambassador-back-btn" style={{ flex: 1 }}>
                                             Back
                                         </button>
                                     )}
@@ -359,7 +361,7 @@ const AmbassadorApplication = () => {
                         <div className="hero-features process-steps-container" style={{ gridTemplateColumns: '1fr', gap: '1.5rem', maxWidth: '450px' }}>
                             <div className="feature-item" style={{ flexDirection: 'row', alignItems: 'flex-start', gap: '1rem' }}>
                                 <div className="feature-icon-box" style={{ marginBottom: 0, marginTop: '0.1rem' }}>
-                                    <BookOpen size={24} color="#007BFF" />
+                                    <BookOpen size={24} color="var(--primary-accent)" />
                                 </div>
                                 <div>
                                     <h3 style={{ fontSize: '1.1rem', marginBottom: '0.2rem' }}>1. Register & Train</h3>
@@ -369,7 +371,7 @@ const AmbassadorApplication = () => {
                             
                             <div className="feature-item" style={{ flexDirection: 'row', alignItems: 'flex-start', gap: '1rem' }}>
                                 <div className="feature-icon-box" style={{ marginBottom: 0, marginTop: '0.2rem' }}>
-                                    <Megaphone size={24} color="#f59e0b" />
+                                    <Megaphone size={24} color="var(--status-warning, #f59e0b)" />
                                 </div>
                                 <div>
                                     <h3 style={{ fontSize: '1.1rem', marginBottom: '0.2rem' }}>2. Pitch & Demo</h3>
@@ -383,7 +385,7 @@ const AmbassadorApplication = () => {
                                 </div>
                                 <div>
                                     <h3 style={{ fontSize: '1.1rem', marginBottom: '0.2rem' }}>3. Convert & Earn</h3>
-                                    <p style={{ margin: 0, fontSize: '0.95rem', color: 'var(--text-secondary)' }}>Receive a commission of up to <strong style={{ color: '#007BFF' }}>GH₵500</strong> for every successful school subscription.</p>
+                                    <p style={{ margin: 0, fontSize: '0.95rem', color: 'var(--text-secondary)' }}>Receive a commission of up to <strong style={{ color: 'var(--primary-accent)' }}>GH₵500</strong> for every successful school subscription.</p>
                                 </div>
                             </div>
                         </div>

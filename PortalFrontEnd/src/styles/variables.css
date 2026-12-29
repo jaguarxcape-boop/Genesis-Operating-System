@@ -214,18 +214,16 @@
   --color-surface-soft: #f1f5f9;
   --color-surface-mixed: #e2e8f0;
 
-  --text-on-header: #f8fafc;
-  --header-bg-gradient: linear-gradient(135deg, #0b0f1a 0%, #161d2f 100%);
+  --text-on-header: #ffffff;
+  --header-bg-gradient: linear-gradient(135deg, #036094 0%, #024d78 100%);
 
-  /* Overriding Primary/Secondary for better Dark Contrast */
-  --color-primary: #38bdf8;
-  /* Lighter sky blue */
-  --color-primary-light: #7dd3fc;
-  --color-primary-dark: #0ea5e9;
-  --color-primary-glass: rgba(56, 189, 248, 0.1);
+  /* Accessible Light-Mode Primary & Secondary Tokens (WCAG 2.2 AA) */
+  --color-primary: #036094;
+  --color-primary-light: #0277b5;
+  --color-primary-dark: #024d78;
+  --color-primary-glass: rgba(3, 96, 148, 0.1);
 
-  --color-secondary: #fb923c;
-  /* Adjusted orange */
+  --color-secondary: #c2590a;
   --genesis-gold: #d4a017;
   --genesis-gold-light: #fbbf24;
   --genesis-royal: #1e3a8a;
@@ -238,36 +236,35 @@
   --cross-pattern: radial-gradient(circle at 25% 25%, var(--genesis-gold) 2px, transparent 2px), radial-gradient(circle at 75% 75%, var(--genesis-gold) 2px, transparent 2px), radial-gradient(circle at 25% 75%, var(--genesis-gold) 1px, transparent 1px), radial-gradient(circle at 75% 25%, var(--genesis-gold) 1px, transparent 1px);
 
   /* Border & Glass (Light) */
-  --glass-bg: rgba(255, 255, 255, 0.7);
-  --glass-border: rgba(148, 163, 184, 0.15);
-  --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
-  --border-color: var(--glass-border);
-  --gradient-glass: linear-gradient(135deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.4));
-  --bg-glass: rgba(255, 255, 255, 0.8);
-  --primary-accent-rgb: 2, 132, 199;
+  --glass-bg: rgba(255, 255, 255, 0.78);
+  --glass-border: rgba(15, 23, 42, 0.12);
+  --glass-shadow: 0 8px 32px 0 rgba(15, 23, 42, 0.08);
+  --border-color: rgba(15, 23, 42, 0.12);
+  --gradient-glass: linear-gradient(135deg, rgba(255, 255, 255, 0.86), rgba(248, 250, 252, 0.52));
+  --bg-glass: rgba(255, 255, 255, 0.82);
+  --primary-accent-rgb: 3, 96, 148;
 
   /* Feature Specific (Light) */
   --card-bg-success: #f0fdf4;
   --card-bg-warning: #fffbeb;
   --card-bg-danger: #fef2f2;
-  --card-bg-primary: rgba(26, 84, 144, 0.1);
-  --card-bg-secondary: rgba(245, 130, 58, 0.1);
-  --color-success: #22c55e;
-  --color-danger: #ef4444;
-  --color-warning: #eab308;
+  --card-bg-primary: rgba(3, 96, 148, 0.1);
+  --card-bg-secondary: rgba(194, 89, 10, 0.1);
+  --color-success: #047857;
+  --color-danger: #c82828;
+  --color-warning: #b45309;
 
   /* Legacy Override compat */
   --primary-navy: var(--color-text-primary);
   --accent-teal: var(--color-primary);
   --accent-teal-light: var(--color-primary-light);
   --accent-emerald: var(--color-success);
-  --accent-gold: var(--genesis-gold);
-  --accent-purple: #7c3aed;
-  --accent-purple-rgb: 124, 58, 237;
+  --accent-gold: #b45309;
+  --accent-purple: #6d28d9;
+  --accent-purple-rgb: 109, 40, 217;
   --bg-gray: var(--color-background);
   --card-bg: var(--color-surface);
-  --border-color: rgba(255, 255, 255, 0.1);
-  --hero-text-color: #f8fafc;
+  --hero-text-color: #0f172a;
 
   /* ─── Neumorphic (Soft UI) Design Tokens - Light Override ────── */
   --neu-surface: #e2e8f0;

@@ -3,6 +3,11 @@
    Adheres to Apple HIG and fluid interface motion standards
    ────────────────────────────────────────────────────────────────────────── */
 
+.wizard-dock-edge-blur {
+  --gn-edge-blur-z: 849;
+  --gn-edge-blur-height: calc(100px + env(safe-area-inset-bottom, 14px));
+}
+
 .wizard-navigation-dock {
   position: sticky;
   bottom: max(14px, env(safe-area-inset-bottom, 14px));
@@ -107,6 +112,14 @@
   opacity: 0.35;
   cursor: not-allowed;
   transform: none !important;
+}
+
+:is([data-theme='light'], .learn-app-root.light) .btn-dock-back:disabled {
+  opacity: 1;
+  background: #dde5ef;
+  color: #52677f;
+  border-color: rgba(15, 23, 42, 0.12);
+  box-shadow: none;
 }
 
 /* Reset Button */
@@ -350,6 +363,11 @@
 
 /* Compact progress summary keeps the full stepper from crowding the actions. */
 @media (max-width: 1080px) {
+  .wizard-dock-edge-blur {
+    --gn-edge-blur-z: 849;
+    --gn-edge-blur-height: calc(136px + env(safe-area-inset-bottom, 12px));
+  }
+
   .learner-plan-wizard .wizard-navigation-dock,
   .wizard-navigation-dock {
     position: fixed;

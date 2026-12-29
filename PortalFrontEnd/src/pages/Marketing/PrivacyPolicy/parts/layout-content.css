@@ -46,6 +46,7 @@
   display: flex;
   align-items: center;
   gap: 0.6rem;
+  min-height: 36px;
   background: transparent;
   border: none;
   color: hsl(var(--text-secondary));
@@ -58,6 +59,12 @@
   transition: all 0.22s ease;
   font-family: var(--font-main);
   width: 100%;
+}
+
+@media (max-width: 1024px), (pointer: coarse) {
+  .pp-toc-item {
+    min-height: 44px;
+  }
 }
 .pp-toc-item:hover {
   background: hsla(189, 94%, 53%, 0.08);
@@ -78,6 +85,12 @@
   font-weight: 700;
   color: hsl(160, 84%, 55%);
   letter-spacing: 0.03em;
+}
+
+[data-theme='light'] .pp-sidebar-badge {
+  background: rgba(5, 135, 94, 0.11);
+  border-color: rgba(5, 135, 94, 0.32);
+  color: #047857;
 }
 
 /* ══════════════════════════════════════════
@@ -141,7 +154,9 @@
 .pp-section:last-of-type {
   border-bottom: none;
 }
-.pp-section p {
+.pp-section p,
+.pp-markdown-paragraph {
+  max-width: 72ch;
   color: hsl(var(--text-secondary));
   line-height: 1.75;
   margin-bottom: 1rem;

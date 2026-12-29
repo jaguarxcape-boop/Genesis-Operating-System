@@ -16,6 +16,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { useTitle } from '../../hooks/useTitle';
 import { useSound } from '../../hooks/useSound';
 import useTenantStore from '../../store/tenantStore';
+import { useThemeStore } from '../../store/themeStore';
 import { PATHS } from '../../routes/paths';
 import { getInstitutionalUrl } from '../../api/config';
 import { usePremiumNotification } from '../../context/PremiumNotificationProvider';
@@ -43,6 +44,7 @@ export default function Login() {
   const { playSuccess, playError, playClick } = useSound();
   const { login, verifyOtp, resendOtp, isLoading, error, clearError } = useAuth();
   const schoolName = useTenantStore((state) => state.schoolName);
+  const theme = useThemeStore((state) => state.theme);
   const schoolId = useTenantStore((state) => state.schoolId);
   const logoUrl = useTenantStore((state) => state.logoUrl);
 
@@ -293,9 +295,7 @@ export default function Login() {
                 className="h-10 w-10 rounded-[var(--radius-md)] border border-border-subtle object-contain bg-surface p-1"
               />
             ) : (
-              <div className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-md)] bg-accent-soft text-accent">
-                <GenesisLogo height="24px" />
-              </div>
+              <GenesisLogo height="32px" theme={theme} />
             )}
             <div>
               <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-accent">

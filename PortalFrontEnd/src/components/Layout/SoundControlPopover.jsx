@@ -36,7 +36,11 @@ export default function SoundControlPopover() {
         </button>
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent align="end" className="w-72 p-3.5">
+      <DropdownMenuContent
+        align="end"
+        collisionPadding={10}
+        className="w-72 max-h-[min(calc(100dvh-76px),var(--radix-dropdown-menu-content-available-height,calc(100dvh-76px)))] overflow-y-auto p-3.5"
+      >
         <div className="flex items-center justify-between gap-2 pb-2.5">
           <DropdownMenuLabel className="p-0 tracking-[0.09em]">Sound Feedback</DropdownMenuLabel>
           <Switch

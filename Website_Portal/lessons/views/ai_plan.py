@@ -40,7 +40,9 @@ from ..richtext import normalise_note_blocks
 from ..prompting import render_prompt
 from ..source_materials import (
     MAX_SOURCE_CONTENT_LENGTH,
+    apply_indicator_source_materials_to_plan,
     apply_teacher_source_material_to_plan,
+    build_indicator_material_policy_directive,
     build_indicator_source_context,
     build_learner_notes_source_directive,
     build_teacher_source_directive,
@@ -600,9 +602,12 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                         'content_standard_code': content_standard.code,
                         'indicator_code': indicator.code,
                     },
+                    poetry_context=poetry_source_context,
                 )
             except ValueError as exc:
                 return Response({'error': str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+            if not indicator_source_material.get('content'):
+                indicator_source_material = None
         existing_performance_indicators = request.data.get(
             'existing_performance_indicators', [],
         )
@@ -981,7 +986,41 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                 extra_sources=study_notes_sources,
             )
             system_prompt = f'{system_prompt}\n\n{notes_source_directive}'
-        else:
+        single_indicator_sources_by_code = {}
+        if doc_type != GeneratedLessonPlan.DOC_TYPE_LEARNER_NOTES:
+            raw_by_code = request.data.get('indicator_source_materials_by_code')
+            if isinstance(raw_by_code, dict) and indicator.code in raw_by_code:
+                try:
+                    normalized_single_source = normalize_indicator_source_material(
+                        raw_by_code[indicator.code],
+                        expected_identity={
+                            'subject': subject.name,
+                            'level': level.name,
+                            'strand_code': strand.code,
+                            'sub_strand_code': sub_strand.code,
+                            'content_standard_code': content_standard.code,
+                            'indicator_code': indicator.code,
+                        },
+                        poetry_context=poetry_source_context,
+                    )
+                except ValueError as exc:
+                    return validation_error_response(
+                        str(exc),
+                        source_field='source_material',
+                        field_context={'indicator_code': indicator.code, 'scope': 'indicator_upload'},
+                    )
+                single_indicator_sources_by_code[indicator.code] = normalized_single_source
+                if normalized_single_source.get('content'):
+                    system_prompt = (
+                        f'{system_prompt}\n\n'
+                        f'{build_indicator_source_context(normalized_single_source)}'
+                    )
+                per_ind_policy = build_indicator_material_policy_directive(
+                    single_indicator_sources_by_code,
+                    codes=[indicator.code],
+                )
+                if per_ind_policy:
+                    system_prompt = f'{system_prompt}\n\n{per_ind_policy}'
             system_prompt = f'{system_prompt}\n\n{teacher_source_directive}'
 
         # 4. Generate AI lesson plan
@@ -1474,6 +1513,10 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
             apply_teacher_source_material_to_plan(
                 parsed_plan,
                 teacher_source_material,
+            )
+            apply_indicator_source_materials_to_plan(
+                parsed_plan,
+                single_indicator_sources_by_code,
             )
 
         # 7. Persist to GeneratedLessonPlan (if enabled)

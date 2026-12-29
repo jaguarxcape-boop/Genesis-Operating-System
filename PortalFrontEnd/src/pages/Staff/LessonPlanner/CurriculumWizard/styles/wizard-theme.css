@@ -365,21 +365,21 @@
   min-height: 44px;
   padding: 0 24px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+  background: var(--gn-accent-gradient, linear-gradient(135deg, #0678b5 0%, #036094 100%));
   color: #ffffff;
   font-size: 0.9rem;
   font-weight: 700;
   border: none;
   cursor: pointer;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 4px 14px -2px rgba(99, 102, 241, 0.35);
+  box-shadow: var(--gn-accent-glow, 0 4px 14px -2px rgba(3, 96, 148, 0.32));
   letter-spacing: 0.005em;
 }
 
 .btn-wizard-next:hover:not(:disabled) {
-  background: linear-gradient(135deg, #4338ca 0%, #4f46e5 100%);
+  background: linear-gradient(135deg, #036094 0%, #024d78 100%);
   transform: translateY(-1px);
-  box-shadow: 0 6px 20px -2px rgba(99, 102, 241, 0.45);
+  box-shadow: 0 6px 20px -2px rgba(3, 96, 148, 0.42);
 }
 
 .btn-wizard-next:disabled {
@@ -461,10 +461,10 @@
 }
 
 [data-theme='light'] .learner-plan-wizard {
-  --wizard-primary: #4f46e5;
-  --wizard-primary-hover: #4338ca;
-  --wizard-primary-soft: rgba(79, 70, 229, 0.12);
-  --wizard-primary-border: rgba(79, 70, 229, 0.7);
+  --wizard-primary: #036094;
+  --wizard-primary-hover: #024d78;
+  --wizard-primary-soft: rgba(3, 96, 148, 0.11);
+  --wizard-primary-border: rgba(3, 96, 148, 0.55);
   --wizard-badge-green-bg: #dcfce7;
   --wizard-badge-green-text: #166534;
   --wizard-badge-pink-bg: #fce7f3;

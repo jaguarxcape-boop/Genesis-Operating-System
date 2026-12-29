@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useThemeStore } from '../../store/themeStore';
 import {
   BookOpen,
   HelpCircle,
@@ -374,9 +375,14 @@ function StoryDiagram({ beatId, dark, reducedMotion }) {
 // 5. MAIN APP COMPONENT
 // ==========================================
 export default function App() {
+  const globalTheme = useThemeStore((s) => s.theme);
   // Top Reviewer Controls
   const [device, setDevice] = useState('mobile'); // 'mobile' | 'desktop'
-  const [dark, setDark] = useState(true);
+  const [dark, setDark] = useState(() => globalTheme !== 'light');
+
+  useEffect(() => {
+    setDark(globalTheme !== 'light');
+  }, [globalTheme]);
   const [screen, setScreen] = useState('setup'); // 'setup' | 'quiz' | 'lesson'
   const [soundOn, setSoundOn] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -516,7 +522,9 @@ export default function App() {
   const beatWords = currentBeat.sentences.join(' ').split(' ');
 
   return (
-    <div className="min-h-screen w-full bg-slate-950 text-slate-100 flex flex-col items-center p-3 sm:p-5 font-sans">
+    <div className={`min-h-screen w-full flex flex-col items-center p-3 sm:p-5 font-sans transition-colors duration-200 ${
+      dark ? 'bg-slate-950 text-slate-100' : 'bg-[#e8eef5] text-[#0f1d30]'
+    }`}>
       <style>{`
         @keyframes kofiFloat {
           0%, 100% { transform: translateY(0px); }
@@ -547,12 +555,18 @@ export default function App() {
       {/* ==========================================
           TOP REVIEWER CONTROLS BAR (Outside Frame)
           ========================================== */}
-      <header className="w-full max-w-[1320px] mb-4 bg-slate-900/95 border border-slate-700/80 rounded-2xl p-3 shadow-xl flex flex-wrap items-center justify-between gap-2.5">
+      <header className={`w-full max-w-[1320px] mb-4 border rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2.5 transition-colors ${
+        dark
+          ? 'bg-slate-900/95 border-slate-700/80 shadow-xl'
+          : 'bg-white/95 border-slate-200/90 shadow-md'
+      }`}>
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-sky-500 flex items-center justify-center font-black text-white text-sm">G</div>
+          <div className={`w-8 h-8 rounded-xl flex items-center justify-center font-black text-white text-sm ${
+            dark ? 'bg-sky-500' : 'bg-[#036094]'
+          }`}>G</div>
           <div>
-            <h1 className="text-sm font-bold leading-tight text-white">Genesis OS Learner Practice</h1>
-            <p className="text-[11px] text-slate-400">Interactive UX Mockup · Basic 1–JHS 3</p>
+            <h1 className={`text-sm font-bold leading-tight ${dark ? 'text-white' : 'text-[#0f1d30]'}`}>Genesis OS Learner Practice</h1>
+            <p className={`text-[11px] ${dark ? 'text-slate-400' : 'text-[#52677f]'}`}>Interactive UX Mockup · Basic 1–JHS 3</p>
           </div>
         </div>
 
@@ -571,8 +585,12 @@ export default function App() {
               }}
               className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold border-b-2 transition cursor-pointer ${
                 screen === tab.id
-                  ? 'bg-sky-500 text-white border-sky-700'
-                  : 'bg-slate-800 text-slate-300 border-slate-950 hover:bg-slate-700'
+                  ? dark
+                    ? 'bg-sky-500 text-white border-sky-700'
+                    : 'bg-[#036094] text-white border-[#024d78]'
+                  : dark
+                    ? 'bg-slate-800 text-slate-300 border-slate-950 hover:bg-slate-700'
+                    : 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200'
               }`}
             >
               {tab.label}
@@ -584,25 +602,39 @@ export default function App() {
         <div className="flex flex-wrap items-center gap-1.5">
           <button
             onClick={() => { playPop(); setDevice(device === 'mobile' ? 'desktop' : 'mobile'); }}
-            className="min-h-[44px] inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 cursor-pointer"
+            className={`min-h-[44px] inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold border cursor-pointer ${
+              dark
+                ? 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700'
+                : 'bg-slate-100 hover:bg-slate-200 text-slate-800 border-slate-300'
+            }`}
             title="Switch Viewport"
           >
-            {device === 'mobile' ? <Smartphone className="w-3.5 h-3.5 text-sky-400 pointer-events-none" aria-hidden="true" /> : <Monitor className="w-3.5 h-3.5 text-sky-400 pointer-events-none" aria-hidden="true" />}
+            {device === 'mobile' ? <Smartphone className={`w-3.5 h-3.5 pointer-events-none ${dark ? 'text-sky-400' : 'text-[#036094]'}`} aria-hidden="true" /> : <Monitor className={`w-3.5 h-3.5 pointer-events-none ${dark ? 'text-sky-400' : 'text-[#036094]'}`} aria-hidden="true" />}
             <span>{device === 'mobile' ? 'Mobile (375×667)' : 'Desktop (1280×800)'}</span>
           </button>
 
           <button
             onClick={() => { playPop(); setDark(!dark); }}
-            className="min-h-[44px] inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 cursor-pointer"
+            className={`min-h-[44px] inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold border cursor-pointer ${
+              dark
+                ? 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700'
+                : 'bg-slate-100 hover:bg-slate-200 text-slate-800 border-slate-300'
+            }`}
           >
-            {dark ? <Sun className="w-3.5 h-3.5 text-amber-400 pointer-events-none" aria-hidden="true" /> : <Moon className="w-3.5 h-3.5 text-sky-400 pointer-events-none" aria-hidden="true" />}
+            {dark ? <Sun className="w-3.5 h-3.5 text-amber-400 pointer-events-none" aria-hidden="true" /> : <Moon className="w-3.5 h-3.5 text-[#036094] pointer-events-none" aria-hidden="true" />}
             <span>{dark ? 'Light' : 'Dark'}</span>
           </button>
 
           <button
             onClick={() => setSoundOn(!soundOn)}
             className={`min-h-[44px] inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold border cursor-pointer ${
-              soundOn ? 'bg-emerald-600/20 text-emerald-300 border-emerald-500/40' : 'bg-slate-800 text-slate-400 border-slate-700'
+              soundOn
+                ? dark
+                  ? 'bg-emerald-600/20 text-emerald-300 border-emerald-500/40'
+                  : 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                : dark
+                  ? 'bg-slate-800 text-slate-400 border-slate-700'
+                  : 'bg-slate-100 text-slate-600 border-slate-300'
             }`}
           >
             {soundOn ? <Volume2 className="w-3.5 h-3.5 pointer-events-none" aria-hidden="true" /> : <VolumeX className="w-3.5 h-3.5 pointer-events-none" aria-hidden="true" />}
@@ -612,7 +644,13 @@ export default function App() {
           <button
             onClick={() => { playPop(); setReducedMotion(!reducedMotion); }}
             className={`min-h-[44px] inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold border cursor-pointer ${
-              reducedMotion ? 'bg-amber-600/20 text-amber-300 border-amber-500/40' : 'bg-slate-800 text-slate-400 border-slate-700'
+              reducedMotion
+                ? dark
+                  ? 'bg-amber-600/20 text-amber-300 border-amber-500/40'
+                  : 'bg-amber-50 text-amber-800 border-amber-300'
+                : dark
+                  ? 'bg-slate-800 text-slate-400 border-slate-700'
+                  : 'bg-slate-100 text-slate-600 border-slate-300'
             }`}
           >
             <Zap className="w-3.5 h-3.5 pointer-events-none" aria-hidden="true" />
@@ -626,7 +664,9 @@ export default function App() {
           ========================================== */}
       <div className="w-full flex justify-center overflow-x-auto pb-24 sm:pb-6">
         <div
-          className={`relative rounded-[28px] border-[6px] border-slate-700 shadow-2xl overflow-hidden flex flex-col transition-all duration-300 ${appBg}`}
+          className={`relative rounded-[28px] border-[6px] shadow-2xl overflow-hidden flex flex-col transition-all duration-300 ${
+            dark ? 'border-slate-700' : 'border-slate-300'
+          } ${appBg}`}
           style={{
             width: isDesktop ? '1280px' : '375px',
             height: isDesktop ? '800px' : '667px',
@@ -1341,29 +1381,29 @@ export default function App() {
       {/* ==========================================
           DESIGN & ENGINEERING NOTES
           ========================================== */}
-      <section className="w-full max-w-[1280px] grid grid-cols-1 md:grid-cols-4 gap-3 text-xs text-slate-300">
-        <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5">
-          <h4 className="font-black text-sky-400 mb-1">Motion Choreography</h4>
-          <p className="leading-relaxed text-slate-400">
-            Staggered toy-block entrances (<code className="text-slate-200">35ms–40ms</code>), floating/blinking Kofi Star SVG, and tactile 3D keycap compression (<code className="text-slate-200">border-b-4 → border-b-2</code>). Respects the Reduced Motion toggle.
+      <section className={`w-full max-w-[1280px] grid grid-cols-1 md:grid-cols-4 gap-3 text-xs ${dark ? 'text-slate-300' : 'text-slate-700'}`}>
+        <div className={`border rounded-2xl p-3.5 ${dark ? 'bg-slate-900/90 border-slate-800' : 'bg-white border-slate-200 shadow-sm'}`}>
+          <h4 className={`font-black mb-1 ${dark ? 'text-sky-400' : 'text-[#036094]'}`}>Motion Choreography</h4>
+          <p className={`leading-relaxed ${dark ? 'text-slate-400' : 'text-slate-600'}`}>
+            Staggered toy-block entrances (<code className={dark ? 'text-slate-200' : 'text-slate-900 bg-slate-100 px-1 rounded'}>35ms–40ms</code>), floating/blinking Kofi Star SVG, and tactile 3D keycap compression (<code className={dark ? 'text-slate-200' : 'text-slate-900 bg-slate-100 px-1 rounded'}>border-b-4 → border-b-2</code>). Respects the Reduced Motion toggle.
           </p>
         </div>
-        <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5">
-          <h4 className="font-black text-emerald-400 mb-1">Web Audio Sound Triggers</h4>
-          <p className="leading-relaxed text-slate-400">
-            Zero external audio downloads (ideal for 3G/4G). Uses Web Audio API for tap pops, ascending streak chimes (<code className="text-slate-200">C5→D5→E5→G5→C6</code>), gentle boops on mistakes, and a completion fanfare.
+        <div className={`border rounded-2xl p-3.5 ${dark ? 'bg-slate-900/90 border-slate-800' : 'bg-white border-slate-200 shadow-sm'}`}>
+          <h4 className={`font-black mb-1 ${dark ? 'text-emerald-400' : 'text-emerald-700'}`}>Web Audio Sound Triggers</h4>
+          <p className={`leading-relaxed ${dark ? 'text-slate-400' : 'text-slate-600'}`}>
+            Zero external audio downloads (ideal for 3G/4G). Uses Web Audio API for tap pops, ascending streak chimes (<code className={dark ? 'text-slate-200' : 'text-slate-900 bg-slate-100 px-1 rounded'}>C5→D5→E5→G5→C6</code>), gentle boops on mistakes, and a completion fanfare.
           </p>
         </div>
-        <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5">
-          <h4 className="font-black text-amber-400 mb-1">Touch Targets (≥ 44×44px)</h4>
-          <p className="leading-relaxed text-slate-400">
-            Every goal tile, class button, quiz option, Back button, and AI Tutor dock control (<code className="text-slate-200">Record</code>, <code className="text-slate-200">Read</code>, <code className="text-slate-200">Voice</code>, <code className="text-slate-200">Chat</code>) enforces a minimum height of <code className="text-slate-200">44px–54px</code>.
+        <div className={`border rounded-2xl p-3.5 ${dark ? 'bg-slate-900/90 border-slate-800' : 'bg-white border-slate-200 shadow-sm'}`}>
+          <h4 className={`font-black mb-1 ${dark ? 'text-amber-400' : 'text-amber-700'}`}>Touch Targets (≥ 44×44px)</h4>
+          <p className={`leading-relaxed ${dark ? 'text-slate-400' : 'text-slate-600'}`}>
+            Every goal tile, class button, quiz option, Back button, and AI Tutor dock control (<code className={dark ? 'text-slate-200' : 'text-slate-900 bg-slate-100 px-1 rounded'}>Record</code>, <code className={dark ? 'text-slate-200' : 'text-slate-900 bg-slate-100 px-1 rounded'}>Read</code>, <code className={dark ? 'text-slate-200' : 'text-slate-900 bg-slate-100 px-1 rounded'}>Voice</code>, <code className={dark ? 'text-slate-200' : 'text-slate-900 bg-slate-100 px-1 rounded'}>Chat</code>) enforces a minimum height of <code className={dark ? 'text-slate-200' : 'text-slate-900 bg-slate-100 px-1 rounded'}>44px–54px</code>.
           </p>
         </div>
-        <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5">
-          <h4 className="font-black text-purple-400 mb-1">Minimized Scrolling</h4>
-          <p className="leading-relaxed text-slate-400">
-            On <code className="text-slate-200">375×667</code> mobile, the greeting banner is compact, the learning path moves into a slide-over drawer, and the 2×2 goal grid fits cleanly above the fold.
+        <div className={`border rounded-2xl p-3.5 ${dark ? 'bg-slate-900/90 border-slate-800' : 'bg-white border-slate-200 shadow-sm'}`}>
+          <h4 className={`font-black mb-1 ${dark ? 'text-purple-400' : 'text-indigo-700'}`}>Minimized Scrolling</h4>
+          <p className={`leading-relaxed ${dark ? 'text-slate-400' : 'text-slate-600'}`}>
+            On <code className={dark ? 'text-slate-200' : 'text-slate-900 bg-slate-100 px-1 rounded'}>375×667</code> mobile, the greeting banner is compact, the learning path moves into a slide-over drawer, and the 2×2 goal grid fits cleanly above the fold.
           </p>
         </div>
       </section>

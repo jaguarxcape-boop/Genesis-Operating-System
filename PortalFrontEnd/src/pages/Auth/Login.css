@@ -3,7 +3,7 @@
    Matches the Dark Navy Emblem Mockup
    ========================================================================== */
 
-:root {
+.login-page-premium {
   --navy-bg: #111827;
   --navy-panel: #111827;
   --navy-input: #111827;
@@ -14,10 +14,42 @@
   --text-secondary: #9ca3af;
   --text-muted: #6b7280;
   --success-color: #10b981;
-  
+
   /* Neumorphic Shadow Variables for #111827 */
   --neu-dark: #0a0e17;
   --neu-light: #182237;
+}
+
+[data-theme='light'] .login-page-premium {
+  --navy-bg: #e8eef5;
+  --navy-panel: #f4f7fb;
+  --navy-input: #ffffff;
+  --navy-border: rgba(15, 23, 42, 0.14);
+  --primary-accent: #036094;
+  --primary-hover: #024d78;
+  --text-primary: #0f1d30;
+  --text-secondary: #33475e;
+  --text-muted: #52677f;
+  --success-color: #05875e;
+
+  --neu-dark: rgba(152, 170, 193, 0.36);
+  --neu-light: rgba(255, 255, 255, 0.9);
+}
+
+[data-theme='light'] .login-page-premium .login-container-premium {
+  background-color: rgba(248, 250, 253, 0.88);
+  border-color: rgba(15, 23, 42, 0.1);
+}
+
+[data-theme='light'] .login-page-premium .login-footer-bar {
+  background-color: rgba(241, 245, 250, 0.9);
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+  color: #52677f;
+}
+
+[data-theme='light'] .login-page-premium .footer-left,
+[data-theme='light'] .login-page-premium .footer-link {
+  color: #52677f;
 }
 
 /* Base Page Wrapper */
@@ -40,6 +72,7 @@
   right: -10%;
   width: 70%;
   height: 100%;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -317,7 +350,7 @@
   font-weight: 800;
   line-height: 1.1;
   margin: 0 0 1.5rem 0;
-  color: white;
+  color: var(--text-primary);
 }
 
 .text-highlight {
@@ -363,7 +396,7 @@
 .feature-item h3 {
   font-size: 0.95rem;
   font-weight: 600;
-  color: white;
+  color: var(--text-primary);
   margin: 0 0 0.5rem 0;
 }
 

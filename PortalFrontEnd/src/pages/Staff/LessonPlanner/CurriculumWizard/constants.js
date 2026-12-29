@@ -21,7 +21,6 @@ export const LESSON_PLAN_STEPS = [
   { id: 2, label: 'Class & Subject' },
   { id: 3, label: 'Topic' },
   { id: 4, label: 'Indicators' },
-  { id: 5, label: 'Teaching Time' },
   { id: 6, label: 'Class Details' },
   { id: 7, label: 'Review & Generate' },
 ];

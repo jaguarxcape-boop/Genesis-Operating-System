@@ -20,6 +20,52 @@
     border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 }
 
+.login-page-premium:has(.ambassador-header) .login-split-layout {
+    padding-top: 92px;
+}
+
+[data-theme='light'] .ambassador-header {
+    background: rgba(241, 245, 250, 0.88);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.1);
+}
+
+[data-theme='light'] .process-steps-container::before {
+    background: rgba(15, 23, 42, 0.14);
+}
+
+[data-theme='light'] .ambassador-return-btn,
+[data-theme='light'] .ambassador-back-btn {
+    background-color: #ffffff !important;
+    color: #0f1d30 !important;
+    border: 1px solid rgba(15, 23, 42, 0.16) !important;
+}
+
+[data-theme='light'] .ambassador-return-btn:hover,
+[data-theme='light'] .ambassador-back-btn:hover {
+    background-color: #f4f7fb !important;
+    color: #036094 !important;
+}
+
+.ambassador-back-btn {
+    background-color: rgba(255, 255, 255, 0.05) !important;
+    color: #f9fafb !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+[data-theme='light'] .ambassador-submit-btn {
+    background-color: #036094 !important;
+    color: #ffffff !important;
+}
+
+[data-theme='light'] .ambassador-submit-btn:hover {
+    background-color: #024d78 !important;
+}
+
+[data-theme='light'] .input-with-icon select option {
+    background-color: #ffffff;
+    color: #0f1d30;
+}
+
 .ambassador-logo {
     height: 36px;
     width: auto;
@@ -73,8 +119,18 @@
 
 .form-grid-2 {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 1rem;
+}
+
+.form-grid-2 > * {
+    min-width: 0;
+}
+
+.ambassador-form-side .input-with-icon input {
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
 }
 
 /* Button overrides for specific styling */

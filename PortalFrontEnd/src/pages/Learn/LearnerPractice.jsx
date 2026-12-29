@@ -1327,7 +1327,7 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
               <span>{LEARNER_STRINGS.hero.titleLine1}</span>{' '}
               <span className="text-accent">{LEARNER_STRINGS.hero.titleLine2}</span>
             </h1>
-            <p className="hidden truncate text-xs text-fg-secondary sm:block">
+            <p className="hidden max-w-[68ch] truncate text-xs text-fg-secondary sm:block">
               {LEARNER_STRINGS.hero.subtitle}
             </p>
           </div>

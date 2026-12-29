@@ -68,10 +68,25 @@ test('resolveLessonReviewError maps non-PI fields (teaching_time, class_details,
     },
   });
   assert.equal(cap.sourceField, 'teaching_time');
-  assert.equal(cap.step, 5);
+  assert.equal(cap.step, 6);
   assert.equal(cap.suggestedFix.lesson_count, 3);
   assert.equal(cap.secondaryAction.sourceField, 'performance_indicators');
   assert.equal(cap.secondaryAction.step, 4);
+
+  const duration = resolveLessonReviewError({
+    status: 400,
+    data: {
+      error: 'Available minutes per lesson must be between 30 and 120.',
+      source_field: 'teaching_time',
+      field_context: { field: 'duration_minutes' },
+    },
+  }, { duration_minutes: 150 });
+  assert.equal(duration.sourceField, 'teaching_time');
+  assert.equal(duration.step, 6);
+  assert.equal(duration.focusSubfield, 'duration_minutes');
+  assert.equal(duration.actionLabel, 'Fix lesson duration');
+  assert.equal(duration.suggestedFix.kind, 'set_duration');
+  assert.equal(duration.suggestedFix.duration_minutes, 120);
 
   const classSize = resolveLessonReviewError({
     status: 400,
@@ -95,8 +110,15 @@ test('resolveLessonReviewError maps non-PI fields (teaching_time, class_details,
     data: { error: 'Add the teacher-provided poem text.', source_field: 'source_material', field_context: { scope: 'teacher_source' } },
   });
   assert.equal(source.sourceField, 'source_material');
-  assert.equal(source.step, 7);
+  assert.equal(source.step, 4);
   assert.equal(source.suggestedFix.kind, 'set_source_type_poem');
+
+  const studyNotesSource = resolveLessonReviewError({
+    status: 400,
+    data: { error: 'Upload source material before continuing.', source_field: 'source_material', field_context: { scope: 'teacher_source' } },
+  }, null, { isLearnerNotes: true });
+  assert.equal(studyNotesSource.sourceField, 'source_material');
+  assert.equal(studyNotesSource.step, 7);
 });
 
 test('resolveLessonReviewError never falsely highlights fields on transient 429/502/503 errors', () => {

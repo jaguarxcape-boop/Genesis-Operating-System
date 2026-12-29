@@ -26,7 +26,6 @@ import {
   GraduationCap,
   CalendarDays,
   History,
-  ImagePlus,
 } from 'lucide-react';
 import { fetchCurriculumCatalog, fetchCurriculumTree, generateLearnerNotesIndicators, generateIndicatorBasedLessonIndicators, suggestPerformanceIndicators } from '../../../api/staff/lessons';
 import { generateLearnerNotesIndicatorsPublic, generateIndicatorBasedLessonIndicatorsPublic, suggestPerformanceIndicatorsPublic } from '../../../api/public/lessons';
@@ -39,7 +38,7 @@ import Step1MaterialType from './CurriculumWizard/Step1MaterialType';
 import Step4TopicCascade from './CurriculumWizard/Step4TopicCascade';
 import Step5Indicators from './CurriculumWizard/Step5Indicators';
 import TeacherSourceUpload from './CurriculumWizard/TeacherSourceUpload';
-import Step6TeachingTime from './CurriculumWizard/Step6TeachingTime';
+import IndicatorSourceSection from './CurriculumWizard/IndicatorSourceSection';
 import Step7ClassDetails from './CurriculumWizard/Step7ClassDetails';
 import Step8ReviewGenerate from './CurriculumWizard/Step8ReviewGenerate';
 import { getSourceMaterialTypes } from './CurriculumWizard/sourceMaterialTypes';
@@ -128,15 +127,82 @@ function getIndicatorSourceKey(identity) {
   return JSON.stringify(INDICATOR_SOURCE_IDENTITY_FIELDS.map((field) => identity[field]));
 }
 
+function normalizeIndicatorTeacherMaterial(material) {
+  if (!material || typeof material !== 'object' || Array.isArray(material)) return null;
+  const mode = ['not_required', 'teacher_provided', 'teacher_will_select'].includes(material.mode)
+    ? material.mode
+    : 'not_required';
+  const type = SOURCE_MATERIAL_TYPES.includes(material.type) ? material.type : 'other';
+  const title = typeof material.title === 'string' ? material.title : '';
+  const content = typeof material.content === 'string' ? material.content : '';
+  if (mode === 'not_required' && !content.trim() && !title.trim()) return null;
+  return { mode, type, title, content };
+}
+
 function normalizeIndicatorSourceMaterials(materials) {
   if (!materials || typeof materials !== 'object' || Array.isArray(materials)) return {};
   return Object.entries(materials).reduce((normalized, [key, entry]) => {
     const identity = normalizeIndicatorSourceIdentity(entry?.identity);
     const preview = normalizeSourcePreview(entry?.preview);
-    if (!identity || !preview || getIndicatorSourceKey(identity) !== key) return normalized;
-    normalized[key] = { identity, preview };
+    const teacherMaterial = normalizeIndicatorTeacherMaterial(entry?.teacherMaterial);
+    if (!identity || (!preview && !teacherMaterial) || getIndicatorSourceKey(identity) !== key) {
+      return normalized;
+    }
+    normalized[key] = {
+      identity,
+      ...(preview ? { preview } : {}),
+      ...(teacherMaterial ? { teacherMaterial } : {}),
+    };
     return normalized;
   }, {});
+}
+
+function buildIndicatorSourcePayload(identity, sourceEntry, { subjectName = '', poetryContext = false } = {}) {
+  if (!identity || !sourceEntry) return null;
+  const preview = sourceEntry.preview;
+  const uploadedContent = preview?.content?.trim() || '';
+  const uploadedFiles = Array.isArray(preview?.files) ? [...preview.files] : [];
+  const tm = normalizeIndicatorTeacherMaterial(sourceEntry.teacherMaterial);
+
+  if (tm?.mode === 'teacher_provided' && tm.content.trim()) {
+    const resolvedType = poetryContext ? 'poem' : tm.type;
+    const availableTypes = getSourceMaterialTypes(subjectName, { poetryContext });
+    const typeLabel = availableTypes.find(({ value }) => value === resolvedType)?.label || 'Source material';
+    const baseLabel = tm.title.trim()
+      ? `${typeLabel}: ${tm.title.trim()}`
+      : `Teacher-provided ${typeLabel.toLowerCase()}`;
+    const pastedLabel = uploadedFiles.includes(baseLabel) ? `${baseLabel} (pasted)` : baseLabel;
+    const pastedBlock = `[${pastedLabel}]\n${tm.content.trim()}`;
+    const combinedContent = uploadedContent ? `${uploadedContent}\n\n${pastedBlock}` : pastedBlock;
+    return {
+      identity,
+      content: combinedContent,
+      files: [...uploadedFiles, pastedLabel],
+      mode: 'teacher_provided',
+      type: resolvedType,
+      ...(tm.title.trim() ? { title: tm.title.trim() } : {}),
+    };
+  }
+
+  if (tm?.mode === 'teacher_will_select') {
+    return {
+      identity,
+      content: uploadedContent,
+      files: uploadedFiles,
+      mode: 'teacher_will_select',
+      type: poetryContext ? 'poem' : tm.type,
+    };
+  }
+
+  if (uploadedContent) {
+    return {
+      identity,
+      content: uploadedContent,
+      files: uploadedFiles,
+    };
+  }
+
+  return null;
 }
 
 function SelectionList({ id, options, value, onChange, ariaLabel, className = '' }) {
@@ -753,6 +819,7 @@ export default function CurriculumSelector({
   const wizardTopRef = useRef(null);
   const levelSelectRef = useRef(null);
   const classSizeInputRef = useRef(null);
+  const durationInputRef = useRef(null);
 
   // Navigate to a step. The active-step effect below handles scrolling after render.
   const goToStep = useCallback((step, { replace = false } = {}) => {
@@ -1132,17 +1199,48 @@ export default function CurriculumSelector({
     const key = getIndicatorSourceKey(normalizedIdentity);
     const normalizedPreview = normalizeSourcePreview(preview);
     setIndicatorSourceMaterials((current) => {
-      if (!normalizedPreview) {
+      const existingMaterial = normalizeIndicatorTeacherMaterial(current[key]?.teacherMaterial);
+      if (!normalizedPreview && !existingMaterial) {
         const remaining = { ...current };
         delete remaining[key];
         return remaining;
       }
       return {
         ...current,
-        [key]: { identity: normalizedIdentity, preview: normalizedPreview },
+        [key]: {
+          identity: normalizedIdentity,
+          ...(normalizedPreview ? { preview: normalizedPreview } : {}),
+          ...(existingMaterial ? { teacherMaterial: existingMaterial } : {}),
+        },
       };
     });
   }, []);
+
+  const handleIndicatorTeacherMaterialChange = useCallback((identity, material) => {
+    const normalizedIdentity = normalizeIndicatorSourceIdentity(identity);
+    if (!normalizedIdentity) return;
+    const key = getIndicatorSourceKey(normalizedIdentity);
+    const normalizedMaterial = normalizeIndicatorTeacherMaterial(material);
+    setIndicatorSourceMaterials((current) => {
+      const existingPreview = normalizeSourcePreview(current[key]?.preview);
+      if (!existingPreview && !normalizedMaterial) {
+        const remaining = { ...current };
+        delete remaining[key];
+        return remaining;
+      }
+      return {
+        ...current,
+        [key]: {
+          identity: normalizedIdentity,
+          ...(existingPreview ? { preview: existingPreview } : {}),
+          ...(normalizedMaterial ? { teacherMaterial: normalizedMaterial } : {}),
+        },
+      };
+    });
+    if (activeReviewError?.sourceField === 'source_material') {
+      onClearReviewError?.();
+    }
+  }, [activeReviewError?.sourceField, onClearReviewError]);
 
   const handleAttachLegacySourcePreview = useCallback((identity) => {
     const normalizedIdentity = normalizeIndicatorSourceIdentity(identity);
@@ -1151,64 +1249,49 @@ export default function CurriculumSelector({
     const key = getIndicatorSourceKey(normalizedIdentity);
     setIndicatorSourceMaterials((current) => ({
       ...current,
-      [key]: { identity: normalizedIdentity, preview },
+      [key]: {
+        identity: normalizedIdentity,
+        preview,
+        ...(current[key]?.teacherMaterial ? { teacherMaterial: current[key].teacherMaterial } : {}),
+      },
     }));
     setLegacySourcePreview(null);
   }, [legacySourcePreview]);
+
+  const isIndicatorPoetryContext = useCallback((indicator) => {
+    if (!indicator) return false;
+    const piPrefix = `[${indicator.code}]\n`;
+    const piBlock = targetPerformanceIndicator.split('\n---\n').find((item) => item.startsWith(piPrefix));
+    const piLines = piBlock ? piBlock.slice(piPrefix.length) : '';
+    return /\bpoem(?:s)?\b|\bpoetry\b|\bpoetic\b/i.test([
+      indicator.description || '',
+      ...(indicator.exemplars || []),
+      piLines,
+      teacherNotes,
+    ].join(' '));
+  }, [targetPerformanceIndicator, teacherNotes]);
 
   const renderIndicatorSourceUpload = (indicator, standard) => {
     const identity = getIndicatorSourceIdentity(indicator, standard);
     if (!identity) return null;
     const key = getIndicatorSourceKey(identity);
     const sourceEntry = indicatorSourceMaterials[key];
-    const hasAssignedSource = Boolean(
-      sourceEntry?.preview?.content?.trim() || sourceEntry?.preview?.sources?.length,
-    );
     return (
-      <details
+      <IndicatorSourceSection
         key={`source-${key}`}
-        className="indicator-source-disclosure"
-        data-has-source={hasAssignedSource}
-      >
-        <summary>
-          <ImagePlus size={16} aria-hidden="true" />
-          <span>
-            <strong>Upload a source material</strong>
-            {(sourceEntry?.preview?.sources?.length || hasAssignedSource || hasLegacySourceMaterial) && (
-              <small>
-                {sourceEntry?.preview?.sources?.length
-                  ? `${sourceEntry.preview.sources.length} saved source${sourceEntry.preview.sources.length === 1 ? '' : 's'}`
-                  : hasAssignedSource
-                    ? 'Saved extracted text'
-                    : 'Unassigned saved sources available'}
-              </small>
-            )}
-          </span>
-          <ChevronDown size={16} aria-hidden="true" />
-        </summary>
-        <div className="indicator-source-disclosure-content">
-          {hasLegacySourceMaterial && !hasAssignedSource && (
-            <div className="indicator-source-legacy-notice">
-              <p>
-                This draft has saved sources from an earlier version that are not assigned to an indicator.
-                They will not be sent to AI unless you attach them here.
-              </p>
-              <button
-                type="button"
-                onClick={() => handleAttachLegacySourcePreview(identity)}
-              >
-                Attach saved sources to {indicator.code}
-              </button>
-            </div>
-          )}
-          <TeacherSourceUpload
-            isPublic={isPublic}
-            draftId={draftId}
-            preview={sourceEntry?.preview || null}
-            onPreviewChange={(preview) => handleIndicatorSourcePreviewChange(identity, preview)}
-          />
-        </div>
-      </details>
+        indicator={indicator}
+        identity={identity}
+        selectedSubject={selectedSubject}
+        poetryContext={isIndicatorPoetryContext(indicator)}
+        isPublic={isPublic}
+        draftId={draftId}
+        preview={sourceEntry?.preview || null}
+        teacherMaterial={sourceEntry?.teacherMaterial || null}
+        hasLegacySourceMaterial={hasLegacySourceMaterial}
+        onPreviewChange={(preview) => handleIndicatorSourcePreviewChange(identity, preview)}
+        onTeacherMaterialChange={(material) => handleIndicatorTeacherMaterialChange(identity, material)}
+        onAttachLegacySourcePreview={handleAttachLegacySourcePreview}
+      />
     );
   };
 
@@ -1507,20 +1590,33 @@ export default function CurriculumSelector({
             focusEl = target.focusSubfield === 'language_variant'
               ? document.querySelector('[aria-labelledby="curriculum-language-variant-label"] button')
               : levelSelectRef.current || wizardTopRef.current?.querySelector('.curriculum-choice-card');
-          } else if (step === 5) {
-            if (target.focusSubfield === 'duration_minutes') {
-              focusEl = document.getElementById('planner-duration');
-            } else if (target.focusSubfield === 'teaching_days') {
-              focusEl = document.querySelector('.teaching-days-fieldset input');
-            } else if (target.focusSubfield === 'lesson_count') {
-              focusEl = document.querySelector('#planner-requested-lessons button, #planner-lesson-count-mode button');
-            } else {
-              focusEl = document.getElementById('planner-duration');
+          } else if (step === 5 || step === 6) {
+            if (target.sourceField === 'source_material') {
+              const disclosure = wizardTopRef.current?.querySelector('.teacher-source-disclosure')
+                || document.querySelector('.teacher-source-disclosure');
+              if (disclosure && !disclosure.open) {
+                disclosure.querySelector('.teacher-source-disclosure-summary')?.click();
+              }
+              window.requestAnimationFrame(() => {
+                const sourceCard = wizardTopRef.current?.querySelector('.teacher-source-material-card')
+                  || document.querySelector('.teacher-source-material-card');
+                sourceCard?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                const sourceFocus = (target.focusSubfield === 'source_type' && sourceCard?.querySelector('#teacher-source-type'))
+                  || sourceCard?.querySelector('#teacher-source-content, #teacher-source-type, .source-material-mode input, summary');
+                sourceFocus?.focus({ preventScroll: true });
+              });
+              onClearReviewSetupTarget?.();
+              return;
             }
-          } else if (step === 6) {
-            focusEl = target.focusSubfield === 'teacher_notes'
-              ? document.getElementById('planner-teacher-notes')
-              : classSizeInputRef.current || document.getElementById('planner-class-size');
+            if (target.focusSubfield === 'duration_minutes' || target.sourceField === 'teaching_time') {
+              focusEl = durationInputRef.current
+                || document.getElementById('planner-duration')
+                || document.querySelector('.duration-presets-group button');
+            } else if (target.focusSubfield === 'teacher_notes') {
+              focusEl = document.getElementById('planner-teacher-notes');
+            } else {
+              focusEl = classSizeInputRef.current || document.getElementById('planner-class-size');
+            }
           }
           const stepEl = wizardTopRef.current?.querySelector('.wizard-step-container');
           (focusEl || stepEl)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1641,6 +1737,18 @@ export default function CurriculumSelector({
       }
       case 'set_source_type_poem': {
         updateTeacherSourceMaterial({ type: 'poem' });
+        setIndicatorSourceMaterials((current) => {
+          const updated = { ...current };
+          Object.entries(updated).forEach(([key, entry]) => {
+            if (entry?.teacherMaterial && entry.teacherMaterial.mode !== 'not_required') {
+              updated[key] = {
+                ...entry,
+                teacherMaterial: { ...entry.teacherMaterial, type: 'poem' },
+              };
+            }
+          });
+          return updated;
+        });
         summary = 'Switched source material type to Poem.';
         break;
       }
@@ -1650,7 +1758,16 @@ export default function CurriculumSelector({
           summary = 'Switched to generating study notes without uploaded material.';
         } else {
           updateTeacherSourceMaterial({ mode: 'not_required' });
-          summary = 'Skipped source material for this lesson.';
+          setIndicatorSourceMaterials((current) => {
+            const updated = {};
+            Object.entries(current).forEach(([key, entry]) => {
+              if (entry?.preview) {
+                updated[key] = { identity: entry.identity, preview: entry.preview };
+              }
+            });
+            return updated;
+          });
+          summary = 'Cleared custom source material for this lesson.';
         }
         break;
       }
@@ -1750,7 +1867,10 @@ export default function CurriculumSelector({
       const sourceEntry = identity
         ? indicatorSourceMaterials[getIndicatorSourceKey(identity)]
         : null;
-      const sourceContent = sourceEntry?.preview?.content?.trim();
+      const sourcePayload = buildIndicatorSourcePayload(identity, sourceEntry, {
+        subjectName: selectedSubject,
+        poetryContext: isIndicatorPoetryContext(indicator),
+      });
       const res = await fn({
         indicator_code: indicator.code,
         subject: selectedSubject,
@@ -1759,12 +1879,8 @@ export default function CurriculumSelector({
         doc_type: docType,
         existing_performance_indicators: currentList,
         max_additional_performance_indicators: Math.max(0, 5 - currentList.length),
-        ...(sourceContent ? {
-          indicator_source_material: {
-            identity,
-            content: sourceContent,
-            files: sourceEntry.preview.files,
-          },
+        ...(sourcePayload?.content ? {
+          indicator_source_material: sourcePayload,
         } : {}),
       });
       const suggested = Array.isArray(res?.performance_indicators) ? res.performance_indicators : [];
@@ -1806,8 +1922,9 @@ export default function CurriculumSelector({
       setAiSuggestingForCode(null);
     }
   }, [
-    aiSuggestingForCode, isGenerating, isPublic, selectedSubject, selectedLevel, docType,
-    getIndicatorSourceIdentity, indicatorSourceMaterials, getIndicatorPiList, setIndicatorPiList,
+    aiSuggestingForCode, isGenerating, isPublic, selectedSubject, selectedLanguageVariant,
+    selectedLevel, docType, getIndicatorSourceIdentity, isIndicatorPoetryContext,
+    indicatorSourceMaterials, getIndicatorPiList, setIndicatorPiList,
   ]);
 
   const handleSaveAndContinueIndicatorBasedLesson = useCallback((code) => {
@@ -1837,7 +1954,7 @@ export default function CurriculumSelector({
     setEditingIndicatorCode('');
     setActiveStandardCode('');
     setSavedEditorIndicatorCode('');
-    goToStep(5);
+    goToStep(6);
   }, [getIndicatorPiList, goToStep, setIndicatorPiList]);
   const handleAppendPiStem = (code, stem) => {
     const current = getIndicatorPi(code);
@@ -1986,11 +2103,11 @@ export default function CurriculumSelector({
                     <>
                       <button
                         type="button"
-                        className="indicator-editor-trigger"
+                        className={`indicator-editor-trigger ${hasPi ? 'indicator-editor-trigger--secondary' : 'indicator-editor-trigger--primary'}`}
                         onClick={() => setEditingIndicatorCode(indicator.code)}
                       >
                         <Edit3 size={15} aria-hidden="true" />
-                        <span>Edit</span>
+                        <span>Tap to Enter Performance Indicators</span>
                       </button>
                       {editingIndicatorCode === indicator.code && createPortal(
                         <dialog
@@ -2003,7 +2120,9 @@ export default function CurriculumSelector({
                             if (reviewSetupTarget?.indicatorCode === indicator.code) onClearReviewSetupTarget?.();
                           }}
                           onClick={(event) => {
-                            setSavedEditorIndicatorCode('');
+                            if (!event.target.closest?.('.indicator-editor-save-button')) {
+                              setSavedEditorIndicatorCode('');
+                            }
                             if (event.target === event.currentTarget) {
                               setEditingIndicatorCode('');
                               if (reviewSetupTarget?.indicatorCode === indicator.code) onClearReviewSetupTarget?.();
@@ -2032,18 +2151,31 @@ export default function CurriculumSelector({
                           <div className="indicator-editor-dialog-content">
                             <div className="inline-pi-card">
     <div className="pi-card-header">
-      <span className="pi-card-title">Performance Indicators {docType === 'coverage_plan' && !isIndicatorBasedLesson ? '(Optional)' : '(Required)'}</span>
-      <span className="pi-card-subtitle">
+      <h3 className="pi-card-title">
+        Performance Indicators {docType === 'coverage_plan' && !isIndicatorBasedLesson ? '(Optional)' : '(Required)'}
+      </h3>
+      <p className="pi-card-subtitle">
         {isExemplarCoveragePlan
-          ? 'Optional: add one shared outcome for all lessons, or one outcome per exemplar. Leave blank for AI-drafted outcomes.'
+          ? 'Optional: add 1 shared performance indicator for all lessons, or 1 per exemplar using “Draft with AI” or “Add custom indicator”. Leave blank to let AI draft them automatically.'
           : isIndicatorBasedLesson
-            ? 'These performance indicators define this lesson. Exemplars may support activities but will not add lesson targets.'
-            : 'Define what learners will be able to do.'}
-      </span>
+            ? 'Add 1 to 5 performance indicators describing what learners should be able to do in this lesson. Click “Draft with AI” or “Add custom indicator”, then click “Save and continue”.'
+            : 'Add 1 to 5 performance indicators describing what learners should be able to do for this topic. Click “Draft with AI” to generate them or “Add custom indicator” to write your own, then click “Save”.'}
+      </p>
     </div>
     {renderIndicatorSourceUpload(indicator, standard)}
     {performanceIndicatorNotice?.code === indicator.code && (
       <div className="pi-overlap-notice" role="status">{performanceIndicatorNotice.message}</div>
+    )}
+    {performanceIndicatorError && (
+      <NetlifyErrorBar
+        inline
+        error={performanceIndicatorError}
+        primaryAction={performanceIndicatorErrorAction || undefined}
+        onDismiss={() => {
+          setPerformanceIndicatorError('');
+          setPerformanceIndicatorErrorAction(null);
+        }}
+      />
     )}
     {isExemplarCoveragePlan && !coveragePerformanceIndicatorsValid && (
       <NetlifyErrorBar
@@ -2236,7 +2368,11 @@ export default function CurriculumSelector({
           )}
           {savedPiCount === 0 && (
             <span className="pi-empty-hint" role="status">
-              Add at least 1 indicator or use Draft with AI to continue.
+              {isExemplarCoveragePlan
+                ? 'Optional — leave blank for AI-drafted outcomes, or add your own.'
+                : docType === 'lesson_plan'
+                  ? 'Add at least 1 performance indicator using Draft with AI or Add custom indicator to enable Save.'
+                  : 'Add at least 1 performance indicator using Draft with AI or Add custom indicator to continue.'}
             </span>
           )}
 
@@ -2255,12 +2391,6 @@ export default function CurriculumSelector({
         </div>
       );
     })()}
-
-    {getIndicatorPiList(indicator.code).length === 0 && isAddingForCode !== indicator.code && (
-      <span className="inline-pi-hint">
-        Add your own performance indicators for this topic.
-      </span>
-    )}
                             </div>
                           </div>
                           {docType === 'lesson_plan' && (
@@ -2272,7 +2402,10 @@ export default function CurriculumSelector({
                                 <button
                                   type="button"
                                   className="indicator-editor-save-button"
+                                  disabled={!hasPi || isGenerating || Boolean(aiSuggestingForCode)}
+                                  title={!hasPi ? 'Add at least 1 performance indicator before saving.' : undefined}
                                   onClick={() => {
+                                    if (!hasPi) return;
                                     saveIndicatorEditor(indicator.code);
                                     playSound('success');
                                   }}
@@ -2284,6 +2417,7 @@ export default function CurriculumSelector({
                                   type="button"
                                   className="indicator-editor-next-button"
                                   disabled={!nextSelectedIndicatorCode}
+                                  title={!nextSelectedIndicatorCode ? 'Select another indicator to proceed to the next one.' : undefined}
                                   onClick={() => {
                                     saveIndicatorEditor(indicator.code);
                                     setSavedEditorIndicatorCode('');
@@ -2594,14 +2728,12 @@ export default function CurriculumSelector({
         const identity = getIndicatorSourceIdentity(indicator);
         if (!identity) return [];
         const sourceEntry = indicatorSourceMaterials[getIndicatorSourceKey(identity)];
-        const preview = sourceEntry?.preview;
-        const content = preview?.content?.trim();
-        if (!content) return [];
-        return [[indicator.code, {
-          identity,
-          content,
-          files: Array.isArray(preview.files) ? preview.files : [],
-        }]];
+        const payload = buildIndicatorSourcePayload(identity, sourceEntry, {
+          subjectName: selectedSubject,
+          poetryContext: isIndicatorPoetryContext(indicator),
+        });
+        if (!payload) return [];
+        return [[indicator.code, payload]];
       }),
     );
     onGenerate({
@@ -2634,11 +2766,8 @@ export default function CurriculumSelector({
         ? {
             weekly_plan: true,
             indicator_codes: selectedIndicatorCodes,
-            lesson_count_mode: lessonCountMode,
-            ...(lessonCountMode === 'teacher_selected'
-              ? { lesson_count: Number(requestedLessonCount) }
-              : {}),
-            teaching_days: teachingDays,
+            lesson_count_mode: 'ai_decide',
+            teaching_days: [],
             class_stream: '',
             approved_performance_indicators_by_code: Object.fromEntries(
               selectedIndicatorCodes.map((code) => [
@@ -2679,7 +2808,7 @@ export default function CurriculumSelector({
       duration_minutes: Number(durationMinutes) || 60,
       class_size: Number(classSize) || 35,
       teacher_notes: teacherNotes.trim(),
-      teacher_source_material: teacherSourceMaterial,
+      teacher_source_material: EMPTY_TEACHER_SOURCE,
     });
   };
 
@@ -2712,17 +2841,12 @@ export default function CurriculumSelector({
     : selectedIndicatorCodes.length === 1 &&
       (!requiresPerformanceIndicators || hasEnteredPerformanceIndicators) &&
       coveragePerformanceIndicatorsValid && !performanceIndicatorLimitExceeded;
-  const isStep6Valid = Number(durationMinutes) >= 30 && Number(durationMinutes) <= 120 &&
-    (docType !== 'lesson_plan' || (
-      lessonCountMode === 'ai_decide' ||
-      (lessonCountMode === 'teacher_selected' &&
-        Number(requestedLessonCount) >= 1 && Number(requestedLessonCount) <= 5)
-    )) &&
-    (docType !== 'lesson_plan' || teachingDays.length === 0 || (
-      lessonCountMode !== 'teacher_selected' ||
-      teachingDays.length === Number(requestedLessonCount)
-    ));
-  const isStep7Valid = Number(classSize) >= 5 && Number(classSize) <= 100;
+  const rawDurationValue = String(durationMinutes ?? '').trim();
+  const parsedDurationValue = rawDurationValue === '' ? NaN : Number(rawDurationValue);
+  const isDurationValid = Number.isInteger(parsedDurationValue) && parsedDurationValue >= 30 && parsedDurationValue <= 120;
+  const rawClassSizeValue = String(classSize ?? '').trim();
+  const parsedClassSizeValue = rawClassSizeValue === '' ? NaN : Number(rawClassSizeValue);
+  const isClassSizeValid = Number.isInteger(parsedClassSizeValue) && parsedClassSizeValue >= 5 && parsedClassSizeValue <= 100;
   const poetrySourceContext = /\bpoem(?:s)?\b|\bpoetry\b|\bpoetic\b/i.test([
     ...selectedIndicators.map((indicator) => indicator.description || ''),
     ...selectedIndicators.flatMap((indicator) => indicator.exemplars || []),
@@ -2737,6 +2861,40 @@ export default function CurriculumSelector({
       teacherSourceMaterial.type === 'poem') &&
     (teacherSourceMaterial.mode !== 'teacher_provided' ||
       Boolean(teacherSourceMaterial.content.trim()));
+  const isStep7Valid = isClassSizeValid && isDurationValid;
+  const indicatorSourceSummaries = useMemo(() => (
+    selectedIndicators.flatMap((indicator) => {
+      const identity = getIndicatorSourceIdentity(indicator);
+      if (!identity) return [];
+      const entry = indicatorSourceMaterials[getIndicatorSourceKey(identity)];
+      if (!entry) return [];
+      const preview = entry.preview;
+      const uploadedFiles = Array.isArray(preview?.files) ? preview.files : [];
+      const fileCount = preview?.sources?.length || uploadedFiles.length;
+      const hasUploadedText = Boolean(preview?.content?.trim() || fileCount > 0);
+      const tm = normalizeIndicatorTeacherMaterial(entry.teacherMaterial);
+      const poetryContext = isIndicatorPoetryContext(indicator);
+      const availableTypes = getSourceMaterialTypes(selectedSubject, { poetryContext });
+      const resolvedType = poetryContext ? 'poem' : tm?.type;
+      const typeLabel = availableTypes.find(({ value }) => value === resolvedType)?.label || 'Material';
+      const hasPasted = Boolean(tm?.mode === 'teacher_provided' && tm.content.trim());
+      const hasWillSelect = tm?.mode === 'teacher_will_select';
+      if (!hasUploadedText && !hasPasted && !hasWillSelect) return [];
+
+      const parts = [];
+      if (fileCount > 0) {
+        parts.push(`${fileCount} uploaded ${fileCount === 1 ? 'file' : 'files'}`);
+      } else if (hasUploadedText) {
+        parts.push('Uploaded source text');
+      }
+      if (hasPasted) {
+        parts.push(tm.title.trim() ? `${typeLabel}: ${tm.title.trim()}` : `${typeLabel} provided`);
+      } else if (hasWillSelect) {
+        parts.push(`Teacher will bring: ${typeLabel} (adaptable)`);
+      }
+      return [{ code: indicator.code, summary: parts.join(' · ') }];
+    })
+  ), [selectedIndicators, getIndicatorSourceIdentity, indicatorSourceMaterials, isIndicatorPoetryContext, selectedSubject]);
   const activeStudyNotesIdentity = currentIndicator && currentContentStandard
     ? getIndicatorSourceIdentity(currentIndicator, currentContentStandard)
     : null;
@@ -2748,7 +2906,7 @@ export default function CurriculumSelector({
       studyNotesSourceChoice === 'no_material' ||
       (studyNotesSourceChoice === 'has_material' && hasStudyNotesUploadedContent)
     )
-    : isStep1Valid && isStep2Valid && isStep4Valid && isStep5Valid && isStep6Valid && isStep7Valid && isSourceMaterialValid;
+    : isStep1Valid && isStep2Valid && isStep4Valid && isStep5Valid && isStep7Valid;
   useEffect(() => {
     const availableTypes = getSourceMaterialTypes(selectedSubject, {
       poetryContext: poetrySourceContext,
@@ -2764,29 +2922,27 @@ export default function CurriculumSelector({
   const canGoToStep = useCallback((step) => {
     const targetStep = isLearnerNotes
       ? ({ 3: 2, 4: 2, 5: 2, 7: 9, 8: 9 }[step] || step)
-      : step;
+      : (step === 5 ? 6 : step);
     const hasTopic = Boolean(docType && selectedLevel && selectedSubject && selectedStrandCode && selectedSubStrandCode);
     const prerequisites = {
       1: true,
       2: Boolean(docType),
       3: Boolean(docType && selectedLevel && selectedSubject),
       4: hasTopic,
-      5: hasTopic && isStep5Valid,
       6: hasTopic && isStep5Valid,
-      7: hasTopic && isStep5Valid,
+      7: hasTopic && isStep5Valid && isStep7Valid,
     };
     return Boolean(prerequisites[targetStep]);
-  }, [isLearnerNotes, docType, selectedLevel, selectedSubject, selectedStrandCode, selectedSubStrandCode, isStep5Valid]);
+  }, [isLearnerNotes, docType, selectedLevel, selectedSubject, selectedStrandCode, selectedSubStrandCode, isStep5Valid, isStep7Valid]);
 
   const validByStep = useMemo(() => ({
     1: isStep1Valid,
     2: isLearnerNotes ? (isStep2Valid && isStep4Valid) : isStep2Valid,
     3: isStep4Valid,
     4: isStep5Valid,
-    5: isStep6Valid,
     6: isStep7Valid,
     7: isAllValid,
-  }), [isLearnerNotes, isStep1Valid, isStep2Valid, isStep3Valid, isStep4Valid, isStep5Valid, isStep6Valid, isStep7Valid, isAllValid]);
+  }), [isLearnerNotes, isStep1Valid, isStep2Valid, isStep4Valid, isStep5Valid, isStep7Valid, isAllValid]);
 
   const previousVisibleStep = visibleSteps[Math.max(0, progressStepIndex - 1)];
 
@@ -2979,7 +3135,7 @@ export default function CurriculumSelector({
             }}
           />
         )}
-        {performanceIndicatorError && (
+        {!editingIndicatorCode && performanceIndicatorError && (
           <NetlifyErrorBar
             inline
             error={performanceIndicatorError}
@@ -3159,33 +3315,32 @@ export default function CurriculumSelector({
             goToStep={goToStep}
           />
         )}
-        {!isLearnerNotes && activeStep === 5 && (
-          <Step6TeachingTime
-            docType={docType}
-            isIndicatorBasedLesson={isIndicatorBasedLesson}
-            lessonCountMode={lessonCountMode}
-            setLessonCountMode={setLessonCountMode}
-            requestedLessonCount={requestedLessonCount}
-            setRequestedLessonCount={setRequestedLessonCount}
-            teachingDays={teachingDays}
-            setTeachingDays={setTeachingDays}
-            durationMinutes={durationMinutes}
-            setDurationMinutes={setDurationMinutes}
-            hasOfficialExemplars={currentExemplars.length > 0}
-            exemplarScope={exemplarScope}
-            setExemplarScope={setExemplarScope}
-            isStep6Valid={isStep6Valid}
-            goToStep={goToStep}
-            SelectionList={SelectionList}
-          />
-        )}
         {!isLearnerNotes && activeStep === 6 && (
           <Step7ClassDetails
             classSize={classSize}
-            setClassSize={setClassSize}
+            setClassSize={(value) => {
+              setClassSize(value);
+              if (activeReviewError?.sourceField === 'class_details') {
+                onClearReviewError?.();
+              }
+            }}
             classSizeInputRef={classSizeInputRef}
+            durationMinutes={durationMinutes}
+            setDurationMinutes={(value) => {
+              setDurationMinutes(value);
+              if (activeReviewError?.sourceField === 'teaching_time' || activeReviewError?.sourceField === 'class_details') {
+                onClearReviewError?.();
+              }
+            }}
+            durationInputRef={durationInputRef}
             teacherNotes={teacherNotes}
-            setTeacherNotes={setTeacherNotes}
+            setTeacherNotes={(value) => {
+              setTeacherNotes(value);
+              if (activeReviewError?.sourceField === 'class_details') {
+                onClearReviewError?.();
+              }
+            }}
+            activeReviewError={activeReviewError}
             isStep7Valid={isStep7Valid}
             goToStep={goToStep}
           />
@@ -3220,12 +3375,8 @@ export default function CurriculumSelector({
               ? resolveCoverageOutcomes(currentLessonPerformanceIndicators, currentExemplars, coverageOverrides[currentIndicator.code])
               : null}
             coverageExemplars={currentExemplars}
-            isIndicatorBasedLesson={isIndicatorBasedLesson}
             isExemplarCoveragePlan={isExemplarCoveragePlan}
             durationMinutes={durationMinutes}
-            lessonCountMode={lessonCountMode}
-            teachingDays={teachingDays}
-            requestedLessonCount={requestedLessonCount}
             classSize={classSize}
             teacherNotes={teacherNotes}
             setTeacherNotes={(value) => {
@@ -3234,13 +3385,7 @@ export default function CurriculumSelector({
                 onClearReviewError?.();
               }
             }}
-            teacherSourceMaterial={teacherSourceMaterial}
-            updateTeacherSourceMaterial={(updates) => {
-              updateTeacherSourceMaterial(updates);
-              if (activeReviewError?.sourceField === 'source_material') {
-                onClearReviewError?.();
-              }
-            }}
+            indicatorSourceSummaries={indicatorSourceSummaries}
             studyNotesSourceChoice={studyNotesSourceChoice}
             setStudyNotesSourceChoice={(choice) => {
               setStudyNotesSourceChoice(choice);
@@ -3263,12 +3408,10 @@ export default function CurriculumSelector({
               />
             )}
             poetrySourceContext={poetrySourceContext}
-            isSourceMaterialValid={isSourceMaterialValid}
             goToStep={goToStep}
             handleSubmit={handleSubmit}
             isGenerating={isGenerating}
             rateLimitBlocked={rateLimitBlocked}
-            performanceIndicatorRateLimited={performanceIndicatorRateLimited}
             generationProgress={generationProgress}
           />
         )}

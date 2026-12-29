@@ -99,7 +99,7 @@ function inferSourceFieldFromMessage(message, data = {}) {
   return null;
 }
 
-function stepForSourceField(sourceField, { isLearnerNotes = false, fieldContext = {} } = {}) {
+function stepForSourceField(sourceField, { isLearnerNotes = false } = {}) {
   switch (sourceField) {
     case 'material_type':
       return 1;
@@ -111,13 +111,13 @@ function stepForSourceField(sourceField, { isLearnerNotes = false, fieldContext 
     case 'performance_indicators':
       return 4;
     case 'teaching_time':
-      return isLearnerNotes ? 7 : 5;
+      return isLearnerNotes ? 7 : 6;
     case 'class_details':
       return isLearnerNotes ? 7 : 6;
     case 'source_material':
-      return fieldContext?.scope === 'indicator_upload' && !isLearnerNotes ? 4 : 7;
+      return isLearnerNotes ? 7 : 4;
     case 'schedule':
-      return isLearnerNotes ? 7 : 5;
+      return isLearnerNotes ? 7 : 6;
     default:
       return 7;
   }
@@ -138,11 +138,11 @@ function defaultActionLabel(sourceField, { itemIndex = null, focusSubfield = '',
     case 'teaching_time':
       if (focusSubfield === 'lesson_count') return 'Adjust lesson count';
       if (focusSubfield === 'teaching_days') return 'Fix teaching days';
-      return 'Fix teaching time';
+      return 'Fix lesson duration';
     case 'class_details':
       return focusSubfield === 'teacher_notes' ? 'Edit teacher guidance' : 'Fix number of learners';
     case 'source_material':
-      return scope === 'indicator_upload' ? 'Review uploaded file' : 'Fix source material';
+      return scope === 'indicator_upload' ? 'Review indicator source' : 'Edit indicator source';
     case 'schedule':
       return 'Fix schedule details';
     default:

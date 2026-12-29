@@ -65,7 +65,7 @@ export default function ProjectionNavbar({
         <span className="projection-navbar-context" title="Active Subject & Grade">
           {[batch?.indicator?.subject, batch?.indicator?.level]
             .filter(Boolean)
-            .join(' · ') || 'Genesis Learn'}
+            .join(' · ') || 'GenesisOs AI Coach'}
         </span>
 
         {/* Active Locked Mode Indicator (Locked during answering session) */}

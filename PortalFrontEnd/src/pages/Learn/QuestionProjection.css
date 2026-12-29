@@ -3,7 +3,8 @@
    Interactive Stage, Dedicated Settings HUD, Clicker Support, Apple HIG Motion
    ========================================================================== */
 
-:root {
+.question-projection,
+.projection-leave-overlay {
   --qproj-font-size-base: 1.5rem;
   --qproj-contrast-filter: none;
   --qproj-color-filter: none;
@@ -7722,4 +7723,163 @@ input[type="range"].projection-volume-slider,
     animation: none;
     transition: none;
   }
+}
+
+/* ==========================================================================
+   Bright-Room Light Theme Parity ([data-theme='light'])
+   Applies crisp Alabaster Mist porcelain surfaces when global light theme is
+   active, unless the teacher explicitly activates High/Soft projector contrast.
+   ========================================================================== */
+:is([data-theme='light'], .learn-app-root.light) .question-projection:not(.question-projection--contrast-high):not(.question-projection--contrast-soft),
+:is([data-theme='light'], .learn-app-root.light) .projection-leave-overlay {
+  --qproj-bg-deep: #e8eef5;
+  --qproj-bg-surface: #f4f7fb;
+  --qproj-bg-raised: #ffffff;
+  --qproj-bg-overlay: rgba(232, 238, 245, 0.9);
+  --qproj-border: rgba(15, 23, 42, 0.14);
+  --qproj-border-subtle: rgba(15, 23, 42, 0.09);
+  --qproj-text-main: #0f1d30;
+  --qproj-text-muted: #475b73;
+  --qproj-text-faint: #52677f;
+  --qproj-accent: #036094;
+  --qproj-accent-glow: rgba(3, 96, 148, 0.16);
+  --qproj-success: #047857;
+  --qproj-success-bg: rgba(4, 120, 87, 0.12);
+  --qproj-success-border: #047857;
+  --qproj-danger: #c82828;
+  --qproj-danger-bg: rgba(200, 40, 40, 0.11);
+  --qproj-amber: #b45309;
+  --qproj-amber-bg: rgba(180, 83, 9, 0.12);
+  --qproj-shadow-stage: 0 20px 54px -16px rgba(15, 23, 42, 0.14), 0 6px 18px -6px rgba(15, 23, 42, 0.08);
+  --qproj-shadow-hud: 0 18px 44px -12px rgba(15, 23, 42, 0.18);
+  color: var(--qproj-text-main);
+  background: radial-gradient(ellipse 100% 80% at 50% 0%, #f5f8fc, #e8eef5 72%);
+}
+
+:is([data-theme='light'], .learn-app-root.light) .question-projection:not(.question-projection--contrast-high):not(.question-projection--contrast-soft)::backdrop {
+  background: rgba(15, 27, 46, 0.42);
+}
+
+:is([data-theme='light'], .learn-app-root.light) .question-projection:not(.question-projection--contrast-high):not(.question-projection--contrast-soft) .projection-launchpad-overlay {
+  background: radial-gradient(ellipse 100% 80% at 50% 20%, rgba(244, 247, 251, 0.92), rgba(226, 234, 244, 0.96));
+}
+
+:is([data-theme='light'], .learn-app-root.light) .question-projection:not(.question-projection--contrast-high):not(.question-projection--contrast-soft) .projection-launchpad-container {
+  background: linear-gradient(155deg, #f8fafd, #eef3f9);
+  border-color: var(--qproj-border);
+  box-shadow: var(--qproj-shadow-hud);
+}
+
+:is([data-theme='light'], .learn-app-root.light) .question-projection:not(.question-projection--contrast-high):not(.question-projection--contrast-soft) :is(
+  .projection-launchpad-card,
+  .projection-card,
+  .projection-card-option-item,
+  .projection-launchpad-close,
+  .projection-duration-pill,
+  .projection-matrix-pill,
+  .projection-nav-action-btn,
+  .projection-footer-nav-btn,
+  .projection-footer-voice-btn,
+  .projection-launchpad-cancel-btn,
+  .projection-voice-tutor,
+  .projection-voice-consent
+) {
+  background: var(--qproj-bg-raised);
+  color: var(--qproj-text-main);
+  border-color: var(--qproj-border);
+}
+
+:is([data-theme='light'], .learn-app-root.light) .question-projection:not(.question-projection--contrast-high):not(.question-projection--contrast-soft) :is(
+  .projection-navbar-center,
+  .projection-smart-footer,
+  .projection-card-mode-icon,
+  .projection-option-letter,
+  .projection-kbd-chip,
+  .projection-eliminate-btn,
+  .projection-question-help-trigger,
+  .projection-question-help-menu
+) {
+  background: var(--qproj-bg-surface);
+  color: var(--qproj-text-main);
+  border-color: var(--qproj-border);
+}
+
+:is([data-theme='light'], .learn-app-root.light) .question-projection:not(.question-projection--contrast-high):not(.question-projection--contrast-soft) .projection-question-help-menu button {
+  color: var(--qproj-text-main);
+}
+
+:is([data-theme='light'], .learn-app-root.light) .question-projection:not(.question-projection--contrast-high):not(.question-projection--contrast-soft) .projection-matrix-pill:not(.is-active):not(.is-revealed):not(.is-test-answered):not(.is-test-skipped):not(.is-review-correct):not(.is-review-incorrect):not(.is-review-skipped) {
+  background: var(--qproj-bg-raised);
+  color: var(--qproj-text-main);
+  border-color: var(--qproj-border);
+}
+
+:is([data-theme='light'], .learn-app-root.light) .question-projection:not(.question-projection--contrast-high):not(.question-projection--contrast-soft) :is(
+  .projection-card-reveal-btn,
+  .projection-footer-reveal-btn
+) {
+  background: var(--gn-accent-gradient, #036094);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 6px 18px rgba(3, 96, 148, 0.24);
+}
+
+:is([data-theme='light'], .learn-app-root.light) .question-projection:not(.question-projection--contrast-high):not(.question-projection--contrast-soft) :is(
+  .projection-card-reveal-btn.is-revealed,
+  .projection-footer-reveal-btn.is-revealed
+) {
+  background: var(--qproj-bg-surface);
+  color: var(--qproj-text-main);
+  border-color: var(--qproj-border);
+  box-shadow: none;
+}
+
+:is([data-theme='light'], .learn-app-root.light) .question-projection:not(.question-projection--contrast-high):not(.question-projection--contrast-soft) .projection-launchpad-card.is-selected,
+:is([data-theme='light'], .learn-app-root.light) .question-projection:not(.question-projection--contrast-high):not(.question-projection--contrast-soft) .projection-matrix-pill.is-active,
+:is([data-theme='light'], .learn-app-root.light) .question-projection:not(.question-projection--contrast-high):not(.question-projection--contrast-soft) .projection-duration-pill.is-active {
+  background: rgba(3, 96, 148, 0.1);
+  border-color: var(--qproj-accent);
+  color: var(--qproj-text-main);
+}
+
+:is([data-theme='light'], .learn-app-root.light) .question-projection:not(.question-projection--contrast-high):not(.question-projection--contrast-soft) .projection-launchpad-primary-start-btn {
+  background: var(--gn-accent-gradient, #036094);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+:is([data-theme='light'], .learn-app-root.light) .question-projection:not(.question-projection--contrast-high):not(.question-projection--contrast-soft) .projection-navbar-mode-badge {
+  background: rgba(3, 96, 148, 0.11);
+  border-color: rgba(3, 96, 148, 0.34);
+  color: #036094;
+}
+
+:is([data-theme='light'], .learn-app-root.light) .question-projection:not(.question-projection--contrast-high):not(.question-projection--contrast-soft) .projection-leave-overlay,
+:is([data-theme='light'], .learn-app-root.light) .projection-leave-overlay {
+  background: rgba(15, 27, 46, 0.44);
+}
+
+:is([data-theme='light'], .learn-app-root.light) .projection-leave-confirm :is(h2, h3, p, button) {
+  color: var(--qproj-text-main);
+}
+
+:is([data-theme='light'], .learn-app-root.light) .projection-leave-confirm p {
+  color: var(--qproj-text-muted);
+}
+
+:is([data-theme='light'], .learn-app-root.light) .projection-leave-confirm button {
+  background: var(--qproj-bg-raised);
+  border-color: var(--qproj-border);
+}
+
+:is([data-theme='light'], .learn-app-root.light) .projection-leave-confirm button:first-of-type {
+  background: var(--gn-accent-gradient, #036094);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+:is([data-theme='light'], .learn-app-root.light) .question-projection:not(.question-projection--contrast-high):not(.question-projection--contrast-soft) .projection-voice-tutor button {
+  background: var(--qproj-bg-surface);
+  color: var(--qproj-text-main);
+  border-color: var(--qproj-border);
 }

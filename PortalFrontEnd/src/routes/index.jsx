@@ -9,8 +9,14 @@ import SetupGuard from '../components/Layout/SetupGuard';
 
 // Global Fallback Loader
 const FallbackLoader = () => (
-    <div className="u-flex u-h-screen u-items-center u-justify-center u-bg-slate-900">
-        <div className="u-animate-spin u-rounded-full u-h-12 u-w-12 u-border-b-2 u-border-cyan-500"></div>
+    <div
+        className="u-flex u-h-screen u-items-center u-justify-center"
+        style={{ background: 'var(--gn-bg-canvas, var(--color-background, #0f172a))' }}
+    >
+        <div
+            className="u-animate-spin u-rounded-full u-h-12 u-w-12 u-border-b-2"
+            style={{ borderColor: 'var(--gn-accent, var(--color-primary, #06b6d4))' }}
+        ></div>
     </div>
 );
 

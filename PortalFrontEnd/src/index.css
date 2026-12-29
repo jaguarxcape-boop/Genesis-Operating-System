@@ -45,19 +45,21 @@
 
 [data-theme='light'] {
   --primary: #f8fafc;
-  --primary-accent: #0284c7;
-  --primary-accent-rgb: 2, 132, 199;
-  --accent-purple: #7c3aed;
+  --primary-accent: #036094;
+  --primary-accent-rgb: 3, 96, 148;
+  --accent-emerald: #047857;
+  --accent-gold: #b45309;
+  --accent-purple: #6d28d9;
   --secondary: #f1f5f9;
-  --bg-main: #f1f5f9;
+  --bg-main: #e8eef5;
   --bg-glass: rgba(255, 255, 255, 0.8);
   --bg-surface: #ffffff;
   --glass-bg: rgba(255, 255, 255, 0.8);
-  --glass-border: rgba(0, 0, 0, 0.05);
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #94a3b8;
-  --border-glass: rgba(0, 0, 0, 0.05);
+  --glass-border: rgba(15, 23, 42, 0.1);
+  --text-primary: #0f1d30;
+  --text-secondary: #33475e;
+  --text-muted: #52677f;
+  --border-glass: rgba(15, 23, 42, 0.1);
 }
 
 @layer base {
@@ -201,15 +203,15 @@
 }
 
 .text-warning {
-    color: #f59e0b !important;
+    color: var(--status-warning, #f59e0b) !important;
 }
 
 .text-success {
-    color: #10b981 !important;
+    color: var(--status-success, #10b981) !important;
 }
 
 .text-danger {
-    color: #ef4444 !important;
+    color: var(--status-danger, #ef4444) !important;
 }
 
 .text-tiny {

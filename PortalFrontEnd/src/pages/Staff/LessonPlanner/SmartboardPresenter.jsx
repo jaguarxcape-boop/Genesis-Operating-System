@@ -31,6 +31,7 @@ import {
   Trash2
 } from 'lucide-react';
 import RichText from './RichText.jsx';
+import { useThemeStore } from '../../../store/themeStore';
 import { richHtmlToPlainText, normaliseNoteShape } from './richText';
 import { formatSheetDate, normaliseKeyWords, toList } from './planViewUtils';
 import './SmartboardPresenter.css';
@@ -89,9 +90,10 @@ function playClassroomChime() {
  * - Live two-way synchronization to working draft via `editor` prop
  */
 export default function SmartboardPresenter({ planData, editor, onClose }) {
+  const globalTheme = useThemeStore((s) => s.theme);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(0);
-  const [theme, setTheme] = useState('dark'); // 'dark' | 'light' | 'contrast'
+  const [theme, setTheme] = useState(() => (globalTheme === 'light' ? 'light' : 'dark')); // 'dark' | 'light' | 'contrast'
   const [revealedAnswers, setRevealedAnswers] = useState({});
   const [showSorter, setShowSorter] = useState(false);
   const [blankMode, setBlankMode] = useState(null); // null | 'black' | 'white'

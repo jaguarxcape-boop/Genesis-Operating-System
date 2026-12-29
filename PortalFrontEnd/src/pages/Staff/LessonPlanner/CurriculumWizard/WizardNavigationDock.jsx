@@ -1,4 +1,6 @@
+import { useRef } from 'react';
 import { ArrowRight, FileText, RefreshCw, Sparkles } from 'lucide-react';
+import BottomEdgeBlur from '../../../../components/ui/BottomEdgeBlur';
 import { playSound } from '../../../../utils/soundEngine';
 
 const PROGRESS_LABELS = {
@@ -6,7 +8,6 @@ const PROGRESS_LABELS = {
   2: 'Class & subject',
   3: 'Topic',
   4: 'Indicators',
-  5: 'Lesson time',
   6: 'Class details',
   7: 'Review & create',
 };
@@ -44,8 +45,11 @@ export default function WizardNavigationDock({
     ? 'Upload & generate'
     : (PROGRESS_LABELS[currentStep?.id] || currentStep?.label || '');
   const nextStepLabel = PROGRESS_LABELS[nextStep?.id] || nextStep?.label || '';
+  const dockRef = useRef(null);
   return (
-    <nav className="wizard-navigation-dock" aria-label="Wizard navigation toolbar">
+    <>
+      <BottomEdgeBlur className="wizard-dock-edge-blur" anchorRef={dockRef} />
+      <nav ref={dockRef} className="wizard-navigation-dock" aria-label="Wizard navigation toolbar">
       <div className="nav-dock-container">
         {/* Left: Back & Reset */}
         <div className="nav-dock-left">
@@ -119,20 +123,20 @@ export default function WizardNavigationDock({
           {progressStepIndex < visibleSteps.length - 1 ? (
             <button
               type="button"
-              className={`btn-dock-action btn-dock-next${activeStep === 6 && needsPerformanceIndicators ? ' is-indicator-required' : ''}`}
+              className={`btn-dock-action btn-dock-next${activeStep === 4 && needsPerformanceIndicators ? ' is-indicator-required' : ''}`}
               disabled={
                 isGenerating ||
                 (activeStep === 3 && loadingTree) ||
-                (!validByStep[activeStep] && !(activeStep === 6 && needsPerformanceIndicators))
+                (!validByStep[activeStep] && !(activeStep === 4 && needsPerformanceIndicators))
               }
-              aria-describedby={activeStep === 6 &&
+              aria-describedby={activeStep === 4 &&
                 needsPerformanceIndicators &&
                 showMissingPerformanceIndicatorError
                 ? 'performance-required-notice'
                 : undefined}
-              aria-label={activeStep === 6 && needsPerformanceIndicators ? 'Add performance indicators to continue' : `Continue to ${nextStepLabel.toLowerCase()}`}
+              aria-label={activeStep === 4 && needsPerformanceIndicators ? 'Add performance indicators to continue' : `Continue to ${nextStepLabel.toLowerCase()}`}
               onClick={() => {
-                if (activeStep === 6 && needsPerformanceIndicators && onAddIndicatorsClick) {
+                if (activeStep === 4 && needsPerformanceIndicators && onAddIndicatorsClick) {
                   playSound('tap');
                   navigator.vibrate?.(8);
                   onAddIndicatorsClick();
@@ -146,9 +150,9 @@ export default function WizardNavigationDock({
               }}
             >
               <span>
-                {activeStep === 6 && needsPerformanceIndicators
+                {activeStep === 4 && needsPerformanceIndicators
                   ? 'Add indicators'
-                  : (isLearnerNotes && activeStep === 6)
+                  : (isLearnerNotes && activeStep === 4)
                     ? 'Proceed'
                     : `Continue to ${nextStepLabel.toLowerCase()}`}
               </span>
@@ -193,6 +197,7 @@ export default function WizardNavigationDock({
           )}
         </div>
       </div>
-    </nav>
+      </nav>
+    </>
   );
 }

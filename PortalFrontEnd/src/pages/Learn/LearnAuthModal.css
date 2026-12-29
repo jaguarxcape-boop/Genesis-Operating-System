@@ -1160,6 +1160,45 @@
   }
 }
 
+/* ── Short Landscape Viewports (e.g. 844×390) ───────────────────────────── */
+@media (max-height: 460px) {
+  .learn-auth-backdrop {
+    padding: 8px 16px;
+  }
+
+  .learn-auth-backdrop .learn-auth-modal {
+    max-height: calc(100dvh - 16px);
+    padding: 14px 20px 14px;
+    border-radius: 18px;
+  }
+
+  .learn-auth-modal .learn-auth-icon,
+  .learn-auth-modal .learn-auth-subtitle {
+    display: none;
+  }
+
+  .learn-auth-modal .learn-auth-guest {
+    gap: 8px;
+  }
+
+  .learn-auth-modal .learn-auth-header {
+    gap: 2px;
+  }
+
+  .learn-auth-modal h2 {
+    font-size: 1.2rem;
+  }
+
+  .learn-auth-modal .learn-auth-form {
+    gap: 8px;
+    margin-top: 2px;
+  }
+
+  .learn-auth-modal .learn-auth-note {
+    display: none;
+  }
+}
+
 /* ── Accessibility & Fallbacks ───────────────────────────────────────────── */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .learn-auth-backdrop .learn-auth-modal {

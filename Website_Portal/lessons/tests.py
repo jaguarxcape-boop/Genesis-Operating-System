@@ -107,7 +107,9 @@ from .richtext import (
 )
 from .source_materials import (
     MAX_SOURCE_CONTENT_LENGTH,
+    apply_indicator_source_materials_to_plan,
     apply_teacher_source_material_to_plan,
+    build_indicator_material_policy_directive,
     build_indicator_source_passages,
     build_indicator_source_context,
     build_teacher_source_directive,
@@ -445,6 +447,101 @@ class TeacherSourceMaterialTests(SimpleTestCase):
         self.assertIn(label, plan['lesson_overview']['teaching_learning_materials'])
         self.assertIn(label, plan['teaching_days'][0]['teaching_learning_materials'])
         self.assertIn(label, plan['exemplar_lessons'][0]['teaching_learning_materials'])
+
+    def test_per_indicator_teacher_provided_and_will_select_sources(self):
+        identity_a = {
+            'subject': 'English Language',
+            'level': 'JHS 1',
+            'strand_code': 'B7.5',
+            'sub_strand_code': 'B7.5.1',
+            'content_standard_code': 'B7.5.1.1',
+            'indicator_code': 'B7.5.1.1.1',
+        }
+        identity_b = {
+            **identity_a,
+            'indicator_code': 'B7.5.1.1.2',
+        }
+        pasted = normalize_indicator_source_material(
+            {
+                'identity': identity_a,
+                'mode': 'teacher_provided',
+                'type': 'poem',
+                'title': 'The Black Star',
+                'content': '[Poem: The Black Star]\nGolden rays rise above the Volta shore.',
+                'files': ['Poem: The Black Star'],
+            },
+            expected_identity=identity_a,
+            poetry_context=True,
+        )
+        self.assertEqual(pasted['mode'], 'teacher_provided')
+        self.assertEqual(pasted['type'], 'poem')
+        self.assertEqual(pasted['title'], 'The Black Star')
+        passages = build_indicator_source_passages(pasted)
+        self.assertEqual(len(passages), 1)
+        self.assertEqual(passages[0]['source_file'], 'Poem: The Black Star')
+
+        will_select = normalize_indicator_source_material(
+            {
+                'identity': identity_b,
+                'mode': 'teacher_will_select',
+                'type': 'passage',
+                'content': '',
+                'files': [],
+            },
+            expected_identity=identity_b,
+            poetry_context=False,
+        )
+        self.assertEqual(will_select['mode'], 'teacher_will_select')
+        self.assertEqual(will_select['type'], 'passage')
+        self.assertEqual(build_indicator_source_passages(will_select), [])
+
+        with self.assertRaisesMessage(ValueError, 'Select Poem as the source type'):
+            normalize_indicator_source_material(
+                {
+                    'identity': identity_a,
+                    'mode': 'teacher_will_select',
+                    'type': 'story',
+                    'content': '',
+                    'files': [],
+                },
+                expected_identity=identity_a,
+                poetry_context=True,
+            )
+
+        by_code = {
+            'B7.5.1.1.1': pasted,
+            'B7.5.1.1.2': will_select,
+        }
+        directive = build_indicator_material_policy_directive(by_code)
+        self.assertIn('B7.5.1.1.1', directive)
+        self.assertIn('Teacher-provided poem: The Black Star', directive)
+        self.assertIn('B7.5.1.1.2', directive)
+        self.assertIn('Teacher-selected passage (teacher to provide before class)', directive)
+
+        plan = {
+            'lesson_overview': {'teaching_learning_materials': []},
+            'teaching_days': [
+                {'indicator_codes': ['B7.5.1.1.1'], 'teaching_learning_materials': []},
+                {'indicator_codes': ['B7.5.1.1.2'], 'teaching_learning_materials': []},
+            ],
+        }
+        apply_indicator_source_materials_to_plan(plan, by_code)
+        self.assertEqual(
+            plan['teaching_days'][0]['teaching_learning_materials'],
+            ['Teacher-provided poem: The Black Star'],
+        )
+        self.assertEqual(
+            plan['teaching_days'][1]['teaching_learning_materials'],
+            ['Teacher-selected passage (teacher to provide before class)'],
+        )
+        self.assertIn(
+            'Teacher-provided poem: The Black Star',
+            plan['lesson_overview']['teaching_learning_materials'],
+        )
+        self.assertIn(
+            'Teacher-selected passage (teacher to provide before class)',
+            plan['lesson_overview']['teaching_learning_materials'],
+        )
 
 
 class WeeklyPlanValidationTests(SimpleTestCase):

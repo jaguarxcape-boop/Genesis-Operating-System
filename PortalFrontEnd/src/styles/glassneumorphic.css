@@ -181,24 +181,24 @@
   --gn-text-muted: #52677f;
   --gn-text-inverse: #ffffff;
 
-  --gn-accent: #0277b5;
-  --gn-accent-hover: #036499;
-  --gn-accent-soft: rgba(2, 119, 181, 0.12);
-  --gn-accent-border: rgba(2, 119, 181, 0.34);
-  --gn-accent-glow: 0 6px 18px -4px rgba(2, 119, 181, 0.34);
-  --gn-accent-gradient: linear-gradient(145deg, #0b8dd1 0%, #0277b5 60%, #036194 100%);
+  --gn-accent: #036094;
+  --gn-accent-hover: #024d78;
+  --gn-accent-soft: rgba(3, 96, 148, 0.11);
+  --gn-accent-border: rgba(3, 96, 148, 0.34);
+  --gn-accent-glow: 0 6px 18px -4px rgba(3, 96, 148, 0.32);
+  --gn-accent-gradient: linear-gradient(145deg, #0678b5 0%, #036094 58%, #024d78 100%);
 
-  --gn-secondary: #4f46e5;
-  --gn-secondary-soft: rgba(79, 70, 229, 0.11);
+  --gn-secondary: #4338ca;
+  --gn-secondary-soft: rgba(67, 56, 202, 0.11);
 
   --gn-success: #05875e;
   --gn-success-soft: rgba(5, 135, 94, 0.11);
-  --gn-warning: #c26a08;
-  --gn-warning-soft: rgba(194, 106, 8, 0.12);
+  --gn-warning: #b45309;
+  --gn-warning-soft: rgba(180, 83, 9, 0.12);
   --gn-danger: #c82828;
   --gn-danger-soft: rgba(200, 40, 40, 0.11);
-  --gn-info: #0277b5;
-  --gn-info-soft: rgba(2, 119, 181, 0.11);
+  --gn-info: #036094;
+  --gn-info-soft: rgba(3, 96, 148, 0.11);
 
   --gn-shimmer-highlight: rgba(255, 255, 255, 0.65);
 
@@ -572,10 +572,146 @@
       animation: none;
     }
   }
+
+  /* ── Progressive Bottom Edge Scroll Blur (TikTok / WhatsApp / iOS style) ─ */
+  .gn-bottom-edge-blur {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: var(--gn-edge-blur-height, calc(102px + env(safe-area-inset-bottom, 10px)));
+    z-index: var(--gn-edge-blur-z, 47);
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+    overflow: hidden;
+    contain: layout style paint;
+    transform: translateZ(0);
+    opacity: 1;
+    transition: opacity 180ms var(--gn-ease-standard);
+  }
+
+  .gn-bottom-edge-blur.is-hidden {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gn-bottom-edge-blur {
+      transition: none;
+    }
+  }
+
+  .gn-bottom-edge-blur__band,
+  .gn-bottom-edge-blur__veil {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  /* Stepped 3-band progressive blur (0 -> 4px -> 10px -> 20px) for halo-free optical fade */
+  .gn-bottom-edge-blur__band--1 {
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    mask-image: linear-gradient(to bottom, transparent 0%, black 22%, black 48%, transparent 68%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 22%, black 48%, transparent 68%);
+  }
+
+  .gn-bottom-edge-blur__band--2 {
+    backdrop-filter: blur(10px) saturate(135%);
+    -webkit-backdrop-filter: blur(10px) saturate(135%);
+    mask-image: linear-gradient(to bottom, transparent 22%, black 48%, black 76%, transparent 92%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 22%, black 48%, black 76%, transparent 92%);
+  }
+
+  .gn-bottom-edge-blur__band--3 {
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    mask-image: linear-gradient(to bottom, transparent 48%, black 76%, black 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 48%, black 76%, black 100%);
+  }
+
+  /* Canvas-tinted dissolve veil so peeking text/CTAs vanish cleanly at bottom: 0 */
+  .gn-bottom-edge-blur__veil {
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgba(8, 17, 31, 0.12) 26%,
+      rgba(8, 17, 31, 0.54) 60%,
+      rgba(8, 17, 31, 0.86) 86%,
+      rgba(8, 17, 31, 0.96) 100%
+    );
+  }
+
+  [data-theme='light'] .gn-bottom-edge-blur__veil,
+  .learn-app-root.light .gn-bottom-edge-blur__veil {
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgba(232, 238, 245, 0.16) 26%,
+      rgba(232, 238, 245, 0.58) 60%,
+      rgba(232, 238, 245, 0.88) 86%,
+      rgba(232, 238, 245, 0.97) 100%
+    );
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .gn-bottom-edge-blur__veil {
+      background: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(8, 17, 31, 0.55) 42%,
+        rgba(8, 17, 31, 0.92) 78%,
+        #08111f 100%
+      );
+    }
+
+    [data-theme='light'] .gn-bottom-edge-blur__veil,
+    .learn-app-root.light .gn-bottom-edge-blur__veil {
+      background: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(232, 238, 245, 0.6) 42%,
+        rgba(232, 238, 245, 0.94) 78%,
+        #e8eef5 100%
+      );
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .gn-bottom-edge-blur__band {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+
+    .gn-bottom-edge-blur__veil {
+      background: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(8, 17, 31, 0.65) 45%,
+        rgba(8, 17, 31, 0.96) 82%,
+        #08111f 100%
+      );
+    }
+
+    [data-theme='light'] .gn-bottom-edge-blur__veil,
+    .learn-app-root.light .gn-bottom-edge-blur__veil {
+      background: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(232, 238, 245, 0.7) 45%,
+        rgba(232, 238, 245, 0.96) 82%,
+        #e8eef5 100%
+      );
+    }
+  }
 }
 
 /* ── Print Isolation Guard ───────────────────────────────────────────────── */
 @media print {
+  .gn-bottom-edge-blur {
+    display: none !important;
+  }
+
   .gn-glass-chrome,
   .gn-glass-panel,
   .gn-glass-card,

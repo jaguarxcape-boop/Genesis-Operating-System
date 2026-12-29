@@ -58,6 +58,8 @@ from ..pedagogy import (
 )
 from ..prompting import render_prompt
 from ..source_materials import (
+    apply_indicator_source_materials_to_plan,
+    build_indicator_material_policy_directive,
     build_indicator_source_passages,
     build_teacher_source_directive,
     has_poetry_source_context,
@@ -405,6 +407,7 @@ class StreamLessonPlanView(WeeklyPlanMixin, APIView):
                             'content_standard_code': standard.code,
                             'indicator_code': item.code,
                         },
+                        poetry_context=has_poetry_source_context(item.description, item.exemplars),
                     )
                 except (AttributeError, TypeError, ValueError) as exc:
                     return validation_error_response(
@@ -434,6 +437,7 @@ class StreamLessonPlanView(WeeklyPlanMixin, APIView):
                 'passages': list(source_passages_by_code.get(code, {}).values()),
             }
             for code, source_material in indicator_source_materials_by_code.items()
+            if source_passages_by_code.get(code)
         }
 
         contexts = []
@@ -562,6 +566,13 @@ class StreamLessonPlanView(WeeklyPlanMixin, APIView):
                 suggested_fix=source_fix,
             )
         teacher_source_directive = build_teacher_source_directive(teacher_source_material)
+        per_indicator_material_directive = build_indicator_material_policy_directive(
+            indicator_source_materials_by_code,
+        )
+        if per_indicator_material_directive:
+            teacher_source_directive = (
+                f'{teacher_source_directive}\n\n{per_indicator_material_directive}'
+            )
 
         language_variant = str(request.data.get('language_variant') or '').strip()
         normalized_language_variant = (
@@ -932,6 +943,10 @@ class StreamLessonPlanView(WeeklyPlanMixin, APIView):
                     normalised['title'] = selected_lesson['title']
                     normalised['focus'] = selected_lesson['focus']
                     normalised['performance_indicators'] = selected_lesson['performance_indicators']
+                    apply_indicator_source_materials_to_plan(
+                        {'teaching_days': [normalised]},
+                        indicator_source_materials_by_code,
+                    )
 
                     duration_ms = max(0, int((time.monotonic() - started_at) * 1000))
                     _finalize_public_success()

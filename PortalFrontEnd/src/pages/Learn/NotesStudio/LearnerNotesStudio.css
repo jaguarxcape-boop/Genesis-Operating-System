@@ -312,6 +312,21 @@
   box-shadow: none;
 }
 
+.learn-app-root.light .lns-generate-btn:disabled,
+[data-theme='light'] .lns-generate-btn:disabled {
+  opacity: 1;
+  background: #dde5ef;
+  color: #52677f;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  box-shadow: none;
+}
+
+.learn-app-root.light .lns-textarea::placeholder,
+[data-theme='light'] .lns-textarea::placeholder {
+  color: #52677f;
+  opacity: 1;
+}
+
 .lns-generate-btn--compact {
   width: auto;
   min-height: 44px;
@@ -3583,7 +3598,9 @@
   .lns-chat-composer-input {
     font-size: 16px;
   }
+}
 
+@media (max-width: 1024px), (pointer: coarse) {
   .lns-choice-pill,
   .lns-mode-tab,
   .lns-recent-pill,

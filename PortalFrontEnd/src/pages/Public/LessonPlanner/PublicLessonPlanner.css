@@ -255,8 +255,21 @@
    LIGHT THEME OVERRIDES
    ────────────────────────────────────────────────────────────────────────── */
 [data-theme='light'] .public-planner-root {
-  background-color: #f8fafc;
-  color: #0f172a;
+  background-color: var(--gn-bg-canvas, #e8eef5);
+  color: var(--gn-text-primary, #0f1d30);
+  --color-text-primary: #0f1d30;
+  --color-text-secondary: #33475e;
+  --color-text-muted: #52677f;
+  --text-primary: #0f1d30;
+  --text-secondary: #33475e;
+  --text-muted: #52677f;
+  --primary-accent: #036094;
+  --planner-accent: #036094;
+  --planner-accent-soft: rgba(3, 96, 148, 0.11);
+  --planner-accent-border: rgba(3, 96, 148, 0.34);
+  --wizard-primary: #036094;
+  --wizard-primary-soft: rgba(3, 96, 148, 0.11);
+  --wizard-primary-border: rgba(3, 96, 148, 0.55);
 }
 
 [data-theme='light'] .public-planner-header {
@@ -294,21 +307,21 @@
 }
 
 [data-theme='light'] .public-hero-subtitle {
-  color: #94a3b8;
+  color: #52677f;
 }
 
 [data-theme='light'] .public-planner-footer {
-  background: rgba(248, 250, 252, 0.6);
-  border-top-color: rgba(0, 0, 0, 0.04);
-  color: #94a3b8;
+  background: rgba(241, 245, 250, 0.8);
+  border-top-color: rgba(15, 23, 42, 0.08);
+  color: #52677f;
 }
 
 [data-theme='light'] .public-planner-footer a {
-  color: #2563eb;
+  color: #036094;
 }
 
 [data-theme='light'] .public-planner-footer a:hover {
-  color: #1d4ed8;
+  color: #024d78;
 }
 
 /* ──────────────────────────────────────────────────────────────────────────

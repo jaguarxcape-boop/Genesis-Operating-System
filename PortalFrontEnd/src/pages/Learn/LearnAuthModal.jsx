@@ -424,11 +424,11 @@ export default function LearnAuthModal({ open, onClose, onAuthenticated, onLogou
       : `Set up your ${kind === 'teacher' ? 'Teacher' : 'Learner'} profile`)
     : activeStepId === 'code'
       ? 'Enter your verification code'
-      : 'Welcome to Genesis Learn';
+      : 'Welcome to GenesisOs AI Coach';
 
   const guestSubtitle = activeStepId === 'onboarding'
     ? (onboardingStage === 'choose'
-      ? 'Pick the workspace that fits how you’ll mostly use Genesis Learn. You can temporarily switch views anytime.'
+      ? 'Pick the workspace that fits how you’ll mostly use GenesisOs AI Coach. You can temporarily switch views anytime.'
       : `Add a name to finish creating your ${kind === 'teacher' ? 'Teacher' : 'Learner'} profile.`)
     : activeStepId === 'code'
       ? `Enter the 6-digit code we texted to ${phone ? `+233 ${formatGhanaLocalDigits(phone)}` : 'your phone'}.`
@@ -790,12 +790,12 @@ export default function LearnAuthModal({ open, onClose, onAuthenticated, onLogou
                     }}
                     disabled={pending}
                   >
-                    <Trash2 size={14} aria-hidden="true" /> Delete my Learn account
+                    <Trash2 size={14} aria-hidden="true" /> Delete my GenesisOs AI Coach account
                   </button>
                 ) : (
                   <form className="learn-auth-danger" onSubmit={handleDeleteAccount}>
                     <label htmlFor="learn-delete-confirm">
-                      <Trash2 size={14} aria-hidden="true" /> Type <strong>DELETE</strong> to permanently remove your Learn account and shared links.
+                      <Trash2 size={14} aria-hidden="true" /> Type <strong>DELETE</strong> to permanently remove your GenesisOs AI Coach account and shared links.
                     </label>
                     <input
                       id="learn-delete-confirm"
@@ -838,7 +838,7 @@ export default function LearnAuthModal({ open, onClose, onAuthenticated, onLogou
                   <p className="learn-auth-eyebrow">
                     {activeStepId === 'onboarding'
                       ? (onboardingStage === 'choose'
-                        ? 'STEP 1 OF 2 · WELCOME TO GENESIS LEARN'
+                        ? 'STEP 1 OF 2 · WELCOME TO GENESISOS AI COACH'
                         : `STEP 2 OF 2 · ${kind === 'teacher' ? 'TEACHER PROFILE' : 'LEARNER PROFILE'}`)
                       : 'SAVE YOUR PROGRESS'}
                   </p>
@@ -935,7 +935,7 @@ export default function LearnAuthModal({ open, onClose, onAuthenticated, onLogou
                             checked={consent}
                             onChange={(event) => setConsent(event.target.checked)}
                           />
-                          <span>I have read and accept the privacy notice. If I am a learner, a parent or guardian knows I am using Genesis Learn.</span>
+                          <span>I have read and accept the privacy notice. If I am a learner, a parent or guardian knows I am using GenesisOs AI Coach.</span>
                         </label>
                         {error && <p className="learn-auth-error" role="alert">{error}</p>}
                         <button

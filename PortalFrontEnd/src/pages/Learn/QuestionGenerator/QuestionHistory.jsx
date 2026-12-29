@@ -589,7 +589,7 @@ export default function QuestionHistory({
       )}
 
       <footer className="pt-2 text-center text-xs text-fg-muted">
-        <p>
+        <p className="mx-auto max-w-[68ch]">
           Your saved question sets are stored in this browser. Clearing browser data will remove
           them.
         </p>

@@ -45,6 +45,7 @@ export function resolveInitialWizardStep({
   }
   if (isLearnerNotes && restoredStep === 7) return 7;
   if (isLearnerNotes && skipMaterialTypeStep && restoredStep === 1) return 2;
+  if (!isLearnerNotes && restoredStep === 5) return 6;
   return (restoredStep >= 1 && restoredStep <= 7) ? restoredStep : defaultStep;
 }
 
@@ -54,7 +55,7 @@ export function resolveTargetWizardStep(step, {
 } = {}) {
   const targetStep = isLearnerNotes
     ? ({ 3: 2, 4: 4, 5: 4, 6: 7, 7: 7, 8: 7, 9: 7 }[step] || step)
-    : step;
+    : (step === 5 ? 6 : step);
   if (isLearnerNotes && skipMaterialTypeStep && targetStep === 1) {
     return 2;
   }

@@ -372,7 +372,7 @@ def request_otp(request):
             )
             dispatcher.send_message(
                 phone,
-                f"[Genesis Learn] Your verification code is: {code}. Valid for 5 minutes. Do not share this code.",
+                f"[GenesisOs AI Coach] Your verification code is: {code}. Valid for 5 minutes. Do not share this code.",
                 sender_id=sender_id,
             )
 
@@ -1000,7 +1000,7 @@ def share_create(request):
         return JsonResponse({"detail": "Teacher resource not found."}, status=404)
     raw_token = secrets.token_urlsafe(32)
     snapshot = json.loads(json.dumps(artifact.payload, ensure_ascii=False))
-    title = str(snapshot.get("title") or "Genesis Learn resource")[:160]
+    title = str(snapshot.get("title") or "GenesisOs AI Coach resource")[:160]
     link = ShareLink.objects.using("learn").create(
         profile=session.active_profile,
         artifact=artifact,

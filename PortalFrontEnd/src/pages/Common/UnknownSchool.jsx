@@ -41,7 +41,7 @@ export default function UnknownSchool() {
             </div>
 
             <div className="w-full rounded-[var(--radius-md)] border border-border-subtle bg-surface-sunken/70 p-4 text-left">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-fg-muted">
+              <h2 className="!m-0 text-xs font-bold uppercase tracking-wider text-fg-muted">
                 Common Reasons
               </h2>
               <ul className="mt-2 list-disc space-y-1.5 pl-4 text-sm text-fg-secondary">

@@ -41,6 +41,7 @@ import { useThemeStore } from '../../store/themeStore';
 import { isStagingLearnHostname } from '../../api/config';
 import { useSound } from '../../hooks/useSound';
 import FeaturedBadges from '../../components/Marketing/FeaturedBadges';
+import BottomEdgeBlur from '../../components/ui/BottomEdgeBlur';
 import { getPublicSavedPlans, PUBLIC_LESSON_STORAGE_UPDATED } from '../../utils/publicLessonStorage';
 import { getQuestionHistorySummaries } from '../../utils/publicQuestionHistory';
 import alluFamousPortrait from '../../assets/team/allu-famous.jpg';
@@ -1413,7 +1414,9 @@ function WorkspaceNav({
         }}
       />
       {!isLearnerPractice && !isCreateWizardDockActive && (
-        isLearnerMode ? (
+        <>
+          <BottomEdgeBlur className="learn-mobile-nav-edge-blur" />
+          {isLearnerMode ? (
           <nav className="learn-mobile-nav" aria-label="Mobile navigation">
             <Link
               to={LEARN_PATHS.PRACTICE}
@@ -1658,7 +1661,8 @@ function WorkspaceNav({
           <span>More</span>
         </button>
       </nav>
-        )
+          )}
+        </>
       )}
       <AnimatePresence>
         {!isLearnerPractice && !isLearnerMode && isSavedPopupOpen && (
@@ -2020,11 +2024,10 @@ export default function LearnWorkspace() {
     setLearnViewMode,
   ]);
 
-  const accountButtonLabel = learnSession?.profile?.display_name
-    ? (isTempViewMode
-      ? `${learnSession.profile.display_name} · Preview`
-      : `${learnSession.profile.display_name} · ${totalSavedCount} local`)
-    : `My account · ${totalSavedCount} local`;
+  const accountPrimaryName = learnSession?.profile?.display_name || 'My account';
+  const accountSecondaryMeta = learnSession?.profile?.display_name
+    ? (isTempViewMode ? 'Preview' : `${totalSavedCount} local`)
+    : `${totalSavedCount} local`;
   const brandHomePath = getDefaultHomePathForViewMode(activeViewMode);
 
   const navigationToggle = <button
@@ -2252,7 +2255,8 @@ export default function LearnWorkspace() {
               title={isTempViewMode ? `Temporarily viewing ${activeViewMode} workspace` : undefined}
             >
               <span className="learn-auth-account-dot" aria-hidden="true" />
-              {accountButtonLabel}
+              <span className="learn-auth-account-name">{accountPrimaryName}</span>
+              <span className="learn-auth-account-meta"> · {accountSecondaryMeta}</span>
             </button>
           ) : (
             <span className="learn-local-save-chip" title="Saved in this browser only until you sign in.">

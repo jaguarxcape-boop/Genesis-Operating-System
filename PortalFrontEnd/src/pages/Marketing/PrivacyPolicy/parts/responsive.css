@@ -152,6 +152,16 @@
   background: hsla(189, 94%, 43%, 0.18);
 }
 
+[data-theme='light'] .pp-download-btn {
+  background: var(--gn-accent-soft, rgba(3, 96, 148, 0.11));
+  border-color: var(--gn-accent-border, rgba(3, 96, 148, 0.34));
+  color: var(--gn-accent, #036094);
+}
+
+[data-theme='light'] .pp-download-btn:hover:not(:disabled) {
+  background: rgba(3, 96, 148, 0.18);
+}
+
 .pp-download-btn:disabled {
   cursor: not-allowed;
   opacity: 0.55;

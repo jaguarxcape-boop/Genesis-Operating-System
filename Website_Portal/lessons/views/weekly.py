@@ -29,7 +29,9 @@ from ..pedagogy import (
 from ..prompting import render_prompt
 from ..richtext import normalise_note_blocks
 from ..source_materials import (
+    apply_indicator_source_materials_to_plan,
     apply_teacher_source_material_to_plan,
+    build_indicator_material_policy_directive,
     build_indicator_source_passages,
     normalize_indicator_source_material,
     build_teacher_source_directive,
@@ -322,8 +324,9 @@ class WeeklyPlanMixin:
                         raise ValueError(f'Outline lesson {index + 1} cites an unknown source passage for {code}.')
                     if not isinstance(source_file, str) or source_file not in source_material.get('files', []):
                         raise ValueError(f'Outline lesson {index + 1} cites an unknown source file for {code}.')
-                    if not isinstance(excerpt, str) or not 20 <= len(excerpt.strip()) <= 1000:
-                        raise ValueError(f'Outline lesson {index + 1} source excerpts must contain 20 to 1,000 characters.')
+                    min_excerpt_len = 10 if source_material.get('mode') == 'teacher_provided' else 20
+                    if not isinstance(excerpt, str) or not min_excerpt_len <= len(excerpt.strip()) <= 1000:
+                        raise ValueError(f'Outline lesson {index + 1} source excerpts must contain {min_excerpt_len} to 1,000 characters.')
                     if not _source_excerpt_matches(excerpt, source_material['content']):
                         raise ValueError(f'Outline lesson {index + 1} source excerpt does not match the uploaded text for {code}.')
                     if planned_use not in {'explain', 'example', 'practice', 'assessment'}:
@@ -337,9 +340,14 @@ class WeeklyPlanMixin:
                         'planned_use': planned_use,
                         'included': included,
                     })
-                if source_material and not normalized_source_evidence and len(source_note.strip()) < 20:
+                has_extractable_source = bool(
+                    source_material
+                    and source_material.get('content')
+                    and (not source_passages_by_code or source_passages_by_code.get(code))
+                )
+                if has_extractable_source and not normalized_source_evidence and len(source_note.strip()) < 20:
                     raise ValueError(f'Outline lesson {index + 1} must explain why no uploaded source excerpt supports {matching_outcome}.')
-                if not source_material and source_note.strip():
+                if not has_extractable_source and source_note.strip():
                     source_note = ''
                 normalized_coverage.append({
                     'indicator_code': code,
@@ -709,7 +717,7 @@ class WeeklyPlanMixin:
                 clause = 'demonstrate the assigned outcome'
             source_note = (
                 'No uploaded source excerpt was automatically matched; review and select relevant passages before approving.'
-                if indicator_source_materials_by_code.get(code) else ''
+                if (indicator_source_materials_by_code.get(code) or {}).get('content') else ''
             )
             target['indicator_coverage'].append({
                 'indicator_code': code,
@@ -1663,8 +1671,9 @@ class WeeklyPlanMixin:
                         raise ValueError(f'Lesson {index + 1} cites source material not uploaded for {code}.')
                     if source_file not in source_material.get('files', []):
                         raise ValueError(f'Lesson {index + 1} cites an unknown source file for {code}.')
-                    if not 20 <= len(excerpt.strip()) <= 1000:
-                        raise ValueError(f'Lesson {index + 1} source excerpts must contain 20 to 1,000 characters.')
+                    min_excerpt_len = 10 if source_material.get('mode') == 'teacher_provided' else 20
+                    if not min_excerpt_len <= len(excerpt.strip()) <= 1000:
+                        raise ValueError(f'Lesson {index + 1} source excerpts must contain {min_excerpt_len} to 1,000 characters.')
                     if not _source_excerpt_matches(excerpt, source_material.get('content', '')):
                         raise ValueError(f'Lesson {index + 1} source excerpt does not match the uploaded text for {code}.')
                 normalized_source_evidence.append({
@@ -1682,7 +1691,13 @@ class WeeklyPlanMixin:
             source_note = coverage.get('source_note', '')
             if not isinstance(source_note, str) or len(source_note) > 500:
                 raise ValueError(f'Lesson {index + 1} source note must be text of at most 500 characters.')
-            if indicator_source_materials_by_code.get(code) and not normalized_source_evidence and len(source_note.strip()) < 20:
+            code_source = indicator_source_materials_by_code.get(code)
+            has_code_source_text = bool(
+                code_source
+                and code_source.get('content')
+                and (not source_passages_by_code or source_passages_by_code.get(code))
+            )
+            if has_code_source_text and not normalized_source_evidence and len(source_note.strip()) < 20:
                 raise ValueError(f'Lesson {index + 1} must explain why no uploaded source excerpt supports {code}.')
             normalized_coverage.append({
                 'indicator_code': code,
@@ -2140,6 +2155,7 @@ class WeeklyPlanMixin:
                             'content_standard_code': standard.code,
                             'indicator_code': item.code,
                         },
+                        poetry_context=has_poetry_source_context(item.description, item.exemplars),
                     )
                 except (AttributeError, TypeError, ValueError) as exc:
                     return validation_error_response(
@@ -2173,6 +2189,7 @@ class WeeklyPlanMixin:
                 'passages': list(source_passages_by_code.get(code, {}).values()),
             }
             for code, source_material in indicator_source_materials_by_code.items()
+            if source_passages_by_code.get(code)
         }
 
         contexts = []
@@ -2395,6 +2412,13 @@ class WeeklyPlanMixin:
         teacher_source_directive = build_teacher_source_directive(
             teacher_source_material,
         )
+        per_indicator_material_directive = build_indicator_material_policy_directive(
+            indicator_source_materials_by_code,
+        )
+        if per_indicator_material_directive:
+            teacher_source_directive = (
+                f'{teacher_source_directive}\n\n{per_indicator_material_directive}'
+            )
 
         language_variant = str(request.data.get('language_variant') or '').strip()
         normalized_language_variant = (
@@ -3599,6 +3623,7 @@ class WeeklyPlanMixin:
         })
         plan['_teacher_source_material'] = teacher_source_material
         apply_teacher_source_material_to_plan(plan, teacher_source_material)
+        apply_indicator_source_materials_to_plan(plan, indicator_source_materials_by_code)
         title = generated.get('title')
         if isinstance(title, str) and title.strip():
             plan['lesson_overview']['weekly_title'] = title.strip()[:160]

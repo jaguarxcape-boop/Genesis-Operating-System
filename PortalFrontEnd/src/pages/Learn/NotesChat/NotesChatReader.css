@@ -69,30 +69,30 @@
 }
 
 .gptn-shell.is-light {
-  --gptn-bg: #ffffff;
-  --gptn-sidebar-bg: #f9f9f9;
-  --gptn-surface: #f4f4f4;
+  --gptn-bg: #f8fafd;
+  --gptn-sidebar-bg: #edf2f8;
+  --gptn-surface: #e8eef5;
   --gptn-surface-elevated: #ffffff;
-  --gptn-hover: rgba(0, 0, 0, 0.045);
-  --gptn-active: #ececec;
-  --gptn-border: rgba(0, 0, 0, 0.08);
-  --gptn-border-strong: rgba(0, 0, 0, 0.14);
-  --gptn-text: #0d0d0d;
-  --gptn-text-secondary: #3f3f46;
-  --gptn-muted: #6e6e80;
-  --gptn-send-bg: #000000;
+  --gptn-hover: rgba(15, 23, 42, 0.05);
+  --gptn-active: #dfe7f0;
+  --gptn-border: rgba(15, 23, 42, 0.09);
+  --gptn-border-strong: rgba(15, 23, 42, 0.16);
+  --gptn-text: #0f1d30;
+  --gptn-text-secondary: #33475e;
+  --gptn-muted: #52677f;
+  --gptn-send-bg: #036094;
   --gptn-send-ink: #ffffff;
-  --gptn-send-disabled: #c5c5c5;
-  --gptn-accent-line: rgba(0, 0, 0, 0.22);
-  --gptn-success: #15803d;
-  --gptn-success-bg: rgba(21, 128, 61, 0.09);
-  --gptn-warn: #92400e;
-  --gptn-warn-bg: rgba(217, 119, 6, 0.09);
-  --gptn-danger: #b91c1c;
-  --gptn-danger-bg: rgba(185, 28, 28, 0.08);
-  --gptn-shadow: 0 8px 28px rgba(0, 0, 0, 0.12);
-  --gptn-composer-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
-  --gptn-fade: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, #ffffff 38%);
+  --gptn-send-disabled: #94a3b8;
+  --gptn-accent-line: rgba(3, 96, 148, 0.24);
+  --gptn-success: #05875e;
+  --gptn-success-bg: rgba(5, 135, 94, 0.1);
+  --gptn-warn: #b45309;
+  --gptn-warn-bg: rgba(180, 83, 9, 0.1);
+  --gptn-danger: #c82828;
+  --gptn-danger-bg: rgba(200, 40, 40, 0.09);
+  --gptn-shadow: 0 8px 28px rgba(15, 23, 42, 0.12);
+  --gptn-composer-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+  --gptn-fade: linear-gradient(180deg, rgba(248, 250, 253, 0) 0%, #f8fafd 38%);
 }
 
 .gptn-shell *,
@@ -2282,7 +2282,7 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1024px), (pointer: coarse) {
   .gptn-text-toggle-btn,
   .gptn-answer-preparing {
     min-height: 44px;
@@ -2294,9 +2294,24 @@
   }
 
   .gptn-starter-chip,
+  .gptn-timestamp-chip,
   .gptn-board-mode-btn,
-  .gptn-reply-link-btn {
-    min-height: 40px;
+  .gptn-reply-link-btn,
+  .gptn-model-trigger,
+  .gptn-mode-btn,
+  .gptn-sidebar-item,
+  .gptn-footer-action-btn,
+  .gptn-actions-trigger,
+  .gptn-composer-textarea {
+    min-height: 44px;
+  }
+
+  .gptn-scroll-down-btn,
+  .gptn-icon-btn {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
   }
 }
 

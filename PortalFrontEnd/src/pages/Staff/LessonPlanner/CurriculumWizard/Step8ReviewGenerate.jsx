@@ -6,11 +6,7 @@ import {
   Sparkles,
   Wrench,
 } from 'lucide-react';
-import { getSourceMaterialTypes } from './sourceMaterialTypes';
-import NetlifyErrorBar from '../components/NetlifyErrorBar';
 import { getScrollBehavior } from '../../../../utils/scrollUtils';
-
-const MAX_TEACHER_SOURCE_CONTENT_LENGTH = 100_000;
 
 function ReviewFieldRemediation({
   error,
@@ -113,28 +109,20 @@ export default function Step8ReviewGenerate({
   performanceIndicatorEntries = null,
   coverageOutcomes,
   coverageExemplars,
-  isIndicatorBasedLesson,
   isExemplarCoveragePlan,
   durationMinutes,
-  lessonCountMode,
-  teachingDays,
-  requestedLessonCount,
   classSize,
   teacherNotes,
   setTeacherNotes,
-  teacherSourceMaterial,
-  updateTeacherSourceMaterial,
+  indicatorSourceSummaries = [],
   studyNotesSourceChoice,
   setStudyNotesSourceChoice,
   renderStudyNotesSourceUpload,
   hasStudyNotesUploadedContent,
-  poetrySourceContext,
-  isSourceMaterialValid,
   goToStep,
   handleSubmit,
   isGenerating,
   rateLimitBlocked,
-  performanceIndicatorRateLimited,
   generationProgress,
   activeReviewError = null,
   appliedFixBanner = null,
@@ -145,17 +133,9 @@ export default function Step8ReviewGenerate({
   const containerRef = useRef(null);
   const lastScrolledErrorRef = useRef(null);
 
-  const sourceMaterialTypes = getSourceMaterialTypes(selectedSubject, {
-    poetryContext: poetrySourceContext,
-  });
-  const sourceMaterialValidationMessage =
-    poetrySourceContext && teacherSourceMaterial.mode !== 'not_required' &&
-    teacherSourceMaterial.type !== 'poem'
-      ? 'Choose Poem for a poetry lesson, or leave source material as not required.'
-      : 'Add the teacher-provided text or a description, or choose another source option.';
-
   const errorField = activeReviewError?.sourceField || null;
   const isFieldError = (field) => errorField === field;
+  const isClassDetailsOrDurationError = isFieldError('class_details') || isFieldError('teaching_time');
 
   // Scroll the highlighted review card smoothly into view whenever a new field error appears
   useEffect(() => {
@@ -163,8 +143,11 @@ export default function Step8ReviewGenerate({
     if (lastScrolledErrorRef.current === activeReviewError.requestId) return;
     lastScrolledErrorRef.current = activeReviewError.requestId;
     window.requestAnimationFrame(() => {
+      const lookupField = activeReviewError.sourceField === 'teaching_time'
+        ? 'class_details'
+        : activeReviewError.sourceField;
       const targetEl = containerRef.current?.querySelector(
-        `[data-review-error-field="${activeReviewError.sourceField}"]`,
+        `[data-review-error-field="${lookupField}"]`,
       );
       targetEl?.scrollIntoView({ behavior: getScrollBehavior(), block: 'center' });
     });
@@ -436,58 +419,15 @@ export default function Step8ReviewGenerate({
             </div>
           )}
 
-          {/* 6. Teaching Time */}
-          {!isLearnerNotes && (
-            <div
-              data-review-error-field="teaching_time"
-              className={isFieldError('teaching_time') ? 'weekly-final-review-item--error' : undefined}
-            >
-              <dt>
-                <span>Teaching time</span>
-                {isFieldError('teaching_time') && (
-                  <span className="review-field-error-badge">
-                    <AlertCircle size={12} aria-hidden="true" />
-                    Action needed
-                  </span>
-                )}
-              </dt>
-              <dd>
-                <span>{durationMinutes} minutes per lesson</span>
-                {' · '}
-                <span className="weekly-final-review-detail">
-                  {docType === 'coverage_plan'
-                    ? isIndicatorBasedLesson
-                      ? 'AI chooses 1-5 lessons based on performance-indicator workload'
-                      : `${coverageExemplars.length} lessons, one per official exemplar`
-                    : lessonCountMode === 'ai_decide'
-                      ? (teachingDays.length ? `${teachingDays.length} ${teachingDays.length === 1 ? 'lesson' : 'lessons'}` : 'AI chooses 1-5 lessons')
-                      : `${requestedLessonCount} ${Number(requestedLessonCount) === 1 ? 'lesson' : 'lessons'}`}
-                  {docType !== 'coverage_plan' && teachingDays.length ? `, ${teachingDays.join(', ')}` : ''}
-                </span>
-                {isFieldError('teaching_time') ? (
-                  <ReviewFieldRemediation
-                    error={activeReviewError}
-                    onApplySuggestedFix={onApplySuggestedFix}
-                    onRemediateReviewError={onRemediateReviewError}
-                  />
-                ) : (
-                  <button type="button" className="weekly-final-review-edit" onClick={() => goToStep(5)}>
-                    Edit teaching time
-                  </button>
-                )}
-              </dd>
-            </div>
-          )}
-
-          {/* 7. Number of Learners & Guidance */}
+          {/* 6. Class Details & Duration */}
           {!isLearnerNotes && (
             <div
               data-review-error-field="class_details"
-              className={isFieldError('class_details') ? 'weekly-final-review-item--error' : undefined}
+              className={isClassDetailsOrDurationError ? 'weekly-final-review-item--error' : undefined}
             >
               <dt>
-                <span>{activeReviewError?.focusSubfield === 'teacher_notes' && isFieldError('class_details') ? 'Class details & guidance' : 'Number of learners'}</span>
-                {isFieldError('class_details') && (
+                <span>Class details &amp; duration</span>
+                {isClassDetailsOrDurationError && (
                   <span className="review-field-error-badge">
                     <AlertCircle size={12} aria-hidden="true" />
                     Action needed
@@ -495,8 +435,14 @@ export default function Step8ReviewGenerate({
                 )}
               </dt>
               <dd>
-                {classSize}
-                {isFieldError('class_details') ? (
+                <span>{classSize} learners · {durationMinutes} minutes per lesson</span>
+                {' · '}
+                <span className="weekly-final-review-detail">
+                  {docType === 'coverage_plan' && isExemplarCoveragePlan
+                    ? `${coverageExemplars.length} lessons, one per official exemplar`
+                    : 'AI chooses 1–5 lessons based on your performance indicators'}
+                </span>
+                {isClassDetailsOrDurationError ? (
                   <ReviewFieldRemediation
                     error={activeReviewError}
                     onApplySuggestedFix={onApplySuggestedFix}
@@ -505,6 +451,52 @@ export default function Step8ReviewGenerate({
                 ) : (
                   <button type="button" className="weekly-final-review-edit" onClick={() => goToStep(6)}>
                     Edit class details
+                  </button>
+                )}
+              </dd>
+            </div>
+          )}
+
+          {/* 7. Materials & Sources (Unified per-indicator sources from Step 4) */}
+          {!isLearnerNotes && (
+            <div
+              data-review-error-field="source_material"
+              className={isFieldError('source_material') ? 'weekly-final-review-item--error' : undefined}
+            >
+              <dt>
+                <span>Materials &amp; sources</span>
+                {isFieldError('source_material') && (
+                  <span className="review-field-error-badge">
+                    <AlertCircle size={12} aria-hidden="true" />
+                    Action needed
+                  </span>
+                )}
+              </dt>
+              <dd>
+                {indicatorSourceSummaries.length > 0 ? (
+                  <ul>
+                    {indicatorSourceSummaries.map((item) => (
+                      <li key={item.code}>
+                        <strong>{item.code}:</strong> {item.summary}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <span>None — standard NaCCA curriculum</span>
+                )}
+                {isFieldError('source_material') ? (
+                  <ReviewFieldRemediation
+                    error={activeReviewError}
+                    onApplySuggestedFix={onApplySuggestedFix}
+                    onRemediateReviewError={onRemediateReviewError}
+                  />
+                ) : (
+                  <button
+                    type="button"
+                    className="weekly-final-review-edit"
+                    onClick={() => goToStep(4)}
+                  >
+                    Edit indicator sources
                   </button>
                 )}
               </dd>
@@ -647,149 +639,7 @@ export default function Step8ReviewGenerate({
             )}
           </div>
         </>
-      ) : (
-        <section
-          data-review-error-field="source_material"
-          className={`compact-field-card teacher-source-material-card${isFieldError('source_material') ? ' weekly-final-review-item--error' : ''}`}
-          aria-labelledby="teacher-source-material-title"
-        >
-        <div className="field-card-label-row">
-          <h3 id="teacher-source-material-title" className="field-card-title">
-            Source material
-          </h3>
-          {isFieldError('source_material') ? (
-            <span className="review-field-error-badge">
-              <AlertCircle size={12} aria-hidden="true" />
-              Action needed
-            </span>
-          ) : (
-            <span className="source-material-optional">Optional</span>
-          )}
-        </div>
-        <p className="selector-hint">
-          {poetrySourceContext
-            ? 'Optional, even for poetry. If you skip a source, activities will stay adaptable; GenesisOS will not suggest or invent a poem.'
-            : 'Provide a source only if you want the lesson to use a specific material. GenesisOS will not invent poems or source texts.'}
-        </p>
-        <div
-          className="source-material-mode-list"
-          role="radiogroup"
-          aria-label="Source material choice"
-        >
-          <label className={`source-material-mode${teacherSourceMaterial.mode === 'teacher_provided' ? ' is-selected' : ''}`}>
-            <input
-              type="radio"
-              name="teacher-source-mode"
-              value="teacher_provided"
-              checked={teacherSourceMaterial.mode === 'teacher_provided'}
-              onChange={() => updateTeacherSourceMaterial({
-                mode: 'teacher_provided',
-                ...(poetrySourceContext ? { type: 'poem' } : {}),
-              })}
-            />
-            <span>
-              <strong>I have material to use</strong>
-              <small>Paste its text or describe the material below.</small>
-            </span>
-          </label>
-          <label className={`source-material-mode${teacherSourceMaterial.mode === 'teacher_will_select' ? ' is-selected' : ''}`}>
-            <input
-              type="radio"
-              name="teacher-source-mode"
-              value="teacher_will_select"
-              checked={teacherSourceMaterial.mode === 'teacher_will_select'}
-              onChange={() => updateTeacherSourceMaterial({
-                mode: 'teacher_will_select',
-                ...(poetrySourceContext ? { type: 'poem' } : {}),
-              })}
-            />
-            <span>
-              <strong>I will choose the source myself</strong>
-              <small>The lesson will use adaptable, source-neutral activities.</small>
-            </span>
-          </label>
-          <label className={`source-material-mode${teacherSourceMaterial.mode === 'not_required' ? ' is-selected' : ''}`}>
-            <input
-              type="radio"
-              name="teacher-source-mode"
-              value="not_required"
-              checked={teacherSourceMaterial.mode === 'not_required'}
-              onChange={() => updateTeacherSourceMaterial({ mode: 'not_required' })}
-            />
-            <span>
-              <strong>Skip source for now</strong>
-              <small>Continue without supplying a source. The AI will not invent or recommend one.</small>
-            </span>
-          </label>
-        </div>
-        {teacherSourceMaterial.mode === 'teacher_provided' && (
-          <div className="source-material-fields">
-            <label htmlFor="teacher-source-type">Material type</label>
-            <select
-              id="teacher-source-type"
-              className="logistics-input"
-              value={teacherSourceMaterial.type}
-              aria-invalid={poetrySourceContext && teacherSourceMaterial.type !== 'poem'}
-              onChange={(event) => updateTeacherSourceMaterial({ type: event.target.value })}
-            >
-              <optgroup label={`${selectedSubject || 'General'} materials`}>
-                {sourceMaterialTypes.map((materialType) => (
-                  <option key={materialType.value} value={materialType.value}>
-                    {materialType.label}
-                  </option>
-                ))}
-              </optgroup>
-            </select>
-            <label htmlFor="teacher-source-title">Title or short description <span>(optional)</span></label>
-            <input
-              id="teacher-source-title"
-              className="logistics-input"
-              type="text"
-              maxLength={200}
-              value={teacherSourceMaterial.title}
-              onChange={(event) => updateTeacherSourceMaterial({ title: event.target.value })}
-              placeholder="For example, the title of your poem or a description of a picture"
-            />
-            <label htmlFor="teacher-source-content">
-              Text or description <span>{teacherSourceMaterial.type === 'poem' ? '(required: paste the poem)' : '(required)'}</span>
-            </label>
-            <textarea
-              id="teacher-source-content"
-              className="logistics-input"
-              rows={5}
-              maxLength={MAX_TEACHER_SOURCE_CONTENT_LENGTH}
-              value={teacherSourceMaterial.content}
-              onChange={(event) => updateTeacherSourceMaterial({ content: event.target.value })}
-              placeholder={teacherSourceMaterial.type === 'poem'
-                ? 'Paste the poem you want learners to use.'
-                : 'Paste the source text or describe the material and how learners will access it.'}
-              aria-required={teacherSourceMaterial.mode === 'teacher_provided'}
-              aria-invalid={teacherSourceMaterial.mode === 'teacher_provided' && !teacherSourceMaterial.content.trim()}
-            />
-          </div>
-        )}
-        {isFieldError('source_material') ? (
-          <ReviewFieldRemediation
-            error={activeReviewError}
-            onApplySuggestedFix={onApplySuggestedFix}
-            onRemediateReviewError={onRemediateReviewError}
-          />
-        ) : !isSourceMaterialValid && (
-          <NetlifyErrorBar
-            inline
-            error={sourceMaterialValidationMessage}
-            primaryAction={{
-              label: 'Review source material',
-              onClick: () => {
-                const card = document.querySelector('.teacher-source-material-card');
-                card?.scrollIntoView({ behavior: getScrollBehavior(), block: 'center' });
-                card?.querySelector('input, textarea, button')?.focus({ preventScroll: true });
-              },
-            }}
-          />
-        )}
-      </section>
-      )}
+      ) : null}
 
     </div>
   );

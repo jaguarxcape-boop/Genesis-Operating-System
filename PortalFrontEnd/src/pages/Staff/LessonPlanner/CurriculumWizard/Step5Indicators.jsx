@@ -148,7 +148,7 @@ export default function Step5Indicators(props) {
                 {props.hasUnassignedSourceMaterial && (
                   <div className="indicator-source-unassigned-notice" role="status">
                     Saved source material from an earlier draft is not assigned to an indicator and will not be sent to AI.
-                    Open Upload a source material for the intended indicator to attach it.
+                    Open Add source material for the intended indicator to attach it.
                   </div>
                 )}
                 {props.showMissingPerformanceIndicatorError &&
@@ -306,12 +306,12 @@ export default function Step5Indicators(props) {
                               {selected && !props.isLearnerNotes && (
                                 <div className="mobile-performance-indicators">
                                   <div className="mobile-performance-heading">
-                                    <strong>Lesson performance indicators {props.requiresPerformanceIndicators ? '(Required)' : '(Optional)'}</strong>
+                                    <strong>Performance Indicators {props.requiresPerformanceIndicators ? '(Required)' : '(Optional)'}</strong>
                                     <span>{props.docType === 'coverage_plan' && !props.isIndicatorBasedLesson
-                                      ? 'Add one shared outcome for all lessons, one per exemplar, or leave blank for AI.'
-                                      : 'Review what learners should be able to do. Draft with AI or add your own below.'}</span>
+                                      ? 'Optional: add 1 shared outcome for all lessons, 1 per exemplar, or leave blank for AI.'
+                                      : 'Add 1 to 5 performance indicators describing what learners should be able to do. Tap “Draft with AI” or type your own below, then tap “Add”.'}</span>
                                     {props.requiresPerformanceIndicators && savedPiCount === 0 && (
-                                      <span className="mobile-performance-required-hint">At least one is required before continuing.</span>
+                                      <span className="mobile-performance-required-hint">Add at least 1 performance indicator to continue.</span>
                                     )}
                                   </div>
                                   {props.renderIndicatorSourceUpload?.(indicator, activeStandard)}
@@ -600,7 +600,7 @@ export default function Step5Indicators(props) {
                               if (props.isIndicatorBasedLesson && selectedInStandard.length === 1 && props.onSaveIndicatorAndContinue) {
                                 props.onSaveIndicatorAndContinue(selectedInStandard[0].code);
                               } else {
-                                props.goToStep(props.isLearnerNotes ? 7 : 5);
+                                props.goToStep(props.isLearnerNotes ? 7 : 6);
                               }
                             }
                           }}
@@ -657,7 +657,7 @@ export default function Step5Indicators(props) {
 
             {/* Step 5 Footer */}
             <div className="wizard-step-footer step-footer-split mt-4">
-              <button type="button" className="btn-wizard-back" onClick={() => props.goToStep(props.isLearnerNotes ? 2 : 5)}>
+              <button type="button" className="btn-wizard-back" onClick={() => props.goToStep(props.isLearnerNotes ? 2 : 3)}>
                 <ArrowLeft size={16} />
                 <span>Back</span>
               </button>
@@ -665,7 +665,7 @@ export default function Step5Indicators(props) {
                 type="button"
                 className="btn-wizard-next"
                 disabled={!props.isStep5Valid}
-                onClick={() => props.goToStep(props.isLearnerNotes ? 9 : 7)}
+                onClick={() => props.goToStep(props.isLearnerNotes ? 7 : 6)}
                 aria-describedby={props.showMissingPerformanceIndicatorError &&
                   props.requiresPerformanceIndicators &&
                   props.selectedIndicatorCodes.length > 0 &&
@@ -677,7 +677,7 @@ export default function Step5Indicators(props) {
                 <span>
                   {props.requiresPerformanceIndicators && props.selectedIndicatorCodes.length > 0 && !props.hasEnteredPerformanceIndicators
                     ? 'Add performance indicators to continue'
-                    : props.isLearnerNotes ? 'Proceed' : 'Next: Teaching Time'}
+                    : props.isLearnerNotes ? 'Proceed' : 'Next: Class Details'}
                 </span>
                 <ArrowRight size={17} />
               </button>

@@ -77,7 +77,7 @@ const PLAN_PRESENTATION = {
       { role: 'Administrators', desc: 'Find information instantly' },
       { role: 'School', desc: 'One connected digital system' },
     ],
-    accentColor: '#334155',
+    accentColor: '#94a3b8',
     popular: false,
     buttonText: 'Start Free Trial',
     extras: [
@@ -217,7 +217,7 @@ export function buildPlanCards(catalog) {
       convenience: meta.convenience || [],
       popular: Boolean(meta.popular),
       buttonText: meta.buttonText || 'Book a Demo',
-      accentColor: meta.accentColor || '#334155',
+      accentColor: meta.accentColor || '#94a3b8',
     };
   });
 }

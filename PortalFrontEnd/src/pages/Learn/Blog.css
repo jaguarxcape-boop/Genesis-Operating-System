@@ -587,6 +587,12 @@
   font-size: 0.8125rem;
 }
 
+.learn-app-root.light .blog-avatar-circle {
+  background: rgba(180, 83, 9, 0.1);
+  border-color: rgba(180, 83, 9, 0.28);
+  color: #9a3412;
+}
+
 .blog-author-name {
   font-weight: 600;
   color: var(--learn-text);
@@ -594,6 +600,10 @@
 
 .blog-meta-divider {
   color: var(--learn-border);
+}
+
+.learn-app-root.light .blog-meta-divider {
+  color: var(--learn-muted);
 }
 
 .blog-meta-item,
@@ -843,6 +853,10 @@
   background: #0f172a;
 }
 
+.learn-app-root.light .blog-thead {
+  background: var(--gn-surface-recessed, #e1e8f1);
+}
+
 .blog-th {
   padding: 13px 16px;
   color: #f8fafc;
@@ -852,6 +866,11 @@
   text-transform: uppercase;
   border-bottom: 2px solid #f59e0b;
   white-space: nowrap;
+}
+
+.learn-app-root.light .blog-th {
+  color: var(--gn-text-primary, #0f1d30);
+  border-bottom: 2px solid var(--gn-accent-border, rgba(3, 96, 148, 0.34));
 }
 
 .blog-tbody tr {
@@ -877,6 +896,9 @@
 }
 
 .blog-td:first-child {
+  min-width: 118px;
+  word-break: normal;
+  overflow-wrap: normal;
   font-weight: 600;
   color: var(--learn-text);
 }
@@ -1023,6 +1045,12 @@
   font-size: 1.2rem;
   font-weight: 700;
   flex-shrink: 0;
+}
+
+.learn-app-root.light .blog-author-avatar-lg {
+  background: rgba(180, 83, 9, 0.12);
+  border-color: rgba(180, 83, 9, 0.42);
+  color: #9a3412;
 }
 
 .blog-author-details h4 {
@@ -1220,6 +1248,46 @@
 .blog-cta-btn--secondary:hover {
   background: rgba(255, 255, 255, 0.22);
   box-shadow: none;
+}
+
+.learn-app-root.light .blog-footer-cta {
+  color: var(--gn-text-primary, #0f1d30);
+}
+
+.learn-app-root.light .blog-footer-cta-eyebrow {
+  color: var(--gn-accent, #036094);
+}
+
+.learn-app-root.light .blog-footer-cta h3 {
+  color: var(--gn-text-primary, #0f1d30);
+}
+
+.learn-app-root.light .blog-footer-cta p {
+  color: var(--gn-text-secondary, #33475e);
+}
+
+.learn-app-root.light .blog-cta-btn {
+  background: var(--gn-accent-gradient);
+  color: #ffffff;
+  box-shadow: var(--gn-accent-glow);
+}
+
+.learn-app-root.light .blog-cta-btn:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 8px 20px -4px rgba(3, 96, 148, 0.4);
+}
+
+.learn-app-root.light .blog-cta-btn--secondary {
+  background: var(--gn-surface-raised, #f4f7fb);
+  color: var(--gn-text-primary, #0f1d30);
+  border: 1px solid var(--gn-glass-border-strong, rgba(15, 23, 42, 0.18));
+  box-shadow: var(--gn-neu-raised-sm);
+}
+
+.learn-app-root.light .blog-cta-btn--secondary:hover {
+  background: #ffffff;
+  border-color: var(--gn-accent-border);
+  color: var(--gn-accent, #036094);
 }
 
 /* --- 13. Responsive Adjustments --- */

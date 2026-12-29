@@ -559,34 +559,34 @@
 .curriculum-search.is-accented .curriculum-search-launch,
 .curriculum-search.is-accented .curriculum-mobile-search-trigger,
 .curriculum-sheet-container.is-accented .curriculum-search-bar {
-  border: 2px solid #d7ff3f;
-  background: linear-gradient(100deg, rgba(215, 255, 63, 0.12), rgba(56, 189, 248, 0.07));
+  border: 2px solid var(--learn-accent, #38bdf8);
+  background: linear-gradient(100deg, var(--gn-accent-soft, rgba(56, 189, 248, 0.14)), rgba(56, 189, 248, 0.05));
   color: var(--learn-text);
-  box-shadow: 0 0 0 1px rgba(215, 255, 63, 0.12), 0 8px 22px rgba(215, 255, 63, 0.08);
+  box-shadow: 0 0 0 1px var(--gn-accent-border, rgba(56, 189, 248, 0.28)), 0 8px 22px -10px rgba(3, 96, 148, 0.22);
 }
 
 .curriculum-search.is-accented .curriculum-search-launch > svg,
 .curriculum-search.is-accented .curriculum-mobile-search-trigger > svg,
-.curriculum-sheet-container.is-accented .curriculum-search-icon { color: #d7ff3f; }
+.curriculum-sheet-container.is-accented .curriculum-search-icon { color: var(--learn-accent, #38bdf8); }
 
 .curriculum-search.is-accented .curriculum-search-launch:hover,
 .curriculum-search.is-accented .curriculum-mobile-search-trigger:hover {
-  border-color: #e6ff8c;
-  background: linear-gradient(100deg, rgba(215, 255, 63, 0.18), rgba(56, 189, 248, 0.1));
+  border-color: var(--gn-accent-hover, var(--learn-accent));
+  background: linear-gradient(100deg, var(--gn-accent-soft, rgba(56, 189, 248, 0.18)), rgba(56, 189, 248, 0.08));
 }
 
 .curriculum-search.is-accented .curriculum-search-launch:focus-visible,
 .curriculum-search.is-accented .curriculum-mobile-search-trigger:focus-visible {
-  outline: 3px solid rgba(215, 255, 63, 0.58);
+  outline: 3px solid var(--gn-accent-soft, rgba(3, 96, 148, 0.28));
   outline-offset: 3px;
 }
 
 .curriculum-sheet-container.is-accented .curriculum-search-bar:focus-within {
-  border-color: #e6ff8c;
-  box-shadow: 0 0 0 3px rgba(215, 255, 63, 0.28), 0 8px 24px rgba(215, 255, 63, 0.13);
+  border-color: var(--learn-accent, #036094);
+  box-shadow: 0 0 0 3px var(--gn-accent-soft, rgba(3, 96, 148, 0.22)), 0 8px 24px -10px rgba(3, 96, 148, 0.24);
 }
 
-.curriculum-sheet-container.is-accented .curriculum-search-input::placeholder { color: #d7e69b; }
+.curriculum-sheet-container.is-accented .curriculum-search-input::placeholder { color: var(--learn-muted, #52677f); }
 
 @media (min-width: 769px) {
   .curriculum-sheet-backdrop {

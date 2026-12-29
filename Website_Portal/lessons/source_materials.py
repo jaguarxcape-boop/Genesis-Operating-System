@@ -104,7 +104,10 @@ def normalize_teacher_source_material(raw, *, poetry_context=False):
     }
 
 
-def normalize_indicator_source_material(raw, *, expected_identity):
+INDICATOR_SOURCE_MODES = {'uploaded', 'teacher_provided', 'teacher_will_select'}
+
+
+def normalize_indicator_source_material(raw, *, expected_identity, poetry_context=False):
     if not isinstance(raw, dict):
         raise ValueError('Indicator source material must be an object.')
     if not isinstance(expected_identity, dict):
@@ -135,11 +138,46 @@ def normalize_indicator_source_material(raw, *, expected_identity):
             )
         normalized_identity[field] = expected
 
-    content = raw.get('content')
-    if not isinstance(content, str):
+    raw_mode = raw.get('mode')
+    if raw_mode is None or raw_mode == '':
+        mode = 'uploaded'
+    elif isinstance(raw_mode, str) and raw_mode in INDICATOR_SOURCE_MODES:
+        mode = raw_mode
+    else:
+        raise ValueError(
+            "Indicator source mode must be 'uploaded', 'teacher_provided', or 'teacher_will_select'."
+        )
+
+    raw_type = raw.get('type')
+    if raw_type is None or raw_type == '':
+        material_type = 'poem' if (poetry_context and mode != 'uploaded') else 'other'
+    elif isinstance(raw_type, str) and raw_type in SOURCE_MATERIAL_TYPES:
+        material_type = raw_type
+    else:
+        raise ValueError('Choose a supported source material type.')
+
+    raw_title = raw.get('title', '')
+    if not isinstance(raw_title, str):
+        raise ValueError('Indicator source title must be text.')
+    title = ' '.join(raw_title.split())
+    if len(title) > MAX_SOURCE_TITLE_LENGTH:
+        raise ValueError(
+            f'Indicator source title cannot exceed {MAX_SOURCE_TITLE_LENGTH} characters.'
+        )
+
+    if poetry_context and mode in {'teacher_provided', 'teacher_will_select'} and material_type != 'poem':
+        raise ValueError(
+            'This indicator uses poetry. Select Poem as the source type, or leave '
+            'source material empty.'
+        )
+
+    raw_content = raw.get('content', '')
+    if raw_content is None:
+        raw_content = ''
+    if not isinstance(raw_content, str):
         raise ValueError('Indicator source content must be text.')
-    content = content.strip()
-    if not content:
+    content = raw_content.strip()
+    if mode != 'teacher_will_select' and not content:
         raise ValueError('Add readable source content before drafting indicators.')
     if len(content) > MAX_SOURCE_CONTENT_LENGTH:
         raise ValueError(
@@ -147,6 +185,8 @@ def normalize_indicator_source_material(raw, *, expected_identity):
         )
 
     files = raw.get('files', [])
+    if files is None:
+        files = []
     if not isinstance(files, list) or len(files) > MAX_INDICATOR_SOURCE_FILES:
         raise ValueError(
             f'Indicator source filenames must be a list of no more than {MAX_INDICATOR_SOURCE_FILES} files.'
@@ -159,19 +199,27 @@ def normalize_indicator_source_material(raw, *, expected_identity):
             )
         normalized_files.append(filename)
 
-    return {
+    result = {
         'identity': normalized_identity,
         'content': content,
         'files': normalized_files,
     }
+    if mode != 'uploaded':
+        result['mode'] = mode
+        result['type'] = material_type
+        if title:
+            result['title'] = title
+    return result
 
 
 def build_indicator_source_passages(source_material):
-    """Split extracted source into stable, filename-bound passages for AI selection."""
+    """Split extracted or pasted source into stable, label-bound passages for AI selection."""
     if not source_material:
         return []
-    content = source_material.get('content', '')
-    files = source_material.get('files', [])
+    content = (source_material.get('content') or '').strip()
+    if not content:
+        return []
+    files = list(source_material.get('files') or [])
     markers = []
     for filename in files:
         marker = f'[{filename}]'
@@ -179,10 +227,23 @@ def build_indicator_source_passages(source_material):
         if position >= 0:
             markers.append((position, filename, position + len(marker)))
     markers.sort()
+
+    min_chunk_chars = 10 if source_material.get('mode') == 'teacher_provided' else 20
+    if not markers:
+        fallback_label = (
+            files[0]
+            if files
+            else source_material.get('title') or 'Teacher-provided source'
+        )
+        segments = [(fallback_label, content)]
+    else:
+        segments = []
+        for file_index, (position, filename, start) in enumerate(markers, start=1):
+            end = markers[file_index][0] if file_index < len(markers) else len(content)
+            segments.append((filename, content[start:end].strip()))
+
     passages = []
-    for file_index, (position, filename, start) in enumerate(markers, start=1):
-        end = markers[file_index][0] if file_index < len(markers) else len(content)
-        page_text = content[start:end].strip()
+    for file_index, (filename, page_text) in enumerate(segments, start=1):
         paragraphs = [part.strip() for part in re.split(r'\n\s*\n', page_text) if part.strip()]
         passage_index = 0
         for paragraph in paragraphs:
@@ -197,7 +258,7 @@ def build_indicator_source_passages(source_material):
                     if cut < 300:
                         cut = 900
                     chunk, remaining = remaining[:cut].strip(), remaining[cut:].strip()
-                if len(chunk) >= 20:
+                if len(chunk) >= min_chunk_chars:
                     passage_index += 1
                     passages.append({
                         'source_id': f's{file_index:02d}-p{passage_index:03d}',
@@ -205,6 +266,109 @@ def build_indicator_source_passages(source_material):
                         'excerpt': chunk,
                     })
     return passages
+
+
+def build_indicator_material_policy_directive(indicator_source_materials_by_code, codes=None):
+    """Build per-indicator material policy instructions for teacher_provided / teacher_will_select sources."""
+    if not isinstance(indicator_source_materials_by_code, dict):
+        return ''
+    target_codes = list(codes) if codes is not None else list(indicator_source_materials_by_code.keys())
+    rules = []
+    for code in target_codes:
+        source = indicator_source_materials_by_code.get(code)
+        if not isinstance(source, dict):
+            continue
+        mode = source.get('mode')
+        if mode not in {'teacher_provided', 'teacher_will_select'}:
+            continue
+        material_type = source.get('type') or 'other'
+        type_label = SOURCE_MATERIAL_TYPE_LABELS.get(material_type, material_type)
+        title = (source.get('title') or '').strip()
+        if mode == 'teacher_provided':
+            label = f'{type_label}: {title}' if title else type_label
+            rules.append(
+                f'- Indicator {code} (teacher-provided {label}): Use only the teacher-provided '
+                'material supplied for this indicator for any source-dependent reading, quotation, '
+                'or activity. Do not recommend, invent, or substitute another poem, story, passage, '
+                'or source. Do not reproduce the full source text in the plan. Include '
+                f'"Teacher-provided {label}" in the teaching and learning materials list for '
+                'lessons covering this indicator.'
+            )
+        elif mode == 'teacher_will_select':
+            rules.append(
+                f'- Indicator {code} (teacher will select {type_label}): The teacher will choose '
+                f'or provide the {type_label} before teaching. Do not recommend or invent a poem, '
+                'title, quotation, story, passage, song, or other source. Keep tasks and questions '
+                'for this indicator adaptable to the teacher-selected material, referring to it '
+                'only as the teacher-selected source. Include '
+                f'"Teacher-selected {type_label} (teacher to provide before class)" in the '
+                'teaching and learning materials list for lessons covering this indicator.'
+            )
+    if not rules:
+        return ''
+    return (
+        'PER-INDICATOR TEACHER SOURCE-MATERIAL POLICY (must be followed strictly per indicator):\n'
+        + '\n'.join(rules)
+    )
+
+
+def apply_indicator_source_materials_to_plan(plan, indicator_source_materials_by_code):
+    """Stamp per-indicator teacher material requirements into matching lessons' TLMs and overview."""
+    if not isinstance(plan, dict) or not isinstance(indicator_source_materials_by_code, dict):
+        return plan
+
+    labels_by_code = {}
+    for code, source in indicator_source_materials_by_code.items():
+        if not isinstance(source, dict):
+            continue
+        mode = source.get('mode')
+        if mode not in {'teacher_provided', 'teacher_will_select'}:
+            continue
+        material_type = source.get('type') or 'other'
+        type_label = SOURCE_MATERIAL_TYPE_LABELS.get(material_type, material_type)
+        title = (source.get('title') or '').strip()
+        if mode == 'teacher_provided':
+            label = f'Teacher-provided {type_label}: {title}' if title else f'Teacher-provided {type_label}'
+        else:
+            label = f'Teacher-selected {type_label} (teacher to provide before class)'
+        labels_by_code[code] = label
+
+    if not labels_by_code:
+        return plan
+
+    overview = plan.get('lesson_overview')
+    if isinstance(overview, dict):
+        overview_materials = overview.get('teaching_learning_materials')
+        if not isinstance(overview_materials, list):
+            overview_materials = []
+        for label in labels_by_code.values():
+            if label not in overview_materials:
+                overview_materials.append(label)
+        overview['teaching_learning_materials'] = overview_materials
+
+    for collection_name in ('teaching_days', 'exemplar_lessons'):
+        lessons = plan.get(collection_name)
+        if not isinstance(lessons, list):
+            continue
+        for lesson in lessons:
+            if not isinstance(lesson, dict):
+                continue
+            lesson_codes = set(lesson.get('indicator_codes') or [])
+            matched_labels = [
+                label for code, label in labels_by_code.items()
+                if not lesson_codes or code in lesson_codes
+            ]
+            if not matched_labels:
+                continue
+            materials = lesson.get('teaching_learning_materials')
+            if not isinstance(materials, list):
+                materials = []
+            for label in matched_labels:
+                if label not in materials:
+                    materials.append(label)
+            lesson['teaching_learning_materials'] = materials
+
+    return plan
 
 
 def build_indicator_source_context(source_material):

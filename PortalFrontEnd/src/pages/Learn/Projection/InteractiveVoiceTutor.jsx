@@ -1320,7 +1320,7 @@ export default function InteractiveVoiceTutor({
       <section className="projection-voice-consent" aria-labelledby="projection-voice-consent-title">
         <div className="projection-voice-consent-copy"><span className="projection-voice-consent-icon" aria-hidden="true"><Mic size={19} /></span><div>
           <strong id="projection-voice-consent-title">Allow microphone access?</strong>
-          <p>Your recording can be up to 20 seconds. You can stop early, play it back, or delete it. It stays in this browser until you submit it. After Submit, the audio is sent to OpenRouter for transcription; Genesis Learn does not store the audio. AI usage charges may apply.</p>
+          <p>Your recording can be up to 20 seconds. You can stop early, play it back, or delete it. It stays in this browser until you submit it. After Submit, the audio is sent to OpenRouter for transcription; GenesisOs AI Coach does not store the audio. AI usage charges may apply.</p>
           {permissionError && <p className="projection-voice-consent-error" role="alert">{permissionError}</p>}
         </div></div>
         <div className="projection-voice-consent-actions">
@@ -1437,7 +1437,7 @@ export default function InteractiveVoiceTutor({
       <button type="button" onClick={() => { dispatch({ type: 'CLEAR_ANSWER', sessionId: sessionIdRef.current }); requestRecording(); }}>Retry</button>
     </div>}
     {conversationExpanded && <div id="projection-voice-conversation-panel" className="projection-voice-conversation" role="region" aria-label="Voice tutor conversation">
-      <p className="projection-voice-privacy">Your recording stays in this browser until you submit it. Submitted audio is sent to OpenRouter for transcription; Genesis Learn does not store the audio. The transcript text is sent to the tutor. AI usage charges may apply.</p>
+      <p className="projection-voice-privacy">Your recording stays in this browser until you submit it. Submitted audio is sent to OpenRouter for transcription; GenesisOs AI Coach does not store the audio. The transcript text is sent to the tutor. AI usage charges may apply.</p>
       {messages.length > 0 && <ol className="projection-voice-transcript" aria-label="Recent voice conversation">{messages.slice(-4).map((message, index) => <li key={`${message.role}-${index}`} className={`is-${message.role}`}><span>{message.role === 'user' ? 'You' : 'Tutor'}</span><p>{message.content}</p></li>)}</ol>}
       <form className="projection-voice-text-form" onSubmit={submitTypedMessage}>
         <label className="projection-voice-sr-only" htmlFor="projection-voice-message">Ask the tutor about this question</label>
