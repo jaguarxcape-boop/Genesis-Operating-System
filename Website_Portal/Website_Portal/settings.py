@@ -10,9 +10,11 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
+import ipaddress
 import os
 import sys
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 from corsheaders.defaults import default_headers
 
 from django.core.exceptions import ImproperlyConfigured
@@ -296,15 +298,92 @@ WSGI_APPLICATION = "Website_Portal.wsgi.application"
 
 # Database configuration
 # Priority: DATABASE_URL (Render/Neon) > SQLite (Local)
+_PRIVATE_DB_HOST_SUFFIXES = (".internal", ".local", ".svc", ".svc.cluster.local")
+_PRIVATE_DB_HOSTS = {"localhost", "127.0.0.1", "::1"}
+
+
+def _env_optional_bool(name):
+    raw_value = os.environ.get(name)
+    if raw_value is None or not raw_value.strip():
+        return None
+    return raw_value.strip().lower() in {"1", "true", "yes", "on"}
+
+
+def _is_private_db_host(hostname):
+    host = (hostname or "").strip().lower().rstrip(".")
+    if not host:
+        return False
+    if host in _PRIVATE_DB_HOSTS or host.endswith(_PRIVATE_DB_HOST_SUFFIXES):
+        return True
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    return ip.is_private or ip.is_loopback or ip.is_link_local
+
+
+def _should_require_db_ssl(url, ssl_require_env=None, default=True):
+    """
+    Determine whether dj_database_url should force ``sslmode=require``.
+
+    Precedence:
+    1. Non-TLS file schemes (sqlite/spatialite) -> False.
+    2. Explicit ``sslmode`` query parameter in ``url`` -> False so dj_database_url
+       preserves the URL's ``sslmode`` instead of overwriting it with ``require``.
+    3. Explicit boolean env override (``ssl_require_env``).
+    4. Private/internal hostnames or IPs (e.g., ``*.db.internal``, ``10.x.x.x``,
+       ``localhost``) -> False so libpq negotiates SSL via ``prefer`` and still
+       connects when an internal Postgres instance does not support SSL.
+    5. Otherwise fall back to ``default`` (``True`` for external/public hosts).
+    """
+    split_url = urlsplit(url.strip())
+    if split_url.scheme.lower() in {"sqlite", "spatialite"}:
+        return False
+
+    query_params = parse_qs(split_url.query)
+    if "sslmode" in query_params:
+        return False
+
+    if ssl_require_env:
+        override = _env_optional_bool(ssl_require_env)
+        if override is not None:
+            return override
+
+    if _is_private_db_host(split_url.hostname):
+        return False
+
+    return default
+
+
+def _database_config_from_url(
+    url,
+    *,
+    conn_max_age=60,
+    conn_health_checks=True,
+    ssl_require_env=None,
+    default_ssl_require=True,
+):
+    return dj_database_url.parse(
+        url,
+        conn_max_age=conn_max_age,
+        conn_health_checks=conn_health_checks,
+        ssl_require=_should_require_db_ssl(
+            url,
+            ssl_require_env=ssl_require_env,
+            default=default_ssl_require,
+        ),
+    )
+
+
 DATABASE_URL = os.environ.get("DATABASE_URL")
 
 if DATABASE_URL:
     DATABASES = {
-        "default": dj_database_url.config(
-            default=DATABASE_URL,
+        "default": _database_config_from_url(
+            DATABASE_URL,
             conn_max_age=60,
             conn_health_checks=True,
-            ssl_require=True,
+            ssl_require_env="DATABASE_SSL_REQUIRE",
         )
     }
 else:
@@ -320,11 +399,11 @@ LOG_DATABASE_URL = os.environ.get("LOG_DATABASE_URL")
 LEARN_DATABASE_URL = os.environ.get("LEARN_DATABASE_URL")
 DATABASE_ROUTERS = []
 if LEARN_DATABASE_URL:
-    DATABASES["learn"] = dj_database_url.config(
-        env="LEARN_DATABASE_URL",
+    DATABASES["learn"] = _database_config_from_url(
+        LEARN_DATABASE_URL,
         conn_max_age=600,
         conn_health_checks=True,
-        ssl_require=True,
+        ssl_require_env="LEARN_DATABASE_SSL_REQUIRE",
     )
 else:
     if not DEBUG:
@@ -340,7 +419,10 @@ if LOG_DATABASE_URL:
         default=LOG_DATABASE_URL,
         conn_max_age=600,
         conn_health_checks=True,
-        ssl_require=True,
+        ssl_require=_should_require_db_ssl(
+            DATABASE_URL or LOG_DATABASE_URL,
+            ssl_require_env="LOG_DATABASE_SSL_REQUIRE",
+        ),
     )
     DATABASE_ROUTERS.append('accounts.routers.AuditLogRouter')
 else:
