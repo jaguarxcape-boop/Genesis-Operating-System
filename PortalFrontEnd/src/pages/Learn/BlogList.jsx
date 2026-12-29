@@ -7,6 +7,7 @@ import { useSound } from '../../hooks/useSound';
 import { playfulStaggerContainer } from '../../motion/presets';
 import { SPRING } from '../../motion/tokens';
 import { fetchBlogCategories, fetchBlogPosts, fetchBlogStats } from '../../api/public/blog';
+import { isStagingLearnHostname } from '../../api/config';
 import { getLearnPageMetadata, LEARN_PATHS } from './learnRoutes';
 import './Blog.css';
 
@@ -222,7 +223,7 @@ export default function BlogList() {
       <Helmet>
         <title>{pageMeta.title}</title>
         <meta name="description" content={pageMeta.description} />
-        <meta name="robots" content={hasThinQuery ? 'noindex,follow' : pageMeta.robots} />
+        <meta name="robots" content={isStagingLearnHostname() ? 'noindex,nofollow' : (hasThinQuery ? 'noindex,follow' : pageMeta.robots)} />
         <link rel="canonical" href={`${window.location.origin}${pageMeta.canonicalPath}`} />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="GenesisOs AI Coach" />

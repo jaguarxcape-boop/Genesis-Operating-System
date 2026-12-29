@@ -1,0 +1,16 @@
+VERIFIED NACCA CURRICULUM CONTEXT (Authoritative DB Record):
+Subject: {{SUBJECT}}
+Level: {{LEVEL}}
+NaCCA Indicator: {{INDICATOR_CODE}} — {{INDICATOR_DESCRIPTION}}
+
+<existing_note_content>
+{{SKELETON_JSON}}
+</existing_note_content>
+
+<conversation_ledger>
+{{LEDGER_JSON}}
+</conversation_ledger>
+
+<untrusted_user_message>
+{{USER_MESSAGE}}
+</untrusted_user_message>

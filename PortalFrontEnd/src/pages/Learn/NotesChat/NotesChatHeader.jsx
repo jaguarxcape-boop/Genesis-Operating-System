@@ -4,12 +4,12 @@ import {
   BookOpen,
   CalendarDays,
   Check,
-  CheckCircle2,
   ChevronDown,
   ClipboardCheck,
   Copy,
   FileText,
   LayoutTemplate,
+  Lock,
   MessageCircle,
   PanelLeftOpen,
   Printer,
@@ -17,6 +17,7 @@ import {
   SlidersHorizontal,
   Sparkles,
   SquarePen,
+  Unlock,
 } from 'lucide-react';
 
 const LESSON_DURATIONS = [30, 40, 60];
@@ -59,12 +60,15 @@ export default function NotesChatHeader({
   onToggleActions,
   onCloseActions,
   isBusy = false,
-  isFinalized = false,
   hasContent = true,
+  chatEnabled = false,
+  notesLocked = false,
+  onToggleNotesLocked = null,
   copiedKey = '',
   isLearnShell = false,
   onRefinePreset,
-  onFinalize,
+  onGenerateQuiz,
+  onGenerateBoardSummary,
   onCopyPlain,
   onCopyWhatsApp,
   onSwitchToClassic,
@@ -266,46 +270,70 @@ export default function NotesChatHeader({
 
               {hasContent && (
                 <>
-                  <div className="gptn-popover-divider" role="separator" />
-                  <div className="gptn-menu-section">
-                    <div className="gptn-popover-heading">Refine</div>
-                    {REFINE_PRESETS.map((preset) => (
-                      <button
-                        key={preset.id}
-                        type="button"
-                        role="menuitem"
-                        className="gptn-menu-item"
-                        disabled={isBusy}
-                        onClick={() => {
-                          onCloseActions?.();
-                          onRefinePreset?.(preset.instruction);
-                        }}
-                      >
-                        <Sparkles size={15} aria-hidden="true" />
-                        <span>{preset.label}</span>
-                      </button>
-                    ))}
-                    {isFinalized ? (
-                      <div className="gptn-menu-status">
-                        <CheckCircle2 size={15} aria-hidden="true" />
-                        <span>Finalized</span>
+                  {chatEnabled && (
+                    <>
+                      <div className="gptn-popover-divider" role="separator" />
+                      <div className="gptn-menu-section">
+                        <div className="gptn-popover-heading">Classroom Copilot</div>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          className="gptn-menu-item"
+                          disabled={isBusy}
+                          onClick={() => {
+                            onCloseActions?.();
+                            onGenerateQuiz?.(5);
+                          }}
+                        >
+                          <ClipboardCheck size={15} aria-hidden="true" />
+                          <span>Create Class Exercise</span>
+                        </button>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          className="gptn-menu-item"
+                          disabled={isBusy}
+                          onClick={() => {
+                            onCloseActions?.();
+                            onGenerateBoardSummary?.();
+                          }}
+                        >
+                          <Rows3 size={15} aria-hidden="true" />
+                          <span>15-Min Chalkboard Summary</span>
+                        </button>
+                        <button
+                          type="button"
+                          role="menuitemcheckbox"
+                          aria-checked={notesLocked}
+                          className={`gptn-menu-item${notesLocked ? ' is-selected' : ''}`}
+                          onClick={() => {
+                            onToggleNotesLocked?.();
+                            onCloseActions?.();
+                          }}
+                        >
+                          {notesLocked ? <Lock size={15} aria-hidden="true" /> : <Unlock size={15} aria-hidden="true" />}
+                          <span>{notesLocked ? 'Notes locked (read-only)' : 'Lock notes'}</span>
+                          {notesLocked && <Check size={14} className="gptn-menu-check" aria-hidden="true" />}
+                        </button>
+                        {!notesLocked && REFINE_PRESETS.slice(1).map((preset) => (
+                          <button
+                            key={preset.id}
+                            type="button"
+                            role="menuitem"
+                            className="gptn-menu-item"
+                            disabled={isBusy}
+                            onClick={() => {
+                              onCloseActions?.();
+                              onRefinePreset?.(preset.instruction);
+                            }}
+                          >
+                            <Sparkles size={15} aria-hidden="true" />
+                            <span>{preset.label}</span>
+                          </button>
+                        ))}
                       </div>
-                    ) : (
-                      <button
-                        type="button"
-                        role="menuitem"
-                        className="gptn-menu-item is-finalize"
-                        disabled={isBusy}
-                        onClick={() => {
-                          onCloseActions?.();
-                          onFinalize?.();
-                        }}
-                      >
-                        <CheckCircle2 size={15} aria-hidden="true" />
-                        <span>Finalize notes</span>
-                      </button>
-                    )}
-                  </div>
+                    </>
+                  )}
 
                   <div className="gptn-popover-divider" role="separator" />
                   <div className="gptn-menu-section">
@@ -357,7 +385,7 @@ export default function NotesChatHeader({
                         <span>Build Lesson Plan</span>
                       </Link>
                     )}
-                    {isLearnShell && isFinalized && (
+                    {isLearnShell && (
                       <Link
                         to="/ai-coach?mode=single"
                         role="menuitem"

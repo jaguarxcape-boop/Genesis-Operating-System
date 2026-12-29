@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { ArrowRight, CheckCircle2, LoaderCircle } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { fetchCurriculumIndicator } from '../../../api/public/lessons';
+import { isStagingNoIndexHostname } from '../../../api/config';
 import { Button } from '../../../components/ui/Button';
 import { Badge } from '../../../components/ui/Badge';
 import { Card, CardContent } from '../../../components/ui/Card';
@@ -53,7 +54,7 @@ export default function IndicatorLessonPlan() {
           }`}
         />
         <link rel="canonical" href={canonical} />
-        <meta name="robots" content="index,follow,max-image-preview:large" />
+        <meta name="robots" content={isStagingNoIndexHostname() ? 'noindex,nofollow' : 'index,follow,max-image-preview:large'} />
         <meta property="og:type" content="article" />
         <meta property="og:url" content={canonical} />
         <meta property="og:title" content={title} />

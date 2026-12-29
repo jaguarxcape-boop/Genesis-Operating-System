@@ -1,0 +1,153 @@
+[
+  {
+    "id": "science_standard",
+    "fallback_topic": "The Solar System",
+    "raw_stream": "Sure! Here are your study notes.\n<!-- block:topic -->\nThe Solar System\n\n<!-- block:overview -->\nThe Solar System is the family of the Sun and all objects that move around it.\nIn Ghana, we see the Sun rise every morning and the Moon shine at night.\n\n<!-- block:concept title=\"The Sun: Our Central Star\" -->\n- The Sun is a massive, glowing sphere of hot gases at the centre of the Solar System.\n- Its gravity holds all eight planets in curved paths called orbits.\n\n<!-- block:concept title=\"Compare Planet Groups\" -->\n| Planet | Type |\n| --- | --- |\n| Earth | Rocky |\n| Jupiter | Gas giant |\n\n<!-- block:misconceptions -->\n- Wrong: The Moon produces its own light. | Right: The Moon reflects sunlight toward Earth.\n- Wrong: The Sun orbits the Earth daily. | Right: The Earth spins on its axis once every 24 hours.\n\n<!-- block:example -->\nQuestion: A farmer in Tamale dries maize in the sun. Explain which object supplies the heat energy.\nSteps:\n1. Identify the Sun as the central star emitting heat and light.\n2. Explain that radiant energy travels through space to warm Earth.\nAnswer: The Sun supplies radiant heat energy that evaporates moisture from the maize.\n\n<!-- block:activity -->\nArrange eight stones away from a larger stone representing the Sun and identify Earth.\n\n<!-- block:keywords -->\n- Solar System: The Sun and every planet, moon, and object that orbits it.\n- Orbit: The curved path an object follows around a star or planet.\n\n<!-- block:summary -->\nThe Solar System centres on the Sun, held together by gravity with eight orbiting planets.\n",
+    "expected": {
+      "topic": "The Solar System",
+      "introduction": "The Solar System is the family of the Sun and all objects that move around it.\nIn Ghana, we see the Sun rise every morning and the Moon shine at night.",
+      "sections": [
+        {
+          "heading": "The Sun: Our Central Star",
+          "points": [
+            "The Sun is a massive, glowing sphere of hot gases at the centre of the Solar System.",
+            "Its gravity holds all eight planets in curved paths called orbits."
+          ]
+        },
+        {
+          "heading": "Compare Planet Groups",
+          "points": [
+            "| Planet | Type |",
+            "| --- | --- |",
+            "| Earth | Rocky |",
+            "| Jupiter | Gas giant |"
+          ]
+        },
+        {
+          "heading": "Common Misconceptions",
+          "points": [
+            "Wrong: The Moon produces its own light. | Right: The Moon reflects sunlight toward Earth.",
+            "Wrong: The Sun orbits the Earth daily. | Right: The Earth spins on its axis once every 24 hours."
+          ]
+        }
+      ],
+      "examples": [
+        "A farmer in Tamale dries maize in the sun. Explain which object supplies the heat energy.\nStep 1: Identify the Sun as the central star emitting heat and light.\nStep 2: Explain that radiant energy travels through space to warm Earth.\nAnswer: The Sun supplies radiant heat energy that evaporates moisture from the maize."
+      ],
+      "activity": "Arrange eight stones away from a larger stone representing the Sun and identify Earth.",
+      "key_words": [
+        {
+          "term": "Solar System",
+          "meaning": "The Sun and every planet, moon, and object that orbits it."
+        },
+        {
+          "term": "Orbit",
+          "meaning": "The curved path an object follows around a star or planet."
+        }
+      ],
+      "summary": "The Solar System centres on the Sun, held together by gravity with eight orbiting planets.",
+      "review_questions": []
+    }
+  },
+  {
+    "id": "math_inequalities_latex",
+    "fallback_topic": "Linear Inequalities",
+    "raw_stream": "<!-- block:topic -->\nLinear Inequalities\n\n<!-- block:overview -->\nAn inequality compares two expressions using symbols such as $x < 5$ or $2 < 3 < 5$.\n\n<!-- block:concept title=\"Solving Basic Inequalities\" -->\n- Use <b>inverse operations</b> just like linear equations.\n- Keep the formula $$\\frac{a}{b}$$ simplified when dividing both sides.\n- Remember that $x < 5$ excludes $5$ itself.\n\n<!-- block:example -->\nQuestion: Solve $x + 2 < 5$ for $x$.\nSteps:\n1. Subtract $2$ from both sides.\n2. Simplify to get $x < 3$.\nAnswer: $x < 3$\n\n<!-- block:activity -->\nWrite three numbers that satisfy $2 < y < 7$ on your slate.\n\n<!-- block:keywords -->\n- Inequality: A mathematical statement comparing two values that may not be equal.\n\n<!-- block:summary -->\nInequalities show ranges of valid solutions such as $x < 5$.\n",
+    "expected": {
+      "topic": "Linear Inequalities",
+      "introduction": "An inequality compares two expressions using symbols such as $x < 5$ or $2 < 3 < 5$.",
+      "sections": [
+        {
+          "heading": "Solving Basic Inequalities",
+          "points": [
+            "Use <b>inverse operations</b> just like linear equations.",
+            "Keep the formula $$\\frac{a}{b}$$ simplified when dividing both sides.",
+            "Remember that $x < 5$ excludes $5$ itself."
+          ]
+        }
+      ],
+      "examples": [
+        "Solve $x + 2 < 5$ for $x$.\nStep 1: Subtract $2$ from both sides.\nStep 2: Simplify to get $x < 3$.\nAnswer: $x < 3$"
+      ],
+      "activity": "Write three numbers that satisfy $2 < y < 7$ on your slate.",
+      "key_words": [
+        {
+          "term": "Inequality",
+          "meaning": "A mathematical statement comparing two values that may not be equal."
+        }
+      ],
+      "summary": "Inequalities show ranges of valid solutions such as $x < 5$.",
+      "review_questions": []
+    }
+  },
+  {
+    "id": "ghanaian_language_l1",
+    "fallback_topic": "Nkyekyɛmu ne Nkitahodi",
+    "raw_stream": "<!-- block:topic -->\nAsante Twi Nkyekyɛmu\n\n<!-- block:overview -->\nNkyekyɛmu boa adesuafo ma wɔte kasa nhyehyɛe ase yiye.\n\n<!-- block:concept title=\"Nsɛmfua a Ɛho Hia\" -->\n- Nkyekyɛmu yɛ kasamu a ɛwɔ ntease pɔtee.\n- Ɛfa ɔkasafo ne ne tiefo ho.\n\n<!-- block:activity -->\nKa kasamu abien fa wo fie ho wɔ Asante Twi mu.\n\n<!-- block:keywords -->\n- Kasamu (L1: Asante Twi): Sentence expressing a complete thought.\n- Ɔkasafo: Speaker in a conversation (L1: Asante Twi).\n\n<!-- block:summary -->\nAsante Twi kasa nhyehyɛe boa nkitahodi pa wɔ dan mu ne fie.\n",
+    "expected": {
+      "topic": "Asante Twi Nkyekyɛmu",
+      "introduction": "Nkyekyɛmu boa adesuafo ma wɔte kasa nhyehyɛe ase yiye.",
+      "sections": [
+        {
+          "heading": "Nsɛmfua a Ɛho Hia",
+          "points": [
+            "Nkyekyɛmu yɛ kasamu a ɛwɔ ntease pɔtee.",
+            "Ɛfa ɔkasafo ne ne tiefo ho."
+          ]
+        }
+      ],
+      "examples": [],
+      "activity": "Ka kasamu abien fa wo fie ho wɔ Asante Twi mu.",
+      "key_words": [
+        {
+          "term": "Kasamu",
+          "meaning": "Sentence expressing a complete thought.",
+          "l1": "Asante Twi"
+        },
+        {
+          "term": "Ɔkasafo",
+          "meaning": "Speaker in a conversation",
+          "l1": "Asante Twi"
+        }
+      ],
+      "summary": "Asante Twi kasa nhyehyɛe boa nkitahodi pa wɔ dan mu ne fie.",
+      "review_questions": []
+    }
+  },
+  {
+    "id": "fallback_markdown_headings",
+    "fallback_topic": "States of Matter",
+    "raw_stream": "## Overview\nMatter exists mainly as solids, liquids, and gases.\n\n## Core Ideas\n- Solids keep a fixed shape.\n- Liquids take the shape of their container.\n\n## Common Misconceptions\n- Wrong: Gases have no mass. | Right: Gases have mass and occupy space.\n\n## Worked Examples\nQuestion: What happens when ice melts?\nSteps:\n1. Heat breaks rigid bonds in ice.\n2. Water turns from solid to liquid.\nAnswer: Ice changes into liquid water.\n\n## Activity\nObserve an ice cube melting on a saucer.\n\n## Key Words\n- Solid: Matter with a fixed shape and volume.\n\n## Summary\nMatter changes state when heat energy is added or removed.\n",
+    "expected": {
+      "topic": "States of Matter",
+      "introduction": "Matter exists mainly as solids, liquids, and gases.",
+      "sections": [
+        {
+          "heading": "Core Ideas",
+          "points": [
+            "Solids keep a fixed shape.",
+            "Liquids take the shape of their container."
+          ]
+        },
+        {
+          "heading": "Common Misconceptions",
+          "points": [
+            "Wrong: Gases have no mass. | Right: Gases have mass and occupy space."
+          ]
+        }
+      ],
+      "examples": [
+        "What happens when ice melts?\nStep 1: Heat breaks rigid bonds in ice.\nStep 2: Water turns from solid to liquid.\nAnswer: Ice changes into liquid water."
+      ],
+      "activity": "Observe an ice cube melting on a saucer.",
+      "key_words": [
+        {
+          "term": "Solid",
+          "meaning": "Matter with a fixed shape and volume."
+        }
+      ],
+      "summary": "Matter changes state when heat energy is added or removed.",
+      "review_questions": []
+    }
+  }
+]

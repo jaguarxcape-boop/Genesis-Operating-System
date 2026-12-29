@@ -4,8 +4,6 @@ import {
   ArrowUp,
   Check,
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   ChevronUp,
   ClipboardCheck,
   Copy,
@@ -13,14 +11,20 @@ import {
   EyeOff,
   LoaderCircle,
   MoreHorizontal,
+  Plus,
   RefreshCw,
+  Rows3,
+  ShieldCheck,
   SlidersHorizontal,
   Sparkles,
+  Undo2,
   Volume2,
   VolumeX,
+  X,
 } from 'lucide-react';
-import NoteText from '../NotesStudio/reader/NoteText';
 import SelfCheckCard from '../NotesStudio/reader/blocks/SelfCheckCard';
+import StreamingNoteText from './StreamingNoteText';
+import NotesThinkingBlock from './NotesThinkingBlock';
 
 const SECTION_MENU_ACTIONS = [
   {
@@ -40,7 +44,16 @@ const SECTION_MENU_ACTIONS = [
   },
 ];
 
-function FlatWorkedExample({ example, heading, timeRange, compact = false, defaultOpen = false }) {
+function FlatWorkedExample({
+  example,
+  heading,
+  timeRange,
+  compact = false,
+  defaultOpen = false,
+  fieldPrefix = '',
+  activeFieldId = '',
+  isStreaming = false,
+}) {
   const [expanded, setExpanded] = useState(!compact);
   const [showAnswer, setShowAnswer] = useState(defaultOpen);
   const [prevCompact, setPrevCompact] = useState(compact);
@@ -53,12 +66,21 @@ function FlatWorkedExample({ example, heading, timeRange, compact = false, defau
   const hasSteps = Array.isArray(example?.steps) && example.steps.length > 0;
   const hasAnswer = Boolean(example?.answer);
   const question = example?.question || (!hasSteps && !hasAnswer ? example?.raw : '');
+  const headFieldId = fieldPrefix.startsWith('sec-') ? `${fieldPrefix}-head` : '';
+  const questionFieldId = fieldPrefix ? `${fieldPrefix}-q` : '';
 
   return (
     <div className="gptn-callout gptn-example-block">
       <div className="gptn-section-head">
         <div className="gptn-section-title-line">
-          <h3 className="gptn-subheading"><NoteText value={heading} /></h3>
+          <h3 className="gptn-subheading">
+            <StreamingNoteText
+              value={heading}
+              fieldId={headFieldId}
+              activeFieldId={activeFieldId}
+              isStreaming={isStreaming}
+            />
+          </h3>
           {timeRange && <span className="gptn-time-inline">{timeRange}</span>}
         </div>
         {compact && (
@@ -77,16 +99,38 @@ function FlatWorkedExample({ example, heading, timeRange, compact = false, defau
       {expanded ? (
         <>
           {question && (
-            <p className="gptn-example-question"><NoteText value={question} /></p>
+            <p className="gptn-example-question">
+              <StreamingNoteText
+                value={question}
+                fieldId={questionFieldId}
+                activeFieldId={activeFieldId}
+                isStreaming={isStreaming}
+              />
+            </p>
           )}
           {hasSteps && (
             <ol className="gptn-ordered-list">
               {example.steps.map((step, idx) => (
-                <li key={idx}><NoteText value={step} /></li>
+                <li key={idx}>
+                  <StreamingNoteText
+                    value={step}
+                    fieldId={fieldPrefix ? `${fieldPrefix}-s-${idx}` : ''}
+                    activeFieldId={activeFieldId}
+                    isStreaming={isStreaming}
+                  />
+                </li>
               ))}
             </ol>
           )}
-          {hasAnswer && (
+          {example?.answerStreaming && isStreaming && (
+            <div className="gptn-example-answer-wrap">
+              <span className="gptn-answer-preparing" aria-live="polite">
+                <EyeOff size={14} aria-hidden="true" />
+                <span>Preparing answer…</span>
+              </span>
+            </div>
+          )}
+          {hasAnswer && !isStreaming && (
             <div className="gptn-example-answer-wrap">
               <button
                 type="button"
@@ -100,7 +144,7 @@ function FlatWorkedExample({ example, heading, timeRange, compact = false, defau
               {showAnswer && (
                 <p className="gptn-example-answer">
                   <strong>Answer: </strong>
-                  <NoteText value={example.answer} />
+                  <StreamingNoteText value={example.answer} />
                 </p>
               )}
             </div>
@@ -118,7 +162,11 @@ function FlatNoteSection({
   sectionIdx,
   timeRange = '',
   compact = false,
+  chatEnabled = false,
+  isHighlighted = false,
   isRefining = false,
+  isStreaming = false,
+  activeFieldId = '',
   speechSupported = false,
   isSpeakingThis = false,
   onToggleSpeak,
@@ -180,12 +228,19 @@ function FlatNoteSection({
   return (
     <section
       id={section.id}
-      className={`gptn-section${menuOpen ? ' has-menu-open' : ''}`}
+      className={`gptn-section${menuOpen ? ' has-menu-open' : ''}${isHighlighted ? ' is-just-updated' : ''}`}
       tabIndex={-1}
     >
       <div className="gptn-section-head">
         <div className="gptn-section-title-line">
-          <h2 className="gptn-heading"><NoteText value={section.heading} /></h2>
+          <h2 className="gptn-heading">
+            <StreamingNoteText
+              value={section.heading}
+              fieldId={`sec-${sectionIdx}-head`}
+              activeFieldId={activeFieldId}
+              isStreaming={isStreaming}
+            />
+          </h2>
           {timeRange && <span className="gptn-time-inline">{timeRange}</span>}
           {isRefining && (
             <span className="gptn-inline-status" aria-live="polite">
@@ -216,23 +271,27 @@ function FlatNoteSection({
 
             {menuOpen && (
               <div className="gptn-section-popover" role="menu" aria-label={`Actions for ${section.heading}`}>
-                {SECTION_MENU_ACTIONS.map((action) => (
-                  <button
-                    key={action.id}
-                    type="button"
-                    role="menuitem"
-                    className="gptn-menu-item"
-                    disabled={isRefining}
-                    onClick={() => {
-                      setMenuOpen(false);
-                      onRefineSection?.(sectionIdx, action.instruction);
-                    }}
-                  >
-                    <Sparkles size={14} aria-hidden="true" />
-                    <span>{action.label}</span>
-                  </button>
-                ))}
-                <div className="gptn-popover-divider" role="separator" />
+                {chatEnabled && (
+                  <>
+                    {SECTION_MENU_ACTIONS.map((action) => (
+                      <button
+                        key={action.id}
+                        type="button"
+                        role="menuitem"
+                        className="gptn-menu-item"
+                        disabled={isRefining}
+                        onClick={() => {
+                          setMenuOpen(false);
+                          onRefineSection?.(sectionIdx, action.instruction);
+                        }}
+                      >
+                        <Sparkles size={14} aria-hidden="true" />
+                        <span>{action.label}</span>
+                      </button>
+                    ))}
+                    <div className="gptn-popover-divider" role="separator" />
+                  </>
+                )}
                 <button
                   type="button"
                   role="menuitem"
@@ -279,7 +338,14 @@ function FlatNoteSection({
       ) : isRule ? (
         <blockquote className="gptn-rule-quote">
           {points.map((point, idx) => (
-            <p key={idx}><NoteText value={typeof point === 'string' ? point : point.text} /></p>
+            <p key={idx}>
+              <StreamingNoteText
+                value={typeof point === 'string' ? point : point.text}
+                fieldId={`sec-${sectionIdx}-pt-${idx}`}
+                activeFieldId={activeFieldId}
+                isStreaming={isStreaming}
+              />
+            </p>
           ))}
         </blockquote>
       ) : (
@@ -289,7 +355,12 @@ function FlatNoteSection({
             const isMisconception = typeof point === 'object' && Boolean(point?.isMisconception);
             return (
               <li key={idx} className={isMisconception ? 'gptn-inline-note' : undefined}>
-                <NoteText value={text} />
+                <StreamingNoteText
+                  value={text}
+                  fieldId={`sec-${sectionIdx}-pt-${idx}`}
+                  activeFieldId={activeFieldId}
+                  isStreaming={isStreaming}
+                />
               </li>
             );
           })}
@@ -309,16 +380,31 @@ export default function NotesChatMessageStream({
   timeline = [],
   timeById,
   activeSectionId = '',
+  highlightedSectionId = '',
   scanMode = false,
-  versionsCount = 1,
-  activeVersionIndex = 0,
+  undoStack = [],
   chatTurns = [],
   latestQuizTurnId = null,
   isBusy = false,
+  isChatStreaming = false,
+  chatBusyLabel = '',
+  isGenerating = false,
+  isThinking = isGenerating,
+  isStreaming = false,
+  hasStreamed = false,
+  chatEnabled = false,
+  liveStreamStatus = 'idle',
+  liveThinkingLabel = '',
+  onRetryGeneration = null,
+  activeFieldId = '',
+  thoughtSeconds = 0,
+  thinkingExpanded = false,
+  onToggleThinkingExpanded,
+  thinkingMeta = null,
+  autoRetryState = null,
   isGeneratingQuiz = false,
   refiningSectionIndex = null,
   quizCount = 5,
-  quizError = '',
   copiedKey = '',
   speechSupported = false,
   activeSpeakingKey = '',
@@ -326,11 +412,17 @@ export default function NotesChatMessageStream({
   statusMap = {},
   actionDockContent = null,
   onSelectSection,
+  onJumpToSlot,
   onJumpToNotesTop,
   onCopyPlain,
   onCopySection,
   onToggleSpeak,
-  onSelectVersion,
+  onUndo,
+  notesLocked = false,
+  onApplyPatchProposal,
+  onDismissPatchProposal,
+  onInsertAnswerToNotes,
+  onOpenBoardSummary,
   onToggleActions,
   onRefineSection,
   onChangeQuizCount,
@@ -342,6 +434,8 @@ export default function NotesChatMessageStream({
 }) {
   const { meta, sections, keyWords, examples, activity, summary, reviewQuestions } = adapted;
   const metaLine = [meta.level, meta.subject, meta.indicatorCode].filter(Boolean).join(' · ');
+  const latestUndo = undoStack.length > 0 ? undoStack[undoStack.length - 1] : null;
+  const activeUndoIds = new Set(undoStack.map((u) => String(u.id)));
 
   return (
     <div className="gptn-stream-shell">
@@ -354,319 +448,465 @@ export default function NotesChatMessageStream({
 
           {/* Primary Assistant Output — Flat Editorial Prose Directly on Canvas */}
           <article ref={notesTopRef} className="gptn-msg gptn-msg-assistant">
-            <div className="gptn-meta-line">
-              {metaLine && <span>{metaLine}</span>}
-              {versionsCount > 1 && (
-                <span className="gptn-meta-version">v{activeVersionIndex + 1}</span>
-              )}
-            </div>
+            <NotesThinkingBlock
+              isThinking={isThinking}
+              thoughtSeconds={thoughtSeconds}
+              expanded={thinkingExpanded}
+              onToggleExpanded={onToggleThinkingExpanded}
+              meta={thinkingMeta || meta}
+              autoRetryState={autoRetryState}
+              liveLabel={liveThinkingLabel}
+            />
 
-            <h1 className="gptn-topic-title">
-              <NoteText value={adapted.topic || meta.subStrandName || 'Study Notes'} />
-            </h1>
+            {!isThinking && (
+              <>
+                <div className="gptn-meta-line">
+                  {metaLine && <span>{metaLine}</span>}
+                </div>
 
-            {meta.indicatorDescription && (
-              <p className="gptn-learning-focus">
-                <strong>Learning focus:</strong> {meta.indicatorDescription}
-              </p>
-            )}
+                {(adapted.topic || meta.subStrandName || (!isStreaming && 'Study Notes')) && (
+                  <h1 className="gptn-topic-title">
+                    <StreamingNoteText
+                      value={adapted.topic || meta.subStrandName || 'Study Notes'}
+                      fieldId="topic"
+                      activeFieldId={activeFieldId}
+                      isStreaming={isStreaming}
+                    />
+                  </h1>
+                )}
 
-            {timeline.length > 0 && (
-              <div
-                className={`gptn-timestamp-strip${sidebarOpen ? ' is-sidebar-open' : ''}`}
-                aria-label="At-a-glance lesson timeline"
-              >
-                {timeline.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className={`gptn-timestamp-chip${activeSectionId === item.id ? ' is-active' : ''}`}
-                    onClick={() => onSelectSection?.(item.id)}
+                {meta.indicatorDescription && (
+                  <p className="gptn-learning-focus">
+                    <strong>Learning focus:</strong>{' '}
+                    <StreamingNoteText
+                      value={meta.indicatorDescription}
+                      fieldId="focus"
+                      activeFieldId={activeFieldId}
+                      isStreaming={isStreaming}
+                    />
+                  </p>
+                )}
+
+                {!isStreaming && timeline.length > 0 && (
+                  <div
+                    className={`gptn-timestamp-strip${sidebarOpen ? ' is-sidebar-open' : ''}${hasStreamed ? ' is-revealed' : ''}`}
+                    aria-label="At-a-glance lesson timeline"
                   >
-                    <span className="gptn-timestamp-range">{item.timeRange}</span>
-                    <span className="gptn-timestamp-label">{item.label}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-
-            <div className="gptn-prose-stream">
-              {adapted.introduction && (
-                <section id="overview" className="gptn-section" tabIndex={-1}>
-                  <div className="gptn-section-head">
-                    <div className="gptn-section-title-line">
-                      <h2 className="gptn-heading">Overview</h2>
-                      {timeById?.get('overview') && (
-                        <span className="gptn-time-inline">{timeById.get('overview')}</span>
-                      )}
-                    </div>
+                    {timeline.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        className={`gptn-timestamp-chip${activeSectionId === item.id ? ' is-active' : ''}`}
+                        onClick={() => onSelectSection?.(item.id)}
+                      >
+                        <span className="gptn-timestamp-range">{item.timeRange}</span>
+                        <span className="gptn-timestamp-label">{item.label}</span>
+                      </button>
+                    ))}
                   </div>
-                  <p className="gptn-paragraph"><NoteText value={adapted.introduction} /></p>
-                </section>
-              )}
+                )}
 
-              {sections.map((section, sectionIdx) => {
-                if (section.kind === 'misconceptions') {
-                  const items = Array.isArray(section.misconceptions) ? section.misconceptions : [];
-                  if (!items.length) return null;
-                  return (
-                    <section key={section.id} id={section.id} className="gptn-section" tabIndex={-1}>
+                <div className="gptn-prose-stream">
+                  {adapted.introduction && (
+                    <section id="overview" className={`gptn-section${highlightedSectionId === 'overview' ? ' is-just-updated' : ''}`} tabIndex={-1}>
                       <div className="gptn-section-head">
                         <div className="gptn-section-title-line">
-                          <h2 className="gptn-heading"><NoteText value={section.heading || 'Common misconceptions'} /></h2>
-                          {timeById?.get(section.id) && (
-                            <span className="gptn-time-inline">{timeById.get(section.id)}</span>
+                          <h2 className="gptn-heading">Overview</h2>
+                          {timeById?.get('overview') && (
+                            <span className="gptn-time-inline">{timeById.get('overview')}</span>
                           )}
                         </div>
                       </div>
-                      <div className="gptn-compare-list">
-                        {items.map((item, idx) => (
-                          item.wrong ? (
-                            <div key={idx} className="gptn-compare-grid">
-                              <div className="gptn-compare-col is-wrong">
-                                <span className="gptn-compare-label">Common mix-up</span>
-                                <p><NoteText value={item.wrong} /></p>
-                              </div>
-                              <div className="gptn-compare-col is-right">
-                                <span className="gptn-compare-label">What is right</span>
-                                <p><NoteText value={item.right} /></p>
-                              </div>
+                      <p className="gptn-paragraph">
+                        <StreamingNoteText
+                          value={adapted.introduction}
+                          fieldId="intro"
+                          activeFieldId={activeFieldId}
+                          isStreaming={isStreaming}
+                        />
+                      </p>
+                    </section>
+                  )}
+
+                  {sections.map((section, sectionIdx) => {
+                    if (section.kind === 'misconceptions') {
+                      const items = Array.isArray(section.misconceptions) ? section.misconceptions : [];
+                      if (!items.length) return null;
+                      return (
+                        <section key={section.id} id={section.id} className="gptn-section" tabIndex={-1}>
+                          <div className="gptn-section-head">
+                            <div className="gptn-section-title-line">
+                              <h2 className="gptn-heading">
+                                <StreamingNoteText
+                                  value={section.heading || 'Common misconceptions'}
+                                  fieldId={`sec-${sectionIdx}-head`}
+                                  activeFieldId={activeFieldId}
+                                  isStreaming={isStreaming}
+                                />
+                              </h2>
+                              {timeById?.get(section.id) && (
+                                <span className="gptn-time-inline">{timeById.get(section.id)}</span>
+                              )}
                             </div>
-                          ) : (
-                            <p key={idx} className="gptn-inline-note">
-                              <NoteText value={item.right || item.raw} />
-                            </p>
-                          )
+                          </div>
+                          <div className="gptn-compare-list">
+                            {items.map((item, idx) => (
+                              item.wrong ? (
+                                <div key={idx} className="gptn-compare-grid">
+                                  <div className="gptn-compare-col is-wrong">
+                                    <span className="gptn-compare-label">Common mix-up</span>
+                                    <p>
+                                      <StreamingNoteText
+                                        value={item.wrong}
+                                        fieldId={`sec-${sectionIdx}-m-${idx}-w`}
+                                        activeFieldId={activeFieldId}
+                                        isStreaming={isStreaming}
+                                      />
+                                    </p>
+                                  </div>
+                                  <div className="gptn-compare-col is-right">
+                                    <span className="gptn-compare-label">What is right</span>
+                                    <p>
+                                      <StreamingNoteText
+                                        value={item.right}
+                                        fieldId={`sec-${sectionIdx}-m-${idx}-r`}
+                                        activeFieldId={activeFieldId}
+                                        isStreaming={isStreaming}
+                                      />
+                                    </p>
+                                  </div>
+                                </div>
+                              ) : (
+                                <p key={idx} className="gptn-inline-note">
+                                  <StreamingNoteText
+                                    value={item.right || item.raw}
+                                    fieldId={`sec-${sectionIdx}-m-${idx}-raw`}
+                                    activeFieldId={activeFieldId}
+                                    isStreaming={isStreaming}
+                                  />
+                                </p>
+                              )
+                            ))}
+                          </div>
+                        </section>
+                      );
+                    }
+
+                    if (section.kind === 'table' && section.table?.columns?.length && section.table?.rows?.length) {
+                      return (
+                        <section key={section.id} id={section.id} className="gptn-section" tabIndex={-1}>
+                          <div className="gptn-section-head">
+                            <div className="gptn-section-title-line">
+                              <h2 className="gptn-heading">
+                                <StreamingNoteText
+                                  value={section.table.caption || section.heading || 'Comparison'}
+                                  fieldId={`sec-${sectionIdx}-head`}
+                                  activeFieldId={activeFieldId}
+                                  isStreaming={isStreaming}
+                                />
+                              </h2>
+                              {timeById?.get(section.id) && (
+                                <span className="gptn-time-inline">{timeById.get(section.id)}</span>
+                              )}
+                            </div>
+                          </div>
+                          <div className="gptn-table-wrap" role="region" aria-label={section.heading || 'Comparison table'} tabIndex={0}>
+                            <table className="gptn-md-table">
+                              <thead>
+                                <tr>
+                                  {section.table.columns.map((col, idx) => (
+                                    <th key={idx} scope="col">
+                                      <StreamingNoteText
+                                        value={col}
+                                        fieldId={`sec-${sectionIdx}-col-${idx}`}
+                                        activeFieldId={activeFieldId}
+                                        isStreaming={isStreaming}
+                                      />
+                                    </th>
+                                  ))}
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {section.table.rows.map((row, rowIdx) => (
+                                  <tr key={rowIdx}>
+                                    {section.table.columns.map((_, colIdx) => (
+                                      <td key={colIdx}>
+                                        <StreamingNoteText
+                                          value={row[colIdx] ?? ''}
+                                          fieldId={`sec-${sectionIdx}-r-${rowIdx}-c-${colIdx}`}
+                                          activeFieldId={activeFieldId}
+                                          isStreaming={isStreaming}
+                                        />
+                                      </td>
+                                    ))}
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        </section>
+                      );
+                    }
+
+                    if (section.kind === 'worked_example') {
+                      return (
+                        <section key={section.id} id={section.id} className="gptn-section" tabIndex={-1}>
+                          <FlatWorkedExample
+                            example={section.workedExample}
+                            heading={section.heading || 'Worked Example'}
+                            timeRange={timeById?.get(section.id) || ''}
+                            compact={scanMode}
+                            fieldPrefix={`sec-${sectionIdx}`}
+                            activeFieldId={activeFieldId}
+                            isStreaming={isStreaming}
+                          />
+                        </section>
+                      );
+                    }
+
+                    const sectionSpeechText = `${section.heading}. ${(section.rawPoints || []).join(' ')}`;
+                    return (
+                      <FlatNoteSection
+                        key={section.id}
+                        section={section}
+                        sectionIdx={sectionIdx}
+                        timeRange={timeById?.get(section.id) || ''}
+                        compact={scanMode}
+                        chatEnabled={chatEnabled}
+                        isHighlighted={highlightedSectionId === section.id}
+                        isRefining={refiningSectionIndex === sectionIdx}
+                        isStreaming={isStreaming}
+                        activeFieldId={activeFieldId}
+                        speechSupported={speechSupported}
+                        isSpeakingThis={activeSpeakingKey === section.id}
+                        onToggleSpeak={() => onToggleSpeak?.(section.id, sectionSpeechText)}
+                        onCopySection={onCopySection}
+                        onRefineSection={onRefineSection}
+                      />
+                    );
+                  })}
+
+                  {examples.length > 0 && (
+                    <section id="examples" className={`gptn-section${highlightedSectionId === 'examples' ? ' is-just-updated' : ''}`} tabIndex={-1}>
+                      <div className="gptn-section-head">
+                        <div className="gptn-section-title-line">
+                          <h2 className="gptn-heading">Worked Examples ({examples.length})</h2>
+                          {timeById?.get('examples') && (
+                            <span className="gptn-time-inline">{timeById.get('examples')}</span>
+                          )}
+                        </div>
+                      </div>
+                      <div className="gptn-examples-stack">
+                        {examples.map((ex, idx) => (
+                          <FlatWorkedExample
+                            key={idx}
+                            example={ex}
+                            heading={`Example ${idx + 1}`}
+                            compact={scanMode}
+                            defaultOpen={false}
+                            fieldPrefix={`ex-${idx}`}
+                            activeFieldId={activeFieldId}
+                            isStreaming={isStreaming}
+                          />
                         ))}
                       </div>
                     </section>
-                  );
-                }
+                  )}
 
-                if (section.kind === 'table' && section.table?.columns?.length && section.table?.rows?.length) {
-                  return (
-                    <section key={section.id} id={section.id} className="gptn-section" tabIndex={-1}>
+                  {activity && (
+                    <section id="activity" className={`gptn-section${highlightedSectionId === 'activity' ? ' is-just-updated' : ''}`} tabIndex={-1}>
+                      <div className="gptn-callout gptn-activity-callout">
+                        <div className="gptn-section-head">
+                          <div className="gptn-section-title-line">
+                            <h2 className="gptn-heading">Try this activity</h2>
+                            {timeById?.get('activity') && (
+                              <span className="gptn-time-inline">{timeById.get('activity')}</span>
+                            )}
+                          </div>
+                        </div>
+                        <p className="gptn-paragraph">
+                          <StreamingNoteText
+                            value={activity}
+                            fieldId="activity"
+                            activeFieldId={activeFieldId}
+                            isStreaming={isStreaming}
+                          />
+                        </p>
+                      </div>
+                    </section>
+                  )}
+
+                  {keyWords.length > 0 && (
+                    <section id="key-words" className={`gptn-section${highlightedSectionId === 'key-words' ? ' is-just-updated' : ''}`} tabIndex={-1}>
                       <div className="gptn-section-head">
                         <div className="gptn-section-title-line">
-                          <h2 className="gptn-heading">
-                            <NoteText value={section.table.caption || section.heading || 'Comparison'} />
-                          </h2>
-                          {timeById?.get(section.id) && (
-                            <span className="gptn-time-inline">{timeById.get(section.id)}</span>
+                          <h2 className="gptn-heading">Key Words</h2>
+                          {timeById?.get('key-words') && (
+                            <span className="gptn-time-inline">{timeById.get('key-words')}</span>
                           )}
                         </div>
                       </div>
-                      <div className="gptn-table-wrap" role="region" aria-label={section.heading || 'Comparison table'} tabIndex={0}>
-                        <table className="gptn-md-table">
-                          <thead>
-                            <tr>
-                              {section.table.columns.map((col, idx) => (
-                                <th key={idx} scope="col"><NoteText value={col} /></th>
-                              ))}
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {section.table.rows.map((row, rowIdx) => (
-                              <tr key={rowIdx}>
-                                {section.table.columns.map((_, colIdx) => (
-                                  <td key={colIdx}><NoteText value={row[colIdx] ?? ''} /></td>
-                                ))}
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
+                      <dl className="gptn-glossary-list">
+                        {keyWords.map((kw, idx) => (
+                          <div key={idx} className="gptn-glossary-row">
+                            <dt>
+                              <StreamingNoteText
+                                value={kw.term}
+                                fieldId={`kw-${idx}-t`}
+                                activeFieldId={activeFieldId}
+                                isStreaming={isStreaming}
+                              />
+                              {kw.l1 && (
+                                <span className="gptn-l1-note">
+                                  {' ('}
+                                  <StreamingNoteText
+                                    value={kw.l1}
+                                    fieldId={`kw-${idx}-l1`}
+                                    activeFieldId={activeFieldId}
+                                    isStreaming={isStreaming}
+                                  />
+                                  {')'}
+                                </span>
+                              )}
+                            </dt>
+                            <dd>
+                              <StreamingNoteText
+                                value={kw.meaning}
+                                fieldId={`kw-${idx}-m`}
+                                activeFieldId={activeFieldId}
+                                isStreaming={isStreaming}
+                              />
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
                     </section>
-                  );
-                }
+                  )}
 
-                if (section.kind === 'worked_example') {
-                  return (
-                    <section key={section.id} id={section.id} className="gptn-section" tabIndex={-1}>
-                      <FlatWorkedExample
-                        example={section.workedExample}
-                        heading={section.heading || 'Worked Example'}
-                        timeRange={timeById?.get(section.id) || ''}
-                        compact={scanMode}
+                  {summary && (
+                    <section id="summary" className={`gptn-section${highlightedSectionId === 'summary' ? ' is-just-updated' : ''}`} tabIndex={-1}>
+                      <div className="gptn-section-head">
+                        <div className="gptn-section-title-line">
+                          <h2 className="gptn-heading">Summary</h2>
+                          {timeById?.get('summary') && (
+                            <span className="gptn-time-inline">{timeById.get('summary')}</span>
+                          )}
+                        </div>
+                      </div>
+                      <p className="gptn-paragraph">
+                        <StreamingNoteText
+                          value={summary}
+                          fieldId="summary"
+                          activeFieldId={activeFieldId}
+                          isStreaming={isStreaming}
+                        />
+                      </p>
+                    </section>
+                  )}
+
+                  {/* Preserve pre-existing saved quiz when reopening an older note */}
+                  {!isStreaming && reviewQuestions.length > 0 && !latestQuizTurnId && (
+                    <section className="gptn-section gptn-quiz-surface">
+                      <SelfCheckCard
+                        id="self-check"
+                        questions={reviewQuestions}
+                        revealedMap={revealedMap}
+                        statusMap={statusMap}
+                        onToggleReveal={onToggleReveal}
+                        onRevealAll={onRevealAll}
+                        onHideAll={onHideAll}
+                        onSetStatus={onSetStatus}
                       />
                     </section>
-                  );
-                }
-
-                const sectionSpeechText = `${section.heading}. ${(section.rawPoints || []).join(' ')}`;
-                return (
-                  <FlatNoteSection
-                    key={section.id}
-                    section={section}
-                    sectionIdx={sectionIdx}
-                    timeRange={timeById?.get(section.id) || ''}
-                    compact={scanMode}
-                    isRefining={refiningSectionIndex === sectionIdx}
-                    speechSupported={speechSupported}
-                    isSpeakingThis={activeSpeakingKey === section.id}
-                    onToggleSpeak={() => onToggleSpeak?.(section.id, sectionSpeechText)}
-                    onCopySection={onCopySection}
-                    onRefineSection={onRefineSection}
-                  />
-                );
-              })}
-
-              {examples.length > 0 && (
-                <section id="examples" className="gptn-section" tabIndex={-1}>
-                  <div className="gptn-section-head">
-                    <div className="gptn-section-title-line">
-                      <h2 className="gptn-heading">Worked Examples ({examples.length})</h2>
-                      {timeById?.get('examples') && (
-                        <span className="gptn-time-inline">{timeById.get('examples')}</span>
-                      )}
-                    </div>
-                  </div>
-                  <div className="gptn-examples-stack">
-                    {examples.map((ex, idx) => (
-                      <FlatWorkedExample
-                        key={idx}
-                        example={ex}
-                        heading={`Example ${idx + 1}`}
-                        compact={scanMode}
-                        defaultOpen={!scanMode && !ex.steps.length}
-                      />
-                    ))}
-                  </div>
-                </section>
-              )}
-
-              {activity && (
-                <section id="activity" className="gptn-section" tabIndex={-1}>
-                  <div className="gptn-callout gptn-activity-callout">
-                    <div className="gptn-section-head">
-                      <div className="gptn-section-title-line">
-                        <h2 className="gptn-heading">Try this activity</h2>
-                        {timeById?.get('activity') && (
-                          <span className="gptn-time-inline">{timeById.get('activity')}</span>
-                        )}
-                      </div>
-                    </div>
-                    <p className="gptn-paragraph"><NoteText value={activity} /></p>
-                  </div>
-                </section>
-              )}
-
-              {keyWords.length > 0 && (
-                <section id="key-words" className="gptn-section" tabIndex={-1}>
-                  <div className="gptn-section-head">
-                    <div className="gptn-section-title-line">
-                      <h2 className="gptn-heading">Key Words</h2>
-                      {timeById?.get('key-words') && (
-                        <span className="gptn-time-inline">{timeById.get('key-words')}</span>
-                      )}
-                    </div>
-                  </div>
-                  <dl className="gptn-glossary-list">
-                    {keyWords.map((kw, idx) => (
-                      <div key={idx} className="gptn-glossary-row">
-                        <dt>
-                          <NoteText value={kw.term} />
-                          {kw.l1 && <span className="gptn-l1-note"> ({kw.l1})</span>}
-                        </dt>
-                        <dd><NoteText value={kw.meaning} /></dd>
-                      </div>
-                    ))}
-                  </dl>
-                </section>
-              )}
-
-              {summary && (
-                <section id="summary" className="gptn-section" tabIndex={-1}>
-                  <div className="gptn-section-head">
-                    <div className="gptn-section-title-line">
-                      <h2 className="gptn-heading">Summary</h2>
-                      {timeById?.get('summary') && (
-                        <span className="gptn-time-inline">{timeById.get('summary')}</span>
-                      )}
-                    </div>
-                  </div>
-                  <p className="gptn-paragraph"><NoteText value={summary} /></p>
-                </section>
-              )}
-
-              {/* Preserve pre-existing saved quiz when reopening an older note */}
-              {reviewQuestions.length > 0 && !latestQuizTurnId && (
-                <section className="gptn-section gptn-quiz-surface">
-                  <SelfCheckCard
-                    id="self-check"
-                    questions={reviewQuestions}
-                    revealedMap={revealedMap}
-                    statusMap={statusMap}
-                    onToggleReveal={onToggleReveal}
-                    onRevealAll={onRevealAll}
-                    onHideAll={onHideAll}
-                    onSetStatus={onSetStatus}
-                  />
-                </section>
-              )}
-            </div>
-
-            {/* ChatGPT Monochrome Action Bar */}
-            <footer className="gptn-msg-actions" aria-label="Message actions">
-              <button
-                type="button"
-                className="gptn-msg-action-btn"
-                onClick={onCopyPlain}
-                aria-label={copiedKey === 'plain' ? 'Copied notes' : 'Copy notes'}
-                title={copiedKey === 'plain' ? 'Copied' : 'Copy'}
-              >
-                {copiedKey === 'plain' ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
-              </button>
-
-              {speechSupported && (
-                <button
-                  type="button"
-                  className={`gptn-msg-action-btn${activeSpeakingKey === 'full' ? ' is-active' : ''}`}
-                  onClick={() => onToggleSpeak?.('full', adapted.buildPlainText())}
-                  aria-label={activeSpeakingKey === 'full' ? 'Stop reading aloud' : 'Read aloud'}
-                  title={activeSpeakingKey === 'full' ? 'Stop reading' : 'Read aloud'}
-                >
-                  {activeSpeakingKey === 'full' ? <VolumeX size={16} aria-hidden="true" /> : <Volume2 size={16} aria-hidden="true" />}
-                </button>
-              )}
-
-              {versionsCount > 1 && (
-                <div className="gptn-version-pager" role="group" aria-label="Note versions">
-                  <button
-                    type="button"
-                    className="gptn-pager-btn"
-                    disabled={activeVersionIndex <= 0}
-                    aria-label="Previous version"
-                    onClick={() => onSelectVersion?.(Math.max(0, activeVersionIndex - 1))}
-                  >
-                    <ChevronLeft size={15} aria-hidden="true" />
-                  </button>
-                  <span className="gptn-pager-label">
-                    {activeVersionIndex + 1} / {versionsCount}
-                  </span>
-                  <button
-                    type="button"
-                    className="gptn-pager-btn"
-                    disabled={activeVersionIndex >= versionsCount - 1}
-                    aria-label="Next version"
-                    onClick={() => onSelectVersion?.(Math.min(versionsCount - 1, activeVersionIndex + 1))}
-                  >
-                    <ChevronRight size={15} aria-hidden="true" />
-                  </button>
+                  )}
                 </div>
-              )}
 
-              <button
-                type="button"
-                className="gptn-msg-action-btn is-labeled"
-                onClick={onToggleActions}
-                aria-label="Toggle actions menu"
-                title="Actions"
-              >
-                <SlidersHorizontal size={15} aria-hidden="true" />
-                <span>Actions</span>
-              </button>
-            </footer>
+                {liveStreamStatus === 'interrupted' && (
+                  <div className="gptn-interrupted-bar" role="alert">
+                    <div className="gptn-interrupted-copy">
+                      <AlertCircle size={16} aria-hidden="true" />
+                      <span>Connection interrupted before the notes finished.</span>
+                    </div>
+                    {onRetryGeneration && (
+                      <button
+                        type="button"
+                        className="gptn-primary-pill-btn"
+                        onClick={onRetryGeneration}
+                      >
+                        <RefreshCw size={14} aria-hidden="true" />
+                        <span>Regenerate</span>
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                {/* ChatGPT Monochrome Action Bar */}
+                {!isGenerating && !isStreaming && liveStreamStatus !== 'interrupted' && (
+                  <footer className={`gptn-msg-actions${hasStreamed ? ' is-revealed' : ''}`} aria-label="Message actions">
+                    <button
+                      type="button"
+                      className="gptn-msg-action-btn"
+                      onClick={onCopyPlain}
+                      aria-label={copiedKey === 'plain' ? 'Copied notes' : 'Copy notes'}
+                      title={copiedKey === 'plain' ? 'Copied' : 'Copy'}
+                    >
+                      {copiedKey === 'plain' ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+                    </button>
+
+                    {speechSupported && (
+                      <button
+                        type="button"
+                        className={`gptn-msg-action-btn${activeSpeakingKey === 'full' ? ' is-active' : ''}`}
+                        onClick={() => onToggleSpeak?.('full', adapted.buildPlainText())}
+                        aria-label={activeSpeakingKey === 'full' ? 'Stop reading aloud' : 'Read aloud'}
+                        title={activeSpeakingKey === 'full' ? 'Stop reading' : 'Read aloud'}
+                      >
+                        {activeSpeakingKey === 'full' ? <VolumeX size={16} aria-hidden="true" /> : <Volume2 size={16} aria-hidden="true" />}
+                      </button>
+                    )}
+
+                    {chatEnabled && (
+                      <button
+                        type="button"
+                        className="gptn-msg-action-btn is-labeled"
+                        disabled={isBusy || isChatStreaming}
+                        onClick={() => onGenerateQuiz?.(quizCount)}
+                        aria-label="Create class exercise from these notes"
+                        title="Create Class Exercise"
+                      >
+                        <ClipboardCheck size={15} aria-hidden="true" />
+                        <span>Class Exercise</span>
+                      </button>
+                    )}
+
+                    {chatEnabled && latestUndo && (
+                      <button
+                        type="button"
+                        className="gptn-msg-action-btn is-labeled"
+                        disabled={isBusy || isChatStreaming}
+                        onClick={() => onUndo?.(latestUndo.id)}
+                        aria-label={`Undo last edit to ${latestUndo.slot_label}`}
+                        title={`Undo "${latestUndo.slot_label}"`}
+                      >
+                        <Undo2 size={15} aria-hidden="true" />
+                        <span>Undo</span>
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      className="gptn-msg-action-btn is-labeled"
+                      onClick={onToggleActions}
+                      aria-label="Toggle actions menu"
+                      title="Actions"
+                    >
+                      <SlidersHorizontal size={15} aria-hidden="true" />
+                      <span>Actions</span>
+                    </button>
+                  </footer>
+                )}
+              </>
+            )}
           </article>
 
           {/* Follow-Up Chat Turns */}
@@ -690,61 +930,205 @@ export default function NotesChatMessageStream({
               );
             }
 
-            if (turn.kind === 'finalize_prompt') {
+            if (turn.kind === 'streaming') {
               return (
-                <div key={turn.id} className="gptn-msg gptn-msg-assistant">
-                  <p className="gptn-reply-text">{turn.text}</p>
-                  <div className="gptn-finalize-controls">
-                    <div className="gptn-duration-seg" role="group" aria-label="Number of quiz questions">
-                      {[3, 5, 8].map((count) => (
-                        <button
-                          key={count}
-                          type="button"
-                          className={`gptn-duration-btn${quizCount === count ? ' is-active' : ''}`}
-                          aria-pressed={quizCount === count}
-                          disabled={isGeneratingQuiz}
-                          onClick={() => onChangeQuizCount?.(count)}
-                        >
-                          {count} Qs
-                        </button>
-                      ))}
+                <div key={turn.id} className="gptn-msg gptn-msg-assistant" aria-live="polite">
+                  {turn.text ? (
+                    <div className="gptn-reply-text">
+                      <StreamingNoteText
+                        value={turn.text}
+                        fieldId={`turn-${turn.id}`}
+                        activeFieldId={turn.preview ? '' : `turn-${turn.id}`}
+                        isStreaming={!turn.preview}
+                      />
                     </div>
-                    <button
-                      type="button"
-                      className="gptn-primary-pill-btn"
-                      disabled={isBusy}
-                      onClick={onGenerateQuiz}
-                    >
-                      {isGeneratingQuiz ? (
-                        <>
-                          <LoaderCircle size={15} className="gptn-spin" aria-hidden="true" />
-                          <span>Generating quiz…</span>
-                        </>
-                      ) : reviewQuestions.length > 0 ? (
-                        <>
-                          <RefreshCw size={14} aria-hidden="true" />
-                          <span>Regenerate quiz</span>
-                        </>
-                      ) : (
-                        <>
-                          <ClipboardCheck size={14} aria-hidden="true" />
-                          <span>Generate short quiz</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-                  {quizError && (
-                    <div className="gptn-error-inline" role="alert">
-                      <AlertCircle size={14} aria-hidden="true" />
-                      <span>{quizError}</span>
+                  ) : (
+                    <div className="gptn-thinking-row">
+                      <span className="gptn-thinking-dot" aria-hidden="true" />
+                      <span>{chatBusyLabel || 'Working on your request…'}</span>
+                    </div>
+                  )}
+                  {turn.preview && (
+                    <div className="gptn-patch-preview-card">
+                      <div className="gptn-patch-preview-head">
+                        <span className="gptn-patch-badge is-proposal">
+                          Drafting proposal · {turn.slot_label || 'Section'}
+                        </span>
+                      </div>
+                      <div className="gptn-patch-preview-body">
+                        <StreamingNoteText
+                          value={turn.preview}
+                          fieldId={`turn-patch-${turn.id}`}
+                          activeFieldId={`turn-patch-${turn.id}`}
+                          isStreaming
+                        />
+                      </div>
                     </div>
                   )}
                 </div>
               );
             }
 
+            if (turn.kind === 'refused') {
+              return (
+                <div key={turn.id} className="gptn-msg gptn-msg-assistant">
+                  <div className="gptn-refused-card" role="status">
+                    <ShieldCheck size={16} className="gptn-refused-icon" aria-hidden="true" />
+                    <div className="gptn-reply-text gptn-ask-prose">
+                      <StreamingNoteText value={turn.text} />
+                    </div>
+                  </div>
+                </div>
+              );
+            }
+
+            if (turn.kind === 'patch_proposal') {
+              const isDismissed = turn.proposal_status === 'dismissed';
+              return (
+                <div key={turn.id} className="gptn-msg gptn-msg-assistant">
+                  <p className="gptn-reply-text">{turn.text}</p>
+                  <div className={`gptn-patch-preview-card${isDismissed ? ' is-undone' : ' is-pending-proposal'}`}>
+                    <div className="gptn-patch-preview-head">
+                      <span className={`gptn-patch-badge${isDismissed ? ' is-dismissed' : ' is-proposal'}`}>
+                        {isDismissed ? 'Dismissed' : 'Proposed'} · {turn.slot_label || 'Section'}
+                      </span>
+                    </div>
+                    {turn.preview && (
+                      <div className="gptn-patch-preview-body">
+                        <StreamingNoteText value={turn.preview} />
+                      </div>
+                    )}
+                    {!isDismissed && (
+                      <div className="gptn-proposal-actions">
+                        <button
+                          type="button"
+                          className="gptn-apply-proposal-btn"
+                          disabled={isBusy || isChatStreaming || notesLocked}
+                          title={notesLocked ? 'Unlock notes in Actions to apply edits' : 'Apply this proposed revision to your notes'}
+                          onClick={() => onApplyPatchProposal?.(turn)}
+                        >
+                          <Check size={14} aria-hidden="true" />
+                          <span>Apply to notes</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="gptn-reply-link-btn"
+                          disabled={isBusy || isChatStreaming}
+                          onClick={() => onDismissPatchProposal?.(turn)}
+                        >
+                          <X size={13} aria-hidden="true" />
+                          <span>Dismiss</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            }
+
+            if (turn.kind === 'ask') {
+              return (
+                <div key={turn.id} className="gptn-msg gptn-msg-assistant">
+                  <div className="gptn-reply-text gptn-ask-prose">
+                    <StreamingNoteText value={turn.text} />
+                  </div>
+                  <div className="gptn-reply-links">
+                    {turn.can_insert_into_notes && !notesLocked && (
+                      <button
+                        type="button"
+                        className={`gptn-reply-link-btn${turn.inserted ? ' is-current' : ''}`}
+                        disabled={isBusy || isChatStreaming || Boolean(turn.inserted)}
+                        onClick={() => onInsertAnswerToNotes?.(turn)}
+                      >
+                        {turn.inserted ? (
+                          <>
+                            <Check size={13} aria-hidden="true" />
+                            <span>Added to notes</span>
+                          </>
+                        ) : (
+                          <>
+                            <Plus size={13} aria-hidden="true" />
+                            <span>Add to notes</span>
+                          </>
+                        )}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="gptn-reply-link-btn"
+                      onClick={() => onCopySection?.(turn.text)}
+                    >
+                      <Copy size={13} aria-hidden="true" />
+                      <span>Copy</span>
+                    </button>
+                  </div>
+                </div>
+              );
+            }
+
+            if (turn.kind === 'patch') {
+              const canUndoThis = Boolean(turn.undo_id && !turn.undone && activeUndoIds.has(String(turn.undo_id)));
+              return (
+                <div key={turn.id} className="gptn-msg gptn-msg-assistant">
+                  <p className="gptn-reply-text">{turn.text}</p>
+                  <div className={`gptn-patch-preview-card${turn.undone ? ' is-undone' : ''}`}>
+                    <div className="gptn-patch-preview-head">
+                      <span className="gptn-patch-badge">
+                        {turn.undone ? 'Reverted' : 'Updated'} · {turn.slot_label || 'Section'}
+                      </span>
+                    </div>
+                    {turn.preview && (
+                      <div className="gptn-patch-preview-body">
+                        <StreamingNoteText value={turn.preview} />
+                      </div>
+                    )}
+                    <div className="gptn-reply-links">
+                      <button
+                        type="button"
+                        className="gptn-reply-link-btn"
+                        onClick={() => (turn.slot_id ? onJumpToSlot?.(turn.slot_id) : onJumpToNotesTop?.())}
+                      >
+                        <ArrowUp size={13} aria-hidden="true" />
+                        <span>Jump to section</span>
+                      </button>
+                      {canUndoThis && (
+                        <button
+                          type="button"
+                          className="gptn-reply-link-btn"
+                          disabled={isBusy || isChatStreaming}
+                          onClick={() => onUndo?.(turn.undo_id)}
+                        >
+                          <Undo2 size={13} aria-hidden="true" />
+                          <span>Undo</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            }
+
+            if (turn.kind === 'board_summary') {
+              return (
+                <div key={turn.id} className="gptn-msg gptn-msg-assistant">
+                  <p className="gptn-reply-text">{turn.text}</p>
+                  <div className="gptn-reply-links">
+                    <button
+                      type="button"
+                      className="gptn-reply-link-btn"
+                      onClick={onOpenBoardSummary}
+                    >
+                      <Rows3 size={13} aria-hidden="true" />
+                      <span>Open 15-Min Chalkboard</span>
+                    </button>
+                  </div>
+                </div>
+              );
+            }
+
             if (turn.kind === 'quiz') {
               const isLatestQuiz = turn.id === latestQuizTurnId;
+              const canUndoQuiz = Boolean(turn.undo_id && !turn.undone && activeUndoIds.has(String(turn.undo_id)));
               return (
                 <div key={turn.id} className="gptn-msg gptn-msg-assistant">
                   <p className="gptn-reply-text">{turn.text}</p>
@@ -761,15 +1145,43 @@ export default function NotesChatMessageStream({
                         onSetStatus={onSetStatus}
                       />
                       <div className="gptn-reply-links">
+                        <div className="gptn-duration-seg" role="group" aria-label="Number of quiz questions">
+                          {[3, 5, 8].map((count) => (
+                            <button
+                              key={count}
+                              type="button"
+                              className={`gptn-duration-btn${quizCount === count ? ' is-active' : ''}`}
+                              aria-pressed={quizCount === count}
+                              disabled={isBusy || isChatStreaming}
+                              onClick={() => {
+                                onChangeQuizCount?.(count);
+                                onGenerateQuiz?.(count);
+                              }}
+                            >
+                              {count} Qs
+                            </button>
+                          ))}
+                        </div>
                         <button
                           type="button"
                           className="gptn-reply-link-btn"
-                          disabled={isBusy}
-                          onClick={onGenerateQuiz}
+                          disabled={isBusy || isChatStreaming}
+                          onClick={() => onGenerateQuiz?.(quizCount)}
                         >
                           <RefreshCw size={13} aria-hidden="true" />
-                          <span>Regenerate quiz</span>
+                          <span>Regenerate</span>
                         </button>
+                        {canUndoQuiz && (
+                          <button
+                            type="button"
+                            className="gptn-reply-link-btn"
+                            disabled={isBusy || isChatStreaming}
+                            onClick={() => onUndo?.(turn.undo_id)}
+                          >
+                            <Undo2 size={13} aria-hidden="true" />
+                            <span>Undo</span>
+                          </button>
+                        )}
                       </div>
                     </div>
                   )}
@@ -777,21 +1189,10 @@ export default function NotesChatMessageStream({
               );
             }
 
-            const hasVersion = Number.isInteger(turn.versionIndex) && turn.versionIndex < versionsCount;
-            const isViewing = hasVersion && activeVersionIndex === turn.versionIndex;
             return (
               <div key={turn.id} className="gptn-msg gptn-msg-assistant">
                 <p className="gptn-reply-text">{turn.text}</p>
                 <div className="gptn-reply-links">
-                  {hasVersion && (
-                    <button
-                      type="button"
-                      className={`gptn-reply-link-btn${isViewing ? ' is-current' : ''}`}
-                      onClick={() => onSelectVersion?.(turn.versionIndex)}
-                    >
-                      {isViewing ? `Viewing v${turn.versionIndex + 1}` : `Switch to v${turn.versionIndex + 1}`}
-                    </button>
-                  )}
                   <button
                     type="button"
                     className="gptn-reply-link-btn"
@@ -805,16 +1206,16 @@ export default function NotesChatMessageStream({
             );
           })}
 
-          {isBusy && (
+          {isBusy && !isGenerating && !isStreaming && !isChatStreaming && (
             <div className="gptn-msg gptn-msg-assistant" aria-live="polite">
               <div className="gptn-thinking-row">
                 <span className="gptn-thinking-dot" aria-hidden="true" />
-                <span>{isGeneratingQuiz ? 'Creating short quiz…' : 'Refining your notes…'}</span>
+                <span>{chatBusyLabel || (isGeneratingQuiz ? 'Creating class exercise…' : 'Working on your request…')}</span>
               </div>
             </div>
           )}
 
-          {actionDockContent && (
+          {!isGenerating && !isStreaming && actionDockContent && (
             <div className="gptn-action-dock">{actionDockContent}</div>
           )}
 

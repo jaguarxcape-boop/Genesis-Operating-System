@@ -20,6 +20,7 @@ import { useSound } from '../../hooks/useSound';
 import { fadeSlideUp } from '../../motion/presets';
 import { SPRING } from '../../motion/tokens';
 import { fetchBlogPost, fetchRelatedBlogPosts } from '../../api/public/blog';
+import { isStagingLearnHostname } from '../../api/config';
 import { LEARN_PATHS } from './learnRoutes';
 import { useLearnAuthStore } from './learnAuthStore';
 import './Blog.css';
@@ -297,7 +298,7 @@ export default function BlogDetail() {
         <title>{metaTitle}</title>
         <meta name="description" content={metaDescription} />
         {post.seo_keywords && <meta name="keywords" content={post.seo_keywords} />}
-        <meta name="robots" content="index,follow,max-image-preview:large" />
+        <meta name="robots" content={isStagingLearnHostname() ? 'noindex,nofollow' : 'index,follow,max-image-preview:large'} />
         <link rel="canonical" href={canonicalUrl} />
         <meta property="og:type" content="article" />
         <meta property="og:site_name" content="GenesisOs AI Coach" />

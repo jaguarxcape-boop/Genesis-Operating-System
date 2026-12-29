@@ -24,6 +24,12 @@ import LessonPlanView from './LessonPlanView';
 import NotesComposer from '../../Learn/NotesStudio/composer/NotesComposer';
 import { generateLessonPlan, fetchSavedLessonPlans, fetchSavedLessonPlan, persistGeneratedLessonPlan, runCopilotAction } from '../../../api/staff/lessons';
 import { generateLessonPlanPublic } from '../../../api/public/lessons';
+import { isLessonPlanStreamingEnabled, isStudyNotesStreamingEnabled } from '../../../api/config';
+import { streamStudyNotes, streamWeeklyLessonStep } from '../../../api/lessonsStream';
+import {
+  compileStreamBlocksToLessonPreview,
+  compileStreamBlocksToOutlinePreview,
+} from './lessonStreamAdapter';
 import PublicPlanFeedback from './components/PublicPlanFeedback';
 import StudyNotesGeneratingView from './components/StudyNotesGeneratingView';
 import WeeklyPlanReview from './components/WeeklyPlanReview';
@@ -43,6 +49,7 @@ import UnitRoadmapDrawer from './components/UnitRoadmapDrawer';
 import MobileBottomNav from './components/MobileBottomNav';
 import { playSound } from '../../../utils/soundEngine';
 import { ACTION_VERBS } from './CurriculumWizard/actionVerbs';
+import { resolveLessonReviewError } from './CurriculumWizard/reviewErrorMapper';
 import DraftLibrary from './CurriculumWizard/DraftLibrary';
 import {
   createLessonPlanDraftId,
@@ -123,46 +130,6 @@ const getLessonPerformanceIndicatorError = (item) => {
     return 'Use one concise sentence for this performance indicator.';
   }
   return '';
-};
-
-const getReviewSetupTarget = (error, payload) => {
-  const message = String(error?.data?.error || error?.data?.detail || error?.message || '');
-  const lowerMessage = message.toLowerCase();
-  let step = 4;
-  if (error?.data?.error_code === 'weekly_outline_validation_failed') {
-    step = error?.data?.recovery_target === 'source_material' ? 4 : 5;
-  } else if (/performance indicator|learner outcome|approved_performance_indicators/.test(lowerMessage)) {
-    step = 4;
-  } else if (/date_range|date range|week_number|week number|teaching week/.test(lowerMessage)) {
-    step = 7;
-  } else if (/\bterm\b/.test(lowerMessage)) {
-    step = 7;
-  } else if (/subject|level|class.stream/.test(lowerMessage)) {
-    step = 2;
-  } else if (/strand|sub.strand|content.standard|curriculum scope/.test(lowerMessage)) {
-    step = 3;
-  } else if (/duration|teaching.days|lesson.count/.test(lowerMessage)) {
-    step = 5;
-  } else if (/class.size|teacher.notes|source.material/.test(lowerMessage)) {
-    step = 6;
-  }
-
-  const indicatorCode = message.match(/\b[A-Z]{1,3}\d+(?:\.\d+)+\b/i)?.[0]
-    || Object.keys(payload?.approved_performance_indicators_by_code || {})[0]
-    || payload?.indicator_codes?.[0]
-    || payload?.indicator_code
-    || null;
-  const performanceIndicatorIndex = Number(
-    message.match(/performance indicator\s+(\d+)/i)?.[1],
-  ) || 1;
-
-  return {
-    step,
-    indicatorCode: step === 4 ? indicatorCode : null,
-    performanceIndicatorIndex: step === 4 ? performanceIndicatorIndex : null,
-    message,
-    requestId: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-  };
 };
 
 const readWeeklyProgress = () => {
@@ -291,6 +258,155 @@ export default function LessonPlanner({
           : initialView,
   ); // 'selector' | 'generating' | 'viewer' | 'saved'
   const [forceLegacySelector, setForceLegacySelector] = useState(false);
+  const [pendingNotesMeta, setPendingNotesMeta] = useState(null);
+  const [activeNotesStreamKey, setActiveNotesStreamKey] = useState(null);
+  const [liveStreamBlocks, setLiveStreamBlocks] = useState(null);
+  const [liveStreamStatus, setLiveStreamStatus] = useState('idle');
+  const [liveThinkingLabel, setLiveThinkingLabel] = useState('');
+  const [streamedLive, setStreamedLive] = useState(false);
+  const [lessonStreamState, setLessonStreamState] = useState(null);
+  const lastRawPayloadRef = useRef(null);
+  const liveBlocksRef = useRef([]);
+  const liveRafRef = useRef(null);
+  const lessonStreamBlocksRef = useRef([]);
+  const lessonStreamRafRef = useRef(null);
+  const lessonStreamMetaRef = useRef({ step: null, lessonIndex: null, thinkingLabel: '' });
+
+  const resetLiveStreamState = useCallback(() => {
+    if (liveRafRef.current !== null) {
+      window.cancelAnimationFrame(liveRafRef.current);
+      liveRafRef.current = null;
+    }
+    liveBlocksRef.current = [];
+    setLiveStreamBlocks(null);
+    setLiveStreamStatus('idle');
+    setLiveThinkingLabel('');
+    setStreamedLive(false);
+  }, []);
+
+  const resetLessonStreamState = useCallback(() => {
+    if (lessonStreamRafRef.current !== null) {
+      window.cancelAnimationFrame(lessonStreamRafRef.current);
+      lessonStreamRafRef.current = null;
+    }
+    lessonStreamBlocksRef.current = [];
+    lessonStreamMetaRef.current = { step: null, lessonIndex: null, thinkingLabel: '' };
+    setLessonStreamState(null);
+  }, []);
+
+  const runWeeklyStepWithStreaming = useCallback(async (
+    stepPayload,
+    { step, lessonIndex = null, signal, fallbackFn },
+  ) => {
+    if (!isLessonPlanStreamingEnabled()) {
+      return await fallbackFn(stepPayload);
+    }
+
+    lessonStreamBlocksRef.current = [];
+    lessonStreamMetaRef.current = {
+      step,
+      lessonIndex,
+      thinkingLabel: step === 'outline'
+        ? 'Planning your lesson sequence…'
+        : `Drafting Lesson ${(lessonIndex ?? 0) + 1}…`,
+    };
+    setLessonStreamState({
+      ...lessonStreamMetaRef.current,
+      blocks: [],
+    });
+
+    const flushLessonBlocks = () => {
+      lessonStreamRafRef.current = null;
+      setLessonStreamState({
+        ...lessonStreamMetaRef.current,
+        blocks: lessonStreamBlocksRef.current.map((block) => ({ ...block })),
+      });
+    };
+    const scheduleLessonFlush = () => {
+      if (lessonStreamRafRef.current === null) {
+        lessonStreamRafRef.current = window.requestAnimationFrame(flushLessonBlocks);
+      }
+    };
+
+    try {
+      const completePayload = await streamWeeklyLessonStep(stepPayload, {
+        isPublic,
+        signal,
+        onEvent: ({ event, data }) => {
+          if (event === 'thinking' && data?.label) {
+            lessonStreamMetaRef.current = {
+              ...lessonStreamMetaRef.current,
+              thinkingLabel: data.label,
+            };
+            scheduleLessonFlush();
+            return;
+          }
+          if (event === 'block_start' && data?.slot_id) {
+            lessonStreamBlocksRef.current.push({
+              slot_id: data.slot_id,
+              kind: data.kind || '',
+              title: data.title || '',
+              attrs: data.attrs || {},
+              text: '',
+              closed: false,
+            });
+            scheduleLessonFlush();
+            return;
+          }
+          if (event === 'delta' && data?.slot_id) {
+            const blocks = lessonStreamBlocksRef.current;
+            let target = blocks[blocks.length - 1];
+            if (!target || target.slot_id !== data.slot_id) {
+              target = blocks.find((b) => b.slot_id === data.slot_id);
+            }
+            if (target) {
+              target.text += data.text || '';
+              scheduleLessonFlush();
+            }
+            return;
+          }
+          if (event === 'block_end' && data?.slot_id) {
+            const blocks = lessonStreamBlocksRef.current;
+            let target = blocks[blocks.length - 1];
+            if (!target || target.slot_id !== data.slot_id) {
+              target = blocks.find((b) => b.slot_id === data.slot_id);
+            }
+            if (target) {
+              target.closed = true;
+              scheduleLessonFlush();
+            }
+          }
+        },
+      });
+      return completePayload;
+    } catch (streamErr) {
+      if (streamErr?.name === 'AbortError' || signal?.aborted) {
+        throw streamErr;
+      }
+      if (streamErr?.status === 429 || streamErr?.code === 'rate_limited') {
+        throw streamErr;
+      }
+      console.warn(
+        `Lesson plan stream (${step}) failed; falling back to standard JSON endpoint:`,
+        streamErr,
+      );
+      resetLessonStreamState();
+      return await fallbackFn(stepPayload);
+    } finally {
+      resetLessonStreamState();
+    }
+  }, [isPublic, resetLessonStreamState]);
+
+  useEffect(() => () => {
+    if (liveRafRef.current !== null) {
+      window.cancelAnimationFrame(liveRafRef.current);
+      liveRafRef.current = null;
+    }
+    if (lessonStreamRafRef.current !== null) {
+      window.cancelAnimationFrame(lessonStreamRafRef.current);
+      lessonStreamRafRef.current = null;
+    }
+  }, []);
   useEffect(() => {
     setForceLegacySelector(false);
   }, [initialDocType]);
@@ -369,6 +485,7 @@ export default function LessonPlanner({
   const generationAbortRef = useRef(null);
   const [generateErrorAction, setGenerateErrorAction] = useState(null);
   const [reviewSetupTarget, setReviewSetupTarget] = useState(null);
+  const [activeReviewError, setActiveReviewError] = useState(null);
 
   // Copilot Assistant State
   const [copilotLoadingAction, setCopilotLoadingAction] = useState(null);
@@ -1057,9 +1174,12 @@ export default function LessonPlanner({
     }
   };
 
-  const handleGeneratePlan = async (payload, resumeJobOverride = null) => {
+  const handleGeneratePlan = async (rawPayload, resumeJobOverride = null) => {
+    const { _ui_meta: uiMeta, ...payload } = rawPayload || {};
     if (rateLimitBlocked) return;
     if (generationInFlightRef.current) return;
+    lastRawPayloadRef.current = rawPayload;
+    resetLiveStreamState();
     setRateLimitNotice(null);
     setRateLimitUntil(null);
     generationInFlightRef.current = true;
@@ -1067,6 +1187,28 @@ export default function LessonPlanner({
     setReviewSetupTarget(null);
     setPlannerError(null);
     setLastPayload(payload);
+    if (payload.mode === 'learner_notes' && !payload.weekly_plan) {
+      setCurrentPlanData(null);
+      setCurrentPlanId(null);
+      setPendingNotesMeta({
+        indicator_code: payload.indicator_code || '',
+        subject: payload.subject || '',
+        level: payload.level || '',
+        language_variant: payload.language_variant || '',
+        topic: uiMeta?.topic || '',
+        strand: uiMeta?.strand || '',
+        sub_strand: uiMeta?.sub_strand || '',
+        indicator_description: uiMeta?.indicator_description || '',
+        has_source_material: Boolean(
+          uiMeta?.has_source_material
+          || (payload.indicator_source_materials_by_code && Object.keys(payload.indicator_source_materials_by_code).length > 0),
+        ),
+      });
+      setActiveNotesStreamKey(`notes-gen-${Date.now()}`);
+    } else {
+      setPendingNotesMeta(null);
+      setActiveNotesStreamKey(null);
+    }
     generationDraftIdRef.current = activeDraftId;
     const generationHistoryId = isPublic && payload.mode !== 'learner_notes'
       ? recordPublicGenerationSettings(payload)
@@ -1074,6 +1216,7 @@ export default function LessonPlanner({
     setActiveView('generating');
     setGenerateError(null);
     setGenerateErrorAction(null);
+    setActiveReviewError(null);
     setGenerateNotice(null);
     playSound('generate');
     let canResumeWeeklyPlan = false;
@@ -1147,10 +1290,17 @@ export default function LessonPlanner({
         });
         if (!job.outline) {
           failedWeeklyStep = { type: 'outline' };
-          const outlineResponse = await generateWeeklyStep({
-            ...payload,
-            weekly_plan_step: 'outline',
-          });
+          const outlineResponse = await runWeeklyStepWithStreaming(
+            {
+              ...payload,
+              weekly_plan_step: 'outline',
+            },
+            {
+              step: 'outline',
+              signal: abortController.signal,
+              fallbackFn: generateWeeklyStep,
+            },
+          );
           persistJob({
             ...job,
             outline: outlineResponse.weekly_outline,
@@ -1170,7 +1320,7 @@ export default function LessonPlanner({
             failedStep: 'outline_review',
             label: 'Review the lesson sequence before drafting lessons',
           }, { status: 'interrupted', weeklyJob: job });
-          setGenerateNotice('Review the AI lesson-count recommendation, indicator coverage, and matched source excerpts. Uncheck any excerpt that does not directly support its performance indicator, then approve the sequence to draft the lessons.');
+          setGenerateNotice('Review the AI lesson-count recommendation and indicator coverage, then approve the sequence to draft the lessons.');
           setActiveView('generating');
           return;
         }
@@ -1190,13 +1340,21 @@ export default function LessonPlanner({
             label: `Generating lesson ${index + 1} of ${job.outline.lessons.length}`,
           });
           failedWeeklyStep = { type: 'lesson', index };
-          const lessonResponse = await generateWeeklyStep({
-            ...payload,
-            weekly_plan_step: 'lesson',
-            weekly_outline: job.outline,
-            lesson_index: index,
-            ...(job.usageId ? { usage_id: job.usageId } : {}),
-          });
+          const lessonResponse = await runWeeklyStepWithStreaming(
+            {
+              ...payload,
+              weekly_plan_step: 'lesson',
+              weekly_outline: job.outline,
+              lesson_index: index,
+              ...(job.usageId ? { usage_id: job.usageId } : {}),
+            },
+            {
+              step: 'lesson',
+              lessonIndex: index,
+              signal: abortController.signal,
+              fallbackFn: generateWeeklyStep,
+            },
+          );
           lessons[index] = lessonResponse.lesson;
           persistJob({ ...job, lessons });
           failedWeeklyStep = null;
@@ -1243,6 +1401,118 @@ export default function LessonPlanner({
         }
         setWeeklyJob(null);
         setGenerationProgress(null);
+      } else if (payload.mode === 'learner_notes' && !payload.weekly_plan && isStudyNotesStreamingEnabled()) {
+        setLiveStreamStatus('thinking');
+        setLiveStreamBlocks([]);
+        liveBlocksRef.current = [];
+        let sawBlockStart = false;
+
+        const flushLiveBlocks = () => {
+          liveRafRef.current = null;
+          setLiveStreamBlocks(liveBlocksRef.current.map((block) => ({ ...block })));
+        };
+        const scheduleFlush = () => {
+          if (liveRafRef.current === null) {
+            liveRafRef.current = window.requestAnimationFrame(flushLiveBlocks);
+          }
+        };
+
+        try {
+          const completePayload = await streamStudyNotes(payload, {
+            isPublic,
+            signal: abortController.signal,
+            onEvent: ({ event, data }) => {
+              if (event === 'thinking' && data?.label) {
+                setLiveThinkingLabel(data.label);
+                return;
+              }
+              if (event === 'block_start' && data?.slot_id) {
+                sawBlockStart = true;
+                setLiveStreamStatus('streaming');
+                liveBlocksRef.current.push({
+                  slot_id: data.slot_id,
+                  kind: data.kind || 'concept',
+                  title: data.title || '',
+                  text: '',
+                  closed: false,
+                });
+                scheduleFlush();
+                return;
+              }
+              if (event === 'delta' && data?.slot_id) {
+                const blocks = liveBlocksRef.current;
+                let target = blocks[blocks.length - 1];
+                if (!target || target.slot_id !== data.slot_id) {
+                  target = blocks.find((b) => b.slot_id === data.slot_id);
+                }
+                if (target) {
+                  target.text += data.text || '';
+                  scheduleFlush();
+                }
+                return;
+              }
+              if (event === 'block_end' && data?.slot_id) {
+                const blocks = liveBlocksRef.current;
+                let target = blocks[blocks.length - 1];
+                if (!target || target.slot_id !== data.slot_id) {
+                  target = blocks.find((b) => b.slot_id === data.slot_id);
+                }
+                if (target) {
+                  target.closed = true;
+                  scheduleFlush();
+                }
+              }
+            },
+          });
+
+          if (liveRafRef.current !== null) {
+            window.cancelAnimationFrame(liveRafRef.current);
+            liveRafRef.current = null;
+          }
+          response = {
+            ...(completePayload?.plan_data || {}),
+            ...(completePayload?.plan_id ? { plan_id: completePayload.plan_id } : {}),
+            ...(completePayload?.version ? { version: completePayload.version } : {}),
+            ...(completePayload?.usage_id ? { usage_id: completePayload.usage_id } : {}),
+          };
+          setStreamedLive(true);
+          setLiveStreamStatus('complete');
+        } catch (streamErr) {
+          if (liveRafRef.current !== null) {
+            window.cancelAnimationFrame(liveRafRef.current);
+            liveRafRef.current = null;
+          }
+          if (streamErr?.name === 'AbortError') {
+            throw streamErr;
+          }
+          if (streamErr?.status === 429 || streamErr?.code === 'rate_limited') {
+            throw streamErr;
+          }
+          if (!sawBlockStart) {
+            console.warn(
+              'Streaming study notes unavailable before first token; falling back to JSON endpoint:',
+              streamErr,
+            );
+            resetLiveStreamState();
+            response = isPublic
+              ? await generateLessonPlanPublic(payload)
+              : await generateLessonPlan(payload);
+          } else {
+            // Mid-stream disconnect: keep streamed blocks visible and let user Regenerate cleanly.
+            setLiveStreamBlocks(liveBlocksRef.current.map((block) => ({ ...block })));
+            setLiveStreamStatus('interrupted');
+            persistGenerationCheckpoint({
+              status: 'idle',
+              payload: null,
+              planData: null,
+              planId: null,
+              weeklyJob: null,
+              progress: null,
+            });
+            setActiveView('viewer');
+            return;
+          }
+        }
       } else {
         response = isPublic
           ? await generateLessonPlanPublic(payload)
@@ -1368,16 +1638,39 @@ export default function LessonPlanner({
       setGenerateNotice(null);
       if (!rateLimitErrorMessage) {
         setGenerateError(errMsg);
-        const status = err?.status || err?.response?.status;
-        const shouldReviewSetup = status === 400 || status === 422 || err?.data?.recovery_target === 'source_material';
+        const resolvedReviewError = resolveLessonReviewError(err, payload, {
+          isLearnerNotes: payload?.mode === 'learner_notes',
+        });
+        setActiveReviewError(resolvedReviewError);
+        const shouldReviewSetup = Boolean(resolvedReviewError);
         setGenerateErrorAction(shouldReviewSetup
           ? {
-              label: 'Review setup',
+              label: resolvedReviewError.suggestedFix
+                ? 'See suggested fix'
+                : (resolvedReviewError.actionLabel || 'Review setup'),
               onClick: () => {
-                setReviewSetupTarget(getReviewSetupTarget(err, payload));
-                setGenerateError(null);
-                setGenerateErrorAction(null);
-                setActiveView('selector');
+                if (resolvedReviewError.suggestedFix) {
+                  setActiveView('selector');
+                  setActiveReviewError({
+                    ...resolvedReviewError,
+                    requestId: `${Date.now()}-focus`,
+                  });
+                  window.requestAnimationFrame(() => {
+                    window.requestAnimationFrame(() => {
+                      const card = document.querySelector(
+                        `[data-review-error-field="${resolvedReviewError.sourceField}"]`,
+                      );
+                      card?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                      card?.querySelector('.review-tap-fix-btn')?.focus({ preventScroll: true });
+                    });
+                  });
+                } else {
+                  setReviewSetupTarget(resolvedReviewError);
+                  setActiveReviewError(null);
+                  setGenerateError(null);
+                  setGenerateErrorAction(null);
+                  setActiveView('selector');
+                }
               },
             }
           : {
@@ -1392,6 +1685,13 @@ export default function LessonPlanner({
             });
       }
       if (canResumeWeeklyPlan) {
+        if (failedWeeklyStep?.type === 'lesson' && Number.isInteger(failedWeeklyStep.index)) {
+          const failureDetail = err?.message || 'This lesson could not be generated.';
+          setWeeklyPhaseErrors((current) => ({
+            ...current,
+            [`${failedWeeklyStep.index}:lesson`]: failureDetail,
+          }));
+        }
         const nextProgress = {
           ...(currentProgress || generationProgress || {}),
           failedIndex: failedWeeklyStep?.type === 'lesson' ? failedWeeklyStep.index : null,
@@ -1410,6 +1710,9 @@ export default function LessonPlanner({
         });
         setActiveView('generating');
       } else {
+        resetLiveStreamState();
+        setActiveNotesStreamKey(null);
+        setPendingNotesMeta(null);
         persistGenerationCheckpoint({
           status: 'idle',
           payload: null,
@@ -1423,6 +1726,7 @@ export default function LessonPlanner({
     } finally {
       generationAbortRef.current = null;
       generationInFlightRef.current = false;
+      resetLessonStreamState();
       setAutoRetryState(null);
       setIsGenerating(false);
     }
@@ -1690,15 +1994,23 @@ export default function LessonPlanner({
       progress: retryProgress,
     });
     try {
-      const phaseResponse = await generateWeeklyStep({
-        ...payload,
-        weekly_plan_step: 'phase',
-        weekly_outline: job.outline,
-        lesson_index: lessonIndex,
-        phase_name: phaseName,
-        weekly_lesson: lesson,
-        ...(job.usageId ? { usage_id: job.usageId } : {}),
-      });
+      const phaseResponse = await runWeeklyStepWithStreaming(
+        {
+          ...payload,
+          weekly_plan_step: 'phase',
+          weekly_outline: job.outline,
+          lesson_index: lessonIndex,
+          phase_name: phaseName,
+          weekly_lesson: lesson,
+          ...(job.usageId ? { usage_id: job.usageId } : {}),
+        },
+        {
+          step: 'phase',
+          lessonIndex,
+          signal: abortController.signal,
+          fallbackFn: generateWeeklyStep,
+        },
+      );
       const lessons = [...job.lessons];
       lessons[lessonIndex] = phaseResponse.lesson;
       const nextJob = { ...job, lessons };
@@ -1714,15 +2026,38 @@ export default function LessonPlanner({
       } catch (storageError) {
         console.warn('Could not persist weekly lesson-plan phase retry:', storageError);
       }
-      const incomplete = lessons.some((item) => item?.missing_phases?.length);
-      if (incomplete) {
+      const totalOutlinedLessons = job.outline?.lessons?.length || lessons.length;
+      const completedLessonCount = Array.from({ length: totalOutlinedLessons }, (_, idx) => lessons[idx])
+        .filter((item) => item && !item.missing_phases?.length).length;
+      const hasIncompletePhases = Array.from({ length: totalOutlinedLessons }, (_, idx) => lessons[idx])
+        .some((item) => item?.missing_phases?.length);
+      const firstPendingLessonIndex = Array.from({ length: totalOutlinedLessons }, (_, idx) => idx)
+        .find((idx) => !lessons[idx]);
+      if (hasIncompletePhases) {
         setGenerateError(null);
         setGenerateNotice('Phase updated. Retry any other missing phases below; the completed content is preserved.');
         const nextProgress = {
-          completed: lessons.filter((item) => item && !item.missing_phases?.length).length,
-          total: lessons.length,
+          completed: completedLessonCount,
+          total: totalOutlinedLessons,
           failedStep: 'phases',
           label: 'Some lessons still need phase retries',
+        };
+        setGenerationProgress(nextProgress);
+        persistGenerationCheckpoint({
+          status: 'interrupted',
+          payload,
+          weeklyJob: nextJob,
+          progress: nextProgress,
+        });
+      } else if (firstPendingLessonIndex !== undefined) {
+        setGenerateError(null);
+        setGenerateNotice(`Phase updated. Continue generating lesson ${firstPendingLessonIndex + 1} of ${totalOutlinedLessons}.`);
+        const nextProgress = {
+          completed: completedLessonCount,
+          total: totalOutlinedLessons,
+          failedIndex: firstPendingLessonIndex,
+          failedStep: 'lesson',
+          label: `Lesson ${firstPendingLessonIndex + 1} is ready to continue`,
         };
         setGenerationProgress(nextProgress);
         persistGenerationCheckpoint({
@@ -1735,8 +2070,8 @@ export default function LessonPlanner({
         setGenerateError(null);
         setGenerateNotice('All lesson phases are ready. Finalize the weekly plan to validate and save it.');
         const nextProgress = {
-          completed: lessons.length,
-          total: lessons.length,
+          completed: totalOutlinedLessons,
+          total: totalOutlinedLessons,
           failedStep: 'finalize',
           label: 'All phases are ready for final validation',
         };
@@ -1968,8 +2303,29 @@ export default function LessonPlanner({
     };
   };
 
+  const handleCancelLearnerNotesGeneration = useCallback(() => {
+    generationAbortRef.current?.abort();
+    resetLiveStreamState();
+    setAutoRetryState(null);
+    setIsGenerating(false);
+    setActiveNotesStreamKey(null);
+    setPendingNotesMeta(null);
+    persistGenerationCheckpoint({
+      status: 'idle',
+      payload: null,
+      planData: null,
+      planId: null,
+      weeklyJob: null,
+      progress: null,
+    });
+    setActiveView(standalone && initialView === 'saved' ? 'saved' : 'selector');
+  }, [resetLiveStreamState, persistGenerationCheckpoint, standalone, initialView]);
+
   const handleOpenSavedPlan = async (planId) => {
     generationDraftIdRef.current = null;
+    resetLiveStreamState();
+    setActiveNotesStreamKey(null);
+    setPendingNotesMeta(null);
     setPlannerError(null);
     try {
       if (isPublic) {
@@ -2099,12 +2455,35 @@ export default function LessonPlanner({
     activeWeeklyJob?.outlineApproved &&
     activeWeeklyJob.outline?.lessons?.length,
   );
+  const activeStreamingLessonIndex = (
+    lessonStreamState &&
+    (lessonStreamState.step === 'lesson' || lessonStreamState.step === 'phase') &&
+    Number.isInteger(lessonStreamState.lessonIndex)
+  ) ? lessonStreamState.lessonIndex : null;
+  const activeStreamingBaseLesson = (
+    activeStreamingLessonIndex !== null && activeWeeklyJob?.lessons
+      ? activeWeeklyJob.lessons[activeStreamingLessonIndex] || null
+      : null
+  );
+  const activeLessonStreamPreview = activeStreamingLessonIndex !== null
+    ? compileStreamBlocksToLessonPreview(
+        lessonStreamState.blocks || [],
+        activeStreamingBaseLesson,
+      )
+    : null;
+  const activeOutlineStreamPreview = lessonStreamState?.step === 'outline'
+    ? compileStreamBlocksToOutlinePreview(lessonStreamState.blocks || [])
+    : null;
+
   const weeklyReviewLessons = showWeeklyPlanReview
     ? activeWeeklyJob.outline.lessons.map((outlineLesson, index) => {
-        const lesson = activeWeeklyJob.lessons[index] || null;
+        const isStreamingThisLesson = activeStreamingLessonIndex === index && activeLessonStreamPreview;
+        const lesson = isStreamingThisLesson
+          ? activeLessonStreamPreview.partialLesson
+          : (activeWeeklyJob.lessons[index] || null);
         const failedBeforeCompletion = !lesson && !isGenerating &&
           generationProgress?.failedIndex === index;
-        const generationPending = !lesson && !failedBeforeCompletion;
+        const generationPending = !lesson && !failedBeforeCompletion && !isStreamingThisLesson;
         return {
           ...(lesson || {}),
           exemplar_index: index + 1,
@@ -2119,7 +2498,9 @@ export default function LessonPlanner({
           planned_duration_minutes: lesson?.planned_duration_minutes || Number(lastPayload.duration_minutes) || 60,
           teaching_learning_materials: lesson?.teaching_learning_materials || [],
           phases: lesson?.phases || {},
-          missing_phases: lesson?.missing_phases || (failedBeforeCompletion ? ['phase_2_main_activities'] : []),
+          missing_phases: isStreamingThisLesson
+            ? []
+            : (lesson?.missing_phases || (failedBeforeCompletion ? ['phase_2_main_activities'] : [])),
           generation_pending: generationPending,
           generation_failed: failedBeforeCompletion,
         };
@@ -2135,10 +2516,6 @@ export default function LessonPlanner({
           : (lesson.indicator_codes || []).map((code) => ({ code, description: '' }))
       ))
     : [];
-  const weeklyReviewFailureIsInline = Boolean(
-    generationProgress?.failedPhase ||
-    (generationProgress?.failedStep === 'lesson' && Number.isInteger(generationProgress.failedIndex)),
-  );
   const finalizeWeeklyPlan = () => handleGeneratePlan(lastPayload);
   const finalizationBlocked = isGenerating || Boolean(phaseRetryState) || rateLimitBlocked;
   const normalizedSavedPlanSearch = savedPlanSearch.trim().toLocaleLowerCase();
@@ -2179,13 +2556,43 @@ export default function LessonPlanner({
       return savedPlanSort === 'newest' ? secondDate - firstDate : firstDate - secondDate;
     });
   const isSavedPlansLibrary = standalone && initialView === 'saved';
+  const isChatGeneratingLearnerNotes = (
+    activeView === 'generating'
+    && !showWeeklyPlanReview
+    && lastPayload?.mode === 'learner_notes'
+    && !lastPayload?.weekly_plan
+  );
   const renderPlanViewer = (actionPortalTarget, backLabel) => (
     <LessonPlanView
-      key={currentPlanId || 'unsaved-plan'}
+      key={activeNotesStreamKey || currentPlanId || 'unsaved-plan'}
       planData={currentPlanData}
       planId={currentPlanId}
-      onBack={() => setActiveView(standalone && initialView === 'saved' ? 'saved' : 'selector')}
+      isGeneratingNotes={isChatGeneratingLearnerNotes}
+      pendingNotesMeta={pendingNotesMeta}
+      notesStreamKey={activeNotesStreamKey}
+      autoRetryState={autoRetryState}
+      onCancelGeneration={handleCancelLearnerNotesGeneration}
+      liveStreamBlocks={liveStreamBlocks}
+      liveStreamStatus={liveStreamStatus}
+      liveThinkingLabel={liveThinkingLabel}
+      streamedLive={streamedLive}
+      onRetryGeneration={() => {
+        if (lastRawPayloadRef.current) {
+          void handleGeneratePlan(lastRawPayloadRef.current);
+        }
+      }}
+      onBack={() => {
+        resetLiveStreamState();
+        setActiveNotesStreamKey(null);
+        setPendingNotesMeta(null);
+        setActiveView(standalone && initialView === 'saved' ? 'saved' : 'selector');
+      }}
       onSaved={handlePlanSaved}
+      onPlanUpdated={(nextPlan) => {
+        if (!nextPlan) return;
+        setCurrentPlanData(nextPlan);
+        loadSavedHistory();
+      }}
       onRegenerateRemaining={handleRegenerateRemaining}
       rateLimitBlocked={rateLimitBlocked}
       isRegenerating={isRegenerating}
@@ -2420,21 +2827,19 @@ export default function LessonPlanner({
           backLabel="Back to editor"
           onCancel={() => {
             generationAbortRef.current?.abort();
+            resetLessonStreamState();
             setAutoRetryState(null);
             setIsGenerating(false);
             setActiveView('selector');
           }}
+          streamingLessonIndex={activeStreamingLessonIndex}
+          streamingPhase={activeLessonStreamPreview?.activePhase || null}
+          streamingLabel={activeLessonStreamPreview?.activeLabel || lessonStreamState?.thinkingLabel || ''}
           onFinalize={finalizeWeeklyPlan}
           finalizeBlocked={finalizationBlocked}
           canFinalizeOverride={canFinalizeWeeklyPlan}
-          errorMessage={plannerError?.message || (
-            weeklyReviewFailureIsInline && generateErrorAction?.label !== 'Review setup'
-              ? ''
-              : generateError
-          ) || ''}
-          errorAction={plannerError?.action || (
-            generateErrorAction?.label === 'Review setup' ? generateErrorAction : null
-          )}
+          errorMessage={plannerError?.message || generateError || ''}
+          errorAction={plannerError?.action || generateErrorAction || null}
           noticeMessage={generateNotice || rateLimitNotice || ''}
           onDismissAlert={() => {
             if (plannerError) {
@@ -2450,7 +2855,7 @@ export default function LessonPlanner({
       )}
 
       {/* View 1: Generating State Animation */}
-      {activeView === 'generating' && !showWeeklyPlanReview && (
+      {activeView === 'generating' && !showWeeklyPlanReview && !isChatGeneratingLearnerNotes && (
         <div className="generating-skeleton-container">
           <div className="ai-pulse-icon">
             <Sparkles size={36} />
@@ -2540,8 +2945,39 @@ export default function LessonPlanner({
                 <>
                 {(!activeWeeklyJob?.outline || activeWeeklyJob.outlineApproved) && <div className={`sk-step ${isGenerating ? 'sk-step--active sk-step--spin' : 'sk-step--pending'}`}>
                   <Clock size={16} />
-                  <span>{generationProgress?.label || 'Preparing the next bounded generation step...'}</span>
+                  <span>{lessonStreamState?.thinkingLabel || generationProgress?.label || 'Preparing the next bounded generation step...'}</span>
                 </div>}
+                {!activeWeeklyJob?.outline && activeOutlineStreamPreview && (activeOutlineStreamPreview.title || activeOutlineStreamPreview.rationale || activeOutlineStreamPreview.lessons.length > 0) && (
+                  <section className="wpr-outline-stream-preview" aria-live="polite" aria-label="Live lesson sequence preview">
+                    <div className="wpr-streaming-banner">
+                      <span className="wpr-live-dot" aria-hidden="true" />
+                      <span>{lessonStreamState?.thinkingLabel || 'Drafting lesson sequence live…'}</span>
+                    </div>
+                    {activeOutlineStreamPreview.title && (
+                      <h4 className="wpr-outline-stream-title">{activeOutlineStreamPreview.title}</h4>
+                    )}
+                    {activeOutlineStreamPreview.rationale && (
+                      <p className="wpr-outline-stream-rationale">{activeOutlineStreamPreview.rationale}</p>
+                    )}
+                    {activeOutlineStreamPreview.lessons.length > 0 && (
+                      <div className="wpr-outline-stream-lessons">
+                        {activeOutlineStreamPreview.lessons.map((item) => (
+                          <article key={item.slotId} className="wpr-outline-stream-card">
+                            <strong>{item.title}</strong>
+                            {item.focus && <p>{item.focus}</p>}
+                            {item.outcomes.length > 0 && (
+                              <ul>
+                                {item.outcomes.map((outcome, oIdx) => (
+                                  <li key={oIdx}>{outcome}</li>
+                                ))}
+                              </ul>
+                            )}
+                          </article>
+                        ))}
+                      </div>
+                    )}
+                  </section>
+                )}
                 {activeWeeklyJob?.outlineApproved && generationProgress?.total && (
                   <div className="sk-step sk-step--pending">
                     <Clock size={16} />
@@ -2785,26 +3221,6 @@ export default function LessonPlanner({
                                                     ))}
                                                   />
                                                 </label>
-                                                {(coverage.source_evidence?.length > 0 || coverage.source_note) && (
-                                                  <div className="weekly-source-evidence">
-                                                    <strong>Curriculum source evidence</strong>
-                                                    {coverage.source_evidence?.length > 0 ? coverage.source_evidence.map((source, sourceIndex) => (
-                                                      <label className="weekly-source-evidence-item" key={`${source.source_file}-${sourceIndex}`}>
-                                                        <input
-                                                          type="checkbox"
-                                                          checked={source.included !== false}
-                                                          onChange={(event) => updateWeeklyOutline((currentLesson, lessonIndex) => (
-                                                            lessonIndex === index
-                                                              ? { ...currentLesson, indicator_coverage: currentLesson.indicator_coverage.map((item, itemIndex) => itemIndex === coverageIndex ? { ...item, source_evidence: item.source_evidence.map((candidate, candidateIndex) => candidateIndex === sourceIndex ? { ...candidate, included: event.target.checked } : candidate) } : item) }
-                                                              : currentLesson
-                                                          ))}
-                                                        />
-                                                        <span><b>{source.source_file}</b><small>Planned use: {source.planned_use}</small><q>{source.excerpt}</q></span>
-                                                      </label>
-                                                    )) : <p className="weekly-source-evidence-note">No directly relevant excerpt was found for this outcome.</p>}
-                                                    {coverage.source_note && <p className="weekly-source-evidence-note">{coverage.source_note}</p>}
-                                                  </div>
-                                                )}
                                                 <button type="button" className="weekly-outcome-edit-done" onClick={() => setEditingOutcomeDetailsKey(null)}>Done editing</button>
                                               </div>
                                             ) : (
@@ -2814,20 +3230,6 @@ export default function LessonPlanner({
                                                   <div><dt>Practice</dt><dd>{coverage.teaching_evidence || 'No practice plan supplied.'}</dd></div>
                                                   <div><dt>Assessment</dt><dd>{coverage.assessment_evidence || 'No assessment evidence supplied.'}</dd></div>
                                                 </dl>
-                                                {(coverage.source_evidence?.length > 0 || coverage.source_note) && (
-                                                  <div className="weekly-source-evidence weekly-source-evidence--readonly">
-                                                    <strong>Curriculum source evidence</strong>
-                                                    {coverage.source_evidence?.length > 0 ? coverage.source_evidence.map((source, sourceIndex) => (
-                                                      <article className="weekly-source-evidence-preview" key={`${source.source_file}-${sourceIndex}`}>
-                                                        <span className={`weekly-source-status ${source.included === false ? 'is-excluded' : ''}`}>{source.included === false ? 'Excluded' : 'Included'}</span>
-                                                        <b>{source.source_file}</b>
-                                                        <small>{source.planned_use}</small>
-                                                        <q>{source.excerpt}</q>
-                                                      </article>
-                                                    )) : <p className="weekly-source-evidence-note">No directly relevant excerpt was found for this outcome.</p>}
-                                                    {coverage.source_note && <p className="weekly-source-evidence-note">{coverage.source_note}</p>}
-                                                  </div>
-                                                )}
                                                 <button type="button" className="weekly-outcome-edit-details" aria-label={`Edit practice and assessment for outcome ${objectiveIndex + 1}`} onClick={() => setEditingOutcomeDetailsKey(`${index}:${coverageIndex}`)}>Edit details</button>
                                               </div>
                                             )}
@@ -2962,13 +3364,9 @@ export default function LessonPlanner({
                         }))
                       ));
                       const uniqueOutcomes = [...new Set(coverageRows.map((row) => row.performance_indicator).filter(Boolean))];
-                      const evidenceRows = coverageRows.flatMap((row) => (
-                        (Array.isArray(row.source_evidence) ? row.source_evidence : []).map((source) => ({ ...source, lessonIndex: row.lessonIndex, coverageIndex: row.coverageIndex }))
-                      ));
-                      const acceptedEvidence = evidenceRows.filter((source) => source.included !== false).length;
                       return (
                         <div className="weekly-review-sections-wrap">
-                          <h5 className="weekly-supporting-heading">Supporting coverage &amp; evidence</h5>
+                          <h5 className="weekly-supporting-heading">Supporting coverage</h5>
                           <div className="weekly-review-sections">
                             <details className="weekly-curriculum-summary">
                               <summary>
@@ -2999,22 +3397,6 @@ export default function LessonPlanner({
                                   </article>
                                 )) : <p className="weekly-review-empty">No indicator mapping was supplied. Review each lesson objective before approving.</p>}
                                 <p className="weekly-review-caveat">Coverage means the sequence has mapped these outcomes; learner achievement is established through teaching and assessment.</p>
-                              </div>
-                            </details>
-                            <details className="weekly-review-section">
-                              <summary>
-                                <span className="weekly-review-section-icon is-evidence"><FileText size={16} aria-hidden="true" /></span>
-                                <span className="weekly-review-section-copy"><strong>Curriculum evidence</strong><small>{evidenceRows.length ? `${acceptedEvidence} of ${evidenceRows.length} matched excerpts included` : 'No matched excerpts found'}</small></span>
-                                <ChevronDown className="weekly-review-chevron" size={18} aria-hidden="true" />
-                              </summary>
-                              <div className="weekly-review-section-body">
-                                {evidenceRows.length ? evidenceRows.map((source, sourceIndex) => (
-                                  <article className={`weekly-review-evidence-row ${source.included === false ? 'is-excluded' : ''}`} key={`evidence-${source.lessonIndex}-${source.coverageIndex}-${sourceIndex}`}>
-                                    <span className="weekly-review-evidence-status">{source.included === false ? 'Excluded' : 'Included'}</span>
-                                    <div><strong>{source.source_file || 'Curriculum source'}</strong><p>{source.excerpt}</p><small>Supports Lesson {source.lessonIndex + 1} · {source.planned_use || 'Matched to a performance indicator'}</small></div>
-                                  </article>
-                                )) : <p className="weekly-review-empty">No curriculum excerpts were found for the selected indicators. Review the official indicator details and lesson coverage above before approving.</p>}
-                                {evidenceRows.length > 0 && <p className="weekly-review-hint">Change whether an excerpt is used from its performance indicator details in the lesson cards above.</p>}
                               </div>
                             </details>
                           </div>
@@ -3243,6 +3625,8 @@ export default function LessonPlanner({
           onTreeLoaded={setCurriculumMeta}
           isGenerating={isGenerating}
           generateError={generateError}
+          activeReviewError={activeReviewError}
+          onClearReviewError={() => setActiveReviewError(null)}
           reviewSetupTarget={reviewSetupTarget}
           onClearReviewSetupTarget={() => setReviewSetupTarget(null)}
           rateLimitBlocked={rateLimitBlocked}
@@ -3262,9 +3646,9 @@ export default function LessonPlanner({
         )}
       </div>
 
-      {/* View 3: 3-Pane Modular Teaching Workspace View */}
-      {activeView === 'viewer' && (
-        isSavedPlansLibrary ? (
+      {/* View 3: 3-Pane Modular Teaching Workspace View (and ChatGPT Thinking->Streaming view for learner notes) */}
+      {(activeView === 'viewer' || isChatGeneratingLearnerNotes) && (
+        isSavedPlansLibrary && !isChatGeneratingLearnerNotes ? (
           <SavedPlanViewerDialog onClose={() => setActiveView('saved')}>
             {(actionPortalTarget) => renderPlanViewer(actionPortalTarget, 'Back to saved plans')}
           </SavedPlanViewerDialog>

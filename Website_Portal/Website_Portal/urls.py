@@ -188,8 +188,10 @@ def _learn_page_metadata(path):
 
 
 def _inject_learn_page_metadata(content, request, metadata):
+    origin = _get_learn_site_origin(request)
     canonical_path = metadata.get('canonical_path', request.path.rstrip('/') or '/')
-    canonical = html_escape('https://learn.genesisengine.org{}'.format(canonical_path))
+    canonical = html_escape('{}{}'.format(origin, canonical_path))
+    robots = 'noindex,nofollow' if _is_staging_learn_host(request) else metadata['robots']
     title = html_escape(metadata['title'])
     description = html_escape(metadata['description'])
     fallback_body = html_escape(metadata['fallback'])
@@ -201,7 +203,7 @@ def _inject_learn_page_metadata(content, request, metadata):
 
     content = re.sub(r'<title>.*?</title>', f'<title>{title}</title>', content, flags=re.DOTALL | re.IGNORECASE)
     content = re.sub(r'<meta\s+name="description"[^>]*>', f'<meta name="description" content="{description}" />', content, flags=re.IGNORECASE)
-    content = re.sub(r'<meta\s+name="robots"[^>]*>', f'<meta name="robots" content="{metadata["robots"]}" />', content, flags=re.IGNORECASE)
+    content = re.sub(r'<meta\s+name="robots"[^>]*>', f'<meta name="robots" content="{robots}" />', content, flags=re.IGNORECASE)
     content = re.sub(r'<link\s+rel="canonical"[^>]*>', f'<link rel="canonical" href="{canonical}" />', content, flags=re.IGNORECASE)
     content = re.sub(r'<meta\s+property="og:type"[^>]*>', '<meta property="og:type" content="website" />', content, flags=re.IGNORECASE)
     content = re.sub(r'<meta\s+property="og:site_name"[^>]*>', '<meta property="og:site_name" content="GenesisOs AI Coach" />', content, flags=re.IGNORECASE)
@@ -211,6 +213,11 @@ def _inject_learn_page_metadata(content, request, metadata):
     content = re.sub(r'<meta\s+name="twitter:card"[^>]*>', '<meta name="twitter:card" content="summary" />', content, flags=re.IGNORECASE)
     content = re.sub(r'<meta\s+name="twitter:title"[^>]*>', f'<meta name="twitter:title" content="{title}" />', content, flags=re.IGNORECASE)
     content = re.sub(r'<meta\s+name="twitter:description"[^>]*>', f'<meta name="twitter:description" content="{description}" />', content, flags=re.IGNORECASE)
+    if origin != 'https://learn.genesisengine.org':
+        content = content.replace(
+            '"url": "https://learn.genesisengine.org/"',
+            f'"url": "{origin}/"',
+        )
     fallback = '<noscript><main><h1>{}</h1><p>{}</p>{}</main></noscript>'.format(
         title,
         fallback_body,
@@ -220,6 +227,7 @@ def _inject_learn_page_metadata(content, request, metadata):
     return content
 
 from portal.admin_site import admin_site
+from portal.middleware import is_staging_noindex_host
 from blog.views import BlogRedirectView
 from accounts.views import TenantTokenObtainPairView, TenantTokenRefreshView, CurrentUserView, LogoutView, VerifyOTPView
 from portal.webhook_views import PaystackWebhookView
@@ -227,17 +235,66 @@ from portal.webhook_views import PaystackWebhookView
 
 def _is_genesis_learn_host(request):
     hostname = request.get_host().split(':', 1)[0].lower()
-    learn_hosts = getattr(settings, 'LEARN_HOSTS', None)
+    learn_hosts = {
+        str(h).strip().lower()
+        for h in (getattr(settings, 'LEARN_HOSTS', None) or [])
+        if str(h).strip()
+    }
     if learn_hosts:
-        return hostname in learn_hosts or hostname.startswith('learn.')
+        return hostname in learn_hosts or hostname.startswith(('learn.', 'study.'))
     return (
         hostname in {
             'learn.genesisengine.org',
+            'study.genesisengine.org',
             'learn.localhost',
+            'study.localhost',
             'learn.genesis-operating-system.st.addinysite.com',
+            'study.genesis-operating-system.st.addinysite.com',
+            'learn.genesis-operating-system-2.st.addinysite.com',
+            'study.genesis-operating-system-2.st.addinysite.com',
         }
-        or hostname.startswith('learn.')
+        or hostname.startswith(('learn.', 'study.'))
     )
+
+
+def _is_staging_learn_host(request):
+    return is_staging_noindex_host(request.get_host())
+
+
+def _inject_noindex_meta(content):
+    if re.search(r'<meta\s+name="robots"[^>]*>', content, flags=re.IGNORECASE):
+        return re.sub(
+            r'<meta\s+name="robots"[^>]*>',
+            '<meta name="robots" content="noindex,nofollow" />',
+            content,
+            flags=re.IGNORECASE,
+        )
+    if '<head>' in content:
+        return content.replace(
+            '<head>',
+            '<head>\n    <meta name="robots" content="noindex,nofollow" />',
+            1,
+        )
+    if '<head ' in content:
+        return re.sub(
+            r'(<head[^>]*>)',
+            r'\1\n    <meta name="robots" content="noindex,nofollow" />',
+            content,
+            count=1,
+            flags=re.IGNORECASE,
+        )
+    return '<meta name="robots" content="noindex,nofollow" />\n' + content
+
+
+def _get_learn_site_origin(request):
+    hostname = request.get_host().split(':', 1)[0].lower()
+    if hostname == 'study.genesisengine.org':
+        return 'https://study.genesisengine.org'
+    if hostname.startswith('study.'):
+        if hostname == 'study.localhost' and settings.DEBUG:
+            return f'http://{request.get_host()}'
+        return f'https://{hostname}'
+    return 'https://learn.genesisengine.org'
 
 
 def _serve_dist_asset(request, filename):
@@ -255,7 +312,15 @@ def _serve_dist_asset(request, filename):
 
 
 def robots_txt(request):
-    if _is_genesis_learn_host(request):
+    if _is_staging_learn_host(request):
+        body = (
+            'User-agent: *\n'
+            'Disallow: /\n'
+        )
+        response = HttpResponse(body, content_type='text/plain; charset=utf-8')
+        response['X-Robots-Tag'] = 'noindex, nofollow'
+        return response
+    elif _is_genesis_learn_host(request):
         body = (
             'User-agent: *\n'
             'Allow: /\n'
@@ -276,20 +341,29 @@ def robots_txt(request):
 
 
 def sitemap_xml(request):
+    if _is_staging_learn_host(request):
+        response = HttpResponse(
+            'Sitemap is not published on staging hosts.\n',
+            status=404,
+            content_type='text/plain; charset=utf-8',
+        )
+        response['X-Robots-Tag'] = 'noindex, nofollow'
+        return response
     if _is_genesis_learn_host(request):
         from blog.models import BlogCategory, BlogPost
         from django.utils import timezone
 
+        origin = _get_learn_site_origin(request)
         now = timezone.now()
         blog_urls = [
-            '  <url><loc>https://learn.genesisengine.org/blog/{}/</loc><lastmod>{}</lastmod></url>'.format(
-                xml_escape(slug), updated_at.date().isoformat()
+            '  <url><loc>{}/blog/{}/</loc><lastmod>{}</lastmod></url>'.format(
+                xml_escape(origin), xml_escape(slug), updated_at.date().isoformat()
             )
             for slug, updated_at in BlogPost.objects.published().values_list('slug', 'updated_at')
         ]
         category_urls = [
-            '  <url><loc>https://learn.genesisengine.org/blog/category/{}/</loc></url>'.format(
-                xml_escape(slug)
+            '  <url><loc>{}/blog/category/{}/</loc></url>'.format(
+                xml_escape(origin), xml_escape(slug)
             )
             for slug in BlogCategory.objects.filter(
                 posts__status=BlogPost.STATUS_PUBLISHED,
@@ -300,10 +374,10 @@ def sitemap_xml(request):
         body = '\n'.join([
             '<?xml version="1.0" encoding="UTF-8"?>',
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-            '  <url><loc>https://learn.genesisengine.org/</loc></url>',
-            '  <url><loc>https://learn.genesisengine.org/team</loc></url>',
-            '  <url><loc>https://learn.genesisengine.org/guide</loc></url>',
-            '  <url><loc>https://learn.genesisengine.org/blog/</loc></url>',
+            f'  <url><loc>{xml_escape(origin)}/</loc></url>',
+            f'  <url><loc>{xml_escape(origin)}/team</loc></url>',
+            f'  <url><loc>{xml_escape(origin)}/guide</loc></url>',
+            f'  <url><loc>{xml_escape(origin)}/blog/</loc></url>',
             *category_urls,
             *blog_urls,
             '</urlset>',
@@ -382,10 +456,15 @@ def _inject_runtime_config(content, request):
         'parentHosts': parent_hosts,
         'learnHosts': learn_hosts,
         'currentHost': request.get_host().split(':', 1)[0].lower(),
+        'environment': getattr(settings, 'ENVIRONMENT', 'development'),
+        'learnAppUrl': getattr(settings, 'LEARN_APP_URL', ''),
         'answerChallengeEnabled': (
             bool(getattr(settings, 'ANSWER_CHALLENGE_ENABLED', True))
             and bool(AIService.get_provider_config().get('openrouter_api_key'))
         ),
+        'studyNotesStreamingEnabled': bool(getattr(settings, 'STUDY_NOTES_STREAMING_ENABLED', False)),
+        'studyNotesChatEnabled': bool(getattr(settings, 'STUDY_NOTES_CHAT_ENABLED', False)),
+        'lessonPlanStreamingEnabled': bool(getattr(settings, 'LESSON_PLAN_STREAMING_ENABLED', False)),
     }
     config_script = (
         '<script id="genesis-runtime-config">'
@@ -438,6 +517,8 @@ def frontend_app(request):
             )
             response['Cache-Control'] = 'no-cache, no-store, must-revalidate'
             response['Pragma'] = 'no-cache'
+            if _is_staging_learn_host(request):
+                response['X-Robots-Tag'] = 'noindex, nofollow'
             return response
     elif template_name == 'index.html':
         metadata = _public_lesson_metadata(request.path)
@@ -447,12 +528,16 @@ def frontend_app(request):
             content = _inject_runtime_config(content, request)
             if metadata:
                 content = _inject_public_lesson_metadata(content, request, metadata)
+            if _is_staging_learn_host(request):
+                content = _inject_noindex_meta(content)
             response = HttpResponse(
                 content,
                 content_type='text/html; charset=utf-8',
             )
             response['Cache-Control'] = 'no-cache, no-store, must-revalidate'
             response['Pragma'] = 'no-cache'
+            if _is_staging_learn_host(request):
+                response['X-Robots-Tag'] = 'noindex, nofollow'
             return response
     return TemplateView.as_view(template_name=template_name)(request)
 

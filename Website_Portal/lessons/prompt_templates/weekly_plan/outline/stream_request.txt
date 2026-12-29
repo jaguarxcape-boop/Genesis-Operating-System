@@ -1,0 +1,3 @@
+Plan the weekly sequence for Week [[WEEK_NUMBER]] ([[DURATION_MINUTES]] minutes per lesson, class size [[CLASS_SIZE]]).
+Teacher guidance: [[TEACHER_GUIDANCE]]
+Begin immediately with <!-- block:outline_title --> and emit the rationale and each outline_lesson block.

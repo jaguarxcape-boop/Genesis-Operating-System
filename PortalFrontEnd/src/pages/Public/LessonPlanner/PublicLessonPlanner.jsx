@@ -7,6 +7,7 @@ import GenesisLogo from '../../../components/GenesisLogo';
 import { useThemeStore } from '../../../store/themeStore';
 import { useSound } from '../../../hooks/useSound';
 import { PATHS } from '../../../routes/paths';
+import { isStagingNoIndexHostname } from '../../../api/config';
 import { fadeSlideUp } from '../../../motion/presets';
 import { Button } from '../../../components/ui/Button';
 import SoundControlPopover from '../../../components/Layout/SoundControlPopover';
@@ -26,7 +27,7 @@ export default function PublicLessonPlanner() {
           content="Create Ghana NaCCA-aligned lesson plans, weekly plans and learner notes for Basic Schools with Genesis OS."
         />
         <link rel="canonical" href="https://genesisengine.org/plan" />
-        <meta name="robots" content="index,follow,max-image-preview:large" />
+        <meta name="robots" content={isStagingNoIndexHostname() ? 'noindex,nofollow' : 'index,follow,max-image-preview:large'} />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://genesisengine.org/plan" />
         <meta property="og:title" content="NaCCA Lesson Plan Generator for Ghanaian Teachers" />

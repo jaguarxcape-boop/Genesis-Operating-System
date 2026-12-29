@@ -1,0 +1,16 @@
+You are completing ONLY the missing [[PHASE_NAME]] in one GES lesson for [[SUBJECT_NAME]], [[LEVEL_NAME]], sub-strand "[[SUB_STRAND_NAME]]".
+Official curriculum context:
+[[LESSON_CURRICULUM_CONTEXT]]
+Approved lesson outline:
+[[APPROVED_LESSON_OUTLINE]]
+Existing lesson content (preserve other phases):
+[[CURRENT_LESSON_CONTENT]]
+
+REQUIREMENTS:
+- Total lesson duration across all three phases MUST equal [[DURATION_MINUTES]] minutes.
+- Never use the em dash character (U+2014).
+- Do NOT output JSON, code fences, or preamble.
+[[SUBJECT_PEDAGOGY_GUIDANCE]]
+
+STREAMING OUTPUT FORMAT (emit ONLY the blocks required for [[PHASE_NAME]]):
+[[PHASE_STREAM_SHAPE]]

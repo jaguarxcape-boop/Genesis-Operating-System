@@ -4,6 +4,7 @@ import { ArrowLeft, ShieldCheck, BookOpen, Lock, School, Sparkles, Download, Fil
 import ReactMarkdown from 'react-markdown';
 import { Helmet } from 'react-helmet-async';
 import GenesisLoader from '../../components/Common/GenesisLoader';
+import { isStagingNoIndexHostname } from '../../api/config';
 import { PATHS } from '../../routes/paths';
 import './LegalDocumentPage.css';
 
@@ -155,6 +156,7 @@ export default function LegalDocumentPage({ overridePath, embedded = false } = {
       <Helmet>
         <title>{docMeta.title} | GenesisOs</title>
         <meta name="description" content={docMeta.summary} />
+        {isStagingNoIndexHostname() && <meta name="robots" content="noindex,nofollow" />}
         <link rel="canonical" href={`https://genesisengine.org${pathname}`} />
       </Helmet>
       <div className="legal-doc-shell">

@@ -74,20 +74,41 @@ export async function apiRequest(endpoint, options = {}) {
     delete requestHeaders['Content-Type'];
   }
 
-  // Helper for fetch with strict timeout to prevent indefinite hangs
+  // Helper for fetch with strict timeout + caller AbortSignal forwarding
   const fetchWithTimeout = async (fetchUrl, fetchOptions, timeoutMs = 30000) => {
+    const { signal: callerSignal, ...cleanFetchOptions } = fetchOptions || {};
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+    let timedOut = false;
+
+    const onCallerAbort = () => {
+      controller.abort(callerSignal.reason);
+    };
+    if (callerSignal) {
+      if (callerSignal.aborted) {
+        const abortErr = new Error('The operation was aborted.');
+        abortErr.name = 'AbortError';
+        throw abortErr;
+      }
+      callerSignal.addEventListener('abort', onCallerAbort, { once: true });
+    }
+
+    const timeoutId = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, timeoutMs);
     try {
-      const res = await fetch(fetchUrl, { ...fetchOptions, signal: controller.signal });
+      const res = await fetch(fetchUrl, { ...cleanFetchOptions, signal: controller.signal });
       return res;
     } catch (error) {
-      if (error.name === 'AbortError') {
+      if (error.name === 'AbortError' && timedOut) {
         throw new Error('Request timed out. The server took too long to respond.');
       }
       throw error;
     } finally {
       clearTimeout(timeoutId);
+      if (callerSignal) {
+        callerSignal.removeEventListener('abort', onCallerAbort);
+      }
     }
   };
 

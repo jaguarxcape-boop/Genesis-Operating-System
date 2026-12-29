@@ -1,0 +1,5 @@
+Write Lesson [[LESSON_NUMBER]] of [[TOTAL_LESSONS]] for Week [[WEEK_NUMBER]] (available duration: [[DURATION_MINUTES]] minutes, class size: [[CLASS_SIZE]] learners).
+Selected indicator codes: [[SELECTED_INDICATOR_CODES]].
+Teacher guidance: [[TEACHER_GUIDANCE]]
+[[PHASE_LANGUAGE_REQUIREMENT]]
+Begin immediately with <!-- block:materials --> and emit every required block cleanly in order.

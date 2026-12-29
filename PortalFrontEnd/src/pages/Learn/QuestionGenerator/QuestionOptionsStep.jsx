@@ -258,6 +258,10 @@ export default function QuestionOptionsStep({
   subject = '',
   languageDialect = '',
   setLanguageDialect = null,
+  indicatorFocus = '',
+  setIndicatorFocus = null,
+  indicatorFocusById = {},
+  setIndicatorFocusById = null,
   playSelect,
   isSampleActive = false,
   onResetTopic = null,
@@ -299,6 +303,8 @@ export default function QuestionOptionsStep({
     visualMode,
     level: effectiveLevel,
     readingLevel: activeReadingLevel,
+    indicatorFocus,
+    indicatorFocusById,
     defaultQuestionQuantity,
   });
   const showBloomError = (showQuantityError || bloomTouched) && !bloomValid;
@@ -545,6 +551,101 @@ export default function QuestionOptionsStep({
       </small>
     </div>
   );
+
+  const renderSpecificFocusField = () => {
+    if (mode === 'upload' || !setIndicatorFocus) return null;
+    const activePerIndicatorCount = (selectedIndicators || []).filter(
+      (item) => String(indicatorFocusById?.[String(item.id)] || '').trim().length > 0
+    ).length;
+
+    return (
+      <div className="space-y-3 rounded-[var(--radius-lg)] border border-border-subtle bg-surface-sunken/40 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <label
+            htmlFor="question-indicator-focus"
+            className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-fg-secondary"
+          >
+            <span>Specific part of the indicator to assess</span>
+            <span className="rounded-full border border-border-subtle bg-surface px-2 py-0.5 text-[10px] font-semibold normal-case tracking-normal text-fg-muted">
+              Optional
+            </span>
+          </label>
+          {indicatorFocus.trim().length > 0 && (
+            <button
+              type="button"
+              onClick={() => setIndicatorFocus('')}
+              className="min-h-[32px] rounded-lg px-2 text-xs font-semibold text-accent hover:underline focus-visible:outline-2 focus-visible:outline-accent"
+            >
+              Clear
+            </button>
+          )}
+        </div>
+        <p id="question-indicator-focus-hint" className="text-xs leading-relaxed text-fg-muted">
+          Narrow questions to specific people, artworks, events, examples, or sub-topics within{' '}
+          {mode === 'mock' ? 'your selected indicators' : 'this indicator'}. Leave blank to assess
+          the entire indicator.
+        </p>
+        <textarea
+          id="question-indicator-focus"
+          rows={2}
+          maxLength={500}
+          value={indicatorFocus}
+          aria-describedby="question-indicator-focus-hint"
+          placeholder="e.g., Focus on artworks by Ablade Glover, El Anatsui, and Kofi Antubam — or list specific sub-topics, people, or examples to base questions on."
+          onChange={(event) => setIndicatorFocus(event.target.value)}
+          className="w-full resize-y rounded-[var(--radius-md)] border border-border-subtle bg-surface px-3.5 py-2.5 text-base text-fg-primary placeholder:text-fg-muted/80 focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/25 sm:text-sm"
+        />
+        <div className="flex items-center justify-between gap-2 text-[11px] text-fg-muted">
+          <span>Questions stay aligned with the official NaCCA indicator and class level.</span>
+          <span className="shrink-0 font-mono">{indicatorFocus.length} / 500</span>
+        </div>
+
+        {mode === 'mock' && setIndicatorFocusById && selectedIndicators.length > 1 && (
+          <details className="rounded-[var(--radius-md)] border border-border-subtle bg-surface p-3">
+            <summary className="cursor-pointer list-none text-xs font-semibold text-fg-primary">
+              Specify focus per indicator{' '}
+              <span className="ml-1 font-normal text-fg-muted">
+                {activePerIndicatorCount > 0
+                  ? `(${activePerIndicatorCount} of ${selectedIndicators.length} customized)`
+                  : `(optional · ${selectedIndicators.length} indicators)`}
+              </span>
+            </summary>
+            <div className="mt-3 space-y-3 border-t border-border-subtle pt-3">
+              {selectedIndicators.map((item) => {
+                const key = String(item.id);
+                const val = indicatorFocusById?.[key] || '';
+                const inputId = `question-indicator-focus-${key}`;
+                return (
+                  <div key={key} className="space-y-1">
+                    <label htmlFor={inputId} className="block text-xs text-fg-secondary">
+                      <strong className="font-mono font-semibold text-fg-primary">
+                        {item.code}
+                      </strong>{' '}
+                      <span className="line-clamp-1 text-fg-muted">{item.description}</span>
+                    </label>
+                    <input
+                      id={inputId}
+                      type="text"
+                      maxLength={300}
+                      value={val}
+                      placeholder="Specific people, examples, or sub-topic for this indicator (optional)"
+                      onChange={(event) =>
+                        setIndicatorFocusById((prev) => ({
+                          ...(prev || {}),
+                          [key]: event.target.value,
+                        }))
+                      }
+                      className="min-h-[44px] w-full rounded-[var(--radius-md)] border border-border-subtle bg-surface-sunken/40 px-3 py-2 text-base text-fg-primary placeholder:text-fg-muted/80 focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/25 sm:min-h-[38px] sm:text-xs"
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          </details>
+        )}
+      </div>
+    );
+  };
 
   const numericQuantity = Math.max(1, Number(quantity) || 1);
   const selectedFormatOption =
@@ -941,6 +1042,8 @@ export default function QuestionOptionsStep({
             )}
           </div>
         )}
+
+        {renderSpecificFocusField()}
 
         {questionFormat === 'subjective' && (
           <SubjectiveAdvancedFormatting

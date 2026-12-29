@@ -9,6 +9,7 @@ import { Button } from '../../../components/ui/Button';
 import SoundControlPopover from '../../../components/Layout/SoundControlPopover';
 import { PageHeader } from '../../../components/ui/PageHeader';
 import { getLearnBlogUrl } from '../../../routes/paths';
+import { isStagingNoIndexHostname } from '../../../api/config';
 
 export default function LessonPlansLanding() {
   const [catalog, setCatalog] = useState(null);
@@ -48,7 +49,7 @@ export default function LessonPlansLanding() {
           content="Browse curriculum-grounded lesson plan resources for Ghanaian Basic and JHS classrooms, aligned with NaCCA learning indicators."
         />
         <link rel="canonical" href="https://genesisengine.org/lesson-plans" />
-        <meta name="robots" content="index,follow,max-image-preview:large" />
+        <meta name="robots" content={isStagingNoIndexHostname() ? 'noindex,nofollow' : 'index,follow,max-image-preview:large'} />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://genesisengine.org/lesson-plans" />
         <meta property="og:title" content="Ghana NaCCA Lesson Plans | Genesis OS" />

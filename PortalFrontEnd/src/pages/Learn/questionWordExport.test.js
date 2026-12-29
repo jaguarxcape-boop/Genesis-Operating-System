@@ -485,3 +485,46 @@ test('supports Science Phase 3 labeled_diagram templates, PRINT_SVG_STYLE, and W
   assert.match(xml, /Structure of a Plant Cell/);
   assert.match(xml, /labeled diagram/);
 });
+
+test('exported MCQ and subjective question prompts are not bolded', async () => {
+  const mcqBlob = await createQuestionDocument({
+    indicator: { subject: 'Creative Arts', level: 'JHS 1', code: 'B7.1.1.1.1' },
+    questions: [
+      {
+        question_text: 'Which Ghanaian artist is famous for bottle-cap sculptures?',
+        options: { A: 'El Anatsui', B: 'Ablade Glover', C: 'Kofi Antubam', D: 'Ato Delaquis' },
+        correct_answer: 'A',
+        explanation: 'El Anatsui creates monumental bottle-cap installations.',
+      },
+    ],
+  });
+  const mcqZip = await JSZip.loadAsync(await mcqBlob.arrayBuffer());
+  const mcqXml = await mcqZip.file('word/document.xml').async('string');
+  const mcqRunMatch = mcqXml.match(/<w:r>[\s\S]*?1\. Which Ghanaian artist is famous for bottle-cap sculptures\?[\s\S]*?<\/w:r>/);
+  assert.ok(mcqRunMatch, 'Expected MCQ question run in document.xml');
+  assert.doesNotMatch(mcqRunMatch[0], /<w:b\b/, 'MCQ question text must not be bolded');
+
+  const subjectiveBlob = await createQuestionDocument({
+    question_format: 'subjective',
+    indicator: { subject: 'Mathematics', level: 'JHS 2', code: 'B8.1.2.1.1' },
+    exam_metadata: { class_level: 'JHS 2', subject: 'Mathematics', instructions: 'Answer all questions.' },
+    questions: [
+      {
+        strand: 'Number',
+        sub_questions: [
+          {
+            label: 'a',
+            prompt_text: 'Simplify 3x + 5x - 2x.',
+            model_answer: '6x',
+            marking_guidance: { steps: [{ description: 'Combine like terms to get 6x.' }] },
+          },
+        ],
+      },
+    ],
+  });
+  const subjZip = await JSZip.loadAsync(await subjectiveBlob.arrayBuffer());
+  const subjXml = await subjZip.file('word/document.xml').async('string');
+  const subjRunMatch = subjXml.match(/<w:r>[\s\S]*?\(a\) Simplify 3x \+ 5x - 2x\.[\s\S]*?<\/w:r>/);
+  assert.ok(subjRunMatch, 'Expected subjective prompt run in document.xml');
+  assert.doesNotMatch(subjRunMatch[0], /<w:b\b/, 'Subjective question prompt must not be bolded');
+});

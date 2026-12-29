@@ -38,6 +38,7 @@ import {
   X,
 } from 'lucide-react';
 import { useThemeStore } from '../../store/themeStore';
+import { isStagingLearnHostname } from '../../api/config';
 import { useSound } from '../../hooks/useSound';
 import FeaturedBadges from '../../components/Marketing/FeaturedBadges';
 import { getPublicSavedPlans, PUBLIC_LESSON_STORAGE_UPDATED } from '../../utils/publicLessonStorage';
@@ -1870,6 +1871,7 @@ export default function LearnWorkspace() {
     const currentPage = getLearnPageMetadata(location.pathname);
     return {
       ...currentPage,
+      robots: isStagingLearnHostname() ? 'noindex,nofollow' : currentPage.robots,
       canonical: `${window.location.origin}${currentPage.canonicalPath}`,
     };
   }, [location.pathname]);

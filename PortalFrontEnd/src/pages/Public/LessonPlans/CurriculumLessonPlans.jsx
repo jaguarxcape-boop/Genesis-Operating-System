@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { ArrowRight, BookOpen, LoaderCircle } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { fetchCurriculumCatalog, fetchCurriculumTree } from '../../../api/public/lessons';
+import { isStagingNoIndexHostname } from '../../../api/config';
 import { Button } from '../../../components/ui/Button';
 import { Badge } from '../../../components/ui/Badge';
 import { Card, CardContent } from '../../../components/ui/Card';
@@ -78,7 +79,7 @@ export default function CurriculumLessonPlans() {
           content={`Create NaCCA-aligned ${displaySubject} lesson plans for ${displayLevel} Ghanaian classrooms. Browse curriculum strands and learning indicators.`}
         />
         <link rel="canonical" href={canonical} />
-        <meta name="robots" content="index,follow,max-image-preview:large" />
+        <meta name="robots" content={isStagingNoIndexHostname() ? 'noindex,nofollow' : 'index,follow,max-image-preview:large'} />
         <meta property="og:type" content="website" />
         <meta property="og:url" content={canonical} />
         <meta property="og:title" content={title} />

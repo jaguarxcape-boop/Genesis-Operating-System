@@ -12,6 +12,7 @@ import CurriculumSearchEngine from '../../CurriculumSearchEngine';
 import CurriculumBrowsePanel from './CurriculumBrowsePanel';
 import GroundingRail from './GroundingRail';
 import { composeTeacherNotes } from './focusPresets';
+import { getScrollBehavior } from '../../../../utils/scrollUtils';
 import '../LearnerNotesStudio.css';
 
 const RECENT_INDICATORS_KEY = 'genesis_notes_studio_recent';
@@ -67,15 +68,18 @@ export default function NotesComposer({
   onSwitchToLessonPlan,
   onGenerate,
 }) {
-  const [finderMode, setFinderMode] = useState('search'); // 'search' | 'browse'
+  const [finderMode, setFinderMode] = useState('browse'); // 'browse' | 'search'
   const [selectedIndicator, setSelectedIndicator] = useState(null);
   const [languageVariant, setLanguageVariant] = useState('');
   const [sourcePreview, setSourcePreview] = useState(null);
   const [customGuidance, setCustomGuidance] = useState('');
   const [recentIndicators, setRecentIndicators] = useState(() => loadRecentIndicators());
   const [primaryBtnVisible, setPrimaryBtnVisible] = useState(false);
+  const [selectionNonce, setSelectionNonce] = useState(0);
+  const [highlightNextAction, setHighlightNextAction] = useState(false);
   const groundingRailRef = useRef(null);
   const primaryGenerateBtnRef = useRef(null);
+  const languagePickerRef = useRef(null);
 
   useEffect(() => {
     const target = primaryGenerateBtnRef.current;
@@ -106,19 +110,76 @@ export default function NotesComposer({
     if (indicator?.subject !== 'Ghanaian Language') {
       setLanguageVariant('');
     }
-    window.requestAnimationFrame(() => {
-      const target = groundingRailRef.current;
-      if (!target) return;
-      const rect = target.getBoundingClientRect();
-      const isOffscreen = rect.top < 72 || rect.top > window.innerHeight - 160;
-      if (window.innerWidth < 960 || isOffscreen) {
-        const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-        target.scrollIntoView({
-          behavior: reduceMotion ? 'auto' : 'smooth',
-          block: 'start',
-        });
+    setSelectionNonce((n) => n + 1);
+  }, []);
+
+  useEffect(() => {
+    if (selectionNonce === 0 || !selectedIndicator) return undefined;
+
+    setHighlightNextAction(true);
+    const highlightTimer = window.setTimeout(() => {
+      setHighlightNextAction(false);
+    }, 950);
+
+    let innerRafId = null;
+    let outerRafId = null;
+    let delayTimer = null;
+
+    const performScroll = () => {
+      const railEl = groundingRailRef.current;
+      if (!railEl) return;
+
+      const needsLang = selectedIndicator.subject === 'Ghanaian Language' && !languageVariant;
+      const actionEl = needsLang ? languagePickerRef.current : primaryGenerateBtnRef.current;
+      const isStacked = window.matchMedia?.('(max-width: 960px)')?.matches ?? window.innerWidth <= 960;
+      const behavior = getScrollBehavior();
+
+      if (isStacked) {
+        railEl.scrollIntoView({ behavior, block: 'start', inline: 'nearest' });
+      } else {
+        const railRect = railEl.getBoundingClientRect();
+        const actionRect = actionEl?.getBoundingClientRect();
+        if (railRect.top < 72 || railRect.top > window.innerHeight - 160) {
+          railEl.scrollIntoView({ behavior, block: 'start', inline: 'nearest' });
+        } else if (actionRect && (actionRect.bottom > window.innerHeight - 16 || actionRect.top < 72)) {
+          actionEl.scrollIntoView({ behavior, block: 'nearest', inline: 'nearest' });
+        }
       }
-      target.focus({ preventScroll: true });
+
+      railEl.focus({ preventScroll: true });
+    };
+
+    const isCompactViewport = window.matchMedia?.('(max-width: 768px)')?.matches ?? window.innerWidth <= 768;
+
+    if (isCompactViewport) {
+      delayTimer = window.setTimeout(() => {
+        outerRafId = window.requestAnimationFrame(performScroll);
+      }, 130);
+    } else {
+      outerRafId = window.requestAnimationFrame(() => {
+        innerRafId = window.requestAnimationFrame(performScroll);
+      });
+    }
+
+    return () => {
+      window.clearTimeout(highlightTimer);
+      if (delayTimer !== null) window.clearTimeout(delayTimer);
+      if (outerRafId !== null) window.cancelAnimationFrame(outerRafId);
+      if (innerRafId !== null) window.cancelAnimationFrame(innerRafId);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectionNonce]);
+
+  const handleLanguageVariantChange = useCallback((value) => {
+    setLanguageVariant(value);
+    if (!value) return;
+    window.requestAnimationFrame(() => {
+      const btn = primaryGenerateBtnRef.current;
+      if (!btn) return;
+      const rect = btn.getBoundingClientRect();
+      if (rect.bottom > window.innerHeight - 16 || rect.top < 72) {
+        btn.scrollIntoView({ behavior: getScrollBehavior(), block: 'nearest' });
+      }
     });
   }, []);
 
@@ -163,6 +224,13 @@ export default function NotesComposer({
             },
           }
         : {}),
+      _ui_meta: {
+        topic: selectedIndicator.sub_strand || selectedIndicator.description || '',
+        strand: selectedIndicator.strand || '',
+        sub_strand: selectedIndicator.sub_strand || '',
+        indicator_description: selectedIndicator.description || '',
+        has_source_material: hasUploadedContent,
+      },
     });
   }, [
     canGenerate,
@@ -181,7 +249,7 @@ export default function NotesComposer({
           <span className="lns-eyebrow">NaCCA Curriculum Grounded</span>
           <h1 id="lns-composer-title">Create Study Notes</h1>
           <p>
-            Search any topic or official indicator code to generate detailed, structured study notes in seconds.
+            Choose your class and subject or search any topic or official indicator code to generate detailed, structured study notes in seconds.
           </p>
         </div>
 
@@ -232,7 +300,7 @@ export default function NotesComposer({
       <div className="lns-composer-grid">
         <div className="lns-finder-panel">
           <div className="lns-finder-head">
-            <h2>1. Find your NaCCA concept</h2>
+            <h2>1. What topic are you creating the notes for?</h2>
             <div className="lns-mode-switch" role="tablist" aria-label="How to find a concept">
               <button
                 type="button"
@@ -252,7 +320,7 @@ export default function NotesComposer({
                 onClick={() => setFinderMode('browse')}
               >
                 <FolderTree size={15} aria-hidden="true" />
-                <span>Browse tree</span>
+                <span>Browse Classes/Subjects</span>
               </button>
             </div>
           </div>
@@ -277,10 +345,12 @@ export default function NotesComposer({
         <GroundingRail
           railRef={groundingRailRef}
           generateBtnRef={primaryGenerateBtnRef}
+          languagePickerRef={languagePickerRef}
+          highlightNextAction={highlightNextAction}
           selectedIndicator={selectedIndicator}
           onClearIndicator={() => setSelectedIndicator(null)}
           languageVariant={languageVariant}
-          onLanguageVariantChange={setLanguageVariant}
+          onLanguageVariantChange={handleLanguageVariantChange}
           sourcePreview={sourcePreview}
           onSourcePreviewChange={setSourcePreview}
           draftId={draftId}

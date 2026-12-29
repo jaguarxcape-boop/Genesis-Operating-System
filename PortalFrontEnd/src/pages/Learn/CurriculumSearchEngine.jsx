@@ -21,6 +21,10 @@ import { fetchCurriculumSearchIndex } from '../../api/staff/lessons';
 import useModalBackIntercept from '../../hooks/useModalBackIntercept';
 import { getScrollBehavior } from '../../utils/scrollUtils';
 import { choiceFlashStyle } from './QuestionGenerator/constants';
+import {
+  buildDiverseIndicatorPreview,
+  getQuickSubjectSuggestions,
+} from './curriculumSearchPreview';
 import './CurriculumSearchEngine.css';
 
 const DEPARTMENT_LEVELS = {
@@ -206,6 +210,7 @@ export default function CurriculumSearchEngine({
   const resultsRef = useRef(null);
   const itemRefs = useRef([]);
   const touchStartY = useRef(0);
+  const closedBySelectionRef = useRef(false);
 
   useModalBackIntercept(isMobileSheetOpen, () => setIsMobileSheetOpen(false));
 
@@ -251,10 +256,14 @@ export default function CurriculumSearchEngine({
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = previousOverflow;
-      const launchRef = window.matchMedia('(max-width: 768px)').matches
-        ? mobileSearchLaunchRef
-        : desktopSearchLaunchRef;
-      launchRef.current?.focus();
+      const closedBySelection = closedBySelectionRef.current;
+      closedBySelectionRef.current = false;
+      if (!closedBySelection) {
+        const launchRef = window.matchMedia('(max-width: 768px)').matches
+          ? mobileSearchLaunchRef
+          : desktopSearchLaunchRef;
+        launchRef.current?.focus();
+      }
     };
   }, [isMobileSheetOpen]);
 
@@ -263,6 +272,11 @@ export default function CurriculumSearchEngine({
       (a, b) => a.localeCompare(b),
     );
   }, [indicators]);
+
+  const quickSubjects = useMemo(
+    () => getQuickSubjectSuggestions(availableSubjects, 8),
+    [availableSubjects],
+  );
 
   const searchResults = useMemo(() => {
     if (!indicators.length) return [];
@@ -279,7 +293,7 @@ export default function CurriculumSearchEngine({
     }
 
     const query = debouncedQuery.trim().toLowerCase().replace(/\s+/g, ' ');
-    if (!query) return pool.slice(0, 24);
+    if (!query) return buildDiverseIndicatorPreview(pool, 24);
 
     const tokens = query.split(' ').filter(Boolean);
     const cleanQuery = query.replace(/^b/i, '');
@@ -378,8 +392,9 @@ export default function CurriculumSearchEngine({
       if (mode === 'mock') {
         onToggleIndicator?.(item);
       } else {
-        onSelectIndicator?.(item);
+        closedBySelectionRef.current = true;
         setIsMobileSheetOpen(false);
+        onSelectIndicator?.(item);
       }
     },
     [mode, onSelectIndicator, onToggleIndicator],
@@ -638,11 +653,43 @@ export default function CurriculumSearchEngine({
     );
   };
 
+  const renderQuickSubjectPills = () => {
+    if (hasQuery || quickSubjects.length <= 1) return null;
+    return (
+      <div className="curriculum-subject-pills" role="group" aria-label="Quick filter by subject">
+        <button
+          type="button"
+          className={`curriculum-subject-pill${selectedSubject === 'ALL' ? ' is-active' : ''}`}
+          aria-pressed={selectedSubject === 'ALL'}
+          onClick={() => setSelectedSubject('ALL')}
+        >
+          All subjects ({availableSubjects.length})
+        </button>
+        {quickSubjects.map((subject) => {
+          const active = selectedSubject === subject;
+          return (
+            <button
+              key={subject}
+              type="button"
+              className={`curriculum-subject-pill${active ? ' is-active' : ''}`}
+              aria-pressed={active}
+              onClick={() => setSelectedSubject(active ? 'ALL' : subject)}
+            >
+              {subject}
+            </button>
+          );
+        })}
+      </div>
+    );
+  };
+
   const statusText = hasQuery
     ? `${searchResults.length} ${searchResults.length === 1 ? 'result' : 'results'} for “${debouncedQuery.trim()}”`
     : isFiltering
       ? `${searchResults.length} indicators match your filters`
-      : 'Browse indicators or search by topic, subject or code';
+      : availableSubjects.length > 1
+        ? `Showing a sample across ${availableSubjects.length} subjects (Basic 1 to SHS 3) — search any topic or pick a subject`
+        : 'Browse indicators or search by topic, subject or code';
 
   const handleDialogKeyDown = (event) => {
     if (event.key === 'Escape') {
@@ -717,6 +764,8 @@ export default function CurriculumSearchEngine({
               </div>
               {renderFilters()}
             </div>
+
+            {renderQuickSubjectPills()}
 
             <div className="curriculum-search-status">
               <span>{statusText}</span>
@@ -802,6 +851,8 @@ export default function CurriculumSearchEngine({
             {(!showResultsOnQuery || hasQuery) && (
               <>
                 <div className="curriculum-sheet-filters">{renderFilters()}</div>
+
+                {renderQuickSubjectPills()}
 
                 <div className="curriculum-search-status">
                   <span>{statusText}</span>

@@ -8,6 +8,13 @@ from .views import (
     AILessonPlanView,
     PublicAILessonPlanView,
     PublicPlanFeedbackView,
+    StreamLearnerNotesView,
+    PublicStreamLearnerNotesView,
+    StreamLessonPlanView,
+    PublicStreamLessonPlanView,
+    StudyNotesChatStreamView,
+    PublicStudyNotesChatStreamView,
+    StudyNotesChatStateSyncView,
     GeneratedLessonPlanDetailView,
     GeneratedLessonPlanListView,
     CurriculumIndicatorDetailView,
@@ -39,6 +46,9 @@ urlpatterns = [
 
     # Public Unauthenticated AI Lesson Plan Generator (rate-limited, localStorage persisted)
     path('public/generate-plan/', PublicAILessonPlanView.as_view(), name='public_generate_plan'),
+    path('public/stream-notes/', PublicStreamLearnerNotesView.as_view(), name='public_stream_learner_notes'),
+    path('public/stream-plan/', PublicStreamLessonPlanView.as_view(), name='public_stream_lesson_plan'),
+    path('public/study-notes-chat/', PublicStudyNotesChatStreamView.as_view(), name='public_study_notes_chat'),
     path(
         'public/source-material/extract/',
         PublicLessonSourceMaterialExtractionView.as_view(),
@@ -50,6 +60,9 @@ urlpatterns = [
     path('ai-plan/', AILessonPlanView.as_view(), name='ai_lesson_plan'),
     path('generate-plan/', AILessonPlanView.as_view(), name='generate_plan'),
     path('generate-ai-plan/', AILessonPlanView.as_view(), name='generate_ai_lesson_plan'),
+    path('stream-notes/', StreamLearnerNotesView.as_view(), name='stream_learner_notes'),
+    path('stream-plan/', StreamLessonPlanView.as_view(), name='stream_lesson_plan'),
+    path('study-notes-chat/', StudyNotesChatStreamView.as_view(), name='study_notes_chat'),
     path(
         'source-material/extract/',
         LessonSourceMaterialExtractionView.as_view(),
@@ -63,6 +76,7 @@ urlpatterns = [
     ),
 
     # Saved Lesson Plans
+    path('plans/<int:pk>/study-chat-state/', StudyNotesChatStateSyncView.as_view(), name='study_notes_chat_state'),
     path('plans/<int:pk>/', GeneratedLessonPlanDetailView.as_view(), name='plan_detail'),
     path('plans/', GeneratedLessonPlanListView.as_view(), name='plan_list'),
 

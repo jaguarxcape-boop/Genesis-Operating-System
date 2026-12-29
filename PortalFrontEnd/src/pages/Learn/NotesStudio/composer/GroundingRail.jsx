@@ -17,6 +17,8 @@ const GHANAIAN_LANGUAGES = ['Asante Twi', 'Akuapem Twi', 'Fante'];
 export default function GroundingRail({
   railRef,
   generateBtnRef,
+  languagePickerRef,
+  highlightNextAction = false,
   selectedIndicator,
   onClearIndicator,
   languageVariant,
@@ -51,7 +53,7 @@ export default function GroundingRail({
       className="lns-grounding-rail"
       aria-label="Study notes setup and generate"
     >
-      <div className="lns-grounding-card">
+      <div className={`lns-grounding-card${highlightNextAction ? ' is-just-selected' : ''}`}>
         <div className="lns-grounding-card-head">
           <span className={`lns-source-badge${!selectedIndicator ? ' is-neutral' : missingLanguage ? ' is-warning' : ''}`}>
             <ShieldCheck size={14} aria-hidden="true" />
@@ -105,7 +107,7 @@ export default function GroundingRail({
             )}
 
             {needsLanguage && (
-              <div className="lns-language-picker">
+              <div ref={languagePickerRef} className="lns-language-picker">
                 <div className="lns-grounding-subhead">
                   <span className="lns-browse-step-label">Ghanaian Language variety</span>
                   <span className="lns-required-tag">Required</span>

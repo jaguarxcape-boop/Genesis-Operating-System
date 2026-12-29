@@ -1,0 +1,5 @@
+Complete [[PHASE_NAME]] for Lesson [[LESSON_NUMBER]] of [[TOTAL_LESSONS]] (Week [[WEEK_NUMBER]], class size [[CLASS_SIZE]]).
+Teacher guidance: [[TEACHER_GUIDANCE]]
+[[PHASE_REQUIREMENTS]]
+[[PHASE_LANGUAGE_REQUIREMENT]]
+Begin immediately with the first <!-- block:... --> delimiter shown in the format.

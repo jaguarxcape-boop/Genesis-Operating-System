@@ -109,6 +109,26 @@ class BlogPagesTests(BlogTestCase):
         self.assertRedirects(resp, '/blog/post-one/', status_code=301, fetch_redirect_response=False)
         self.assertEqual(self.client.get('/blog/', HTTP_HOST='genesisengine.org').status_code, 404)
 
+    def test_study_staging_host_serves_blog_with_study_origin_and_noindex(self):
+        make_post(excerpt='Staging summary')
+        study = {'HTTP_HOST': 'study.genesisengine.org'}
+
+        list_resp = self.client.get('/blog/', **study)
+        self.assertEqual(list_resp.status_code, 200)
+        self.assertEqual(list_resp.headers.get('X-Robots-Tag'), 'noindex, nofollow')
+        self.assertContains(list_resp, '<link rel="canonical" href="https://study.genesisengine.org/blog/" />')
+        self.assertContains(list_resp, 'content="noindex,nofollow"')
+
+        detail_resp = self.client.get('/blog/post-one/', **study)
+        self.assertEqual(detail_resp.status_code, 200)
+        self.assertEqual(detail_resp.headers.get('X-Robots-Tag'), 'noindex, nofollow')
+        self.assertContains(detail_resp, '<link rel="canonical" href="https://study.genesisengine.org/blog/post-one/" />')
+        self.assertContains(detail_resp, 'content="noindex,nofollow"')
+
+        sitemap_resp = self.client.get('/sitemap.xml', **study)
+        self.assertEqual(sitemap_resp.status_code, 404)
+        self.assertEqual(sitemap_resp.headers.get('X-Robots-Tag'), 'noindex, nofollow')
+
 
 @override_settings(ALLOWED_HOSTS=['*'], SECURE_SSL_REDIRECT=False)
 class BlogApiAndSitemapTests(BlogTestCase):

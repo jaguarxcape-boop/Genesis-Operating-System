@@ -128,6 +128,8 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   });
   const [uploadedSource, setUploadedSource] = useState(null);
   const [focusNote, setFocusNote] = useState('');
+  const [indicatorFocus, setIndicatorFocus] = useState('');
+  const [indicatorFocusById, setIndicatorFocusById] = useState({});
   const [languageDialect, setLanguageDialect] = useState('');
   const [singleStage, setSingleStage] = useState(() => {
     try {
@@ -644,6 +646,8 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
         changeQuestionFormat(saved.question_format);
       }
       setLanguageDialect(saved.language_dialect || '');
+      setIndicatorFocus(saved.focus_note || '');
+      setIndicatorFocusById(saved.indicator_focus_notes || {});
       if (saved.reading_level && isReadingLevelEligible(saved.level || level)) {
         setReadingLevel(saved.reading_level);
       } else {
@@ -940,6 +944,8 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     setFormattingOptionsOpen(false);
     setBloom([...DEFAULT_BLOOM_LEVELS]);
     setDifficulty('core');
+    setIndicatorFocus('');
+    setIndicatorFocusById({});
     setError('');
     playNavigate();
   }
@@ -1405,6 +1411,21 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
       const visitorId = getPublicQuestionVisitorId();
       const isRegeneration = Boolean(batch && batch.questions?.length);
       const requestStartedAt = window.performance.now();
+      const isUploadRequest = Boolean(recovery?.sourceMaterial) || (!recoveryIndicators && mode === 'upload');
+      const targetIndicatorList = recoveryIndicators
+        || (mode === 'single' && indicator ? [indicator] : selectedIndicators);
+      const targetIdSet = new Set(targetIndicatorList.map((item) => String(item.id)));
+      const requestFocusNote = isUploadRequest
+        ? ''
+        : String(recovery ? (recovery.focusNote ?? batch?.focus_note ?? indicatorFocus) : indicatorFocus).trim();
+      const rawIndicatorFocusMap = isUploadRequest
+        ? {}
+        : (recovery ? (recovery.indicatorFocusNotes ?? batch?.indicator_focus_notes ?? indicatorFocusById) : indicatorFocusById) || {};
+      const requestIndicatorFocusNotes = Object.fromEntries(
+        Object.entries(rawIndicatorFocusMap)
+          .filter(([key, val]) => targetIdSet.has(String(key)) && String(val || '').trim())
+          .map(([key, val]) => [String(key), String(val).trim()]),
+      );
       const data = await request(`${API}/generate/`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1434,6 +1455,10 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             ? { language_dialect: requestDialect }
             : {}),
           ...(requestReadingLevel ? { reading_level: requestReadingLevel } : {}),
+          ...(requestFocusNote ? { focus_note: requestFocusNote } : {}),
+          ...(Object.keys(requestIndicatorFocusNotes).length
+            ? { indicator_focus_notes: requestIndicatorFocusNotes }
+            : {}),
           ...((recovery?.scope !== 'uploaded_material' && mode !== 'upload') && requestFormat === 'multiple_choice'
             ? {
               visual_mode: visualMode,
@@ -1498,6 +1523,12 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
         language_dialect: data.language_dialect || requestDialect || '',
         ...(requestReadingLevel || data.reading_level
           ? { reading_level: data.reading_level || requestReadingLevel }
+          : {}),
+        ...(requestFocusNote || data.focus_note
+          ? { focus_note: data.focus_note || requestFocusNote }
+          : {}),
+        ...(Object.keys(requestIndicatorFocusNotes).length || Object.keys(data.indicator_focus_notes || {}).length
+          ? { indicator_focus_notes: data.indicator_focus_notes || requestIndicatorFocusNotes }
           : {}),
         language_review_required: Boolean(
           data.language_review_required || isGhanaianLanguageSubject(requestSubject)
@@ -1867,6 +1898,10 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             subject={subject}
             languageDialect={languageDialect}
             setLanguageDialect={setLanguageDialect}
+            indicatorFocus={indicatorFocus}
+            setIndicatorFocus={setIndicatorFocus}
+            indicatorFocusById={indicatorFocusById}
+            setIndicatorFocusById={setIndicatorFocusById}
             playSelect={playSelect}
             onChangeTopic={() => moveTo(1)}
             onResetOptions={() => {
@@ -1878,6 +1913,8 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
               setDifficulty('core');
               setVisualMode('auto');
               setReadingLevel(defaultReadingLevelForClass(level));
+              setIndicatorFocus('');
+              setIndicatorFocusById({});
               setShowQuantityError(false);
               playNavigate();
             }}
@@ -1908,6 +1945,8 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             visualMode={visualMode}
             readingLevel={readingLevel}
             languageDialect={languageDialect}
+            indicatorFocus={indicatorFocus}
+            indicatorFocusById={indicatorFocusById}
             quantityValid={quantityValid}
             subquestionPatternValid={subquestionPatternValid}
             generationOptionsValid={generationOptionsValid}

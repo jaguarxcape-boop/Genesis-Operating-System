@@ -53,6 +53,8 @@ export default function PreGenerationReviewStep({
   visualMode = 'auto',
   readingLevel = '',
   languageDialect = '',
+  indicatorFocus = '',
+  indicatorFocusById = {},
   quantityValid,
   subquestionPatternValid,
   generationOptionsValid,
@@ -175,12 +177,20 @@ export default function PreGenerationReviewStep({
               Review selected indicators ({selectedIndicators.length})
             </summary>
             <ul className="mt-2 space-y-1 pl-4 list-disc">
-              {selectedIndicators.map((item) => (
-                <li key={item.id}>
-                  <strong className="font-mono text-fg-primary">{item.code}</strong>{' '}
-                  {item.description}
-                </li>
-              ))}
+              {selectedIndicators.map((item) => {
+                const perItemFocus = String(indicatorFocusById?.[String(item.id)] || '').trim();
+                return (
+                  <li key={item.id}>
+                    <strong className="font-mono text-fg-primary">{item.code}</strong>{' '}
+                    {item.description}
+                    {perItemFocus && (
+                      <span className="mt-0.5 block text-[11px] font-medium text-accent">
+                        Focus: {perItemFocus}
+                      </span>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           </details>
           <p className="text-xs text-fg-muted">
@@ -296,6 +306,37 @@ export default function PreGenerationReviewStep({
                 </div>
               </>
             )}
+
+            {mode !== 'upload' && (() => {
+              const trimmedOverall = String(indicatorFocus || '').trim();
+              const customEntries = (selectedIndicators || []).filter(
+                (item) => String(indicatorFocusById?.[String(item.id)] || '').trim().length > 0
+              );
+              if (!trimmedOverall && customEntries.length === 0) return null;
+              const summaryParts = [];
+              if (trimmedOverall) summaryParts.push(trimmedOverall);
+              if (customEntries.length > 0) {
+                summaryParts.push(
+                  `${customEntries.length} indicator-specific focus note${customEntries.length === 1 ? '' : 's'}`
+                );
+              }
+              return (
+                <div className="flex flex-wrap items-start justify-between gap-2 px-4 py-3">
+                  <dt className="text-sm font-medium text-fg-muted">Specific focus</dt>
+                  <dd className="flex max-w-md items-start gap-3 text-right text-sm font-semibold text-fg-primary">
+                    <span className="break-words">{summaryParts.join(' · ')}</span>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      aria-label="Change specific indicator focus"
+                      onClick={() => editOption('question-indicator-focus')}
+                    >
+                      Change
+                    </Button>
+                  </dd>
+                </div>
+              );
+            })()}
 
             <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
               <dt className="text-sm font-medium text-fg-muted">Thinking skill</dt>

@@ -1,2 +1,2 @@
 release: python manage.py migrate && python manage.py migrate accounts --database audit_logs
-web: bash start_addinyhost.sh
+web: MALLOC_ARENA_MAX=2 PYTHONUNBUFFERED=1 gunicorn --config gunicorn.conf.py Website_Portal.wsgi:application

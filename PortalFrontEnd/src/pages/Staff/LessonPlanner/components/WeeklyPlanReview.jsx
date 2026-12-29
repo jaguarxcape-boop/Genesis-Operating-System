@@ -88,7 +88,7 @@ function normalizeQuestionItem(item, index, reflection) {
   };
 }
 
-function evaluatePhaseStatus(lesson, isPending, isRetrying, isGenerating, retryingPhase) {
+function evaluatePhaseStatus(lesson, isPending, isRetrying, isGenerating, retryingPhase, isStreamingLesson = false, streamingPhase = null) {
   const phases = lesson?.phases || {};
   const starter = phases.phase_1_starter || {};
   const mainActivities = toList(phases.phase_2_main_activities);
@@ -104,10 +104,11 @@ function evaluatePhaseStatus(lesson, isPending, isRetrying, isGenerating, retryi
 
   const missing = new Set(Array.isArray(lesson?.missing_phases) ? lesson.missing_phases : []);
   const phaseStatus = (phase, ready) => {
+    if (isStreamingLesson && streamingPhase === phase) return 'streaming';
     if (isRetrying && (!retryingPhase || retryingPhase === phase)) return 'retrying';
     if (missing.has(phase)) return 'error';
     if (ready) return 'ready';
-    if (isPending || isGenerating) return 'pending';
+    if (isStreamingLesson || isPending || isGenerating) return 'pending';
     return 'warning';
   };
   const starterStatus = phaseStatus('phase_1_starter', starterReady);
@@ -115,7 +116,9 @@ function evaluatePhaseStatus(lesson, isPending, isRetrying, isGenerating, retryi
   const reflectionStatus = phaseStatus('phase_3_reflection', reflectionReady);
 
   let overall = 'ready';
-  if (isRetrying) {
+  if (isStreamingLesson) {
+    overall = 'streaming';
+  } else if (isRetrying) {
     overall = 'retrying';
   } else if ([starterStatus, mainStatus, reflectionStatus].includes('error')) {
     overall = 'error';
@@ -154,6 +157,14 @@ function renderParagraphs(text) {
 }
 
 function StatusBadge({ status }) {
+  if (status === 'streaming') {
+    return (
+      <span className="wpr-badge wpr-badge--streaming">
+        <span className="wpr-live-dot" aria-hidden="true" />
+        Writing…
+      </span>
+    );
+  }
   if (status === 'generating') {
     return (
       <span className="wpr-badge wpr-badge--retrying">
@@ -291,14 +302,33 @@ export default function WeeklyPlanReview({
   errorAction = null,
   noticeMessage = '',
   onDismissAlert,
+  streamingLessonIndex = null,
+  streamingPhase = null,
+  streamingLabel = '',
 }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [retryingAttention, setRetryingAttention] = useState(false);
   const tabRefs = useRef([]);
+  const wasGeneratingRef = useRef(isGenerating);
+  const lastStreamedIndexRef = useRef(null);
 
   useEffect(() => {
     if (!isGenerating && !isRegenerating) setRetryingAttention(false);
   }, [isGenerating, isRegenerating]);
+
+  useEffect(() => {
+    if (
+      Number.isInteger(streamingLessonIndex) &&
+      streamingLessonIndex >= 0 &&
+      streamingLessonIndex < lessons.length &&
+      lastStreamedIndexRef.current !== streamingLessonIndex
+    ) {
+      lastStreamedIndexRef.current = streamingLessonIndex;
+      setActiveIndex(streamingLessonIndex);
+    } else if (!Number.isInteger(streamingLessonIndex)) {
+      lastStreamedIndexRef.current = null;
+    }
+  }, [streamingLessonIndex, lessons.length]);
 
   const indicatorMap = useMemo(
     () => new Map((metadata.indicators || []).map((ind) => [ind.code, ind])),
@@ -311,12 +341,21 @@ export default function WeeklyPlanReview({
         const keyIndex = lesson?.exemplar_index || idx + 1;
         const isPending = pendingSet.has(keyIndex);
         const isRetrying = isRegenerating && regeneratingIndex === keyIndex;
+        const isStreamingLesson = Number.isInteger(streamingLessonIndex) && streamingLessonIndex === idx;
         return {
           keyIndex,
-          ...evaluatePhaseStatus(lesson, isPending, isRetrying, isGenerating, retryingPhase),
+          ...evaluatePhaseStatus(
+            lesson,
+            isPending,
+            isRetrying,
+            isGenerating,
+            retryingPhase,
+            isStreamingLesson,
+            isStreamingLesson ? streamingPhase : null,
+          ),
         };
       }),
-    [lessons, pendingSet, isRegenerating, regeneratingIndex, isGenerating, retryingPhase],
+    [lessons, pendingSet, isRegenerating, regeneratingIndex, isGenerating, retryingPhase, streamingLessonIndex, streamingPhase],
   );
 
   const totalLessons = lessons.length;
@@ -327,6 +366,20 @@ export default function WeeklyPlanReview({
   const firstIssueLesson = firstIssueIndex >= 0 ? lessons[firstIssueIndex] : null;
   const firstIssuePhase = firstIssueLesson?.missing_phases?.[0] || null;
   const progressPct = totalLessons > 0 ? Math.round((readyCount / totalLessons) * 100) : 0;
+
+  // When generation finishes and another lesson needs attention while the active
+  // lesson is already green/ready, jump straight to the failing lesson so the
+  // user is never left looking at an all-green tab under a "Needs attention" badge.
+  useEffect(() => {
+    const justFinishedGenerating = wasGeneratingRef.current && !isGenerating;
+    wasGeneratingRef.current = isGenerating;
+    if (justFinishedGenerating && firstIssueIndex >= 0) {
+      const currentState = lessonStates[activeIndex];
+      if (!currentState || currentState.overall !== 'error') {
+        setActiveIndex(firstIssueIndex);
+      }
+    }
+  }, [isGenerating, firstIssueIndex, lessonStates, activeIndex]);
 
   const overallStatus = isRegenerating
     ? 'retrying'
@@ -564,7 +617,9 @@ export default function WeeklyPlanReview({
                   onClick={() => setActiveIndex(idx)}
                   onKeyDown={(e) => handleTabKeyDown(e, idx)}
                 >
-                  {st.overall === 'retrying' ? (
+                  {st.overall === 'streaming' ? (
+                    <span className="wpr-live-dot" aria-hidden="true" />
+                  ) : st.overall === 'retrying' ? (
                     <Loader2 size={14} className="spin-icon wpr-tab-icon--retrying" aria-hidden="true" />
                   ) : st.overall === 'error' ? (
                     <AlertCircle size={14} className="wpr-tab-icon--error" aria-hidden="true" />
@@ -610,8 +665,12 @@ export default function WeeklyPlanReview({
             ? Boolean(onRetryLesson || onRegenerateLesson)
             : Boolean(onRetryPhase && activeLesson.missing_phases?.includes(phaseName));
           const phaseErrorMessage = (phaseName, fallback) => activeLesson.generation_failed
-            ? 'This lesson could not be generated.'
-            : phaseErrorMessages[`${safeIndex}:${phaseName}`] || fallback;
+            ? (phaseErrorMessages[`${safeIndex}:lesson`] || errorMessage || 'This lesson could not be generated.')
+            : (
+              phaseErrorMessages[`${safeIndex}:${phaseName}`] ||
+              activeLesson.missing_phase_reasons?.[phaseName] ||
+              fallback
+            );
 
           return (
             <article
@@ -644,6 +703,12 @@ export default function WeeklyPlanReview({
                 <h2 className="wpr-lesson-title">
                   {activeLesson.title || activeLesson.focus || `Lesson ${lessonNum}`}
                 </h2>
+                {Number.isInteger(streamingLessonIndex) && streamingLessonIndex === safeIndex && (
+                  <div className="wpr-streaming-banner" role="status" aria-live="polite">
+                    <span className="wpr-live-dot" aria-hidden="true" />
+                    <span>{streamingLabel || `Writing Lesson ${lessonNum} live…`}</span>
+                  </div>
+                )}
               </div>
 
               {/* 2–5. Official indicator, focus, duration, TLMs */}
@@ -736,7 +801,7 @@ export default function WeeklyPlanReview({
               {/* 6–8. Instructional Phases */}
               <div className="wpr-phases">
                 {/* Phase 1: Starter */}
-                <section className={`wpr-phase-card${activeState.starter === 'error' ? ' wpr-phase-card--error' : ''}`}>
+                <section className={`wpr-phase-card${activeState.starter === 'error' ? ' wpr-phase-card--error' : activeState.starter === 'streaming' ? ' wpr-phase-card--streaming' : ''}`}>
                   <div className="wpr-phase-header">
                     <div className="wpr-phase-heading">
                       <span className="wpr-phase-num" aria-hidden="true">1</span>
@@ -788,7 +853,7 @@ export default function WeeklyPlanReview({
                 </section>
 
                 {/* Phase 2: Main Activities */}
-                <section className={`wpr-phase-card${activeState.main === 'error' ? ' wpr-phase-card--error' : ''}`}>
+                <section className={`wpr-phase-card${activeState.main === 'error' ? ' wpr-phase-card--error' : activeState.main === 'streaming' ? ' wpr-phase-card--streaming' : ''}`}>
                   <div className="wpr-phase-header">
                     <div className="wpr-phase-heading">
                       <span className="wpr-phase-num" aria-hidden="true">2</span>
@@ -873,7 +938,7 @@ export default function WeeklyPlanReview({
                 </section>
 
                 {/* Phase 3: Reflection and Assessment */}
-                <section className={`wpr-phase-card${activeState.reflection === 'error' ? ' wpr-phase-card--error' : ''}`}>
+                <section className={`wpr-phase-card${activeState.reflection === 'error' ? ' wpr-phase-card--error' : activeState.reflection === 'streaming' ? ' wpr-phase-card--streaming' : ''}`}>
                   <div className="wpr-phase-header">
                     <div className="wpr-phase-heading">
                       <span className="wpr-phase-num" aria-hidden="true">3</span>
@@ -979,13 +1044,17 @@ export default function WeeklyPlanReview({
                 <Loader2 size={16} className="spin-icon" aria-hidden="true" />
                 <span>Regenerating incomplete lesson…</span>
               </>
-            ) : overallStatus === 'pending' ? (
+            ) : overallStatus === 'pending' || (isGenerating && Number.isInteger(streamingLessonIndex)) ? (
               <>
-                <Clock size={16} aria-hidden="true" />
+                {Number.isInteger(streamingLessonIndex) ? (
+                  <span className="wpr-live-dot" aria-hidden="true" />
+                ) : (
+                  <Clock size={16} aria-hidden="true" />
+                )}
                 <span>
                   {retryStatus?.active
                     ? `${retryStatus.reason}. Retrying ${String(retryStatus.step || 'step').replaceAll('_', ' ')} in ${retryStatus.secondsRemaining}s (attempt ${retryStatus.attempt} of ${retryStatus.maxRetries}).`
-                    : 'Lesson generation is still in progress.'}
+                    : streamingLabel || 'Lesson generation is still in progress.'}
                 </span>
               </>
             ) : overallStatus === 'error' ? (

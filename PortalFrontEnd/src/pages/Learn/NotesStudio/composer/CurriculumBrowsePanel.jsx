@@ -40,8 +40,8 @@ export default function CurriculumBrowsePanel({ selectedIndicator, onSelectIndic
       })
       .catch((err) => {
         if (!active) return;
-        console.error('Failed to load curriculum browse tree:', err);
-        setError('Could not load the curriculum tree. Try searching above or reload.');
+        console.error('Failed to load curriculum classes and subjects:', err);
+        setError('Could not load classes and subjects. Try searching above or reload.');
         setLoading(false);
       });
     return () => {
@@ -103,7 +103,7 @@ export default function CurriculumBrowsePanel({ selectedIndicator, onSelectIndic
     return (
       <div className="lns-browse-state">
         <LoaderCircle size={20} className="lns-spin" aria-hidden="true" />
-        <span>Loading NaCCA curriculum tree...</span>
+        <span>Loading classes and subjects...</span>
       </div>
     );
   }
