@@ -265,6 +265,7 @@ function SupportNotesActions({ planId, planData = {} }) {
       const res = await fn({
         indicator_code: indicatorCode,
         subject,
+        language_variant: planData?.curriculum_metadata?.language_variant || '',
         level,
         doc_type: openType === 'learner' ? 'learner_notes' : 'lesson_plan',
         existing_performance_indicators: existingLines,

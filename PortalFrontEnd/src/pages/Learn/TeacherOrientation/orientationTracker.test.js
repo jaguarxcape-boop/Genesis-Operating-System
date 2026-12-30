@@ -15,6 +15,26 @@ import {
   shouldShowWelcomeOrientation,
 } from './orientationTracker.js';
 
+import {
+  clearOrientationHandoff,
+  clearWelcomeIntroSeen,
+  consumeOrientationHandoff,
+  hasSeenWelcomeIntro,
+  markWelcomeIntroSeen,
+  peekOrientationHandoff,
+  writeOrientationHandoff,
+} from './orientationHandoff.js';
+import { CONFETTI_CANNON_PARTICLES, BADGE_SPARKLE_RAYS } from './orientationMotion.js';
+
+function makeMockStorage() {
+  const map = new Map();
+  return {
+    getItem: (k) => (map.has(k) ? map.get(k) : null),
+    setItem: (k, v) => map.set(k, String(v)),
+    removeItem: (k) => map.delete(k),
+  };
+}
+
 function makeTeacherSession(teacherOrientation = undefined) {
   return {
     authenticated: true,
@@ -180,6 +200,47 @@ test('getNextOrientationTask returns exact contextual label for every completion
   const revisit = getNextOrientationTask(allDone, 'lesson_plan');
   assert.equal(revisit.kind, 'return_hub');
   assert.equal(revisit.label, 'Back to Starter Kit');
+});
+
+test('orientation handoff tracks Just-Unlocked returns, TTL expiry, and sticky Finale state', () => {
+  const storage = makeMockStorage();
+  const t0 = 1_700_000_000_000;
+
+  writeOrientationHandoff({ stepId: 'lesson_plan', prevCount: 0, nextCount: 1, isFinale: false }, storage, t0);
+  assert.equal(peekOrientationHandoff(storage, t0 + 1000).stepId, 'lesson_plan');
+
+  // Consuming a non-finale handoff removes it after returning
+  const consumed = consumeOrientationHandoff(storage, t0 + 1000);
+  assert.equal(consumed.nextCount, 1);
+  assert.equal(peekOrientationHandoff(storage, t0 + 1000), null);
+
+  // Stale non-finale handoffs (>5 min) expire cleanly
+  writeOrientationHandoff({ stepId: 'study_note', prevCount: 1, nextCount: 2, isFinale: false }, storage, t0);
+  assert.equal(peekOrientationHandoff(storage, t0 + 6 * 60 * 1000), null);
+
+  // Finale handoff stays until explicitly cleared by "Enter my workspace"
+  writeOrientationHandoff({ stepId: 'assessment', prevCount: 2, nextCount: 3, isFinale: true }, storage, t0);
+  assert.equal(consumeOrientationHandoff(storage, t0 + 1000).isFinale, true);
+  assert.equal(peekOrientationHandoff(storage, t0 + 2000).isFinale, true);
+  clearOrientationHandoff(storage);
+  assert.equal(peekOrientationHandoff(storage, t0 + 2000), null);
+});
+
+test('welcome intro seen flag tracks per-profile and clears cleanly on reset', () => {
+  const storage = makeMockStorage();
+  assert.equal(hasSeenWelcomeIntro('teacher-1', storage), false);
+  markWelcomeIntroSeen('teacher-1', storage);
+  assert.equal(hasSeenWelcomeIntro('teacher-1', storage), true);
+  assert.equal(hasSeenWelcomeIntro('teacher-2', storage), false);
+  clearWelcomeIntroSeen('teacher-1', storage);
+  assert.equal(hasSeenWelcomeIntro('teacher-1', storage), false);
+});
+
+test('deterministic particle specs produce 32 dual-cannon confetti pieces and 8 sparkle rays', () => {
+  assert.equal(CONFETTI_CANNON_PARTICLES.length, 32);
+  assert.equal(CONFETTI_CANNON_PARTICLES.filter((p) => p.side === 'left').length, 16);
+  assert.equal(CONFETTI_CANNON_PARTICLES.filter((p) => p.side === 'right').length, 16);
+  assert.equal(BADGE_SPARKLE_RAYS.length, 8);
 });
 
 test('getFirstName extracts first token safely', () => {

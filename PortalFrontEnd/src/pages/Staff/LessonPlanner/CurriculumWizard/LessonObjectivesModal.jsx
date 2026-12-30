@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { Check, Plus, Target, Trash2, X } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import ActionVerbPicker from './ActionVerbPicker';
+import { getOutcomePlaceholder } from './actionVerbs';
 import useModalBackIntercept from '../../../../hooks/useModalBackIntercept';
 import useBottomSheetGesture from '../../../../hooks/useBottomSheetGesture';
 import { playSound } from '../../../../utils/soundEngine';
@@ -14,6 +15,8 @@ export default function LessonObjectivesModal({
   addIndicatorPiLine,
   removeIndicatorPiLine,
   onSelect,
+  subject = '',
+  languageVariant = '',
 }) {
   const objectiveInputRefs = useRef(new Map());
 
@@ -97,7 +100,7 @@ export default function LessonObjectivesModal({
                       className={`objective-input-field ${objective.trim() ? 'is-filled' : ''}`}
                       value={objective}
                       onChange={(event) => setIndicatorPiLine(indicator.code, objectiveIndex, event.target.value)}
-                      placeholder="Learners can..."
+                      placeholder={getOutcomePlaceholder(subject, languageVariant, 'Learners can...')}
                       aria-label={`Objective ${objectiveIndex + 1} for ${indicator.code}`}
                       autoFocus={objectiveIndex === 0}
                     />
@@ -115,6 +118,8 @@ export default function LessonObjectivesModal({
                   <ActionVerbPicker
                     id={`${indicator.code}-objective-${objectiveIndex}`}
                     value={objective}
+                    subject={subject}
+                    languageVariant={languageVariant}
                     onChange={(value) => setIndicatorPiLine(indicator.code, objectiveIndex, value)}
                     inputRef={getObjectiveInputRef(objectiveIndex)}
                   />

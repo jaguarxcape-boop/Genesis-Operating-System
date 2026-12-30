@@ -46,8 +46,317 @@ export const ACTION_VERBS = Object.freeze(
 
 const ACTION_VERB_SET = new Set(ACTION_VERBS);
 
-export function insertActionVerb(value, verb) {
+const GHANAIAN_SUBJECT_RE = /\b(ghanaian\s+languages?(?:\s+and\s+culture)?|asante\s+twi|akuapem\s+twi|mfantse|fante|akan|twi|ewe|eʋegbe|ga|dangme|dagbani|gonja|kasem|nzema|dagaare|kusaal)\b/i;
+
+const VARIANT_ALIASES = Object.freeze({
+  'asante twi': 'Asante Twi',
+  asante: 'Asante Twi',
+  'ashanti twi': 'Asante Twi',
+  'akuapem twi': 'Akuapem Twi',
+  akuapem: 'Akuapem Twi',
+  'akwapem twi': 'Akuapem Twi',
+  fante: 'Fante',
+  'fante twi': 'Fante',
+  mfantse: 'Fante',
+  ewe: 'Ewe',
+  'eʋegbe': 'Ewe',
+  ga: 'Ga',
+});
+
+export const GHANAIAN_OUTCOME_CONFIGS = Object.freeze({
+  'Asante Twi': Object.freeze({
+    variant: 'Asante Twi',
+    starterFrame: 'Asuafoɔ no bɛtumi',
+    placeholder: 'e.g. Asuafoɔ no bɛtumi akyerɛkyerɛ... (or Asuafo no betumi...)',
+    exampleSentence: 'Asuafoɔ no bɛtumi abɔ nkyea ahorow a wɔde di dwuma anɔpa, awia ne anwummere din.',
+    bglChars: Object.freeze(['ɛ', 'Ɛ', 'ɔ', 'Ɔ']),
+    verbGroups: Object.freeze([
+      {
+        id: 'remember',
+        label: 'Remember · Nkae',
+        description: 'Bɔ din, kae, anaa kenkan nsɛm',
+        verbs: [
+          { value: 'abɔ din', gloss: 'name / list' },
+          { value: 'akae', gloss: 'recall' },
+          { value: 'aka', gloss: 'state / say' },
+          { value: 'akenkan', gloss: 'read' },
+          { value: 'ahu', gloss: 'identify' },
+        ],
+      },
+      {
+        id: 'understand',
+        label: 'Understand · Nteaseɛ',
+        description: 'Kyerɛkyerɛ mu, kyerɛ ase, anaa kyekyɛ mu',
+        verbs: [
+          { value: 'akyerɛkyerɛ mu', gloss: 'explain' },
+          { value: 'akyerɛ ase', gloss: 'describe / interpret' },
+          { value: 'akyekyɛ mu', gloss: 'classify' },
+          { value: 'abɔ nkɔmmɔ afa', gloss: 'discuss' },
+          { value: 'abɔ mu mua', gloss: 'summarise' },
+        ],
+      },
+      {
+        id: 'apply',
+        label: 'Apply · Dwumadie',
+        description: 'Fa nimdeɛ no di dwuma wɔ dwumadi mu',
+        verbs: [
+          { value: 'ato', gloss: 'sing' },
+          { value: 'atwerɛ', gloss: 'write' },
+          { value: 'akyerɛw', gloss: 'write' },
+          { value: 'ayɛ', gloss: 'demonstrate' },
+          { value: 'adi agorɔ', gloss: 'dramatise' },
+          { value: 'ade adi dwuma', gloss: 'use / apply' },
+        ],
+      },
+      {
+        id: 'analyze',
+        label: 'Analyze · Mpɛnsɛmpɛnsɛmu',
+        description: 'Toto nneɛma ho na kyerɛ nsonsonoe',
+        verbs: [
+          { value: 'atoto ho', gloss: 'compare' },
+          { value: 'akyerɛ nsonsonoe', gloss: 'contrast / distinguish' },
+          { value: 'apɛnsɛmpɛnsɛm mu', gloss: 'analyse' },
+          { value: 'ahyehyɛ', gloss: 'organise / sequence' },
+        ],
+      },
+      {
+        id: 'evaluate',
+        label: 'Evaluate · Ntotoeɛ',
+        description: 'Bu atɛn, yi, anaa gye akyinnye',
+        verbs: [
+          { value: 'abu atɛn', gloss: 'evaluate / judge' },
+          { value: 'ayi', gloss: 'select / choose' },
+          { value: 'agye akyinnye', gloss: 'debate' },
+        ],
+      },
+      {
+        id: 'create',
+        label: 'Create · Abɔdeɛ foforɔ',
+        description: 'Hyehyɛ, bɔ, anaa twerɛ ade foforɔ',
+        verbs: [
+          { value: 'ahyehyɛ', gloss: 'compose / arrange' },
+          { value: 'abɔ', gloss: 'create' },
+          { value: 'ayɛ nhyehyɛe', gloss: 'plan / design' },
+        ],
+      },
+    ]),
+  }),
+  'Akuapem Twi': Object.freeze({
+    variant: 'Akuapem Twi',
+    starterFrame: 'Asuafo no betumi',
+    placeholder: 'e.g. Asuafo no betumi akyerɛkyerɛ...',
+    exampleSentence: 'Asuafo no betumi abɔ nkyea ahorow a wɔde di dwuma anɔpa, awia ne anwummere din.',
+    bglChars: Object.freeze(['ɛ', 'Ɛ', 'ɔ', 'Ɔ']),
+    verbGroups: Object.freeze([
+      {
+        id: 'remember',
+        label: 'Remember · Nkae',
+        description: 'Bɔ din, kae, anaa kenkan nsɛm',
+        verbs: [
+          { value: 'abɔ din', gloss: 'name / list' },
+          { value: 'akae', gloss: 'recall' },
+          { value: 'aka', gloss: 'state / say' },
+          { value: 'akenkan', gloss: 'read' },
+          { value: 'ahu', gloss: 'identify' },
+        ],
+      },
+      {
+        id: 'understand',
+        label: 'Understand · Ntease',
+        description: 'Kyerɛkyerɛ mu, kyerɛ ase, anaa kyekyɛ mu',
+        verbs: [
+          { value: 'akyerɛkyerɛ mu', gloss: 'explain' },
+          { value: 'akyerɛ ase', gloss: 'describe / interpret' },
+          { value: 'akyekyɛ mu', gloss: 'classify' },
+          { value: 'abɔ nkɔmmɔ afa', gloss: 'discuss' },
+          { value: 'abɔ tɔfa', gloss: 'summarise' },
+        ],
+      },
+      {
+        id: 'apply',
+        label: 'Apply · Dwumadi',
+        description: 'Fa nimdeɛ no di dwuma wɔ dwumadi mu',
+        verbs: [
+          { value: 'ato', gloss: 'sing' },
+          { value: 'akyerɛw', gloss: 'write' },
+          { value: 'ayɛ', gloss: 'demonstrate' },
+          { value: 'adi agoru', gloss: 'dramatise' },
+          { value: 'ade adi dwuma', gloss: 'use / apply' },
+        ],
+      },
+      {
+        id: 'analyze',
+        label: 'Analyze · Nhwehwɛmu',
+        description: 'Toto nneɛma ho na kyerɛ nsonsonoe',
+        verbs: [
+          { value: 'atoto ho', gloss: 'compare' },
+          { value: 'akyerɛ nsonsonoe', gloss: 'contrast / distinguish' },
+          { value: 'asusuw ho', gloss: 'analyse' },
+          { value: 'ahyehyɛ', gloss: 'organise / sequence' },
+        ],
+      },
+      {
+        id: 'evaluate',
+        label: 'Evaluate · Ntotoe',
+        description: 'Bu atɛn, yi, anaa gye akyinnye',
+        verbs: [
+          { value: 'abu atɛn', gloss: 'evaluate / judge' },
+          { value: 'ayi', gloss: 'select / choose' },
+          { value: 'agye akyinnye', gloss: 'debate' },
+        ],
+      },
+      {
+        id: 'create',
+        label: 'Create · Abɔde foforo',
+        description: 'Hyehyɛ, bɔ, anaa kyerɛw ade foforo',
+        verbs: [
+          { value: 'ahyehyɛ', gloss: 'compose / arrange' },
+          { value: 'abɔ', gloss: 'create' },
+          { value: 'ayɛ nhyehyɛe', gloss: 'plan / design' },
+        ],
+      },
+    ]),
+  }),
+  Fante: Object.freeze({
+    variant: 'Fante',
+    starterFrame: 'Esuafo no botum',
+    placeholder: 'e.g. Esuafo no botum akyerɛkyerɛ...',
+    exampleSentence: 'Esuafo no botum abɔ nkyia ahorow a wɔdze dzi dwuma anɔpa, ewia na ewimbir dzin.',
+    bglChars: Object.freeze(['ɛ', 'Ɛ', 'ɔ', 'Ɔ']),
+    verbGroups: Object.freeze([
+      {
+        id: 'remember',
+        label: 'Remember · Nkaa',
+        description: 'Bɔ dzin, kaa, anaa kenkan nsɛm',
+        verbs: [
+          { value: 'abɔ dzin', gloss: 'name / list' },
+          { value: 'akaa', gloss: 'recall' },
+          { value: 'aka', gloss: 'state / say' },
+          { value: 'akenkan', gloss: 'read' },
+          { value: 'ehu', gloss: 'identify' },
+        ],
+      },
+      {
+        id: 'understand',
+        label: 'Understand · Ntsease',
+        description: 'Kyerɛkyerɛ mu, kyerɛ ase, anaa kyekyɛ mu',
+        verbs: [
+          { value: 'akyerɛkyerɛ mu', gloss: 'explain' },
+          { value: 'akyerɛ ase', gloss: 'describe / interpret' },
+          { value: 'akyekyɛ mu', gloss: 'classify' },
+          { value: 'abɔ nkɔmbɔ afa', gloss: 'discuss' },
+          { value: 'abɔ mu mua', gloss: 'summarise' },
+        ],
+      },
+      {
+        id: 'apply',
+        label: 'Apply · Dwumadzi',
+        description: 'Fa nyimdzee no dzi dwuma wɔ dwumadzi mu',
+        verbs: [
+          { value: 'atow', gloss: 'sing' },
+          { value: 'akyerɛw', gloss: 'write' },
+          { value: 'ayɛ', gloss: 'demonstrate' },
+          { value: 'edzi agor', gloss: 'dramatise' },
+          { value: 'edze edzi dwuma', gloss: 'use / apply' },
+        ],
+      },
+      {
+        id: 'analyze',
+        label: 'Analyze · Nhwehwɛmu',
+        description: 'Toto ndzɛmba ho na kyerɛ nsonsonoe',
+        verbs: [
+          { value: 'atoto ho', gloss: 'compare' },
+          { value: 'akyerɛ nsonsonoe', gloss: 'contrast / distinguish' },
+          { value: 'adwendwen ho', gloss: 'analyse' },
+          { value: 'ahyehyɛ', gloss: 'organise / sequence' },
+        ],
+      },
+      {
+        id: 'evaluate',
+        label: 'Evaluate · Ntotoe',
+        description: 'Bu atsɛn, yi, anaa gye ekyinnye',
+        verbs: [
+          { value: 'ebu atsɛn', gloss: 'evaluate / judge' },
+          { value: 'eyi', gloss: 'select / choose' },
+          { value: 'agye ekyinnye', gloss: 'debate' },
+        ],
+      },
+      {
+        id: 'create',
+        label: 'Create · Abɔdze fofor',
+        description: 'Hyehyɛ, bɔ, anaa kyerɛw adze fofor',
+        verbs: [
+          { value: 'ahyehyɛ', gloss: 'compose / arrange' },
+          { value: 'abɔ', gloss: 'create' },
+          { value: 'ayɛ nhyehyɛe', gloss: 'plan / design' },
+        ],
+      },
+    ]),
+  }),
+});
+
+export function normalizeGhanaianLanguageVariantClient(languageVariant = '', subject = '') {
+  const raw = String(languageVariant || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  if (raw && VARIANT_ALIASES[raw]) return VARIANT_ALIASES[raw];
+  const subj = String(subject || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  if (subj && VARIANT_ALIASES[subj]) return VARIANT_ALIASES[subj];
+  return '';
+}
+
+export function isGhanaianLanguageContext(subject = '', languageVariant = '') {
+  if (!GHANAIAN_SUBJECT_RE.test(String(subject || ''))) return false;
+  return Boolean(normalizeGhanaianLanguageVariantClient(languageVariant, subject));
+}
+
+export function getOutcomeLanguageConfig(subject = '', languageVariant = '') {
+  if (!GHANAIAN_SUBJECT_RE.test(String(subject || ''))) return null;
+  const variant = normalizeGhanaianLanguageVariantClient(languageVariant, subject);
+  if (!variant) return null;
+  return GHANAIAN_OUTCOME_CONFIGS[variant] || {
+    variant,
+    starterFrame: '',
+    placeholder: `Write one measurable ${variant} performance indicator...`,
+    exampleSentence: '',
+    bglChars: ['ɛ', 'Ɛ', 'ɔ', 'Ɔ'],
+    verbGroups: null,
+  };
+}
+
+export function getOutcomePlaceholder(subject = '', languageVariant = '', fallback = 'Learners can...') {
+  const config = getOutcomeLanguageConfig(subject, languageVariant);
+  return config?.placeholder || fallback;
+}
+
+const GHANAIAN_STARTER_RE = /^(\s*(?:(?:a|e|ade|adze)?suafoɔ?|sukuufoɔ?|kasasuafoɔ?)\s+(?:no\s+)?(?:b[eɛo]tumi|botum|tumi)\s+)/iu;
+
+export function insertActionVerb(value, verb, { subject = '', languageVariant = '' } = {}) {
   const text = typeof value === 'string' ? value : '';
+  const ghConfig = getOutcomeLanguageConfig(subject, languageVariant);
+
+  if (ghConfig && ghConfig.verbGroups) {
+    const cleanVerb = typeof verb === 'string' ? verb.trim() : '';
+    if (!cleanVerb) return { value: text, caret: text.length };
+
+    const starterMatch = GHANAIAN_STARTER_RE.exec(text);
+    const prefix = starterMatch ? starterMatch[1] : `${ghConfig.starterFrame} `;
+    const remaining = starterMatch ? text.slice(starterMatch[0].length).trimStart() : text.trimStart();
+    const allDialectVerbs = ghConfig.verbGroups
+      .flatMap((g) => g.verbs.map((item) => item.value))
+      .sort((a, b) => b.length - a.length);
+    const existingDialectVerb = allDialectVerbs.find((candidate) => (
+      remaining.toLocaleLowerCase().startsWith(`${candidate.toLocaleLowerCase()} `)
+      || remaining.toLocaleLowerCase() === candidate.toLocaleLowerCase()
+    ));
+    const content = existingDialectVerb
+      ? remaining.slice(existingDialectVerb.length).trimStart()
+      : remaining;
+    const nextValue = `${prefix}${cleanVerb} ${content}`;
+    return {
+      value: nextValue,
+      caret: prefix.length + cleanVerb.length + 1,
+    };
+  }
+
   const normalizedVerb = typeof verb === 'string' && ACTION_VERB_SET.has(verb.toLowerCase())
     ? verb.toLowerCase()
     : '';

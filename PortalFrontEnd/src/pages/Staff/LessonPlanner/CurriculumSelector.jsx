@@ -45,6 +45,7 @@ import Step7ClassDetails from './CurriculumWizard/Step7ClassDetails';
 import Step8ReviewGenerate from './CurriculumWizard/Step8ReviewGenerate';
 import { getSourceMaterialTypes } from './CurriculumWizard/sourceMaterialTypes';
 import ActionVerbPicker from './CurriculumWizard/ActionVerbPicker';
+import { getOutcomePlaceholder } from './CurriculumWizard/actionVerbs';
 import SharedCoverageOutcomes from './CurriculumWizard/SharedCoverageOutcomes';
 import { deduplicatePerformanceIndicators } from './performanceIndicatorDedupe';
 import {
@@ -322,6 +323,8 @@ function PerformanceIndicatorItemInput({
   onCommit,
   inputRefCallback,
   verbPickerInputRef,
+  subject = '',
+  languageVariant = '',
 }) {
   const [localValue, setLocalValue] = useState(value);
   const timerRef = useRef(null);
@@ -380,7 +383,7 @@ function PerformanceIndicatorItemInput({
             onCommit(indicatorCode, index, localValue);
           }
         }}
-        placeholder="e.g. Learners can..."
+        placeholder={getOutcomePlaceholder(subject, languageVariant, 'e.g. Learners can...')}
         aria-label={`Performance indicator ${index + 1} for ${indicatorCode}`}
         ref={(el) => {
           textareaRef.current = el;
@@ -393,6 +396,8 @@ function PerformanceIndicatorItemInput({
       <ActionVerbPicker
         id={`${indicatorCode}-item-${index}`}
         value={localValue}
+        subject={subject}
+        languageVariant={languageVariant}
         onChange={(nextVal) => {
           if (timerRef.current) {
             window.clearTimeout(timerRef.current);
@@ -416,6 +421,8 @@ function PerformanceIndicatorAddRow({
   onCancel,
   inputRefCallback,
   verbPickerInputRef,
+  subject = '',
+  languageVariant = '',
 }) {
   const [draftText, setDraftText] = useState(initialValue || '');
 
@@ -438,7 +445,7 @@ function PerformanceIndicatorAddRow({
           value={draftText}
           disabled={atLimit}
           onChange={(e) => updateText(e.target.value)}
-          placeholder="e.g. Learners can describe..."
+          placeholder={getOutcomePlaceholder(subject, languageVariant, 'e.g. Learners can describe...')}
           aria-label={`Add performance indicator for ${indicatorCode}`}
           autoFocus
           ref={inputRefCallback}
@@ -458,6 +465,8 @@ function PerformanceIndicatorAddRow({
         <ActionVerbPicker
           id={`${indicatorCode}-new`}
           value={draftText}
+          subject={subject}
+          languageVariant={languageVariant}
           onChange={updateText}
           inputRef={verbPickerInputRef}
         />
@@ -2284,6 +2293,8 @@ export default function CurriculumSelector({
                   onCommit={updateIndicatorPiItem}
                   inputRefCallback={setPerformanceIndicatorInputRef(`${indicator.code}:item:${index}`)}
                   verbPickerInputRef={getPerformanceIndicatorInputRef(`${indicator.code}:item:${index}`)}
+                  subject={selectedSubject}
+                  languageVariant={selectedLanguageVariant}
                 />
               </div>
               <button
@@ -2346,6 +2357,8 @@ export default function CurriculumSelector({
         }}
         inputRefCallback={setPerformanceIndicatorInputRef(`${indicator.code}:new`)}
         verbPickerInputRef={getPerformanceIndicatorInputRef(`${indicator.code}:new`)}
+        subject={selectedSubject}
+        languageVariant={selectedLanguageVariant}
       />
     ) : null}
 
@@ -3275,6 +3288,8 @@ export default function CurriculumSelector({
         )}
         {activeStep === 4 && (
           <Step5Indicators
+            selectedSubject={selectedSubject}
+            selectedLanguageVariant={selectedLanguageVariant}
             renderIndicatorSourceUpload={renderIndicatorSourceUpload}
             renderStudyNotesSourceUpload={() => {
               const identity = currentIndicator && currentContentStandard

@@ -89,6 +89,10 @@ import {
   shouldShowOrientationPill,
   shouldShowWelcomeOrientation,
 } from './TeacherOrientation/orientationTracker';
+import {
+  clearOrientationHandoff,
+  peekOrientationHandoff,
+} from './TeacherOrientation/orientationHandoff';
 import './LearnWorkspace.css';
 import './LearnGlassNeu.css';
 
@@ -274,9 +278,13 @@ function CreateChoices({ isHome = false }) {
   const { playSelect, playNavigate } = useSound();
   const learnSession = useLearnAuthStore((state) => state.session);
   const activeViewMode = useLearnAuthStore((state) => state.activeViewMode);
+  const [finaleDismissed, setFinaleDismissed] = useState(false);
+  const pendingFinale = !finaleDismissed
+    && canResetOrientation(learnSession, activeViewMode)
+    && Boolean(peekOrientationHandoff()?.isFinale);
   const showFullOrientation = shouldShowWelcomeOrientation(learnSession, activeViewMode);
   const showOrientationPill = shouldShowOrientationPill(learnSession, activeViewMode);
-  const showOrientationReset = !showFullOrientation && !showOrientationPill && canResetOrientation(learnSession, activeViewMode);
+  const showOrientationReset = !pendingFinale && !showFullOrientation && !showOrientationPill && canResetOrientation(learnSession, activeViewMode);
   const choices = [
     {
       id: 'lesson-plan',
@@ -310,12 +318,25 @@ function CreateChoices({ isHome = false }) {
     },
   ];
 
+  if (pendingFinale || showFullOrientation) {
+    return (
+      <section className={`learn-page learn-create-page${isHome ? ' learn-home-create-page' : ''}`} aria-labelledby={pendingFinale ? 'teacher-orient-finale-title' : 'teacher-orient-title'}>
+        <TeacherOrientationHub
+          session={learnSession}
+          mode={pendingFinale ? 'finale' : 'full'}
+          onFinishFinale={() => {
+            clearOrientationHandoff();
+            setFinaleDismissed(true);
+          }}
+          onResumed={() => setFinaleDismissed(false)}
+        />
+      </section>
+    );
+  }
+
   return (
     <section className={`learn-page learn-create-page${isHome ? ' learn-home-create-page' : ''}`} aria-labelledby="learn-create-title">
-      {showFullOrientation && (
-        <TeacherOrientationHub session={learnSession} mode="full" />
-      )}
-      {!showFullOrientation && showOrientationPill && (
+      {showOrientationPill && (
         <TeacherOrientationHub session={learnSession} mode="pill" />
       )}
       {showOrientationReset && (

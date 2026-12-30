@@ -29,8 +29,13 @@ from ..outcomes import (
     validate_performance_indicators_against_context,
 )
 from ..pedagogy import (
+    build_ghanaian_language_outcome_override,
     build_ghanaian_language_phase_reminder,
+    build_ghanaian_language_pi_directive,
     build_ghanaian_language_variant_directive,
+    build_outcome_form_and_language_rules,
+    build_outcome_json_example,
+    build_outcome_structure_example,
     build_pedagogy_directive,
     normalize_ghanaian_language_variant,
     resolve_subject_domain,
@@ -80,7 +85,7 @@ def _ghanaian_language_ai_call_kwargs(subject_name):
 
 def _normalize_plan_performance_indicators(
     parsed_plan, *, cover_all_exemplars, maximum_overview_indicators=5,
-    maximum_session_indicators=4,
+    maximum_session_indicators=4, subject_name='', language_variant='',
 ):
     overview = parsed_plan.get('lesson_overview')
     if isinstance(overview, dict) and not cover_all_exemplars:
@@ -88,6 +93,8 @@ def _normalize_plan_performance_indicators(
             overview.get('performance_indicators'),
             maximum=maximum_overview_indicators,
             repair_generated_verbs=True,
+            subject_name=subject_name,
+            language_variant=language_variant,
         )
 
     for day_index, day in enumerate(parsed_plan.get('teaching_days', []), start=1):
@@ -97,6 +104,8 @@ def _normalize_plan_performance_indicators(
                     day.get('performance_indicators'),
                     maximum=maximum_session_indicators,
                     repair_generated_verbs=True,
+                    subject_name=subject_name,
+                    language_variant=language_variant,
                 )
             except ValueError as exc:
                 raise ValueError(f'Teaching session {day_index}: {exc}') from exc
@@ -117,6 +126,8 @@ def _normalize_plan_performance_indicators(
                     exemplar_lesson.get('performance_indicators'),
                     maximum=1,
                     repair_generated_verbs=True,
+                    subject_name=subject_name,
+                    language_variant=language_variant,
                 )
             except ValueError as exc:
                 raise ValueError(f'Exemplar lesson {exemplar_index}: {exc}') from exc
@@ -365,7 +376,11 @@ class AILessonPlanView(WeeklyPlanMixin, PlanGuardsMixin, DeterministicPlanMixin,
         ) and approved_performance_indicators:
             try:
                 approved_performance_indicators = normalize_lesson_performance_indicators(
-                    approved_performance_indicators, minimum=1, maximum=5,
+                    approved_performance_indicators,
+                    minimum=1,
+                    maximum=5,
+                    subject_name=subject.name,
+                    language_variant=language_variant,
                 )
             except ValueError as exc:
                 field_ctx, fix = build_pi_error_metadata(exc, indicator_code=indicator.code)
@@ -456,7 +471,11 @@ class AILessonPlanView(WeeklyPlanMixin, PlanGuardsMixin, DeterministicPlanMixin,
         if artifact_type == 'indicator_based_lesson' and not request.data.get('prepare_indicator_based_lesson_indicators'):
             try:
                 approved_performance_indicators = normalize_lesson_performance_indicators(
-                    approved_performance_indicators, minimum=1, maximum=5,
+                    approved_performance_indicators,
+                    minimum=1,
+                    maximum=5,
+                    subject_name=subject.name,
+                    language_variant=language_variant,
                 )
             except ValueError as exc:
                 field_ctx, fix = build_pi_error_metadata(exc, indicator_code=indicator.code)
@@ -493,6 +512,8 @@ class AILessonPlanView(WeeklyPlanMixin, PlanGuardsMixin, DeterministicPlanMixin,
                         ) if isinstance(value, str) else value],
                         minimum=1,
                         maximum=1,
+                        subject_name=subject.name,
+                        language_variant=language_variant,
                     )[0]
                     for value in raw_exemplar_indicators
                 ]
@@ -687,7 +708,7 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                 'learner_notes/performance_indicators/request.txt',
                 {
                     'NACCA_CONTEXT': indicator_context,
-                    'LANGUAGE_VARIANT_DIRECTIVE': build_ghanaian_language_variant_directive(
+                    'LANGUAGE_VARIANT_DIRECTIVE': build_ghanaian_language_pi_directive(
                         subject.name,
                         language_variant,
                     ),
@@ -695,11 +716,26 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                     'EXISTING_PERFORMANCE_INDICATORS': json.dumps(
                         existing_performance_indicators, ensure_ascii=False,
                     ),
+                    'OUTCOME_JSON_EXAMPLE': build_outcome_json_example(
+                        subject.name,
+                        language_variant,
+                    ),
                 },
             )
             instructions = render_prompt(
                 'learner_notes/performance_indicators/instructions.txt',
-                {'LEVEL_NAME': level.name, 'SUBJECT_NAME': subject.name},
+                {
+                    'LEVEL_NAME': level.name,
+                    'SUBJECT_NAME': subject.name,
+                    'OUTCOME_FORM_AND_LANGUAGE_RULES': build_outcome_form_and_language_rules(
+                        subject.name,
+                        language_variant,
+                    ),
+                    'OUTCOME_STRUCTURE_EXAMPLE': build_outcome_structure_example(
+                        subject.name,
+                        language_variant,
+                    ),
+                },
             )
             try:
                 draft, error, provider = AIService.generate_chat_json(
@@ -726,16 +762,41 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
             if rate_limit_response is not None:
                 return rate_limit_response
             try:
+                raw_draft_indicators = (draft or {}).get('performance_indicators')
+                if (
+                    isinstance(raw_draft_indicators, list)
+                    and raw_draft_indicators
+                    and is_ghanaian_language_subject(subject.name)
+                    and normalize_ghanaian_language_variant(language_variant)
+                ):
+                    raw_draft_indicators, remaining_pi_leaks = (
+                        self._repair_ghanaian_language_performance_indicators(
+                            raw_draft_indicators,
+                            subject_name=subject.name,
+                            language_variant=language_variant,
+                            nacca_context=indicator_context,
+                        )
+                    )
+                    if remaining_pi_leaks:
+                        logger.warning(
+                            'Ghanaian language PI repair left English leaks for %s: %s',
+                            indicator.code,
+                            remaining_pi_leaks,
+                        )
                 performance_indicators = normalize_lesson_performance_indicators(
-                    (draft or {}).get('performance_indicators'),
+                    raw_draft_indicators,
                     minimum=0 if existing_performance_indicators else 1,
                     maximum=5,
                     repair_generated_verbs=True,
+                    subject_name=subject.name,
+                    language_variant=language_variant,
                 )
                 performance_indicators, duplicate_indicators_removed = (
                     deduplicate_performance_indicators(
                         performance_indicators,
                         existing=existing_performance_indicators,
+                        subject_name=subject.name,
+                        language_variant=language_variant,
                     )
                 )
                 if len(performance_indicators) > max_additional_performance_indicators:
@@ -752,10 +813,12 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                         indicator_source_material['content'] if indicator_source_material else '',
                     ])),
                     approved_names=(
-                        [language_variant]
-                        if subject.name.casefold() == 'ghanaian language' and language_variant
+                        [language_variant, normalize_ghanaian_language_variant(language_variant) or '']
+                        if is_ghanaian_language_subject(subject.name) and language_variant
                         else []
                     ),
+                    subject_name=subject.name,
+                    language_variant=language_variant,
                 )
                 if rejected_indicators:
                     logger.warning(
@@ -806,8 +869,14 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                 doc_type == GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN
             ),
         )
+        outcome_override = build_ghanaian_language_outcome_override(
+            subject.name,
+            language_variant,
+        )
         if variant_directive:
             pedagogy_directive = f'{pedagogy_directive}\n\n{variant_directive}'
+        if outcome_override:
+            pedagogy_directive = f'{pedagogy_directive}\n\n{outcome_override}'
         logger.info(
             "Routed subject '%s' to pedagogy domain '%s' for indicator %s",
             subject.name, pedagogy_domain, indicator.code,
@@ -1330,6 +1399,7 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                 parsed_plan = self._apply_exemplar_coverage(
                     parsed_plan, indicator, exemplars, subject, level,
                     sub_strand, duration_minutes_int, class_size, week_number,
+                    language_variant=language_variant,
                 )
                 if approved_performance_indicators_by_exemplar:
                     for index, lesson in enumerate(parsed_plan.get('exemplar_lessons', [])):
@@ -1354,12 +1424,33 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
                     )
 
         if doc_type == GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN:
+            if (
+                parsed_plan.get('_ai_generated')
+                and is_ghanaian_language_subject(subject.name)
+                and normalize_ghanaian_language_variant(language_variant)
+                and not approved_performance_indicators
+                and not approved_performance_indicators_by_exemplar
+                and not cover_all_exemplars
+                and isinstance(parsed_plan.get('lesson_overview'), dict)
+                and isinstance(parsed_plan['lesson_overview'].get('performance_indicators'), list)
+            ):
+                repaired_overview_pis, _ = self._repair_ghanaian_language_performance_indicators(
+                    parsed_plan['lesson_overview']['performance_indicators'],
+                    subject_name=subject.name,
+                    language_variant=language_variant,
+                    nacca_context=nacca_context,
+                )
+                parsed_plan['lesson_overview']['performance_indicators'] = repaired_overview_pis
+                if isinstance(parsed_plan.get('teaching_days'), list) and parsed_plan['teaching_days']:
+                    parsed_plan['teaching_days'][0]['performance_indicators'] = list(repaired_overview_pis)
             try:
                 _normalize_plan_performance_indicators(
                     parsed_plan,
                     cover_all_exemplars=cover_all_exemplars,
                     maximum_overview_indicators=1 if artifact_type == 'coverage_plan' else 5,
                     maximum_session_indicators=5 if artifact_type == 'indicator_based_lesson' else 4,
+                    subject_name=subject.name,
+                    language_variant=language_variant,
                 )
             except ValueError as exc:
                 logger.warning(

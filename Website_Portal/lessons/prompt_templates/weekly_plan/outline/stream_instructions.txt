@@ -10,7 +10,7 @@ PLANNING RULES:
 - Cover every selected indicator code listed here: [[SELECTED_INDICATORS]]
 - [[LESSON_COUNT_INSTRUCTION]]
 - Keep each lesson between 1 and 4 teachable performance indicators achievable within [[DURATION_MINUTES]] minutes.
-- Every performance indicator must be one concise sentence starting with "Learners can" + an observable Bloom action verb.
+- Every performance indicator must be one concise, observable sentence (in the target Ghanaian language when a Ghanaian Language variety is selected below, preserving teacher-approved outcomes verbatim; otherwise starting with "Learners can" + an observable Bloom action verb).
 - When teacher-approved outcomes have an outcome_id (such as PI1, PI2), include [PI1] on the Outcome line and cover every listed outcome_id across the sequence.
 - Never use the em dash character (U+2014).
 - Outline only: do not write full teaching phases yet.

@@ -5,7 +5,9 @@ import re
 from portal.services.ai_service import AIService
 from ..pedagogy import (
     _bgl_orthography_hint,
+    find_english_leaks_in_performance_indicators,
     find_english_leaks_in_phases,
+    get_ghanaian_language_outcome_spec,
     normalize_ghanaian_language_variant,
 )
 from ..richtext import note_to_text
@@ -238,6 +240,192 @@ class PlanGuardsMixin:
             merged, subject_name, language_variant,
         )
         return merged, remaining_leaks
+
+    def _repair_ghanaian_language_performance_indicators(
+        self,
+        indicators,
+        *,
+        subject_name,
+        language_variant,
+        nacca_context='',
+        ai_caller=None,
+        budget_seconds=None,
+    ):
+        """
+        Run one focused repair pass when AI-drafted Ghanaian Language performance
+        indicators leak English framing ("Learners can"), English prose,
+        parenthetical English glosses, or ASCII BGL substitutions.
+
+        Returns ``(repaired_indicators, remaining_leaks)``. When no leaks are
+        detected, returns ``(indicators, [])`` immediately without any AI call.
+        """
+        if not isinstance(indicators, list) or not indicators:
+            return indicators, []
+
+        leaks = find_english_leaks_in_performance_indicators(
+            indicators, subject_name, language_variant,
+        )
+        if not leaks:
+            return indicators, []
+
+        normalized = normalize_ghanaian_language_variant(language_variant)
+        if not normalized:
+            return indicators, leaks
+
+        bgl_hint = _bgl_orthography_hint(normalized)
+        spec = get_ghanaian_language_outcome_spec(normalized) or {}
+        starter_hint = (
+            f'Start each sentence naturally in {normalized} (for example, '
+            f'"{spec["starter_frame"]} ..." or another natural {normalized} learner opening).'
+            if spec.get('starter_frame') else
+            f'Write each indicator as one complete, natural {normalized} learner outcome sentence.'
+        )
+        leaking_indexes = [idx for idx, _, _ in leaks]
+        leaking_items = [indicators[idx] for idx in leaking_indexes]
+
+        system_message = (
+            f'You are a native-level {normalized} curriculum editor for the Ghana '
+            f'Education Service (GES) and NaCCA.\n'
+            f'The performance indicators below mistakenly contain English phrasing, '
+            f'"Learners can" framing, parenthetical English glosses, or ASCII orthography.\n'
+            f'Rewrite EVERY listed performance indicator into 100% authentic {normalized} '
+            f'— NOT English and NOT an English/{normalized} mix.\n'
+            f'{bgl_hint}\n'
+            f'STRICT RULES:\n'
+            f'- {starter_hint}\n'
+            f'- Use an observable {normalized} action verb matching the original curriculum intent.\n'
+            f'- Write ZERO English words, ZERO "Learners can", and ZERO parenthetical English '
+            f'translations/glosses such as "(landmarks)" or "(cradle songs)".\n'
+            f'- Keep each indicator as exactly ONE concise, grammatically natural {normalized} sentence.\n'
+            f'- Preserve the exact item count ({len(leaking_items)}) and exact curriculum meaning; '
+            f'do not invent unsupported facts or mistranslate curriculum concepts.\n'
+            f'- Never use the em dash character (U+2014).\n'
+            f'- Return valid JSON only as {{"performance_indicators": [...]}}.'
+        )
+        context_block = (
+            f'Curriculum context (for accurate meaning only — output must be 100% {normalized}):\n'
+            f'{nacca_context[:2500]}\n\n'
+            if nacca_context else ''
+        )
+        prompt = (
+            f'{context_block}'
+            f'Rewrite these {len(leaking_items)} performance indicator(s) into 100% authentic '
+            f'{normalized}:\n'
+            f'{json.dumps(leaking_items, ensure_ascii=False)}'
+        )
+
+        try:
+            call_kwargs = {
+                'prompt': prompt,
+                'system_message': system_message,
+                'temperature': 0.1,
+            }
+            if budget_seconds is not None:
+                call_kwargs['budget_seconds'] = budget_seconds
+            if ai_caller is not None:
+                repaired, error_msg, _ = ai_caller(**call_kwargs)
+            else:
+                config = AIService.get_provider_config()
+                repaired, error_msg, _ = AIService.generate_chat_json(
+                    provider_override=AIService.PROVIDER_OPENROUTER,
+                    model_overrides={
+                        'openrouter': config['ghanaian_language_openrouter_models'],
+                    },
+                    **call_kwargs,
+                )
+        except Exception as exc:
+            logger.warning(
+                'Ghanaian language performance-indicator repair failed for %s: %s',
+                normalized, exc,
+            )
+            return indicators, leaks
+
+        candidate_list = (
+            repaired.get('performance_indicators')
+            if isinstance(repaired, dict) else None
+        )
+        if (
+            not isinstance(candidate_list, list)
+            or len(candidate_list) != len(leaking_items)
+            or not all(isinstance(item, str) and item.strip() for item in candidate_list)
+        ):
+            logger.warning(
+                'Ghanaian language performance-indicator repair returned invalid payload for %s: %s',
+                normalized, error_msg,
+            )
+            return indicators, leaks
+
+        merged = list(indicators)
+        for target_idx, replacement in zip(leaking_indexes, candidate_list):
+            merged[target_idx] = replacement.strip()
+
+        remaining = find_english_leaks_in_performance_indicators(
+            merged, subject_name, language_variant,
+        )
+        return merged, remaining
+
+    def _repair_ghanaian_language_outline_indicators(
+        self,
+        outline,
+        *,
+        subject_name,
+        language_variant,
+        approved_by_code=None,
+        ai_caller=None,
+        budget_seconds=None,
+    ):
+        """Repair any AI-derived (non-teacher-approved) outline PIs leaking English."""
+        if not isinstance(outline, dict) or not isinstance(outline.get('lessons'), list):
+            return outline
+        approved_norm = {
+            outcome.strip().rstrip('.!?').casefold()
+            for outcomes in (approved_by_code or {}).values()
+            for outcome in (outcomes or [])
+            if isinstance(outcome, str) and outcome.strip()
+        }
+        ai_slots = []
+        ai_texts = []
+        for lesson_idx, lesson in enumerate(outline['lessons']):
+            if not isinstance(lesson, dict):
+                continue
+            outcomes = lesson.get('performance_indicators')
+            if not isinstance(outcomes, list):
+                continue
+            for pi_idx, item in enumerate(outcomes):
+                if not isinstance(item, str) or not item.strip():
+                    continue
+                if item.strip().rstrip('.!?').casefold() in approved_norm:
+                    continue
+                ai_slots.append((lesson_idx, pi_idx, item))
+                ai_texts.append(item)
+
+        if not ai_texts:
+            return outline
+
+        repaired_texts, _ = self._repair_ghanaian_language_performance_indicators(
+            ai_texts,
+            subject_name=subject_name,
+            language_variant=language_variant,
+            ai_caller=ai_caller,
+            budget_seconds=budget_seconds,
+        )
+        if repaired_texts == ai_texts:
+            return outline
+
+        for (lesson_idx, pi_idx, old_text), new_text in zip(ai_slots, repaired_texts):
+            if new_text == old_text:
+                continue
+            lesson = outline['lessons'][lesson_idx]
+            lesson['performance_indicators'][pi_idx] = new_text
+            old_key = old_text.strip().rstrip('.!?').casefold()
+            for cov in lesson.get('indicator_coverage') or []:
+                if (
+                    isinstance(cov, dict)
+                    and isinstance(cov.get('performance_indicator'), str)
+                    and cov['performance_indicator'].strip().rstrip('.!?').casefold() == old_key
+                ):
+                    cov['performance_indicator'] = new_text
+        return outline
 
     @staticmethod
     def _guard_assessment_and_pacing(plan, duration_minutes, language_variant=''):

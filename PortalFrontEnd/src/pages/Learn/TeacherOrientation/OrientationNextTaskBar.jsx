@@ -1,7 +1,9 @@
-import React, { useMemo, useState } from 'react';
-import { ArrowRight, CheckCircle2, Sparkles, Trophy } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowRight, Sparkles, Trophy } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useSound } from '../../../hooks/useSound';
+import { triggerHaptic } from '../LearnMotion';
 import { LEARN_PATHS } from '../learnRoutes';
 import { useLearnAuthStore } from '../learnAuthStore';
 import { getStarterPack } from './starterPacks';
@@ -12,6 +14,9 @@ import {
   getProgressMetrics,
   persistLocalOrientationState,
 } from './orientationTracker';
+import { writeOrientationHandoff } from './orientationHandoff';
+import { BADGE_POP_SPRING, PLAYFUL_SPRING } from './orientationMotion';
+import { AnimatedCheckIcon } from './OrientationEffects';
 import './TeacherOrientation.css';
 
 export default function OrientationNextTaskBar({
@@ -22,10 +27,13 @@ export default function OrientationNextTaskBar({
   compact = false,
 }) {
   const navigate = useNavigate();
-  const { playSuccess, playClick } = useSound();
+  const shouldReduceMotion = useReducedMotion();
+  const { playDuoCorrect, playClick } = useSound();
   const session = useLearnAuthStore((state) => state.session);
   const patchPreferences = useLearnAuthStore((state) => state.patchPreferences);
   const [saving, setSaving] = useState(false);
+  const [justBecameReady, setJustBecameReady] = useState(false);
+  const wasGeneratingRef = useRef(isGenerating);
 
   const orientationState = useMemo(() => getOrientationState(session?.profile), [session?.profile]);
   const pack = useMemo(() => getStarterPack(orientationState.pack_id), [orientationState.pack_id]);
@@ -38,11 +46,28 @@ export default function OrientationNextTaskBar({
     [orientationState, stepId, pack],
   );
 
+  // Fire synchronized audio + haptic + ready CTA pulse the exact frame generation finishes.
+  useEffect(() => {
+    const finishedNow = wasGeneratingRef.current && !isGenerating && isReady;
+    wasGeneratingRef.current = isGenerating;
+    if (!finishedNow) return undefined;
+
+    setJustBecameReady(true);
+    playDuoCorrect();
+    triggerHaptic(14);
+    const timer = window.setTimeout(() => setJustBecameReady(false), 2600);
+    return () => window.clearTimeout(timer);
+  }, [isGenerating, isReady, playDuoCorrect]);
+
   const handleContinue = async () => {
     if (saving) return;
     setSaving(true);
     try {
       if (stepId && !isAlreadyDone) {
+        const prevCount = metrics.completedCount;
+        const nextCount = Math.min(metrics.totalCount, prevCount + 1);
+        const isFinale = nextCount >= metrics.totalCount;
+
         const patch = buildStepDonePatch(orientationState, stepId, artifactRef || stepId);
         const merged = {
           ...orientationState,
@@ -53,12 +78,18 @@ export default function OrientationNextTaskBar({
           },
         };
         persistLocalOrientationState(merged);
+        writeOrientationHandoff({
+          stepId,
+          prevCount,
+          nextCount,
+          isFinale,
+        });
         try {
           await patchPreferences({ teacher_orientation: patch });
         } catch {
           // Local copy already persisted; backend sync retries later.
         }
-        playSuccess();
+        triggerHaptic(10);
       } else {
         playClick();
       }
@@ -69,19 +100,33 @@ export default function OrientationNextTaskBar({
   };
 
   return (
-    <div
-      className={`teacher-orient-return-bar${compact ? ' teacher-orient-return-bar--compact' : ''}`}
+    <motion.div
+      className={`teacher-orient-return-bar${compact ? ' teacher-orient-return-bar--compact' : ''}${isGenerating ? ' is-generating' : ''}${isReady ? ' is-ready' : ''}`}
       role="region"
       aria-label="Orientation progress"
+      initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -14 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={PLAYFUL_SPRING}
     >
+      {isGenerating && !shouldReduceMotion && (
+        <span className="teacher-orient-return-shimmer" aria-hidden="true" />
+      )}
+
       <div className="teacher-orient-return-copy">
-        <span className="teacher-orient-return-icon" aria-hidden="true">
+        <motion.span
+          key={isReady || isAlreadyDone ? 'ready-icon' : 'active-icon'}
+          className="teacher-orient-return-icon"
+          initial={shouldReduceMotion ? false : { scale: 0.6 }}
+          animate={{ scale: 1 }}
+          transition={BADGE_POP_SPRING}
+          aria-hidden="true"
+        >
           {isReady || isAlreadyDone ? (
-            <CheckCircle2 size={18} />
+            <AnimatedCheckIcon size={18} animateDraw={justBecameReady} />
           ) : (
             <Sparkles size={18} />
           )}
-        </span>
+        </motion.span>
         <div>
           <strong>
             {isGenerating
@@ -96,9 +141,12 @@ export default function OrientationNextTaskBar({
         </div>
       </div>
 
-      <button
+      <motion.button
         type="button"
-        className="teacher-orient-return-btn"
+        className={`teacher-orient-return-btn${justBecameReady ? ' is-ready-pulse' : ''}`}
+        whileHover={shouldReduceMotion ? undefined : { scale: 1.03, y: -1 }}
+        whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
+        transition={PLAYFUL_SPRING}
         onClick={handleContinue}
         disabled={saving}
       >
@@ -113,7 +161,7 @@ export default function OrientationNextTaskBar({
             <ArrowRight size={16} aria-hidden="true" />
           </>
         )}
-      </button>
-    </div>
+      </motion.button>
+    </motion.div>
   );
 }

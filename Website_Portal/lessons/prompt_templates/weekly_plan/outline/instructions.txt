@@ -39,7 +39,11 @@ sequence instead of copying the entire set into every lesson. Keep each approved
 performance indicator verbatim, assign it to at least one lesson, and do not omit or
 merge outcomes. A lesson may revisit an outcome for practice, but its coverage must
 remain explicit.
-Every lesson performance indicator MUST be exactly one concise sentence in the form
+Every lesson performance indicator MUST be exactly one concise, observable sentence.
+When a Ghanaian Language variety directive is provided below, preserve teacher-approved
+Ghanaian-language outcomes verbatim and write any AI-derived performance indicators 100%
+in that Ghanaian language with genuine BGL Unicode orthography (no "Learners can" English
+prefix and no parenthetical English glosses). For all other subjects, use the form
 "Learners can" + one observable Bloom's cognitive action verb + specific lesson
 content. Choose a verb from the observable action vocabulary and match it to the
 intended thinking and the official indicator's demand: Remember (name, list, state),

@@ -32,4 +32,4 @@ reducing a demanding skill to a shallow task or adding unsupported detail.
 Choose only as many distinct outcomes as the lesson needs; do not pad.
 
 Return exactly this JSON shape:
-{"performance_indicators": ["Learners can [observable verb] [specific content]."]}
+[[OUTCOME_JSON_EXAMPLE]]

@@ -19,6 +19,8 @@ import re
 
 from ai_coach_questions.ghanaian_language import (
     GHANAIAN_LANGUAGE_DIALECTS,
+    _ASCII_THREE_SUB_RE,
+    _CLASS_CODE_RE,
     is_ghanaian_language_subject,
 )
 from .prompting import read_prompt_text
@@ -181,6 +183,389 @@ _ENGLISH_PHASE_MARKERS = frozenset({
 })
 
 _WORD_TOKEN_RE = re.compile(r"[^\W\d_]+", re.UNICODE)
+
+_ENGLISH_OUTCOME_STARTER_RE = re.compile(
+    r'^(?:learners?|students?|pupils?)\s+(?:(?:will|should|must|can|may|are)\s+)*'
+    r'(?:be\s+able\s+to\s+|can\b|will\b|should\b|must\b)',
+    re.IGNORECASE,
+)
+
+# Parenthetical English glosses like "(landmarks)", "(cradle songs)", "(post office)"
+_PARENTHETICAL_GLOSS_RE = re.compile(r'\(([A-Za-z][A-Za-z\s/\'-]{2,})\)')
+
+# Extra English-only outcome verbs/words (no overlap with Twi/Fante/Ewe/Ga words)
+_ENGLISH_OUTCOME_MARKERS = _ENGLISH_PHASE_MARKERS | frozenset({
+    'can', 'able', 'define', 'state', 'name', 'list', 'compare', 'contrast',
+    'classify', 'construct', 'present', 'recite', 'sing', 'compose', 'create',
+    'design', 'evaluate', 'analyse', 'analyze', 'recognise', 'recognize',
+    'common', 'specific', 'local', 'community', 'provided', 'essential',
+    'elements', 'story', 'stories', 'short', 'original', 'clear', 'expressive',
+    'location', 'directions', 'home', 'navigation', 'significant', 'places',
+    'used', 'such', 'sketch', 'beginning', 'middle', 'end', 'draft', 'rhythm',
+    'rhythms', 'importance', 'songs', 'cradle', 'lullaby', 'landmarks',
+    'church', 'school', 'palace', 'office', 'post', 'words', 'word', 'guide',
+    'match', 'label', 'determine', 'select', 'justify', 'predict', 'recall',
+    'summarise', 'summarize', 'translate', 'pronounce', 'perform', 'dramatise',
+    'dramatize', 'collaborate', 'their', 'within', 'using', 'how',
+})
+
+# Dialect-aware performance indicator specifications for Ghanaian Languages.
+# Teachers may use any natural dialect learner opening (e.g. "Asuafo no betumi",
+# "Asuafoɔ no bɛtumi", "Adesuafoɔ no bɛtumi", "Esuafo no botum", etc.).
+GHANAIAN_LANGUAGE_OUTCOME_SPECS = {
+    'Asante Twi': {
+        'starter_frame': 'Asuafoɔ no bɛtumi',
+        'accepted_openings': (
+            'Asuafoɔ no bɛtumi',
+            'Adesuafoɔ no bɛtumi',
+            'Asuafo no betumi',
+            'Adesuafo no betumi',
+        ),
+        'bloom_verbs_guide': (
+            'Remember: abɔ din (name/list), akae (recall), aka (state), akenkan (read); '
+            'Understand: akyerɛkyerɛ mu (explain), akyerɛ ase (describe/interpret), akyekyɛ mu (classify), abɔ mu mua (summarise); '
+            'Apply: ato (sing), atwerɛ/akyerɛw (write), ayɛ (demonstrate), adi agorɔ (dramatise), ade adi dwuma (apply/use); '
+            'Analyse: atoto ho (compare), akyerɛ nsonsonoe (contrast/distinguish), apɛnsɛmpɛnsɛm mu (analyse); '
+            'Evaluate: abu atɛn (evaluate/judge), ayi (select), agye akyinnye (debate); '
+            'Create: ahyehyɛ (compose/arrange), abɔ (create), atwerɛ (draft/write).'
+        ),
+        'vague_verbs_to_avoid': 'ate ase (understand alone), asua (learn), anya nimdeɛ (know)',
+        'good_examples': (
+            'Asuafoɔ no bɛtumi abɔ nkyea ahorow a wɔde di dwuma anɔpa, awia ne anwummere din.',
+            'Asuafoɔ no bɛtumi akyerɛ mmuae a ɛfata ma anɔpa, awia ne anwummere nkyea biara.',
+        ),
+        'bad_examples': (
+            'Asuafoɔ no bɛtumi abɔ maakye din.',
+            'Asuafoɔ no bɛtumi abɔ maaha din.',
+            'Asuafoɔ no bɛtumi abɔ maadwo din.',
+        ),
+        'json_placeholder': 'Asuafoɔ no bɛtumi [adeyɛ asɛm a yɛtumi hu] [adesua no mu nsɛm pɔtee].',
+    },
+    'Akuapem Twi': {
+        'starter_frame': 'Asuafo no betumi',
+        'accepted_openings': (
+            'Asuafo no betumi',
+            'Adesuafo no betumi',
+            'Asuafoɔ no bɛtumi',
+        ),
+        'bloom_verbs_guide': (
+            'Remember: abɔ din (name/list), akae (recall), aka (state), akenkan (read); '
+            'Understand: akyerɛkyerɛ mu (explain), akyerɛ ase (describe/interpret), akyekyɛ mu (classify), abɔ tɔfa (summarise); '
+            'Apply: ato (sing), akyerɛw (write), ayɛ (demonstrate), adi agoru (dramatise), ade adi dwuma (apply/use); '
+            'Analyse: atoto ho (compare), akyerɛ nsonsonoe (contrast/distinguish), asusuw ho (analyse); '
+            'Evaluate: abu atɛn (evaluate/judge), ayi (select), agye akyinnye (debate); '
+            'Create: ahyehyɛ (compose/arrange), abɔ (create), akyerɛw (draft/write).'
+        ),
+        'vague_verbs_to_avoid': 'ate ase (understand alone), asua (learn), anya nimdeɛ (know)',
+        'good_examples': (
+            'Asuafo no betumi abɔ nkyea ahorow a wɔde di dwuma anɔpa, awia ne anwummere din.',
+            'Asuafo no betumi akyerɛ mmuae a ɛfata ma anɔpa, awia ne anwummere nkyea biara.',
+        ),
+        'bad_examples': (
+            'Asuafo no betumi abɔ maakye din.',
+            'Asuafo no betumi abɔ maaha din.',
+            'Asuafo no betumi abɔ maadwo din.',
+        ),
+        'json_placeholder': 'Asuafo no betumi [adeyɛ asɛm a yetumi hu] [adesua no mu nsɛm pɔtee].',
+    },
+    'Fante': {
+        'starter_frame': 'Esuafo no botum',
+        'accepted_openings': (
+            'Esuafo no botum',
+            'Adzesuafo no botum',
+            'Esuafo botum',
+        ),
+        'bloom_verbs_guide': (
+            'Remember: abɔ dzin (name/list), akaa (recall), aka (state), akenkan (read); '
+            'Understand: akyerɛkyerɛ mu (explain), akyerɛ ase (describe/interpret), akyekyɛ mu (classify), abɔ mu mua (summarise); '
+            'Apply: atow (sing), akyerɛw (write), ayɛ (demonstrate), edzi agor (dramatise), edze edzi dwuma (apply/use); '
+            'Analyse: atoto ho (compare), akyerɛ nsonsonoe (contrast/distinguish), adwendwen ho (analyse); '
+            'Evaluate: ebu atsɛn (evaluate/judge), eyi (select), agye ekyinnye (debate); '
+            'Create: ahyehyɛ (compose/arrange), abɔ (create), akyerɛw (draft/write).'
+        ),
+        'vague_verbs_to_avoid': 'atse ase (understand alone), esua (learn), enya nyimdzee (know)',
+        'good_examples': (
+            'Esuafo no botum abɔ nkyia ahorow a wɔdze dzi dwuma anɔpa, ewia na ewimbir dzin.',
+            'Esuafo no botum akyerɛ mbuae a ɔfata ma anɔpa, ewia na ewimbir nkyia biara.',
+        ),
+        'bad_examples': (
+            'Esuafo no botum abɔ maakye dzin.',
+            'Esuafo no botum abɔ maaha dzin.',
+            'Esuafo no botum abɔ maadwo dzin.',
+        ),
+        'json_placeholder': 'Esuafo no botum [adeyɛ asɛm a wotum hu] [adzesua no mu nsɛm pɔtsee].',
+    },
+}
+
+GHANAIAN_LANGUAGE_OUTCOME_STOP_WORDS = frozenset({
+    'asuafo', 'asuafoɔ', 'adesuafo', 'adesuafoɔ', 'sukuufo', 'sukuufoɔ',
+    'esuafo', 'adzesuafo', 'no', 'betumi', 'bɛtumi', 'botum', 'tumi',
+    'a', 'wɔ', 'wɔde', 'wɔdze', 'ne', 'na', 'mu', 'so', 'ho', 'ma', 'ɛwɔ',
+    'yɛ', 'de', 'dze', 'fa', 'afa',
+})
+
+GHANAIAN_LANGUAGE_STARTER_PREFIX_RE = re.compile(
+    r'^(?:(?:a|e|ade|adze)?suafoɔ?|sukuufoɔ?|kasasuafoɔ?)\s+'
+    r'(?:no\s+)?(?:b[eɛo]tumi|botum|tumi)\s+',
+    re.IGNORECASE | re.UNICODE,
+)
+
+
+def get_ghanaian_language_outcome_spec(language_variant):
+    """Return the dialect outcome spec for a canonical Ghanaian language variant."""
+    normalized = normalize_ghanaian_language_variant(language_variant)
+    if not normalized:
+        return None
+    if normalized in GHANAIAN_LANGUAGE_OUTCOME_SPECS:
+        return GHANAIAN_LANGUAGE_OUTCOME_SPECS[normalized]
+    return {
+        'starter_frame': '',
+        'accepted_openings': (),
+        'bloom_verbs_guide': (
+            f'Use authentic observable {normalized} action verbs matching the official '
+            'NaCCA indicator thinking demand (Remember, Understand, Apply, Analyse, Evaluate, Create).'
+        ),
+        'vague_verbs_to_avoid': f'vague or unobservable {normalized} verbs meaning understand, know, appreciate, or learn',
+        'good_examples': (),
+        'bad_examples': (),
+        'json_placeholder': f'[One complete measurable {normalized} learner outcome sentence.]',
+    }
+
+
+def build_ghanaian_language_pi_directive(subject_name, language_variant):
+    """Return a strict 100% target-language mandate for Ghanaian Language performance indicators."""
+    if not is_ghanaian_language_subject(subject_name):
+        return ''
+
+    normalized = normalize_ghanaian_language_variant(language_variant)
+    if not normalized:
+        return (
+            'GHANAIAN LANGUAGE VARIANT REQUIREMENT:\n'
+            'The teacher did not select a language variety. Do not silently substitute '
+            'Asante, Akuapem or Fante dialect features.'
+        )
+
+    bgl_guidance = _bgl_orthography_hint(normalized)
+    spec = get_ghanaian_language_outcome_spec(normalized)
+    opening_rule = (
+        f'- Begin each performance indicator naturally in {normalized} (for example, '
+        f'"{spec["starter_frame"]} ..." or another natural {normalized} learner opening) '
+        f'followed by an observable {normalized} action verb and specific lesson content.\n'
+        if spec and spec.get('starter_frame') else
+        f'- Write each performance indicator as one natural, measurable {normalized} sentence '
+        f'describing what learners can do.\n'
+    )
+    return (
+        f'GHANAIAN LANGUAGE PERFORMANCE INDICATOR MANDATE (100% {normalized.upper()}):\n'
+        f'- Write EVERY performance indicator 100% in authentic {normalized} — NOT in English '
+        f'and NOT as an English/Twi mix.\n'
+        f'- NEVER start with "Learners can", "Students can", or "Pupils can".\n'
+        f'- NEVER include English words, English sentences, or parenthetical English translations/glosses '
+        f'such as "(landmarks)", "(cradle songs)", "(post office)", or "(school)".\n'
+        f'{opening_rule}'
+        f'- {bgl_guidance}\n'
+        f'- Translate the official NaCCA curriculum concepts accurately into standard, '
+        f'age-appropriate {normalized} without inventing unsupported facts or mistranslating terms.'
+    )
+
+
+def build_ghanaian_language_outcome_override(subject_name, language_variant):
+    """Return a concise prompt override for lesson/outline/coverage templates."""
+    if not is_ghanaian_language_subject(subject_name):
+        return ''
+    normalized = normalize_ghanaian_language_variant(language_variant)
+    if not normalized:
+        return ''
+    spec = get_ghanaian_language_outcome_spec(normalized)
+    starter_hint = (
+        f' (e.g. "{spec["starter_frame"]} ...")'
+        if spec and spec.get('starter_frame') else ''
+    )
+    return (
+        f'PERFORMANCE INDICATOR LANGUAGE OVERRIDE (100% {normalized.upper()}): '
+        f'This overrides any "Learners can" English sentence rule above. '
+        f'Preserve teacher-approved {normalized} performance indicators verbatim; '
+        f'for any AI-derived performance indicator, write it 100% in authentic {normalized}'
+        f'{starter_hint} using proper BGL Unicode orthography, with ZERO English framing '
+        f'and ZERO parenthetical English glosses.'
+    )
+
+
+def build_outcome_form_and_language_rules(subject_name, language_variant):
+    """Return the FORM + GRAMMAR CHECK blocks for performance indicator drafting."""
+    normalized = (
+        normalize_ghanaian_language_variant(language_variant)
+        if is_ghanaian_language_subject(subject_name) else None
+    )
+    if not normalized:
+        return (
+            'FORM\n'
+            'Each indicator is exactly one sentence:\n'
+            '"Learners can [one observable action verb] [specific, assessable content]."\n'
+            'Use a verb that matches the thinking demand of the official NaCCA indicator.\n'
+            'Prefer approved observable verbs such as identify, name, state, list, describe,\n'
+            'explain, classify, compare, match, label, demonstrate, or determine. Never use\n'
+            'understand, know, appreciate, learn, or comprehend.\n'
+            '\n'
+            'GRAMMAR CHECK (do this silently before answering)\n'
+            'Reread every sentence. The verb must take its object directly and read as\n'
+            'natural English. Constructions like "identify X to Y" are wrong: choose a verb\n'
+            'that fits ("match X to Y", "state the group that celebrates X") or drop the\n'
+            'idea. Fix or remove any sentence that is awkward or ungrammatical.'
+        )
+
+    spec = get_ghanaian_language_outcome_spec(normalized)
+    bgl_guidance = _bgl_orthography_hint(normalized)
+    starter_line = (
+        f'"{spec["starter_frame"]} [observable {normalized} action verb] [specific, assessable content]."\n'
+        f'(Use natural {normalized} learner phrasing consistently across the set.)\n'
+        if spec and spec.get('starter_frame') else
+        f'Write each indicator as one complete, observable {normalized} learner outcome sentence.\n'
+    )
+    return (
+        f'FORM (100% {normalized.upper()})\n'
+        f'Each indicator is exactly one complete sentence written 100% in authentic {normalized}:\n'
+        f'{starter_line}'
+        f'NEVER start with "Learners can" and NEVER insert English words or parenthetical English glosses.\n'
+        f'Use an observable {normalized} action verb that matches the thinking demand of the official NaCCA indicator.\n'
+        f'Recommended {normalized} observable verbs: {spec["bloom_verbs_guide"]}\n'
+        f'Avoid vague/unobservable verbs such as {spec["vague_verbs_to_avoid"]}.\n'
+        f'{bgl_guidance}\n'
+        f'\n'
+        f'GRAMMAR & ACCURACY CHECK (do this silently before answering)\n'
+        f'Reread every sentence in {normalized}. Ensure every word is natural, idiomatic {normalized} '
+        f'with correct BGL Unicode spelling (never ASCII substitutes like "3" for "ɛ"), '
+        f'accurate {normalized} vocabulary for the curriculum concept, and ZERO English words or glosses.'
+    )
+
+
+def build_outcome_structure_example(subject_name, language_variant):
+    """Return the STRUCTURE EXAMPLE block for performance indicator drafting."""
+    normalized = (
+        normalize_ghanaian_language_variant(language_variant)
+        if is_ghanaian_language_subject(subject_name) else None
+    )
+    spec = get_ghanaian_language_outcome_spec(normalized) if normalized else None
+    if not normalized or not spec or not spec.get('good_examples'):
+        return (
+            'STRUCTURE EXAMPLE (different topic, for form only)\n'
+            'Good set for the indicator "Identify parts of a plant":\n'
+            '- "Learners can name the main parts of a flowering plant."\n'
+            '- "Learners can state the function of the root and the stem."\n'
+            'Bad set (do not produce this pattern):\n'
+            '- "Learners can identify the root as a part of a plant."\n'
+            '- "Learners can identify the stem as a part of a plant."\n'
+            '- "Learners can identify the leaf as a part of a plant."'
+        )
+
+    good_lines = '\n'.join(f'- "{item}"' for item in spec['good_examples'])
+    bad_lines = '\n'.join(f'- "{item}"' for item in spec['bad_examples'])
+    return (
+        f'STRUCTURE EXAMPLE ({normalized}, different topic, for form only)\n'
+        f'Good set for a greetings indicator:\n'
+        f'{good_lines}\n'
+        f'Bad set (do not produce this repetitive or mixed-English pattern):\n'
+        f'{bad_lines}\n'
+        f'- "Learners can kyerɛ anɔpa nkyea (morning greetings)."'
+    )
+
+
+def build_outcome_json_example(subject_name, language_variant):
+    """Return the JSON shape example line for performance indicator drafting."""
+    normalized = (
+        normalize_ghanaian_language_variant(language_variant)
+        if is_ghanaian_language_subject(subject_name) else None
+    )
+    spec = get_ghanaian_language_outcome_spec(normalized) if normalized else None
+    if normalized and spec and spec.get('json_placeholder'):
+        return f'{{"performance_indicators": ["{spec["json_placeholder"]}"]}}'
+    return '{"performance_indicators": ["Learners can [observable verb] [specific content]."]}'
+
+
+def _has_ascii_bgl_substitution(text):
+    """Return True when ASCII '3' is used inside an alphabetic word (e.g. 'kyer3')."""
+    if not isinstance(text, str):
+        return False
+    for match in _ASCII_THREE_SUB_RE.finditer(text):
+        token = match.group(0)
+        if _CLASS_CODE_RE.match(token):
+            continue
+        if re.fullmatch(
+            r'\d+(?:cm|mm|km|kg|mg|ml|hr|hrs|min|mins|sec|secs|m|g|l|s)',
+            token,
+            re.IGNORECASE,
+        ):
+            continue
+        return True
+    return False
+
+
+def _has_parenthetical_english_gloss(text):
+    """Return True when text contains parenthetical English translations like '(landmarks)'."""
+    if not isinstance(text, str):
+        return False
+    for match in _PARENTHETICAL_GLOSS_RE.finditer(text):
+        inner = match.group(1).strip()
+        # Ignore short uppercase abbreviations like (CC) or (GES)
+        if inner.isupper() and len(inner) <= 5:
+            continue
+        inner_words = [token.casefold() for token in _WORD_TOKEN_RE.findall(inner)]
+        if not inner_words:
+            continue
+        # Any English marker word or multi-word pure-ASCII lowercase phrase inside ()
+        if any(word in _ENGLISH_OUTCOME_MARKERS for word in inner_words):
+            return True
+        if all(word.isascii() for word in inner_words) and any(
+            ch.islower() for ch in inner
+        ):
+            return True
+    return False
+
+
+def _outcome_leaks_english(text):
+    """Return a short reason string if an AI-drafted Ghanaian-language outcome leaks English."""
+    if not isinstance(text, str) or not text.strip():
+        return ''
+    stripped = text.strip()
+    if _ENGLISH_OUTCOME_STARTER_RE.match(stripped):
+        return 'english_starter'
+    if _has_parenthetical_english_gloss(stripped):
+        return 'english_gloss'
+    if _has_ascii_bgl_substitution(stripped):
+        return 'ascii_bgl_substitution'
+    words = [token.casefold() for token in _WORD_TOKEN_RE.findall(stripped)]
+    if len(words) < 4:
+        return ''
+    hits = sum(1 for word in words if word in _ENGLISH_OUTCOME_MARKERS)
+    ratio = hits / len(words)
+    if hits >= 2 and ratio >= 0.18:
+        return 'english_prose'
+    return ''
+
+
+def find_english_leaks_in_performance_indicators(indicators, subject_name, language_variant):
+    """
+    Detect Ghanaian Language AI-generated performance indicators that leak English
+    framing ("Learners can"), English prose, parenthetical English glosses, or
+    ASCII BGL substitutions.
+
+    Returns a list of ``(index, text, reason)`` tuples (0-based index).
+    """
+    if (
+        not is_ghanaian_language_subject(subject_name)
+        or not normalize_ghanaian_language_variant(language_variant)
+        or not isinstance(indicators, list)
+    ):
+        return []
+
+    leaks = []
+    for idx, item in enumerate(indicators):
+        if not isinstance(item, str) or not item.strip():
+            continue
+        reason = _outcome_leaks_english(item)
+        if reason:
+            leaks.append((idx, item, reason))
+    return leaks
 
 
 def normalize_ghanaian_language_variant(language_variant):

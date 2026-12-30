@@ -78,6 +78,8 @@ export function EditableBlock({
         label={label}
         multiline={multiline}
         className={editorClassName}
+        subject={editor.subject}
+        languageVariant={editor.languageVariant}
       />
     );
   }
@@ -119,6 +121,8 @@ export function EditableList({
         label={label}
         ordered={ordered}
         addLabel={`Add ${label.toLowerCase()}`}
+        subject={editor.subject}
+        languageVariant={editor.languageVariant}
       />
     );
   }
@@ -258,6 +262,8 @@ export function BoardNote({ editor, path, label }) {
         multiline={false}
         placeholder="Note title"
         className="rt-editor-wrap--heading"
+        subject={editor.subject}
+        languageVariant={editor.languageVariant}
       />
 
       {value.sections.map((section, index) => (
@@ -270,6 +276,8 @@ export function BoardNote({ editor, path, label }) {
             multiline={false}
             placeholder="Section heading"
             className="rt-editor-wrap--heading"
+            subject={editor.subject}
+            languageVariant={editor.languageVariant}
           />
 
           <div
@@ -298,6 +306,8 @@ export function BoardNote({ editor, path, label }) {
             label={`Section ${index + 1} point`}
             ordered={section.kind === 'steps'}
             addLabel="Add point"
+            subject={editor.subject}
+            languageVariant={editor.languageVariant}
           />
         </div>
       ))}

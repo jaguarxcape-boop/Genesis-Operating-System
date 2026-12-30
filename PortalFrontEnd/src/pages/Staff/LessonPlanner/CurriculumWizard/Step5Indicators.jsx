@@ -4,6 +4,7 @@ import {
   ArrowLeft, ArrowRight, Check, ChevronRight, Pencil, Plus, RefreshCw, Sparkles, X,
 } from 'lucide-react';
 import ActionVerbPicker from './ActionVerbPicker';
+import { getOutcomePlaceholder } from './actionVerbs';
 import SharedCoverageOutcomes from './SharedCoverageOutcomes';
 import NetlifyErrorBar from '../components/NetlifyErrorBar';
 
@@ -373,7 +374,7 @@ export default function Step5Indicators(props) {
                                                       setEditingPiKey(null);
                                                     }
                                                   }}
-                                                  placeholder="Learners can..."
+                                                  placeholder={getOutcomePlaceholder(props.selectedSubject, props.selectedLanguageVariant, 'Learners can...')}
                                                   aria-label={`Performance indicator ${index + 1} for ${indicator.code}`}
                                                 />
                                                 {isItemReviewTarget && props.reviewSetupTarget?.message && (
@@ -382,6 +383,8 @@ export default function Step5Indicators(props) {
                                                 <ActionVerbPicker
                                                   id={`mobile-${indicator.code}-item-${index}`}
                                                   value={item}
+                                                  subject={props.selectedSubject}
+                                                  languageVariant={props.selectedLanguageVariant}
                                                   onChange={(value) => {
                                                     setLastAddedIndicator(null);
                                                     props.updateIndicatorPiItem(indicator.code, index, value);
@@ -528,7 +531,7 @@ export default function Step5Indicators(props) {
                                             }
                                           }
                                         }}
-                                        placeholder="Learners can..."
+                                        placeholder={getOutcomePlaceholder(props.selectedSubject, props.selectedLanguageVariant, 'Learners can...')}
                                         aria-label={`Add performance indicator for ${indicator.code}`}
                                       />
                                       <div className="mobile-performance-add-row">
@@ -551,6 +554,8 @@ export default function Step5Indicators(props) {
                                         <ActionVerbPicker
                                           id={`mobile-${indicator.code}-new`}
                                           value={customIndicatorText[indicator.code] || ''}
+                                          subject={props.selectedSubject}
+                                          languageVariant={props.selectedLanguageVariant}
                                           onChange={(value) => {
                                             setCustomIndicatorText((current) => ({
                                               ...current,

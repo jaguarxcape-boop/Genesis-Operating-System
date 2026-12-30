@@ -21,7 +21,10 @@ the teacher's target. When no teacher-approved indicator is supplied, derive one
 outcome from the official NaCCA indicator and assigned exemplar, then base the
 lesson on that outcome.
 
-For every lesson performance indicator, use "Learners can" followed by one measurable
+For every lesson performance indicator: when a Ghanaian Language variety is selected above,
+write AI-derived performance indicators 100% in that Ghanaian language with proper BGL Unicode
+orthography (no "Learners can" prefix and no parenthetical English glosses), and preserve any
+teacher-approved outcome verbatim. For all other subjects, use "Learners can" followed by one measurable
 Bloom action verb matched to the official indicator's thinking demand. Prefer verbs
 from this vocabulary: identify, explain, relate, classify, calculate, determine,
 compare, justify, and design. Avoid vague verbs such as understand, know, appreciate,

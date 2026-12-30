@@ -10,7 +10,12 @@ from rest_framework import status, permissions
 from rest_framework.throttling import AnonRateThrottle
 
 from portal.services.ai_service import AIService
+from ai_coach_questions.ghanaian_language import is_ghanaian_language_subject
 from ..models import CurriculumIndicator, GeneratedLessonPlan
+from ..pedagogy import (
+    build_ghanaian_language_outcome_override,
+    normalize_ghanaian_language_variant,
+)
 from ..prompting import read_prompt_text, render_prompt
 from ..richtext import normalise_note_blocks
 from .constants import _env_seconds
@@ -329,6 +334,8 @@ class AILessonCopilotView(APIView):
         if action in field_help_actions:
             current_text = str(request.data.get('current_text') or '').strip()
             section_label = str(request.data.get('section_label') or request.data.get('section_type') or 'Field').strip()
+            subject_ctx = str(request.data.get('subject') or '').strip()
+            language_variant_ctx = str(request.data.get('language_variant') or '').strip()
 
             action_instructions = {
                 'enrich_field': read_prompt_text('quick_assist/actions/enrich_field.instructions.txt'),
@@ -339,13 +346,28 @@ class AILessonCopilotView(APIView):
                 'fix_grammar': read_prompt_text('quick_assist/actions/fix_grammar.instructions.txt'),
             }
             system_message = read_prompt_text('quick_assist/instructions.txt')
+            selected_action_instructions = action_instructions[action]
+            normalized_variant_ctx = (
+                normalize_ghanaian_language_variant(language_variant_ctx)
+                if is_ghanaian_language_subject(subject_ctx) else None
+            )
+            if normalized_variant_ctx:
+                override = build_ghanaian_language_outcome_override(
+                    subject_ctx, normalized_variant_ctx,
+                )
+                selected_action_instructions = (
+                    f'{selected_action_instructions}\n\n'
+                    f'LANGUAGE PRESERVATION ({normalized_variant_ctx}): Keep the rewritten field '
+                    f'100% in authentic {normalized_variant_ctx} with proper BGL Unicode orthography '
+                    f'(never switch to English or insert English glosses). {override}'
+                )
             prompt = render_prompt(
                 'quick_assist/request.txt',
                 {
                     'ACTION': action,
                     'SECTION_LABEL': section_label,
                     'CURRENT_FIELD_TEXT': current_text or '[empty field]',
-                    'ACTION_INSTRUCTIONS': action_instructions[action],
+                    'ACTION_INSTRUCTIONS': selected_action_instructions,
                 },
             )
 

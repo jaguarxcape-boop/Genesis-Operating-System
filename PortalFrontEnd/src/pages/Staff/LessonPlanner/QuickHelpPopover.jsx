@@ -48,6 +48,8 @@ export default function QuickHelpPopover({
   sectionLabel = 'Field',
   buttonLabel = 'Quick Help',
   className = '',
+  subject = '',
+  languageVariant = '',
 }) {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -80,6 +82,8 @@ export default function QuickHelpPopover({
         action: preset.id,
         current_text: cleanText,
         section_label: sectionLabel,
+        ...(subject ? { subject } : {}),
+        ...(languageVariant ? { language_variant: languageVariant } : {}),
       });
 
       const rawResult = typeof res?.result_text === 'string' ? res.result_text.trim() : '';

@@ -1,15 +1,40 @@
-from django.test import SimpleTestCase
+from unittest.mock import patch
 
+from django.test import SimpleTestCase, TestCase
+from django.test.utils import override_settings
+from rest_framework.test import APIClient
+
+from lessons.models import (
+    CurriculumContentStandard,
+    CurriculumIndicator,
+    CurriculumLevel,
+    CurriculumStrand,
+    CurriculumSubject,
+    CurriculumSubStrand,
+)
+from lessons.outcomes import (
+    PerformanceIndicatorValidationError,
+    deduplicate_performance_indicators,
+    normalize_lesson_performance_indicator,
+    normalize_lesson_performance_indicators,
+    suggest_performance_indicator_fix,
+    validate_performance_indicators_against_context,
+)
 from lessons.pedagogy import (
     build_ghanaian_language_phase_reminder,
+    build_ghanaian_language_pi_directive,
     build_ghanaian_language_variant_directive,
+    build_outcome_form_and_language_rules,
+    find_english_leaks_in_performance_indicators,
     find_english_leaks_in_phases,
     normalize_ghanaian_language_variant,
 )
 from lessons.prompting import render_prompt
 from lessons.views.ai_plan import _ghanaian_language_ai_call_kwargs
 from lessons.views.guards import PlanGuardsMixin
-from lessons.views.weekly import build_subject_guidance
+from lessons.views.stream_lesson import StreamLessonPlanView
+from lessons.views.weekly import WeeklyPlanMixin, build_subject_guidance
+from portal.services.ai_service import AIService
 
 
 class GhanaianLanguageVariantDirectiveTests(SimpleTestCase):
@@ -383,3 +408,327 @@ class GhanaianLanguagePhaseLeakTests(SimpleTestCase):
         )
         self.assertIn('Language Variant: Asante Twi', rendered_coverage)
         self.assertIn('100% ASANTE TWI', rendered_coverage)
+
+
+class GhanaianLanguagePerformanceIndicatorTests(SimpleTestCase):
+    def test_accepts_any_natural_twi_and_fante_dialect_openings_verbatim(self):
+        samples = [
+            ('Asante Twi', 'Asuafo no betumi ato mmofra da nnwom wɔ nnyigyei a ɛfata so.'),
+            ('Asante Twi', 'Asuafoɔ no bɛtumi akyerɛ mfaso a mmofra da nnwom wɔ ma abofra no'),
+            ('Asante Twi', 'Adesuafoɔ no bɛtumi abɔ nkɔmmɔ afa agyiraehyɛde a ɛwɔ wɔn mpɔtam ho.'),
+            ('Akuapem Twi', 'Asuafo no betumi akenkan asɛm tiawa na wɔabua nsɛmmisa a ɛfa ho.'),
+            ('Fante', 'Esuafo no botum atow mbofra da ndwom wɔ nnyigyei a ɔfata do.'),
+            ('Asante Twi', 'Ɔkyerɛkyerɛfo ne asuafoɔ no bɛtumi adi agorɔ akyerɛ nkyea ahorow.'),
+        ]
+        for variant, text in samples:
+            with self.subTest(variant=variant, text=text):
+                result = normalize_lesson_performance_indicator(
+                    text,
+                    repair_generated_verb=False,
+                    subject_name='Ghanaian Language',
+                    language_variant=variant,
+                )
+                self.assertTrue(result.endswith('.'))
+                self.assertFalse(result.startswith('Learners can '))
+                self.assertEqual(result.rstrip('.'), text.rstrip('.'))
+
+    def test_rejects_english_twi_hybrids_without_corrupting_to_identify(self):
+        hybrids = [
+            'Learners can kyerɛ mfaso a nnwom a wɔde hyɛ mmofra da wɔ ma abofra no.',
+            'Learners can toom nnwom a wɔde hyɛ mmofra da no wɔ nnyigyei a ɛfata so.',
+        ]
+        for hybrid in hybrids:
+            for repair_flag in (False, True):
+                with self.subTest(hybrid=hybrid, repair=repair_flag):
+                    with self.assertRaises(PerformanceIndicatorValidationError) as ctx:
+                        normalize_lesson_performance_indicator(
+                            hybrid,
+                            repair_generated_verb=repair_flag,
+                            subject_name='Ghanaian Language',
+                            language_variant='Asante Twi',
+                        )
+                    self.assertIn('Do not mix', str(ctx.exception))
+
+    def test_still_accepts_valid_pure_english_for_teacher_compatibility(self):
+        result = normalize_lesson_performance_indicator(
+            'Learners can recite cradle songs with the correct rhythm.',
+            repair_generated_verb=False,
+            subject_name='Ghanaian Language',
+            language_variant='Asante Twi',
+        )
+        self.assertEqual(result, 'Learners can recite cradle songs with the correct rhythm.')
+
+    def test_non_ghanaian_subject_still_enforces_strict_english_verbs(self):
+        with self.assertRaises(PerformanceIndicatorValidationError):
+            normalize_lesson_performance_indicator(
+                'Asuafo no betumi akyerɛ mfaso a nsuo wɔ.',
+                repair_generated_verb=False,
+                subject_name='Science',
+                language_variant='',
+            )
+
+    def test_rejects_ascii_three_substitution_with_unicode_fix(self):
+        bad = 'Asuafo no betumi akyer3 mfaso a mmofra da nnwom wɔ ma abofra no.'
+        with self.assertRaises(PerformanceIndicatorValidationError) as ctx:
+            normalize_lesson_performance_indicator(
+                bad,
+                repair_generated_verb=False,
+                subject_name='Ghanaian Language',
+                language_variant='Asante Twi',
+            )
+        self.assertIn('ɛ', str(ctx.exception))
+        self.assertEqual(
+            ctx.exception.suggested_replacement,
+            'Asuafo no betumi akyerɛ mfaso a mmofra da nnwom wɔ ma abofra no.',
+        )
+        self.assertEqual(
+            suggest_performance_indicator_fix(
+                bad, subject_name='Ghanaian Language', language_variant='Asante Twi',
+            ),
+            'Asuafo no betumi akyerɛ mfaso a mmofra da nnwom wɔ ma abofra no.',
+        )
+
+    def test_deduplication_preserves_bgl_unicode_and_distinct_twi_outcomes(self):
+        pair = [
+            'Asuafo no betumi akyerɛ mfaso a mmofra da nnwom wɔ ma abofra no.',
+            'Asuafo no betumi akyerɛ mfaso a mmofra da nnwom wɔ ma ɛna no.',
+        ]
+        kept, removed = deduplicate_performance_indicators(
+            pair, subject_name='Ghanaian Language', language_variant='Asante Twi',
+        )
+        self.assertEqual(kept, pair)
+        self.assertEqual(removed, [])
+
+    def test_context_validation_does_not_reject_sentence_initial_twi_words(self):
+        outcomes = [
+            'Asuafoɔ no bɛtumi ato mmofra da nnwom wɔ nnyigyei a ɛfata so.',
+            'Adesuafoɔ no bɛtumi akyerɛ mfaso a mmofra da nnwom wɔ ma ɛna no.',
+        ]
+        accepted, rejected = validate_performance_indicators_against_context(
+            outcomes,
+            'Subject: Ghanaian Language\nIndicator: Sing cradle songs with the correct rhythms.',
+            approved_names=['Asante Twi'],
+            subject_name='Ghanaian Language',
+            language_variant='Asante Twi',
+        )
+        self.assertEqual(accepted, outcomes)
+        self.assertEqual(rejected, [])
+
+    def test_detects_english_leaks_and_glosses_in_ai_drafted_pis(self):
+        mixed = [
+            "Learners can define 'nkyerɛkyerɛmu' (landmarks) as significant places used for navigation.",
+            'Asuafoɔ no bɛtumi ato mmofra da nnwom (cradle songs) wɔ nnyigyei a ɛfata so.',
+            'Asuafoɔ no bɛtumi akyerɛ mfaso a mmofra da nnwom wɔ ma abofra no.',
+        ]
+        leaks = find_english_leaks_in_performance_indicators(
+            mixed, 'Ghanaian Language', 'Asante Twi',
+        )
+        self.assertEqual([idx for idx, _, _ in leaks], [0, 1])
+
+        clean = [
+            'Asuafoɔ no bɛtumi ato mmofra da nnwom wɔ nnyigyei a ɛfata so.',
+            'Asuafo no betumi akyerɛ mfaso a mmofra da nnwom wɔ ma ɛna no.',
+        ]
+        self.assertEqual(
+            find_english_leaks_in_performance_indicators(clean, 'Ghanaian Language', 'Asante Twi'),
+            [],
+        )
+
+    def test_pi_repair_skips_when_clean_and_rewrites_leaks_in_one_pass(self):
+        guard = PlanGuardsMixin()
+        calls = []
+
+        def fake_ai(**kwargs):
+            calls.append(kwargs)
+            return {
+                'performance_indicators': [
+                    'Asuafoɔ no bɛtumi ato mmofra da nnwom wɔ nnyigyei a ɛfata so.',
+                ],
+            }, None, 'mock'
+
+        clean = ['Asuafo no betumi ato mmofra da nnwom wɔ nnyigyei a ɛfata so.']
+        repaired_clean, rem_clean = guard._repair_ghanaian_language_performance_indicators(
+            clean, subject_name='Ghanaian Language', language_variant='Asante Twi', ai_caller=fake_ai,
+        )
+        self.assertEqual(calls, [])
+        self.assertEqual(rem_clean, [])
+        self.assertEqual(repaired_clean, clean)
+
+        leaking = [
+            'Learners can toom nnwom a wɔde hyɛ mmofra da (cradle songs) no.',
+            'Asuafo no betumi akyerɛ mfaso a mmofra da nnwom wɔ ma abofra no.',
+        ]
+        repaired, remaining = guard._repair_ghanaian_language_performance_indicators(
+            leaking, subject_name='Ghanaian Language', language_variant='Asante Twi', ai_caller=fake_ai,
+        )
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(remaining, [])
+        self.assertEqual(
+            repaired,
+            [
+                'Asuafoɔ no bɛtumi ato mmofra da nnwom wɔ nnyigyei a ɛfata so.',
+                'Asuafo no betumi akyerɛ mfaso a mmofra da nnwom wɔ ma abofra no.',
+            ],
+        )
+
+    def test_stream_lesson_view_inherits_plan_guards_mixin(self):
+        self.assertTrue(issubclass(StreamLessonPlanView, PlanGuardsMixin))
+        self.assertTrue(hasattr(StreamLessonPlanView, '_repair_ghanaian_language_phases'))
+        self.assertTrue(hasattr(StreamLessonPlanView, '_repair_ghanaian_language_performance_indicators'))
+
+    def test_pi_prompt_directive_and_rules_enforce_100_percent_target_language(self):
+        directive = build_ghanaian_language_pi_directive('Ghanaian Language', 'Asante Twi')
+        self.assertIn('100% ASANTE TWI', directive)
+        self.assertIn('NEVER start with "Learners can"', directive)
+        rules = build_outcome_form_and_language_rules('Ghanaian Language', 'Asante Twi')
+        self.assertIn('FORM (100% ASANTE TWI)', rules)
+        self.assertNotIn('natural English', rules)
+
+    def test_weekly_outline_validation_accepts_twi_outcomes_and_unicode_tokens(self):
+        twi_outcome = 'Asuafo no betumi ato mmofra da nnwom wɔ nnyigyei a ɛfata so.'
+        tokens = WeeklyPlanMixin._outcome_body_tokens(twi_outcome)
+        self.assertIn('ɛfata', tokens)
+        self.assertNotIn('asuafo', tokens)
+        outline = {
+            'title': 'Mmofra da nnwom',
+            'sequence_rationale': 'One 60-minute lesson covers singing and discussing cradle songs.',
+            'lessons': [{
+                'title': 'Lesson 1: Mmofra da nnwom',
+                'focus': 'Mmofra da nnwom ne emu mfaso',
+                'indicator_codes': ['B5.1.1.1.1'],
+                'performance_indicators': [twi_outcome],
+                'indicator_coverage': [{
+                    'indicator_code': 'B5.1.1.1.1',
+                    'performance_indicator': twi_outcome,
+                    'teaching_evidence': 'Asuafoɔ no to mmofra da nnwom wɔ nnyigyei a ɛfata so.',
+                    'assessment_evidence': 'Asuafoɔ baako baako to mmofra da nnwom wɔ sukuu dan mu.',
+                }],
+            }],
+        }
+        validated = WeeklyPlanMixin._validate_weekly_outline(
+            outline,
+            ['B5.1.1.1.1'],
+            approved_performance_indicators_by_code={'B5.1.1.1.1': [twi_outcome]},
+            subject_name='Ghanaian Language',
+            language_variant='Asante Twi',
+        )
+        self.assertEqual(validated['lessons'][0]['performance_indicators'], [twi_outcome])
+
+
+@override_settings(PUBLIC_AI_LESSON_PLAN_THROTTLING_ENABLED=False)
+class GhanaianLanguagePerformanceIndicatorAPITests(TestCase):
+    def setUp(self):
+        self.subject = CurriculumSubject.objects.create(name='Ghanaian Language')
+        self.level = CurriculumLevel.objects.create(name='Basic 5')
+        self.strand = CurriculumStrand.objects.create(
+            subject=self.subject,
+            level=self.level,
+            code='B5.1',
+            name='Oral Language (Listening and Speaking)',
+        )
+        self.sub_strand = CurriculumSubStrand.objects.create(
+            strand=self.strand,
+            code='B5.1.1',
+            name='Songs',
+        )
+        self.cs = CurriculumContentStandard.objects.create(
+            sub_strand=self.sub_strand,
+            code='B5.1.1.1',
+            description='Show an understanding of cradle songs/lullaby.',
+        )
+        self.indicator = CurriculumIndicator.objects.create(
+            content_standard=self.cs,
+            code='B5.1.1.1.1',
+            description='Sing cradle songs/lullaby with the correct rhythms and discuss importance.',
+            exemplars=['Lead learners to sing a cradle song with the correct rhythm.'],
+        )
+        self.client = APIClient()
+
+    @patch.object(AIService, 'generate_chat_json')
+    def test_draft_pis_repairs_mixed_reply_into_pure_asante_twi(self, mock_ai):
+        mock_ai.side_effect = [
+            (
+                {
+                    'performance_indicators': [
+                        'Learners can toom nnwom a wɔde hyɛ mmofra da (cradle songs) no.',
+                        'Asuafoɔ no bɛtumi akyerɛ mfaso a mmofra da nnwom wɔ ma abofra no.',
+                    ],
+                },
+                None,
+                'openrouter',
+            ),
+            (
+                {
+                    'performance_indicators': [
+                        'Asuafoɔ no bɛtumi ato mmofra da nnwom wɔ nnyigyei a ɛfata so.',
+                    ],
+                },
+                None,
+                'openrouter',
+            ),
+        ]
+        response = self.client.post(
+            '/api/lessons/public/generate-plan/',
+            {
+                'indicator_code': 'B5.1.1.1.1',
+                'subject': 'Ghanaian Language',
+                'level': 'Basic 5',
+                'language_variant': 'Asante Twi',
+                'prepare_performance_indicators': True,
+            },
+            format='json',
+        )
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertEqual(
+            response.json()['performance_indicators'],
+            [
+                'Asuafoɔ no bɛtumi ato mmofra da nnwom wɔ nnyigyei a ɛfata so.',
+                'Asuafoɔ no bɛtumi akyerɛ mfaso a mmofra da nnwom wɔ ma abofra no.',
+            ],
+        )
+
+    @patch.object(AIService, 'generate_chat_json')
+    def test_weekly_outline_accepts_teacher_asante_twi_pi(self, mock_ai):
+        twi_pi = 'Asuafo no betumi ato mmofra da nnwom wɔ nnyigyei a ɛfata so.'
+        mock_ai.return_value = (
+            {
+                'title': 'Mmofra da nnwom',
+                'sequence_rationale': 'One 60-minute lesson allows learners to practise and perform cradle songs.',
+                'lessons': [{
+                    'title': 'Lesson 1: Mmofra da nnwom',
+                    'focus': 'Mmofra da nnwom to',
+                    'indicator_codes': ['B5.1.1.1.1'],
+                    'performance_indicators': [twi_pi],
+                    'indicator_coverage': [{
+                        'indicator_code': 'B5.1.1.1.1',
+                        'outcome_id': 'PI1',
+                        'performance_indicator': twi_pi,
+                        'teaching_evidence': 'Asuafoɔ no to mmofra da nnwom wɔ akuw mu.',
+                        'assessment_evidence': 'Asuafoɔ baako baako to mmofra da nnwom wɔ sukuu dan mu.',
+                    }],
+                }],
+            },
+            None,
+            'openrouter',
+        )
+        response = self.client.post(
+            '/api/lessons/public/generate-plan/',
+            {
+                'indicator_code': 'B5.1.1.1.1',
+                'indicator_codes': ['B5.1.1.1.1'],
+                'subject': 'Ghanaian Language',
+                'level': 'Basic 5',
+                'language_variant': 'Asante Twi',
+                'weekly_plan': True,
+                'weekly_plan_step': 'outline',
+                'duration_minutes': 60,
+                'class_size': 35,
+                'approved_performance_indicators_by_code': {
+                    'B5.1.1.1.1': [twi_pi],
+                },
+            },
+            format='json',
+        )
+        self.assertEqual(response.status_code, 200, response.content)
+        lessons = response.json()['weekly_outline']['lessons']
+        self.assertEqual(lessons[0]['performance_indicators'], [twi_pi])

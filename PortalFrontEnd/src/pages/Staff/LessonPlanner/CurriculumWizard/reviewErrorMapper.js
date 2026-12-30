@@ -27,13 +27,33 @@ const VALID_SOURCE_FIELDS = new Set([
 /**
  * Compute a safe, teacher-approvable rewrite for common performance indicator phrasing errors.
  */
-export function suggestPerformanceIndicatorFixClient(rawText) {
+export function suggestPerformanceIndicatorFixClient(rawText, { subject = '', languageVariant = '' } = {}) {
   const text = String(rawText || '').replace(/\s+/g, ' ').trim();
   if (!text) return '';
 
   let candidate = text.replace(/^["']|["']$/g, '');
   candidate = candidate.replace(/^(?:[-*•]\s*|\d+[.)]\s*)/, '');
   candidate = candidate.replace(/^By the end of (?:this|the) lesson,?\s*/i, '');
+
+  const isGhanaianLanguage = /ghanaian\s+language|twi|fante|mfantse|ewe|eʋegbe|\bga\b/i.test(
+    `${subject} ${languageVariant}`,
+  );
+  const startsWithEnglishLearnerPrefix = /^(?:learners?|students?|pupils?)\s+(?:(?:will|should|must|can|may|are)\s+)*(?:be\s+able\s+to\s+|can\s+|will\s+|should\s+|must\s+)/i.test(
+    candidate,
+  );
+  if (isGhanaianLanguage && !startsWithEnglishLearnerPrefix) {
+    let repaired = candidate.replace(
+      /\b(?:[A-Za-zɛɔƐƆ]+3[A-Za-zɛɔƐƆ]*|[A-Za-zɛɔƐƆ]*3[A-Za-zɛɔƐƆ]+)\b/g,
+      (token) => (/^[Bb][1-9]$/.test(token) ? token : token.replace(/3/g, 'ɛ')),
+    );
+    repaired = repaired.replace(/[.!?]+$/, '').trim();
+    if (/[.!?]\s+\S/.test(repaired)) {
+      repaired = repaired.replace(/[.!?]+\s+/g, '; ');
+    }
+    const finalText = `${repaired}.`;
+    return finalText.toLowerCase() === text.toLowerCase() ? '' : finalText;
+  }
+
   candidate = candidate.replace(
     /^(?:learners?|students?|pupils?)\s+(?:(?:will|should|must|can|may|are)\s+)*be\s+able\s+to\s+/i,
     'Learners can ',
@@ -167,7 +187,10 @@ function normalizeSuggestedFix(rawFix, { sourceField, message, fieldContext, ind
   if (sourceField === 'performance_indicators') {
     const quotedMatch = String(message || '').match(/Performance indicator\s+\d+\s*\("([^"]+)"\)/i);
     const originalText = fieldContext?.item_text || quotedMatch?.[1] || '';
-    const replacement = suggestPerformanceIndicatorFixClient(originalText);
+    const replacement = suggestPerformanceIndicatorFixClient(originalText, {
+      subject: payload?.subject || '',
+      languageVariant: payload?.language_variant || '',
+    });
     if (replacement) {
       return {
         kind: 'replace_performance_indicator',

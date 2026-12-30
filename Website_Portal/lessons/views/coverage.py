@@ -301,6 +301,18 @@ class ExemplarCoverageMixin:
                     entry['phases'] = repaired_phases
                 if index <= len(approved_by_exemplar):
                     entry['performance_indicators'] = [approved_by_exemplar[index - 1]]
+                elif (
+                    isinstance(entry.get('performance_indicators'), list)
+                    and entry['performance_indicators']
+                    and (deadline - time.monotonic()) > COVERAGE_MIN_CALL_SECONDS
+                ):
+                    repaired_pis, _ = self._repair_ghanaian_language_performance_indicators(
+                        entry['performance_indicators'],
+                        subject_name=subject.name,
+                        language_variant=language_variant,
+                        budget_seconds=max(COVERAGE_MIN_CALL_SECONDS, deadline - time.monotonic()),
+                    )
+                    entry['performance_indicators'] = repaired_pis
                 by_index[index] = entry
 
         plan = {
@@ -360,7 +372,8 @@ class ExemplarCoverageMixin:
         )
 
     def _apply_exemplar_coverage(self, plan, indicator, exemplars, subject, level,
-                                 sub_strand, period_minutes, class_size, week_number):
+                                 sub_strand, period_minutes, class_size, week_number,
+                                 language_variant=''):
         """
         Re-stamps ``plan`` as a coverage document: one complete lesson per official
         in curriculum order, with the week overview and coverage status attached.
@@ -405,6 +418,8 @@ class ExemplarCoverageMixin:
                         lesson.get('performance_indicators'),
                         maximum=1,
                         repair_generated_verbs=True,
+                        subject_name=subject.name,
+                        language_variant=language_variant,
                     )
                 except ValueError as exc:
                     lesson['performance_indicators'] = []

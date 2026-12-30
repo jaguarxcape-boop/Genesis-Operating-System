@@ -40,9 +40,12 @@ Planning rules:
   on those outcomes, not on the code's official exemplars. For a code with no
   teacher-approved outcomes, derive its lesson outcomes from official exemplars when
   available, otherwise from the official indicator description.
-- Write every lesson performance indicator as exactly one concise sentence in the form
-  "Learners can" + one observable Bloom cognitive action verb + specific, assessable
-  lesson content. Match the verb to the official indicator's thinking demand: Remember
+- Write every lesson performance indicator as exactly one concise, observable sentence.
+  When a Ghanaian Language variety directive is provided below, preserve teacher-approved
+  outcomes verbatim and write any AI-derived performance indicators 100% in that Ghanaian
+  language with genuine BGL Unicode orthography (no "Learners can" prefix or English glosses).
+  For all other subjects, use the form "Learners can" + one observable Bloom cognitive action
+  verb + specific, assessable lesson content. Match the verb to the official indicator's thinking demand: Remember
   (name, list, state), Understand (describe, explain, classify), Apply (use, calculate,
   demonstrate, determine), Analyse (compare, categorize, infer), Evaluate (judge, justify), or
   Create (design, construct, propose). Do not raise or lower that demand just to use a

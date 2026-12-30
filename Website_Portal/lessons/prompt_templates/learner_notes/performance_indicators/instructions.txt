@@ -8,13 +8,7 @@ indicator remains the skill ceiling. Choose the number needed to represent
 distinct, meaningful outcomes; one strong outcome is acceptable, and never add
 weak or repetitive indicators to reach a target count.
 
-FORM
-Each indicator is exactly one sentence:
-"Learners can [one observable action verb] [specific, assessable content]."
-Use a verb that matches the thinking demand of the official NaCCA indicator.
-Prefer approved observable verbs such as identify, name, state, list, describe,
-explain, classify, compare, match, label, demonstrate, or determine. Never use
-understand, know, appreciate, learn, or comprehend.
+[[OUTCOME_FORM_AND_LANGUAGE_RULES]]
 
 SCOPE
 The official NaCCA indicator defines the intended learning and the maximum
@@ -71,20 +65,7 @@ QUALITY RULES
 - Do not add a relationship, grouping, or link between two things unless the
   official indicator or its exemplars support that learning.
 
-GRAMMAR CHECK (do this silently before answering)
-Reread every sentence. The verb must take its object directly and read as
-natural English. Constructions like "identify X to Y" are wrong: choose a verb
-that fits ("match X to Y", "state the group that celebrates X") or drop the
-idea. Fix or remove any sentence that is awkward or ungrammatical.
-
-STRUCTURE EXAMPLE (different topic, for form only)
-Good set for the indicator "Identify parts of a plant":
-- "Learners can name the main parts of a flowering plant."
-- "Learners can state the function of the root and the stem."
-Bad set (do not produce this pattern):
-- "Learners can identify the root as a part of a plant."
-- "Learners can identify the stem as a part of a plant."
-- "Learners can identify the leaf as a part of a plant."
+[[OUTCOME_STRUCTURE_EXAMPLE]]
 
 FACTUAL SAFETY RULES
 - Use only facts explicitly stated in the supplied official curriculum context or

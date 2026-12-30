@@ -308,6 +308,8 @@ export default function usePlanEditor({ planData, planId, onSaved }) {
     saving,
     notice,
     editedCount,
+    subject: planData?.curriculum_metadata?.subject || '',
+    languageVariant: planData?.curriculum_metadata?.language_variant || '',
     dirty: editing && JSON.stringify(draft) !== baseline.current,
     begin,
     discard,

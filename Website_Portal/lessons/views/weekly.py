@@ -20,6 +20,9 @@ from ..outcomes import (
     normalize_lesson_performance_indicators,
 )
 from ..pedagogy import (
+    GHANAIAN_LANGUAGE_OUTCOME_STOP_WORDS,
+    GHANAIAN_LANGUAGE_STARTER_PREFIX_RE,
+    build_ghanaian_language_outcome_override,
     build_ghanaian_language_phase_reminder,
     build_ghanaian_language_variant_directive,
     build_pedagogy_directive,
@@ -52,7 +55,12 @@ def build_subject_guidance(
         language_variant,
         require_phases_in_target_language=require_phases_in_target_language,
     )
-    return f'{guidance}\n\n{variant_guidance}' if variant_guidance else guidance
+    outcome_override = build_ghanaian_language_outcome_override(
+        subject_name,
+        language_variant,
+    )
+    parts = [part for part in (guidance, variant_guidance, outcome_override) if part]
+    return '\n\n'.join(parts)
 
 
 from ..references import build_apa_curriculum_reference
@@ -188,6 +196,7 @@ class WeeklyPlanMixin:
         outline, codes, expected_count=None, indicator_descriptions=None,
         repair_generated_verbs=False, approved_performance_indicators_by_code=None,
         indicator_source_materials_by_code=None, source_passages_by_code=None,
+        subject_name='', language_variant='',
     ):
         if not isinstance(outline, dict):
             raise ValueError('The weekly outline must be an object.')
@@ -260,6 +269,8 @@ class WeeklyPlanMixin:
                     lesson.get('performance_indicators', []),
                     maximum=4,
                     repair_generated_verbs=repair_generated_verbs,
+                    subject_name=subject_name,
+                    language_variant=language_variant,
                 )
             except ValueError as exc:
                 raise ValueError(
@@ -530,11 +541,17 @@ class WeeklyPlanMixin:
 
     @staticmethod
     def _outcome_body_tokens(text):
-        normalized = re.sub(r'[^a-z0-9]+', ' ', str(text or '').casefold()).strip()
+        normalized = ' '.join(re.findall(r'[^\W_]+', str(text or '').casefold(), re.UNICODE))
         body = re.sub(r'^learners can\s+', '', normalized)
+        body = GHANAIAN_LANGUAGE_STARTER_PREFIX_RE.sub('', body)
+        stop_words = (
+            _OUTCOME_COMPARISON_STOP_WORDS | GHANAIAN_LANGUAGE_OUTCOME_STOP_WORDS
+            if GHANAIAN_LANGUAGE_STARTER_PREFIX_RE.match(normalized)
+            else _OUTCOME_COMPARISON_STOP_WORDS
+        )
         return [
             token for token in body.split()
-            if token not in _OUTCOME_COMPARISON_STOP_WORDS
+            if token not in stop_words
         ]
 
     @staticmethod
@@ -712,9 +729,17 @@ class WeeklyPlanMixin:
                 target = min(lessons, key=lambda lesson: len(lesson['indicator_coverage']))
                 target['indicator_codes'].append(code)
 
-            clause = re.sub(r'^learners\s+can\s+', '', outcome_text.strip(), flags=re.IGNORECASE).rstrip('.!? ')
-            if not clause:
-                clause = 'demonstrate the assigned outcome'
+            stripped_outcome = outcome_text.strip().rstrip('.!? ')
+            is_english_starter = bool(re.match(r'^learners\s+can\s+', stripped_outcome, flags=re.IGNORECASE))
+            if is_english_starter:
+                clause = re.sub(r'^learners\s+can\s+', '', stripped_outcome, flags=re.IGNORECASE)
+                if not clause:
+                    clause = 'demonstrate the assigned outcome'
+                teaching_ev = f'Guide learners through structured practice activities where they {clause}.'
+                assessment_ev = f'Learners complete an individual written or oral task demonstrating they can {clause}.'
+            else:
+                teaching_ev = f'Structured guided practice aligned to: {stripped_outcome}.'
+                assessment_ev = f'Individual written or oral assessment verifying: {stripped_outcome}.'
             source_note = (
                 'No uploaded source excerpt was automatically matched; review and select relevant passages before approving.'
                 if (indicator_source_materials_by_code.get(code) or {}).get('content') else ''
@@ -722,8 +747,8 @@ class WeeklyPlanMixin:
             target['indicator_coverage'].append({
                 'indicator_code': code,
                 'performance_indicator': outcome_text,
-                'teaching_evidence': f'Guide learners through structured practice activities where they {clause}.',
-                'assessment_evidence': f'Learners complete an individual written or oral task demonstrating they can {clause}.',
+                'teaching_evidence': teaching_ev,
+                'assessment_evidence': assessment_ev,
                 'source_evidence': [],
                 'source_note': source_note,
             })
@@ -1596,6 +1621,8 @@ class WeeklyPlanMixin:
             performance_indicators = normalize_lesson_performance_indicators(
                 lesson.get('performance_indicators'),
                 maximum=4,
+                subject_name=subject_name,
+                language_variant=language_variant,
             )
         except ValueError as exc:
             raise ValueError(
@@ -1885,7 +1912,7 @@ class WeeklyPlanMixin:
     def _validate_partial_weekly_lesson(
         self, lesson, index, selected_by_code, available_minutes,
         indicator_source_materials_by_code=None, source_passages_by_code=None,
-        language_variant='',
+        subject_name='', language_variant='',
     ):
         if not isinstance(lesson, dict):
             raise ValueError(f'Lesson {index + 1} must be an object.')
@@ -1912,6 +1939,8 @@ class WeeklyPlanMixin:
             normalize_lesson_performance_indicators(
                 lesson.get('performance_indicators'),
                 maximum=4,
+                subject_name=subject_name,
+                language_variant=language_variant,
             )
         except ValueError as exc:
             raise ValueError(
@@ -1923,6 +1952,7 @@ class WeeklyPlanMixin:
                 lesson, index, selected_by_code, available_minutes,
                 indicator_source_materials_by_code=indicator_source_materials_by_code,
                 source_passages_by_code=source_passages_by_code,
+                subject_name=subject_name,
                 language_variant=language_variant,
             )
         return {**lesson, 'missing_phases': missing, 'missing_phase_reasons': reasons}
@@ -2249,6 +2279,12 @@ class WeeklyPlanMixin:
                 source_field='nacca_indicators',
             )
 
+        language_variant = str(request.data.get('language_variant') or '').strip()
+        normalized_language_variant = (
+            normalize_ghanaian_language_variant(language_variant)
+            if is_ghanaian_language_subject(subject.name) else None
+        )
+
         approved_indicators_by_code = {}
         raw_indicators_by_code = request.data.get(
             'approved_performance_indicators_by_code',
@@ -2260,7 +2296,11 @@ class WeeklyPlanMixin:
                 try:
                     approved_indicators_by_code[code] = (
                         normalize_lesson_performance_indicators(
-                            values, minimum=1, maximum=5,
+                            values,
+                            minimum=1,
+                            maximum=5,
+                            subject_name=subject.name,
+                            language_variant=language_variant,
                         )
                     )
                 except ValueError as exc:
@@ -2283,6 +2323,8 @@ class WeeklyPlanMixin:
                     request.data['approved_performance_indicators'],
                     minimum=1,
                     maximum=5,
+                    subject_name=subject.name,
+                    language_variant=language_variant,
                 )
             except ValueError as exc:
                 field_ctx, fix = build_pi_error_metadata(exc, indicator_code=codes[0])
@@ -2314,7 +2356,11 @@ class WeeklyPlanMixin:
         ):
             try:
                 approved_indicators = normalize_lesson_performance_indicators(
-                    raw_approved_indicators, minimum=1, maximum=5,
+                    raw_approved_indicators,
+                    minimum=1,
+                    maximum=5,
+                    subject_name=subject.name,
+                    language_variant=language_variant,
                 )
             except ValueError as exc:
                 field_ctx, fix = build_pi_error_metadata(exc, indicator_code=codes[0])
@@ -2420,11 +2466,6 @@ class WeeklyPlanMixin:
                 f'{teacher_source_directive}\n\n{per_indicator_material_directive}'
             )
 
-        language_variant = str(request.data.get('language_variant') or '').strip()
-        normalized_language_variant = (
-            normalize_ghanaian_language_variant(language_variant)
-            if is_ghanaian_language_subject(subject.name) else None
-        )
         phase_language_requirement = build_ghanaian_language_phase_reminder(
             subject.name,
             language_variant,
@@ -2447,6 +2488,8 @@ class WeeklyPlanMixin:
                         approved_performance_indicators_by_code=approved_indicators_by_code,
                         indicator_source_materials_by_code=indicator_source_materials_by_code,
                         source_passages_by_code=source_passages_by_code,
+                        subject_name=subject.name,
+                        language_variant=language_variant,
                     )
                     lesson_index = int(request.data.get('lesson_index'))
                 except (TypeError, ValueError) as exc:
@@ -2545,6 +2588,14 @@ class WeeklyPlanMixin:
                 self._repartition_overfull_outline_lessons(
                     generated, expected_count=expected_lesson_count,
                 )
+                if normalized_language_variant:
+                    self._repair_ghanaian_language_outline_indicators(
+                        generated,
+                        subject_name=subject.name,
+                        language_variant=language_variant,
+                        approved_by_code=approved_indicators_by_code,
+                        budget_seconds=WEEKLY_STEP_BUDGET_SECONDS,
+                    )
                 try:
                     clean_outline = self._validate_weekly_outline(
                         generated, codes, expected_count=expected_lesson_count,
@@ -2555,6 +2606,8 @@ class WeeklyPlanMixin:
                         approved_performance_indicators_by_code=approved_indicators_by_code,
                         indicator_source_materials_by_code=indicator_source_materials_by_code,
                         source_passages_by_code=source_passages_by_code,
+                        subject_name=subject.name,
+                        language_variant=language_variant,
                     )
                 except ValueError as exc:
                     missing_codes = self._missing_weekly_outline_codes(generated, codes)
@@ -2636,6 +2689,14 @@ class WeeklyPlanMixin:
                     self._repartition_overfull_outline_lessons(
                         repaired_outline, expected_count=expected_lesson_count,
                     )
+                    if normalized_language_variant:
+                        self._repair_ghanaian_language_outline_indicators(
+                            repaired_outline,
+                            subject_name=subject.name,
+                            language_variant=language_variant,
+                            approved_by_code=approved_indicators_by_code,
+                            budget_seconds=WEEKLY_STEP_BUDGET_SECONDS,
+                        )
                     try:
                         clean_outline = self._validate_weekly_outline(
                             repaired_outline, codes,
@@ -2647,6 +2708,8 @@ class WeeklyPlanMixin:
                             approved_performance_indicators_by_code=approved_indicators_by_code,
                             indicator_source_materials_by_code=indicator_source_materials_by_code,
                             source_passages_by_code=source_passages_by_code,
+                            subject_name=subject.name,
+                            language_variant=language_variant,
                         )
                     except ValueError as repair_exc:
                         source_mismatch = 'source excerpt does not match the uploaded text' in str(repair_exc)
@@ -2672,6 +2735,8 @@ class WeeklyPlanMixin:
                                         approved_performance_indicators_by_code=approved_indicators_by_code,
                                         indicator_source_materials_by_code=indicator_source_materials_by_code,
                                         source_passages_by_code=source_passages_by_code,
+                                        subject_name=subject.name,
+                                        language_variant=language_variant,
                                     )
                                     logger.info(
                                         'Reconciled %s missing teacher-approved weekly outline outcome(s) for %s.',
@@ -2980,6 +3045,7 @@ class WeeklyPlanMixin:
                             updated_lesson, lesson_index, by_code, int(duration_minutes),
                             indicator_source_materials_by_code=indicator_source_materials_by_code,
                             source_passages_by_code=source_passages_by_code,
+                            subject_name=subject.name,
                             language_variant=normalized_language_variant or language_variant,
                         )
                         remaining_phases = updated_lesson.get('missing_phases', [])
@@ -3109,6 +3175,7 @@ class WeeklyPlanMixin:
                     lesson, lesson_index, by_code, int(duration_minutes),
                     indicator_source_materials_by_code=indicator_source_materials_by_code,
                     source_passages_by_code=source_passages_by_code,
+                    subject_name=subject.name,
                     language_variant=normalized_language_variant or language_variant,
                 )
             except ValueError as exc:
@@ -3212,6 +3279,8 @@ class WeeklyPlanMixin:
                     approved_performance_indicators_by_code=approved_indicators_by_code,
                     indicator_source_materials_by_code=indicator_source_materials_by_code,
                     source_passages_by_code=source_passages_by_code,
+                    subject_name=subject.name,
+                    language_variant=language_variant,
                 )
                 for index, outline_lesson in enumerate(outline['lessons']):
                     if requested_teaching_days:
@@ -3389,6 +3458,13 @@ class WeeklyPlanMixin:
                     for idx, generated_lesson in enumerate(generated['lessons'])
                 ]
                 if normalized_language_variant:
+                    self._repair_ghanaian_language_outline_indicators(
+                        generated,
+                        subject_name=subject.name,
+                        language_variant=language_variant,
+                        approved_by_code=approved_indicators_by_code,
+                        budget_seconds=WEEKLY_STEP_BUDGET_SECONDS,
+                    )
                     for generated_lesson in generated['lessons']:
                         if isinstance(generated_lesson, dict) and isinstance(generated_lesson.get('phases'), dict):
                             repaired_phases, _ = self._repair_ghanaian_language_phases(

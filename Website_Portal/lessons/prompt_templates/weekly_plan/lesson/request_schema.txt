@@ -22,7 +22,8 @@ with positive whole-number minutes whose sum equals the full available duration:
 Return exactly one JSON object with a top-level "lesson" property containing this shape.
 The lesson must cover exactly these selected codes: [[SELECTED_INDICATOR_CODES]].
 Its title and focus must follow the approved outline. Its performance indicators must
-match the approved outcomes exactly and follow the form "Learners can" + one observable,
-measurable action verb + specific lesson content. Use exactly one concise sentence per
-indicator, with no abstract action verbs, and ensure each can be achieved in
+match the approved outcomes verbatim (in their original language, including Ghanaian
+languages such as Asante Twi, Akuapem Twi, or Fante; for English subjects use "Learners can"
++ one observable, measurable action verb + specific lesson content). Use exactly one concise
+sentence per indicator, with no abstract action verbs, and ensure each can be achieved in
 [[DURATION_MINUTES]] minutes.

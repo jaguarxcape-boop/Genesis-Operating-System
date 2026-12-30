@@ -53,7 +53,10 @@ import CopilotBottomSheet from './components/CopilotBottomSheet';
 import UnitRoadmapDrawer from './components/UnitRoadmapDrawer';
 import MobileBottomNav from './components/MobileBottomNav';
 import { playSound } from '../../../utils/soundEngine';
-import { ACTION_VERBS } from './CurriculumWizard/actionVerbs';
+import {
+  ACTION_VERBS,
+  getOutcomeLanguageConfig,
+} from './CurriculumWizard/actionVerbs';
 import { resolveLessonReviewError } from './CurriculumWizard/reviewErrorMapper';
 import DraftLibrary from './CurriculumWizard/DraftLibrary';
 import {
@@ -112,11 +115,51 @@ const formatRateLimitWait = (seconds) => {
 };
 const OBSERVABLE_ACTION_VERBS = new Set(ACTION_VERBS);
 const ABSTRACT_ACTION_VERBS = new Set(['appreciate', 'comprehend', 'know', 'learn', 'understand']);
-const getLessonPerformanceIndicatorError = (item) => {
+const ENGLISH_LEARNER_PREFIX_RE = /^(?:learners?|students?|pupils?)\s+(?:(?:will|should|must|can|may|are)\s+)*(?:be\s+able\s+to\s+|can\s+|will\s+|should\s+|must\s+)/i;
+const ASCII_THREE_IN_WORD_RE = /\b(?:[A-Za-zɛɔƐƆ]+3[A-Za-zɛɔƐƆ]*|[A-Za-zɛɔƐƆ]*3[A-Za-zɛɔƐƆ]+)\b/g;
+const getLessonPerformanceIndicatorError = (item, { subject = '', languageVariant = '' } = {}) => {
+  const ghConfig = getOutcomeLanguageConfig(subject, languageVariant);
   if (typeof item !== 'string' || !item.trim()) {
-    return 'Add an objective with a Bloom action verb and specific lesson content.';
+    return ghConfig
+      ? `Add a measurable ${ghConfig.variant} performance indicator (for example, “${ghConfig.starterFrame || 'Asuafo no betumi'} ...”).`
+      : 'Add an objective with a Bloom action verb and specific lesson content.';
   }
   const text = item.trim();
+
+  if (ghConfig) {
+    if (!ENGLISH_LEARNER_PREFIX_RE.test(text)) {
+      const cleaned = text.replace(/[.!?]+$/, '').trim();
+      if (/^(?:n\/a|na|none|nil|tbd|todo|placeholder|\.\.\.|-)$/i.test(cleaned)) {
+        return `Write a specific, measurable ${ghConfig.variant} performance indicator.`;
+      }
+      const threeHits = (text.match(ASCII_THREE_IN_WORD_RE) || []).filter(
+        (token) => !/^[Bb][1-9]$/.test(token)
+          && !/^\d+(?:cm|mm|km|kg|mg|ml|hr|hrs|min|mins|sec|secs|m|g|l|s)$/i.test(token),
+      );
+      if (threeHits.length > 0) {
+        return `Use proper ${ghConfig.variant} BGL Unicode spelling (for example “ɛ” instead of “3”).`;
+      }
+      if (/[.!?]\s+\S/.test(cleaned)) {
+        return 'Use one concise sentence for this performance indicator.';
+      }
+      const words = cleaned.match(/\p{L}+/gu) || [];
+      if (words.length < 3 || cleaned.length < 12) {
+        return `Add specific lesson content to this ${ghConfig.variant} performance indicator.`;
+      }
+      return '';
+    }
+    const hybridMatch = /^Learners can\s+([\p{L}]+)/iu.exec(text);
+    if (hybridMatch) {
+      const firstWord = hybridMatch[1];
+      const lower = firstWord.toLowerCase();
+      const isAsciiEnglishVerb = /^[A-Za-z]+$/.test(firstWord)
+        && (OBSERVABLE_ACTION_VERBS.has(lower) || ABSTRACT_ACTION_VERBS.has(lower));
+      if (!isAsciiEnglishVerb) {
+        return `Do not mix “Learners can” with ${ghConfig.variant}. Write the complete outcome in ${ghConfig.variant} (for example, “${ghConfig.starterFrame || 'Asuafo no betumi'} ...”) or in complete English.`;
+      }
+    }
+  }
+
   const match = /^Learners can ([a-z]+)\b(.+)\.$/i.exec(text);
   if (!match) {
     return 'Write one sentence in the form “Learners can [action verb] [specific lesson content].”';
@@ -1869,6 +1912,8 @@ export default function LessonPlanner({
       }
     }
 
+    const outlineSubject = activeWeeklyJob?.payload?.subject || lastPayload?.subject || '';
+    const outlineLanguageVariant = activeWeeklyJob?.payload?.language_variant || lastPayload?.language_variant || '';
     const invalidLessons = normalizedOutline.lessons.reduce((invalid, lesson, index) => {
       const indicators = Array.isArray(lesson.performance_indicators) ? lesson.performance_indicators : [];
       const reasons = [];
@@ -1876,7 +1921,10 @@ export default function LessonPlanner({
       const indicatorErrors = indicators
         .map((text, indicatorIndex) => ({
           indicator: indicatorIndex + 1,
-          error: getLessonPerformanceIndicatorError(text),
+          error: getLessonPerformanceIndicatorError(text, {
+            subject: outlineSubject,
+            languageVariant: outlineLanguageVariant,
+          }),
         }))
         .filter((item) => item.error);
       const coverage = Array.isArray(lesson.indicator_coverage) ? lesson.indicator_coverage : [];
@@ -4011,7 +4059,19 @@ export default function LessonPlanner({
                                 </li>
                               ))}
                             </ul>
-                            <p className="planner-alert-hint">Match one observable Bloom action verb to the official indicator’s thinking level; for example, “Learners can compare two local sources of water.”</p>
+                            {(() => {
+                              const ghHintConfig = getOutcomeLanguageConfig(
+                                activeWeeklyJob?.payload?.subject || lastPayload?.subject || '',
+                                activeWeeklyJob?.payload?.language_variant || lastPayload?.language_variant || '',
+                              );
+                              return (
+                                <p className="planner-alert-hint">
+                                  {ghHintConfig?.exampleSentence
+                                    ? `Write one clear, observable ${ghHintConfig.variant} sentence; for example, “${ghHintConfig.exampleSentence}”`
+                                    : 'Match one observable Bloom action verb to the official indicator’s thinking level; for example, “Learners can compare two local sources of water.”'}
+                                </p>
+                              );
+                            })()}
                           </NetlifyErrorBar>
                         )}
                       </>

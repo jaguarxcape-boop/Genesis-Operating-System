@@ -73,6 +73,7 @@ from .ai_plan import (
 )
 from .constants import _env_seconds, normalise_nacca_core_competencies
 from .error_responses import build_pi_error_metadata, validation_error_response
+from .guards import PlanGuardsMixin
 from .stream_notes import CleanupStreamIterator, EventStreamRenderer, _format_sse
 from .weekly import (
     MAX_WEEKLY_CONTEXT_CHARS,
@@ -119,7 +120,7 @@ _PHASE_STREAM_SHAPES = {
 }
 
 
-class StreamLessonPlanView(WeeklyPlanMixin, APIView):
+class StreamLessonPlanView(WeeklyPlanMixin, PlanGuardsMixin, APIView):
     """Authenticated SSE endpoint streaming weekly/indicator lesson plans."""
 
     permission_classes = [permissions.IsAuthenticated]
@@ -471,6 +472,21 @@ class StreamLessonPlanView(WeeklyPlanMixin, APIView):
                 source_field='nacca_indicators',
             )
 
+        language_variant = str(request.data.get('language_variant') or '').strip()
+        normalized_language_variant = (
+            normalize_ghanaian_language_variant(language_variant)
+            if is_ghanaian_language_subject(subject.name) else None
+        )
+        if is_ghanaian_language_subject(subject.name) and not normalized_language_variant:
+            return validation_error_response(
+                'Select a valid Ghanaian Language variety (Asante Twi, Akuapem Twi, or Fante).',
+                source_field='class_subject',
+                field_context={'field': 'language_variant'},
+            )
+        phase_language_requirement = build_ghanaian_language_phase_reminder(
+            subject.name, language_variant,
+        )
+
         approved_indicators_by_code = {}
         raw_indicators_by_code = request.data.get('approved_performance_indicators_by_code')
         if isinstance(raw_indicators_by_code, dict):
@@ -479,7 +495,11 @@ class StreamLessonPlanView(WeeklyPlanMixin, APIView):
                     continue
                 try:
                     approved_indicators_by_code[code] = normalize_lesson_performance_indicators(
-                        values, minimum=1, maximum=5,
+                        values,
+                        minimum=1,
+                        maximum=5,
+                        subject_name=subject.name,
+                        language_variant=language_variant,
                     )
                 except ValueError as exc:
                     field_ctx, fix = build_pi_error_metadata(exc, indicator_code=code)
@@ -494,7 +514,11 @@ class StreamLessonPlanView(WeeklyPlanMixin, APIView):
         if len(codes) == 1 and codes[0] not in approved_indicators_by_code and isinstance(raw_approved_indicators, list) and raw_approved_indicators:
             try:
                 approved_indicators_by_code[codes[0]] = normalize_lesson_performance_indicators(
-                    raw_approved_indicators, minimum=1, maximum=5,
+                    raw_approved_indicators,
+                    minimum=1,
+                    maximum=5,
+                    subject_name=subject.name,
+                    language_variant=language_variant,
                 )
             except ValueError as exc:
                 field_ctx, fix = build_pi_error_metadata(exc, indicator_code=codes[0])
@@ -584,21 +608,6 @@ class StreamLessonPlanView(WeeklyPlanMixin, APIView):
                 f'{teacher_source_directive}\n\n{per_indicator_material_directive}'
             )
 
-        language_variant = str(request.data.get('language_variant') or '').strip()
-        normalized_language_variant = (
-            normalize_ghanaian_language_variant(language_variant)
-            if is_ghanaian_language_subject(subject.name) else None
-        )
-        if is_ghanaian_language_subject(subject.name) and not normalized_language_variant:
-            return validation_error_response(
-                'Select a valid Ghanaian Language variety (Asante Twi, Akuapem Twi, or Fante).',
-                source_field='class_subject',
-                field_context={'field': 'language_variant'},
-            )
-        phase_language_requirement = build_ghanaian_language_phase_reminder(
-            subject.name, language_variant,
-        )
-
         # Step-specific validation & prompt preparation (all before StreamingHttpResponse)
         outline = None
         selected_lesson = None
@@ -625,6 +634,8 @@ class StreamLessonPlanView(WeeklyPlanMixin, APIView):
                     approved_performance_indicators_by_code=approved_indicators_by_code,
                     indicator_source_materials_by_code=indicator_source_materials_by_code,
                     source_passages_by_code=source_passages_by_code,
+                    subject_name=subject.name,
+                    language_variant=language_variant,
                 )
             except (TypeError, ValueError) as exc:
                 return Response({'error': f'Invalid weekly outline: {exc}'}, status=status.HTTP_400_BAD_REQUEST)
@@ -885,6 +896,14 @@ class StreamLessonPlanView(WeeklyPlanMixin, APIView):
                     self._repartition_overfull_outline_lessons(
                         compiled_outline, expected_count=expected_lesson_count,
                     )
+                    if normalized_language_variant:
+                        self._repair_ghanaian_language_outline_indicators(
+                            compiled_outline,
+                            subject_name=subject_name,
+                            language_variant=language_variant,
+                            approved_by_code=approved_indicators_by_code,
+                            budget_seconds=WEEKLY_STEP_BUDGET_SECONDS,
+                        )
                     validated_outline = None
                     validation_exc = None
                     try:
@@ -896,6 +915,8 @@ class StreamLessonPlanView(WeeklyPlanMixin, APIView):
                             approved_performance_indicators_by_code=approved_indicators_by_code,
                             indicator_source_materials_by_code=indicator_source_materials_by_code,
                             source_passages_by_code=source_passages_by_code,
+                            subject_name=subject_name,
+                            language_variant=language_variant,
                         )
                     except ValueError as exc:
                         validation_exc = exc
@@ -921,6 +942,8 @@ class StreamLessonPlanView(WeeklyPlanMixin, APIView):
                                         approved_performance_indicators_by_code=approved_indicators_by_code,
                                         indicator_source_materials_by_code=indicator_source_materials_by_code,
                                         source_passages_by_code=source_passages_by_code,
+                                        subject_name=subject_name,
+                                        language_variant=language_variant,
                                     )
                                     logger.info(
                                         'Reconciled %s missing teacher-approved streamed outline outcome(s) for %s.',
@@ -1001,6 +1024,14 @@ class StreamLessonPlanView(WeeklyPlanMixin, APIView):
                         self._repartition_overfull_outline_lessons(
                             repaired_outline, expected_count=expected_lesson_count,
                         )
+                        if normalized_language_variant:
+                            self._repair_ghanaian_language_outline_indicators(
+                                repaired_outline,
+                                subject_name=subject_name,
+                                language_variant=language_variant,
+                                approved_by_code=approved_indicators_by_code,
+                                budget_seconds=WEEKLY_STEP_BUDGET_SECONDS,
+                            )
                         try:
                             validated_outline = self._validate_weekly_outline(
                                 repaired_outline, codes,
@@ -1010,6 +1041,8 @@ class StreamLessonPlanView(WeeklyPlanMixin, APIView):
                                 approved_performance_indicators_by_code=approved_indicators_by_code,
                                 indicator_source_materials_by_code=indicator_source_materials_by_code,
                                 source_passages_by_code=source_passages_by_code,
+                                subject_name=subject_name,
+                                language_variant=language_variant,
                             )
                         except ValueError as repair_exc:
                             repair_source_mismatch = (
@@ -1033,6 +1066,8 @@ class StreamLessonPlanView(WeeklyPlanMixin, APIView):
                                         approved_performance_indicators_by_code=approved_indicators_by_code,
                                         indicator_source_materials_by_code=indicator_source_materials_by_code,
                                         source_passages_by_code=source_passages_by_code,
+                                        subject_name=subject_name,
+                                        language_variant=language_variant,
                                     )
                                     logger.info(
                                         'Reconciled %s missing teacher-approved outline outcome(s) after repair for %s.',
@@ -1101,6 +1136,7 @@ class StreamLessonPlanView(WeeklyPlanMixin, APIView):
                         duration_minutes,
                         indicator_source_materials_by_code=indicator_source_materials_by_code,
                         source_passages_by_code=source_passages_by_code,
+                        subject_name=subject_name,
                         language_variant=normalized_language_variant or language_variant,
                     )
                     if remaining_leaks:
@@ -1151,6 +1187,7 @@ class StreamLessonPlanView(WeeklyPlanMixin, APIView):
                     duration_minutes,
                     indicator_source_materials_by_code=indicator_source_materials_by_code,
                     source_passages_by_code=source_passages_by_code,
+                    subject_name=subject_name,
                     language_variant=normalized_language_variant or language_variant,
                 )
                 if phase_name in (updated_lesson.get('missing_phases') or []):

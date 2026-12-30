@@ -13,6 +13,8 @@ export default function RichTextEditor({
   className = '',
   enableQuickHelp = true,
   sectionLabel,
+  subject = '',
+  languageVariant = '',
 }) {
   const plainValue = richValueToPlainText(value || '');
   const handleQuickHelpApply = (suggestion) => {
@@ -27,6 +29,8 @@ export default function RichTextEditor({
             currentValue={plainValue}
             onApply={handleQuickHelpApply}
             sectionLabel={sectionLabel || label || 'Field'}
+            subject={subject}
+            languageVariant={languageVariant}
           />
         </div>
       )}
@@ -56,7 +60,15 @@ export default function RichTextEditor({
 }
 
 /** Editable plain-text items with the existing add/remove controls. */
-export function RichListField({ items, onChange, label, addLabel = 'Add item', ordered = true }) {
+export function RichListField({
+  items,
+  onChange,
+  label,
+  addLabel = 'Add item',
+  ordered = true,
+  subject = '',
+  languageVariant = '',
+}) {
   const update = (index, next) => {
     const copy = items.slice();
     copy[index] = next;
@@ -79,6 +91,8 @@ export function RichListField({ items, onChange, label, addLabel = 'Add item', o
             sectionLabel={`${label} ${index + 1}`}
             multiline={false}
             className="rt-editor-wrap--inline"
+            subject={subject}
+            languageVariant={languageVariant}
           />
           <button
             type="button"
