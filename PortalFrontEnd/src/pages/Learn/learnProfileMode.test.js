@@ -95,6 +95,10 @@ test('computes default home paths and shared Learn paths', () => {
   assert.equal(isSharedLearnPath('/guide'), true);
   assert.equal(isSharedLearnPath('/team'), true);
   assert.equal(isSharedLearnPath('/privacy'), true);
+  assert.equal(isSharedLearnPath('/profile'), true);
+  assert.equal(isSharedLearnPath('/profile/'), true);
+  assert.equal(isSharedLearnPath('/settings'), true);
+  assert.equal(isSharedLearnPath('/settings/'), true);
   assert.equal(isSharedLearnPath('/share/token-123'), true);
   assert.equal(isSharedLearnPath('/create'), false);
   assert.equal(isSharedLearnPath('/practice'), false);
@@ -113,6 +117,8 @@ test('redirects routes appropriately for guest, teacher, and learner modes', () 
   assert.equal(getRedirectPathForViewMode('/create', 'teacher'), null);
   assert.equal(getRedirectPathForViewMode('/ai-coach', 'teacher'), null);
   assert.equal(getRedirectPathForViewMode('/blog/post', 'teacher'), null);
+  assert.equal(getRedirectPathForViewMode('/profile', 'teacher'), null);
+  assert.equal(getRedirectPathForViewMode('/settings', 'teacher'), null);
 
   // Learner redirects / and teacher routes -> /practice, keeps /practice and shared pages
   assert.equal(getRedirectPathForViewMode('/', 'learner'), '/practice');
@@ -129,6 +135,8 @@ test('redirects routes appropriately for guest, teacher, and learner modes', () 
   assert.equal(getRedirectPathForViewMode('/guide', 'learner'), null);
   assert.equal(getRedirectPathForViewMode('/team', 'learner'), null);
   assert.equal(getRedirectPathForViewMode('/privacy', 'learner'), null);
+  assert.equal(getRedirectPathForViewMode('/profile', 'learner'), null);
+  assert.equal(getRedirectPathForViewMode('/settings', 'learner'), null);
   assert.equal(getRedirectPathForViewMode('/share/abc', 'learner'), null);
 });
 

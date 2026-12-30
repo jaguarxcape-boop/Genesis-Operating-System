@@ -35,6 +35,7 @@ from .views import (
     PublicQuestionFeedbackView,
     PublicQuestionRecentView,
 )
+from .stream_views import PublicQuestionStreamView
 
 app_name = 'ai_coach_questions'
 
@@ -68,6 +69,7 @@ router.register(
 
 urlpatterns = [
     path('public/generate/', PublicQuestionGenerationView.as_view(), name='public-generate'),
+    path('public/generate/stream/', PublicQuestionStreamView.as_view(), name='public-generate-stream'),
     path(
         'public/math-diagrams/generate/',
         PublicMathDiagramGenerationView.as_view(),

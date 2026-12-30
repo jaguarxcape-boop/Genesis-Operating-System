@@ -27,6 +27,22 @@
       "taxonomy": "early-grade/nursery_2.curriculum.json"
     },
     {
+      "department": "EARLY_GRADE",
+      "level": "Kindergarten 1",
+      "subject": "Ghanaian Language",
+      "notes_mode": "oral",
+      "period_minutes": 30,
+      "taxonomy": "early-grade/ghanaian-language/kindergarten-1.curriculum.json"
+    },
+    {
+      "department": "EARLY_GRADE",
+      "level": "Kindergarten 2",
+      "subject": "Ghanaian Language",
+      "notes_mode": "oral",
+      "period_minutes": 30,
+      "taxonomy": "early-grade/ghanaian-language/kindergarten-2.curriculum.json"
+    },
+    {
       "department": "LOWER_PRIMARY",
       "level": "Basic 1",
       "subject": "Creative Arts",
@@ -73,6 +89,30 @@
       "notes_mode": "written",
       "period_minutes": 60,
       "taxonomy": "lower-primary/english-language/basic-3.curriculum.json"
+    },
+    {
+      "department": "LOWER_PRIMARY",
+      "level": "Basic 1",
+      "subject": "Ghanaian Language",
+      "notes_mode": "written",
+      "period_minutes": 60,
+      "taxonomy": "lower-primary/ghanaian-language/basic-1.curriculum.json"
+    },
+    {
+      "department": "LOWER_PRIMARY",
+      "level": "Basic 2",
+      "subject": "Ghanaian Language",
+      "notes_mode": "written",
+      "period_minutes": 60,
+      "taxonomy": "lower-primary/ghanaian-language/basic-2.curriculum.json"
+    },
+    {
+      "department": "LOWER_PRIMARY",
+      "level": "Basic 3",
+      "subject": "Ghanaian Language",
+      "notes_mode": "written",
+      "period_minutes": 60,
+      "taxonomy": "lower-primary/ghanaian-language/basic-3.curriculum.json"
     },
     {
       "department": "LOWER_PRIMARY",
@@ -282,6 +322,30 @@
       "notes_mode": "written",
       "period_minutes": 60,
       "taxonomy": "upper-primary/english-language/basic-6.curriculum.json"
+    },
+    {
+      "department": "UPPER_PRIMARY",
+      "level": "Basic 4",
+      "subject": "Ghanaian Language",
+      "notes_mode": "written",
+      "period_minutes": 60,
+      "taxonomy": "upper-primary/ghanaian-language/basic-4.curriculum.json"
+    },
+    {
+      "department": "UPPER_PRIMARY",
+      "level": "Basic 5",
+      "subject": "Ghanaian Language",
+      "notes_mode": "written",
+      "period_minutes": 60,
+      "taxonomy": "upper-primary/ghanaian-language/basic-5.curriculum.json"
+    },
+    {
+      "department": "UPPER_PRIMARY",
+      "level": "Basic 6",
+      "subject": "Ghanaian Language",
+      "notes_mode": "written",
+      "period_minutes": 60,
+      "taxonomy": "upper-primary/ghanaian-language/basic-6.curriculum.json"
     },
     {
       "department": "UPPER_PRIMARY",
@@ -704,6 +768,9 @@
     {"department": "SHS", "level": "SHS 3", "subject": "Biology", "notes_mode": "exam", "period_minutes": 60, "taxonomy": "senior-high/biology/shs-3.curriculum.json"},
     {"department": "SHS", "level": "SHS 1", "subject": "Chemistry", "notes_mode": "exam", "period_minutes": 60, "taxonomy": "senior-high/chemistry/shs-1.curriculum.json"},
     {"department": "SHS", "level": "SHS 2", "subject": "Chemistry", "notes_mode": "exam", "period_minutes": 60, "taxonomy": "senior-high/chemistry/shs-2.curriculum.json"},
-    {"department": "SHS", "level": "SHS 3", "subject": "Chemistry", "notes_mode": "exam", "period_minutes": 60, "taxonomy": "senior-high/chemistry/shs-3.curriculum.json"}
+    {"department": "SHS", "level": "SHS 3", "subject": "Chemistry", "notes_mode": "exam", "period_minutes": 60, "taxonomy": "senior-high/chemistry/shs-3.curriculum.json"},
+    {"department": "SHS", "level": "SHS 1", "subject": "Ghanaian Language", "notes_mode": "exam", "period_minutes": 60, "taxonomy": "senior-high/ghanaian-language/shs-1.curriculum.json"},
+    {"department": "SHS", "level": "SHS 2", "subject": "Ghanaian Language", "notes_mode": "exam", "period_minutes": 60, "taxonomy": "senior-high/ghanaian-language/shs-2.curriculum.json"},
+    {"department": "SHS", "level": "SHS 3", "subject": "Ghanaian Language", "notes_mode": "exam", "period_minutes": 60, "taxonomy": "senior-high/ghanaian-language/shs-3.curriculum.json"}
   ]
 }

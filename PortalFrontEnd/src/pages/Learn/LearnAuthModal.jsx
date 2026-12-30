@@ -1,63 +1,39 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  AlertTriangle,
   ArrowRight,
   BookOpen,
   Check,
   ChevronLeft,
+  ExternalLink,
   GraduationCap,
-  KeyRound,
   LogOut,
-  Mail,
-  Share2,
   ShieldCheck,
   Smartphone,
   Sparkles,
-  Trash2,
-  UserPlus,
-  UsersRound,
+  UserRound,
   X,
 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { backdropFade, modalPanel } from '../../motion/presets';
 import { useSound } from '../../hooks/useSound';
 import {
   completeLearnOnboarding,
-  createLearnProfile,
-  createLearnShare,
-  deleteLearnAccount,
-  deleteLearnProfile,
-  listLearnArtifacts,
-  listLearnProfiles,
-  logoutAllLearn,
   logoutLearn,
   requestLearnOtp,
-  revokeLearnShare,
-  setLearnPin,
-  setLearnRecoveryEmail,
-  switchLearnProfile,
   verifyLearnOtp,
 } from './learnAuthApi';
+import {
+  NACCA_GRADE_GROUPS,
+  NACCA_SUBJECTS,
+  extractGhanaLocalDigits,
+  formatGhanaLocalDigits,
+  formatSessionCountdown,
+  toGhanaE164,
+} from './learnPreferencesSync';
+import { LEARN_PATHS } from './learnRoutes';
 import './LearnAuthModal.css';
-
-function extractGhanaLocalDigits(value) {
-  let digits = String(value || '').replace(/\D/g, '');
-  if (digits.startsWith('233') && digits.length > 3) {
-    digits = digits.slice(3);
-  }
-  digits = digits.replace(/^0+/, '');
-  return digits.slice(0, 9);
-}
-
-function formatGhanaLocalDigits(digits) {
-  if (!digits) return '';
-  if (digits.length <= 2) return digits;
-  if (digits.length <= 5) return `${digits.slice(0, 2)} ${digits.slice(2)}`;
-  return `${digits.slice(0, 2)} ${digits.slice(2, 5)} ${digits.slice(5, 9)}`;
-}
-
-function toGhanaE164(digits) {
-  return digits ? `+233${digits}` : '';
-}
 
 function getInitials(name) {
   if (!name || typeof name !== 'string') return 'GL';
@@ -73,13 +49,28 @@ const STEP_MOTION = {
   exit: { opacity: 0, x: -14, transition: { duration: 0.14, ease: [0.4, 0, 1, 1] } },
 };
 
-const GUEST_STEPS = [
+const RETURNING_STEPS = [
+  { id: 'phone', label: 'Phone' },
+  { id: 'code', label: 'Code' },
+];
+
+const ONBOARDING_STEPS = [
   { id: 'phone', label: 'Phone' },
   { id: 'code', label: 'Code' },
   { id: 'onboarding', label: 'Profile' },
 ];
 
-export default function LearnAuthModal({ open, onClose, onAuthenticated, onLogout, session, activeViewMode, onSwitchViewMode }) {
+export default function LearnAuthModal({
+  open,
+  onClose,
+  onAuthenticated,
+  onLogout,
+  session,
+  activeViewMode,
+  onSwitchViewMode,
+  sessionExpiredNotice = '',
+}) {
+  const navigate = useNavigate();
   const { playPanelOpen, playPanelClose, playSuccess, playError, playClick } = useSound();
   const [step, setStep] = useState('phone');
   const [onboardingStage, setOnboardingStage] = useState('choose');
@@ -88,22 +79,11 @@ export default function LearnAuthModal({ open, onClose, onAuthenticated, onLogou
   const [kind, setKind] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [gradeLevel, setGradeLevel] = useState('');
+  const [selectedSubjects, setSelectedSubjects] = useState([]);
+  const [schoolName, setSchoolName] = useState('');
   const [consent, setConsent] = useState(false);
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
-  const [profiles, setProfiles] = useState([]);
-  const [pin, setPin] = useState('');
-  const [recoveryEmail, setRecoveryEmail] = useState('');
-  const [showProfileForm, setShowProfileForm] = useState(false);
-  const [newProfileKind, setNewProfileKind] = useState('learner');
-  const [householdName, setHouseholdName] = useState('');
-  const [teacherResources, setTeacherResources] = useState([]);
-  const [shareResult, setShareResult] = useState(null);
-  const [shareNotice, setShareNotice] = useState('');
-  const [pinSaved, setPinSaved] = useState(false);
-  const [recoverySaved, setRecoverySaved] = useState(false);
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  const [deleteConfirmText, setDeleteConfirmText] = useState('');
 
   const needsOnboarding = Boolean(session?.authenticated && (session?.onboarding_required || !session?.profile));
   const isAccountView = Boolean(session?.authenticated && !needsOnboarding);
@@ -113,8 +93,11 @@ export default function LearnAuthModal({ open, onClose, onAuthenticated, onLogou
     && activeViewMode
     && activeViewMode !== session.profile.kind,
   );
-  const activeStepId = needsOnboarding || step === 'onboarding' ? 'onboarding' : step;
-  const activeStepIndex = GUEST_STEPS.findIndex((item) => item.id === activeStepId);
+  const showOnboardingStep = needsOnboarding || step === 'onboarding';
+  const stepperItems = showOnboardingStep ? ONBOARDING_STEPS : RETURNING_STEPS;
+  const activeStepId = showOnboardingStep ? 'onboarding' : step;
+  const activeStepIndex = stepperItems.findIndex((item) => item.id === activeStepId);
+  const sessionCountdown = formatSessionCountdown(session?.session?.expires_at);
 
   useEffect(() => {
     if (!open) {
@@ -123,20 +106,13 @@ export default function LearnAuthModal({ open, onClose, onAuthenticated, onLogou
       setCode('');
       setError('');
       setPending(false);
-      setPinSaved(false);
-      setRecoverySaved(false);
-      setShareResult(null);
-      setShareNotice('');
-      setShowProfileForm(false);
-      setNewProfileKind('learner');
-      setHouseholdName('');
-      setShowDeleteConfirm(false);
-      setDeleteConfirmText('');
       if (!session?.authenticated) {
         setPhone('');
         setKind('');
         setDisplayName('');
         setGradeLevel('');
+        setSelectedSubjects([]);
+        setSchoolName('');
         setConsent(false);
       }
       return undefined;
@@ -157,20 +133,6 @@ export default function LearnAuthModal({ open, onClose, onAuthenticated, onLogou
       setOnboardingStage('choose');
     }
   }, [open, needsOnboarding]);
-
-  useEffect(() => {
-    if (!open || !session?.authenticated) return;
-    listLearnProfiles()
-      .then((data) => setProfiles(data.profiles || []))
-      .catch(() => setProfiles([]));
-    if (session.profile?.kind === 'teacher') {
-      listLearnArtifacts('teacher_resource')
-        .then((data) => setTeacherResources(data.artifacts || []))
-        .catch(() => setTeacherResources([]));
-    } else {
-      setTeacherResources([]);
-    }
-  }, [open, session?.authenticated, session?.profile?.id, session?.profile?.kind]);
 
   const handleRequest = async (event) => {
     event.preventDefault();
@@ -214,6 +176,17 @@ export default function LearnAuthModal({ open, onClose, onAuthenticated, onLogou
     }
   };
 
+  const toggleSubject = (subject) => {
+    playClick();
+    setSelectedSubjects((current) => {
+      if (current.includes(subject)) {
+        return current.filter((item) => item !== subject);
+      }
+      if (current.length >= 20) return current;
+      return [...current, subject];
+    });
+  };
+
   const handleOnboarding = async (event) => {
     event.preventDefault();
     setError('');
@@ -223,7 +196,8 @@ export default function LearnAuthModal({ open, onClose, onAuthenticated, onLogou
         kind,
         displayName,
         gradeLevel,
-        subjects: [],
+        subjects: selectedSubjects,
+        schoolName: schoolName.trim(),
         consent,
       });
       playSuccess();
@@ -251,165 +225,10 @@ export default function LearnAuthModal({ open, onClose, onAuthenticated, onLogou
     }
   };
 
-  const handleLogoutAll = async () => {
-    setPending(true);
-    setError('');
-    try {
-      await logoutAllLearn();
-      onLogout();
-      onClose();
-    } catch (logoutError) {
-      playError();
-      setError(logoutError.message);
-    } finally {
-      setPending(false);
-    }
-  };
-
-  const handleSetPin = async () => {
-    setError('');
-    setPending(true);
-    try {
-      await setLearnPin(pin);
-      setPin('');
-      setPinSaved(true);
-      playSuccess();
-    } catch (pinError) {
-      playError();
-      setError(pinError.message);
-    } finally {
-      setPending(false);
-    }
-  };
-
-  const handleSetRecoveryEmail = async () => {
-    setError('');
-    setPending(true);
-    try {
-      await setLearnRecoveryEmail(recoveryEmail);
-      setRecoveryEmail('');
-      setRecoverySaved(true);
-      playSuccess();
-    } catch (emailError) {
-      playError();
-      setError(emailError.message);
-    } finally {
-      setPending(false);
-    }
-  };
-
-  const handleCreateProfile = async () => {
-    setError('');
-    setPending(true);
-    try {
-      await createLearnProfile({
-        kind: newProfileKind,
-        display_name: householdName,
-        grade_level: newProfileKind === 'learner' ? gradeLevel : '',
-        is_household_child: newProfileKind === 'learner',
-      });
-      const data = await listLearnProfiles();
-      setProfiles(data.profiles || []);
-      setHouseholdName('');
-      setGradeLevel('');
-      setNewProfileKind('learner');
-      setShowProfileForm(false);
-      playSuccess();
-    } catch (profileError) {
-      playError();
-      setError(profileError.message);
-    } finally {
-      setPending(false);
-    }
-  };
-
-  const handleDeleteProfile = async (profileId) => {
-    setPending(true);
-    setError('');
-    try {
-      const result = await deleteLearnProfile(profileId);
-      onAuthenticated({ authenticated: true, ...result }, false, { resetViewMode: true });
-      const data = await listLearnProfiles();
-      setProfiles(data.profiles || []);
-      playClick();
-    } catch (profileError) {
-      playError();
-      setError(profileError.message);
-    } finally {
-      setPending(false);
-    }
-  };
-
-  const handleSwitchProfile = async (profileId) => {
-    setPending(true);
-    setError('');
-    try {
-      const result = await switchLearnProfile(profileId);
-      onAuthenticated(result, false, { resetViewMode: true });
-      await listLearnProfiles().then((data) => setProfiles(data.profiles || []));
-      playSuccess();
-    } catch (profileError) {
-      playError();
-      setError(profileError.message);
-    } finally {
-      setPending(false);
-    }
-  };
-
-  const handleCreateShare = async (artifactId) => {
-    setPending(true);
-    setError('');
-    setShareNotice('');
-    try {
-      const result = await createLearnShare(artifactId);
-      const shareUrl = `${window.location.origin}/share/${encodeURIComponent(result.token)}`;
-      setShareResult({ shareId: result.share_id, url: shareUrl });
-      if (navigator.clipboard) {
-        await navigator.clipboard.writeText(shareUrl).catch(() => undefined);
-      }
-      setShareNotice('Unlisted share link created and copied.');
-      playSuccess();
-    } catch (shareError) {
-      playError();
-      setError(shareError.message);
-    } finally {
-      setPending(false);
-    }
-  };
-
-  const handleRevokeShare = async () => {
-    if (!shareResult?.shareId) return;
-    setPending(true);
-    setError('');
-    try {
-      await revokeLearnShare(shareResult.shareId);
-      setShareResult(null);
-      setShareNotice('Share link revoked.');
-      playClick();
-    } catch (revokeError) {
-      playError();
-      setError(revokeError.message);
-    } finally {
-      setPending(false);
-    }
-  };
-
-  const handleDeleteAccount = async (event) => {
-    event?.preventDefault();
-    const confirmation = deleteConfirmText.trim().toUpperCase();
-    if (confirmation !== 'DELETE') return;
-    setPending(true);
-    setError('');
-    try {
-      await deleteLearnAccount(confirmation);
-      onLogout();
-      onClose();
-    } catch (deleteError) {
-      playError();
-      setError(deleteError.message);
-    } finally {
-      setPending(false);
-    }
+  const handleOpenProfilePage = () => {
+    playClick();
+    onClose();
+    navigate(LEARN_PATHS.PROFILE);
   };
 
   const StepIcon = activeStepId === 'onboarding'
@@ -549,6 +368,19 @@ export default function LearnAuthModal({ open, onClose, onAuthenticated, onLogou
                   </div>
                 </header>
 
+                <div className="learn-auth-summary-grid">
+                  {session.profile?.grade_level && (
+                    <div className="learn-auth-summary-item">
+                      <span>Class level</span>
+                      <strong>{session.profile.grade_level}</strong>
+                    </div>
+                  )}
+                  <div className="learn-auth-summary-item">
+                    <span>7-day session</span>
+                    <strong>{sessionCountdown.label}</strong>
+                  </div>
+                </div>
+
                 {isTempPreview && (
                   <div className="learn-auth-temp-banner" role="status">
                     <span>
@@ -570,267 +402,33 @@ export default function LearnAuthModal({ open, onClose, onAuthenticated, onLogou
                   </div>
                 )}
 
-                <section className="learn-auth-section" aria-label="Profiles">
-                  <div className="learn-auth-section-head">
-                    <span className="learn-auth-section-title">
-                      <UsersRound size={15} aria-hidden="true" /> Profiles
-                    </span>
-                    <span className="learn-auth-count-pill">{profiles.length || 1}</span>
-                  </div>
-
-                  {profiles.length > 0 && (
-                    <div className="learn-auth-profiles">
-                      {profiles.map((profile) => {
-                        const isActive = session.profile?.id === profile.id;
-                        return (
-                          <div className={`learn-auth-profile-row${isActive ? ' is-active' : ''}`} key={profile.id}>
-                            <button
-                              type="button"
-                              className="learn-auth-profile-select"
-                              disabled={pending || isActive}
-                              onClick={() => handleSwitchProfile(profile.id)}
-                            >
-                              <span className="learn-auth-profile-mini" aria-hidden="true">
-                                {getInitials(profile.display_name)}
-                              </span>
-                              <span className="learn-auth-profile-copy">
-                                <strong>{profile.display_name}</strong>
-                                <small>{profile.kind}</small>
-                              </span>
-                              {isActive && <span className="learn-auth-active-badge">Active</span>}
-                            </button>
-                            {profiles.length > 1 && !isActive && (
-                              <button
-                                type="button"
-                                className="learn-auth-remove-btn"
-                                disabled={pending}
-                                onClick={() => handleDeleteProfile(profile.id)}
-                              >
-                                Remove
-                              </button>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-
-                  <button
-                    type="button"
-                    className="learn-auth-secondary learn-auth-full-btn"
-                    onClick={() => {
-                      playClick();
-                      setShowProfileForm((value) => !value);
-                    }}
-                  >
-                    <UserPlus size={16} aria-hidden="true" />
-                    {showProfileForm ? 'Hide profile form' : 'Add household profile'}
-                  </button>
-
-                  {showProfileForm && (
-                    <div className="learn-auth-subpanel">
-                      {renderRoleCards('newProfileKind', newProfileKind, setNewProfileKind)}
-                      <div className="learn-auth-field">
-                        <label htmlFor="household-name">Profile name</label>
-                        <input
-                          id="household-name"
-                          type="text"
-                          placeholder="e.g. Ama or Mr. Mensah"
-                          value={householdName}
-                          onChange={(event) => setHouseholdName(event.target.value)}
-                        />
-                      </div>
-                      {newProfileKind === 'learner' && (
-                        <div className="learn-auth-field">
-                          <label htmlFor="household-grade">Class or level <span>(optional)</span></label>
-                          <input
-                            id="household-grade"
-                            type="text"
-                            placeholder="For example: Basic 6"
-                            value={gradeLevel}
-                            onChange={(event) => setGradeLevel(event.target.value)}
-                          />
-                        </div>
-                      )}
-                      <button
-                        type="button"
-                        className="learn-auth-primary learn-auth-full-btn"
-                        disabled={pending || !householdName.trim()}
-                        onClick={handleCreateProfile}
-                      >
-                        Create profile <Check size={16} aria-hidden="true" />
-                      </button>
-                    </div>
-                  )}
-                </section>
-
-                {session.profile?.kind === 'teacher' && (
-                  <section className="learn-auth-section" aria-label="Teacher resources">
-                    <div className="learn-auth-section-head">
-                      <span className="learn-auth-section-title">
-                        <Share2 size={15} aria-hidden="true" /> Teacher resources
-                      </span>
-                      <span className="learn-auth-count-pill">{teacherResources.length}</span>
-                    </div>
-                    {teacherResources.length === 0 ? (
-                      <p className="learn-auth-muted-note">No saved question sets yet. Create one to share it with an unlisted link.</p>
-                    ) : (
-                      <div className="learn-auth-resource-list">
-                        {teacherResources.slice(0, 20).map((resource) => (
-                          <button
-                            type="button"
-                            className="learn-auth-secondary learn-auth-resource-btn"
-                            key={resource.id}
-                            disabled={pending}
-                            onClick={() => handleCreateShare(resource.id)}
-                          >
-                            <Share2 size={14} aria-hidden="true" />
-                            <span>Share: {resource.payload?.history_title || resource.payload?.title || 'Question set'}</span>
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                    {shareResult && (
-                      <div className="learn-auth-share-box">
-                        <a className="learn-auth-share-link" href={shareResult.url}>{shareResult.url}</a>
-                        <button type="button" className="learn-auth-secondary" disabled={pending} onClick={handleRevokeShare}>
-                          Revoke share link
-                        </button>
-                      </div>
-                    )}
-                    {shareNotice && <p className="learn-auth-status" role="status">{shareNotice}</p>}
-                  </section>
-                )}
-
-                <section className="learn-auth-section" aria-label="Account safety">
-                  <div className="learn-auth-section-head">
-                    <span className="learn-auth-section-title">
-                      <ShieldCheck size={15} aria-hidden="true" /> Account safety
-                    </span>
-                  </div>
-
-                  <div className="learn-auth-field">
-                    <label htmlFor="learn-pin">
-                      <KeyRound size={13} aria-hidden="true" /> Optional account PIN
-                    </label>
-                    <div className="learn-auth-inline-row">
-                      <input
-                        id="learn-pin"
-                        type="password"
-                        inputMode="numeric"
-                        maxLength={6}
-                        value={pin}
-                        onChange={(event) => setPin(event.target.value.replace(/\D/g, '').slice(0, 6))}
-                        placeholder="4 or 6 digits"
-                      />
-                      <button
-                        type="button"
-                        className="learn-auth-secondary"
-                        disabled={pending || ![4, 6].includes(pin.length)}
-                        onClick={handleSetPin}
-                      >
-                        Save PIN
-                      </button>
-                    </div>
-                    {(pinSaved || session.account?.has_pin) && (
-                      <p className="learn-auth-status" role="status">
-                        {pinSaved ? 'PIN saved.' : 'PIN is set.'} OTP remains your primary login method.
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="learn-auth-field">
-                    <label htmlFor="learn-recovery-email">
-                      <Mail size={13} aria-hidden="true" /> Recovery email <span>(optional)</span>
-                    </label>
-                    <div className="learn-auth-inline-row">
-                      <input
-                        id="learn-recovery-email"
-                        type="email"
-                        autoComplete="email"
-                        value={recoveryEmail}
-                        onChange={(event) => setRecoveryEmail(event.target.value)}
-                        placeholder="you@example.com"
-                      />
-                      <button
-                        type="button"
-                        className="learn-auth-secondary"
-                        disabled={pending || !recoveryEmail.includes('@')}
-                        onClick={handleSetRecoveryEmail}
-                      >
-                        Save email
-                      </button>
-                    </div>
-                    {(recoverySaved || session.account?.recovery_email_saved) && (
-                      <p className="learn-auth-status" role="status">
-                        Recovery email saved ({session.account?.recovery_email_verified ? 'verified' : 'unverified'}).
-                      </p>
-                    )}
-                  </div>
-                </section>
-
                 {error && <p className="learn-auth-error" role="alert">{error}</p>}
 
-                <div className="learn-auth-session-actions">
-                  <button type="button" className="learn-auth-secondary" onClick={handleLogout} disabled={pending}>
-                    <LogOut size={16} aria-hidden="true" /> {pending ? 'Signing out...' : 'Sign out'}
-                  </button>
-                  <button type="button" className="learn-auth-secondary" onClick={handleLogoutAll} disabled={pending}>
-                    <LogOut size={16} aria-hidden="true" /> Sign out all devices
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  className="learn-auth-primary learn-auth-full-btn"
+                  onClick={handleOpenProfilePage}
+                >
+                  <UserRound size={17} aria-hidden="true" />
+                  Open Profile &amp; Settings
+                  <ExternalLink size={15} aria-hidden="true" />
+                </button>
 
-                {!showDeleteConfirm ? (
-                  <button
-                    type="button"
-                    className="learn-auth-text-button learn-auth-danger-link"
-                    onClick={() => {
-                      playClick();
-                      setShowDeleteConfirm(true);
-                    }}
-                    disabled={pending}
-                  >
-                    <Trash2 size={14} aria-hidden="true" /> Delete my GenesisOs AI Coach account
-                  </button>
-                ) : (
-                  <form className="learn-auth-danger" onSubmit={handleDeleteAccount}>
-                    <label htmlFor="learn-delete-confirm">
-                      <Trash2 size={14} aria-hidden="true" /> Type <strong>DELETE</strong> to permanently remove your GenesisOs AI Coach account and shared links.
-                    </label>
-                    <input
-                      id="learn-delete-confirm"
-                      type="text"
-                      autoComplete="off"
-                      value={deleteConfirmText}
-                      onChange={(event) => setDeleteConfirmText(event.target.value)}
-                      placeholder="DELETE"
-                    />
-                    <div className="learn-auth-danger-actions">
-                      <button
-                        type="submit"
-                        className="learn-auth-danger-button"
-                        disabled={pending || deleteConfirmText.trim().toUpperCase() !== 'DELETE'}
-                      >
-                        Permanently delete account
-                      </button>
-                      <button
-                        type="button"
-                        className="learn-auth-secondary"
-                        onClick={() => {
-                          playClick();
-                          setShowDeleteConfirm(false);
-                          setDeleteConfirmText('');
-                        }}
-                        disabled={pending}
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                  </form>
-                )}
+                <button type="button" className="learn-auth-secondary learn-auth-full-btn" onClick={handleLogout} disabled={pending}>
+                  <LogOut size={16} aria-hidden="true" /> {pending ? 'Signing out...' : 'Sign out'}
+                </button>
               </div>
             ) : (
               <div className="learn-auth-guest">
+                {sessionExpiredNotice && (
+                  <div className="learn-auth-expired-banner" role="alert">
+                    <AlertTriangle size={18} aria-hidden="true" />
+                    <span>
+                      Your 7-day session expired. Sign in again to continue — your work on this page is still here.
+                    </span>
+                  </div>
+                )}
+
                 <header className="learn-auth-header">
                   <span className="learn-auth-icon" aria-hidden="true">
                     <StepIcon size={24} strokeWidth={2} />
@@ -846,8 +444,11 @@ export default function LearnAuthModal({ open, onClose, onAuthenticated, onLogou
                   <p className="learn-auth-subtitle">{guestSubtitle}</p>
                 </header>
 
-                <ol className="learn-auth-stepper" aria-label="Sign-in steps">
-                  {GUEST_STEPS.map((item, index) => {
+                <ol
+                  className={`learn-auth-stepper${stepperItems.length === 2 ? ' is-two-step' : ''}`}
+                  aria-label="Sign-in steps"
+                >
+                  {stepperItems.map((item, index) => {
                     const isActive = item.id === activeStepId;
                     const isDone = index < activeStepIndex;
                     return (
@@ -916,19 +517,55 @@ export default function LearnAuthModal({ open, onClose, onAuthenticated, onLogou
                             onChange={(event) => setDisplayName(event.target.value)}
                           />
                         </div>
-                        {kind === 'learner' && (
-                          <div className="learn-auth-field">
-                            <label htmlFor="learn-grade">Class or level <span>(optional)</span></label>
-                            <input
-                              id="learn-grade"
-                              type="text"
-                              name="gradeLevel"
-                              placeholder="For example: Basic 6"
-                              value={gradeLevel}
-                              onChange={(event) => setGradeLevel(event.target.value)}
-                            />
+                        <div className="learn-auth-field">
+                          <label htmlFor="learn-grade">Default class level <span>(optional)</span></label>
+                          <select
+                            id="learn-grade"
+                            name="gradeLevel"
+                            value={gradeLevel}
+                            onChange={(event) => setGradeLevel(event.target.value)}
+                          >
+                            <option value="">Choose class level…</option>
+                            {NACCA_GRADE_GROUPS.map((group) => (
+                              <optgroup key={group.label} label={group.label}>
+                                {group.levels.map((level) => (
+                                  <option key={level} value={level}>{level}</option>
+                                ))}
+                              </optgroup>
+                            ))}
+                          </select>
+                        </div>
+                        <div className="learn-auth-field">
+                          <label htmlFor="learn-school">School name <span>(optional)</span></label>
+                          <input
+                            id="learn-school"
+                            type="text"
+                            name="schoolName"
+                            maxLength={120}
+                            placeholder="e.g. Achimota Basic School"
+                            value={schoolName}
+                            onChange={(event) => setSchoolName(event.target.value)}
+                          />
+                        </div>
+                        <div className="learn-auth-field">
+                          <span className="learn-auth-field-label">Subjects <span>(optional)</span></span>
+                          <div className="learn-auth-chip-grid" role="group" aria-label="Optional subjects">
+                            {NACCA_SUBJECTS.slice(0, 12).map((subject) => {
+                              const isSelected = selectedSubjects.includes(subject);
+                              return (
+                                <button
+                                  type="button"
+                                  key={subject}
+                                  className={`learn-auth-chip${isSelected ? ' is-selected' : ''}`}
+                                  aria-pressed={isSelected}
+                                  onClick={() => toggleSubject(subject)}
+                                >
+                                  {subject}
+                                </button>
+                              );
+                            })}
                           </div>
-                        )}
+                        </div>
                         <label className="learn-auth-consent">
                           <input
                             type="checkbox"

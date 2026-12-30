@@ -1,0 +1,31 @@
+RESUME generating the comprehensive, textbook-grade NaCCA study notes that were interrupted mid-stream for:
+- Subject: [[SUBJECT_NAME]]
+- Level: [[LEVEL_NAME]]
+- Strand: [[STRAND_CODE]] - [[STRAND_NAME]]
+- Sub-Strand: [[SUB_STRAND_CODE]] - [[SUB_STRAND_NAME]]
+- Content Standard: [[CONTENT_STANDARD_CODE]] ([[CONTENT_STANDARD_DESCRIPTION]])
+- Official Indicator: [[INDICATOR_CODE]] ([[INDICATOR_DESCRIPTION]])
+- Optional emphasis / context supplied by the teacher:
+  [[TEACHER_GUIDANCE]]
+
+ALREADY COMPLETED SECTIONS (DO NOT REPEAT ANY OF THESE):
+[[ALREADY_WRITTEN_SUMMARY]]
+
+EXACT RESUMPTION POINT:
+[[INTERRUPTED_BLOCK_INSTRUCTIONS]]
+
+REMAINING REQUIRED SECTIONS TO PRODUCE IN ORDER:
+[[REMAINING_REQUIRED_BLOCKS]]
+
+STRICT CONTINUATION RULES:
+- Output ONLY the remaining continuation tokens needed to finish the study notes cleanly.
+- ZERO preamble, ZERO apologies, ZERO phrases like "Continuing from where I stopped", and ZERO repetition of already-completed blocks.
+- Never use the em dash character (U+2014).
+- Do NOT include review questions or self-check quizzes.
+- Frame every new section strictly with its single-line `<!-- block:... -->` marker:
+  - Concept sections: `<!-- block:concept title="Clear New Section Heading" -->` with thorough multi-sentence `- ` bullet points (or GFM pipe tables where helpful).
+  - Misconceptions: `<!-- block:misconceptions -->` with `- Wrong: ... | Right: ...` bullets.
+  - Worked examples: each in its own `<!-- block:example -->` using `Question:`, `Steps:`, numbered steps, and `Answer:`.
+  - Practical activity: `<!-- block:activity -->` (one concise no-special-equipment classroom or reflection activity).
+  - Key words: `<!-- block:keywords -->` with `- Term: Clear contextual definition.` bullets (using `(L1: gloss)` when helpful).
+  - Final synthesis: `<!-- block:summary -->` with an 8-10 sentence synthesis of the core ideas, relationships, and applications.

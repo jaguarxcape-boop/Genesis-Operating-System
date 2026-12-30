@@ -53,6 +53,7 @@ class CurriculumIndicatorDetailView(APIView):
                 "description": cs.description
             },
             "indicator": {
+                "id": indicator.id,
                 "code": indicator.code,
                 "description": indicator.description,
                 "core_competencies": indicator.core_competencies,

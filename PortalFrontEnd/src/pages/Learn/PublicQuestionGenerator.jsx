@@ -2,7 +2,10 @@ import React, { useCallback, useEffect, useRef, useState, useMemo } from 'react'
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertCircle } from 'lucide-react';
 import { stepSlideVariants } from '../../motion/presets';
-import { API_BASE_URL } from '../../api/config';
+import { API_BASE_URL, isQuestionStreamingEnabled } from '../../api/config';
+import { streamPublicQuestions } from '../../api/questionsStream';
+import { useSmartAutoScroll } from '../../hooks/useSmartAutoScroll';
+import JumpToLatestButton from '../../components/Common/JumpToLatestButton';
 import { fetchCurriculumBootstrap, fetchCurriculumCatalog, fetchNavigationTree, fetchCurriculumTree } from '../../api/staff/lessons';
 import { useSound } from '../../hooks/useSound';
 import { useLearnAuthStore } from './learnAuthStore';
@@ -27,6 +30,8 @@ import {
 } from './QuestionGenerator/constants';
 import { useQuestionGeneratorNav } from './QuestionGenerator/useQuestionGeneratorNav';
 import QuestionProgressNav from './QuestionGenerator/QuestionProgressNav';
+import OrientationNextTaskBar from './TeacherOrientation/OrientationNextTaskBar';
+import { readOrientationFromSearchParams } from './TeacherOrientation/orientationTracker';
 import QuestionGeneratorLanding from './QuestionGenerator/QuestionGeneratorLanding';
 import SingleIndicatorDrilldown from './QuestionGenerator/SingleIndicatorDrilldown';
 import MockCurriculumPicker from './QuestionGenerator/MockCurriculumPicker';
@@ -84,6 +89,46 @@ async function request(url, options = {}) {
     throw error;
   }
   return data;
+}
+
+function buildContinueContext(existingQuestions = [], isSubjective = false) {
+  const existingStems = existingQuestions
+    .map((q) => {
+      if (isSubjective) {
+        const firstPrompt = q?.sub_questions?.[0]?.prompt_text
+          || q?.sub_questions?.[0]?.sub_questions?.[0]?.prompt_text
+          || '';
+        return String(firstPrompt || q?.strand || '').trim().slice(0, 300);
+      }
+      return String(q?.question_text || '').trim().slice(0, 300);
+    })
+    .filter(Boolean)
+    .slice(0, 40);
+
+  const existingAnswerCounts = { A: 0, B: 0, C: 0, D: 0 };
+  let existingVisualsDelivered = 0;
+  const codeSet = new Set();
+
+  for (const q of existingQuestions) {
+    if (!isSubjective) {
+      const key = String(q?.correct_answer || '').trim().toUpperCase();
+      if (key in existingAnswerCounts) existingAnswerCounts[key] += 1;
+    }
+    if (q?.visual) existingVisualsDelivered += 1;
+    if (Array.isArray(q?.indicator_codes)) {
+      q.indicator_codes.forEach((c) => { if (c) codeSet.add(String(c)); });
+    } else if (q?.indicator_code) {
+      codeSet.add(String(q.indicator_code));
+    }
+  }
+
+  return {
+    start_index: Math.min(39, existingQuestions.length),
+    existing_stems: existingStems,
+    existing_answer_counts: existingAnswerCounts,
+    existing_visuals_delivered: existingVisualsDelivered,
+    existing_indicator_codes: [...codeSet].slice(0, 40),
+  };
 }
 
 export default function PublicQuestionGenerator({ onWorkflowStateChange, onGenerationStateChange }) {
@@ -205,7 +250,12 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   const [indicator, setIndicator] = useState(null);
   const [quantity, setQuantity] = useState(() => {
     try {
-      return new URLSearchParams(window.location.search).get('format') === 'subjective' ? 4 : 5;
+      const search = new URLSearchParams(window.location.search);
+      const qtyParam = Number(search.get('quantity'));
+      if (Number.isFinite(qtyParam) && qtyParam >= 1 && qtyParam <= 40) {
+        return qtyParam;
+      }
+      return search.get('format') === 'subjective' ? 4 : 5;
     } catch {
       return 5;
     }
@@ -226,12 +276,25 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   });
   const [bloom, setBloom] = useState(() => [...DEFAULT_BLOOM_LEVELS]);
   const [difficulty, setDifficulty] = useState('core');
-  const [visualMode, setVisualMode] = useState('auto');
+  const [visualMode, setVisualMode] = useState(() => {
+    try {
+      const vm = new URLSearchParams(window.location.search).get('visual_mode');
+      return vm === 'more' || vm === 'none' || vm === 'auto' ? vm : 'auto';
+    } catch {
+      return 'auto';
+    }
+  });
+  const orientationAutoStartedRef = useRef(false);
   const [readingLevel, setReadingLevel] = useState('');
   const [loading, setLoading] = useState(false);
   const [generationPhase, setGenerationPhase] = useState('generating');
   const [generationQuantity, setGenerationQuantity] = useState(0);
   const [generationStartedAt, setGenerationStartedAt] = useState(0);
+  const [streamState, setStreamState] = useState('idle');
+  const [streamThinkingLabel, setStreamThinkingLabel] = useState('');
+  const [streamRequestedCount, setStreamRequestedCount] = useState(0);
+  const [streamError, setStreamError] = useState('');
+  const [hasStreamed, setHasStreamed] = useState(false);
   const [error, setError] = useState('');
   const [storageError, setStorageError] = useState('');
   const [editingIndex, setEditingIndex] = useState(null);
@@ -247,6 +310,13 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   const errorRef = useRef(null);
   const generationDialogRef = useRef(null);
   const generationInFlightRef = useRef(false);
+  const streamAbortRef = useRef(null);
+  const userStoppedRef = useRef(false);
+  const lastStreamPayloadRef = useRef(null);
+  const lastStreamMetaRef = useRef(null);
+  const streamedQuestionsRef = useRef([]);
+  const frontierRef = useRef(null);
+  const profilePrefillAppliedRef = useRef(false);
   const projectionPreparationRef = useRef(0);
   const editTextRef = useRef(null);
   const editButtonRefs = useRef([]);
@@ -262,6 +332,20 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   const [historyLoading, setHistoryLoading] = useState(true);
   const historyInitRef = useRef(false);
 
+  const authProfile = useLearnAuthStore((s) => s.session?.profile);
+  const isStreaming = streamState === 'thinking' || streamState === 'streaming';
+
+  const {
+    showJumpButton,
+    jumpToLatest,
+    resetFollow,
+  } = useSmartAutoScroll({
+    enabled: isStreaming,
+    anchorRef: frontierRef,
+    deps: [batch?.questions?.length || 0, streamThinkingLabel, streamState],
+    bottomMargin: 120,
+  });
+
   useEffect(() => {
     if (!isGhanaianLanguageSubject(subject)) {
       setLanguageDialect('');
@@ -270,8 +354,10 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     const inferred = inferGhanaianLanguageDialect(subject);
     if (inferred) {
       setLanguageDialect(inferred);
+    } else if (authProfile?.preferred_dialect) {
+      setLanguageDialect((current) => current || authProfile.preferred_dialect);
     }
-  }, [subject]);
+  }, [subject, authProfile?.preferred_dialect]);
 
   useEffect(() => {
     if (historyInitRef.current) return undefined;
@@ -302,12 +388,23 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
           summaries = await getQuestionHistorySummaries();
         }
 
-        if (!activeBatch && summaries.length) {
-          activeBatch = await getQuestionHistoryBatch(summaries[0].history_id);
+        const launchedFromOrientation = (() => {
+          try {
+            const params = new URLSearchParams(window.location.search);
+            return params.get('from') === 'orientation' || params.get('orientation') === '1';
+          } catch {
+            return false;
+          }
+        })();
+
+        if (!launchedFromOrientation) {
+          if (!activeBatch && summaries.length) {
+            activeBatch = await getQuestionHistoryBatch(summaries[0].history_id);
+          }
+          if (activeBatch) window.localStorage.setItem(ACTIVE_BATCH_KEY, activeBatch.history_id);
+          setBatch(activeBatch || null);
         }
-        if (activeBatch) window.localStorage.setItem(ACTIVE_BATCH_KEY, activeBatch.history_id);
         setHistorySummaries(summaries);
-        setBatch(activeBatch || null);
         setHistoryLoading(false);
       } catch (err) {
         console.warn('Could not load question history from this browser.', err);
@@ -322,6 +419,55 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     loadQuestionHistory();
     return undefined;
   }, []);
+
+  // Prefill default grade_level and preferred_dialect from authenticated Learn profile
+  // only when no URL parameter or restored active batch overrides it.
+  useEffect(() => {
+    if (profilePrefillAppliedRef.current || historyLoading) return;
+    if (!authProfile) return;
+    if (batch) {
+      profilePrefillAppliedRef.current = true;
+      return;
+    }
+    let hasUrlOverride = false;
+    try {
+      const search = new URLSearchParams(window.location.search);
+      hasUrlOverride = Boolean(
+        search.get('level')
+        || search.get('subject')
+        || search.get('step')
+        || search.get('indicator')
+      );
+    } catch { /* ignore */ }
+    if (hasUrlOverride) {
+      profilePrefillAppliedRef.current = true;
+      return;
+    }
+
+    const rawGrade = String(authProfile.grade_level || '').trim();
+    if (rawGrade && !level) {
+      const norm = rawGrade.toLowerCase().replace(/\s+/g, ' ');
+      const allLevels = DEPARTMENTS.flatMap((d) => d.levels);
+      const matchedLevel = allLevels.find((l) => l.toLowerCase() === norm)
+        || (catalog?.pairs || []).map((p) => p.level).find((l) => String(l).toLowerCase() === norm);
+      if (matchedLevel) {
+        setLevel(matchedLevel);
+        const matchedDept = DEPARTMENTS.find((d) => d.levels.includes(matchedLevel));
+        if (matchedDept && !department) {
+          setDepartment(matchedDept.name);
+        }
+      }
+    }
+
+    const rawDialect = String(authProfile.preferred_dialect || '').trim();
+    if (rawDialect && !languageDialect) {
+      setLanguageDialect(rawDialect);
+    }
+
+    if (catalog || rawDialect || rawGrade) {
+      profilePrefillAppliedRef.current = true;
+    }
+  }, [authProfile, historyLoading, batch, catalog, level, department, languageDialect]);
 
   // Background sync recent classes
   useEffect(() => {
@@ -451,7 +597,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     return nextCurriculumIndicator(tree, batch?.indicator?.code, batchSubject, batchLevel);
   }, [batch, tree, treeContext]);
 
-  const hasDraft = loading || editingIndex !== null || Boolean(storageError) || (step !== 4 && (Boolean(indicator) || selectedIds.length > 0 || (mode === 'single' && singleStage !== 'subject')));
+  const hasDraft = loading || isStreaming || editingIndex !== null || Boolean(storageError) || (step !== 4 && (Boolean(indicator) || selectedIds.length > 0 || (mode === 'single' && singleStage !== 'subject')));
 
   const subjects = useMemo(() => [...new Set((catalog?.pairs || []).map((pair) => pair.subject))].sort(), [catalog]);
   const levels = useMemo(() => [...new Set((catalog?.pairs || [])
@@ -552,6 +698,11 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     }, { replace: true });
     return undefined;
   }, [mode, selectedIds, wholeStrandIds, setSearchParams]);
+
+  const {
+    isFromOrientation: isOrientationMode,
+    orientationStep: orientationStepId,
+  } = readOrientationFromSearchParams(searchParams, 'assessment');
 
   const showHistory = searchParams.get('view') === 'history';
 
@@ -784,7 +935,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
               level,
             });
             const currentStepParam = searchParams.get('step');
-            if (!currentStepParam || currentStepParam === '1') {
+            if (!isOrientationMode && (!currentStepParam || currentStepParam === '1')) {
               moveTo(2, { replace: true });
             }
             return;
@@ -792,7 +943,25 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
         }
       }
     }
-  }, [tree, searchParams, indicator, subject, level, moveTo]);
+  }, [tree, searchParams, indicator, subject, level, moveTo, isOrientationMode]);
+
+  useEffect(() => {
+    if (!isOrientationMode || orientationAutoStartedRef.current) return;
+    if (!indicator || loading || generationInFlightRef.current) return;
+    const targetInd = searchParams.get('indicator');
+    if (targetInd && indicator.code !== targetInd && String(indicator.id) !== targetInd) return;
+    orientationAutoStartedRef.current = true;
+    const qtyParam = Number(searchParams.get('quantity'));
+    if (Number.isFinite(qtyParam) && qtyParam >= 1 && qtyParam <= 40) {
+      setQuantity(qtyParam);
+    }
+    const vmParam = searchParams.get('visual_mode');
+    if (vmParam === 'more' || vmParam === 'none' || vmParam === 'auto') {
+      setVisualMode(vmParam);
+    }
+    // Jump straight into Stage 4 (review/stream view) via the normal generate() pipeline.
+    void generate();
+  }, [isOrientationMode, indicator, loading, searchParams]);
 
   useEffect(() => {
     onWorkflowStateChange?.(hasDraft);
@@ -801,18 +970,22 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   useEffect(() => () => onWorkflowStateChange?.(false), [onWorkflowStateChange]);
 
   useEffect(() => {
-    onGenerationStateChange?.(loading);
-  }, [loading, onGenerationStateChange]);
+    onGenerationStateChange?.(loading || isStreaming);
+  }, [loading, isStreaming, onGenerationStateChange]);
 
-  useEffect(() => () => onGenerationStateChange?.(false), [onGenerationStateChange]);
+  useEffect(() => () => {
+    onGenerationStateChange?.(false);
+    streamAbortRef.current?.abort();
+  }, [onGenerationStateChange]);
 
   useEffect(() => {
-    if (!loading) return undefined;
+    const useModalDialog = loading && streamState === 'idle' && step !== 4;
+    if (!useModalDialog) return undefined;
     const dialog = generationDialogRef.current;
     dialog?.showModal();
     dialog?.focus();
     return () => dialog?.close();
-  }, [loading]);
+  }, [loading, streamState, step]);
 
   useEffect(() => {
     if (previousStep.current !== step) {
@@ -911,6 +1084,14 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
   }
 
   function resetSetup() {
+    if (isStreaming) {
+      userStoppedRef.current = true;
+      streamAbortRef.current?.abort();
+    }
+    setStreamState('idle');
+    setStreamThinkingLabel('');
+    setStreamRequestedCount(0);
+    setStreamError('');
     setShowGenerationSuccess(false);
     setShowSelectionErrors(false);
     setShowQuantityError(false);
@@ -1369,6 +1550,199 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
     }
   }
 
+  function buildBatchRecord({
+    responseData,
+    questions,
+    meta,
+    append = false,
+    priorBatch = null,
+    overrideStatus = null,
+  }) {
+    const requestedTotal = append
+      ? (priorBatch?.requested_count ?? priorBatch?.quantity ?? meta.safeQuantity)
+      : meta.safeQuantity;
+    const priorUncovered = append ? (priorBatch?.coverage?.uncovered_indicators || []) : [];
+    const targetInds = meta.recoveryIndicators || meta.selectedIndicators || [];
+    const uncovered = responseData
+      ? (append
+        ? priorUncovered
+          .filter((item) => !targetInds.some((t) => String(t.id) === String(item.id)))
+          .concat(responseData.coverage?.uncovered_indicators || [])
+        : (responseData.coverage?.uncovered_indicators || []))
+      : priorUncovered;
+    const deliveredCount = questions.length;
+    const computedStatus = overrideStatus
+      || (uncovered.length || deliveredCount < requestedTotal ? 'partial' : 'complete');
+    const warnings = responseData
+      ? (append
+        ? (uncovered.length
+          ? [{ code: 'INDICATOR_UNCOVERED', message: 'Some selected indicators are not represented in these questions.', indicators: uncovered }]
+          : [])
+        : (responseData.warnings || []))
+      : (priorBatch?.warnings || []);
+    const generationRun = responseData
+      ? {
+        generation_id: responseData.generation_id || null,
+        created_at: new Date().toISOString(),
+        requested_count: responseData.requested_count ?? meta.safeQuantity,
+        generated_count: responseData.generated_count ?? deliveredCount,
+        delivered_count: responseData.delivered_count ?? deliveredCount,
+        generation_status: computedStatus,
+        warnings,
+      }
+      : null;
+
+    return {
+      ...(priorBatch || {}),
+      ...(responseData || {}),
+      questions,
+      history_id: append ? priorBatch?.history_id : undefined,
+      generation_id: append
+        ? (priorBatch?.generation_id || responseData?.generation_id)
+        : (responseData?.generation_id || priorBatch?.generation_id),
+      generation_runs: append
+        ? [...(priorBatch?.generation_runs || []), ...(generationRun ? [generationRun] : [])]
+        : (generationRun ? [generationRun] : []),
+      requested_count: requestedTotal,
+      generated_count: append
+        ? (priorBatch?.generated_count || priorBatch?.questions?.length || 0)
+          + (responseData?.generated_count ?? Math.max(0, deliveredCount - (priorBatch?.questions?.length || 0)))
+        : (responseData?.generated_count ?? deliveredCount),
+      delivered_count: deliveredCount,
+      omitted_count: append
+        ? (priorBatch?.omitted_count || 0) + (responseData?.omitted_count || 0)
+        : (responseData?.omitted_count || 0),
+      coverage: { uncovered_indicators: uncovered },
+      warnings,
+      generation_status: computedStatus,
+      indicator: meta.indicatorTarget,
+      scope: meta.scope,
+      question_format: meta.requestFormat,
+      ...(meta.requestFormat === 'subjective' ? {
+        part_layout: meta.requestPartLayout,
+        subquestion_count: meta.requestSubquestionCount,
+        exam_metadata: responseData?.exam_metadata || priorBatch?.exam_metadata,
+      } : {}),
+      selectedIndicators: meta.selectedIndicators,
+      subject: meta.requestSubject,
+      level: meta.requestLevel,
+      language_dialect: responseData?.language_dialect || meta.requestDialect || '',
+      ...(meta.requestReadingLevel || responseData?.reading_level
+        ? { reading_level: responseData?.reading_level || meta.requestReadingLevel }
+        : {}),
+      ...(meta.requestFocusNote || responseData?.focus_note
+        ? { focus_note: responseData?.focus_note || meta.requestFocusNote }
+        : {}),
+      ...(Object.keys(meta.requestIndicatorFocusNotes || {}).length
+        || Object.keys(responseData?.indicator_focus_notes || {}).length
+        ? { indicator_focus_notes: responseData?.indicator_focus_notes || meta.requestIndicatorFocusNotes }
+        : {}),
+      language_review_required: Boolean(
+        responseData?.language_review_required || isGhanaianLanguageSubject(meta.requestSubject),
+      ),
+      quantity: requestedTotal,
+      bloom_level: meta.requestBloom,
+      bloom_levels: meta.requestBloomLevels,
+      difficulty_level: meta.requestDifficulty,
+      timestamp: new Date().toISOString(),
+    };
+  }
+
+  function recordBatchSideEffects(meta, responseData) {
+    const {
+      requestSubject: eventSubject,
+      requestLevel: eventLevel,
+      indicatorTarget,
+      safeQuantity,
+      requestBloom,
+      requestBloomLevels,
+      requestDifficulty,
+      requestFormat,
+      requestPartLayout,
+      requestSubquestionCount,
+      scope: eventScope,
+      isRegeneration,
+    } = meta;
+    recordClassContext({
+      subject: eventSubject,
+      level: eventLevel,
+      department,
+      quantity: safeQuantity,
+      bloom: requestBloomLevels,
+      difficulty: requestDifficulty,
+    });
+    setRecentClasses(getRecentClasses());
+    recordLastBatch({
+      subject: eventSubject,
+      level: eventLevel,
+      department,
+      indicator: indicatorTarget,
+      quantity: safeQuantity,
+      bloom: requestBloomLevels,
+      difficulty: requestDifficulty,
+      timestamp: new Date().toISOString(),
+    });
+    setLastBatch(getLastBatch());
+    if (responseData?.generation_id) {
+      recordQuestionEvent(
+        responseData.generation_id,
+        isRegeneration ? 'regenerated_batch' : 'generated_batch',
+        {
+          quantity: safeQuantity,
+          question_format: requestFormat,
+          ...(requestFormat === 'subjective' ? {
+            part_layout: requestPartLayout,
+            subquestion_count: requestSubquestionCount,
+          } : {}),
+          bloom_level: requestBloom,
+          bloom_levels: requestBloomLevels,
+          difficulty_level: requestDifficulty,
+          scope: eventScope,
+        },
+      );
+    }
+  }
+
+  async function runNonStreamingFallback({ payload, meta, append, priorBatch, visitorId, requestStartedAt }) {
+    setStreamState('thinking');
+    setStreamThinkingLabel('Generating your questions…');
+    const data = await request(`${API}/generate/`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const clientRequestDurationMs = Math.round(window.performance.now() - requestStartedAt);
+    const mergedQuestions = append ? [...(priorBatch?.questions || []), ...data.questions] : data.questions;
+    const record = buildBatchRecord({
+      responseData: data,
+      questions: mergedQuestions,
+      meta,
+      append,
+      priorBatch,
+    });
+    const clientSaveStartedAt = window.performance.now();
+    await saveBatch(record);
+    const clientSaveDurationMs = Math.round(window.performance.now() - clientSaveStartedAt);
+    if (data.generation_id) {
+      recordQuestionTiming(data.generation_id, visitorId, {
+        client_request_duration_ms: clientRequestDurationMs,
+        client_save_duration_ms: clientSaveDurationMs,
+      });
+    }
+    recordBatchSideEffects(meta, data);
+    streamedQuestionsRef.current = mergedQuestions;
+    setStreamState('complete');
+    setStreamThinkingLabel('');
+    setHasStreamed(true);
+    playSuccess();
+  }
+
+  function stopStreaming() {
+    if (!isStreaming && !loading) return;
+    userStoppedRef.current = true;
+    streamAbortRef.current?.abort();
+  }
+
   async function generate(recovery = null) {
     if (generationInFlightRef.current || (!target && !recovery) || (!recovery && (!selectionValid || !generationOptionsValid))) return;
     const recoveryIndicators = recovery?.indicators?.length
@@ -1400,183 +1774,352 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
       : '';
     if (recovery && !recovery.sourceMaterial && (!recoveryIndicators?.length || !requestedQuantity)) return;
     const safeQuantity = Math.min(Math.max(1, requestedQuantity || 1), 40);
+    const visitorId = getPublicQuestionVisitorId();
+    const isRegeneration = Boolean(batch && batch.questions?.length);
+    const isUploadRequest = Boolean(recovery?.sourceMaterial) || (!recoveryIndicators && mode === 'upload');
+    const targetIndicatorList = recoveryIndicators
+      || (mode === 'single' && indicator ? [indicator] : selectedIndicators);
+    const targetIdSet = new Set(targetIndicatorList.map((item) => String(item.id)));
+    const requestFocusNote = isUploadRequest
+      ? ''
+      : String(recovery ? (recovery.focusNote ?? batch?.focus_note ?? indicatorFocus) : indicatorFocus).trim();
+    const rawIndicatorFocusMap = isUploadRequest
+      ? {}
+      : (recovery ? (recovery.indicatorFocusNotes ?? batch?.indicator_focus_notes ?? indicatorFocusById) : indicatorFocusById) || {};
+    const requestIndicatorFocusNotes = Object.fromEntries(
+      Object.entries(rawIndicatorFocusMap)
+        .filter(([key, val]) => targetIdSet.has(String(key)) && String(val || '').trim())
+        .map(([key, val]) => [String(key), String(val).trim()]),
+    );
+    const isAppend = Boolean(recovery?.append);
+    const priorBatch = isAppend ? batch : null;
+    const effectiveTotalRequested = isAppend
+      ? (priorBatch?.requested_count ?? priorBatch?.quantity ?? safeQuantity)
+      : safeQuantity;
+    const indicatorTarget = recovery
+      ? (recovery.isSingle ? recoveryIndicators?.[0] : (batch?.indicator || target))
+      : target;
+    const requestScope = recovery
+      ? (recovery.scope || batch?.scope || 'mock')
+      : mode === 'single' ? 'indicator' : mode === 'upload' ? 'uploaded_material' : 'mock';
+    const requestSelectedIndicators = recovery
+      ? (recovery.isSingle ? [] : (recoveryIndicators || batch?.selectedIndicators || selectedIndicators))
+      : selectedIndicators;
+
+    const payload = {
+      ...(recovery?.sourceMaterial
+        ? { source_material: recovery.sourceMaterial }
+        : recoveryIndicators
+          ? (recovery?.isSingle
+            ? { indicator: recoveryIndicators[0].id }
+            : { indicators: recoveryIndicators.map((item) => item.id) })
+          : mode === 'upload'
+            ? {
+              source_material: {
+                content: uploadedSource.content,
+                files: uploadedSource.files || [],
+                subject: subject.trim(),
+                level: level.trim(),
+                ...(focusNote.trim() ? { focus_note: focusNote.trim() } : {}),
+              },
+            }
+            : mode === 'single'
+              ? { indicator: indicator.id }
+              : { indicators: selectedIndicators.map((item) => item.id) }),
+      quantity: safeQuantity,
+      bloom_level: requestBloom,
+      bloom_levels: requestBloomLevels,
+      difficulty_level: requestDifficulty,
+      question_format: (recovery?.scope === 'uploaded_material' || mode === 'upload') ? 'multiple_choice' : requestFormat,
+      ...(isGhanaianLanguageSubject(requestSubject) && requestDialect
+        ? { language_dialect: requestDialect }
+        : {}),
+      ...(requestReadingLevel ? { reading_level: requestReadingLevel } : {}),
+      ...(requestFocusNote ? { focus_note: requestFocusNote } : {}),
+      ...(Object.keys(requestIndicatorFocusNotes).length
+        ? { indicator_focus_notes: requestIndicatorFocusNotes }
+        : {}),
+      ...((recovery?.scope !== 'uploaded_material' && mode !== 'upload') && requestFormat === 'multiple_choice'
+        ? {
+          visual_mode: visualMode,
+          learner_visuals: visualMode !== 'none',
+        }
+        : {}),
+      ...(requestFormat === 'subjective' ? {
+        part_layout: requestPartLayout,
+        ...(requestSubquestionCount ? { subquestion_count: requestSubquestionCount } : {}),
+      } : {}),
+      visitor_id: visitorId,
+      is_regeneration: isRegeneration,
+      ...(recovery?.continueContext ? { continue_context: recovery.continueContext } : {}),
+    };
+
+    const meta = {
+      safeQuantity: effectiveTotalRequested,
+      requestFormat,
+      requestBloom,
+      requestBloomLevels,
+      requestDifficulty,
+      requestPartLayout,
+      requestSubquestionCount,
+      requestSubject,
+      requestLevel,
+      requestDialect,
+      requestReadingLevel,
+      requestFocusNote,
+      requestIndicatorFocusNotes,
+      recoveryIndicators,
+      selectedIndicators: requestSelectedIndicators,
+      indicatorTarget,
+      scope: requestScope,
+      isRegeneration,
+    };
+
+    // Remember payload & metadata for Stop -> Continue remaining / Retry
+    const basePayload = { ...payload };
+    delete basePayload.continue_context;
+    lastStreamPayloadRef.current = basePayload;
+    lastStreamMetaRef.current = meta;
+
+    const initialQuestions = isAppend ? [...(priorBatch?.questions || [])] : [];
+    streamedQuestionsRef.current = initialQuestions;
+    userStoppedRef.current = false;
+
+    const abortController = new AbortController();
+    streamAbortRef.current = abortController;
+
     generationInFlightRef.current = true;
     playGenerate();
     setGenerationPhase('generating');
-    setGenerationQuantity(safeQuantity);
+    setGenerationQuantity(effectiveTotalRequested);
     setGenerationStartedAt(Date.now());
     setLoading(true);
+    setShowGenerationSuccess(false);
     setError('');
+    setStreamError('');
+    setEditingIndex(null);
+    setDraft(null);
+    setStreamRequestedCount(effectiveTotalRequested);
+    setStreamState('thinking');
+    setStreamThinkingLabel(
+      recovery?.continueContext
+        ? 'Resuming remaining questions…'
+        : 'Preparing curriculum-aligned questions…',
+    );
+    setHasStreamed(true);
+    resetFollow({ scroll: true });
+
+    // Immediately show live Step 4 placeholder batch (without writing to IndexedDB yet)
+    // so useQuestionGeneratorNav keeps step === 4 even when no prior batch exists.
+    const livePlaceholder = buildBatchRecord({
+      responseData: null,
+      questions: initialQuestions,
+      meta,
+      append: isAppend,
+      priorBatch,
+      overrideStatus: 'streaming',
+    });
+    setBatch(livePlaceholder);
+    moveTo(4);
+
+    const requestStartedAt = window.performance.now();
+    const streamingEnabled = isQuestionStreamingEnabled();
+
     try {
-      const visitorId = getPublicQuestionVisitorId();
-      const isRegeneration = Boolean(batch && batch.questions?.length);
-      const requestStartedAt = window.performance.now();
-      const isUploadRequest = Boolean(recovery?.sourceMaterial) || (!recoveryIndicators && mode === 'upload');
-      const targetIndicatorList = recoveryIndicators
-        || (mode === 'single' && indicator ? [indicator] : selectedIndicators);
-      const targetIdSet = new Set(targetIndicatorList.map((item) => String(item.id)));
-      const requestFocusNote = isUploadRequest
-        ? ''
-        : String(recovery ? (recovery.focusNote ?? batch?.focus_note ?? indicatorFocus) : indicatorFocus).trim();
-      const rawIndicatorFocusMap = isUploadRequest
-        ? {}
-        : (recovery ? (recovery.indicatorFocusNotes ?? batch?.indicator_focus_notes ?? indicatorFocusById) : indicatorFocusById) || {};
-      const requestIndicatorFocusNotes = Object.fromEntries(
-        Object.entries(rawIndicatorFocusMap)
-          .filter(([key, val]) => targetIdSet.has(String(key)) && String(val || '').trim())
-          .map(([key, val]) => [String(key), String(val).trim()]),
-      );
-      const data = await request(`${API}/generate/`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...(recovery?.sourceMaterial
-            ? { source_material: recovery.sourceMaterial }
-            : recoveryIndicators
-              ? (recovery?.isSingle
-                ? { indicator: recoveryIndicators[0].id }
-                : { indicators: recoveryIndicators.map((item) => item.id) })
-              : mode === 'upload'
-                ? {
-                  source_material: {
-                    content: uploadedSource.content,
-                    files: uploadedSource.files || [],
-                    subject: subject.trim(),
-                    level: level.trim(),
-                    ...(focusNote.trim() ? { focus_note: focusNote.trim() } : {}),
-                  },
-                }
-                : mode === 'single'
-                  ? { indicator: indicator.id }
-                  : { indicators: selectedIndicators.map((item) => item.id) }),
-          quantity: safeQuantity, bloom_level: requestBloom, bloom_levels: requestBloomLevels, difficulty_level: requestDifficulty,
-          question_format: (recovery?.scope === 'uploaded_material' || mode === 'upload') ? 'multiple_choice' : requestFormat,
-          ...(isGhanaianLanguageSubject(requestSubject) && requestDialect
-            ? { language_dialect: requestDialect }
-            : {}),
-          ...(requestReadingLevel ? { reading_level: requestReadingLevel } : {}),
-          ...(requestFocusNote ? { focus_note: requestFocusNote } : {}),
-          ...(Object.keys(requestIndicatorFocusNotes).length
-            ? { indicator_focus_notes: requestIndicatorFocusNotes }
-            : {}),
-          ...((recovery?.scope !== 'uploaded_material' && mode !== 'upload') && requestFormat === 'multiple_choice'
-            ? {
-              visual_mode: visualMode,
-              learner_visuals: visualMode !== 'none',
+      if (!streamingEnabled) {
+        await runNonStreamingFallback({
+          payload: basePayload,
+          meta,
+          append: isAppend,
+          priorBatch,
+          visitorId,
+          requestStartedAt,
+        });
+        return;
+      }
+
+      const completePayload = await streamPublicQuestions(payload, {
+        signal: abortController.signal,
+        onEvent: ({ event, data }) => {
+          if (userStoppedRef.current) return;
+          if (event === 'thinking') {
+            if (data?.label) {
+              setStreamThinkingLabel(data.label);
             }
-            : {}),
-          ...(requestFormat === 'subjective' ? {
-            part_layout: requestPartLayout,
-            ...(requestSubquestionCount ? { subquestion_count: requestSubquestionCount } : {}),
-          } : {}),
-          visitor_id: visitorId,
-          is_regeneration: isRegeneration,
-        }),
+            setStreamState((prev) => (prev === 'streaming' ? prev : 'thinking'));
+          } else if (event === 'question' && data?.question) {
+            const nextQuestions = [...streamedQuestionsRef.current, data.question];
+            streamedQuestionsRef.current = nextQuestions;
+            setStreamState('streaming');
+            setStreamThinkingLabel('');
+            setBatch((current) => ({
+              ...(current || livePlaceholder),
+              questions: nextQuestions,
+              delivered_count: nextQuestions.length,
+              requested_count: effectiveTotalRequested,
+              quantity: effectiveTotalRequested,
+            }));
+          }
+        },
       });
+
       const clientRequestDurationMs = Math.round(window.performance.now() - requestStartedAt);
-      setGenerationPhase('saving');
-      const recoveredQuestions = recovery?.append ? [...(batch?.questions || []), ...data.questions] : data.questions;
-      const priorUncovered = recovery?.append ? (batch?.coverage?.uncovered_indicators || []) : [];
-      const uncovered = recovery?.append
-        ? priorUncovered.filter((item) => !recoveryIndicators.some((targetIndicator) => String(targetIndicator.id) === String(item.id)))
-          .concat(data.coverage?.uncovered_indicators || [])
-        : (data.coverage?.uncovered_indicators || []);
-      const combinedFeedback = recovery?.append ? {
-        ...data,
-        requested_count: batch?.requested_count ?? batch?.quantity ?? safeQuantity,
-        generated_count: (batch?.generated_count || batch?.questions?.length || 0) + (data.generated_count || data.questions.length),
-        delivered_count: recoveredQuestions.length,
-        omitted_count: (batch?.omitted_count || 0) + (data.omitted_count || 0),
-        coverage: { uncovered_indicators: uncovered },
-        warnings: uncovered.length ? [{ code: 'INDICATOR_UNCOVERED', message: 'Some selected indicators are not represented in these questions.', indicators: uncovered }] : [],
-        generation_status: uncovered.length || recoveredQuestions.length < (batch?.requested_count ?? batch?.quantity ?? safeQuantity) ? 'partial' : 'complete',
-      } : data;
-      const generationRun = {
-        generation_id: data.generation_id || null,
-        created_at: new Date().toISOString(),
-        requested_count: data.requested_count ?? safeQuantity,
-        generated_count: data.generated_count ?? data.questions.length,
-        delivered_count: data.delivered_count ?? data.questions.length,
-        generation_status: data.generation_status || 'complete',
-        warnings: data.warnings || [],
-      };
-      const clientSaveStartedAt = window.performance.now();
-      await saveBatch({
-        ...combinedFeedback,
-        questions: recoveredQuestions,
-        history_id: recovery?.append ? batch?.history_id : undefined,
-        generation_id: recovery?.append ? (batch?.generation_id || data.generation_id) : data.generation_id,
-        generation_runs: recovery?.append
-          ? [...(batch?.generation_runs || []), generationRun]
-          : [generationRun],
-        indicator: recovery ? (recovery.isSingle ? recoveryIndicators?.[0] : (batch?.indicator || target)) : target,
-        scope: recovery ? (recovery.scope || batch?.scope || 'mock') : mode === 'single' ? 'indicator' : mode === 'upload' ? 'uploaded_material' : 'mock',
-        question_format: requestFormat,
-        ...(requestFormat === 'subjective' ? {
-          part_layout: requestPartLayout,
-          subquestion_count: requestSubquestionCount,
-          exam_metadata: data.exam_metadata,
-        } : {}),
-        selectedIndicators: recovery ? (recovery.isSingle ? [] : (recoveryIndicators || batch?.selectedIndicators || selectedIndicators)) : selectedIndicators,
-        subject: recovery ? (batch?.subject || subject) : subject,
-        level: recovery ? (batch?.level || level) : level,
-        language_dialect: data.language_dialect || requestDialect || '',
-        ...(requestReadingLevel || data.reading_level
-          ? { reading_level: data.reading_level || requestReadingLevel }
-          : {}),
-        ...(requestFocusNote || data.focus_note
-          ? { focus_note: data.focus_note || requestFocusNote }
-          : {}),
-        ...(Object.keys(requestIndicatorFocusNotes).length || Object.keys(data.indicator_focus_notes || {}).length
-          ? { indicator_focus_notes: data.indicator_focus_notes || requestIndicatorFocusNotes }
-          : {}),
-        language_review_required: Boolean(
-          data.language_review_required || isGhanaianLanguageSubject(requestSubject)
-        ),
-        quantity: recovery?.append ? (batch?.quantity ?? safeQuantity) : safeQuantity,
-        bloom_level: requestBloom,
-        bloom_levels: requestBloomLevels,
-        difficulty_level: requestDifficulty,
-        timestamp: new Date().toISOString(),
+      const finalQuestions = [...streamedQuestionsRef.current];
+      const finalRecord = buildBatchRecord({
+        responseData: completePayload,
+        questions: finalQuestions,
+        meta,
+        append: isAppend,
+        priorBatch,
       });
+
+      const clientSaveStartedAt = window.performance.now();
+      if (finalQuestions.length > 0) {
+        await saveBatch(finalRecord);
+      } else {
+        setBatch(finalRecord);
+      }
       const clientSaveDurationMs = Math.round(window.performance.now() - clientSaveStartedAt);
-      if (data.generation_id) {
-        recordQuestionTiming(data.generation_id, visitorId, {
+
+      if (completePayload?.generation_id) {
+        recordQuestionTiming(completePayload.generation_id, visitorId, {
           client_request_duration_ms: clientRequestDurationMs,
           client_save_duration_ms: clientSaveDurationMs,
         });
       }
-      const eventSubject = recovery ? (batch?.subject || subject) : subject;
-      const eventLevel = recovery ? (batch?.level || level) : level;
-      recordClassContext({ subject: eventSubject, level: eventLevel, department, quantity: safeQuantity, bloom: requestBloomLevels, difficulty: requestDifficulty });
-      setRecentClasses(getRecentClasses());
-      recordLastBatch({
-        subject: eventSubject, level: eventLevel, department, indicator: recovery ? (batch?.indicator || target) : target, quantity: safeQuantity, bloom: requestBloomLevels, difficulty: requestDifficulty, timestamp: new Date().toISOString(),
-      });
-      setLastBatch(getLastBatch());
-      if (data.generation_id) {
-        recordQuestionEvent(data.generation_id, isRegeneration ? 'regenerated_batch' : 'generated_batch', {
-          quantity: safeQuantity, question_format: requestFormat,
-          ...(requestFormat === 'subjective' ? {
-            part_layout: requestPartLayout,
-            subquestion_count: requestSubquestionCount,
-          } : {}),
-          bloom_level: requestBloom, bloom_levels: requestBloomLevels, difficulty_level: requestDifficulty,
-          scope: recovery ? (batch?.scope || 'mock') : mode === 'single' ? 'indicator' : mode === 'upload' ? 'uploaded_material' : 'mock',
-        });
-      }
+      recordBatchSideEffects(meta, completePayload);
+      setStreamState('complete');
+      setStreamThinkingLabel('');
       playSuccess();
-      setShowGenerationSuccess(true);
-      moveTo(4);
     } catch (err) {
-      console.error('Could not create questions.', err);
+      const arrivedTotal = streamedQuestionsRef.current.length;
+      const isUserAbort = userStoppedRef.current || err?.name === 'AbortError';
+
+      if (isUserAbort) {
+        setStreamThinkingLabel('');
+        setStreamState('stopped');
+        if (arrivedTotal > 0) {
+          const partialRecord = buildBatchRecord({
+            responseData: null,
+            questions: [...streamedQuestionsRef.current],
+            meta,
+            append: isAppend,
+            priorBatch,
+            overrideStatus: 'partial',
+          });
+          await saveBatch(partialRecord);
+        }
+        playClick?.();
+        return;
+      }
+
+      const sawFirstQuestion = Boolean(err?.sawFirstContent) || arrivedTotal > initialQuestions.length;
+      const isRateLimit = err?.status === 429 || err?.code === 'rate_limited';
+
+      // Transparent non-streaming fallback when streaming fails BEFORE any question arrived
+      // (excluding user AbortError and HTTP 429 rate limits).
+      if (!sawFirstQuestion && !isRateLimit) {
+        try {
+          await runNonStreamingFallback({
+            payload: basePayload,
+            meta,
+            append: isAppend,
+            priorBatch,
+            visitorId,
+            requestStartedAt,
+          });
+          return;
+        } catch (fallbackErr) {
+          console.error('Fallback generation failed.', fallbackErr);
+          const reference = fallbackErr.generationId ? ` Reference: ${fallbackErr.generationId}.` : '';
+          setStreamThinkingLabel('');
+          setStreamState('error');
+          setStreamError((fallbackErr.message || 'Could not generate questions. Check your connection and try again.') + reference);
+          playError();
+          return;
+        }
+      }
+
+      console.error('Question stream interrupted.', err);
+      setStreamThinkingLabel('');
+      setStreamState(arrivedTotal > 0 ? 'stopped' : 'error');
+      const retryNote = isRateLimit && err.retryAfterSeconds
+        ? ` Please wait ${Math.ceil(err.retryAfterSeconds)} seconds before retrying.`
+        : '';
       const reference = err.generationId ? ` Reference: ${err.generationId}.` : '';
-      setError((err.message || 'Could not generate questions. Check your connection and try again.') + reference);
+      setStreamError(
+        (err.message || 'Connection interrupted while generating questions.') + retryNote + reference,
+      );
+      if (arrivedTotal > 0) {
+        const partialRecord = buildBatchRecord({
+          responseData: null,
+          questions: [...streamedQuestionsRef.current],
+          meta,
+          append: isAppend,
+          priorBatch,
+          overrideStatus: 'partial',
+        });
+        await saveBatch(partialRecord);
+      }
       playError();
     } finally {
       setLoading(false);
       generationInFlightRef.current = false;
+      streamAbortRef.current = null;
+      userStoppedRef.current = false;
     }
+  }
+
+  function continueRemainingStream() {
+    if (generationInFlightRef.current) return;
+    const savedPayload = lastStreamPayloadRef.current;
+    const savedMeta = lastStreamMetaRef.current;
+    const currentQuestions = batch?.questions || streamedQuestionsRef.current || [];
+    const requested = streamRequestedCount || batch?.requested_count || batch?.quantity || Number(quantity);
+    const remaining = Math.max(0, Number(requested) - currentQuestions.length);
+    if (!remaining) return;
+
+    if (savedPayload && savedMeta) {
+      const isSubjective = (savedMeta.requestFormat || batch?.question_format) === 'subjective';
+      const continueContext = buildContinueContext(currentQuestions, isSubjective);
+      const recoveryIndicators = savedMeta.recoveryIndicators || savedMeta.selectedIndicators;
+      generate({
+        indicators: recoveryIndicators?.length ? recoveryIndicators : undefined,
+        isSingle: savedMeta.scope === 'indicator',
+        scope: savedMeta.scope,
+        sourceMaterial: savedPayload.source_material,
+        quantity: remaining,
+        difficulty: savedMeta.requestDifficulty,
+        focusNote: savedMeta.requestFocusNote,
+        indicatorFocusNotes: savedMeta.requestIndicatorFocusNotes,
+        append: true,
+        continueContext,
+      });
+      return;
+    }
+
+    generateRemainingQuestions();
+  }
+
+  function retryGenerationStream() {
+    if (generationInFlightRef.current) return;
+    const savedPayload = lastStreamPayloadRef.current;
+    const savedMeta = lastStreamMetaRef.current;
+    if (savedPayload && savedMeta) {
+      const recoveryIndicators = savedMeta.recoveryIndicators || savedMeta.selectedIndicators;
+      generate({
+        indicators: recoveryIndicators?.length ? recoveryIndicators : undefined,
+        isSingle: savedMeta.scope === 'indicator',
+        scope: savedMeta.scope,
+        sourceMaterial: savedPayload.source_material,
+        quantity: savedMeta.safeQuantity || Number(quantity),
+        difficulty: savedMeta.requestDifficulty,
+        focusNote: savedMeta.requestFocusNote,
+        indicatorFocusNotes: savedMeta.requestIndicatorFocusNotes,
+      });
+      return;
+    }
+    generate();
   }
 
   function generateMissingQuestions() {
@@ -1669,7 +2212,27 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
 
   return (
     <section className="public-questions" aria-labelledby="questions-title">
+      {isOrientationMode && (
+        <OrientationNextTaskBar
+          stepId={orientationStepId}
+          artifactRef={batch?.generation_id ? String(batch.generation_id) : ''}
+          isGenerating={loading}
+          isReady={Boolean(batch?.questions?.length) && !loading && step === 4}
+        />
+      )}
       <div className="public-questions-panel">
+        {isOrientationMode && !batch && !error && !showHistory && step !== 4 && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="mb-4 flex items-center gap-3 rounded-[var(--radius-xl)] border border-[var(--learn-border,rgba(148,178,214,0.2))] bg-surface p-4 text-sm font-medium text-fg-primary shadow-surface"
+          >
+            <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-accent border-t-transparent" aria-hidden="true" />
+            <span>
+              Preparing {Number(quantity) || 5} {level || 'Basic 5'} {subject || 'Science'} diagram questions…
+            </span>
+          </div>
+        )}
         {!showHistory && <QuestionProgressNav
           mode={mode}
           step={step}
@@ -1985,6 +2548,7 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
           questionFormat={questionFormat}
           bloom={bloom}
           difficulty={difficulty}
+          visualMode={visualMode}
           subject={subject}
           level={level}
           wholeStrands={wholeStrands}
@@ -2024,8 +2588,22 @@ export default function PublicQuestionGenerator({ onWorkflowStateChange, onGener
             generatingMissing={loading}
             onOpenHistory={openQuestionHistory}
             onReturnToGenerator={resetSetup}
+            streamState={streamState}
+            streamThinkingLabel={streamThinkingLabel}
+            streamRequestedCount={streamRequestedCount || batch?.requested_count || batch?.quantity || 0}
+            streamError={streamError}
+            hasStreamed={hasStreamed}
+            frontierRef={frontierRef}
+            onStopStreaming={stopStreaming}
+            onContinueStreaming={continueRemainingStream}
+            onRetryStreaming={retryGenerationStream}
           />
         )}
+
+        <JumpToLatestButton
+          visible={isStreaming && showJumpButton}
+          onClick={jumpToLatest}
+        />
 
         {!showHistory && projecting && (
           <QuestionProjection

@@ -1996,6 +1996,37 @@
   color: var(--gptn-text-secondary);
 }
 
+.gptn-stopped-bar {
+  border-color: var(--gptn-border-strong);
+  background: var(--gptn-surface-elevated);
+}
+
+.gptn-chat-stopped-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.gptn-chat-stopped-label {
+  font-size: 0.82rem;
+  color: var(--gptn-muted);
+}
+
+.gptn-pill-btn--compact {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 0.8rem;
+}
+
+@media (max-width: 768px) {
+  .gptn-interrupted-bar .gptn-primary-pill-btn,
+  .gptn-pill-btn--compact {
+    min-height: 44px;
+  }
+}
+
 .gptn-composer-dock.is-minimal {
   padding-top: 10px;
   padding-bottom: max(14px, env(safe-area-inset-bottom, 14px));

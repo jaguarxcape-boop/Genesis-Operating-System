@@ -31,6 +31,8 @@ import { fetchCurriculumCatalog, fetchCurriculumTree, generateLearnerNotesIndica
 import { generateLearnerNotesIndicatorsPublic, generateIndicatorBasedLessonIndicatorsPublic, suggestPerformanceIndicatorsPublic } from '../../../api/public/lessons';
 import { playSound } from '../../../utils/soundEngine';
 import { getPublicGenerationHistory, PUBLIC_LESSON_STORAGE_UPDATED } from '../../../utils/publicLessonStorage';
+import { useLearnAuthStore } from '../../Learn/learnAuthStore';
+import { getStoredTemplateId, setStoredTemplateId } from './templates/templateRegistry';
 import NetlifyErrorBar from './components/NetlifyErrorBar';
 import Step2ClassSubject from './CurriculumWizard/Step2ClassSubject';
 import WizardNavigationDock from './CurriculumWizard/WizardNavigationDock';
@@ -561,6 +563,8 @@ export default function CurriculumSelector({
     };
   }, [isGenerationHistoryOpen]);
   const weekPreferences = useMemo(() => loadWeekPreferences(), []);
+  const learnProfile = useLearnAuthStore((s) => s.session?.profile);
+  const profileDefaultsAppliedRef = useRef(false);
   const defaultWeekDates = useMemo(() => getCurrentWeekDates(), []);
   const initialDraft = initialDocType && providedInitialDraft?.docType &&
     providedInitialDraft.docType !== initialDocType
@@ -1061,15 +1065,58 @@ export default function CurriculumSelector({
   };
 
   useEffect(() => {
-    if (selectedSubject && selectedLevel) {
-      loadTree(selectedSubject, selectedLevel);
-    } else {
+    if (!selectedSubject || !selectedLevel) {
       setTreeData(null);
       setLoadingTree(false);
       setTreeError(null);
+      return;
     }
+    loadTree(selectedSubject, selectedLevel);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedSubject, selectedLevel]);
+
+  // One-time light auto-prefill from saved Learn profile when no draft/URL override is active.
+  useEffect(() => {
+    if (profileDefaultsAppliedRef.current || !learnProfile) return;
+    const prefs = learnProfile.preferences && typeof learnProfile.preferences === 'object'
+      ? learnProfile.preferences
+      : {};
+    const profileLevel = typeof learnProfile.grade_level === 'string' ? learnProfile.grade_level.trim() : '';
+    const profileDialect = typeof learnProfile.preferred_dialect === 'string' ? learnProfile.preferred_dialect.trim() : '';
+    const profileTerm = typeof prefs.lesson_term === 'string' ? prefs.lesson_term.trim() : '';
+    const profileTemplate = typeof prefs.lesson_template === 'string' ? prefs.lesson_template.trim() : '';
+
+    if (profileTerm && !initialDraft?.term && !term) {
+      setTerm(profileTerm);
+    }
+    if (profileDialect && !initialDraft?.selectedLanguageVariant && !selectedLanguageVariant) {
+      setSelectedLanguageVariant(profileDialect);
+    }
+    if (profileTemplate && !getStoredTemplateId()) {
+      setStoredTemplateId(profileTemplate);
+    } else if (profileTemplate) {
+      try {
+        if (!localStorage.getItem('genesis_lesson_plan_template')) {
+          setStoredTemplateId(profileTemplate);
+        }
+      } catch {
+        // Ignore storage errors
+      }
+    }
+    if (profileLevel && !initialDraft?.selectedLevel && !selectedLevel) {
+      const levels = Array.isArray(catalog?.levels) ? catalog.levels : [];
+      if (levels.length === 0) {
+        return; // Wait until catalog loads to match against available class levels.
+      }
+      const matchedLevel = levels.find(
+        (lvl) => String(lvl).toLowerCase() === profileLevel.toLowerCase(),
+      );
+      if (matchedLevel) {
+        setSelectedLevel(matchedLevel);
+      }
+    }
+    profileDefaultsAppliedRef.current = true;
+  }, [learnProfile, catalog, initialDraft, term, selectedLanguageVariant, selectedLevel]);
 
   const levelOptions = useMemo(
     () => (catalog?.levels?.length ? catalog.levels : []),
@@ -3431,6 +3478,8 @@ export default function CurriculumSelector({
         docType={docType}
         isExemplarCoveragePlan={isExemplarCoveragePlan}
         generateError={generateError}
+        activeReviewError={activeReviewError}
+        onRemediateReviewError={handleRemediateReviewError}
         handleSubmit={handleSubmit}
         isAllValid={isAllValid}
         rateLimitBlocked={rateLimitBlocked}

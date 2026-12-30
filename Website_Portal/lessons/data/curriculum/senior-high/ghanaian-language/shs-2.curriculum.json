@@ -1,0 +1,1853 @@
+{
+  "subject": "Ghanaian Language",
+  "subject_code": "GH-LANG",
+  "level": "SHS 2",
+  "level_code": "SHS2",
+  "country": "Ghana",
+  "subject_type": "elective",
+  "programmes": [
+    "general-arts"
+  ],
+  "curriculum_framework": "NaCCA 2023",
+  "source": {
+    "title": "Ghanaian Language Curriculum for Secondary Education (SHS 1-3)",
+    "publisher": "National Council for Curriculum and Assessment (NaCCA), Ministry of Education, Ghana",
+    "year": 2023,
+    "reference": "September 2023 edition, Year 2 sections (printed pp. 67-113; PDF pp. 69-115); source supplied by the user."
+  },
+  "curriculum_context": {
+    "scope": "Elective Ghanaian Language for Senior High School Years 1-3 under the NaCCA 2023 standards-based curriculum (General Arts pathway). Designed as a master curriculum transposed across approved Ghanaian languages (Asante Twi, Akuapem Twi, Fante, Ga, Dangme, Ewe, Nzema, Dagbani, Dagaare, Gonja, Guruni, Kasem, and Kusaal) and organised into four strands: Oral Conversation, Language and Usage, Cultural Practices and Traditional Governance, and Literature of the Ghanaian Language.",
+    "philosophy": "Every learner can communicate effectively in a Ghanaian Language, have a good sense of their cultural values and identity, and appreciate the aesthetics of the language using field and creative surrogate experiences to expose them to job prospects, further studies and adult life.",
+    "vision": "Learners can communicate effectively and confidently in the Ghanaian Language, appreciate their cultural values, and critically analyse discourse for the world of work or further studies.",
+    "goal": "To prepare learners who are literate in the Ghanaian Language and culture, good problem solvers, think creatively, confident and competent to participate fully in national and global discussion in the language.",
+    "contextual_issues": "Negative attitudes towards the speaking and study of Ghanaian Language, pedagogical challenges, inadequate learning and teaching materials, content not well sequenced, level of progression not visible, misconceptions about job prospects in the study of Ghanaian Language. This has created a national situation where local language acquisition is not attractive and critical to learners and limits the prospects for career, national identity and development.",
+    "rationale": "Ghanaian Languages remain the most reliable means through which elements of culture are stored and transmitted from generation to generation. The study of Ghanaian Languages will make learners conscious of their identity and equip them with effective communication skills that will provide them with the ability to appreciate the values embodied in their language and culture. This will help them have access to indigenous knowledge and learn other languages and subjects easily which is crucial in the current world.",
+    "approach": [
+      "Standards-based progression across SHS 1-3 aligned to the Common Core Programme and General Arts pathway.",
+      "Communicative, learner-centred instruction connecting oral discourse, syllable structure and tone, intensive and extensive reading, lexis and structure, orthography and diacritics, essay and letter composition, translation, cultural practices, traditional governance, and oral/written literature.",
+      "Cross-curricular reinforcement linking Ghanaian Language concepts with English Language, Literature-in-English, Social Studies, and Religious and Moral Education (RME).",
+      "Universal Design for Learning (UDL) and mixed-ability groupings embedding 21st-century skills, GESI, SEL, and shared Ghanaian national core values."
+    ],
+    "pedagogical_approaches": [
+      "Problem-Based Learning",
+      "Group Work / Collaborative Learning",
+      "Talk for Learning (Initiating Talk for Learning, Building on What Others Say)",
+      "Diamond Nine",
+      "Experiential Learning (Role-Play and Dramatisation)",
+      "Modelling",
+      "Pair Work and Whole-Class Discussion / Activity",
+      "Individual Work",
+      "Game-Based Learning (Riddles and Puzzles)",
+      "Universal Design for Learning (UDL)"
+    ],
+    "assessment": {
+      "approach": "Aligned with the National Pre-Tertiary Learning and Assessment Framework (NPLAF) and Secondary Education Assessment Guide (SEAG): Assessment as Learning (AaL), Assessment for Learning (AfL), and Assessment of Learning (AoL), combining Revised Bloom's Taxonomy for instructional design with Webb's Depth of Knowledge (DoK) for assessment tasks.",
+      "depth_of_knowledge": [
+        "Level 1 Recall",
+        "Level 2 Skills of conceptual understanding",
+        "Level 3 Strategic reasoning",
+        "Level 4 Extended critical thinking and reasoning"
+      ],
+      "bloom_dok_mapping": [
+        "DoK Level 1 (Recall and Reproduction): Remembering, Understanding, Application, Analysis and Creation",
+        "DoK Level 2 (Basic Skills and Concepts): Understanding, Application, Analysis and Creation",
+        "DoK Level 3 (Strategic Thinking): Understanding, Application, Analysis, Evaluation and Creation",
+        "DoK Level 4 (Extended Reasoning): Understanding, Application, Analysis, Evaluation and Creation"
+      ]
+    },
+    "source_extraction_audit": {
+      "scope_and_sequence_reported": {
+        "content_standards": 14,
+        "learning_outcomes": 14,
+        "indicators": 31
+      },
+      "extracted_counts": {
+        "strands": 4,
+        "sub_strands": 11,
+        "content_standards": 14,
+        "learning_outcomes": 14,
+        "indicators": 31,
+        "teaching_resource_items": 89,
+        "nb_alerts": 6,
+        "projects": 0,
+        "assessment_tasks": 0,
+        "indicators_with_primary_dok": 31
+      },
+      "notes": [
+        "Exact Scope & Sequence match: Scope & Sequence table (printed p. 22; PDF p. 24) reports Year 2 totals of 14 CS, 14 LO, and 31 LI across 4 Strands and 11 Sub-Strands (2+4+2+4+2+4+1+5+3+2+2 = 31 LI); Year 2 curriculum tables (printed pp. 67-113; PDF pp. 69-115) match every sub-strand row and total 100%.",
+        "InDesign spread & hidden-layer filtering: Every page was filtered to its visible A4 landscape MediaBox (-2 <= x <= 843.9, -2 <= y <= 597.3) to exclude off-canvas facing-page bleed, stripped of masked master-page header 'Ghanaian Languages' (y > 545) and hidden stale right-side page digits (45-91 at x > 750, 48 <= y <= 58), and stripped of below-table footnotes (PDF p. 69 / printed p. 67: '3 Gender Equality and Social Inclusion', '4 Socio-Emotional Learning'). Printed page numbers were captured from the visible footer (y < 52).",
+        "Header & canonical naming notes: Strand 2.3 headers on PDF pp. 99 and 106 (printed pp. 97, 104) omit 'TRADITIONAL', printing '3. CULTURAL PRACTICES AND GOVERNANCE' vs Scope & Sequence 'Cultural Practices And Traditional Governance' (canonical Scope & Sequence name preserved). Sub-Strand 2.1.2 header on PDF p. 72 (printed p. 70) prints '2. PHONOLOGY (SYLLABLE STRUCTURE AND TONE)' vs Scope & Sequence 'Phonology' (descriptive subtitle preserved, matching SHS 3). Sub-Strand 2.2.2 header on PDF p. 85 (printed p. 83) prints '2. RULES OF WRITING THE GHANAIAN LANGUAGE' vs Scope & Sequence 'Rules of writing a Ghanaian Language' (canonical Scope & Sequence name preserved, matching SHS 1 & SHS 3).",
+        "Preserved printed indicator code typos verbatim (with stray interior spaces normalised): under 2.2.1.CS.1 (printed pp. 81-82; PDF pp. 83-84), the PDF prints digit '1' instead of letter 'I' in '2.2.1. L1.2', '2.2.1.L1.3', and '2.2.1. L1.4' — normalised to '2.2.1.L1.2', '2.2.1.L1.3', and '2.2.1.L1.4'. All 14 CS codes, 14 LO codes, and 31 AS codes are free of typos.",
+        "Indicator/assessment code reset across multi-CS sub-strands: 2.1.2.CS.2 (printed p. 75), 2.2.3.CS.2 (printed pp. 92-93), and 2.3.1.CS.2 (printed p. 102) each restart numbering at *.LI.1-2 / *.AS.1-2 matching their preceding *.CS.1 tables; valid because indicator uniqueness is scoped per Content Standard. Separate TLR rows for CS.1 and CS.2 in 2.1.2 (pp. 74, 75), 2.2.3 (pp. 91, 93), and 2.3.1 (pp. 101, 103) were merged and deduplicated case-insensitively per sub-strand (also deduplicating repeated 'computers' in 2.2.1, 'Cardboards'/'cardboards' in 2.2.2, and 'Markers'/'markers' in 2.3.2).",
+        "Multi-page continuations merged cleanly across all 11 LO tables and 5 split indicator rows: 2.2.1.L1.3 (printed pp. 81-82, including Diamond Nine block and DoK Level 4 on p. 82), 2.2.2.LI.2 (printed pp. 85-86, trailing Whole class activity on p. 86), 2.2.3.LI.2 under 2.2.3.CS.2 (printed pp. 92-93, trailing NB alert on p. 93), 2.3.1.LI.3 (printed pp. 100-101, code row at bottom of p. 100 and body/DoK at top of p. 101), and 2.3.2.LI.3 (printed pp. 106-107, continuation bullets and DoK Level 4 on p. 107).",
+        "Source PDF formatting & typo audit: normalised two PDF-stream kerning-split words ('Discus s' -> 'Discuss' in 2.3.2.LI.2 p. 106; 'discus sion' -> 'discussion' in 2.3.2.LI.3 p. 107); promoted three misformatted plain-bullet sub-strategy labels ('• Pair work:' in 2.1.2.LI.2, '• Individual activity:' in 2.1.3.LI.1, '• Group work/collaborative learning.' in 2.2.3.LI.2 under CS.1) to exemplar headers; normalised stray trailing colon on DoK Level 2 in 2.4.2.AS.1 (printed p. 113). Preserved minor PDF wording verbatim including 2.3.1.CS.1 description starting 'Understanding of marriage...' (omitting 'Demonstrate'), 'Talking for learning approaches' in 2.1.3.LI.1-2, 'dialectical' in 2.1.2.LI.2 (CS.2), and 'Glocal citizenship' in 2.3.1.LO.2.",
+        "Extracted 6 nb_alerts from italic/bold NB: callouts across indicator cells: 2.1.2.LI.1 (CS.1, p. 73), 2.2.3.LI.1 (CS.1, p. 91), 2.2.3.LI.2 (CS.1, p. 91), 2.2.3.LI.1 (CS.2, p. 92), 2.2.3.LI.2 (CS.2, p. 93), and 2.2.4.LI.1 (p. 96). Preserved the LO-level inclusivity note ('Teachers must cater for learners who have difficulty in producing certain sounds.' in 2.1.2.LO.1) and all 8 cross-curricular transfer notes (English Language in 2.1.2.LO.1, 2.2.1.LO.1, 2.2.2.LO.1, 2.2.3.LO.1-2; Social Studies and RME in 2.3.1.LO.1, 2.3.2.LO.1; Literature-in-English in 2.4.2.LO.1) in LO context.",
+        "No explicit Project blocks or written assessment task prompts appear in the Year 2 Ghanaian Language curriculum tables; right-hand Assessment columns contain Webb's DoK levels 1-4 only, with bolded primary_depth_of_knowledge verified from GillSansMT-Bold spans for all 31 indicators."
+      ]
+    }
+  },
+  "strands": [
+    {
+      "code": "2.1",
+      "name": "Oral Conversation",
+      "sub_strands": [
+        {
+          "code": "2.1.1",
+          "name": "Conversation/Communication in Context",
+          "learning_outcomes": [
+            {
+              "code": "2.1.1.LO.1",
+              "description": "Use the knowledge gained to do effective oral presentation.",
+              "context": "Communication: Verbally communicate effectively in a Ghanaian Language. Collaboration: Learn from others; to understand and respect their needs, perspectives and actions (empathy). Critical thinking: Take a position in the sustainability discourse. GESI: Learners having experienced a teaching method that ensures gender equality and social inclusion, where they work with each other in an inclusive way; cross-sharing knowledge and understanding among groups and individuals lead them to: • Appreciate their uniqueness in relation to others • Respect individuals of different backgrounds • Embrace diversity and practise inclusion • Appreciate the influence of first language (mother tongue) on one’s ability to learn and speak other languages • Sensitive to the inter-relatedness of the various aspects of life • Value and promote patriotism and justice in society SEL: Having learned through a method that ensures gender equality and inclusivity, learners will be able to: • Use pragmatic ways to find solutions to different situations to achieve goals and aspirations • Communicate clearly • Listen actively • Resist inappropriate social pressure • Negotiate conflict constructively • Seek and offer help when needed These will help maintain healthy and rewarding relationships with diverse individuals in the Ghanaian Language class and beyond. National Core Values: Responsibility, sense of belongingness, diligence, discipline and patriotism, respect individuals’ different beliefs, religion, language and cultures. Have a sense of national identity",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking and Problem-Solving",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, communicative Ghanaian Language instruction combining Problem-Based Learning, Group Work / Collaborative Learning, Talk for Learning (Initiating Talk for Learning, Building on What Others Say), Diamond Nine, pair work, role-play/dramatisation, modelling, and Universal Design for Learning (UDL) support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking and Problem-Solving",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Socio-Emotional Learning (SEL), respect for diverse linguistic and cultural backgrounds, support for learners with speech or learning difficulties, and shared Ghanaian national core values across all activities."
+          },
+          "teaching_resources": [
+            "printed texts",
+            "cardboards",
+            "white papers",
+            "markers",
+            "microphones",
+            "speakers",
+            "laptops",
+            "mobile phones",
+            "conversational posters",
+            "any other appropriate resources"
+          ],
+          "content_standards": [
+            {
+              "code": "2.1.1.CS.1",
+              "description": "Demonstrate the ability to do oral presentation after listening to a conversation.",
+              "indicators": [
+                {
+                  "code": "2.1.1.LI.1",
+                  "description": "Identify the main ideas from a conversation",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Problem-Based Learning",
+                    "Group Work / Collaborative Learning",
+                    "Pair Work",
+                    "Whole-Class Discussion / Activity",
+                    "Role-Play / Dramatisation"
+                  ],
+                  "exemplars": [
+                    "Problem-Based learning (individual and group work): Whole class activity: Select a topic on cultural values such as respect, loyalty, humility, faithfulness, obedience etc., STEM, energy conservation, technology, medicine, agriculture etc. and discuss it in groups.",
+                    "Pair work: • Role-play a conversation session. • Members of the other groups will then identify the main ideas in the conversation they have witnessed."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "69",
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.1.1.AS.1"
+                  }
+                },
+                {
+                  "code": "2.1.1.LI.2",
+                  "description": "Discuss the main ideas from a conversation.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Group Work / Collaborative Learning",
+                    "Whole-Class Discussion / Activity"
+                  ],
+                  "exemplars": [
+                    "Group work/Collaborative learning — Whole class discussion: • Discuss main ideas in a conversation. • Discuss how main ideas are identified in a conversation.",
+                    "Group work: • Read a conversation text of about three hundred words. (The text should be selected from cultural values e.g., selflessness, self-control, kindness, patience, etc., GESI, STEM, energy conservation, etc.) • Identify the main idea(s) in the text. • Discuss the main ideas identified. • Present their works to the class for discussion."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "69",
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.1.1.AS.2"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "2.1.2",
+          "name": "Phonology (Syllable Structure and Tone)",
+          "learning_outcomes": [
+            {
+              "code": "2.1.2.LO.1",
+              "description": "Apply the knowledge of syllable structure in word formation.",
+              "context": "Communication: Communicate verbally in the Ghanaian Language. Collaboration: Learn from others; to understand and respect their needs, perspectives and actions (empathy). Critical thinking: Question norms, practices and opinions; to reflect on one's own values, perceptions and actions. Teachers must cater for learners who have difficulty in producing certain sounds. GESI: Learners having experienced a teaching method that ensures gender equality and social inclusion, where they work with each other in an inclusive way; cross-sharing knowledge and understanding among groups and individuals lead them to: • Appreciate their uniqueness in relation to others • Embrace diversity and practise inclusion • Appreciate the influence of first language (mother tongue) on one’s ability to learn and speak other languages • Sensitive to the inter-relatedness of the various aspects of life • Value and promote patriotism and justice in society SEL: Having learned through methods that ensures inclusivity, learners will be able to: Take the perspective of and empathise with others from diverse backgrounds and cultures in the Ghanaian Language class and beyond National Core Values: Responsibility, sense of belongingness, diligence, discipline and patriotism, respect individuals’ different beliefs, religion, language and cultures. Have a sense of national identity This is a topic taught in English Language and must be mentioned to the learners.",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking and Problem-Solving",
+                "GESI",
+                "SEL"
+              ]
+            },
+            {
+              "code": "2.1.2.LO.2",
+              "description": "Use the knowledge and understanding of tone to bring out differences in meaning in words and sentences.",
+              "context": "Communication: Verbally communicate effectively in a Ghanaian Language. Collaboration: Learn from others; to understand and respect the needs, perspectives and actions of others (empathy). Critical thinking: Ability to analyse and do practical reasoning to create content. Global citizen: Appreciate and respect the Ghanaian identity. GESI: Learners having experienced a teaching method that ensures gender equality and social inclusion, where they work with each other in an inclusive way; cross-sharing knowledge and understanding among groups and individuals lead them to: • Appreciate their uniqueness in relation to others • Respect individuals of different backgrounds • Embrace diversity and practise inclusion • Appreciate the influence of first language (mother tongue) on one’s ability to learn and speak other languages • Sensitive to the inter-relatedness of the various aspects of life • Value and promote patriotism and justice in society SEL: Having learned through methods that ensures inclusivity, learners will be able to: • Listen to their peer’s opinions • Express disagreement in constructive ways • Recognise commonalities and differences This will make learners demonstrate respect for diversity in their cultural background and experiences in the Ghanaian Language class and beyond. National Core Values: Responsibility, sense of belongingness, diligence, discipline and patriotism, respect individuals’ different beliefs, religion, language and cultures. Have a sense of national identity",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking and Problem-Solving",
+                "Cultural Identity and Global Citizenship",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, communicative Ghanaian Language instruction combining Problem-Based Learning, Group Work / Collaborative Learning, Talk for Learning (Initiating Talk for Learning, Building on What Others Say), Diamond Nine, pair work, role-play/dramatisation, modelling, and Universal Design for Learning (UDL) support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking and Problem-Solving",
+              "GESI",
+              "SEL",
+              "Cultural Identity and Global Citizenship"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Socio-Emotional Learning (SEL), respect for diverse linguistic and cultural backgrounds, support for learners with speech or learning difficulties, and shared Ghanaian national core values across all activities."
+          },
+          "teaching_resources": [
+            "Printed texts",
+            "cardboards",
+            "markers",
+            "microphones",
+            "speakers",
+            "amplifier",
+            "projectors",
+            "laptops, etc. (In the absence of these technological tools, learners should be made to present the work on paper)",
+            "word cards",
+            "recorded audio",
+            "any other resource applicable for teaching the content"
+          ],
+          "content_standards": [
+            {
+              "code": "2.1.2.CS.1",
+              "description": "Demonstrate knowledge and understanding of the syllable of the Ghanaian Language.",
+              "indicators": [
+                {
+                  "code": "2.1.2.LI.1",
+                  "description": "Identify the syllable types (open and closed) in the respective Ghanaian Languages.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Problem-Based Learning",
+                    "Group Work / Collaborative Learning",
+                    "Whole-Class Discussion / Activity"
+                  ],
+                  "exemplars": [
+                    "Problem-Based Learning (individual and group work): Whole class activity: Discuss syllable and the types of syllables in the respective Ghanaian Languages.",
+                    "Mixed ability group: • Select words from a text. • Discuss the types of syllables in each of the words selected.",
+                    "Whole class activity: Present what you discussed to the class."
+                  ],
+                  "nb_alerts": [
+                    "The text selected should be based on cultural values (honesty, faithfulness, humility, etc.), GESI, energy efficiency, STEM, Health, Sanitation, etc."
+                  ],
+                  "projects": [],
+                  "source_page": "73",
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.1.2.AS.1"
+                  }
+                },
+                {
+                  "code": "2.1.2.LI.2",
+                  "description": "Discuss the syllable structure of a Ghanaian Language in word formation.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Group Work / Collaborative Learning",
+                    "Pair Work",
+                    "Whole-Class Discussion / Activity"
+                  ],
+                  "exemplars": [
+                    "Group work/Collaborative learning: Whole class discussion: Revise syllable focusing on the types.",
+                    "Whole class: • Discuss the syllable structure in the respective Ghanaian Languages (e.g., V, CV, CCV, CVC, and others). • Discuss how syllables are combined to form words.",
+                    "Pair work: • Form new words and tell the number of syllables in them. • Discuss the structure of the syllables in the words formed.",
+                    "Whole class discussion: Make a presentation for discussion."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "73",
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.1.2.AS.2"
+                  }
+                }
+              ]
+            },
+            {
+              "code": "2.1.2.CS.2",
+              "description": "Demonstrate knowledge and understanding of tones in the Ghanaian Language.",
+              "indicators": [
+                {
+                  "code": "2.1.2.LI.1",
+                  "description": "Explain the concept of tone focusing on the types (e.g., low, high, mid, rising, falling, etc.) and functions.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving",
+                    "Cultural Identity and Global Citizenship",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Problem-Based Learning",
+                    "Group Work / Collaborative Learning",
+                    "Pair Work",
+                    "Whole-Class Discussion / Activity"
+                  ],
+                  "exemplars": [
+                    "Problem-Based learning (individual and group work): Whole class activity: Explain tone focusing on the types that exist in the respective Ghanaian Languages (e.g., low, high, mid, falling, rising, etc.).",
+                    "Pair work: Listen to some words and determine the type of tone (e.g., low, high, mid, rising, falling, etc.) on each of the syllable in the word.",
+                    "Whole class: Make a presentation on what you heard to the class for discussion."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "75",
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "2.1.2.AS.1"
+                  }
+                },
+                {
+                  "code": "2.1.2.LI.2",
+                  "description": "Discuss the functions of tone (e.g., grammatical, lexical, dialectal).",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving",
+                    "Cultural Identity and Global Citizenship",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Problem-Based Learning",
+                    "Group Work / Collaborative Learning",
+                    "Pair Work",
+                    "Whole-Class Discussion / Activity"
+                  ],
+                  "exemplars": [
+                    "Problem-Based learning (individual and group work): Whole class activity: Discuss the functions of tone (e.g., lexical, grammatical dialectal).",
+                    "Pair work: Discuss the function of tone in some selected words. (e.g., grammatical, lexical, dialectical).",
+                    "Whole class: Present your findings for discussion."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "75",
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.1.2.AS.2"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "2.1.3",
+          "name": "Reading",
+          "learning_outcomes": [
+            {
+              "code": "2.1.3.LO.1",
+              "description": "Use the knowledge of the features of intensive and extensive reading to read text.",
+              "context": "Communication: Communicate verbally in a Ghanaian Language. Collaboration: Ability to facilitate collaborative and participatory problem solving. GESI: Learners having experienced a teaching method that ensures gender equality and social inclusion, where they work with each other in an inclusive way; cross-sharing knowledge and understanding among groups and individuals lead them to: • Appreciate their uniqueness in relation to others • Respect individuals of different backgrounds • Embrace diversity and practise inclusion • Appreciate the influence of first language (mother tongue) on one’s ability to learn and speak other languages • Sensitive to the inter-relatedness of the various aspects of life • Value and promote patriotism and justice in society SEL: Having learned through a method that ensures gender equality and inclusivity, learners will be able to: • Communicate clearly • Listen actively • Resist inappropriate social pressure • Negotiate conflict constructively • Seek and offer help when needed This will help maintain healthy and rewarding relationships with diverse individuals in the Ghanaian Language class and beyond National Core Values: Responsibility, sense of belongingness, diligence, discipline and patriotism, respect individuals’ different beliefs, religion, language and cultures. Have a sense of national identity",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking and Problem-Solving",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, communicative Ghanaian Language instruction combining Problem-Based Learning, Group Work / Collaborative Learning, Talk for Learning (Initiating Talk for Learning, Building on What Others Say), Diamond Nine, pair work, role-play/dramatisation, modelling, and Universal Design for Learning (UDL) support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking and Problem-Solving",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Socio-Emotional Learning (SEL), respect for diverse linguistic and cultural backgrounds, support for learners with speech or learning difficulties, and shared Ghanaian national core values across all activities."
+          },
+          "teaching_resources": [
+            "Printed texts",
+            "Markers",
+            "Cardboards",
+            "any other resource appropriate for teaching the indicator",
+            "mobile phones",
+            "computers",
+            "laptops"
+          ],
+          "content_standards": [
+            {
+              "code": "2.1.3.CS.1",
+              "description": "Exhibit knowledge and understanding of intensive and extensive reading of text in a Ghanaian Language",
+              "indicators": [
+                {
+                  "code": "2.1.3.LI.1",
+                  "description": "Discuss the features of intensive reading (skimming, scanning, etc.).",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Group Work / Collaborative Learning",
+                    "Talk for Learning",
+                    "Whole-Class Discussion / Activity",
+                    "Individual Work",
+                    "Modelling"
+                  ],
+                  "exemplars": [
+                    "Talking for learning approaches — Whole class discussion: • Discuss intensive reading focusing on the features. • Model intensive reading.",
+                    "Mixed ability group: • Read a text selected from these themes, cultural values (integrity, trustworthy, honesty, dignity, etc.), GESI, STEM, Technology, medicine, energy conservation, etc. • Discuss the text read and share views with others.",
+                    "Individual activity: • Apply the knowledge of intensive reading to read a text."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "78",
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.1.3.AS.1"
+                  }
+                },
+                {
+                  "code": "2.1.3.LI.2",
+                  "description": "Examine the features of extensive reading (fluency, text structure, monitoring, inference, evaluating, etc.).",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Group Work / Collaborative Learning",
+                    "Talk for Learning",
+                    "Whole-Class Discussion / Activity",
+                    "Individual Work",
+                    "Modelling"
+                  ],
+                  "exemplars": [
+                    "Talking for learning approaches — Whole class discussion: • Discuss extensive reading focusing on the features. • Model extensive reading.",
+                    "Mixed ability group: • Read a text selected from these themes, cultural values (e.g., integrity, honesty, truthfulness, obedience, courage, etc.), GESI, STEM, Technology, medicine, etc. • Discuss the text read and share views with the others.",
+                    "Individual activity: Apply the knowledge of the features of extensive reading to read a text."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "78",
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.1.3.AS.2"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "2.2",
+      "name": "Language and Usage",
+      "sub_strands": [
+        {
+          "code": "2.2.1",
+          "name": "Lexis and Structure",
+          "learning_outcomes": [
+            {
+              "code": "2.2.1.LO.1",
+              "description": "Use the knowledge of affixes, conjunctions, phrases and clauses to construct meaningful sentences.",
+              "context": "Communication: Communicate verbally in a Ghanaian Language. Communicate effectively, verbally, non-verbally and through writing. Collaboration: Learn from others; to understand and respect the needs, perspectives and actions of others (empathy). GESI: Learners having experienced a teaching method that ensures gender equality and social inclusion, where they work with each other in an inclusive way; cross-sharing knowledge and understanding among groups and individuals lead them to: • Appreciate their uniqueness in relation to others • Respect individuals of different backgrounds • Embrace diversity and practise inclusion • Appreciate the influence of first language (mother tongue) on one’s ability to learn and speak other languages • Sensitive to the inter-relatedness of the various aspects of life • Value and promote patriotism and justice in society SEL: Having learned through a method that ensures gender equality and inclusivity, learners will be able to: • Develop their own strategies to complete a task • Learn a new concept • Reflect on positive and negative choices in relationships and consequences of each choice These will help learners become aware of real-world problems and issues and know when to apply what they have learned in the Ghanaian Language class and beyond. National Core Values: Responsibility, sense of belongingness, diligence, discipline and patriotism, respect individuals’ different beliefs, religion, language and cultures. Have a sense of national identity This is a topic taught in English Language class and must be mentioned to the learners.",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, communicative Ghanaian Language instruction combining Problem-Based Learning, Group Work / Collaborative Learning, Talk for Learning (Initiating Talk for Learning, Building on What Others Say), Diamond Nine, pair work, role-play/dramatisation, modelling, and Universal Design for Learning (UDL) support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Socio-Emotional Learning (SEL), respect for diverse linguistic and cultural backgrounds, support for learners with speech or learning difficulties, and shared Ghanaian national core values across all activities."
+          },
+          "teaching_resources": [
+            "Cardboards",
+            "mobile phones",
+            "computers",
+            "word cards",
+            "sentence cards",
+            "posters",
+            "microphones",
+            "amplifiers",
+            "speakers",
+            "any other resource that can aid understanding"
+          ],
+          "content_standards": [
+            {
+              "code": "2.2.1.CS.1",
+              "description": "Demonstrate knowledge in the appropriate use of affixes, conjunctions, phrases and clauses.",
+              "indicators": [
+                {
+                  "code": "2.2.1.LI.1",
+                  "description": "Construct sentences with the types of conjunctions in a Ghanaian Language.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Problem-Based Learning",
+                    "Whole-Class Discussion / Activity",
+                    "Individual Work"
+                  ],
+                  "exemplars": [
+                    "Problem-Based learning — Whole class: • Revise affixes. • Discuss conjunctions focusing on the types and give examples.",
+                    "Individual work: Use the conjunctions given to form meaningful sentences.",
+                    "Whole class activity: • Read the sentences aloud to the class."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "81",
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.2.1.AS.1"
+                  }
+                },
+                {
+                  "code": "2.2.1.L1.2",
+                  "description": "Explore the use of affixes in a Ghanaian Language",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Problem-Based Learning",
+                    "Group Work / Collaborative Learning",
+                    "Whole-Class Discussion / Activity"
+                  ],
+                  "exemplars": [
+                    "Problem-Based learning: Whole class activity: Discuss affixes (meaning and types).",
+                    "Group work/collaborative learning — Mixed ability: • Give examples of affixes. • Use the affixes to form new words.",
+                    "Whole class: Make a presentation for discussion."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "81",
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.2.1.AS.2"
+                  }
+                },
+                {
+                  "code": "2.2.1.L1.3",
+                  "description": "Use the types of phrases to construct sentences in a Ghanaian Language.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Problem-Based Learning",
+                    "Group Work / Collaborative Learning",
+                    "Diamond Nine",
+                    "Whole-Class Discussion / Activity"
+                  ],
+                  "exemplars": [
+                    "Problem-Based learning: • Revise conjunctions. • Discuss phrases focusing on the types (e.g., noun phrase, verb phrase, etc.).",
+                    "Diamond Nine: Mixed ability group: Use the types of phrases to form nine sentences.",
+                    "Whole class activity: Read the sentences aloud."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "81-82",
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.2.1.AS.3"
+                  }
+                },
+                {
+                  "code": "2.2.1.L1.4",
+                  "description": "Describe and classify the types of clauses.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Problem-Based Learning",
+                    "Group Work / Collaborative Learning",
+                    "Whole-Class Discussion / Activity"
+                  ],
+                  "exemplars": [
+                    "Problem -Based -learning — Whole class activity: • Revise phrases. • Discuss clauses focusing on the types (e.g., main, subordinating clauses).",
+                    "Group work/collaborative learning — Mixed ability group: • Search for types of clauses from books or online sources • Use the types of clauses to form sentences.",
+                    "Whole class activity: Classify the clauses used under the types.",
+                    "Whole class activity: Make a presentation for discussion."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "82",
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.2.1.AS.4"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "2.2.2",
+          "name": "Rules of Writing a Ghanaian Language",
+          "learning_outcomes": [
+            {
+              "code": "2.2.2.LO.1",
+              "description": "Apply the knowledge of word formation, punctuation and the use of diacritics in sentence construction.",
+              "context": "Communication: • Use language for academic purposes. • Communicate effectively and meaningfully in a Ghanaian Language. Collaboration: Learn from others; to understand and respect the needs, perspectives and actions of others (empathy). Critical thinking: Ability to recognise and understand relationship. Learning for life: Demonstrate mastery of skills in literacy. GESI: Learners having experienced a teaching method that ensures gender equality and social inclusion, where they work with each other in an inclusive way; cross-sharing knowledge and understanding among groups and individuals lead them to: • Appreciate their uniqueness in relation to others • Respect individuals of different backgrounds • Embrace diversity and practise inclusion • Appreciate the influence of first language (mother tongue) on one’s ability to learn and speak other languages • Sensitive to the inter-relatedness of the various aspects of life • Value and promote patriotism and justice in society SEL: Having learned through a method that ensures gender equality and inclusivity, learners will be able to: • Develop their own strategies to complete a task • Learn a new concept • Reflect on positive and negative choices in relationships and consequences of each choice These will help learners become aware of real-world problems and issues and know when to apply what they have learned in the Ghanaian Language class and beyond National Core Values: Responsibility, sense of belongingness, diligence, discipline and patriotism, respect individuals’ different beliefs, religion, language and cultures. Have a sense of national identity This might be a topic taught in English Language classroom and must be mentioned to the learners.",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking and Problem-Solving",
+                "Personal Development and Leadership",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, communicative Ghanaian Language instruction combining Problem-Based Learning, Group Work / Collaborative Learning, Talk for Learning (Initiating Talk for Learning, Building on What Others Say), Diamond Nine, pair work, role-play/dramatisation, modelling, and Universal Design for Learning (UDL) support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking and Problem-Solving",
+              "Personal Development and Leadership",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Socio-Emotional Learning (SEL), respect for diverse linguistic and cultural backgrounds, support for learners with speech or learning difficulties, and shared Ghanaian national core values across all activities."
+          },
+          "teaching_resources": [
+            "Cardboards",
+            "word cards",
+            "sentence cards",
+            "markers",
+            "mobile phones",
+            "computers",
+            "any other resource that can aid understanding"
+          ],
+          "content_standards": [
+            {
+              "code": "2.2.2.CS.1",
+              "description": "Demonstrate knowledge and understanding of the word formation processes and correct usage of punctuations and diacritics.",
+              "indicators": [
+                {
+                  "code": "2.2.2.LI.1",
+                  "description": "Discuss the word formation processes in a Ghanaian Language (compounding, clipping, borrowing, affixation).",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving",
+                    "Personal Development and Leadership",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Problem-Based Learning",
+                    "Group Work / Collaborative Learning",
+                    "Talk for Learning",
+                    "Whole-Class Discussion / Activity"
+                  ],
+                  "exemplars": [
+                    "Problem-Based learning — Whole class activity: • Revise syllables. • Discuss the word formation processes in the respective Ghanaian Languages. (Compounding, clipping borrowing, affixation).",
+                    "Group work/collaborative learning — Mixed ability group: • Select words from a passage and classify them under the types of word formation processes. (The text selected should be based on these themes, cultural values (e.g., faithfulness, truthfulness, respect, tolerance, hard work, etc.), GESI, Energy efficiency, etc.) • Use the words to form sentences.",
+                    "Talk for learning approaches: Whole class activity: Make a presentation for discussion."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "85",
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.2.2.AS.1"
+                  }
+                },
+                {
+                  "code": "2.2.2.LI.2",
+                  "description": "Discuss punctuation (e.g. full stop, comma, colon, semi-colon, etc.) and diacritics and use them appropriately in sentences.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving",
+                    "Personal Development and Leadership",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Problem-Based Learning",
+                    "Group Work / Collaborative Learning",
+                    "Talk for Learning",
+                    "Whole-Class Discussion / Activity"
+                  ],
+                  "exemplars": [
+                    "Problem-based -learning — Whole class activity: • Discuss punctuation marks. • Discuss diacritics focusing on their usage (where applicable). • Punctuate given sentences.",
+                    "Group work/collaborative learning: Mixed ability group: Punctuate a given text correctly.",
+                    "Talk for learning approaches: Whole class activity: Make a presentation for discussion."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "85-86",
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding"
+                    ],
+                    "tasks": [],
+                    "code": "2.2.2.AS.2"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "2.2.3",
+          "name": "Text Composition",
+          "learning_outcomes": [
+            {
+              "code": "2.2.3.LO.1",
+              "description": "Write well composed argumentative essays, speeches and articles.",
+              "context": "Communication: Communicate effectively and meaningfully in a Ghanaian Language. Collaboration: Learn from others; to understand and respect their needs, perspectives and actions (empathy). Learning for life: Independent thinkers and doers who show initiative and take action. GESI: Learners having experienced a teaching method that ensures gender equality and social inclusion, where they work with each other in an inclusive way; cross-sharing knowledge and understanding among groups and individuals lead them to: • Appreciate their uniqueness in relation to others • Respect individuals of different backgrounds • Embrace diversity and practise inclusion • Appreciate the influence of first language (mother tongue) on one’s ability to learn and speak other languages • Sensitive to the inter-relatedness of the various aspects of life • Value and promote patriotism and justice in society SEL: Having learned through a method that ensures gender equality and inclusivity, learners will be able to: • Practise identifying how others may feel • Use active listening skills such as body positioning, and reflective responses • Listen to their peer’s opinion and express their disagreement in constructive ways • Demonstrate respect for diversity among themselves and find ways to share their cultural backgrounds and experiences. These will help learners become aware of real-world problems and issues and know when to apply what they have learned in the Ghanaian Language class and beyond National Core Values: Responsibility, sense of belongingness, diligence, discipline and patriotism, respect individuals’ different beliefs, religion, language and cultures. Have a sense of national identity This content would be taught in the English Language and so it must be made known to learners for easy transfer of knowledge.",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Personal Development and Leadership",
+                "GESI",
+                "SEL"
+              ]
+            },
+            {
+              "code": "2.2.3.LO.2",
+              "description": "Write well composed informal and formal letters.",
+              "context": "Communication: Communicate effectively and meaningfully in a Ghanaian Language. Collaboration: Learn from others; to understand and respect their needs, perspectives and actions (empathy). Learning for life: Independent thinkers and doers who show initiative and take action. GESI: Learners having experienced a teaching method that ensures gender equality and social inclusion, where they work with each other in an inclusive way; cross-sharing knowledge and understanding among groups and individuals lead them to: • Appreciate their uniqueness in relation to others • Respect individuals of different backgrounds • Embrace diversity and practise inclusion • Appreciate the influence of first language (mother tongue) on one’s ability to learn and speak other languages • Sensitive to the inter-relatedness of the various aspects of life • Value and promote patriotism and justice in society SEL: Having learned through a method that ensures gender equality and inclusivity, learners will be able to: • Practise identifying how others may feel • Use active listening skills such as body positioning, and reflective responses • Listen to their peer’s opinion and express their disagreement in constructive ways • Demonstrate respect for diversity among themselves and find ways to share their cultural backgrounds and experiences. These will help learners become aware of real-world problems and issues and know when to apply what they have learned in the Ghanaian Language class and beyond National Core Values: Responsibility, sense of belongingness, diligence, discipline and patriotism, respect individuals’ different beliefs, religion, language and cultures. Have a sense of national identity. This content would be taught in the English Language and so it must be made known to learners for easy transfer of knowledge.",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Personal Development and Leadership",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, communicative Ghanaian Language instruction combining Problem-Based Learning, Group Work / Collaborative Learning, Talk for Learning (Initiating Talk for Learning, Building on What Others Say), Diamond Nine, pair work, role-play/dramatisation, modelling, and Universal Design for Learning (UDL) support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Personal Development and Leadership",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Socio-Emotional Learning (SEL), respect for diverse linguistic and cultural backgrounds, support for learners with speech or learning difficulties, and shared Ghanaian national core values across all activities."
+          },
+          "teaching_resources": [
+            "Cardboards",
+            "Markers",
+            "word cards",
+            "sentence cards",
+            "any other resource that can aid understanding",
+            "laptop",
+            "computer",
+            "mobile phone"
+          ],
+          "content_standards": [
+            {
+              "code": "2.2.3.CS.1",
+              "description": "Demonstrate knowledge and understanding of writing argumentative essays, speech and articles.",
+              "indicators": [
+                {
+                  "code": "2.2.3.LI.1",
+                  "description": "Compose argumentative essays",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Problem-Based Learning",
+                    "Group Work / Collaborative Learning",
+                    "Whole-Class Discussion / Activity"
+                  ],
+                  "exemplars": [
+                    "Problem-Based learning — Whole class discussion: • Discuss essay writing taking into consideration the types. • Discuss argumentative essay focusing on the features (e.g., stance-taking, accuracy, logical presentation, etc.).",
+                    "Group work/collaborative learning: Write a three-paragraph argumentative essay on a given topic.",
+                    "Whole class activity: Each group makes a presentation for discussion."
+                  ],
+                  "nb_alerts": [
+                    "The topic selected could be based on cultural values (e.g., humility, patriotism, loyalty, etc.), STEM, GESI, energy efficiency, environment, etc."
+                  ],
+                  "projects": [],
+                  "source_page": "91",
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.2.3.AS.1"
+                  }
+                },
+                {
+                  "code": "2.2.3.LI.2",
+                  "description": "Compose the text types (Speech and articles)",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Problem-Based Learning",
+                    "Group Work / Collaborative Learning",
+                    "Whole-Class Discussion / Activity"
+                  ],
+                  "exemplars": [
+                    "Problem-Based learning — Whole class discussion: • Discuss essay writing taking into consideration the types. • Discuss speech and article writing focusing on the features (e.g., structure, language use, use of rhetorical devices, etc.).",
+                    "Group work/collaborative learning: • Write a three-paragraph speech and articles on a given topic.",
+                    "Whole class activity: Each group makes a presentation for discussion."
+                  ],
+                  "nb_alerts": [
+                    "The topic selected could be based on cultural values (e.g., humility, patriotism, loyalty, etc.), STEM, GESI, energy efficiency, environment, etc."
+                  ],
+                  "projects": [],
+                  "source_page": "91",
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.2.3.AS.2"
+                  }
+                }
+              ]
+            },
+            {
+              "code": "2.2.3.CS.2",
+              "description": "Demonstrate knowledge and understanding of writing letters.",
+              "indicators": [
+                {
+                  "code": "2.2.3.LI.1",
+                  "description": "Compose informal letters",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Problem-Based Learning",
+                    "Group Work / Collaborative Learning",
+                    "Whole-Class Discussion / Activity"
+                  ],
+                  "exemplars": [
+                    "Problem-Based learning — Whole class activity: • Revise essay writing taking into consideration the types. • Discuss letter writing focusing on the features of informal letter writing (e.g., address, date, salutation, etc.).",
+                    "Group work/collaborative learning — Mixed ability: • Write a four-paragraph informal letter on a given topic. • Search for samples of informal letters online and discuss them",
+                    "Whole class activity: Make presentations for discussion."
+                  ],
+                  "nb_alerts": [
+                    "The topic selected could be based on cultural values (obedience, hard work, truthfulness, etc.), STEM, GESI, energy efficiency, environment, etc."
+                  ],
+                  "projects": [],
+                  "source_page": "92",
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.2.3.AS.1"
+                  }
+                },
+                {
+                  "code": "2.2.3.LI.2",
+                  "description": "Compose formal letters",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Problem-Based Learning",
+                    "Group Work / Collaborative Learning",
+                    "Whole-Class Discussion / Activity"
+                  ],
+                  "exemplars": [
+                    "Problem-Based learning — Whole class activity: • Revise informal letter writing. • Discuss letter writing focusing on the features of formal letter (e.g., sender's address, recipient address, date, salutation, etc.).",
+                    "Group work/collaborative learning: Mixed ability: Write a four-paragraph formal letter on a given topic.",
+                    "Whole class activity: Make presentations for discussion."
+                  ],
+                  "nb_alerts": [
+                    "The topic selected could be based on cultural Values (honesty, respect for the elderly, patriotism, hard work, etc.), STEM, GESI, energy efficiency, environment, etc."
+                  ],
+                  "projects": [],
+                  "source_page": "92-93",
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.2.3.AS.2"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "2.2.4",
+          "name": "Interpretation and Translation",
+          "learning_outcomes": [
+            {
+              "code": "2.2.4.LO.1",
+              "description": "Use the main ideas from texts to translate texts from source language to target language.",
+              "context": "Communication: Communicate effectively and meaningfully in a Ghanaian Language. Collaboration: Learn from others; to understand and respect the needs, perspectives and actions of others (empathy). Critical thinking: Take a position in the sustainability discourse. GESI: Learners having experienced a teaching method that ensures gender equality and social inclusion, where they work with each other in an inclusive way; cross-sharing knowledge and understanding among groups and individuals lead them to: • Appreciate their uniqueness in relation to others • Respect individuals of different backgrounds • Embrace diversity and practise inclusion • Appreciate the influence of first language (mother tongue) on one’s ability to learn and speak other languages • Sensitive to the inter-relatedness of the various aspects of life • Value and promote patriotism and justice in society SEL: Having learned through a method that ensures gender equality and inclusivity, learners will be able to: • Practise identifying how others may feel as they discuss key ideas from discourse • Use active listening skills such as body positioning, and reflective responses • Listen to their peer’s opinion and express their disagreement in constructive ways • Demonstrate respect for diversity among themselves and find ways to share their cultural backgrounds and experiences. These will help learners become aware of real-world problems and issues and know when to apply what they have learned in the Ghanaian Language class and beyond National Core Values: Responsibility, sense of belongingness, diligence, discipline and patriotism, respect individuals’ different beliefs, religion, language and cultures. Have a sense of national identity",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking and Problem-Solving",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, communicative Ghanaian Language instruction combining Problem-Based Learning, Group Work / Collaborative Learning, Talk for Learning (Initiating Talk for Learning, Building on What Others Say), Diamond Nine, pair work, role-play/dramatisation, modelling, and Universal Design for Learning (UDL) support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking and Problem-Solving",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Socio-Emotional Learning (SEL), respect for diverse linguistic and cultural backgrounds, support for learners with speech or learning difficulties, and shared Ghanaian national core values across all activities."
+          },
+          "teaching_resources": [
+            "Printed texts",
+            "Cardboards",
+            "Markers",
+            "Computer",
+            "Dictionary",
+            "wordlist"
+          ],
+          "content_standards": [
+            {
+              "code": "2.2.4.CS.1",
+              "description": "Demonstrate knowledge and understanding of translating texts from a source to a target language.",
+              "indicators": [
+                {
+                  "code": "2.2.4.LI.1",
+                  "description": "Apply translation types to translate texts from a source to a target language (word-for-word, meaning based, unduly free, etc.).",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Problem-Based Learning",
+                    "Group Work / Collaborative Learning",
+                    "Whole-Class Discussion / Activity"
+                  ],
+                  "exemplars": [
+                    "Problem-Based learning — Whole class activity: • Revise the rules of interpretation. • Discuss translation focusing on the types (word-for-word, meaning based, unduly free, etc.). • Discuss the features of translation (speak both languages, use of correct registers, etc.).",
+                    "Group work/collaborative learning — Mixed ability group: • Read a text of about 200 words and translate it from the source to a target language. • Make a presentation on your work for discussion."
+                  ],
+                  "nb_alerts": [
+                    "The text should be drawn from cultural values (honesty, hard work, patriotism, truthfulness, etc.), STEM, GESI, Environment, Energy efficiency, etc."
+                  ],
+                  "projects": [],
+                  "source_page": "96",
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.2.4.AS.1"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "2.3",
+      "name": "Cultural Practices and Traditional Governance",
+      "sub_strands": [
+        {
+          "code": "2.3.1",
+          "name": "Cultural Practices",
+          "learning_outcomes": [
+            {
+              "code": "2.3.1.LO.1",
+              "description": "Compare and contrast the values and significance of marriage rites among the cultures in Ghana and discuss the modern trends affecting marriage rites.",
+              "context": "Communication: Communicate verbally in a Ghanaian Language. Collaboration: Learn from others; to understand and respect the needs, perspectives and actions of others (empathy). Critical thinking: Ability to question norms, practices and opinions; to reflect on one's own values, perceptions and actions. Global citizenship: Appreciate and respect the Ghanaian identity, culture and heritage. GESI: Learners having experienced a teaching method that ensures gender equality and social inclusion, where they work with each other in an inclusive way; cross-sharing knowledge and understanding among groups and individuals lead them to: • Appreciate their uniqueness in relation to others • Respect individuals of different backgrounds • Embrace diversity and practise inclusion • Examine and dispel misconceptions and gender stereotypes as they pertain to cultural practices and traditional governance • Sensitive to the inter-relatedness of the various aspects of life • Value and promote patriotism and justice in society SEL: Having learned through a method that ensures gender equality and inclusivity, learners will be able to: • Learn a new concept • Reflect on positive and negative choices in relationships and consequences of each choice • Understand the perspective of others to empathise with them These will help learners become aware of real-world problems and issues and know when to apply what they have learned in the Ghanaian Language class and beyond. National Core Values: Responsibility, sense of belongingness, diligence, discipline and patriotism, respect cultural values and different beliefs, religion, language and cultures. Have a sense of national identity. This content would be taught in the Social Studies and RME classes and so it must be made known to learners for easy transfer of knowledge.",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking and Problem-Solving",
+                "Cultural Identity and Global Citizenship",
+                "GESI",
+                "SEL"
+              ]
+            },
+            {
+              "code": "2.3.1.LO.2",
+              "description": "Analyse the significance of the clan system of the respective cultures and compare with those of other cultures.",
+              "context": "Communication: Communicate verbally in a Ghanaian Language. Collaboration: Learn from others; to understand and respect their needs, perspectives and actions (empathy). Critical thinking: Question norms, practices and opinions; to reflect on one's own values, perceptions and actions. Glocal citizenship: Appreciate and respect the Ghanaian identity, culture and heritage. GESI: Working with each other in an inclusive way, cross-sharing of knowledge, respecting the linguistic and cultural backgrounds of others and understanding between/among groups and individuals for instance leads to: • Respect individuals of different beliefs, religions, and cultures • Being aware of personal biases and stereotypes • Examine and dispel misconceptions and gender stereotypes as they pertain to cultural practices and traditional governance • Involve all learners to develop individual capabilities and skills. • Ensuring mixed-ability groupings will allow learners interact and appreciate each other’s strengths and weaknesses. SEL: Having learned through a method that ensures gender equality and inclusivity, learners will be able to: • Learn a new concept • Reflect on positive and negative choices in relationships and consequences of each choice • Understand the perspective of others to empathise with them These will help learners become aware of real-world problems and issues and know when to apply what they have learned in the Ghanaian Language class and beyond National Core Values: Responsibility, sense of belongingness, diligence, discipline and patriotism, respect individuals’ different beliefs, religion, language and cultures. Have a sense of national identity",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking and Problem-Solving",
+                "Cultural Identity and Global Citizenship",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, communicative Ghanaian Language instruction combining Problem-Based Learning, Group Work / Collaborative Learning, Talk for Learning (Initiating Talk for Learning, Building on What Others Say), Diamond Nine, pair work, role-play/dramatisation, modelling, and Universal Design for Learning (UDL) support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking and Problem-Solving",
+              "Cultural Identity and Global Citizenship",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Socio-Emotional Learning (SEL), respect for diverse linguistic and cultural backgrounds, support for learners with speech or learning difficulties, and shared Ghanaian national core values across all activities."
+          },
+          "teaching_resources": [
+            "recorded audio-visual on traditional marriage rites",
+            "markers",
+            "cardboards",
+            "pictures",
+            "illustrations",
+            "computers",
+            "Recorded Audio-Visual On Clans",
+            "Realia",
+            "Laptop",
+            "Mobile Phones"
+          ],
+          "content_standards": [
+            {
+              "code": "2.3.1.CS.1",
+              "description": "Understanding of marriage in the respective Ghanaian cultures and compare each to other cultures in Ghana.",
+              "indicators": [
+                {
+                  "code": "2.3.1.LI.1",
+                  "description": "Discuss the processes involved in performing marriage rites and its significance in the culture.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving",
+                    "Cultural Identity and Global Citizenship",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Problem-Based Learning",
+                    "Group Work / Collaborative Learning",
+                    "Whole-Class Discussion / Activity"
+                  ],
+                  "exemplars": [
+                    "Problem-based-learning — Whole class discussion: • Discuss marriage focusing on the types (kinship marriage, widowhood marriage, elopement, etc.). • Discuss the traditional marriage processes and the items used. • Discuss the significance of the processes and the items used in the marriage rite.",
+                    "Group work/collaborative learning: Mixed ability: Watch a video on traditional marriage rites being performed. Discuss the content of the video.",
+                    "Whole class discussion: Make a presentation on the performance of traditional marriage for discussion."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "100",
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.3.1.AS.1"
+                  }
+                },
+                {
+                  "code": "2.3.1.LI.2",
+                  "description": "Compare the marriage rites of the respective Ghanaian cultures to other cultures in Ghana.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving",
+                    "Cultural Identity and Global Citizenship",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Problem-Based Learning",
+                    "Group Work / Collaborative Learning",
+                    "Whole-Class Discussion / Activity"
+                  ],
+                  "exemplars": [
+                    "Problem based learning — Whole class discussion: • Revise marriage. • Discuss traditional marriage rites of the cultures in Ghana focusing on the types and items used. • State the significance of the traditional marriage in other cultures.",
+                    "Group work/Collaborative learning: Mixed ability: Compare and contrast the traditional marriage rites among different cultures in Ghana.",
+                    "Whole class discussion: Make a presentation on traditional marriage rites for discussion."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "100",
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.3.1.AS.2"
+                  }
+                },
+                {
+                  "code": "2.3.1.LI.3",
+                  "description": "Discuss modern trends affecting traditional marriage rites.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving",
+                    "Cultural Identity and Global Citizenship",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Problem-Based Learning",
+                    "Group Work / Collaborative Learning",
+                    "Whole-Class Discussion / Activity",
+                    "Role-Play / Dramatisation"
+                  ],
+                  "exemplars": [
+                    "Problem-Based learning: Whole class discussion: Revise marriage among the cultures in Ghana.",
+                    "Group work/collaborative learning — Mixed ability: • Discuss modern trends affecting the traditional marriage rites (e.g., migration, education, religion, etc.). • Make a presentation on modern trends that militate against traditional marriage rites for discussion.",
+                    "Whole class activity: Role play the traditional marriage rites."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "100-101",
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.3.1.AS.3"
+                  }
+                }
+              ]
+            },
+            {
+              "code": "2.3.1.CS.2",
+              "description": "Demonstrate an understanding of clan systems of the respective cultures and compare them to those of other cultures in Ghana.",
+              "indicators": [
+                {
+                  "code": "2.3.1.LI.1",
+                  "description": "Explain the clan system and its significance.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving",
+                    "Cultural Identity and Global Citizenship",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Problem-Based Learning",
+                    "Group Work / Collaborative Learning",
+                    "Whole-Class Discussion / Activity"
+                  ],
+                  "exemplars": [
+                    "Problem-Based learning — Whole class discussion: • Revise marriage rites. • Discuss the concept of the clan system. • Discuss the significance of the clan system.",
+                    "Group work/collaborative learning — Mixed ability group: • Discuss the clans in their communities. • Discuss the totems, symbols and taboos of the clans in their communities.",
+                    "Whole class activity: Make presentations for discussion."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "102",
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.3.1.AS.1"
+                  }
+                },
+                {
+                  "code": "2.3.1.LI.2",
+                  "description": "Compare the clan systems of the respective cultures to those of other cultures in Ghana.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving",
+                    "Cultural Identity and Global Citizenship",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Problem-Based Learning",
+                    "Group Work / Collaborative Learning",
+                    "Whole-Class Discussion / Activity"
+                  ],
+                  "exemplars": [
+                    "Problem based learning — Whole class discussion: • Revise the clan system. • Discuss the clan system of other cultures in Ghana.",
+                    "Group work/Collaborative learning: Mixed ability: Compare and contrast the clan system of their culture to other cultures in Ghana.",
+                    "Whole class discussion: Make a presentation for discussion."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "102",
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.3.1.AS.2"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "2.3.2",
+          "name": "Traditional Governance",
+          "learning_outcomes": [
+            {
+              "code": "2.3.2.LO.1",
+              "description": "Analyse the traditional dispute resolution processes and compare it with the contemporary judiciary system.",
+              "context": "Communication: Communicate effectively and meaningfully in a Ghanaian Language. Collaboration: Learn from others; to understand and respect the needs, perspectives, and actions of others (empathy). Critical thinking: Question norms, practices and opinions; to reflect on one's own values, perceptions and actions. Global citizenship: Appreciate and respect the Ghanaian identity, culture and heritage. GESI: Learners having experienced a teaching method that ensures gender equality and social inclusion, where they work with each other in an inclusive way; cross-sharing knowledge and understanding among groups and individuals lead them to: • Appreciate their uniqueness in relation to others • Respect individuals of different backgrounds • Embrace diversity and practise inclusion • Examine and dispel misconceptions and gender stereotypes as they pertain to cultural practices and traditional governance • Sensitive to the inter-relatedness of the various aspects of life • Value and promote patriotism and justice in society SEL: Having learned through a method that ensures gender equality and inclusivity, learners will be able to: • Make constructive and respectful choices about personal behaviour and social interactions based on ethical standards and social norms • Recognise the commonalities and differences that exist among them These will help learners become aware of real-world problems and issues and know when to apply what they have learned in the Ghanaian Language class and beyond National Core Values: Responsibility, sense of belongingness, diligence, discipline and patriotism, respect individuals’ different beliefs, religion, language and cultures. Have a sense of national identity This content would be taught in the Social Studies and RME classes and so it must be made known to learners for easy transfer of knowledge.",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking and Problem-Solving",
+                "Cultural Identity and Global Citizenship",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, communicative Ghanaian Language instruction combining Problem-Based Learning, Group Work / Collaborative Learning, Talk for Learning (Initiating Talk for Learning, Building on What Others Say), Diamond Nine, pair work, role-play/dramatisation, modelling, and Universal Design for Learning (UDL) support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking and Problem-Solving",
+              "Cultural Identity and Global Citizenship",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Socio-Emotional Learning (SEL), respect for diverse linguistic and cultural backgrounds, support for learners with speech or learning difficulties, and shared Ghanaian national core values across all activities."
+          },
+          "teaching_resources": [
+            "Markers",
+            "Pictures",
+            "recorded audio-visual of a traditional dispute resolution",
+            "cardboards",
+            "laptops",
+            "mobile phones",
+            "computer",
+            "Bible, Quran",
+            "Cross",
+            "illustrations"
+          ],
+          "content_standards": [
+            {
+              "code": "2.3.2.CS.1",
+              "description": "Demonstrate knowledge and understanding of the traditional judiciary system.",
+              "indicators": [
+                {
+                  "code": "2.3.2.LI.1",
+                  "description": "Explore the traditional governance structure.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving",
+                    "Cultural Identity and Global Citizenship",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Problem-Based Learning",
+                    "Group Work / Collaborative Learning",
+                    "Talk for Learning",
+                    "Building on What Others Say",
+                    "Whole-Class Discussion / Activity",
+                    "Role-Play / Dramatisation"
+                  ],
+                  "exemplars": [
+                    "Problem-Based learning — Whole class discussion: • Discuss the traditional governance structure (chief, sub chiefs, kingmakers, etc.). • Discuss the significance of each of the functionaries of the traditional governance structure.",
+                    "Building on what others say — Mixed ability: • Role play a traditional dispute resolution process. • Discuss the role play."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "106",
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.3.2.AS.1"
+                  }
+                },
+                {
+                  "code": "2.3.2.LI.2",
+                  "description": "Examine the contemporary judiciary system",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving",
+                    "Cultural Identity and Global Citizenship",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Problem-Based Learning",
+                    "Group Work / Collaborative Learning",
+                    "Talk for Learning",
+                    "Building on What Others Say",
+                    "Whole-Class Discussion / Activity",
+                    "Role-Play / Dramatisation"
+                  ],
+                  "exemplars": [
+                    "Problem-based-learning — Whole class discussion: • Discuss the contemporary judicial system. • Discuss the significance of each of the functionaries of the contemporary judicial system. • Discuss the processes involved in contemporary dispute resolution in Ghana.",
+                    "Building on what others say — Mixed ability group: • Role play a contemporary dispute resolution. • Discuss the role play."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "106",
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.3.2.AS.2"
+                  }
+                },
+                {
+                  "code": "2.3.2.LI.3",
+                  "description": "Compare and contrast the traditional dispute resolution processes to the contemporary dispute resolution system (judiciary system).",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving",
+                    "Cultural Identity and Global Citizenship",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Problem-Based Learning",
+                    "Group Work / Collaborative Learning",
+                    "Whole-Class Discussion / Activity"
+                  ],
+                  "exemplars": [
+                    "Problem -based-learning — Whole class discussion: • Discuss the contemporary judiciary system. • Discuss the traditional judicial system. • Discuss the importance of each of the functionaries of the traditional and contemporary judicial systems. • Discuss the processes involved in traditional and contemporary dispute resolution in Ghana.",
+                    "Group work/Collaborative learning — Mixed ability: • Compare and contrast the two systems. • Make presentations for discussion."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "106-107",
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.3.2.AS.3"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "2.4",
+      "name": "Literature of the Ghanaian Language",
+      "sub_strands": [
+        {
+          "code": "2.4.1",
+          "name": "Oral Literature",
+          "learning_outcomes": [
+            {
+              "code": "2.4.1.LO.1",
+              "description": "Use knowledge of the structures of riddles and puzzles to compose riddles and puzzles.",
+              "context": "Integrated problem-solving competency: The ability to apply different problem-solving frameworks to complex problems. Develop viable, inclusive and equitable solution options that promote sustainable development. Critical thinking: Ability to question practices and opinions to reflect on one's own values, perceptions and actions. Global citizenship: Appreciate and respect the Ghanaian identity, culture and heritage. GESI: Learners having experienced a teaching method that ensures gender equality and social inclusion, where they work with each other in an inclusive way; cross-sharing knowledge and understanding among groups and individuals lead them to: • Appreciate their uniqueness in relation to others • Respect individuals of different backgrounds • Embrace diversity and practise inclusion • Examine and dispel misconceptions and gender stereotypes as they pertain to cultural practices and traditional governance • Sensitive to the inter-relatedness of the various aspects of life • Value and promote patriotism and justice in society SEL: Having learned through a method that ensures gender equality and inclusivity, learners will be able to: • Practice identifying how others may feel using active listening skills such as body positioning and reflective responses • Listen to their peer’s opinions and express disagreement in constructive ways These will help learners become aware of real-world problems and issues and know when to apply what they have learned in the Ghanaian Language class and beyond National Core Values: Responsibility, sense of belongingness, diligence, discipline and patriotism, respect individuals’ different beliefs, religion, language and cultures. Have a sense of national identity",
+              "core_competencies": [
+                "Critical Thinking and Problem-Solving",
+                "Cultural Identity and Global Citizenship",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, communicative Ghanaian Language instruction combining Problem-Based Learning, Group Work / Collaborative Learning, Talk for Learning (Initiating Talk for Learning, Building on What Others Say), Diamond Nine, pair work, role-play/dramatisation, modelling, and Universal Design for Learning (UDL) support.",
+            "core_competencies": [
+              "Critical Thinking and Problem-Solving",
+              "Cultural Identity and Global Citizenship",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Socio-Emotional Learning (SEL), respect for diverse linguistic and cultural backgrounds, support for learners with speech or learning difficulties, and shared Ghanaian national core values across all activities."
+          },
+          "teaching_resources": [
+            "Markers",
+            "Pictures",
+            "Recorded audio-visual of a puzzle time",
+            "Cardboards",
+            "Recorded audio-visual of a riddle-riddle time"
+          ],
+          "content_standards": [
+            {
+              "code": "2.4.1.CS.1",
+              "description": "Demonstrate knowledge and understanding of riddles and puzzles.",
+              "indicators": [
+                {
+                  "code": "2.4.1.LI.1",
+                  "description": "Analyse the structure and types of riddles",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Cultural Identity and Global Citizenship",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Problem-Based Learning",
+                    "Group Work / Collaborative Learning",
+                    "Pair Work",
+                    "Whole-Class Discussion / Activity",
+                    "Game-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Problem -based-learning — Whole class discussion: • Discuss the concept of riddle focusing on the structure and types. • Discuss the stages in riddling and give examples of riddles. • Discuss the significance of riddles.",
+                    "Group work/Collaborative learning: Pair work: Play a riddle game."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "110",
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.4.1.AS.1"
+                  }
+                },
+                {
+                  "code": "2.4.1.LI.2",
+                  "description": "Explore the structure of puzzles",
+                  "core_competencies": [
+                    "Critical Thinking and Problem-Solving",
+                    "Cultural Identity and Global Citizenship",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Problem-Based Learning",
+                    "Pair Work",
+                    "Whole-Class Discussion / Activity",
+                    "Game-Based Learning"
+                  ],
+                  "exemplars": [
+                    "Problem -based learning: Whole class discussion: Discuss the concept and structure of puzzles.",
+                    "Pair work: • Discuss the significance of puzzles. • Play a puzzle game."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "110",
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.4.1.AS.2"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "2.4.2",
+          "name": "Written Literature",
+          "learning_outcomes": [
+            {
+              "code": "2.4.2.LO.1",
+              "description": "Apply the knowledge of the elements of drama to produce a drama piece.",
+              "context": "Attribute: Be independent, having academic and communication skills such as: clarity of expression (written and spoken), and the ability to support their argument. Collaboration: Learn from others; to understand and respect the needs, perspectives and actions of others (empathy). Critical thinking: Take a position in the sustainability discourse. Global citizenship: Appreciate and respect the Ghanaian identity, culture and heritage. GESI: Learners having experienced a teaching method that ensures gender equality and social inclusion, where they work with each other in an inclusive way; cross-sharing knowledge and understanding among groups and individuals lead them to: • Appreciate their uniqueness in relation to others • Respect individuals of different backgrounds • Embrace diversity and practise inclusion • Appreciate the influence of first language (mother tongue) on one’s ability to learn and speak other languages • Sensitive to the inter-relatedness of the various aspects of life • Value and promote patriotism and justice in society SEL: Having learned through a method that ensures gender equality and inclusivity, learners will be able to: • Practise communication skills such as verbalising the message, and listening to others • Recognise commonalities and cultural differences that exist among them These will help learners become aware of real-world problems and issues and know when to apply what they have learned in the Ghanaian Language class and beyond National Core Values: Responsibility, sense of belongingness, diligence, discipline and patriotism, respect individuals’ different beliefs, religion, language and cultures. Have a sense of national identity This content would be taught in Literature-in-English class and so it must be made known to learners for easy transfer of knowledge.",
+              "core_competencies": [
+                "Communication and Collaboration",
+                "Critical Thinking and Problem-Solving",
+                "Cultural Identity and Global Citizenship",
+                "Personal Development and Leadership",
+                "GESI",
+                "SEL"
+              ]
+            }
+          ],
+          "instructional_context": {
+            "approach": "Use learner-centred, communicative Ghanaian Language instruction combining Problem-Based Learning, Group Work / Collaborative Learning, Talk for Learning (Initiating Talk for Learning, Building on What Others Say), Diamond Nine, pair work, role-play/dramatisation, modelling, and Universal Design for Learning (UDL) support.",
+            "core_competencies": [
+              "Communication and Collaboration",
+              "Critical Thinking and Problem-Solving",
+              "Cultural Identity and Global Citizenship",
+              "Personal Development and Leadership",
+              "GESI",
+              "SEL"
+            ],
+            "inclusion_and_wellbeing": "Integrate Gender Equality and Social Inclusion (GESI), Socio-Emotional Learning (SEL), respect for diverse linguistic and cultural backgrounds, support for learners with speech or learning difficulties, and shared Ghanaian national core values across all activities."
+          },
+          "teaching_resources": [
+            "Markers",
+            "Pictures",
+            "Recorded audio-visual of a play",
+            "Recorded audio-visual of a drama",
+            "Set books"
+          ],
+          "content_standards": [
+            {
+              "code": "2.4.2.CS.1",
+              "description": "Demonstrate knowledge and understanding of drama",
+              "indicators": [
+                {
+                  "code": "2.4.2.LI.1",
+                  "description": "Explore the elements of drama",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving",
+                    "Cultural Identity and Global Citizenship",
+                    "Personal Development and Leadership",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Problem-Based Learning",
+                    "Group Work / Collaborative Learning",
+                    "Pair Work",
+                    "Whole-Class Discussion / Activity",
+                    "Role-Play / Dramatisation"
+                  ],
+                  "exemplars": [
+                    "Problem -based-learning — Whole class activity: • Explain drama and discuss the elements. • Discuss the importance of studying drama.",
+                    "Group work/Collaborative learning — Pair work: • Discuss a drama text. • Dramatize a piece based on cultural values (honesty, hard work, tolerance, faithfulness, loyalty, etc., GESI, energy efficiency, sanitation, galamsey, etc.)"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "113",
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.4.2.AS.1"
+                  }
+                },
+                {
+                  "code": "2.4.2.LI.2",
+                  "description": "Appreciate drama text",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Critical Thinking and Problem-Solving",
+                    "Cultural Identity and Global Citizenship",
+                    "Personal Development and Leadership",
+                    "GESI",
+                    "SEL"
+                  ],
+                  "subject_specific_practices": [
+                    "Group Work / Collaborative Learning",
+                    "Talk for Learning",
+                    "Initiating Talk for Learning",
+                    "Pair Work",
+                    "Whole-Class Discussion / Activity",
+                    "Modelling"
+                  ],
+                  "exemplars": [
+                    "Initiating talk for learning — Whole class: • Revise the elements of drama. • Model drama appreciation.",
+                    "Group work/collaborative learning — Pair work: • Read a drama text. • Apply the knowledge gained to appreciate a drama text."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "113",
+                  "assessment": {
+                    "depth_of_knowledge": [
+                      "Level 1 Recall",
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning",
+                      "Level 4 Extended critical thinking and reasoning"
+                    ],
+                    "primary_depth_of_knowledge": [
+                      "Level 2 Skills of conceptual understanding",
+                      "Level 3 Strategic reasoning"
+                    ],
+                    "tasks": [],
+                    "code": "2.4.2.AS.2"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

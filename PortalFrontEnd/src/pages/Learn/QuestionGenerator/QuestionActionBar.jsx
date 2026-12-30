@@ -23,6 +23,7 @@ export default function QuestionActionBar({
   questionFormat = 'multiple_choice',
   bloom = [],
   difficulty = 'core',
+  visualMode = 'auto',
   subject,
   level,
   wholeStrands,
@@ -53,6 +54,43 @@ export default function QuestionActionBar({
   } question${Number(quantity) === 1 ? '' : 's'} · ${
     DIFFICULTY_LABELS[difficulty] || 'Core'
   } · ${bloomSummary || 'Choose a thinking skill'}`;
+
+  const getStep1PrimaryLabel = () => {
+    if (selectionValid) return 'Continue to question options';
+    if (mode === 'upload') {
+      if (!subject) return 'Choose subject';
+      if (!level) return 'Choose class level';
+      return 'Upload study material';
+    }
+    if (mode === 'mock') {
+      if (selectedIndicators.length > 40) return 'Trim indicator selection';
+      if (!subject) return 'Choose subject';
+      if (!level) return 'Choose class level';
+      if (!wholeStrands.length) return 'Choose a strand';
+    }
+    return 'Select an indicator';
+  };
+
+  const getStep2PrimaryLabel = () => {
+    if (!quantityValid) return 'Set question count & skills';
+    const count = Number(quantity) || 1;
+    return `Review ${count} question${count === 1 ? '' : 's'}`;
+  };
+
+  const isDiagramSubject = ['science', 'integrated science', 'mathematics', 'maths', 'math', 'core mathematics']
+    .includes(String(subject || '').trim().toLowerCase());
+  const getStep3PrimaryLabel = () => {
+    const count = Number(quantity) || 1;
+    if (questionFormat === 'subjective') {
+      return `Generate ${count}-question paper`;
+    }
+    if (visualMode === 'more' && isDiagramSubject) {
+      return `Generate ${count} diagram question${count === 1 ? '' : 's'}`;
+    }
+    return `Generate ${count} question${count === 1 ? '' : 's'}`;
+  };
+
+  const primaryCtaLabel = step === 1 ? getStep1PrimaryLabel() : getStep2PrimaryLabel();
 
   return (
     <div className="mt-6 space-y-2.5 rounded-[var(--radius-xl)] border border-border-subtle bg-surface p-4 shadow-surface">
@@ -148,7 +186,7 @@ export default function QuestionActionBar({
           step < 3 ? (
             <Button
               variant="primary"
-              aria-label={`Continue to ${step === 1 ? 'question options' : 'review'}`}
+              aria-label={primaryCtaLabel}
               aria-describedby={
                 step === 1 && !selectionValid
                   ? 'question-selection-hint'
@@ -176,7 +214,7 @@ export default function QuestionActionBar({
                 moveTo(step + 1);
               }}
             >
-              <span>Continue</span>
+              <span>{primaryCtaLabel}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Button>
           ) : (
@@ -193,13 +231,7 @@ export default function QuestionActionBar({
                 </>
               ) : (
                 <>
-                  <span>
-                    {questionFormat === 'subjective'
-                      ? `Generate ${Number(quantity)}-question paper`
-                      : `Generate ${Number(quantity)} question${
-                          Number(quantity) === 1 ? '' : 's'
-                        }`}
-                  </span>
+                  <span>{getStep3PrimaryLabel()}</span>
                   <Sparkles className="h-4 w-4" aria-hidden="true" />
                 </>
               )}

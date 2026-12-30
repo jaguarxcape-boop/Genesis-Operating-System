@@ -55,7 +55,7 @@ from ..models import (
     GeneratedLessonPlan,
     PublicPlanGeneration,
 )
-from ..notes_stream_parser import StudyNotesStreamParser
+from ..notes_stream_parser import StudyNotesStreamParser, VALID_BLOCK_KINDS
 from ..pedagogy import (
     build_ghanaian_language_variant_directive,
     build_pedagogy_directive,
@@ -74,6 +74,187 @@ from .error_responses import validation_error_response
 from .guards import PlanGuardsMixin
 
 logger = logging.getLogger('portal')
+
+MAX_CONTINUE_BLOCKS = 30
+MAX_CONTINUE_TOTAL_CHARS = 60000
+_CONTINUE_TAIL_CHARS = 1200
+
+
+def _validate_continue_from(raw_continue_from) -> list[dict] | None:
+    """
+    Validate optional ``continue_from: {"blocks": [...]}`` resumption payload.
+    Returns normalized blocks list, or ``None`` when omitted or empty.
+    Raises ``ValueError`` with a user-safe detail message on invalid structure.
+    """
+    if raw_continue_from is None:
+        return None
+    if not isinstance(raw_continue_from, dict):
+        raise ValueError("'continue_from' must be an object containing a 'blocks' list.")
+    raw_blocks = raw_continue_from.get('blocks')
+    if not isinstance(raw_blocks, list):
+        raise ValueError("'continue_from.blocks' must be a list.")
+    if not raw_blocks:
+        return None
+    if len(raw_blocks) > MAX_CONTINUE_BLOCKS:
+        raise ValueError(f"'continue_from.blocks' cannot exceed {MAX_CONTINUE_BLOCKS} blocks.")
+
+    validated: list[dict] = []
+    total_chars = 0
+    for idx, item in enumerate(raw_blocks):
+        if not isinstance(item, dict):
+            raise ValueError(f"continue_from.blocks[{idx}] must be an object.")
+        kind = str(item.get('kind') or '').strip().lower()
+        if kind not in VALID_BLOCK_KINDS:
+            raise ValueError(f"Unsupported block kind '{kind}' in continue_from.blocks[{idx}].")
+
+        raw_slot_id = item.get('slot_id')
+        if raw_slot_id is not None and not isinstance(raw_slot_id, str):
+            raise ValueError(f"continue_from.blocks[{idx}].slot_id must be a string.")
+        slot_id = (raw_slot_id or '').strip()
+        if len(slot_id) > 64:
+            raise ValueError(f"continue_from.blocks[{idx}].slot_id is too long.")
+
+        raw_title = item.get('title')
+        if raw_title is not None and not isinstance(raw_title, str):
+            raise ValueError(f"continue_from.blocks[{idx}].title must be a string.")
+        title = (raw_title or '').strip()
+        if len(title) > 300:
+            raise ValueError(f"continue_from.blocks[{idx}].title is too long.")
+
+        raw_text = item.get('text', '')
+        if raw_text is not None and not isinstance(raw_text, str):
+            raise ValueError(f"continue_from.blocks[{idx}].text must be a string.")
+        text = raw_text or ''
+
+        raw_closed = item.get('closed', True)
+        if not isinstance(raw_closed, bool):
+            raise ValueError(f"continue_from.blocks[{idx}].closed must be a boolean.")
+
+        total_chars += len(text) + len(title) + len(slot_id)
+        if total_chars > MAX_CONTINUE_TOTAL_CHARS:
+            raise ValueError(
+                f"Total 'continue_from' content cannot exceed {MAX_CONTINUE_TOTAL_CHARS:,} characters."
+            )
+
+        validated.append({
+            'slot_id': slot_id,
+            'kind': kind,
+            'title': title,
+            'text': text,
+            'closed': raw_closed,
+        })
+    return validated
+
+
+def _summarize_completed_block(block: dict) -> str:
+    kind = block['kind']
+    title = block['title']
+    text = block['text'].strip()
+    compact = ' '.join(text.split())
+    preview = compact[:220] + ('...' if len(compact) > 220 else '')
+    if kind == 'concept':
+        heading = title or 'Untitled Concept'
+        return f'- [concept] "{heading}": {preview or "(written)"}'
+    if kind == 'misconceptions':
+        bullet_count = sum(1 for line in text.splitlines() if line.strip())
+        return f'- [misconceptions] ({bullet_count} lines written): {preview}'
+    if kind == 'example':
+        first_line = next((line.strip() for line in text.splitlines() if line.strip()), preview)
+        return f'- [example] {first_line[:180]}'
+    if kind == 'keywords':
+        terms = []
+        for line in text.splitlines():
+            stripped = line.strip().lstrip('-*• ').strip()
+            if ':' in stripped:
+                terms.append(stripped.split(':', 1)[0].strip())
+        term_list = ', '.join(terms[:15]) if terms else preview
+        return f'- [keywords] Terms defined: {term_list}'
+    label = f'{kind} ("{title}")' if title else kind
+    return f'- [{label}] {preview or "(written)"}'
+
+
+def _build_continuation_prompt_vars(continue_blocks: list[dict]) -> dict[str, str]:
+    last_block = continue_blocks[-1]
+    is_unclosed = not last_block['closed']
+    completed_blocks = continue_blocks[:-1] if is_unclosed else continue_blocks
+
+    if completed_blocks:
+        already_written_summary = '\n'.join(
+            _summarize_completed_block(block) for block in completed_blocks
+        )
+    else:
+        already_written_summary = 'None yet (the first block was interrupted before finishing).'
+
+    if is_unclosed:
+        tail = last_block['text'][-_CONTINUE_TAIL_CHARS:]
+        title_line = f' (title: "{last_block["title"]}")' if last_block['title'] else ''
+        interrupted_instructions = (
+            f"The last block (`{last_block['kind']}`{title_line}) was interrupted MID-STREAM and is STILL OPEN.\n"
+            f"Exact end of text already delivered to the reader (continue IMMEDIATELY after the final character):\n"
+            f"<<<TAIL_START>>>\n{tail}\n<<<TAIL_END>>>\n\n"
+            f"CRITICAL RULES FOR THIS OPEN BLOCK:\n"
+            f"- Begin your very first token immediately after the exact final character above.\n"
+            f"- Do NOT repeat `<!-- block:{last_block['kind']} ... -->` or any already-delivered words.\n"
+            f"- Finish this open block naturally, then emit a newline followed by the next `<!-- block:... -->` marker."
+        )
+    else:
+        title_line = f' ("{last_block["title"]}")' if last_block['title'] else ''
+        interrupted_instructions = (
+            f"The last block (`{last_block['kind']}`{title_line}) finished cleanly and is CLOSED.\n"
+            f"Begin your output IMMEDIATELY with the `<!-- block:... -->` marker for the first remaining section below."
+        )
+
+    present_kinds = {b['kind'] for b in continue_blocks}
+    concept_count = sum(1 for b in continue_blocks if b['kind'] == 'concept')
+    example_count = sum(1 for b in continue_blocks if b['kind'] == 'example')
+
+    remaining_lines: list[str] = []
+    if 'topic' not in present_kinds:
+        remaining_lines.append('- `topic` (`<!-- block:topic -->`): concise topic title.')
+    if 'overview' not in present_kinds:
+        remaining_lines.append('- `overview` (`<!-- block:overview -->`): 5-8 complete sentences orienting the topic.')
+    if concept_count < 4:
+        needed_concepts = max(1, 4 - concept_count)
+        remaining_lines.append(
+            f'- `concept` (`<!-- block:concept title="..." -->`): write {needed_concepts} more distinct, '
+            f'substantive concept section(s) not already covered above.'
+        )
+    if 'misconceptions' not in present_kinds:
+        remaining_lines.append(
+            '- `misconceptions` (`<!-- block:misconceptions -->`): common mistakes contrasted with accurate reasoning.'
+        )
+    if example_count < 4:
+        needed_examples = max(1, 4 - example_count)
+        remaining_lines.append(
+            f'- `example` (`<!-- block:example -->`): write {needed_examples} more concrete worked example(s) '
+            f'(each in its own block with `Question:`, `Steps:`, numbered steps, and `Answer:`).'
+        )
+    if 'activity' not in present_kinds:
+        remaining_lines.append(
+            '- `activity` (`<!-- block:activity -->`): one practical, no-special-equipment classroom/reflection activity.'
+        )
+    if 'keywords' not in present_kinds:
+        remaining_lines.append(
+            '- `keywords` (`<!-- block:keywords -->`): 8 to 12+ key terms with clear contextual definitions.'
+        )
+    if 'summary' not in present_kinds:
+        remaining_lines.append(
+            '- `summary` (`<!-- block:summary -->`): thorough 8-10 sentence synthesis of the core ideas and applications.'
+        )
+
+    if not remaining_lines:
+        remaining_required_blocks = (
+            'All required block kinds have already started. Finish the currently open block completely '
+            'and stop without opening duplicate sections.'
+        )
+    else:
+        remaining_required_blocks = '\n'.join(remaining_lines)
+
+    return {
+        'ALREADY_WRITTEN_SUMMARY': already_written_summary,
+        'INTERRUPTED_BLOCK_INSTRUCTIONS': interrupted_instructions,
+        'REMAINING_REQUIRED_BLOCKS': remaining_required_blocks,
+    }
 
 
 def _format_sse(event: str, data: dict) -> str:
@@ -171,6 +352,14 @@ class StreamLearnerNotesView(APIView):
                     'code': 'ai_unconfigured',
                 },
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        try:
+            continue_blocks = _validate_continue_from(request.data.get('continue_from'))
+        except ValueError as exc:
+            return Response(
+                {'error': str(exc)},
+                status=status.HTTP_400_BAD_REQUEST,
             )
 
         indicator_code = str(request.data.get('indicator_code') or '').strip()
@@ -335,22 +524,49 @@ class StreamLearnerNotesView(APIView):
         if notes_source_directive:
             system_prompt = f'{system_prompt}\n\n{notes_source_directive}'
 
-        user_prompt = render_prompt(
-            'learner_notes/stream_request.txt',
-            {
-                'SUBJECT_NAME': subject.name,
-                'LEVEL_NAME': level.name,
-                'INDICATOR_CODE': indicator.code,
-                'INDICATOR_DESCRIPTION': indicator.description,
-                'CONTENT_STANDARD_CODE': content_standard.code,
-                'CONTENT_STANDARD_DESCRIPTION': content_standard.description,
-                'TEACHER_GUIDANCE': teacher_notes or 'Standard GES curriculum coverage',
-                'STRAND_CODE': strand.code,
-                'STRAND_NAME': strand.name,
-                'SUB_STRAND_CODE': sub_strand.code,
-                'SUB_STRAND_NAME': sub_strand.name,
-            },
-        )
+        if continue_blocks:
+            system_prompt = (
+                f'{system_prompt}\n\n'
+                'CONTINUATION MODE OVERRIDE (supersedes Rule 9 start-block instruction): '
+                'You are RESUMING an interrupted study-notes stream. Do NOT restart from '
+                '`<!-- block:topic -->` and do NOT repeat already-completed blocks. '
+                'Follow the exact resumption instructions in the user message.'
+            )
+            cont_vars = _build_continuation_prompt_vars(continue_blocks)
+            user_prompt = render_prompt(
+                'learner_notes/stream_continue_request.txt',
+                {
+                    'SUBJECT_NAME': subject.name,
+                    'LEVEL_NAME': level.name,
+                    'INDICATOR_CODE': indicator.code,
+                    'INDICATOR_DESCRIPTION': indicator.description,
+                    'CONTENT_STANDARD_CODE': content_standard.code,
+                    'CONTENT_STANDARD_DESCRIPTION': content_standard.description,
+                    'TEACHER_GUIDANCE': teacher_notes or 'Standard GES curriculum coverage',
+                    'STRAND_CODE': strand.code,
+                    'STRAND_NAME': strand.name,
+                    'SUB_STRAND_CODE': sub_strand.code,
+                    'SUB_STRAND_NAME': sub_strand.name,
+                    **cont_vars,
+                },
+            )
+        else:
+            user_prompt = render_prompt(
+                'learner_notes/stream_request.txt',
+                {
+                    'SUBJECT_NAME': subject.name,
+                    'LEVEL_NAME': level.name,
+                    'INDICATOR_CODE': indicator.code,
+                    'INDICATOR_DESCRIPTION': indicator.description,
+                    'CONTENT_STANDARD_CODE': content_standard.code,
+                    'CONTENT_STANDARD_DESCRIPTION': content_standard.description,
+                    'TEACHER_GUIDANCE': teacher_notes or 'Standard GES curriculum coverage',
+                    'STRAND_CODE': strand.code,
+                    'STRAND_NAME': strand.name,
+                    'SUB_STRAND_CODE': sub_strand.code,
+                    'SUB_STRAND_NAME': sub_strand.name,
+                },
+            )
 
         # Preserve specialized Ghanaian Language model routing.
         lang_kwargs = _ghanaian_language_ai_call_kwargs(subject.name)
@@ -440,12 +656,18 @@ class StreamLearnerNotesView(APIView):
         def event_generator():
             ttft_ms = None
             parser = StudyNotesStreamParser()
+            if continue_blocks:
+                parser.seed_existing_blocks(continue_blocks)
             try:
                 yield _format_sse(
                     'thinking',
                     {
-                        'stage': 'curriculum_loaded',
-                        'label': f'Loaded NaCCA indicator {indicator_code_val}',
+                        'stage': 'resuming_stream' if continue_blocks else 'curriculum_loaded',
+                        'label': (
+                            'Resuming study notes…'
+                            if continue_blocks
+                            else f'Loaded NaCCA indicator {indicator_code_val}'
+                        ),
                     },
                 )
 
@@ -620,6 +842,7 @@ class StreamLearnerNotesView(APIView):
                             'ttft_ms': ttft_ms,
                             'marker_fallback_used': parser.used_heading_fallback,
                             'fallback_used': False,
+                            'continued': bool(continue_blocks),
                         },
                     },
                 )

@@ -47,6 +47,8 @@ ANSWER_LABEL_RE = re.compile(r'^(?:\*\*|__)?(?:final\s+)?answer\s*:(?:\*\*|__)?\
 L1_BEFORE_COLON_RE = re.compile(r'^(.*?)\s*\(\s*L1\s*:\s*([^)]+)\)\s*$', re.IGNORECASE)
 L1_AFTER_MEANING_RE = re.compile(r'^(.*?)\s*\(\s*L1\s*:\s*([^)]+)\)\s*\.?\s*$', re.IGNORECASE)
 HEADING_SPLIT_RE = re.compile(r'^##\s+(.+?)\s*$', re.MULTILINE)
+SECTION_SLOT_ID_RE = re.compile(r'^section:(\d+)$', re.IGNORECASE)
+EXAMPLE_SLOT_ID_RE = re.compile(r'^example:(\d+)$', re.IGNORECASE)
 
 
 def _collapse_blank_lines(text: str) -> str:
@@ -207,6 +209,76 @@ class StudyNotesStreamParser:
             self._example_count += 1
             return slot_id
         return kind
+
+    def seed_existing_blocks(self, blocks: list[dict]) -> None:
+        """
+        Pre-populate the parser with previously streamed blocks so an
+        interrupted study-notes SSE stream can resume seamlessly mid-stream.
+
+        Restores ``section:<n>`` and ``example:<n>`` counters to avoid
+        ``slot_id`` collisions, and sets the last block as active when
+        ``closed`` is False so leading continuation tokens emit ``delta``
+        events under that existing ``slot_id``.
+        """
+        if not blocks:
+            return
+        self._buf = ''
+        self._preamble = ''
+        self.blocks = []
+        self._active_block = None
+        self._section_count = 0
+        self._example_count = 0
+        self.saw_marker = True
+        self.used_heading_fallback = False
+
+        section_seen = 0
+        example_seen = 0
+        last_closed = True
+
+        for raw in blocks:
+            if not isinstance(raw, dict):
+                raise ValueError('Each seeded block must be an object.')
+            kind = str(raw.get('kind') or '').strip().lower()
+            if kind not in VALID_BLOCK_KINDS:
+                raise ValueError(f"Unsupported study notes block kind '{kind}'.")
+            title = str(raw.get('title') or '').strip()
+            text = str(raw.get('text') or '')
+            raw_slot_id = str(raw.get('slot_id') or '').strip()
+
+            if kind in ('concept', 'misconceptions'):
+                section_seen += 1
+                if raw_slot_id:
+                    slot_id = raw_slot_id
+                    match = SECTION_SLOT_ID_RE.match(slot_id)
+                    if match:
+                        self._section_count = max(self._section_count, int(match.group(1)) + 1)
+                    self._section_count = max(self._section_count, section_seen)
+                else:
+                    slot_id = self._allocate_slot_id(kind)
+            elif kind == 'example':
+                example_seen += 1
+                if raw_slot_id:
+                    slot_id = raw_slot_id
+                    match = EXAMPLE_SLOT_ID_RE.match(slot_id)
+                    if match:
+                        self._example_count = max(self._example_count, int(match.group(1)) + 1)
+                    self._example_count = max(self._example_count, example_seen)
+                else:
+                    slot_id = self._allocate_slot_id(kind)
+            else:
+                slot_id = raw_slot_id or kind
+
+            block = {
+                'slot_id': slot_id,
+                'kind': kind,
+                'title': title,
+                'parts': [text] if text else [],
+            }
+            self.blocks.append(block)
+            last_closed = bool(raw.get('closed', True))
+
+        if self.blocks and not last_closed:
+            self._active_block = self.blocks[-1]
 
     def _emit_text(self, text: str, events: list[dict]) -> None:
         if not text:

@@ -3,6 +3,7 @@ import { Link, Navigate, Route, Routes, useBeforeUnload, useBlocker, useLocation
 import { Helmet } from 'react-helmet-async';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import {
+  AlertTriangle,
   ArrowRight,
   BookOpen,
   BookOpenCheck,
@@ -30,6 +31,7 @@ import {
   Sliders,
   Sparkles,
   Sun,
+  UserRound,
   Volume2,
   VolumeX,
   Vibrate,
@@ -72,6 +74,7 @@ import { SPRING } from '../../motion/tokens';
 import { FloatingIcon, SpotlightLinkCard, TopbarScrollProgress, triggerHaptic } from './LearnMotion';
 import SoundControlPopover from '../../components/Layout/SoundControlPopover';
 import LearnAuthModal from './LearnAuthModal';
+import LearnProfilePage from './LearnProfilePage';
 import { useLearnAuthStore } from './learnAuthStore';
 import { importGuestLearnData } from './learnAuthApi';
 import {
@@ -80,6 +83,12 @@ import {
   isTemporaryViewMode,
 } from './learnProfileMode';
 import LearnSharedResource from './LearnSharedResource';
+import TeacherOrientationHub from './TeacherOrientation/TeacherOrientationHub';
+import {
+  canResetOrientation,
+  shouldShowOrientationPill,
+  shouldShowWelcomeOrientation,
+} from './TeacherOrientation/orientationTracker';
 import './LearnWorkspace.css';
 import './LearnGlassNeu.css';
 
@@ -97,6 +106,7 @@ const NAV_ICONS = {
   lesson: CalendarDays,
   notes: NotebookPen,
   more: Ellipsis,
+  profile: UserRound,
   team: UsersRound,
   privacy: ShieldCheck,
 };
@@ -262,6 +272,11 @@ function LearningDashboard() {
 
 function CreateChoices({ isHome = false }) {
   const { playSelect, playNavigate } = useSound();
+  const learnSession = useLearnAuthStore((state) => state.session);
+  const activeViewMode = useLearnAuthStore((state) => state.activeViewMode);
+  const showFullOrientation = shouldShowWelcomeOrientation(learnSession, activeViewMode);
+  const showOrientationPill = shouldShowOrientationPill(learnSession, activeViewMode);
+  const showOrientationReset = !showFullOrientation && !showOrientationPill && canResetOrientation(learnSession, activeViewMode);
   const choices = [
     {
       id: 'lesson-plan',
@@ -297,6 +312,15 @@ function CreateChoices({ isHome = false }) {
 
   return (
     <section className={`learn-page learn-create-page${isHome ? ' learn-home-create-page' : ''}`} aria-labelledby="learn-create-title">
+      {showFullOrientation && (
+        <TeacherOrientationHub session={learnSession} mode="full" />
+      )}
+      {!showFullOrientation && showOrientationPill && (
+        <TeacherOrientationHub session={learnSession} mode="pill" />
+      )}
+      {showOrientationReset && (
+        <TeacherOrientationHub session={learnSession} mode="reset" />
+      )}
       <motion.div
         className="learn-page-intro"
         variants={playfulStaggerContainer}
@@ -1358,6 +1382,7 @@ function WorkspaceNav({
             </>
           )}
           {renderNavLink({ id: 'blog', label: 'Blog', path: LEARN_PATHS.BLOG, end: false })}
+          {renderNavLink({ id: 'profile', label: 'Profile & Settings', path: LEARN_PATHS.PROFILE })}
           <div className="learn-nav-group">
             <button
               type="button"
@@ -1790,17 +1815,22 @@ export default function LearnWorkspace() {
   const learnSession = useLearnAuthStore((state) => state.session);
   const learnAuthLoading = useLearnAuthStore((state) => state.isLoading);
   const activeViewMode = useLearnAuthStore((state) => state.activeViewMode);
+  const sessionExpiredNotice = useLearnAuthStore((state) => state.sessionExpiredNotice);
+  const openAuthModalRequested = useLearnAuthStore((state) => state.openAuthModalRequested);
+  const dismissSessionExpiredNotice = useLearnAuthStore((state) => state.dismissSessionExpiredNotice);
   const bootstrapLearnAuth = useLearnAuthStore((state) => state.bootstrap);
   const setLearnAuthenticated = useLearnAuthStore((state) => state.setAuthenticated);
   const setLearnViewMode = useLearnAuthStore((state) => state.setViewMode);
   const logoutLearnAuth = useLearnAuthStore((state) => state.logout);
   const [isLearnAuthOpen, setIsLearnAuthOpen] = useState(false);
   const pendingViewModeRef = useRef(null);
+  const [handledAuthModalRequest, setHandledAuthModalRequest] = useState(openAuthModalRequested);
   const needsLearnOnboarding = Boolean(
     learnSession?.authenticated && (learnSession.onboarding_required || !learnSession.profile),
   );
   const isTempViewMode = isTemporaryViewMode(learnSession, activeViewMode);
-  const isLearnAuthModalOpen = isLearnAuthOpen || (!learnAuthLoading && needsLearnOnboarding);
+  const isLearnAuthModalRequested = openAuthModalRequested > handledAuthModalRequest;
+  const isLearnAuthModalOpen = isLearnAuthOpen || isLearnAuthModalRequested || (!learnAuthLoading && needsLearnOnboarding);
   const plans = useLocalPlans();
   const [questionCount, setQuestionCount] = useState(0);
   const location = useLocation();
@@ -2140,7 +2170,12 @@ export default function LearnWorkspace() {
                 />
               )}
               {learnSession?.authenticated ? (
-                <button type="button" className="learn-auth-account-button" onClick={() => setIsLearnAuthOpen(true)}>
+                <button
+                  type="button"
+                  className="learn-auth-account-button"
+                  onClick={() => navigate(LEARN_PATHS.PROFILE)}
+                  title="Open Profile & Settings"
+                >
                   <span className="learn-auth-account-dot" aria-hidden="true" />
                   <span>{learnSession.profile?.display_name || 'My account'}</span>
                 </button>
@@ -2251,8 +2286,8 @@ export default function LearnWorkspace() {
             <button
               type="button"
               className={`learn-auth-account-button${isTempViewMode ? ' is-temp-preview' : ''}`}
-              onClick={() => setIsLearnAuthOpen(true)}
-              title={isTempViewMode ? `Temporarily viewing ${activeViewMode} workspace` : undefined}
+              onClick={() => navigate(LEARN_PATHS.PROFILE)}
+              title={isTempViewMode ? `Temporarily viewing ${activeViewMode} workspace — open Profile & Settings` : 'Open Profile & Settings'}
             >
               <span className="learn-auth-account-dot" aria-hidden="true" />
               <span className="learn-auth-account-name">{accountPrimaryName}</span>
@@ -2314,6 +2349,31 @@ export default function LearnWorkspace() {
           onExpandNavigation={() => setIsSidebarCollapsed(false)}
         />
         <main className="learn-main-content" id="learn-main" tabIndex={-1} inert={isMobileNavOpen ? true : undefined}>
+          {sessionExpiredNotice && (
+            <div className="learn-session-expired-banner" role="alert">
+              <AlertTriangle size={18} aria-hidden="true" />
+              <span className="learn-session-expired-text">
+                <strong>Session expired:</strong> Your 7-day session ended. Sign in again to keep syncing — your work on this page is still here.
+              </span>
+              <div className="learn-session-expired-actions">
+                <button
+                  type="button"
+                  className="learn-session-expired-cta"
+                  onClick={() => setIsLearnAuthOpen(true)}
+                >
+                  Sign in again
+                </button>
+                <button
+                  type="button"
+                  className="learn-session-expired-dismiss"
+                  aria-label="Dismiss session expired notice"
+                  onClick={dismissSessionExpiredNotice}
+                >
+                  <X size={16} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          )}
           <AnimatePresence mode="wait" custom={routeDirection}>
             <motion.div
               key={routeTransitionKey}
@@ -2355,6 +2415,8 @@ export default function LearnWorkspace() {
                 <Route path={LEARN_PATHS.MATH_DIAGRAM_LAB} element={<React.Suspense fallback={<div className="learn-page" aria-busy="true">Loading Math Diagram Lab…</div>}><MathDiagramLab /></React.Suspense>} />
                 <Route path={LEARN_PATHS.SCIENCE_DIAGRAM_LAB} element={<React.Suspense fallback={<div className="learn-page" aria-busy="true">Loading Science Diagram Lab…</div>}><ScienceDiagramLab /></React.Suspense>} />
                 <Route path={LEARN_PATHS.NOTES_CHAT_PREVIEW} element={<React.Suspense fallback={<div className="learn-page" aria-busy="true">Loading ChatGPT Notes preview…</div>}><NotesChatPreviewPage /></React.Suspense>} />
+                <Route path={LEARN_PATHS.PROFILE} element={<LearnProfilePage onOpenAuthModal={() => setIsLearnAuthOpen(true)} />} />
+                <Route path={LEARN_PATHS.SETTINGS} element={<Navigate to={LEARN_PATHS.PROFILE} replace />} />
                 <Route path="/share/:token" element={<LearnSharedResource />} />
                 <Route path={LEARN_PATHS.LEGACY_PLAN} element={<Navigate to={{ pathname: LEARN_PATHS.CREATE, search: location.search }} replace />} />
                 <Route path="*" element={<NotFound homePath={brandHomePath} homeLabel="Return to AI Coach" embedded={true} />} />
@@ -2378,11 +2440,13 @@ export default function LearnWorkspace() {
         onClose={() => {
           if (!needsLearnOnboarding) {
             setIsLearnAuthOpen(false);
+            setHandledAuthModalRequest(openAuthModalRequested);
           }
         }}
         session={learnSession}
         activeViewMode={activeViewMode}
         onSwitchViewMode={handleToggleViewMode}
+        sessionExpiredNotice={sessionExpiredNotice}
         onAuthenticated={(session, allowGuestImport = false, options = {}) => {
           setLearnAuthenticated({ authenticated: true, ...session }, options);
           if (!session.onboarding_required && session.profile?.kind) {
@@ -2419,6 +2483,7 @@ export default function LearnWorkspace() {
         }}
         onLogout={() => {
           setIsLearnAuthOpen(false);
+          setHandledAuthModalRequest(openAuthModalRequested);
           logoutLearnAuth();
         }}
       />

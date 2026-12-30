@@ -1,0 +1,215 @@
+/* ==========================================================================
+   JumpToLatestButton — Floating Glassmorphic Auto-Follow Resume Pill
+   Works across both Staff Portal ([data-theme='dark'|'light']) and Learn
+   Workspace (.learn-app-root / .learn-app-root.light) with zero raw hex codes.
+   ========================================================================== */
+
+.jump-to-latest-wrap {
+  --jump-to-latest-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  --jump-to-latest-bg: color-mix(
+    in srgb,
+    var(--learn-surface-raised, var(--bg-surface-raised, var(--gn-surface-raised))) 84%,
+    transparent
+  );
+  --jump-to-latest-bg-hover: color-mix(
+    in srgb,
+    var(--learn-surface-raised, var(--bg-surface-raised, var(--gn-surface-raised))) 94%,
+    var(--learn-accent, var(--accent-primary, var(--gn-accent))) 6%
+  );
+  --jump-to-latest-border: color-mix(
+    in srgb,
+    var(--learn-accent, var(--accent-primary, var(--gn-accent))) 38%,
+    var(--learn-border, var(--border-strong, var(--gn-glass-border-strong)))
+  );
+  --jump-to-latest-border-hover: color-mix(
+    in srgb,
+    var(--learn-accent, var(--accent-primary, var(--gn-accent))) 64%,
+    var(--learn-border, var(--border-strong, var(--gn-glass-border-strong)))
+  );
+  --jump-to-latest-text: var(--learn-text, var(--text-primary, var(--gn-text-primary)));
+  --jump-to-latest-accent: var(--learn-accent, var(--accent-primary, var(--gn-accent)));
+  --jump-to-latest-accent-soft: var(--learn-accent-soft, var(--accent-primary-soft, var(--gn-accent-soft)));
+  --jump-to-latest-shadow: var(--gn-shadow-glass, var(--shadow-overlay));
+  --jump-to-latest-specular: var(--gn-glass-specular, inset 0 1px 0 color-mix(in srgb, var(--jump-to-latest-text) 12%, transparent));
+  --jump-to-latest-blur: var(--gn-blur-md, blur(18px) saturate(175%));
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding-inline: 16px;
+  pointer-events: none;
+  z-index: var(--gn-z-chrome, 55);
+}
+
+.jump-to-latest-wrap--fixed {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: var(--jump-to-latest-bottom-override, var(--jump-to-latest-bottom));
+}
+
+.jump-to-latest-wrap--sticky {
+  position: sticky;
+  bottom: var(--jump-to-latest-bottom-override, calc(16px + env(safe-area-inset-bottom, 0px)));
+  margin-inline: auto;
+  padding-block: 6px;
+}
+
+.jump-to-latest-btn {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  min-width: 44px;
+  max-width: calc(100vw - 32px);
+  padding: 0 18px 0 12px;
+  border-radius: var(--gn-radius-pill, var(--radius-full, 9999px));
+  border: 1px solid var(--jump-to-latest-border);
+  background: var(--jump-to-latest-bg);
+  color: var(--jump-to-latest-text);
+  font-family: var(--gn-font-sans, var(--font-sans, inherit));
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: var(--gn-tracking-body, -0.005em);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  backdrop-filter: var(--jump-to-latest-blur);
+  -webkit-backdrop-filter: var(--jump-to-latest-blur);
+  box-shadow: var(--jump-to-latest-shadow), var(--jump-to-latest-specular);
+  transition:
+    transform var(--gn-dur-ui, var(--duration-ui, 210ms)) var(--gn-ease-standard, var(--ease-standard, cubic-bezier(0.2, 0.75, 0.25, 1))),
+    background-color var(--gn-dur-fast, var(--duration-fast, 140ms)) var(--gn-ease-standard, var(--ease-standard, cubic-bezier(0.2, 0.75, 0.25, 1))),
+    border-color var(--gn-dur-fast, var(--duration-fast, 140ms)) var(--gn-ease-standard, var(--ease-standard, cubic-bezier(0.2, 0.75, 0.25, 1))),
+    box-shadow var(--gn-dur-ui, var(--duration-ui, 210ms)) var(--gn-ease-standard, var(--ease-standard, cubic-bezier(0.2, 0.75, 0.25, 1)));
+  animation: jump-to-latest-enter var(--gn-dur-ui, 220ms) var(--gn-ease-spring, cubic-bezier(0.16, 1, 0.3, 1)) both;
+}
+
+.jump-to-latest-btn:hover {
+  transform: translateY(-2px);
+  background: var(--jump-to-latest-bg-hover);
+  border-color: var(--jump-to-latest-border-hover);
+  box-shadow:
+    var(--jump-to-latest-shadow),
+    var(--jump-to-latest-specular),
+    0 0 0 1px var(--jump-to-latest-accent-soft);
+}
+
+.jump-to-latest-btn:active {
+  transform: translateY(0) scale(0.97);
+  transition-duration: var(--gn-dur-press, 95ms);
+}
+
+.jump-to-latest-btn:focus-visible {
+  outline: 2px solid var(--jump-to-latest-accent);
+  outline-offset: 3px;
+  box-shadow:
+    var(--jump-to-latest-shadow),
+    0 0 0 4px var(--jump-to-latest-accent-soft);
+}
+
+.jump-to-latest-btn__icon-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--gn-radius-pill, var(--radius-full, 9999px));
+  background: var(--jump-to-latest-accent-soft);
+  color: var(--jump-to-latest-accent);
+}
+
+.jump-to-latest-btn__icon {
+  display: block;
+  transition: transform var(--gn-dur-ui, 210ms) var(--gn-ease-standard, cubic-bezier(0.2, 0.75, 0.25, 1));
+}
+
+.jump-to-latest-btn:hover .jump-to-latest-btn__icon {
+  transform: translateY(1.5px);
+}
+
+.jump-to-latest-btn__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Light theme contrast parity (both Portal [data-theme='light'] & Learn .light) */
+[data-theme='light'] .jump-to-latest-wrap,
+.learn-app-root.light .jump-to-latest-wrap {
+  --jump-to-latest-bg: color-mix(
+    in srgb,
+    var(--learn-surface, var(--bg-surface-raised, var(--gn-surface-raised))) 90%,
+    transparent
+  );
+  --jump-to-latest-bg-hover: color-mix(
+    in srgb,
+    var(--learn-surface, var(--bg-surface-raised, var(--gn-surface-raised))) 96%,
+    var(--learn-accent, var(--accent-primary, var(--gn-accent))) 4%
+  );
+  --jump-to-latest-border: color-mix(
+    in srgb,
+    var(--learn-accent, var(--accent-primary, var(--gn-accent))) 40%,
+    var(--learn-border, var(--border-strong, var(--gn-glass-border-strong)))
+  );
+}
+
+/* Fallback for browsers without backdrop-filter */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .jump-to-latest-btn {
+    background: var(--learn-surface-raised, var(--bg-surface-raised, var(--gn-surface-raised)));
+  }
+}
+
+/* Raise above mobile bottom navigation docks & safe-area inset */
+@media (max-width: 768px) {
+  .jump-to-latest-wrap {
+    --jump-to-latest-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 480px) {
+  .jump-to-latest-btn {
+    padding: 0 16px 0 11px;
+    font-size: 0.875rem;
+  }
+}
+
+@keyframes jump-to-latest-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jump-to-latest-btn,
+  .jump-to-latest-btn__icon {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .jump-to-latest-btn:hover,
+  .jump-to-latest-btn:active,
+  .jump-to-latest-btn:hover .jump-to-latest-btn__icon {
+    transform: none !important;
+  }
+}
+
+@media print {
+  .jump-to-latest-wrap {
+    display: none !important;
+  }
+}

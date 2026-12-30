@@ -19,6 +19,8 @@ import {
   X,
 } from 'lucide-react';
 import { toList, toTextList } from '../planViewUtils';
+import { useSmartAutoScroll } from '../../../../hooks/useSmartAutoScroll';
+import JumpToLatestButton from '../../../../components/Common/JumpToLatestButton';
 import './WeeklyPlanReview.css';
 
 /* ── Helpers ──────────────────────────────────────────────────────────────── */
@@ -143,17 +145,20 @@ function evaluatePhaseStatus(lesson, isPending, isRetrying, isGenerating, retryi
   };
 }
 
-function renderParagraphs(text) {
+function renderParagraphs(text, { showCursor = false } = {}) {
   if (!hasText(text)) return null;
-  return String(text)
+  const lines = String(text)
     .split(/\n+/)
     .map((line) => line.trim())
-    .filter(Boolean)
-    .map((line, i) => (
-      <p key={i} className="wpr-body-text">
-        {line}
-      </p>
-    ));
+    .filter(Boolean);
+  return lines.map((line, i) => (
+    <p key={i} className="wpr-body-text">
+      {line}
+      {showCursor && i === lines.length - 1 && (
+        <span className="wpr-typing-cursor" aria-hidden="true" />
+      )}
+    </p>
+  ));
 }
 
 function StatusBadge({ status }) {
@@ -304,13 +309,42 @@ export default function WeeklyPlanReview({
   onDismissAlert,
   streamingLessonIndex = null,
   streamingPhase = null,
+  streamingKind = null,
+  streamingSlotId = null,
   streamingLabel = '',
+  streamSignature = '',
 }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [retryingAttention, setRetryingAttention] = useState(false);
+  const rootRef = useRef(null);
+  const lessonFrontierRef = useRef(null);
   const tabRefs = useRef([]);
   const wasGeneratingRef = useRef(isGenerating);
   const lastStreamedIndexRef = useRef(null);
+  const didInitialScrollRef = useRef(false);
+
+  const isStreamingActive = Boolean(isGenerating && Number.isInteger(streamingLessonIndex));
+  const { showJumpButton, jumpToLatest } = useSmartAutoScroll({
+    enabled: isStreamingActive,
+    anchorRef: lessonFrontierRef,
+    deps: [streamSignature, activeIndex, streamingSlotId],
+  });
+
+  // Scroll cleanly to the top of WeeklyPlanReview when streaming begins
+  useEffect(() => {
+    if (!isStreamingActive) {
+      didInitialScrollRef.current = false;
+      return;
+    }
+    if (didInitialScrollRef.current) return;
+    didInitialScrollRef.current = true;
+    const node = rootRef.current;
+    if (node && typeof node.scrollIntoView === 'function') {
+      const reduceMotion = typeof window !== 'undefined'
+        && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+      node.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    }
+  }, [isStreamingActive]);
 
   useEffect(() => {
     if (!isGenerating && !isRegenerating) setRetryingAttention(false);
@@ -446,7 +480,7 @@ export default function WeeklyPlanReview({
   };
 
   return (
-    <div className="wpr-root no-print" data-testid="weekly-plan-review">
+    <div ref={rootRef} className="wpr-root no-print" data-testid="weekly-plan-review">
       <div className="wpr-container">
         {/* Top bar: Back, Format switcher (optional), Save Draft, Export */}
         <div className="wpr-topbar">
@@ -647,12 +681,26 @@ export default function WeeklyPlanReview({
           const indicators = (activeLesson.indicator_codes || [])
             .map((code) => indicatorMap.get(code) || { code, description: '' });
           const tlms = toTextList(activeLesson.teaching_learning_materials);
+          const keyWordsList = toTextList(activeLesson.key_words);
+          const competenciesList = toTextList(activeLesson.core_competencies);
+          const differentiation = activeLesson.differentiation && typeof activeLesson.differentiation === 'object'
+            ? activeLesson.differentiation
+            : null;
+          const hasDifferentiation = Boolean(hasText(differentiation?.support) || hasText(differentiation?.extension));
           const questions = toList(reflection.formative_assessment_questions).map((item, idx) =>
             normalizeQuestionItem(item, idx, reflection),
           );
           const homework = toTextList(reflection.homework_or_project);
           const duration = getLessonDuration(activeLesson);
           const detailedStudentNotes = getDetailedStudentNotesText(phases.detailed_student_notes);
+          const isStreamingCurrentLesson = Number.isInteger(streamingLessonIndex) && streamingLessonIndex === safeIndex;
+          const hasStarterContent = hasText(starter.teacher_activities) || hasText(starter.learner_activities);
+          const hasMainContent = mainActivities.length > 0 || toList(phases.class_exercises).length > 0 || Boolean(detailedStudentNotes);
+          const hasReflectionContent = hasText(reflection.summary_plenary) || questions.length > 0 || homework.length > 0;
+          const showStarterCard = !isStreamingCurrentLesson || hasStarterContent || streamingPhase === 'phase_1_starter';
+          const showMainCard = !isStreamingCurrentLesson || hasMainContent || streamingPhase === 'phase_2_main_activities';
+          const showReflectionCard = !isStreamingCurrentLesson || hasReflectionContent || streamingPhase === 'phase_3_reflection';
+          const showDifferentiationCard = hasDifferentiation || (isStreamingCurrentLesson && streamingPhase === 'differentiation');
           const handleRetry = () =>
             onRetryLesson
               ? onRetryLesson(safeIndex)
@@ -745,9 +793,36 @@ export default function WeeklyPlanReview({
                 <div className="wpr-meta-item--full">
                   <p className="wpr-meta-label">Teaching and Learning Materials</p>
                   <p className="wpr-meta-value">
-                    {tlms.length > 0 ? tlms.join('; ') : 'None listed'}
+                    {tlms.length > 0 ? tlms.join('; ') : (isStreamingCurrentLesson ? 'Preparing materials…' : 'None listed')}
+                    {isStreamingCurrentLesson && streamingKind === 'materials' && (
+                      <span className="wpr-typing-cursor" aria-hidden="true" />
+                    )}
                   </p>
                 </div>
+
+                {(keyWordsList.length > 0 || (isStreamingCurrentLesson && streamingKind === 'keywords')) && (
+                  <div className="wpr-meta-item--full">
+                    <p className="wpr-meta-label">Key Vocabulary</p>
+                    <p className="wpr-meta-value">
+                      {keyWordsList.join(', ')}
+                      {isStreamingCurrentLesson && streamingKind === 'keywords' && (
+                        <span className="wpr-typing-cursor" aria-hidden="true" />
+                      )}
+                    </p>
+                  </div>
+                )}
+
+                {(competenciesList.length > 0 || (isStreamingCurrentLesson && streamingKind === 'competencies')) && (
+                  <div className="wpr-meta-item--full">
+                    <p className="wpr-meta-label">Core Competencies</p>
+                    <p className="wpr-meta-value">
+                      {competenciesList.join(' · ')}
+                      {isStreamingCurrentLesson && streamingKind === 'competencies' && (
+                        <span className="wpr-typing-cursor" aria-hidden="true" />
+                      )}
+                    </p>
+                  </div>
+                )}
               </div>
 
               {activeLesson.performance_indicators?.length > 0 && (
@@ -798,10 +873,11 @@ export default function WeeklyPlanReview({
                 </div>
               )}
 
-              {/* 6–8. Instructional Phases */}
+              {/* 6–8. Instructional Phases — unfold progressively while streaming */}
               <div className="wpr-phases">
                 {/* Phase 1: Starter */}
-                <section className={`wpr-phase-card${activeState.starter === 'error' ? ' wpr-phase-card--error' : activeState.starter === 'streaming' ? ' wpr-phase-card--streaming' : ''}`}>
+                {showStarterCard && (
+                <section className={`wpr-phase-card${activeState.starter === 'error' ? ' wpr-phase-card--error' : activeState.starter === 'streaming' ? ' wpr-phase-card--streaming' : ''}${isStreamingCurrentLesson ? ' wpr-phase-card--unfold' : ''}`}>
                   <div className="wpr-phase-header">
                     <div className="wpr-phase-heading">
                       <span className="wpr-phase-num" aria-hidden="true">1</span>
@@ -825,7 +901,7 @@ export default function WeeklyPlanReview({
                         actionLabel={phaseRetryActionLabel}
                         retryDescription={activeLesson.generation_failed ? 'Retry generation for this lesson.' : undefined}
                       />
-                    ) : activeState.starter === 'pending' ? (
+                    ) : activeState.starter === 'pending' && !isStreamingCurrentLesson ? (
                       <p className="wpr-pending-note">This phase will appear when generation reaches this lesson.</p>
                     ) : (
                       <div className="wpr-split">
@@ -834,8 +910,10 @@ export default function WeeklyPlanReview({
                             <User size={15} aria-hidden="true" />
                             Teacher&apos;s Activity
                           </h4>
-                          {renderParagraphs(starter.teacher_activities) || (
-                            <p className="wpr-muted-empty">No teacher activity provided.</p>
+                          {renderParagraphs(starter.teacher_activities, {
+                            showCursor: isStreamingCurrentLesson && streamingKind === 'starter_teacher',
+                          }) || (
+                            <p className="wpr-muted-empty">{isStreamingCurrentLesson ? 'Writing…' : 'No teacher activity provided.'}</p>
                           )}
                         </div>
                         <div className="wpr-split-col">
@@ -843,17 +921,21 @@ export default function WeeklyPlanReview({
                             <Users size={15} aria-hidden="true" />
                             Learners&apos; Activity
                           </h4>
-                          {renderParagraphs(starter.learner_activities) || (
-                            <p className="wpr-muted-empty">No learner activity provided.</p>
+                          {renderParagraphs(starter.learner_activities, {
+                            showCursor: isStreamingCurrentLesson && streamingKind === 'starter_learner',
+                          }) || (
+                            <p className="wpr-muted-empty">{isStreamingCurrentLesson ? 'Waiting for teacher step…' : 'No learner activity provided.'}</p>
                           )}
                         </div>
                       </div>
                     )}
                   </div>
                 </section>
+                )}
 
                 {/* Phase 2: Main Activities */}
-                <section className={`wpr-phase-card${activeState.main === 'error' ? ' wpr-phase-card--error' : activeState.main === 'streaming' ? ' wpr-phase-card--streaming' : ''}`}>
+                {showMainCard && (
+                <section className={`wpr-phase-card${activeState.main === 'error' ? ' wpr-phase-card--error' : activeState.main === 'streaming' ? ' wpr-phase-card--streaming' : ''}${isStreamingCurrentLesson ? ' wpr-phase-card--unfold' : ''}`}>
                   <div className="wpr-phase-header">
                     <div className="wpr-phase-heading">
                       <span className="wpr-phase-num" aria-hidden="true">2</span>
@@ -878,11 +960,13 @@ export default function WeeklyPlanReview({
                         actionLabel={phaseRetryActionLabel}
                         retryDescription={activeLesson.generation_failed ? 'Retry generation for this lesson.' : undefined}
                       />
-                    ) : activeState.main === 'pending' ? (
+                    ) : activeState.main === 'pending' && !isStreamingCurrentLesson ? (
                       <p className="wpr-pending-note">Main activities will appear when they are ready.</p>
                     ) : (
                       <>
-                        {mainActivities.map((step, sIdx) => (
+                        {mainActivities.map((step, sIdx) => {
+                          const isLastActivity = sIdx === mainActivities.length - 1;
+                          return (
                           <div key={sIdx} className="wpr-subactivity">
                           {(hasText(step.title) || hasText(step.duration)) && (
                             <div className="wpr-subactivity-head">
@@ -900,8 +984,10 @@ export default function WeeklyPlanReview({
                                 <User size={15} aria-hidden="true" />
                                 Teacher&apos;s Activity
                               </h4>
-                              {renderParagraphs(step.teacher_activities) || (
-                                <p className="wpr-muted-empty">No teacher activity provided.</p>
+                              {renderParagraphs(step.teacher_activities, {
+                                showCursor: isStreamingCurrentLesson && isLastActivity && streamingKind === 'activity_teacher',
+                              }) || (
+                                <p className="wpr-muted-empty">{isStreamingCurrentLesson ? 'Writing…' : 'No teacher activity provided.'}</p>
                               )}
                             </div>
                             <div className="wpr-split-col">
@@ -909,36 +995,48 @@ export default function WeeklyPlanReview({
                                 <Users size={15} aria-hidden="true" />
                                 Learners&apos; Activity
                               </h4>
-                              {renderParagraphs(step.learner_activities) || (
-                                <p className="wpr-muted-empty">No learner activity provided.</p>
+                              {renderParagraphs(step.learner_activities, {
+                                showCursor: isStreamingCurrentLesson && isLastActivity && streamingKind === 'activity_learner',
+                              }) || (
+                                <p className="wpr-muted-empty">{isStreamingCurrentLesson ? 'Waiting for teacher step…' : 'No learner activity provided.'}</p>
                               )}
                             </div>
                           </div>
                           </div>
-                        ))}
+                          );
+                        })}
+                        {detailedStudentNotes && (
+                          <div className="wpr-subsection">
+                            <h4 className="wpr-col-heading">Learner notes</h4>
+                            {renderParagraphs(detailedStudentNotes, {
+                              showCursor: isStreamingCurrentLesson && streamingKind === 'board_notes',
+                            })}
+                          </div>
+                        )}
                         {toList(phases.class_exercises).length > 0 && (
                           <div className="wpr-subsection">
                             <h4 className="wpr-col-heading"><ClipboardCheck size={15} aria-hidden="true" />Class exercises</h4>
                             <ol className="wpr-question-list">
-                              {toList(phases.class_exercises).map((exercise, index) => (
-                                <li key={index} className="wpr-question-item">{typeof exercise === 'string' ? exercise : exercise?.question || exercise?.text || ''}</li>
+                              {toList(phases.class_exercises).map((exercise, index, arr) => (
+                                <li key={index} className="wpr-question-item">
+                                  {typeof exercise === 'string' ? exercise : exercise?.question || exercise?.text || ''}
+                                  {isStreamingCurrentLesson && streamingKind === 'exercises' && index === arr.length - 1 && (
+                                    <span className="wpr-typing-cursor" aria-hidden="true" />
+                                  )}
+                                </li>
                               ))}
                             </ol>
-                          </div>
-                        )}
-                        {detailedStudentNotes && (
-                          <div className="wpr-subsection">
-                            <h4 className="wpr-col-heading">Learner notes</h4>
-                            {renderParagraphs(detailedStudentNotes)}
                           </div>
                         )}
                       </>
                     )}
                   </div>
                 </section>
+                )}
 
                 {/* Phase 3: Reflection and Assessment */}
-                <section className={`wpr-phase-card${activeState.reflection === 'error' ? ' wpr-phase-card--error' : activeState.reflection === 'streaming' ? ' wpr-phase-card--streaming' : ''}`}>
+                {showReflectionCard && (
+                <section className={`wpr-phase-card${activeState.reflection === 'error' ? ' wpr-phase-card--error' : activeState.reflection === 'streaming' ? ' wpr-phase-card--streaming' : ''}${isStreamingCurrentLesson ? ' wpr-phase-card--unfold' : ''}`}>
                   <div className="wpr-phase-header">
                     <div className="wpr-phase-heading">
                       <span className="wpr-phase-num" aria-hidden="true">3</span>
@@ -962,7 +1060,7 @@ export default function WeeklyPlanReview({
                         actionLabel={phaseRetryActionLabel}
                         retryDescription={activeLesson.generation_failed ? 'Retry generation for this lesson.' : undefined}
                       />
-                    ) : activeState.reflection === 'pending' ? (
+                    ) : activeState.reflection === 'pending' && !isStreamingCurrentLesson ? (
                       <p className="wpr-pending-note">Reflection and assessment will appear when this phase is ready.</p>
                     ) : (
                       <div className="wpr-split">
@@ -971,15 +1069,22 @@ export default function WeeklyPlanReview({
                             <MessageSquare size={15} aria-hidden="true" />
                             Reflection (Plenary)
                           </h4>
-                          {renderParagraphs(reflection.summary_plenary) || (
-                            <p className="wpr-muted-empty">No reflection prompt provided.</p>
+                          {renderParagraphs(reflection.summary_plenary, {
+                            showCursor: isStreamingCurrentLesson && streamingKind === 'reflection_plenary',
+                          }) || (
+                            <p className="wpr-muted-empty">{isStreamingCurrentLesson ? 'Writing…' : 'No reflection prompt provided.'}</p>
                           )}
                           {homework.length > 0 && (
                             <div className="wpr-subsection">
                               <p className="wpr-meta-label">Homework / Follow-up</p>
                               <ol className="wpr-question-list">
                                 {homework.map((item, hIdx) => (
-                                  <li key={hIdx} className="wpr-question-item">{item}</li>
+                                  <li key={hIdx} className="wpr-question-item">
+                                    {item}
+                                    {isStreamingCurrentLesson && streamingKind === 'reflection_homework' && hIdx === homework.length - 1 && (
+                                      <span className="wpr-typing-cursor" aria-hidden="true" />
+                                    )}
+                                  </li>
                                 ))}
                               </ol>
                             </div>
@@ -994,7 +1099,12 @@ export default function WeeklyPlanReview({
                             <ol className="wpr-question-list">
                               {questions.map((q, qIdx) => (
                                 <li key={qIdx} className="wpr-question-item">
-                                  <span>{q.question}</span>
+                                  <span>
+                                    {q.question}
+                                    {isStreamingCurrentLesson && streamingKind === 'reflection_questions' && qIdx === questions.length - 1 && (
+                                      <span className="wpr-typing-cursor" aria-hidden="true" />
+                                    )}
+                                  </span>
                                   {hasText(q.expectedAnswer) && (
                                     <div className="wpr-expected-answer">
                                       <strong>Expected answer:</strong> {q.expectedAnswer}
@@ -1004,18 +1114,70 @@ export default function WeeklyPlanReview({
                               ))}
                             </ol>
                           ) : (
-                            <p className="wpr-muted-empty">No assessment questions provided.</p>
+                            <p className="wpr-muted-empty">{isStreamingCurrentLesson ? 'Writing…' : 'No assessment questions provided.'}</p>
                           )}
                         </div>
                       </div>
                     )}
                   </div>
                 </section>
+                )}
+
+                {/* Differentiation (Support & Extension) */}
+                {showDifferentiationCard && (
+                  <section className={`wpr-phase-card${streamingPhase === 'differentiation' ? ' wpr-phase-card--streaming' : ''}${isStreamingCurrentLesson ? ' wpr-phase-card--unfold' : ''}`}>
+                    <div className="wpr-phase-header">
+                      <div className="wpr-phase-heading">
+                        <span className="wpr-phase-num" aria-hidden="true">+</span>
+                        <h3 className="wpr-phase-title">Differentiation</h3>
+                      </div>
+                      <StatusBadge status={isStreamingCurrentLesson && streamingPhase === 'differentiation' ? 'streaming' : 'ready'} />
+                    </div>
+                    <div className="wpr-phase-body">
+                      <div className="wpr-split">
+                        <div className="wpr-split-col">
+                          <h4 className="wpr-col-heading">Support</h4>
+                          {renderParagraphs(differentiation?.support, {
+                            showCursor: isStreamingCurrentLesson && streamingKind === 'differentiation' && !hasText(differentiation?.extension),
+                          }) || <p className="wpr-muted-empty">Writing…</p>}
+                        </div>
+                        <div className="wpr-split-col">
+                          <h4 className="wpr-col-heading">Extension</h4>
+                          {renderParagraphs(differentiation?.extension, {
+                            showCursor: isStreamingCurrentLesson && streamingKind === 'differentiation' && hasText(differentiation?.extension),
+                          }) || <p className="wpr-muted-empty">{isStreamingCurrentLesson ? 'Writing…' : 'None specified.'}</p>}
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+                )}
+
+                {/* Live AI Frontier Bar */}
+                {isStreamingCurrentLesson && (
+                  <div
+                    ref={lessonFrontierRef}
+                    className="wpr-frontier-bar"
+                    role="status"
+                    aria-live="polite"
+                  >
+                    <span className="wpr-live-dot" aria-hidden="true" />
+                    <span className="wpr-frontier-label">
+                      {streamingLabel || `Writing Lesson ${lessonNum}…`}
+                    </span>
+                  </div>
+                )}
               </div>
             </article>
           );
         })()}
       </div>
+
+      <JumpToLatestButton
+        visible={isStreamingActive && showJumpButton}
+        onClick={() => jumpToLatest()}
+        label="Jump to latest"
+        bottomOffset={84}
+      />
 
       {/* Sticky footer switches between retrying an issue and finalizing a ready plan. */}
       <footer className="wpr-footer-bar" aria-label="Weekly plan finalization">

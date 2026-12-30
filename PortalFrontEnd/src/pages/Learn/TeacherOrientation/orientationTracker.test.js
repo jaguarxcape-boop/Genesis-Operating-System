@@ -1,0 +1,189 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  buildDismissPatch,
+  buildResetPatch,
+  buildResumePatch,
+  buildStepDonePatch,
+  canResetOrientation,
+  createEmptyOrientationState,
+  getFirstName,
+  getNextOrientationTask,
+  getProgressMetrics,
+  readOrientationFromSearchParams,
+  shouldShowOrientationPill,
+  shouldShowWelcomeOrientation,
+} from './orientationTracker.js';
+
+function makeTeacherSession(teacherOrientation = undefined) {
+  return {
+    authenticated: true,
+    onboarding_required: false,
+    profile: {
+      kind: 'teacher',
+      display_name: 'Kofi Mensah',
+      preferences: teacherOrientation ? { teacher_orientation: teacherOrientation } : {},
+    },
+  };
+}
+
+test('new teacher with no orientation state sees welcome orientation by default', () => {
+  const session = makeTeacherSession();
+  assert.equal(shouldShowWelcomeOrientation(session, 'teacher'), true);
+  assert.equal(shouldShowOrientationPill(session, 'teacher'), false);
+});
+
+test('learner profile never sees teacher orientation', () => {
+  const session = {
+    authenticated: true,
+    onboarding_required: false,
+    profile: { kind: 'learner', display_name: 'Ama', preferences: {} },
+  };
+  assert.equal(shouldShowWelcomeOrientation(session, 'learner'), false);
+  assert.equal(shouldShowWelcomeOrientation(makeTeacherSession(), 'learner'), false);
+});
+
+test('progress tracker advances 0 -> 1 -> 2 -> 3 and completes cleanly', () => {
+  let state = createEmptyOrientationState();
+  assert.deepEqual(getProgressMetrics(state), {
+    completedCount: 0,
+    totalCount: 3,
+    percent: 0,
+    nextStepId: 'lesson_plan',
+    isAllDone: false,
+  });
+
+  const p1 = buildStepDonePatch(state, 'lesson_plan', 'plan-1', '2026-12-30T10:00:00Z');
+  assert.equal(p1.status, 'in_progress');
+  state = { ...state, ...p1, steps: { ...state.steps, ...p1.steps } };
+  assert.equal(getProgressMetrics(state).completedCount, 1);
+  assert.equal(getProgressMetrics(state).percent, 33);
+  assert.equal(getProgressMetrics(state).nextStepId, 'study_note');
+
+  const p2 = buildStepDonePatch(state, 'study_note', 'note-1', '2026-12-30T10:01:00Z');
+  assert.equal(p2.status, 'in_progress');
+  state = { ...state, ...p2, steps: { ...state.steps, ...p2.steps } };
+  assert.equal(getProgressMetrics(state).completedCount, 2);
+  assert.equal(getProgressMetrics(state).percent, 67);
+  assert.equal(getProgressMetrics(state).nextStepId, 'assessment');
+
+  const p3 = buildStepDonePatch(state, 'assessment', 'quiz-1', '2026-12-30T10:02:00Z');
+  assert.equal(p3.status, 'completed');
+  assert.equal(p3.completed_at, '2026-12-30T10:02:00Z');
+  state = { ...state, ...p3, steps: { ...state.steps, ...p3.steps } };
+  assert.deepEqual(getProgressMetrics(state), {
+    completedCount: 3,
+    totalCount: 3,
+    percent: 100,
+    nextStepId: null,
+    isAllDone: true,
+  });
+  assert.equal(shouldShowWelcomeOrientation(makeTeacherSession(state), 'teacher'), false);
+});
+
+test('dismissing hides hub and enables compact resume pill; resuming restores hub', () => {
+  const initial = createEmptyOrientationState();
+  const dismissed = { ...initial, ...buildDismissPatch(initial, '2026-12-30T10:00:00Z') };
+  assert.equal(shouldShowWelcomeOrientation(makeTeacherSession(dismissed), 'teacher'), false);
+  assert.equal(shouldShowOrientationPill(makeTeacherSession(dismissed), 'teacher'), true);
+
+  const resumed = { ...dismissed, ...buildResumePatch(dismissed) };
+  assert.equal(resumed.status, 'not_started');
+  assert.equal(shouldShowWelcomeOrientation(makeTeacherSession(resumed), 'teacher'), true);
+});
+
+test('reset patch clears all steps and re-enables welcome orientation', () => {
+  const completed = {
+    pack_id: 'science_b5_respiratory',
+    status: 'completed',
+    completed_at: '2026-12-30T10:02:00Z',
+    steps: {
+      lesson_plan: { done: true, done_at: '2026-12-30T10:00:00Z', artifact_ref: 'p1' },
+      study_note: { done: true, done_at: '2026-12-30T10:01:00Z', artifact_ref: 'n1' },
+      assessment: { done: true, done_at: '2026-12-30T10:02:00Z', artifact_ref: 'q1' },
+    },
+  };
+  assert.equal(shouldShowWelcomeOrientation(makeTeacherSession(completed), 'teacher'), false);
+  assert.equal(canResetOrientation(makeTeacherSession(completed), 'teacher'), true);
+
+  const resetPatch = buildResetPatch(completed);
+  assert.equal(resetPatch.status, 'not_started');
+  assert.equal(resetPatch.completed_at, null);
+  assert.equal(resetPatch.dismissed_at, null);
+  assert.equal(resetPatch.steps.lesson_plan.done, false);
+  assert.equal(resetPatch.steps.study_note.done, false);
+  assert.equal(resetPatch.steps.assessment.done, false);
+
+  const afterReset = { ...completed, ...resetPatch, steps: resetPatch.steps };
+  assert.equal(getProgressMetrics(afterReset).completedCount, 0);
+  assert.equal(shouldShowWelcomeOrientation(makeTeacherSession(afterReset), 'teacher'), true);
+});
+
+test('readOrientationFromSearchParams detects redirect and ignores colliding step numbers', () => {
+  const fromAssessment = new URLSearchParams('from=orientation&orientation_step=assessment&step=4');
+  assert.deepEqual(readOrientationFromSearchParams(fromAssessment, 'assessment'), {
+    isFromOrientation: true,
+    orientationStep: 'assessment',
+  });
+
+  const fromNotes = new URLSearchParams('from=orientation&orientation_step=study_note&type=learner_notes');
+  assert.deepEqual(readOrientationFromSearchParams(fromNotes, 'study_note'), {
+    isFromOrientation: true,
+    orientationStep: 'study_note',
+  });
+
+  const normalVisit = new URLSearchParams('type=learner_notes&step=2');
+  assert.deepEqual(readOrientationFromSearchParams(normalVisit, 'study_note'), {
+    isFromOrientation: false,
+    orientationStep: 'study_note',
+  });
+});
+
+test('getNextOrientationTask returns exact contextual label for every completion order', () => {
+  const fresh = createEmptyOrientationState();
+  // Currently doing lesson_plan -> next is study_note
+  const afterPlan = getNextOrientationTask(fresh, 'lesson_plan');
+  assert.equal(afterPlan.kind, 'next_step');
+  assert.equal(afterPlan.step.id, 'study_note');
+  assert.equal(afterPlan.label, 'Next: Create Study Notes');
+
+  // Out of order: currently doing study_note first -> next is lesson_plan
+  const afterNotesFirst = getNextOrientationTask(fresh, 'study_note');
+  assert.equal(afterNotesFirst.kind, 'next_step');
+  assert.equal(afterNotesFirst.step.id, 'lesson_plan');
+  assert.equal(afterNotesFirst.label, 'Next: Create Lesson Plan');
+
+  // 2 done (lesson_plan + study_note), currently finishing assessment -> claim badge
+  const twoDone = {
+    ...fresh,
+    status: 'in_progress',
+    steps: {
+      lesson_plan: { done: true },
+      study_note: { done: true },
+      assessment: { done: false },
+    },
+  };
+  const finalTask = getNextOrientationTask(twoDone, 'assessment');
+  assert.equal(finalTask.kind, 'claim_badge');
+  assert.equal(finalTask.label, 'Claim Ready to Teach Badge');
+
+  // All 3 already done -> revisiting returns Back to Starter Kit
+  const allDone = {
+    ...fresh,
+    status: 'completed',
+    steps: {
+      lesson_plan: { done: true },
+      study_note: { done: true },
+      assessment: { done: true },
+    },
+  };
+  const revisit = getNextOrientationTask(allDone, 'lesson_plan');
+  assert.equal(revisit.kind, 'return_hub');
+  assert.equal(revisit.label, 'Back to Starter Kit');
+});
+
+test('getFirstName extracts first token safely', () => {
+  assert.equal(getFirstName('Akosua Boateng'), 'Akosua');
+  assert.equal(getFirstName(''), 'Teacher');
+  assert.equal(getFirstName(null), 'Teacher');
+});

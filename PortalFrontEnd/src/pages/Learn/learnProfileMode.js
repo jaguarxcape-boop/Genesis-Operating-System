@@ -4,6 +4,8 @@ const SHARED_EXACT_PATHS = new Set([
   '/guide',
   '/team',
   '/privacy',
+  '/profile',
+  '/settings',
   '/practice-mockup',
   '/math-diagram-lab',
   '/science-diagram-lab',

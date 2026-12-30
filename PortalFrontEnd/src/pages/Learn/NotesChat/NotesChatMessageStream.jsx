@@ -391,11 +391,15 @@ export default function NotesChatMessageStream({
   isGenerating = false,
   isThinking = isGenerating,
   isStreaming = false,
+  isPostHocPaused = false,
   hasStreamed = false,
   chatEnabled = false,
   liveStreamStatus = 'idle',
   liveThinkingLabel = '',
   onRetryGeneration = null,
+  onContinueGeneration = null,
+  onContinueChatTurn = null,
+  onRetryChatTurn = null,
   activeFieldId = '',
   thoughtSeconds = 0,
   thinkingExpanded = false,
@@ -821,6 +825,44 @@ export default function NotesChatMessageStream({
                   )}
                 </div>
 
+                {(liveStreamStatus === 'stopped' || isPostHocPaused) && (
+                  <div className="gptn-interrupted-bar gptn-stopped-bar" role="status">
+                    <div className="gptn-interrupted-copy">
+                      <AlertCircle size={16} aria-hidden="true" />
+                      <span>Generation stopped</span>
+                    </div>
+                    {onContinueGeneration && (
+                      <button
+                        type="button"
+                        className="gptn-primary-pill-btn"
+                        onClick={onContinueGeneration}
+                      >
+                        <Sparkles size={14} aria-hidden="true" />
+                        <span>Continue</span>
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                {liveStreamStatus === 'stopped_empty' && !isPostHocPaused && (
+                  <div className="gptn-interrupted-bar gptn-stopped-bar" role="status">
+                    <div className="gptn-interrupted-copy">
+                      <AlertCircle size={16} aria-hidden="true" />
+                      <span>Stopped before notes started</span>
+                    </div>
+                    {onRetryGeneration && (
+                      <button
+                        type="button"
+                        className="gptn-primary-pill-btn"
+                        onClick={onRetryGeneration}
+                      >
+                        <RefreshCw size={14} aria-hidden="true" />
+                        <span>Retry</span>
+                      </button>
+                    )}
+                  </div>
+                )}
+
                 {liveStreamStatus === 'interrupted' && (
                   <div className="gptn-interrupted-bar" role="alert">
                     <div className="gptn-interrupted-copy">
@@ -841,7 +883,7 @@ export default function NotesChatMessageStream({
                 )}
 
                 {/* ChatGPT Monochrome Action Bar */}
-                {!isGenerating && !isStreaming && liveStreamStatus !== 'interrupted' && (
+                {!isGenerating && !isStreaming && !isPostHocPaused && liveStreamStatus !== 'interrupted' && liveStreamStatus !== 'stopped' && liveStreamStatus !== 'stopped_empty' && (
                   <footer className={`gptn-msg-actions${hasStreamed ? ' is-revealed' : ''}`} aria-label="Message actions">
                     <button
                       type="button"
@@ -925,6 +967,49 @@ export default function NotesChatMessageStream({
                   <div className="gptn-error-inline" role="alert">
                     <AlertCircle size={15} aria-hidden="true" />
                     <span>{turn.text}</span>
+                  </div>
+                </div>
+              );
+            }
+
+            if (turn.kind === 'stopped') {
+              const hasPartial = Boolean(turn.hasPartialContent || (turn.text || '').trim());
+              return (
+                <div key={turn.id} className="gptn-msg gptn-msg-assistant">
+                  {hasPartial && (
+                    <div className="gptn-reply-text gptn-ask-prose">
+                      <StreamingNoteText value={turn.text} />
+                    </div>
+                  )}
+                  <div className="gptn-chat-stopped-bar" role="status">
+                    <span className="gptn-chat-stopped-label">
+                      {hasPartial ? 'Response stopped' : 'Stopped before response started'}
+                    </span>
+                    {hasPartial ? (
+                      onContinueChatTurn && (
+                        <button
+                          type="button"
+                          className="gptn-primary-pill-btn gptn-pill-btn--compact"
+                          disabled={isBusy || isChatStreaming}
+                          onClick={() => onContinueChatTurn(turn)}
+                        >
+                          <Sparkles size={13} aria-hidden="true" />
+                          <span>Continue</span>
+                        </button>
+                      )
+                    ) : (
+                      onRetryChatTurn && (
+                        <button
+                          type="button"
+                          className="gptn-primary-pill-btn gptn-pill-btn--compact"
+                          disabled={isBusy || isChatStreaming}
+                          onClick={() => onRetryChatTurn(turn)}
+                        >
+                          <RefreshCw size={13} aria-hidden="true" />
+                          <span>Retry</span>
+                        </button>
+                      )
+                    )}
                   </div>
                 </div>
               );

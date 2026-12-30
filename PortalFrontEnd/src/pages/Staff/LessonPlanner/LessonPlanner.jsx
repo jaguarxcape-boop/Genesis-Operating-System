@@ -33,6 +33,11 @@ import {
 import PublicPlanFeedback from './components/PublicPlanFeedback';
 import StudyNotesGeneratingView from './components/StudyNotesGeneratingView';
 import WeeklyPlanReview from './components/WeeklyPlanReview';
+import OrientationNextTaskBar from '../../Learn/TeacherOrientation/OrientationNextTaskBar';
+import { readOrientationFromSearchParams } from '../../Learn/TeacherOrientation/orientationTracker';
+import { getStarterPack } from '../../Learn/TeacherOrientation/starterPacks';
+import { useSmartAutoScroll } from '../../../hooks/useSmartAutoScroll';
+import JumpToLatestButton from '../../../components/Common/JumpToLatestButton';
 import {
   getPublicSavedPlans,
   getPublicPlan,
@@ -233,13 +238,21 @@ export default function LessonPlanner({
   onWorkflowStateChange,
   onReviewStateChange,
 }) {
-  const [, setPlannerSearchParams] = useSearchParams();
+  const [plannerSearchParams, setPlannerSearchParams] = useSearchParams();
+  const {
+    isFromOrientation: isOrientationMode,
+    orientationStep: orientationStepId,
+  } = readOrientationFromSearchParams(
+    plannerSearchParams,
+    initialDocType === 'learner_notes' ? 'study_note' : 'lesson_plan',
+  );
+  const orientationAutoStartedRef = useRef(false);
   const [initialDraftState] = useState(() => initializeLocalLessonPlanDraftState(initialDocType));
   const initialGenerationCheckpoint = getDraftGenerationCheckpoint(
     initialDraftState.activeDraftData,
   );
   const restoredWeeklyJob = initialGenerationCheckpoint?.weeklyJob || readWeeklyProgress();
-  const allowCheckpointRestore = initialView !== 'saved';
+  const allowCheckpointRestore = initialView !== 'saved' && !isOrientationMode;
   const hasRecoverableGeneration = allowCheckpointRestore && Boolean(
     initialGenerationCheckpoint?.payload &&
     ['running', 'interrupted'].includes(initialGenerationCheckpoint.status),
@@ -268,6 +281,8 @@ export default function LessonPlanner({
   const lastRawPayloadRef = useRef(null);
   const liveBlocksRef = useRef([]);
   const liveRafRef = useRef(null);
+  const userStoppedNotesRef = useRef(false);
+  const outlineFrontierRef = useRef(null);
   const lessonStreamBlocksRef = useRef([]);
   const lessonStreamRafRef = useRef(null);
   const lessonStreamMetaRef = useRef({ step: null, lessonIndex: null, thinkingLabel: '' });
@@ -1241,9 +1256,88 @@ export default function LessonPlanner({
       planId: null,
     });
 
+    const flushLiveBlocks = () => {
+      liveRafRef.current = null;
+      setLiveStreamBlocks(liveBlocksRef.current.map((block) => ({ ...block })));
+    };
+    const scheduleFlush = () => {
+      if (liveRafRef.current === null) {
+        liveRafRef.current = window.requestAnimationFrame(flushLiveBlocks);
+      }
+    };
+
+    const runNotesStream = async (requestPayload, { isResume = false, signal } = {}) => {
+      let sawBlockStart = isResume && liveBlocksRef.current.length > 0;
+      if (!isResume) {
+        liveBlocksRef.current = [];
+        setLiveStreamBlocks([]);
+        setLiveStreamStatus('thinking');
+      } else {
+        const hasExisting = liveBlocksRef.current.some(
+          (b) => (b.text || '').trim().length > 0 || (b.title || '').trim().length > 0,
+        );
+        setLiveStreamStatus(hasExisting ? 'streaming' : 'thinking');
+        setLiveThinkingLabel('Resuming study notes…');
+      }
+
+      const completePayload = await streamStudyNotes(requestPayload, {
+        isPublic,
+        signal,
+        onEvent: ({ event, data }) => {
+          if (event === 'thinking' && data?.label) {
+            setLiveThinkingLabel(data.label);
+            return;
+          }
+          if (event === 'block_start' && data?.slot_id) {
+            sawBlockStart = true;
+            setLiveStreamStatus('streaming');
+            const existing = liveBlocksRef.current.find((b) => b.slot_id === data.slot_id);
+            if (!existing) {
+              liveBlocksRef.current.push({
+                slot_id: data.slot_id,
+                kind: data.kind || 'concept',
+                title: data.title || '',
+                text: '',
+                closed: false,
+              });
+            }
+            scheduleFlush();
+            return;
+          }
+          if (event === 'delta' && data?.slot_id) {
+            sawBlockStart = true;
+            setLiveStreamStatus('streaming');
+            const blocks = liveBlocksRef.current;
+            let target = blocks[blocks.length - 1];
+            if (!target || target.slot_id !== data.slot_id) {
+              target = blocks.find((b) => b.slot_id === data.slot_id);
+            }
+            if (target) {
+              target.text += data.text || '';
+              scheduleFlush();
+            }
+            return;
+          }
+          if (event === 'block_end' && data?.slot_id) {
+            const blocks = liveBlocksRef.current;
+            let target = blocks[blocks.length - 1];
+            if (!target || target.slot_id !== data.slot_id) {
+              target = blocks.find((b) => b.slot_id === data.slot_id);
+            }
+            if (target) {
+              target.closed = true;
+              scheduleFlush();
+            }
+          }
+        },
+      });
+      return { completePayload, sawBlockStart };
+    };
+
     try {
       const abortController = new AbortController();
       generationAbortRef.current = abortController;
+      userStoppedNotesRef.current = false;
       const stepOptions = {
         signal: abortController.signal,
         onRetryStateChange: setAutoRetryState,
@@ -1402,68 +1496,15 @@ export default function LessonPlanner({
         setWeeklyJob(null);
         setGenerationProgress(null);
       } else if (payload.mode === 'learner_notes' && !payload.weekly_plan && isStudyNotesStreamingEnabled()) {
-        setLiveStreamStatus('thinking');
-        setLiveStreamBlocks([]);
-        liveBlocksRef.current = [];
         let sawBlockStart = false;
 
-        const flushLiveBlocks = () => {
-          liveRafRef.current = null;
-          setLiveStreamBlocks(liveBlocksRef.current.map((block) => ({ ...block })));
-        };
-        const scheduleFlush = () => {
-          if (liveRafRef.current === null) {
-            liveRafRef.current = window.requestAnimationFrame(flushLiveBlocks);
-          }
-        };
-
         try {
-          const completePayload = await streamStudyNotes(payload, {
-            isPublic,
+          const streamResult = await runNotesStream(payload, {
+            isResume: false,
             signal: abortController.signal,
-            onEvent: ({ event, data }) => {
-              if (event === 'thinking' && data?.label) {
-                setLiveThinkingLabel(data.label);
-                return;
-              }
-              if (event === 'block_start' && data?.slot_id) {
-                sawBlockStart = true;
-                setLiveStreamStatus('streaming');
-                liveBlocksRef.current.push({
-                  slot_id: data.slot_id,
-                  kind: data.kind || 'concept',
-                  title: data.title || '',
-                  text: '',
-                  closed: false,
-                });
-                scheduleFlush();
-                return;
-              }
-              if (event === 'delta' && data?.slot_id) {
-                const blocks = liveBlocksRef.current;
-                let target = blocks[blocks.length - 1];
-                if (!target || target.slot_id !== data.slot_id) {
-                  target = blocks.find((b) => b.slot_id === data.slot_id);
-                }
-                if (target) {
-                  target.text += data.text || '';
-                  scheduleFlush();
-                }
-                return;
-              }
-              if (event === 'block_end' && data?.slot_id) {
-                const blocks = liveBlocksRef.current;
-                let target = blocks[blocks.length - 1];
-                if (!target || target.slot_id !== data.slot_id) {
-                  target = blocks.find((b) => b.slot_id === data.slot_id);
-                }
-                if (target) {
-                  target.closed = true;
-                  scheduleFlush();
-                }
-              }
-            },
           });
+          sawBlockStart = streamResult.sawBlockStart;
+          const completePayload = streamResult.completePayload;
 
           if (liveRafRef.current !== null) {
             window.cancelAnimationFrame(liveRafRef.current);
@@ -1474,6 +1515,9 @@ export default function LessonPlanner({
             ...(completePayload?.plan_id ? { plan_id: completePayload.plan_id } : {}),
             ...(completePayload?.version ? { version: completePayload.version } : {}),
             ...(completePayload?.usage_id ? { usage_id: completePayload.usage_id } : {}),
+            ...(completePayload?.chat_session_token
+              ? { _chat_token: completePayload.chat_session_token }
+              : {}),
           };
           setStreamedLive(true);
           setLiveStreamStatus('complete');
@@ -1622,6 +1666,13 @@ export default function LessonPlanner({
     } catch (err) {
       updatePublicGenerationStatus(generationHistoryId, 'failed');
       if (err?.name === 'AbortError') {
+        if (userStoppedNotesRef.current) {
+          userStoppedNotesRef.current = false;
+          setGenerateError(null);
+          setGenerateErrorAction(null);
+          setGenerateNotice(null);
+          return;
+        }
         setGenerateError(null);
         setGenerateErrorAction(null);
         setGenerateNotice(null);
@@ -2303,7 +2354,211 @@ export default function LessonPlanner({
     };
   };
 
+  const handleStopLearnerNotesGeneration = useCallback(() => {
+    userStoppedNotesRef.current = true;
+    generationAbortRef.current?.abort();
+    generationAbortRef.current = null;
+    if (liveRafRef.current !== null) {
+      window.cancelAnimationFrame(liveRafRef.current);
+      liveRafRef.current = null;
+    }
+    const snapshot = liveBlocksRef.current.map((block) => ({ ...block }));
+    const hasContent = snapshot.some(
+      (b) => (b.text || '').trim().length > 0 || (b.title || '').trim().length > 0,
+    );
+    setLiveStreamBlocks(snapshot);
+    setLiveStreamStatus(hasContent ? 'stopped' : 'stopped_empty');
+    setAutoRetryState(null);
+    setIsGenerating(false);
+    generationInFlightRef.current = false;
+    setActiveView('viewer');
+  }, []);
+
+  const handleContinueLearnerNotesGeneration = useCallback(async () => {
+    if (rateLimitBlocked || generationInFlightRef.current) return;
+    const rawPayload = lastRawPayloadRef.current;
+    if (!rawPayload) return;
+    const { _ui_meta: _uiMeta, ...payload } = rawPayload;
+    const existingBlocks = liveBlocksRef.current.map((block) => ({ ...block }));
+    if (!existingBlocks.length) {
+      void handleGeneratePlan(rawPayload);
+      return;
+    }
+
+    generationInFlightRef.current = true;
+    userStoppedNotesRef.current = false;
+    setIsGenerating(true);
+    setGenerateError(null);
+    setGenerateErrorAction(null);
+    setGenerateNotice(null);
+    setLiveStreamStatus('streaming');
+    setLiveThinkingLabel('Resuming study notes…');
+    setActiveView('generating');
+
+    const abortController = new AbortController();
+    generationAbortRef.current = abortController;
+
+    const flushLiveBlocks = () => {
+      liveRafRef.current = null;
+      setLiveStreamBlocks(liveBlocksRef.current.map((block) => ({ ...block })));
+    };
+    const scheduleFlush = () => {
+      if (liveRafRef.current === null) {
+        liveRafRef.current = window.requestAnimationFrame(flushLiveBlocks);
+      }
+    };
+
+    try {
+      const completePayload = await streamStudyNotes(
+        {
+          ...payload,
+          continue_from: { blocks: existingBlocks },
+        },
+        {
+          isPublic,
+          signal: abortController.signal,
+          onEvent: ({ event, data }) => {
+            if (event === 'thinking' && data?.label) {
+              setLiveThinkingLabel(data.label);
+              return;
+            }
+            if (event === 'block_start' && data?.slot_id) {
+              setLiveStreamStatus('streaming');
+              const existing = liveBlocksRef.current.find((b) => b.slot_id === data.slot_id);
+              if (!existing) {
+                liveBlocksRef.current.push({
+                  slot_id: data.slot_id,
+                  kind: data.kind || 'concept',
+                  title: data.title || '',
+                  text: '',
+                  closed: false,
+                });
+              }
+              scheduleFlush();
+              return;
+            }
+            if (event === 'delta' && data?.slot_id) {
+              setLiveStreamStatus('streaming');
+              const blocks = liveBlocksRef.current;
+              let target = blocks[blocks.length - 1];
+              if (!target || target.slot_id !== data.slot_id) {
+                target = blocks.find((b) => b.slot_id === data.slot_id);
+              }
+              if (target) {
+                target.text += data.text || '';
+                scheduleFlush();
+              }
+              return;
+            }
+            if (event === 'block_end' && data?.slot_id) {
+              const blocks = liveBlocksRef.current;
+              let target = blocks[blocks.length - 1];
+              if (!target || target.slot_id !== data.slot_id) {
+                target = blocks.find((b) => b.slot_id === data.slot_id);
+              }
+              if (target) {
+                target.closed = true;
+                scheduleFlush();
+              }
+            }
+          },
+        },
+      );
+
+      if (liveRafRef.current !== null) {
+        window.cancelAnimationFrame(liveRafRef.current);
+        liveRafRef.current = null;
+      }
+
+      const documentResponse = {
+        ...(completePayload?.plan_data || {}),
+        ...(completePayload?.plan_id ? { plan_id: completePayload.plan_id } : {}),
+        ...(completePayload?.version ? { version: completePayload.version } : {}),
+        ...(completePayload?.chat_session_token
+          ? { _chat_token: completePayload.chat_session_token }
+          : {}),
+      };
+      const planWithInputs = {
+        ...withPlannerInputs(documentResponse, payload),
+        created_on: completePayload?.plan_data?.created_on || new Date().toISOString(),
+      };
+
+      if (isPublic) {
+        const savedEnvelope = savePublicPlan({
+          ...planWithInputs,
+          usage_id: completePayload?.usage_id || null,
+        });
+        const savedPlanData = applyPlanEnvelope(savedEnvelope);
+        setCurrentPlanData(savedPlanData);
+        setCurrentPlanId(savedEnvelope.id);
+        setCurrentUsageId(savedEnvelope.usage_id);
+        setFeedbackStatus(savedEnvelope.feedback_status || 'pending');
+        setFeedbackHelpful(savedEnvelope.feedback_helpful ?? null);
+        persistGenerationCheckpoint({
+          status: 'result_ready',
+          payload,
+          planData: savedPlanData,
+          planId: savedEnvelope.id,
+          weeklyJob: null,
+          progress: null,
+        });
+      } else {
+        setCurrentPlanData(planWithInputs);
+        setCurrentPlanId(completePayload?.plan_id || null);
+        setCurrentUsageId(null);
+        persistGenerationCheckpoint({
+          status: 'result_ready',
+          payload,
+          planData: planWithInputs,
+          planId: completePayload?.plan_id || null,
+          weeklyJob: null,
+          progress: null,
+        });
+      }
+
+      setStreamedLive(true);
+      setLiveStreamStatus('complete');
+      setActiveView('viewer');
+      loadSavedHistory();
+      showToast('Study notes resumed and completed!', 'success');
+    } catch (err) {
+      if (liveRafRef.current !== null) {
+        window.cancelAnimationFrame(liveRafRef.current);
+        liveRafRef.current = null;
+      }
+      if (err?.name === 'AbortError') {
+        if (userStoppedNotesRef.current) {
+          userStoppedNotesRef.current = false;
+          return;
+        }
+        return;
+      }
+      console.error('Continue study notes generation failed:', err);
+      const rateLimitErrorMessage = registerAiRateLimit(err);
+      setLiveStreamBlocks(liveBlocksRef.current.map((block) => ({ ...block })));
+      setLiveStreamStatus('stopped');
+      setActiveView('viewer');
+      if (!rateLimitErrorMessage) {
+        showToast(
+          err?.message || 'Could not continue study notes right now. Your partial notes are saved.',
+          'error',
+        );
+      }
+    } finally {
+      generationAbortRef.current = null;
+      generationInFlightRef.current = false;
+      setAutoRetryState(null);
+      setIsGenerating(false);
+    }
+  }, [
+    rateLimitBlocked,
+    isPublic,
+    loadSavedHistory,
+    persistGenerationCheckpoint,
+  ]);
+
   const handleCancelLearnerNotesGeneration = useCallback(() => {
+    userStoppedNotesRef.current = false;
     generationAbortRef.current?.abort();
     resetLiveStreamState();
     setAutoRetryState(null);
@@ -2472,8 +2727,23 @@ export default function LessonPlanner({
       )
     : null;
   const activeOutlineStreamPreview = lessonStreamState?.step === 'outline'
-    ? compileStreamBlocksToOutlinePreview(lessonStreamState.blocks || [])
+    ? compileStreamBlocksToOutlinePreview(
+        lessonStreamState.blocks || [],
+        lastPayload?.indicator_codes || [],
+      )
     : null;
+  const isOutlineStreaming = Boolean(
+    activeView === 'generating'
+    && !showWeeklyPlanReview
+    && lastPayload?.weekly_plan
+    && !activeWeeklyJob?.outline
+    && isGenerating,
+  );
+  const { showJumpButton: showOutlineJumpButton, jumpToLatest: jumpOutlineToLatest } = useSmartAutoScroll({
+    enabled: isOutlineStreaming,
+    anchorRef: outlineFrontierRef,
+    deps: [activeOutlineStreamPreview?.streamSignature || '', lessonStreamState?.thinkingLabel || ''],
+  });
 
   const weeklyReviewLessons = showWeeklyPlanReview
     ? activeWeeklyJob.outline.lessons.map((outlineLesson, index) => {
@@ -2572,6 +2842,8 @@ export default function LessonPlanner({
       notesStreamKey={activeNotesStreamKey}
       autoRetryState={autoRetryState}
       onCancelGeneration={handleCancelLearnerNotesGeneration}
+      onStopGeneration={handleStopLearnerNotesGeneration}
+      onContinueGeneration={handleContinueLearnerNotesGeneration}
       liveStreamBlocks={liveStreamBlocks}
       liveStreamStatus={liveStreamStatus}
       liveThinkingLabel={liveThinkingLabel}
@@ -2617,8 +2889,59 @@ export default function LessonPlanner({
     />
   );
 
+  useEffect(() => {
+    if (!isOrientationMode || orientationAutoStartedRef.current) return;
+    if (generationInFlightRef.current || isGenerating) return;
+    const indicatorCode = plannerSearchParams.get('indicator') || 'B5.3.1.1.1';
+    const subject = plannerSearchParams.get('subject') || 'Science';
+    const level = plannerSearchParams.get('level') || 'Basic 5';
+    const isNotes = orientationStepId === 'study_note' || plannerSearchParams.get('type') === 'learner_notes';
+    const starterPack = getStarterPack();
+    const defaultPerformanceIndicators = Array.isArray(starterPack?.defaultPerformanceIndicators)
+      ? [...starterPack.defaultPerformanceIndicators]
+      : [
+        'Learners can identify the main organs of the human respiratory system.',
+        'Learners can describe the functions of the lungs, trachea, and diaphragm during breathing.',
+      ];
+    orientationAutoStartedRef.current = true;
+
+    const autoPayload = isNotes
+      ? {
+        mode: 'learner_notes',
+        doc_type: 'learner_notes',
+        subject,
+        level,
+        indicator_code: indicatorCode,
+        tone: 'friendly',
+        _ui_meta: {
+          topic: starterPack?.indicatorTitle || 'Know the parts of the respiratory system in humans',
+        },
+      }
+      : {
+        mode: 'lesson_plan',
+        doc_type: 'lesson_plan',
+        subject,
+        level,
+        indicator_code: indicatorCode,
+        duration_minutes: 60,
+        class_size: 35,
+        lesson_number: 1,
+        approved_performance_indicators: defaultPerformanceIndicators,
+        target_performance_indicator: defaultPerformanceIndicators.join('\n'),
+      };
+    void handleGeneratePlan(autoPayload);
+  }, [isOrientationMode, orientationStepId, plannerSearchParams, isGenerating, currentPlanData]);
+
   return (
     <div className={`lesson-planner-page${standalone ? ' is-learn-standalone' : ''}`}>
+      {isOrientationMode && activeView !== 'viewer' && !isChatGeneratingLearnerNotes && (
+        <OrientationNextTaskBar
+          stepId={orientationStepId}
+          artifactRef={currentPlanId ? String(currentPlanId) : ''}
+          isGenerating={isGenerating}
+          isReady={Boolean(currentPlanData) && !isGenerating}
+        />
+      )}
       {/* Top Banner (No-Print) — Shown only for internal staff; public mode uses hero header */}
       {!isPublic && (
         <div className="no-print planner-top-banner">
@@ -2834,7 +3157,10 @@ export default function LessonPlanner({
           }}
           streamingLessonIndex={activeStreamingLessonIndex}
           streamingPhase={activeLessonStreamPreview?.activePhase || null}
+          streamingKind={activeLessonStreamPreview?.activeKind || null}
+          streamingSlotId={activeLessonStreamPreview?.activeSlotId || null}
           streamingLabel={activeLessonStreamPreview?.activeLabel || lessonStreamState?.thinkingLabel || ''}
+          streamSignature={activeLessonStreamPreview?.streamSignature || ''}
           onFinalize={finalizeWeeklyPlan}
           finalizeBlocked={finalizationBlocked}
           canFinalizeOverride={canFinalizeWeeklyPlan}
@@ -2854,8 +3180,235 @@ export default function LessonPlanner({
         />
       )}
 
-      {/* View 1: Generating State Animation */}
+      {/* View 1: Generating State Animation (replaced by Live AI Sequence Canvas during Step 1 streaming) */}
       {activeView === 'generating' && !showWeeklyPlanReview && !isChatGeneratingLearnerNotes && (
+        isOutlineStreaming ? (
+          <div className="generating-skeleton-container is-live-outline-canvas" data-testid="live-outline-canvas">
+            <div className="live-outline-topbar" role="status" aria-live="polite">
+              <div className="live-outline-status">
+                <span className="live-outline-dot" aria-hidden="true" />
+                <span>
+                  {lessonStreamState?.thinkingLabel || 'Planning your lesson sequence…'}
+                </span>
+              </div>
+              <button
+                type="button"
+                className="live-outline-cancel-btn"
+                onClick={() => {
+                  generationAbortRef.current?.abort();
+                  resetLessonStreamState();
+                  setAutoRetryState(null);
+                  setIsGenerating(false);
+                  persistGenerationCheckpoint({
+                    status: 'idle',
+                    payload: null,
+                    planData: null,
+                    planId: null,
+                    weeklyJob: null,
+                    progress: null,
+                  });
+                  setActiveView(isSavedPlansLibrary ? 'saved' : 'selector');
+                }}
+              >
+                Cancel generation
+              </button>
+            </div>
+
+            <div className="skeleton-steps">
+              <div className="weekly-generation-results" aria-label="Live lesson sequence">
+                {(() => {
+                  const streamCodes = activeOutlineStreamPreview?.indicatorCodes?.length
+                    ? activeOutlineStreamPreview.indicatorCodes
+                    : (Array.isArray(lastPayload?.indicator_codes) ? lastPayload.indicator_codes : []);
+                  const streamLessons = activeOutlineStreamPreview?.lessons || [];
+                  const streamOutcomesCount = activeOutlineStreamPreview?.totalOutcomes || 0;
+                  const streamRationale = activeOutlineStreamPreview?.rationale || '';
+                  const activeKind = activeOutlineStreamPreview?.activeKind || null;
+
+                  return (
+                    <>
+                      <section className="weekly-recommendation" aria-label="Lesson sequence recommendation">
+                        {streamCodes.length > 0 && (
+                          <div className="weekly-recommendation-codes" aria-label="Curriculum indicators">
+                            {streamCodes.map((code) => (
+                              <span key={code} className="weekly-recommendation-code-pill">{code}</span>
+                            ))}
+                          </div>
+                        )}
+                        <div className="weekly-recommendation-stat">
+                          <strong>{streamLessons.length > 0 ? streamLessons.length : '…'}</strong>
+                          <span>lessons recommended</span>
+                        </div>
+                        <div className="weekly-recommendation-stat weekly-recommendation-coverage-stat">
+                          <strong>{streamOutcomesCount > 0 ? streamOutcomesCount : '…'}</strong>
+                          <span>outcomes mapped</span>
+                        </div>
+                        <details className="weekly-recommendation-why" open>
+                          <summary>
+                            <span className="weekly-recommendation-why-icon" aria-hidden="true"><Sparkles size={16} /></span>
+                            <span>
+                              <strong>Why this number?</strong>
+                              <small>{streamRationale ? 'Live AI reasoning' : 'Estimating lesson count from your indicators'}</small>
+                            </span>
+                            <ChevronDown size={18} aria-hidden="true" />
+                          </summary>
+                          <p>
+                            {streamRationale || 'Analyzing indicator scope and available lesson duration…'}
+                            {activeKind === 'outline_rationale' && (
+                              <span className="live-outline-cursor" aria-hidden="true" />
+                            )}
+                          </p>
+                        </details>
+                      </section>
+
+                      {activeOutlineStreamPreview?.title && (
+                        <h4 className="weekly-proposed-heading">
+                          <span className="weekly-proposed-heading-title">
+                            {activeOutlineStreamPreview.title}
+                            {activeKind === 'outline_title' && (
+                              <span className="live-outline-cursor" aria-hidden="true" />
+                            )}
+                          </span>
+                          <span className="weekly-proposed-count">
+                            {streamLessons.length} {streamLessons.length === 1 ? 'lesson' : 'lessons'}
+                          </span>
+                        </h4>
+                      )}
+
+                      {streamLessons.length > 0 && (
+                        <ol className="weekly-generation-lesson-list">
+                          {streamLessons.map((outlineLesson, index) => {
+                            const objectives = Array.isArray(outlineLesson.performance_indicators)
+                              ? outlineLesson.performance_indicators
+                              : [];
+                            const coverageList = Array.isArray(outlineLesson.indicator_coverage)
+                              ? outlineLesson.indicator_coverage
+                              : [];
+                            const isCardStreaming = Boolean(outlineLesson.isStreaming);
+                            const isActiveLesson = activeOutlineStreamPreview?.activeLessonIndex === index;
+
+                            return (
+                              <li
+                                key={outlineLesson.slotId || index}
+                                className={`weekly-generation-lesson is-review${isCardStreaming ? ' is-streaming-live' : ''}`}
+                              >
+                                <details className="weekly-lesson-accordion" open>
+                                  <summary>
+                                    <span className="weekly-lesson-number">{String(index + 1).padStart(2, '0')}</span>
+                                    <span className="weekly-lesson-summary-copy">
+                                      <strong>{String(outlineLesson.title || `Lesson ${index + 1}`).replace(/^Lesson\s+\d+\s*:\s*/i, '')}</strong>
+                                      <small>
+                                        {outlineLesson.focus || (isCardStreaming ? 'Defining lesson focus…' : '')}
+                                        {isActiveLesson && activeOutlineStreamPreview?.activeField === 'focus' && (
+                                          <span className="live-outline-cursor" aria-hidden="true" />
+                                        )}
+                                      </small>
+                                      <span className="weekly-lesson-outcome-count">
+                                        {isCardStreaming ? (
+                                          <span className="live-outline-dot live-outline-dot--sm" aria-hidden="true" />
+                                        ) : (
+                                          <Check size={13} aria-hidden="true" />
+                                        )}
+                                        {coverageList.length} mapped {coverageList.length === 1 ? 'outcome' : 'outcomes'}
+                                      </span>
+                                    </span>
+                                    <span className="weekly-lesson-summary-end">
+                                      <span className="weekly-lesson-expand-label">
+                                        {isCardStreaming ? 'Writing…' : 'Ready'}
+                                      </span>
+                                      <ChevronDown className="weekly-lesson-chevron" size={18} aria-hidden="true" />
+                                    </span>
+                                  </summary>
+                                  <div className="weekly-lesson-accordion-content">
+                                    <div className="weekly-generation-lesson-heading">
+                                      <div>
+                                        <strong>Lesson {index + 1}: {String(outlineLesson.title || '').replace(/^Lesson\s+\d+\s*:\s*/i, '')}</strong>
+                                        <strong className="weekly-generation-objectives-label">Lesson performance indicators (measurable objectives):</strong>
+                                        <div className="weekly-objective-review-list">
+                                          {objectives.map((objective, objectiveIndex) => {
+                                            const coverage = coverageList[objectiveIndex];
+                                            const isActiveOutcome = isActiveLesson && activeOutlineStreamPreview?.activeOutcomeIndex === objectiveIndex;
+                                            return (
+                                              <article className="weekly-objective-review-item" key={`stream-obj-${objectiveIndex}`}>
+                                                <span className="weekly-objective-review-number">{objectiveIndex + 1}</span>
+                                                <p>
+                                                  {objective || 'Writing learning outcome…'}
+                                                  {isActiveOutcome && activeOutlineStreamPreview?.activeField === 'outcome' && (
+                                                    <span className="live-outline-cursor" aria-hidden="true" />
+                                                  )}
+                                                </p>
+                                                {(coverage?.teaching_evidence || coverage?.assessment_evidence) && (
+                                                  <div className="weekly-outcome-evidence live-stream-evidence">
+                                                    <div className="weekly-outcome-evidence-body">
+                                                      <dl className="weekly-outcome-readonly-details">
+                                                        {coverage.indicator_code && (
+                                                          <div>
+                                                            <dt>Curriculum indicator</dt>
+                                                            <dd><span className="weekly-outcome-indicator-code">{coverage.indicator_code}</span></dd>
+                                                          </div>
+                                                        )}
+                                                        {coverage.teaching_evidence && (
+                                                          <div>
+                                                            <dt>Practice</dt>
+                                                            <dd>
+                                                              {coverage.teaching_evidence}
+                                                              {isActiveOutcome && activeOutlineStreamPreview?.activeField === 'practice' && (
+                                                                <span className="live-outline-cursor" aria-hidden="true" />
+                                                              )}
+                                                            </dd>
+                                                          </div>
+                                                        )}
+                                                        {coverage.assessment_evidence && (
+                                                          <div>
+                                                            <dt>Assessment</dt>
+                                                            <dd>
+                                                              {coverage.assessment_evidence}
+                                                              {isActiveOutcome && activeOutlineStreamPreview?.activeField === 'assessment' && (
+                                                                <span className="live-outline-cursor" aria-hidden="true" />
+                                                              )}
+                                                            </dd>
+                                                          </div>
+                                                        )}
+                                                      </dl>
+                                                    </div>
+                                                  </div>
+                                                )}
+                                              </article>
+                                            );
+                                          })}
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </details>
+                              </li>
+                            );
+                          })}
+                        </ol>
+                      )}
+
+                      <div ref={outlineFrontierRef} className="live-outline-frontier" role="status" aria-live="polite">
+                        <span className="live-outline-dot" aria-hidden="true" />
+                        <span>
+                          {activeKind === 'outline_lesson' && activeOutlineStreamPreview?.activeLessonIndex >= 0
+                            ? `Writing Lesson ${activeOutlineStreamPreview.activeLessonIndex + 1}…`
+                            : lessonStreamState?.thinkingLabel || 'Drafting your lesson sequence…'}
+                        </span>
+                      </div>
+                    </>
+                  );
+                })()}
+              </div>
+            </div>
+
+            <JumpToLatestButton
+              visible={isOutlineStreaming && showOutlineJumpButton}
+              onClick={() => jumpOutlineToLatest()}
+              label="Jump to latest"
+              bottomOffset={28}
+            />
+          </div>
+        ) : (
         <div className="generating-skeleton-container">
           <div className="ai-pulse-icon">
             <Sparkles size={36} />
@@ -3585,6 +4138,7 @@ export default function LessonPlanner({
             </button>
           </div>
         </div>
+        )
       )}
 
       {/* View 2: Curriculum Selector / Learner Notes Studio Composer (kept mounted to preserve selections across timeouts/retries) */}

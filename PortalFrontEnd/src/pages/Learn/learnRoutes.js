@@ -17,6 +17,8 @@ export const LEARN_PATHS = Object.freeze({
   MATH_DIAGRAM_LAB: '/math-diagram-lab',
   SCIENCE_DIAGRAM_LAB: '/science-diagram-lab',
   NOTES_CHAT_PREVIEW: '/notes-chat-preview',
+  PROFILE: '/profile',
+  SETTINGS: '/settings',
   SHARE: '/share/:token',
   LEGACY_PLAN: '/plan',
 });
@@ -160,6 +162,16 @@ export const LEARN_ROUTES = Object.freeze([
     description: 'Create curriculum-aligned questions and written-response assessments for your class.',
     robots: 'noindex,follow',
   },
+  {
+    id: 'profile',
+    path: LEARN_PATHS.PROFILE,
+    label: 'Profile & Settings',
+    mobileLabel: 'Profile',
+    heading: 'Profile & Settings',
+    title: 'Profile & Settings | GenesisOs AI Coach',
+    description: 'Manage your academic defaults, app preferences, household profiles, and 7-day session security.',
+    robots: 'noindex,nofollow',
+  },
 ]);
 
 export function getLearnPageMetadata(pathname) {
@@ -175,6 +187,11 @@ export function getLearnPageMetadata(pathname) {
   if (normalizedPath === LEARN_PATHS.LEGACY_PLAN) {
     const createRoute = LEARN_ROUTES.find((candidate) => candidate.id === 'create');
     return { ...createRoute, canonicalPath: LEARN_PATHS.CREATE };
+  }
+
+  if (normalizedPath === LEARN_PATHS.SETTINGS) {
+    const profileRoute = LEARN_ROUTES.find((candidate) => candidate.id === 'profile');
+    return { ...profileRoute, canonicalPath: LEARN_PATHS.PROFILE };
   }
 
   // Handle blog category routes: /blog/category/:slug

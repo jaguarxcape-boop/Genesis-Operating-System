@@ -1200,6 +1200,133 @@
 }
 
 /* ── Accessibility & Fallbacks ───────────────────────────────────────────── */
+.learn-auth-modal .learn-auth-stepper.is-two-step {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.learn-auth-modal .learn-auth-expired-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--gn-warning) 45%, transparent);
+  border-left: 3px solid var(--gn-warning);
+  background: var(--gn-warning-soft);
+  color: var(--gn-text-primary);
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.learn-auth-modal .learn-auth-expired-banner svg {
+  color: var(--gn-warning);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.learn-auth-modal .learn-auth-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.learn-auth-modal .learn-auth-summary-item {
+  display: grid;
+  gap: 2px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  border: 1px solid var(--gn-glass-border);
+  background: var(--gn-surface-recessed);
+}
+
+.learn-auth-modal .learn-auth-summary-item span {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--gn-text-muted);
+}
+
+.learn-auth-modal .learn-auth-summary-item strong {
+  font-size: 0.9rem;
+  color: var(--gn-text-primary);
+}
+
+.learn-auth-modal .learn-auth-field-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--gn-text-primary);
+}
+
+.learn-auth-modal .learn-auth-field-label span {
+  color: var(--gn-text-muted);
+  font-weight: 500;
+}
+
+.learn-auth-backdrop .learn-auth-modal select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 1px solid var(--gn-glass-border);
+  background: var(--gn-surface-recessed);
+  box-shadow: var(--gn-neu-recessed-sm);
+  color: var(--gn-text-primary);
+  font-size: 16px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.learn-auth-backdrop .learn-auth-modal select:focus {
+  border-color: var(--gn-accent-border);
+  box-shadow: var(--gn-neu-recessed-sm), 0 0 0 3px var(--gn-accent-soft);
+  outline: none;
+}
+
+.learn-auth-modal .learn-auth-chip-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.learn-auth-modal .learn-auth-chip {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--gn-glass-border);
+  background: var(--gn-surface-recessed);
+  color: var(--gn-text-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.learn-auth-modal .learn-auth-chip:hover {
+  border-color: var(--gn-accent-border);
+  color: var(--gn-text-primary);
+}
+
+.learn-auth-modal .learn-auth-chip.is-selected {
+  background: var(--gn-accent-soft);
+  border-color: var(--gn-accent-border);
+  color: var(--gn-accent);
+}
+
+@media (max-width: 768px) {
+  .learn-auth-backdrop .learn-auth-modal select,
+  .learn-auth-backdrop .learn-auth-modal input:not([type='checkbox']):not([type='radio']) {
+    font-size: 16px !important;
+  }
+
+  .learn-auth-modal .learn-auth-chip {
+    min-height: 44px;
+  }
+}
+
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .learn-auth-backdrop .learn-auth-modal {
     background: var(--gn-surface-raised, #162640);

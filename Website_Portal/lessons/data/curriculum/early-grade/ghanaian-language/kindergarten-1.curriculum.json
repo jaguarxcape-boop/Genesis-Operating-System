@@ -1,0 +1,628 @@
+{
+  "subject": "Ghanaian Language",
+  "subject_code": "GH-LANG",
+  "level": "Kindergarten 1",
+  "level_code": "KG1",
+  "country": "Ghana",
+  "curriculum_framework": "NaCCA 2019",
+  "strands": [
+    {
+      "code": "KG1.1",
+      "name": "Oral Language (Listening and Speaking)",
+      "sub_strands": [
+        {
+          "code": "KG1.1.1",
+          "name": "SONGS",
+          "content_standards": [
+            {
+              "code": "KG1.1.1.1",
+              "description": "Demonstrate an understanding and appreciation of familiar songs by listening attentively.",
+              "indicators": [
+                {
+                  "code": "KG1.1.1.1.1",
+                  "description": "Sing familiar songs of about three lines and recognise names of things heard in the song.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Cultural Identity and Global Citizenship"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Ask learners to sing a song they know.",
+                    "Let learners say words they heard in the song.",
+                    "Sing a song for learners to listen and this song should have names of common animals in the community.",
+                    "Lead learners to mention names of animals they heard in the song. Lead learners to sing popular songs in the community.",
+                    "Let learners sing and dance to the songs E.g.: Ga: jata, onufu Twi/ Fante: gyata, abowatsena etc"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "2"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "KG1.1.2",
+          "name": "Rhymes",
+          "content_standards": [
+            {
+              "code": "KG1.1.2.1",
+              "description": "Demonstrate an understanding and appreciation of rhymes by listening attentively.",
+              "indicators": [
+                {
+                  "code": "KG1.1.2.1.1",
+                  "description": "Explore familiar rhymes of about four lines and discuss the names of things heard in them",
+                  "core_competencies": [
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explore a rhyme for learners to listen.",
+                    "Allow learners to explore popular rhymes in the community.",
+                    "Do the gestures that accompany the rhyme and allow the learners to do same.",
+                    "Ask learners to say a rhyme they know.",
+                    "Let the whole class say the rhyme again.",
+                    "Explore a rhyme for learners to listen. e.g. the rhyme should have names of common animals in the community.",
+                    "Let learners mention some of the animals they heard in the rhyme. E.g.: Tiger, lion, snake, tortoise, ant, etc."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "3"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "KG1.1.4",
+          "name": "Listening and Story Telling",
+          "content_standards": [
+            {
+              "code": "KG1.1.4.1",
+              "description": "Exhibit knowledge of listening to and appreciating simple stories.",
+              "indicators": [
+                {
+                  "code": "KG1.1.4.1.1",
+                  "description": "Discuss the characters in a given story.",
+                  "core_competencies": [
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Let learners sing a song and dance to it.",
+                    "Let learners mention names of some of the names of animals they heard in the song.",
+                    "Ask if learners have heard a story about any of the animals. Tell a simple story for learners to listen.",
+                    "Ask learners to mention the name of a character in the story."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "4"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "KG1.1.5",
+          "name": "Dramatisation and Role Play",
+          "content_standards": [
+            {
+              "code": "KG1.1.5.1",
+              "description": "Demonstrate knowledge of oral skills through dramatisation of a story.",
+              "indicators": [
+                {
+                  "code": "KG1.1.5.1.1",
+                  "description": "Perform a sketch of a story.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Creativity and Innovation"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Ask learners to tell a movie they have watched.",
+                    "Ask learners to mention some of the characters in the movie.",
+                    "Lead learners to discuss what they saw in the movie.",
+                    "Tell a short story and direct learners to dramatise the story."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "4"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "KG1.1.6",
+          "name": "Conversation",
+          "content_standards": [
+            {
+              "code": "KG1.1.6.1",
+              "description": "Exhibit knowledge of greeting and responding appropriately according to the time of day.",
+              "indicators": [
+                {
+                  "code": "KG1.1.6.1.1",
+                  "description": "Discuss and dramatise the day greetings (morning, afternoon, evening) and their response.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Ask learners to tell you what they do if they meet someone early in the morning.",
+                    "Lead learners to discuss how to greet and respond in the morning in their local language.",
+                    "Teacher should model with a learner on how to greet and respond appropriately in the morning.",
+                    "Let learners say morning greetings in pairs.",
+                    "Ask learners to tell you what they do when they go home in the afternoon after school.",
+                    "Lead learners to discuss how to greet and respond in the afternoon in their local languages.",
+                    "Teacher should model with a learner on how to greet and respond appropriately in the afternoon.",
+                    "Let learners say afternoon greetings in pairs.",
+                    "Ask learners to tell you what their parents do when they come home from work in the evening.",
+                    "Lead learners to discuss how to greet and respond in the evening in their local languages.",
+                    "Teacher should model with a learner on how to greet and respond appropriately in the evening.",
+                    "Let learners say evening greetings in pairs."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "5"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "KG1.1.7",
+          "name": "Talking About Oneself, Family, People and Places",
+          "content_standards": [
+            {
+              "code": "KG1.1.7.1",
+              "description": "Talk about themselves, their family and friends",
+              "indicators": [
+                {
+                  "code": "KG1.1.7.1.1",
+                  "description": "Say his or her name and parents’ names.",
+                  "core_competencies": [
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Let learners mention their names to the class.",
+                    "Teacher should talk about him/herself to the learners to listen attentively by mentioning name, age and sex (girl or boy).",
+                    "Ask learners to talk about themselves in groups.",
+                    "Call learners to talk about themselves individually to the class.",
+                    "Ask learners to talk about their parents in groups and then individually to the class."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "6"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "KG1.1.8",
+          "name": "Listening Comprehension",
+          "content_standards": [
+            {
+              "code": "KG1.1.8.1",
+              "description": "Demonstrate understanding and use of appropriate body languages that convey meaning.",
+              "indicators": [
+                {
+                  "code": "KG1.1.8.1.1",
+                  "description": "Recognise facial expressions.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Show pictures of persons with sad facial expression.",
+                    "Lead learners to discuss the picture.",
+                    "Demonstrate a sad facial expression to learners.",
+                    "Make learners recognise the various facial expressions by showing pictures of persons with the other facial expressions. E.g.: anger, happiness, sadness, etc."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "6"
+                },
+                {
+                  "code": "KG1.1.8.1.2",
+                  "description": "Recognise gestures and body movement.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Demonstrate some common gestures or body movement in class for learners to watch.",
+                    "Help learners to recognize the various gestures and body movement.",
+                    "Allow learners to demonstrate some gestures e.g. throwing of hands, waving, giving thumbs up etc."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "6"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "KG1.1.9",
+          "name": "Asking and Answering Questions",
+          "content_standards": [
+            {
+              "code": "KG1.1.9.1",
+              "description": "Demonstrate knowledge on understanding and answering of questions correctly by the use of question words.",
+              "indicators": [
+                {
+                  "code": "KG1.1.9.1.1",
+                  "description": "Recognise and use the question words “what” and “who”.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Write some words including the word “what” on flashcards and show it to learners.",
+                    "Lead learners to mention the words. E.g. call learners to mention the word individually.",
+                    "Assist learners recognise when to use question word ‘what’. E.g. What is your name? What did you eat today? Etc.",
+                    "Allow learners to use the word “what” to also form questions.",
+                    "Write some words including the word “who” on flashcards and show it to learners.",
+                    "Lead learners to mention the words. E.g. call learners to say the words individually.",
+                    "Assist learners to recognise when to use question word ‘who’. E.g. Who is your father? Who is your friend? Etc.",
+                    "Allow learners to use the word “who” to also form questions."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "7"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "KG1.1.10",
+          "name": "Giving and Following Commands/Instructions",
+          "content_standards": [
+            {
+              "code": "KG1.1.10.1",
+              "description": "Exhibit knowledge of giving and responding to commands.",
+              "indicators": [
+                {
+                  "code": "KG1.1.10.1.1",
+                  "description": "Say and recognise what a command is.",
+                  "core_competencies": [
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Ask learners to sit, stand and clap.",
+                    "Discuss the actions performed by learners.",
+                    "Demonstrate command with a learner in class. E.g. call learners to demonstrate command in pairs.",
+                    "Help learners to recognise commands. E.g. Stand up! Sit down! Keep quiet!"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "8"
+                },
+                {
+                  "code": "KG1.1.10.1.2",
+                  "description": "Respond to two commands.",
+                  "core_competencies": [
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Call a learner to issue a command to another learner.",
+                    "Let learners demonstrate commands and its response in pairs.",
+                    "Learners should recognise how to obey commands like Stand up! Let learners practice some commands in groups. E.g. Sit down! Keep quiet!"
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "8"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "KG1.1.11",
+          "name": "Presentation",
+          "content_standards": [
+            {
+              "code": "KG1.1.11.1",
+              "description": "Exhibit knowledge of understanding the times of the days of the week.",
+              "indicators": [
+                {
+                  "code": "KG1.1.11.1.1",
+                  "description": "Discuss the times of the day.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Write the different times of the day on flashcards.",
+                    "Use the flashcards to help learners recognise the different times of the day.",
+                    "Show pictures showing the times of the day to learners. For instance, discuss the pictures with learners.",
+                    "Call learners in pairs and allow one learner to hold the picture of one of the times of the day to the class and the other talk about the picture. E.g. Morning, afternoon and evening."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "8"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "KG1.2",
+      "name": "Reading",
+      "sub_strands": [
+        {
+          "code": "KG1.2.1",
+          "name": "Pre-Reading Activities",
+          "content_standards": [
+            {
+              "code": "KG1.2.1.1",
+              "description": "Demonstrate knowledge on the manipulating of materials and objects.",
+              "indicators": [
+                {
+                  "code": "KG1.2.1.1.1",
+                  "description": "Sort out materials and objects by colours.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Show objects of different colours to learners to mention the names of the objects.",
+                    "Lead learners to recognise names of the colours e.g. red, white and black.",
+                    "Let learners sort out the objects by colour.",
+                    "Let learners draw any of the objects and choose a colour to colour it."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "9"
+                },
+                {
+                  "code": "KG1.2.1.1.2",
+                  "description": "Sort out materials and objects by shapes.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Display objects of different shapes in the classroom.",
+                    "Lead learners to recognise the names of the objects.",
+                    "Let learners sort them out by shapes. E.g. Round, square, triangle and rectangle.",
+                    "Let them draw shapes of their choice and colour them."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "9"
+                },
+                {
+                  "code": "KG1.2.1.1.3",
+                  "description": "Sort out materials and objects by sizes.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Show objects of different sizes on a manila card and discuss the concept of size with learners.",
+                    "Display objects of different sizes in the classroom and let learners sort them out according to their sizes. E.g. Small, big, large."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "9"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "KG1.2.2",
+          "name": "Print Concept",
+          "content_standards": [
+            {
+              "code": "KG1.2.2.1",
+              "description": "Demonstrate knowledge on handling print materials.",
+              "indicators": [
+                {
+                  "code": "KG1.2.2.1.1",
+                  "description": "Talk about cover page and illustrations.",
+                  "core_competencies": [
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Show learners a book through discussion.",
+                    "Assist learners to talk about the cover page and illustrations on the book."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "10"
+                },
+                {
+                  "code": "KG1.2.2.1.2",
+                  "description": "Turn over the pages of a book by opening gently from right to left.",
+                  "core_competencies": [
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Demonstrate to learners the correct way of opening a book.",
+                    "Ask learners to open their books from right to left."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "10"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "KG1.2.3",
+          "name": "Phonological and Phonemic Awareness",
+          "content_standards": [
+            {
+              "code": "KG1.2.3.1",
+              "description": "Demonstrate knowledge on hearing, recognising and differentiating sounds in spoken words.",
+              "indicators": [
+                {
+                  "code": "KG1.2.3.1.1",
+                  "description": "Listen to and recognise words in rhymes and songs.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Explore rhymes for learners to listen and allow learners to sing a familiar song.",
+                    "Ask learners to mention some of the words they heard in the rhyme and song.",
+                    "Write some of the words mentioned on the board and underline two of the vowels and say them aloud for learners to repeat after you.",
+                    "Ask learners to mention some of the sounds they heard in the words in the rhyme and song."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "10"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "KG1.2.4",
+          "name": "Phonics: Letter Sound Knowledge (Blend and Connect Sounds)",
+          "content_standards": [
+            {
+              "code": "KG1.2.4.1",
+              "description": "Show an understanding of connecting sounds to letters and blending letters and syllables in order to read.",
+              "indicators": [
+                {
+                  "code": "KG1.2.4.1.1",
+                  "description": "Relate the sounds to the letters of the alphabet.",
+                  "core_competencies": [
+                    "Communication and Collaboration"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Lead learners to sing the song of the alphabet.",
+                    "Display the letters of the alphabet on the board.",
+                    "Assist learners to relate sounds to the letters of the alphabet."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "11"
+                },
+                {
+                  "code": "KG1.2.4.1.2",
+                  "description": "Recognise and produce letters and differentiate them from numbers and shapes.",
+                  "core_competencies": [
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Display the letters of the alphabet, numbers and shapes on the board.",
+                    "Show learners how to differentiate letters from numbers and shapes.",
+                    "Call learners to point to a shape as requested."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "11"
+                },
+                {
+                  "code": "KG1.2.4.1.3",
+                  "description": "Recognise the alphabet in order.",
+                  "core_competencies": [
+                    "Communication and Collaboration",
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Display the letters of the alphabet on the board.",
+                    "Show learners how the letters of the alphabet are arranged in order.",
+                    "Allow learners to arrange in order some cut-out letters."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "11"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "KG1.3",
+      "name": "Writing",
+      "sub_strands": [
+        {
+          "code": "KG1.3.1",
+          "name": "Penmanship/Handwriting",
+          "content_standards": [
+            {
+              "code": "KG1.3.1.1",
+              "description": "Apply the development of the gross and fine motor skills to writing.",
+              "indicators": [
+                {
+                  "code": "KG1.3.1.1.1",
+                  "description": "Move the wrist up and down to develop their muscles.",
+                  "core_competencies": [
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Demonstrate the movement of the wrist in front of learners.",
+                    "Ask learners to move their wrist up and down."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "12"
+                },
+                {
+                  "code": "KG1.3.1.1.2",
+                  "description": "Move the wrist from left to right to develop their motor skills.",
+                  "core_competencies": [
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Demonstrate the movement of the wrist in front of learners.",
+                    "Assist learners to develop their motor skills by moving their wrist from left to right."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "12"
+                },
+                {
+                  "code": "KG1.3.1.1.3",
+                  "description": "Move the wrist diagonally to develop motor skills.",
+                  "core_competencies": [
+                    "Personal Development and Leadership"
+                  ],
+                  "subject_specific_practices": [],
+                  "exemplars": [
+                    "Demonstrate the movement of the wrist in front of learners.",
+                    "Let learners move their wrist diagonally."
+                  ],
+                  "nb_alerts": [],
+                  "projects": [],
+                  "source_page": "12"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

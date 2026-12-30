@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useSearchParams } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowLeft,
@@ -40,6 +41,8 @@ import {
   slotIdToDomId,
 } from './notesSlots';
 import { countAdaptedChars, sliceAdaptedByBudget } from './notesStreamSlicer';
+import OrientationNextTaskBar from '../TeacherOrientation/OrientationNextTaskBar';
+import { readOrientationFromSearchParams } from '../TeacherOrientation/orientationTracker';
 import './NotesChatReader.css';
 
 let gptnTurnCounter = 0;
@@ -103,6 +106,8 @@ function NotesChatSession({
   pendingMeta = null,
   autoRetryState = null,
   onCancelGeneration = null,
+  onStopGeneration = null,
+  onContinueGeneration = null,
   liveStreamBlocks = null,
   liveStreamStatus = 'idle',
   liveThinkingLabel = '',
@@ -111,6 +116,11 @@ function NotesChatSession({
   onRetryGeneration = null,
 }) {
   const { theme, toggleTheme } = useThemeStore();
+  const [searchParams] = useSearchParams();
+  const { isFromOrientation, orientationStep } = readOrientationFromSearchParams(
+    searchParams,
+    'study_note',
+  );
   const scrollRef = useRef(null);
   const notesTopRef = useRef(null);
   const chatEndRef = useRef(null);
@@ -119,6 +129,8 @@ function NotesChatSession({
   const wasGeneratingRef = useRef(isGenerating);
   const thinkingStartedAtRef = useRef(null);
   const chatAbortRef = useRef(null);
+  const chatStoppedRef = useRef(false);
+  const liveStreamTurnTextRef = useRef('');
   const highlightTimerRef = useRef(null);
   const speech = useLearnerSpeech();
 
@@ -167,10 +179,14 @@ function NotesChatSession({
   const [thoughtSeconds, setThoughtSeconds] = useState(0);
   const [thinkingExpanded, setThinkingExpanded] = useState(isGenerating);
   const [streamChars, setStreamChars] = useState(null);
+  const [isPostHocPaused, setIsPostHocPaused] = useState(false);
   const [hasStreamed, setHasStreamed] = useState(false);
 
   const isLiveStreaming = Boolean(isGenerating && liveStreamStatus === 'streaming');
+  const isLiveStopped = Boolean(!isGenerating && liveStreamStatus === 'stopped');
+  const isLiveStoppedEmpty = Boolean(!isGenerating && liveStreamStatus === 'stopped_empty');
   const isLiveInterrupted = Boolean(!isGenerating && liveStreamStatus === 'interrupted');
+  const isLivePausedOrInterrupted = isLiveStopped || isLiveStoppedEmpty || isLiveInterrupted;
   const isThinking = Boolean(isGenerating && !isLiveStreaming);
 
   // Cleanup active chat abort controller & highlight timer on unmount
@@ -236,8 +252,10 @@ function NotesChatSession({
           setHasStreamed(true);
         }
         setStreamChars(null);
+        setIsPostHocPaused(false);
       } else {
         setHasStreamed(true);
+        setIsPostHocPaused(false);
         setStreamChars(0);
       }
     });
@@ -247,21 +265,22 @@ function NotesChatSession({
   const activePlanData = currentPlan || initialPlanData;
   const adapted = useMemo(() => adaptStudyNotes(activePlanData), [activePlanData]);
   const totalStreamChars = useMemo(
-    () => (!isGenerating && !isLiveInterrupted && adapted.hasContent ? countAdaptedChars(adapted) : 0),
-    [isGenerating, isLiveInterrupted, adapted],
+    () => (!isGenerating && !isLivePausedOrInterrupted && adapted.hasContent ? countAdaptedChars(adapted) : 0),
+    [isGenerating, isLivePausedOrInterrupted, adapted],
   );
   const isPostHocStreaming = Boolean(
     !isGenerating
-    && !isLiveInterrupted
+    && !isLivePausedOrInterrupted
     && streamChars !== null
     && totalStreamChars > 0
     && streamChars < totalStreamChars,
   );
-  const isStreaming = isLiveStreaming || isPostHocStreaming;
+  const isPostHocRunning = isPostHocStreaming && !isPostHocPaused;
+  const isStreaming = isLiveStreaming || isPostHocRunning;
 
   // Adaptive high-speed character streaming loop (~260–620 chars/sec) for non-SSE fallback
   useEffect(() => {
-    if (!isPostHocStreaming || totalStreamChars <= 0) return undefined;
+    if (!isPostHocRunning || totalStreamChars <= 0) return undefined;
 
     const baseCharsPerSec = Math.max(260, Math.min(620, Math.round(totalStreamChars / 9.5)));
     let rafId = null;
@@ -281,6 +300,7 @@ function NotesChatSession({
 
       if (next >= totalStreamChars) {
         setStreamChars(null);
+        setIsPostHocPaused(false);
         return;
       }
 
@@ -293,10 +313,10 @@ function NotesChatSession({
       if (rafId !== null) window.cancelAnimationFrame(rafId);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isPostHocStreaming, totalStreamChars]);
+  }, [isPostHocRunning, totalStreamChars]);
 
   const displayMeta = useMemo(
-    () => (isGenerating || isLiveInterrupted ? {
+    () => (isGenerating || isLivePausedOrInterrupted ? {
       level: pendingMeta?.level || '',
       subject: pendingMeta?.subject || '',
       indicatorCode: pendingMeta?.indicatorCode || pendingMeta?.indicator_code || '',
@@ -307,14 +327,14 @@ function NotesChatSession({
       languageVariant: pendingMeta?.languageVariant || pendingMeta?.language_variant || '',
       hasSourceMaterial: Boolean(pendingMeta?.hasSourceMaterial || pendingMeta?.has_source_material),
     } : adapted.meta),
-    [isGenerating, isLiveInterrupted, pendingMeta, adapted.meta],
+    [isGenerating, isLivePausedOrInterrupted, pendingMeta, adapted.meta],
   );
 
   const liveAdaptedResult = useMemo(
-    () => ((isLiveStreaming || isLiveInterrupted) && Array.isArray(liveStreamBlocks)
+    () => ((isLiveStreaming || isLiveStopped || isLiveInterrupted) && Array.isArray(liveStreamBlocks)
       ? liveBlocksToAdapted(liveStreamBlocks, displayMeta, { isStreaming: isLiveStreaming })
       : null),
-    [isLiveStreaming, isLiveInterrupted, liveStreamBlocks, displayMeta],
+    [isLiveStreaming, isLiveStopped, isLiveInterrupted, liveStreamBlocks, displayMeta],
   );
 
   const streamSlice = useMemo(
@@ -530,17 +550,31 @@ function NotesChatSession({
 
   const handleStop = useCallback(() => {
     if (isChatStreaming) {
+      chatStoppedRef.current = true;
       chatAbortRef.current?.abort();
       return;
     }
     if (isGenerating) {
-      onCancelGeneration?.();
+      if (onStopGeneration) {
+        onStopGeneration();
+      } else {
+        onCancelGeneration?.();
+      }
       return;
     }
-    if (isStreaming) {
-      setStreamChars(null);
+    if (isPostHocRunning) {
+      setIsPostHocPaused(true);
     }
-  }, [isChatStreaming, isGenerating, isStreaming, onCancelGeneration]);
+  }, [isChatStreaming, isGenerating, isPostHocRunning, onStopGeneration, onCancelGeneration]);
+
+  const handleContinueInitialNotes = useCallback(() => {
+    userScrolledUpRef.current = false;
+    if (isPostHocPaused) {
+      setIsPostHocPaused(false);
+      return;
+    }
+    onContinueGeneration?.();
+  }, [isPostHocPaused, onContinueGeneration]);
 
   const copyWithFeedback = useCallback(async (key, text) => {
     try {
@@ -647,10 +681,12 @@ function NotesChatSession({
     questionCount = quizCount,
     displayUserText = null,
     stayInBoardView = false,
+    continueFromTurn = null,
   }) => {
     if (isBusy || isGenerating || isStreaming) return;
     if (!stayInBoardView && viewMode !== 'chat') setViewMode('chat');
 
+    const isContinuingTurn = Boolean(continueFromTurn && continueFromTurn.id);
     const resolvedMode = notesLocked ? 'ask' : (chatModeOverride || chatMode || 'ask');
     const snapshot = buildCurrentStudyNotesSnapshot();
     const isAuthenticated = Boolean(useAuthStore.getState().accessToken);
@@ -658,60 +694,90 @@ function NotesChatSession({
 
     const controller = new AbortController();
     chatAbortRef.current = controller;
+    chatStoppedRef.current = false;
     userScrolledUpRef.current = false;
     setRefineError('');
     setIsChatStreaming(true);
     if (explicitIntent === 'generate_quiz') setIsGeneratingQuiz(true);
     if (explicitIntent === 'board_summary') setIsGeneratingBoard(true);
     setChatBusyLabel(
-      explicitIntent === 'generate_quiz'
-        ? `Creating ${questionCount}-question class exercise…`
-        : explicitIntent === 'board_summary'
-          ? 'Distilling 15-minute chalkboard summary…'
-          : explicitIntent === 'patch_slot' || explicitIntent === 'append_example' || resolvedMode === 'edit'
-            ? 'Drafting proposed revision…'
-            : 'Thinking…',
+      isContinuingTurn
+        ? 'Continuing response…'
+        : explicitIntent === 'generate_quiz'
+          ? `Creating ${questionCount}-question class exercise…`
+          : explicitIntent === 'board_summary'
+            ? 'Distilling 15-minute chalkboard summary…'
+            : explicitIntent === 'patch_slot' || explicitIntent === 'append_example' || resolvedMode === 'edit'
+              ? 'Drafting proposed revision…'
+              : 'Thinking…',
     );
 
-    const userBubbleText = displayUserText !== null ? displayUserText : message;
+    const existingPartialText = isContinuingTurn ? String(continueFromTurn.text || '') : '';
+    const retryPayload = {
+      message,
+      explicitIntent,
+      targetSlotId,
+      chatModeOverride,
+      questionCount,
+      displayUserText,
+      stayInBoardView,
+    };
+
+    const userBubbleText = isContinuingTurn ? '' : (displayUserText !== null ? displayUserText : message);
     const optimisticUserTurn = userBubbleText
       ? { id: makeTurnId('user'), role: 'user', text: userBubbleText, created_at: Date.now() }
       : null;
-    const streamTurnId = makeTurnId('stream');
-    const streamingPlaceholder = {
-      id: streamTurnId,
-      role: 'assistant',
-      kind: 'streaming',
-      text: '',
-      preview: '',
-      slot_label: '',
-      isStreaming: true,
-    };
+    const streamTurnId = isContinuingTurn ? continueFromTurn.id : makeTurnId('stream');
+    liveStreamTurnTextRef.current = existingPartialText;
 
     const baseTurnsBefore = chatTurns;
-    setChatTurns((prev) => [
-      ...prev,
-      ...(optimisticUserTurn ? [optimisticUserTurn] : []),
-      streamingPlaceholder,
-    ]);
+    if (isContinuingTurn) {
+      setChatTurns((prev) => prev.map((t) => (
+        t.id === streamTurnId
+          ? { ...t, kind: 'streaming', isStreaming: true, stopped: false, hasPartialContent: false }
+          : t
+      )));
+    } else {
+      const streamingPlaceholder = {
+        id: streamTurnId,
+        role: 'assistant',
+        kind: 'streaming',
+        text: '',
+        preview: '',
+        slot_label: '',
+        isStreaming: true,
+        retryPayload,
+      };
+      setChatTurns((prev) => [
+        ...prev,
+        ...(optimisticUserTurn ? [optimisticUserTurn] : []),
+        streamingPlaceholder,
+      ]);
+    }
 
     try {
       const complete = await streamStudyNotesChat(
         {
           plan_id: numericPlanId || undefined,
-          chat_mode: resolvedMode,
+          chat_mode: isContinuingTurn ? 'ask' : resolvedMode,
           chat_session_token: usePublicEndpoint ? (activePlanData?._chat_token || undefined) : undefined,
           message,
-          explicit_intent: explicitIntent || undefined,
+          explicit_intent: isContinuingTurn ? 'ask' : (explicitIntent || undefined),
           target_slot_id: targetSlotId || undefined,
           question_count: questionCount,
+          ...(isContinuingTurn && existingPartialText
+            ? { continue_partial_reply: existingPartialText }
+            : {}),
           study_notes: snapshot,
-          recent_turns: baseTurnsBefore.slice(-6).map((t) => ({
-            role: t.role,
-            intent: t.intent,
-            slot_id: t.slot_id,
-            text: t.text,
-          })),
+          recent_turns: baseTurnsBefore
+            .filter((t) => !isContinuingTurn || t.id !== streamTurnId)
+            .slice(-6)
+            .map((t) => ({
+              role: t.role,
+              intent: t.intent,
+              slot_id: t.slot_id,
+              text: t.text,
+            })),
           curriculum_metadata: {
             subject: meta.subject,
             level: meta.level,
@@ -728,7 +794,7 @@ function NotesChatSession({
             if (event === 'meta') {
               const intent = data?.intent || '';
               if (intent === 'ask') {
-                setChatBusyLabel('Answering…');
+                setChatBusyLabel(isContinuingTurn ? 'Continuing response…' : 'Answering…');
               } else if (intent === 'patch_slot' || intent === 'append_example') {
                 setChatBusyLabel(`Drafting proposal for ${data?.slot_label || 'section'}…`);
                 setChatTurns((prev) => prev.map((t) => (
@@ -742,8 +808,10 @@ function NotesChatSession({
               return;
             }
             if (event === 'reply_delta' && data?.text) {
+              liveStreamTurnTextRef.current = `${liveStreamTurnTextRef.current}${data.text}`;
+              const nextText = liveStreamTurnTextRef.current;
               setChatTurns((prev) => prev.map((t) => (
-                t.id === streamTurnId ? { ...t, text: `${t.text || ''}${data.text}` } : t
+                t.id === streamTurnId ? { ...t, text: nextText } : t
               )));
               return;
             }
@@ -757,19 +825,21 @@ function NotesChatSession({
       );
 
       const finalTurn = complete?.turn || {
-        id: makeTurnId(complete?.intent || 'reply'),
+        id: isContinuingTurn ? streamTurnId : makeTurnId(complete?.intent || 'reply'),
         role: 'assistant',
         kind: complete?.intent === 'refuse_off_topic' ? 'refused' : complete?.intent === 'ask' ? 'ask' : 'reply',
         intent: complete?.intent || 'ask',
-        text: complete?.reply || 'Done.',
+        text: complete?.reply || liveStreamTurnTextRef.current || 'Done.',
         created_at: Date.now(),
       };
 
-      const nextTurns = [
-        ...baseTurnsBefore,
-        ...(optimisticUserTurn ? [optimisticUserTurn] : []),
-        finalTurn,
-      ].slice(-MAX_STORED_CHAT_TURNS);
+      const nextTurns = isContinuingTurn
+        ? baseTurnsBefore.map((t) => (t.id === streamTurnId ? { ...finalTurn, id: streamTurnId } : t)).slice(-MAX_STORED_CHAT_TURNS)
+        : [
+            ...baseTurnsBefore,
+            ...(optimisticUserTurn ? [optimisticUserTurn] : []),
+            finalTurn,
+          ].slice(-MAX_STORED_CHAT_TURNS);
 
       // CRITICAL: Never auto-mutate study_notes on patch_proposal, ask, refuse_off_topic, or board_summary!
       let nextStudyNotes = snapshot;
@@ -824,8 +894,22 @@ function NotesChatSession({
       persistNextPlan(nextPlanData);
     } catch (error) {
       if (error?.name === 'AbortError') {
-        // Clean user stop: drop empty streaming placeholder without error banner
-        setChatTurns(baseTurnsBefore);
+        const partialText = liveStreamTurnTextRef.current || '';
+        const hasPartialContent = Boolean(partialText.trim());
+        chatStoppedRef.current = false;
+        setChatTurns((prev) => prev.map((t) => (
+          t.id === streamTurnId
+            ? {
+                ...t,
+                kind: 'stopped',
+                text: partialText,
+                stopped: true,
+                isStreaming: false,
+                hasPartialContent,
+                retryPayload,
+              }
+            : t
+        )));
         return;
       }
       const errMsg = error?.data?.detail || error?.data?.error || error?.message || 'Could not complete your request right now. Please try again.';
@@ -837,6 +921,8 @@ function NotesChatSession({
       ].slice(-MAX_STORED_CHAT_TURNS));
     } finally {
       chatAbortRef.current = null;
+      chatStoppedRef.current = false;
+      liveStreamTurnTextRef.current = '';
       setIsChatStreaming(false);
       setIsGeneratingQuiz(false);
       setIsGeneratingBoard(false);
@@ -862,6 +948,23 @@ function NotesChatSession({
     pulseSectionHighlight,
     persistNextPlan,
   ]);
+
+  const handleContinueChatTurn = useCallback((turn) => {
+    if (!turn?.retryPayload || isBusy || isGenerating || isStreaming) return;
+    void runCopilotStream({
+      ...turn.retryPayload,
+      continueFromTurn: turn,
+    });
+  }, [runCopilotStream, isBusy, isGenerating, isStreaming]);
+
+  const handleRetryChatTurn = useCallback((turn) => {
+    if (!turn?.retryPayload || isBusy || isGenerating || isStreaming) return;
+    setChatTurns((prev) => prev.filter((t) => t.id !== turn.id));
+    void runCopilotStream({
+      ...turn.retryPayload,
+      displayUserText: '',
+    });
+  }, [runCopilotStream, isBusy, isGenerating, isStreaming]);
 
   const handleSubmitChatMessage = useCallback((instruction) => {
     void runCopilotStream({ message: instruction });
@@ -1250,7 +1353,7 @@ function NotesChatSession({
           onToggleActions={() => setActionsOpen((prev) => !prev)}
           onCloseActions={() => setActionsOpen(false)}
           isBusy={isBusy || isGenerating || isStreaming}
-          hasContent={!isGenerating && !isLiveInterrupted && adapted.hasContent}
+          hasContent={!isGenerating && !isLivePausedOrInterrupted && adapted.hasContent}
           chatEnabled={chatEnabled}
           notesLocked={notesLocked}
           onToggleNotesLocked={handleToggleNotesLocked}
@@ -1263,6 +1366,16 @@ function NotesChatSession({
           onCopyWhatsApp={handleCopyWhatsApp}
           onSwitchToClassic={onSwitchToClassic}
         />
+
+        {isFromOrientation && (
+          <OrientationNextTaskBar
+            stepId={orientationStep || 'study_note'}
+            artifactRef={planId ? String(planId) : ''}
+            isGenerating={isGenerating || isStreaming}
+            isReady={!isGenerating && !isStreaming && adapted.hasContent}
+            compact
+          />
+        )}
 
         {viewMode === 'print' && !isGenerating ? (
           <div className="gptn-print-pane">
@@ -1283,7 +1396,7 @@ function NotesChatSession({
               {renderPrintSheet?.(activePlanData)}
             </div>
           </div>
-        ) : !isGenerating && !isLiveInterrupted && !adapted.hasContent ? (
+        ) : !isGenerating && !isLivePausedOrInterrupted && !adapted.hasContent ? (
           <div className="gptn-stream-scroll">
             <div className="gptn-thread">
               <div className="gptn-empty-card" role="status">
@@ -1481,11 +1594,15 @@ function NotesChatSession({
               isGenerating={isGenerating}
               isThinking={isThinking}
               isStreaming={isStreaming}
+              isPostHocPaused={isPostHocPaused}
               hasStreamed={hasStreamed}
               chatEnabled={chatEnabled}
               liveStreamStatus={liveStreamStatus}
               liveThinkingLabel={liveThinkingLabel}
               onRetryGeneration={onRetryGeneration}
+              onContinueGeneration={handleContinueInitialNotes}
+              onContinueChatTurn={handleContinueChatTurn}
+              onRetryChatTurn={handleRetryChatTurn}
               activeFieldId={streamSlice.activeFieldId}
               thoughtSeconds={thoughtSeconds}
               thinkingExpanded={thinkingExpanded}
@@ -1528,7 +1645,7 @@ function NotesChatSession({
               isGenerating={isGenerating}
               isStreaming={isStreaming}
               isChatStreaming={isChatStreaming}
-              chatEnabled={chatEnabled && !isLiveInterrupted}
+              chatEnabled={chatEnabled && !isLivePausedOrInterrupted}
               chatMode={chatMode}
               onChangeChatMode={setChatMode}
               notesLocked={notesLocked}
@@ -1565,6 +1682,8 @@ export default function NotesChatReader({
   generationSessionKey = null,
   autoRetryState = null,
   onCancelGeneration = null,
+  onStopGeneration = null,
+  onContinueGeneration = null,
   liveStreamBlocks = null,
   liveStreamStatus = 'idle',
   liveThinkingLabel = '',
@@ -1607,6 +1726,8 @@ export default function NotesChatReader({
       pendingMeta={pendingMeta}
       autoRetryState={autoRetryState}
       onCancelGeneration={onCancelGeneration}
+      onStopGeneration={onStopGeneration}
+      onContinueGeneration={onContinueGeneration}
       liveStreamBlocks={liveStreamBlocks}
       liveStreamStatus={liveStreamStatus}
       liveThinkingLabel={liveThinkingLabel}

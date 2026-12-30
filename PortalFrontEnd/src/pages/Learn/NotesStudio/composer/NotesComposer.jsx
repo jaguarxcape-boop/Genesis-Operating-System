@@ -13,6 +13,7 @@ import CurriculumBrowsePanel from './CurriculumBrowsePanel';
 import GroundingRail from './GroundingRail';
 import { composeTeacherNotes } from './focusPresets';
 import { getScrollBehavior } from '../../../../utils/scrollUtils';
+import { useLearnAuthStore } from '../../learnAuthStore';
 import '../LearnerNotesStudio.css';
 
 const RECENT_INDICATORS_KEY = 'genesis_notes_studio_recent';
@@ -68,9 +69,14 @@ export default function NotesComposer({
   onSwitchToLessonPlan,
   onGenerate,
 }) {
+  const learnProfile = useLearnAuthStore((s) => s.session?.profile);
   const [finderMode, setFinderMode] = useState('browse'); // 'browse' | 'search'
   const [selectedIndicator, setSelectedIndicator] = useState(null);
-  const [languageVariant, setLanguageVariant] = useState('');
+  const [languageVariant, setLanguageVariant] = useState(() => (
+    typeof learnProfile?.preferred_dialect === 'string'
+      ? learnProfile.preferred_dialect.trim()
+      : ''
+  ));
   const [sourcePreview, setSourcePreview] = useState(null);
   const [customGuidance, setCustomGuidance] = useState('');
   const [recentIndicators, setRecentIndicators] = useState(() => loadRecentIndicators());
@@ -80,6 +86,18 @@ export default function NotesComposer({
   const groundingRailRef = useRef(null);
   const primaryGenerateBtnRef = useRef(null);
   const languagePickerRef = useRef(null);
+  const didPrefillDialectRef = useRef(false);
+
+  useEffect(() => {
+    if (didPrefillDialectRef.current || !learnProfile) return;
+    const savedDialect = typeof learnProfile.preferred_dialect === 'string'
+      ? learnProfile.preferred_dialect.trim()
+      : '';
+    if (savedDialect && !languageVariant) {
+      setLanguageVariant(savedDialect);
+    }
+    didPrefillDialectRef.current = true;
+  }, [learnProfile, languageVariant]);
 
   useEffect(() => {
     const target = primaryGenerateBtnRef.current;

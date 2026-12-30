@@ -40,6 +40,7 @@ import { fadeSlideUp, scaleFade } from '../../motion/presets';
 import { useLearnAuthStore } from './learnAuthStore';
 import { upsertLearnArtifact } from './learnAuthApi';
 import { canSyncLearnArtifact } from './learnProfileMode';
+import { syncPreferencePatch } from './learnPreferencesSync';
 import './LearnerPractice.css';
 
 const INITIAL_TOPIC_LIMIT = 6;
@@ -107,6 +108,12 @@ const FAMILIARITY_SUMMARY = {
 };
 
 function readSavedLevel() {
+  try {
+    const profileLevel = useLearnAuthStore.getState().session?.profile?.grade_level;
+    if (profileLevel && LEVELS.includes(profileLevel)) return profileLevel;
+  } catch {
+    // Fallback to localStorage if store is not ready.
+  }
   try {
     const saved = window.localStorage.getItem(LEVEL_STORAGE_KEY);
     return saved && LEVELS.includes(saved) ? saved : '';
@@ -545,6 +552,9 @@ export default function LearnerPractice({ onUnsavedStateChange }) {
       window.localStorage.setItem(LEVEL_STORAGE_KEY, nextLevel);
     } catch {
       // Ignore storage errors for class preference.
+    }
+    if (nextLevel) {
+      syncPreferencePatch({ grade_level: nextLevel });
     }
   }
 

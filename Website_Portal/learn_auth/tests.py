@@ -1,10 +1,13 @@
 from datetime import timedelta
+import json
 from unittest.mock import patch
 
-from django.test import Client, TestCase, override_settings
+from django.conf import settings
+from django.test import Client, RequestFactory, TestCase, override_settings
 from django.utils import timezone
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from Website_Portal.urls import _inject_runtime_config
 from accounts.models import School, User
 
 from .models import (
@@ -629,6 +632,10 @@ class LearnAuthTests(TestCase):
             HTTP_HOST="learn.localhost:8000",
         )
         self.assertEqual(deleted.status_code, 200)
+        account = LearnAccount.objects.using("learn").get(phone_e164="+233508889900")
+        self.assertEqual(str(account.last_active_profile_id), p2_id)
+        remaining = LearnProfile.objects.using("learn").get(pk=p2_id)
+        self.assertTrue(remaining.is_default)
 
     def test_account_delete_revokes_shares_and_scrubs_profile(self):
         self._sign_in_with_profile(phone="0549991111", code="135791", kind="teacher", display_name="TeacherDel")
@@ -637,7 +644,13 @@ class LearnAuthTests(TestCase):
         profile = account.profiles.using("learn").get()
         profile.grade_level = "JHS 2"
         profile.subjects = ["Mathematics"]
-        profile.save(using="learn", update_fields=["grade_level", "subjects"])
+        profile.school_name = "Accra High"
+        profile.preferred_dialect = "Twi"
+        profile.preferences = {"theme": "dark"}
+        profile.save(
+            using="learn",
+            update_fields=["grade_level", "subjects", "school_name", "preferred_dialect", "preferences"],
+        )
 
         res = self.client.post(
             "/api/learn/auth/artifacts/upsert/",
@@ -674,8 +687,12 @@ class LearnAuthTests(TestCase):
         account.refresh_from_db(using="learn")
         profile.refresh_from_db(using="learn")
         self.assertTrue(account.phone_e164.startswith("del:"))
+        self.assertIsNone(account.last_active_profile_id)
         self.assertEqual(profile.grade_level, "")
         self.assertEqual(profile.subjects, [])
+        self.assertEqual(profile.school_name, "")
+        self.assertEqual(profile.preferred_dialect, "")
+        self.assertEqual(profile.preferences, {})
         self.assertTrue(
             LearnSecurityAudit.objects.using("learn").filter(event="account_deleted", phone_hash=original_hash).exists()
         )
@@ -745,3 +762,744 @@ class LearnAuthTests(TestCase):
         self.assertEqual(takedown.status_code, 200)
         self.assertEqual(self.client.get(f"/api/learn/auth/shares/{token}/", HTTP_HOST="learn.localhost:8000").status_code, 410)
         self.assertFalse(ShareReport.objects.using("learn").filter(share_id=share_id, resolved_at__isnull=True).exists())
+
+    def test_global_settings_strict_7_day_and_question_streaming_config(self):
+        self.assertLessEqual(settings.LEARN_SESSION_ABSOLUTE_DAYS, 7)
+        self.assertLessEqual(settings.LEARN_SESSION_LIFETIME_DAYS, 7)
+        self.assertEqual(settings.LEARN_SESSION_ABSOLUTE_DAYS, 7)
+        self.assertEqual(settings.LEARN_SESSION_LIFETIME_DAYS, 7)
+        self.assertIsInstance(settings.QUESTION_STREAMING_ENABLED, bool)
+
+        factory = RequestFactory()
+        request = factory.get("/", HTTP_HOST="learn.localhost:8000")
+        with override_settings(QUESTION_STREAMING_ENABLED=True):
+            html = _inject_runtime_config("<html><head></head><body></body></html>", request)
+            self.assertIn('"questionStreamingEnabled": true', html)
+        with override_settings(QUESTION_STREAMING_ENABLED=False):
+            html = _inject_runtime_config("<html><head></head><body></body></html>", request)
+            self.assertIn('"questionStreamingEnabled": false', html)
+
+    def test_strict_seven_day_non_sliding_session_and_expiry_contract(self):
+        verify_resp, _ = self._sign_in_with_profile(phone="0502223344", code="123123", kind="learner", display_name="Yaw")
+        self.assertEqual(verify_resp.cookies["learn_session"]["max-age"], 7 * 86400)
+
+        account = LearnAccount.objects.using("learn").get(phone_e164="+233502223344")
+        session = LearnSession.objects.using("learn").filter(account=account).latest("created_at")
+        self.assertEqual(session.expires_at, session.absolute_expires_at)
+        self.assertLessEqual(
+            abs((session.expires_at - session.created_at).total_seconds() - 7 * 86400),
+            5,
+        )
+
+        # Simulate activity at Day 6 (>30m since last_seen_at): last_seen_at updates, expires_at MUST NOT extend
+        now = timezone.now()
+        day6_created = now - timedelta(days=6)
+        day6_deadline = day6_created + timedelta(days=7)
+        old_last_seen = now - timedelta(hours=2)
+        LearnSession.objects.using("learn").filter(pk=session.pk).update(
+            created_at=day6_created,
+            expires_at=day6_deadline,
+            absolute_expires_at=day6_deadline,
+            last_seen_at=old_last_seen,
+        )
+
+        day6_me = self.client.get("/api/learn/auth/me/", HTTP_HOST="learn.localhost:8000")
+        self.assertEqual(day6_me.status_code, 200)
+        day6_data = day6_me.json()
+        self.assertTrue(day6_data["authenticated"])
+        self.assertIn("session", day6_data)
+        self.assertEqual(day6_data["session"]["id"], str(session.id))
+        self.assertGreater(day6_data["session"]["remaining_seconds"], 86000)
+        self.assertLessEqual(day6_data["session"]["remaining_seconds"], 86400)
+
+        session.refresh_from_db(using="learn")
+        self.assertEqual(session.expires_at, day6_deadline)
+        self.assertEqual(session.absolute_expires_at, day6_deadline)
+        self.assertGreater(session.last_seen_at, old_last_seen)
+
+        # Legacy 30/90d session older than 7 days must still fail strict is_valid()
+        legacy_created = now - timedelta(days=7, seconds=1)
+        LearnSession.objects.using("learn").filter(pk=session.pk).update(
+            created_at=legacy_created,
+            expires_at=now + timedelta(days=23),
+            absolute_expires_at=now + timedelta(days=83),
+        )
+        session.refresh_from_db(using="learn")
+        self.assertFalse(session.is_valid())
+
+        # Simulate Day 7 + 1 second: me/ returns structured 401 session_expired, deletes cookie, revokes session & audits
+        LearnSession.objects.using("learn").filter(pk=session.pk).update(
+            created_at=legacy_created,
+            expires_at=legacy_created + timedelta(days=7),
+            absolute_expires_at=legacy_created + timedelta(days=7),
+            revoked_at=None,
+        )
+        expired_me = self.client.get("/api/learn/auth/me/", HTTP_HOST="learn.localhost:8000")
+        self.assertEqual(expired_me.status_code, 401)
+        self.assertEqual(
+            expired_me.json(),
+            {
+                "authenticated": False,
+                "code": "session_expired",
+                "detail": "Your 7-day session has expired. Please sign in again.",
+            },
+        )
+        self.assertEqual(expired_me.cookies["learn_session"]["max-age"], 0)
+        self.assertEqual(expired_me.cookies["learn_session"].value, "")
+
+        session.refresh_from_db(using="learn")
+        self.assertIsNotNone(session.revoked_at)
+        self.assertTrue(
+            LearnSecurityAudit.objects.using("learn").filter(event="session_expired", account=account).exists()
+        )
+
+        # Also verify _require_profile_session endpoints return structured 401 session_expired on expired cookie
+        c2 = Client()
+        self._sign_in_with_profile(phone="0502223355", code="234234", client=c2)
+        s2 = LearnSession.objects.using("learn").filter(account__phone_e164="+233502223355").latest("created_at")
+        past_created = timezone.now() - timedelta(days=7, seconds=5)
+        LearnSession.objects.using("learn").filter(pk=s2.pk).update(
+            created_at=past_created,
+            expires_at=past_created + timedelta(days=7),
+            absolute_expires_at=past_created + timedelta(days=7),
+        )
+        expired_artifacts = c2.get("/api/learn/auth/artifacts/", HTTP_HOST="learn.localhost:8000")
+        self.assertEqual(expired_artifacts.status_code, 401)
+        self.assertEqual(expired_artifacts.json().get("code"), "session_expired")
+        self.assertEqual(expired_artifacts.cookies["learn_session"]["max-age"], 0)
+
+    def test_returning_login_restores_last_active_profile_and_persisted_settings(self):
+        self._issue_known_otp(phone="0559876543", code="102030")
+        verify1 = self.client.post(
+            "/api/learn/auth/otp/verify/",
+            {"phone": "0559876543", "code": "102030"},
+            content_type="application/json",
+            HTTP_HOST="learn.localhost:8000",
+        )
+        self.assertEqual(verify1.status_code, 200)
+
+        onboard = self.client.post(
+            "/api/learn/auth/onboarding/",
+            {
+                "kind": "learner",
+                "display_name": "Esi",
+                "grade_level": "Basic 6",
+                "subjects": ["Mathematics", "Science"],
+                "school_name": "Accra Basic School",
+                "preferred_dialect": "Asante Twi",
+                "preferences": {"theme": "dark", "sound_muted": True},
+                "consent": True,
+            },
+            content_type="application/json",
+            HTTP_HOST="learn.localhost:8000",
+        )
+        self.assertEqual(onboard.status_code, 200)
+        p1_id = onboard.json()["profile"]["id"]
+        self.assertEqual(onboard.json()["profile"]["school_name"], "Accra Basic School")
+        self.assertEqual(onboard.json()["profile"]["preferred_dialect"], "Asante Twi")
+        self.assertEqual(onboard.json()["profile"]["preferences"], {"theme": "dark", "sound_muted": True})
+
+        # Set recovery email and verify masking in account_json
+        email_resp = self.client.post(
+            "/api/learn/auth/security/recovery-email/",
+            {"email": "freduah@genesisengine.org"},
+            content_type="application/json",
+            HTTP_HOST="learn.localhost:8000",
+        )
+        self.assertEqual(email_resp.status_code, 200)
+        self.assertEqual(email_resp.json()["recovery_email_masked"], "f***@genesisengine.org")
+
+        # Create second profile (teacher) and switch to it
+        create_p2 = self.client.post(
+            "/api/learn/auth/profiles/create/",
+            {
+                "kind": "teacher",
+                "display_name": "Madam Esi",
+                "grade_level": "JHS 2",
+                "subjects": ["Computing", "English"],
+                "school_name": "Kumasi Model JHS",
+                "preferred_dialect": "Fante",
+                "preferences": {"workspace_mode": "teacher", "lesson_term": "Term 2"},
+            },
+            content_type="application/json",
+            HTTP_HOST="learn.localhost:8000",
+        )
+        self.assertEqual(create_p2.status_code, 201)
+        p2_id = create_p2.json()["created_profile_id"]
+
+        switch_resp = self.client.post(
+            "/api/learn/auth/profiles/switch/",
+            {"profile_id": p2_id},
+            content_type="application/json",
+            HTTP_HOST="learn.localhost:8000",
+        )
+        self.assertEqual(switch_resp.status_code, 200)
+        self.assertEqual(switch_resp.json()["profile"]["id"], p2_id)
+
+        # Logout and log back in without kind -> restores last_active_profile (p2) with all persisted settings
+        self.assertEqual(self.client.post("/api/learn/auth/logout/", HTTP_HOST="learn.localhost:8000").status_code, 200)
+        OTPChallenge.objects.using("learn").filter(phone_e164="+233559876543").update(
+            resend_available_at=timezone.now() - timedelta(seconds=5)
+        )
+        self._issue_known_otp(phone="0559876543", code="405060")
+        returning1 = self.client.post(
+            "/api/learn/auth/otp/verify/",
+            {"phone": "0559876543", "code": "405060"},
+            content_type="application/json",
+            HTTP_HOST="learn.localhost:8000",
+        )
+        self.assertEqual(returning1.status_code, 200)
+        ret1_data = returning1.json()
+        self.assertTrue(ret1_data["authenticated"])
+        self.assertFalse(ret1_data["onboarding_required"])
+        self.assertEqual(ret1_data["account"]["recovery_email_masked"], "f***@genesisengine.org")
+        self.assertEqual(ret1_data["profile"]["id"], p2_id)
+        self.assertEqual(ret1_data["profile"]["display_name"], "Madam Esi")
+        self.assertEqual(ret1_data["profile"]["grade_level"], "JHS 2")
+        self.assertEqual(ret1_data["profile"]["subjects"], ["Computing", "English"])
+        self.assertEqual(ret1_data["profile"]["school_name"], "Kumasi Model JHS")
+        self.assertEqual(ret1_data["profile"]["preferred_dialect"], "Fante")
+        self.assertEqual(ret1_data["profile"]["preferences"], {"workspace_mode": "teacher", "lesson_term": "Term 2"})
+
+        # Clear last_active_profile -> returning login falls back to is_default=True (p1)
+        LearnAccount.objects.using("learn").filter(phone_e164="+233559876543").update(last_active_profile=None)
+        self.assertEqual(self.client.post("/api/learn/auth/logout/", HTTP_HOST="learn.localhost:8000").status_code, 200)
+        OTPChallenge.objects.using("learn").filter(phone_e164="+233559876543").update(
+            resend_available_at=timezone.now() - timedelta(seconds=5)
+        )
+        self._issue_known_otp(phone="0559876543", code="708090")
+        returning2 = self.client.post(
+            "/api/learn/auth/otp/verify/",
+            {"phone": "0559876543", "code": "708090"},
+            content_type="application/json",
+            HTTP_HOST="learn.localhost:8000",
+        )
+        self.assertEqual(returning2.status_code, 200)
+        ret2_data = returning2.json()
+        self.assertFalse(ret2_data["onboarding_required"])
+        self.assertEqual(ret2_data["profile"]["id"], p1_id)
+        self.assertEqual(ret2_data["profile"]["preferences"], {"theme": "dark", "sound_muted": True})
+
+        account = LearnAccount.objects.using("learn").get(phone_e164="+233559876543")
+        self.assertEqual(str(account.last_active_profile_id), p1_id)
+
+    def test_profile_update_validation_default_switch_and_isolation(self):
+        c1 = Client()
+        c2 = Client()
+        _, onboard1 = self._sign_in_with_profile(phone="0541112233", code="112211", kind="learner", display_name="Kojo", client=c1)
+        p1_id = onboard1.json()["profile"]["id"]
+        _, onboard2 = self._sign_in_with_profile(phone="0541112244", code="223322", kind="learner", display_name="Other", client=c2)
+        other_profile_id = onboard2.json()["profile"]["id"]
+
+        # Create second profile on c1
+        created = c1.post(
+            "/api/learn/auth/profiles/create/",
+            {"kind": "teacher", "display_name": "Mr. Kojo"},
+            content_type="application/json",
+            HTTP_HOST="learn.localhost:8000",
+        )
+        self.assertEqual(created.status_code, 201)
+        p2_id = created.json()["created_profile_id"]
+
+        # Update active profile (p1) with sanitization and preferences
+        upd = c1.post(
+            "/api/learn/auth/profiles/update/",
+            {
+                "display_name": "<b>Kojo Mensah</b>",
+                "grade_level": "JHS 1",
+                "subjects": ["Mathematics", "Science", "Mathematics"],
+                "school_name": "Cape Coast Model Basic",
+                "preferred_dialect": "Fante",
+                "preferences": {"theme": "light", "lesson_term": "Term 1"},
+            },
+            content_type="application/json",
+            HTTP_HOST="learn.localhost:8000",
+        )
+        self.assertEqual(upd.status_code, 200)
+        upd_data = upd.json()
+        self.assertEqual(upd_data["profile"]["display_name"], "Kojo Mensah")
+        self.assertEqual(upd_data["profile"]["grade_level"], "JHS 1")
+        self.assertEqual(upd_data["profile"]["subjects"], ["Mathematics", "Science"])
+        self.assertEqual(upd_data["profile"]["school_name"], "Cape Coast Model Basic")
+        self.assertEqual(upd_data["profile"]["preferred_dialect"], "Fante")
+        self.assertEqual(upd_data["profile"]["preferences"], {"theme": "light", "lesson_term": "Term 1"})
+        self.assertEqual(len(upd_data["profiles"]), 2)
+
+        # Promote p2 to is_default=True -> atomically clears is_default on p1 & updates last_active_profile
+        promote = c1.post(
+            "/api/learn/auth/profiles/update/",
+            {"profile_id": p2_id, "is_default": True, "school_name": "Tema SHS"},
+            content_type="application/json",
+            HTTP_HOST="learn.localhost:8000",
+        )
+        self.assertEqual(promote.status_code, 200)
+        profiles_by_id = {item["id"]: item for item in promote.json()["profiles"]}
+        self.assertFalse(profiles_by_id[p1_id]["is_default"])
+        self.assertTrue(profiles_by_id[p2_id]["is_default"])
+        self.assertEqual(profiles_by_id[p2_id]["school_name"], "Tema SHS")
+        account1 = LearnAccount.objects.using("learn").get(phone_e164="+233541112233")
+        self.assertEqual(str(account1.last_active_profile_id), p2_id)
+
+        # profile_list includes new fields
+        listed = c1.get("/api/learn/auth/profiles/", HTTP_HOST="learn.localhost:8000")
+        self.assertEqual(listed.status_code, 200)
+        listed_by_id = {item["id"]: item for item in listed.json()["profiles"]}
+        self.assertEqual(listed_by_id[p1_id]["preferred_dialect"], "Fante")
+        self.assertEqual(listed_by_id[p1_id]["preferences"], {"theme": "light", "lesson_term": "Term 1"})
+
+        # Validation failures
+        self.assertEqual(
+            c1.post(
+                "/api/learn/auth/profiles/update/",
+                {"display_name": "   "},
+                content_type="application/json",
+                HTTP_HOST="learn.localhost:8000",
+            ).status_code,
+            400,
+        )
+        self.assertEqual(
+            c1.post(
+                "/api/learn/auth/profiles/update/",
+                {"kind": "principal"},
+                content_type="application/json",
+                HTTP_HOST="learn.localhost:8000",
+            ).status_code,
+            400,
+        )
+        self.assertEqual(
+            c1.post(
+                "/api/learn/auth/profiles/update/",
+                {"subjects": [f"Sub{i}" for i in range(21)]},
+                content_type="application/json",
+                HTTP_HOST="learn.localhost:8000",
+            ).status_code,
+            400,
+        )
+
+        # Cross-account isolation
+        idor = c1.post(
+            "/api/learn/auth/profiles/update/",
+            {"profile_id": other_profile_id, "display_name": "Hacked"},
+            content_type="application/json",
+            HTTP_HOST="learn.localhost:8000",
+        )
+        self.assertEqual(idor.status_code, 404)
+        self.assertEqual(LearnProfile.objects.using("learn").get(pk=other_profile_id).display_name, "Other")
+
+    def test_preferences_partial_merge_and_allowlist_validation(self):
+        self._sign_in_with_profile(phone="0542223344", code="556677", kind="learner", display_name="Abena")
+
+        # First partial update (flat keys)
+        p1 = self.client.post(
+            "/api/learn/auth/preferences/",
+            {
+                "theme": "dark",
+                "sound_muted": False,
+                "sound_volume": 0.75,
+                "sound_categories": {"ui": True, "feedback": False},
+                "question_projection": {"textSize": 1.5, "contrastMode": "high"},
+            },
+            content_type="application/json",
+            HTTP_HOST="learn.localhost:8000",
+        )
+        self.assertEqual(p1.status_code, 200)
+        self.assertEqual(
+            p1.json()["profile"]["preferences"],
+            {
+                "theme": "dark",
+                "sound_muted": False,
+                "sound_volume": 0.75,
+                "sound_categories": {"ui": True, "feedback": False},
+                "question_projection": {"textSize": 1.5, "contrastMode": "high"},
+            },
+        )
+
+        # Second partial update (nested preferences + convenience sync fields) merges without clobbering
+        p2 = self.client.post(
+            "/api/learn/auth/preferences/",
+            {
+                "preferences": {
+                    "workspace_mode": "teacher",
+                    "lesson_term": "Term 3",
+                    "lesson_class_stream": "Gold",
+                    "lesson_template": "ges",
+                    "music_enabled": True,
+                    "vibration_enabled": False,
+                    "sound_categories": {"learning": True},
+                    "voice_tutor_audio": {"aiVoice": "Kore", "rate": 1.0},
+                    "question_projection": {"autoReadOnNext": False},
+                },
+                "grade_level": "Basic 5",
+                "preferred_dialect": "Ga",
+            },
+            content_type="application/json",
+            HTTP_HOST="learn.localhost:8000",
+        )
+        self.assertEqual(p2.status_code, 200)
+        prof = p2.json()["profile"]
+        self.assertEqual(prof["grade_level"], "Basic 5")
+        self.assertEqual(prof["preferred_dialect"], "Ga")
+        self.assertEqual(prof["preferences"]["theme"], "dark")
+        self.assertEqual(prof["preferences"]["sound_volume"], 0.75)
+        self.assertEqual(prof["preferences"]["workspace_mode"], "teacher")
+        self.assertEqual(prof["preferences"]["lesson_term"], "Term 3")
+        self.assertEqual(prof["preferences"]["lesson_class_stream"], "Gold")
+        self.assertEqual(prof["preferences"]["lesson_template"], "ges")
+        self.assertTrue(prof["preferences"]["music_enabled"])
+        self.assertFalse(prof["preferences"]["vibration_enabled"])
+        self.assertEqual(prof["preferences"]["sound_categories"], {"ui": True, "feedback": False, "learning": True})
+        self.assertEqual(prof["preferences"]["voice_tutor_audio"], {"aiVoice": "Kore", "rate": 1.0})
+        self.assertEqual(
+            prof["preferences"]["question_projection"],
+            {"textSize": 1.5, "contrastMode": "high", "autoReadOnNext": False},
+        )
+
+        # Allowlist & type validation rejections
+        bad_payloads = [
+            {"unknown_flag": True},
+            {"preferences": {"__proto__": "bad"}},
+            {"theme": "neon"},
+            {"workspace_mode": "admin"},
+            {"sound_volume": 1.5},
+            {"sound_volume": True},
+            {"sound_muted": "yes"},
+            {"sound_categories": {"ui": "true"}},
+            {"voice_tutor_audio": {"nested": {"a": 1}}},
+        ]
+        for bad in bad_payloads:
+            resp = self.client.post(
+                "/api/learn/auth/preferences/",
+                bad,
+                content_type="application/json",
+                HTTP_HOST="learn.localhost:8000",
+            )
+            self.assertEqual(resp.status_code, 400, f"Expected 400 for payload: {bad}")
+
+        # >16KB preferences payload rejected cleanly
+        huge_proj = {f"k{i}": "x" * 160 for i in range(30)}
+        huge_voice = {f"v{i}": "y" * 160 for i in range(20)}
+        # ~8KB so let's push past 16KB via direct helper test and view check
+        oversized = {
+            "preferences": {
+                "question_projection": {f"k{i}": "x" * 160 for i in range(31)},
+            }
+        }
+        self.assertEqual(
+            self.client.post(
+                "/api/learn/auth/preferences/",
+                oversized,
+                content_type="application/json",
+                HTTP_HOST="learn.localhost:8000",
+            ).status_code,
+            400,
+        )
+        # Ensure normal preferences persisted intact after rejected payloads
+        me_check = self.client.get("/api/learn/auth/me/", HTTP_HOST="learn.localhost:8000")
+        self.assertEqual(me_check.json()["profile"]["preferences"]["theme"], "dark")
+
+        # Setting an allowlisted key to null removes it cleanly
+        clear_theme = self.client.post(
+            "/api/learn/auth/preferences/",
+            {"theme": None},
+            content_type="application/json",
+            HTTP_HOST="learn.localhost:8000",
+        )
+        self.assertEqual(clear_theme.status_code, 200)
+        self.assertNotIn("theme", clear_theme.json()["profile"]["preferences"])
+
+        # Enforces 16KB byte limit on preferences payload
+        with patch("learn_auth.views.PREFERENCES_MAX_BYTES", 64):
+            too_big = self.client.post(
+                "/api/learn/auth/preferences/",
+                {"lesson_template": "a" * 60},
+                content_type="application/json",
+                HTTP_HOST="learn.localhost:8000",
+            )
+            self.assertEqual(too_big.status_code, 400)
+
+    def test_sessions_list_and_revoke_with_cross_account_isolation(self):
+        c1 = Client()
+        c2 = Client()
+        other_client = Client()
+
+        self._sign_in_with_profile(phone="0507778899", code="111222", display_name="DeviceOwner", client=c1)
+        OTPChallenge.objects.using("learn").filter(phone_e164="+233507778899").update(
+            resend_available_at=timezone.now() - timedelta(seconds=5)
+        )
+        self._issue_known_otp(phone="0507778899", code="333444", client=c2)
+        c2_verify = c2.post(
+            "/api/learn/auth/otp/verify/",
+            {"phone": "0507778899", "code": "333444"},
+            content_type="application/json",
+            HTTP_HOST="learn.localhost:8000",
+            HTTP_USER_AGENT="LearnTablet/2.0",
+        )
+        self.assertEqual(c2_verify.status_code, 200)
+        c2_session_id = c2_verify.json()["session"]["id"]
+
+        # Create an expired session and a revoked session on the same account; both must be excluded from list
+        owner_account = LearnAccount.objects.using("learn").get(phone_e164="+233507778899")
+        now = timezone.now()
+        expired_s = LearnSession.objects.using("learn").create(
+            account=owner_account,
+            token_hash="expired-hash-for-list-test",
+            expires_at=now - timedelta(hours=1),
+            absolute_expires_at=now - timedelta(hours=1),
+        )
+        revoked_s = LearnSession.objects.using("learn").create(
+            account=owner_account,
+            token_hash="revoked-hash-for-list-test",
+            expires_at=now + timedelta(days=5),
+            absolute_expires_at=now + timedelta(days=5),
+            revoked_at=now - timedelta(minutes=5),
+        )
+
+        # Separate account session for cross-account isolation test
+        other_verify, _ = self._sign_in_with_profile(
+            phone="0507779900", code="555666", display_name="Stranger", client=other_client
+        )
+        other_session_id = other_verify.json()["session"]["id"]
+
+        list_resp = c1.get("/api/learn/auth/sessions/", HTTP_HOST="learn.localhost:8000")
+        self.assertEqual(list_resp.status_code, 200)
+        sessions_list = list_resp.json()["sessions"]
+        self.assertEqual(len(sessions_list), 2)
+        returned_ids = {item["id"] for item in sessions_list}
+        self.assertNotIn(str(expired_s.id), returned_ids)
+        self.assertNotIn(str(revoked_s.id), returned_ids)
+        self.assertNotIn(other_session_id, returned_ids)
+        current_entries = [item for item in sessions_list if item["is_current"]]
+        other_entries = [item for item in sessions_list if not item["is_current"]]
+        self.assertEqual(len(current_entries), 1)
+        self.assertEqual(len(other_entries), 1)
+        self.assertEqual(other_entries[0]["id"], c2_session_id)
+        self.assertEqual(other_entries[0]["user_agent"], "LearnTablet/2.0")
+        for item in sessions_list:
+            for required_key in ("id", "user_agent", "ip_prefix", "created_at", "last_seen_at", "expires_at", "is_current"):
+                self.assertIn(required_key, item)
+
+        c1_session_id = current_entries[0]["id"]
+
+        # Cross-account isolation: c1 cannot revoke stranger's session
+        cross_revoke = c1.post(
+            "/api/learn/auth/sessions/revoke/",
+            {"session_id": other_session_id},
+            content_type="application/json",
+            HTTP_HOST="learn.localhost:8000",
+        )
+        self.assertEqual(cross_revoke.status_code, 404)
+        self.assertEqual(other_client.get("/api/learn/auth/me/", HTTP_HOST="learn.localhost:8000").status_code, 200)
+
+        # c1 revokes c2's session -> c2 invalidated, c1 stays active
+        revoke_other = c1.post(
+            "/api/learn/auth/sessions/revoke/",
+            {"session_id": c2_session_id},
+            content_type="application/json",
+            HTTP_HOST="learn.localhost:8000",
+        )
+        self.assertEqual(revoke_other.status_code, 200)
+        self.assertTrue(revoke_other.json()["revoked"])
+        self.assertFalse(revoke_other.json()["revoked_current"])
+        self.assertTrue(revoke_other.json()["authenticated"])
+        self.assertEqual(c2.get("/api/learn/auth/me/", HTTP_HOST="learn.localhost:8000").status_code, 401)
+        self.assertEqual(c1.get("/api/learn/auth/me/", HTTP_HOST="learn.localhost:8000").status_code, 200)
+
+        # c1 revokes its own current session -> cookie deleted and subsequent me/ returns 401
+        revoke_self = c1.post(
+            "/api/learn/auth/sessions/revoke/",
+            {"session_id": c1_session_id},
+            content_type="application/json",
+            HTTP_HOST="learn.localhost:8000",
+        )
+        self.assertEqual(revoke_self.status_code, 200)
+        self.assertTrue(revoke_self.json()["revoked"])
+        self.assertTrue(revoke_self.json()["revoked_current"])
+        self.assertFalse(revoke_self.json()["authenticated"])
+        self.assertEqual(revoke_self.cookies["learn_session"]["max-age"], 0)
+        self.assertEqual(c1.get("/api/learn/auth/me/", HTTP_HOST="learn.localhost:8000").status_code, 401)
+
+
+@override_settings(
+    DEBUG=True,
+    ALLOWED_HOSTS=["testserver", "localhost", "127.0.0.1", "learn.localhost"],
+    LEARN_HOSTS=["learn.localhost"],
+    LEARN_AUTH_PEPPER="test-learn-pepper",
+    LEARN_SESSION_COOKIE="learn_session",
+    LEARN_APP_URL="https://study.genesisengine.org",
+    LEARN_WELCOME_SMS_ENABLED=True,
+    LEARN_WELCOME_SMS_TEACHER_ONLY=True,
+    LEARN_WELCOME_SMS_ASYNC=False,
+    MOCK_SMS=False,
+    LEARN_VYNFY_API_KEY="test-key",
+    LEARN_VYNFY_SENDER_ID="GenesisOs",
+)
+class TeacherWelcomeAndOrientationTests(TestCase):
+    databases = {"default", "learn"}
+
+    def _authenticate(self, client, phone="0241112233"):
+        client.get("/api/learn/auth/csrf/", HTTP_HOST="learn.localhost:8000")
+        with patch("accounts.otp_dispatchers.VynfySMSDispatcher.send_message", return_value="otp-task"):
+            res = client.post(
+                "/api/learn/auth/otp/request/",
+                {"phone": phone},
+                content_type="application/json",
+                HTTP_HOST="learn.localhost:8000",
+            )
+            self.assertEqual(res.status_code, 200)
+        challenge = OTPChallenge.objects.using("learn").latest("created_at")
+        with patch("learn_auth.views.secrets.randbelow"):
+            pass
+        # Set a known challenge code hash for verification
+        from .views import challenge_hash
+
+        code = "123456"
+        challenge.code_hash = challenge_hash(str(challenge.id), code)
+        challenge.save(update_fields=["code_hash"])
+        verify_res = client.post(
+            "/api/learn/auth/otp/verify/",
+            {"phone": phone, "code": code},
+            content_type="application/json",
+            HTTP_HOST="learn.localhost:8000",
+        )
+        self.assertEqual(verify_res.status_code, 200)
+        return verify_res
+
+    def test_welcome_sms_option_d_format_and_length(self):
+        from .welcome_sms import build_welcome_sms_message
+
+        msg = build_welcome_sms_message("Kofi Mensah", "https://study.genesisengine.org")
+        self.assertIn("Akwaaba Kofi!", msg)
+        self.assertIn("Thank you for joining GenesisOs AI Coach.", msg)
+        self.assertIn("https://study.genesisengine.org", msg)
+        self.assertIn("Teach with ease!", msg)
+        self.assertLessEqual(len(msg), 160)
+
+        long_name_msg = build_welcome_sms_message(
+            "Bartholomewbearingson", "https://study.genesisengine.org"
+        )
+        self.assertLessEqual(len(long_name_msg), 160)
+
+    def test_welcome_sms_sent_once_for_teacher_onboarding(self):
+        from accounts.otp_dispatchers import VynfySMSDispatcher
+
+        c = Client()
+        self._authenticate(c, "0241112244")
+
+        with patch.object(VynfySMSDispatcher, "send_message", return_value="welcome-1") as mock_send:
+            with self.captureOnCommitCallbacks(execute=True, using="learn"):
+                res = c.post(
+                    "/api/learn/auth/onboarding/",
+                    {
+                        "kind": "teacher",
+                        "display_name": "Ama Serwaa",
+                        "grade_level": "Basic 5",
+                        "subjects": ["Science"],
+                        "consent": True,
+                    },
+                    content_type="application/json",
+                    HTTP_HOST="learn.localhost:8000",
+                )
+            self.assertEqual(res.status_code, 200)
+            self.assertEqual(mock_send.call_count, 1)
+            sent_phone, sent_msg = mock_send.call_args.args[:2]
+            self.assertEqual(sent_phone, "+233241112244")
+            self.assertIn("Akwaaba Ama!", sent_msg)
+            self.assertIn("https://study.genesisengine.org", sent_msg)
+
+        account = LearnAccount.objects.using("learn").get(phone_e164="+233241112244")
+        self.assertIsNotNone(account.welcome_sms_sent_at)
+
+        # Updating onboarding/profile again must NOT resend welcome SMS
+        with patch.object(VynfySMSDispatcher, "send_message", return_value="welcome-2") as mock_send:
+            with self.captureOnCommitCallbacks(execute=True, using="learn"):
+                res2 = c.post(
+                    "/api/learn/auth/onboarding/",
+                    {
+                        "kind": "teacher",
+                        "display_name": "Ama Serwaa Updated",
+                        "grade_level": "Basic 5",
+                        "subjects": ["Science"],
+                        "consent": True,
+                    },
+                    content_type="application/json",
+                    HTTP_HOST="learn.localhost:8000",
+                )
+            self.assertEqual(res2.status_code, 200)
+            mock_send.assert_not_called()
+
+    def test_welcome_sms_skipped_for_learner_when_teacher_only(self):
+        from accounts.otp_dispatchers import VynfySMSDispatcher
+
+        c = Client()
+        self._authenticate(c, "0241112255")
+
+        with patch.object(VynfySMSDispatcher, "send_message", return_value="welcome-1") as mock_send:
+            with self.captureOnCommitCallbacks(execute=True, using="learn"):
+                res = c.post(
+                    "/api/learn/auth/onboarding/",
+                    {
+                        "kind": "learner",
+                        "display_name": "Yaw Mensah",
+                        "grade_level": "Basic 5",
+                        "subjects": ["Science"],
+                        "consent": True,
+                    },
+                    content_type="application/json",
+                    HTTP_HOST="learn.localhost:8000",
+                )
+            self.assertEqual(res.status_code, 200)
+            mock_send.assert_not_called()
+
+    def test_teacher_orientation_preferences_validation(self):
+        c = Client()
+        self._authenticate(c, "0241112266")
+        with patch("accounts.otp_dispatchers.VynfySMSDispatcher.send_message", return_value="w-1"):
+            c.post(
+                "/api/learn/auth/onboarding/",
+                {
+                    "kind": "teacher",
+                    "display_name": "Esi Owusu",
+                    "consent": True,
+                },
+                content_type="application/json",
+                HTTP_HOST="learn.localhost:8000",
+            )
+
+        ok = c.post(
+            "/api/learn/auth/preferences/",
+            {
+                "teacher_orientation": {
+                    "pack_id": "science_b5_respiratory",
+                    "status": "in_progress",
+                    "steps": {
+                        "lesson_plan": {
+                            "done": True,
+                            "done_at": "2026-12-30T11:00:00Z",
+                            "artifact_ref": "orient-plan-1",
+                        }
+                    },
+                }
+            },
+            content_type="application/json",
+            HTTP_HOST="learn.localhost:8000",
+        )
+        self.assertEqual(ok.status_code, 200)
+        prefs = ok.json()["profile"]["preferences"]["teacher_orientation"]
+        self.assertEqual(prefs["status"], "in_progress")
+        self.assertTrue(prefs["steps"]["lesson_plan"]["done"])
+
+        bad_key = c.post(
+            "/api/learn/auth/preferences/",
+            {"teacher_orientation": {"unexpected": True}},
+            content_type="application/json",
+            HTTP_HOST="learn.localhost:8000",
+        )
+        self.assertEqual(bad_key.status_code, 400)
+
+        bad_step = c.post(
+            "/api/learn/auth/preferences/",
+            {"teacher_orientation": {"steps": {"unknown_step": {"done": True}}}},
+            content_type="application/json",
+            HTTP_HOST="learn.localhost:8000",
+        )
+        self.assertEqual(bad_step.status_code, 400)

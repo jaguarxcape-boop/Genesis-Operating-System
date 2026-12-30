@@ -48,7 +48,8 @@ function buildAuthHeaders(accessTokenOverride) {
 
 /**
  * Stream study notes from the backend SSE endpoint.
- * Resolves with the final `event: complete` payload (`{ plan_id, version, usage_id, plan_data, stats }`).
+ * Supports optional `continue_from: { blocks }` to resume after a user stop.
+ * Resolves with the final `event: complete` payload (`{ plan_id, version, usage_id, plan_data, chat_session_token, stats }`).
  */
 export async function streamStudyNotes(
   payload,
@@ -85,6 +86,8 @@ export async function streamStudyNotes(
     signal,
     onEvent,
     onUnauthorized,
+    firstContentEvents: ['block_start', 'delta'],
+    streamLabel: 'Study notes stream',
     preFirstTokenTimeoutMs,
     idleTimeoutMs,
     fetchImpl,
@@ -94,6 +97,7 @@ export async function streamStudyNotes(
 /**
  * Stream a Dual-Mode NaCCA Study Notes Copilot turn (`ask`, `patch_slot`,
  * `append_example`, `generate_quiz`, or `board_summary`).
+ * Supports optional `continue_partial_reply` to resume a stopped assistant turn.
  */
 export async function streamStudyNotesChat(
   payload,
@@ -130,6 +134,8 @@ export async function streamStudyNotesChat(
     signal,
     onEvent,
     onUnauthorized,
+    firstContentEvents: ['reply_delta', 'patch_delta'],
+    streamLabel: 'Study notes chat stream',
     preFirstTokenTimeoutMs,
     idleTimeoutMs,
     fetchImpl,
@@ -176,6 +182,8 @@ export async function streamWeeklyLessonStep(
     signal,
     onEvent,
     onUnauthorized,
+    firstContentEvents: ['block_start', 'delta'],
+    streamLabel: 'Lesson plan stream',
     preFirstTokenTimeoutMs,
     idleTimeoutMs,
     fetchImpl,

@@ -709,6 +709,95 @@ class PublicQuestionGenerationView(APIView):
         return cleaned
 
     @staticmethod
+    def _validate_single_subjective_question(
+        question,
+        q_index,
+        indicator_ids,
+        part_layout='nested',
+        subquestion_count=None,
+    ):
+        """Validate one subjective main question.
+
+        Returns ``(error_message_or_none, question_indicator_ids_set)``.
+        """
+        letter_labels = [chr(code) for code in range(ord('a'), ord('z') + 1)]
+        roman_labels = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x']
+        if not isinstance(question, dict):
+            return f'Question {q_index} is not a valid object.', set()
+        if not isinstance(question.get('strand'), str) or not question['strand'].strip():
+            return f'Question {q_index} is missing its curriculum strand.', set()
+        sub_questions = question.get('sub_questions')
+        if not isinstance(sub_questions, list) or not sub_questions:
+            return f'Question {q_index} must contain at least one sub-question.', set()
+        if len(indicator_ids) == 1:
+            question_indicator_ids = set(indicator_ids)
+        else:
+            raw_indicator_ids = question.get('indicator_ids')
+            if not isinstance(raw_indicator_ids, list):
+                legacy_id = question.get('indicator_id')
+                raw_indicator_ids = [legacy_id] if legacy_id is not None else []
+            if any(not isinstance(value, (str, int)) or isinstance(value, bool) for value in raw_indicator_ids):
+                return f'Question {q_index} must reference curriculum indicators by ID.', set()
+            question_indicator_ids = {str(value) for value in raw_indicator_ids}
+            if not question_indicator_ids or not question_indicator_ids.issubset(indicator_ids):
+                return f'Question {q_index} must reference one or more selected curriculum indicators.', set()
+        answerable_part_count = [0]
+
+        def validate_part(part, depth, position, parent_label=''):
+            label_text = str(part.get('label', position)) if isinstance(part, dict) else str(position)
+            full_label = f'Question {q_index}, part {parent_label}({label_text})' if parent_label else f'Question {q_index}, part ({label_text})'
+            if not isinstance(part, dict):
+                return f'{full_label} is not a valid object.'
+            if not isinstance(part.get('label'), str) or not part['label'].strip():
+                return f'{full_label} is missing its part label.'
+            expected_labels = letter_labels if depth == 0 else roman_labels
+            expected_position = expected_labels[position - 1] if position <= len(expected_labels) else None
+            if part['label'] != expected_position:
+                return f'{full_label} has an unexpected label for the selected question layout.'
+            if not isinstance(part.get('prompt_text'), str) or not part['prompt_text'].strip():
+                return f'{full_label} is missing its prompt.'
+            children = part.get('sub_questions', [])
+            if not isinstance(children, list):
+                return f'{full_label} has an invalid sub-question list.'
+            if part_layout == 'lettered' and (depth > 0 or children):
+                return f'{full_label} must use lettered parts only for this paper layout.'
+            if part_layout == 'nested' and depth == 0 and not children:
+                return f'{full_label} must contain Roman-numbered sub-parts for this paper layout.'
+            if depth > 1:
+                return f'{full_label} is nested more deeply than the selected paper layout allows.'
+            if children:
+                if depth != 0:
+                    return f'{full_label} cannot contain another level of sub-parts.'
+                for child_index, child in enumerate(children, 1):
+                    error = validate_part(child, depth + 1, child_index, f'{part["label"]}')
+                    if error:
+                        return error
+                return None
+            if not isinstance(part.get('model_answer'), str) or not part['model_answer'].strip():
+                return f'{full_label} is missing its model answer.'
+            if not isinstance(part.get('requires_diagram'), bool):
+                return f'{full_label} must specify whether a diagram is required.'
+            if part['requires_diagram'] and not isinstance(part.get('diagram_spec'), str):
+                return f'{full_label} needs a diagram description.'
+            scheme = part.get('marking_guidance')
+            steps = scheme.get('steps') if isinstance(scheme, dict) else None
+            if not isinstance(steps, list) or not steps:
+                return f'{full_label} is missing marking guidance.'
+            for step_index, step in enumerate(steps, 1):
+                if not isinstance(step, dict) or not isinstance(step.get('description'), str) or not step['description'].strip():
+                    return f'{full_label}, marking guidance step {step_index} needs a description.'
+            answerable_part_count[0] += 1
+            return None
+
+        for sub_index, sub in enumerate(sub_questions, 1):
+            part_error = validate_part(sub, 0, sub_index)
+            if part_error:
+                return part_error, set()
+        if subquestion_count is not None and answerable_part_count[0] != subquestion_count:
+            return f'Question {q_index} contains {answerable_part_count[0]} answerable parts; {subquestion_count} were requested.', set()
+        return None, question_indicator_ids
+
+    @staticmethod
     def _validate_subjective_paper(paper, quantity, indicator_ids, part_layout='nested', subquestion_count=None):
         if not isinstance(paper, dict) or not isinstance(paper.get('questions'), list):
             return 'The generated paper did not contain a questions list.'
@@ -716,82 +805,17 @@ class PublicQuestionGenerationView(APIView):
             return 'The generated paper instructions must be non-empty text.'
         questions = paper['questions']
         used_indicators = set()
-        letter_labels = [chr(code) for code in range(ord('a'), ord('z') + 1)]
-        roman_labels = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x']
         for q_index, question in enumerate(questions, 1):
-            if not isinstance(question, dict):
-                return f'Question {q_index} is not a valid object.'
-            if not isinstance(question.get('strand'), str) or not question['strand'].strip():
-                return f'Question {q_index} is missing its curriculum strand.'
-            sub_questions = question.get('sub_questions')
-            if not isinstance(sub_questions, list) or not sub_questions:
-                return f'Question {q_index} must contain at least one sub-question.'
-            if len(indicator_ids) == 1:
-                question_indicator_ids = set(indicator_ids)
-            else:
-                raw_indicator_ids = question.get('indicator_ids')
-                if not isinstance(raw_indicator_ids, list):
-                    legacy_id = question.get('indicator_id')
-                    raw_indicator_ids = [legacy_id] if legacy_id is not None else []
-                if any(not isinstance(value, (str, int)) or isinstance(value, bool) for value in raw_indicator_ids):
-                    return f'Question {q_index} must reference curriculum indicators by ID.'
-                question_indicator_ids = {str(value) for value in raw_indicator_ids}
-                if not question_indicator_ids or not question_indicator_ids.issubset(indicator_ids):
-                    return f'Question {q_index} must reference one or more selected curriculum indicators.'
+            error, question_indicator_ids = PublicQuestionGenerationView._validate_single_subjective_question(
+                question,
+                q_index,
+                indicator_ids,
+                part_layout=part_layout,
+                subquestion_count=subquestion_count,
+            )
+            if error:
+                return error
             used_indicators.update(question_indicator_ids)
-            answerable_part_count = [0]
-            def validate_part(part, depth, position, parent_label=''):
-                label_text = str(part.get('label', position)) if isinstance(part, dict) else str(position)
-                full_label = f'Question {q_index}, part {parent_label}({label_text})' if parent_label else f'Question {q_index}, part ({label_text})'
-                if not isinstance(part, dict):
-                    return f'{full_label} is not a valid object.'
-                if not isinstance(part.get('label'), str) or not part['label'].strip():
-                    return f'{full_label} is missing its part label.'
-                expected_labels = letter_labels if depth == 0 else roman_labels
-                expected_position = expected_labels[position - 1] if position <= len(expected_labels) else None
-                if part['label'] != expected_position:
-                    return f'{full_label} has an unexpected label for the selected question layout.'
-                if not isinstance(part.get('prompt_text'), str) or not part['prompt_text'].strip():
-                    return f'{full_label} is missing its prompt.'
-                children = part.get('sub_questions', [])
-                if not isinstance(children, list):
-                    return f'{full_label} has an invalid sub-question list.'
-                if part_layout == 'lettered' and (depth > 0 or children):
-                    return f'{full_label} must use lettered parts only for this paper layout.'
-                if part_layout == 'nested' and depth == 0 and not children:
-                    return f'{full_label} must contain Roman-numbered sub-parts for this paper layout.'
-                if depth > 1:
-                    return f'{full_label} is nested more deeply than the selected paper layout allows.'
-                if children:
-                    if depth != 0:
-                        return f'{full_label} cannot contain another level of sub-parts.'
-                    for child_index, child in enumerate(children, 1):
-                        error = validate_part(child, depth + 1, child_index, f'{part["label"]}')
-                        if error:
-                            return error
-                    return None
-                if not isinstance(part.get('model_answer'), str) or not part['model_answer'].strip():
-                    return f'{full_label} is missing its model answer.'
-                if not isinstance(part.get('requires_diagram'), bool):
-                    return f'{full_label} must specify whether a diagram is required.'
-                if part['requires_diagram'] and not isinstance(part.get('diagram_spec'), str):
-                    return f'{full_label} needs a diagram description.'
-                scheme = part.get('marking_guidance')
-                steps = scheme.get('steps') if isinstance(scheme, dict) else None
-                if not isinstance(steps, list) or not steps:
-                    return f'{full_label} is missing marking guidance.'
-                for step_index, step in enumerate(steps, 1):
-                    if not isinstance(step, dict) or not isinstance(step.get('description'), str) or not step['description'].strip():
-                        return f'{full_label}, marking guidance step {step_index} needs a description.'
-                answerable_part_count[0] += 1
-                return None
-
-            for sub_index, sub in enumerate(sub_questions, 1):
-                part_error = validate_part(sub, 0, sub_index)
-                if part_error:
-                    return part_error
-            if subquestion_count is not None and answerable_part_count[0] != subquestion_count:
-                return f'Question {q_index} contains {answerable_part_count[0]} answerable parts; {subquestion_count} were requested.'
         return None
 
     def post(self, request):
@@ -1626,6 +1650,11 @@ class PublicQuestionGenerationView(APIView):
             'coverage': {'uncovered_indicators': uncovered_indicators},
             'warnings': warnings,
         }
+
+
+_validate_single_subjective_question = PublicQuestionGenerationView._validate_single_subjective_question
+_remove_subjective_mark_allocations = PublicQuestionGenerationView._remove_subjective_mark_allocations
+_generation_feedback = PublicQuestionGenerationView._generation_feedback
 
 
 class LearnerTopicGenerationView(APIView):

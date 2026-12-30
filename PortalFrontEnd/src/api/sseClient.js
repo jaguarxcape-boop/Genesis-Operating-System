@@ -54,6 +54,13 @@ export function parseSseFrame(rawFrame) {
   };
 }
 
+export const DEFAULT_FIRST_CONTENT_EVENTS = Object.freeze([
+  'block_start',
+  'question',
+  'reply_delta',
+  'patch_delta',
+]);
+
 function makeStreamError(message, extras = {}) {
   const error = new Error(message);
   Object.assign(error, extras);
@@ -64,9 +71,11 @@ function makeStreamError(message, extras = {}) {
  * Stream a POST request that responds with `text/event-stream`.
  *
  * - Supports caller `AbortSignal` forwarding (throws `AbortError` on user cancel).
- * - Runs a two-stage inactivity watchdog (`preFirstTokenTimeoutMs` before first
- *   `block_start`, then `idleTimeoutMs` reset on every received chunk), throwing
- *   `err.code === 'stream_timeout'` (NOT `AbortError`) when tripped.
+ * - Runs a two-stage inactivity watchdog (`preFirstTokenTimeoutMs` before any event
+ *   in `firstContentEvents` arrives, then `idleTimeoutMs` reset on every received chunk),
+ *   throwing `err.code === 'stream_timeout'` (NOT `AbortError`) when tripped.
+ * - Tracks `sawFirstContent` and exposes `sawBlockStart: sawFirstContent` on thrown
+ *   errors for backward compatibility.
  * - Supports optional single HTTP 401 refresh via `onUnauthorized`.
  * - Resolves with the `event: complete` payload, or throws on non-OK HTTP,
  *   non-SSE content type, `event: error`, or unexpected EOF.
@@ -80,14 +89,26 @@ export async function streamSsePost(
     signal,
     onEvent,
     onUnauthorized,
+    firstContentEvents = DEFAULT_FIRST_CONTENT_EVENTS,
+    streamLabel = 'AI stream',
     preFirstTokenTimeoutMs = 35000,
     idleTimeoutMs = 20000,
     fetchImpl = fetch,
   } = {},
 ) {
+  const resolvedLabel = (
+    typeof streamLabel === 'string' && streamLabel.trim()
+      ? streamLabel.trim()
+      : 'AI stream'
+  );
+  const firstContentEventSet = new Set(
+    Array.isArray(firstContentEvents) || firstContentEvents instanceof Set
+      ? firstContentEvents
+      : DEFAULT_FIRST_CONTENT_EVENTS,
+  );
   const internalController = new AbortController();
   let timedOut = false;
-  let sawBlockStart = false;
+  let sawFirstContent = false;
   let watchdogTimer = null;
 
   const clearWatchdog = () => {
@@ -143,6 +164,11 @@ export async function streamSsePost(
     let response = await sendFetch(headers);
 
     if (response.status === 401 && typeof onUnauthorized === 'function') {
+      try {
+        response.body?.cancel?.();
+      } catch {
+        // Ignore unread 401 body cleanup failures.
+      }
       const refreshedHeaders = await onUnauthorized(headers);
       if (refreshedHeaders) {
         armWatchdog(preFirstTokenTimeoutMs);
@@ -172,7 +198,8 @@ export async function streamSsePost(
         data: errorBody,
         code: errorBody?.code || errorBody?.error_code || '',
         retryAfterSeconds,
-        sawBlockStart,
+        sawFirstContent,
+        sawBlockStart: sawFirstContent,
       });
     }
 
@@ -182,7 +209,8 @@ export async function streamSsePost(
       throw makeStreamError('Server did not return an SSE stream.', {
         status: response.status,
         code: 'non_sse_response',
-        sawBlockStart,
+        sawFirstContent,
+        sawBlockStart: sawFirstContent,
       });
     }
 
@@ -194,8 +222,8 @@ export async function streamSsePost(
     const processFrame = (rawFrame) => {
       const parsed = parseSseFrame(rawFrame);
       if (!parsed) return;
-      if (parsed.event === 'block_start') {
-        sawBlockStart = true;
+      if (!sawFirstContent && firstContentEventSet.has(parsed.event)) {
+        sawFirstContent = true;
       }
       onEvent?.(parsed);
       if (parsed.event === 'complete') {
@@ -203,13 +231,14 @@ export async function streamSsePost(
       } else if (parsed.event === 'error') {
         const data = parsed.data && typeof parsed.data === 'object' ? parsed.data : {};
         const code = data.code || 'stream_failed';
-        throw makeStreamError(data.detail || 'Study notes stream failed.', {
+        throw makeStreamError(data.detail || `${resolvedLabel} failed.`, {
           code,
           detail: data.detail,
           data,
           status: code === 'rate_limited' ? 429 : 502,
           retryAfterSeconds: data.retry_after_seconds,
-          sawBlockStart,
+          sawFirstContent,
+          sawBlockStart: sawFirstContent,
         });
       }
     };
@@ -218,13 +247,20 @@ export async function streamSsePost(
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
-        armWatchdog(sawBlockStart ? idleTimeoutMs : preFirstTokenTimeoutMs);
+        const hadFirstContentBeforeChunk = sawFirstContent;
+        armWatchdog(sawFirstContent ? idleTimeoutMs : preFirstTokenTimeoutMs);
         buffer += decoder.decode(value, { stream: true });
 
         const frames = buffer.split(/\r?\n\r?\n/);
         buffer = frames.pop() ?? '';
         for (const frame of frames) {
           processFrame(frame);
+        }
+
+        // If this chunk introduced the first content event, switch immediately
+        // from preFirstTokenTimeoutMs to idleTimeoutMs for the next read.
+        if (!hadFirstContentBeforeChunk && sawFirstContent) {
+          armWatchdog(idleTimeoutMs);
         }
       }
 
@@ -244,16 +280,18 @@ export async function streamSsePost(
     if (!completePayload) {
       throw makeStreamError('Stream ended before completion.', {
         code: 'stream_eof',
-        sawBlockStart,
+        sawFirstContent,
+        sawBlockStart: sawFirstContent,
       });
     }
 
     return completePayload;
   } catch (error) {
     if (timedOut) {
-      throw makeStreamError('Study notes stream timed out waiting for data.', {
+      throw makeStreamError(`${resolvedLabel} timed out waiting for data.`, {
         code: 'stream_timeout',
-        sawBlockStart,
+        sawFirstContent,
+        sawBlockStart: sawFirstContent,
       });
     }
     throw error;

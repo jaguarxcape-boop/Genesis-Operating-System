@@ -66,7 +66,11 @@ from ..source_materials import (
     normalize_indicator_source_material,
     normalize_teacher_source_material,
 )
-from .ai_plan import PublicLessonPlanThrottle, _ghanaian_language_ai_call_kwargs
+from .ai_plan import (
+    PublicLessonPlanThrottle,
+    PublicWeeklyPlanStepThrottle,
+    _ghanaian_language_ai_call_kwargs,
+)
 from .constants import _env_seconds, normalise_nacca_core_competencies
 from .error_responses import build_pi_error_metadata, validation_error_response
 from .stream_notes import CleanupStreamIterator, EventStreamRenderer, _format_sse
@@ -189,7 +193,13 @@ class StreamLessonPlanView(WeeklyPlanMixin, APIView):
             )
         return indicator, None
 
-    def _start_stream(self, request, *, generation_pk: int | None = None):
+    def _start_stream(
+        self,
+        request,
+        *,
+        generation_pk: int | None = None,
+        prior_duration_ms: int = 0,
+    ):
         if not getattr(settings, 'LESSON_PLAN_STREAMING_ENABLED', False):
             return Response(
                 {
@@ -596,6 +606,13 @@ class StreamLessonPlanView(WeeklyPlanMixin, APIView):
         phase_name = ''
         weekly_lesson = None
         indicator_descriptions = {code: by_code[code].description for code in codes}
+        selected_indicators_json = json.dumps(
+            [{'code': item.code, 'description': item.description} for item in indicators],
+            ensure_ascii=False,
+        )
+        outline_teacher_indicators_context = json.dumps(
+            approved_catalog_by_code, ensure_ascii=False,
+        )
 
         if step in {'lesson', 'phase'}:
             try:
@@ -700,10 +717,6 @@ class StreamLessonPlanView(WeeklyPlanMixin, APIView):
                 )
         else:
             # step == 'outline'
-            selected_indicators_json = json.dumps(
-                [{'code': item.code, 'description': item.description} for item in indicators],
-                ensure_ascii=False,
-            )
             system_prompt = render_prompt(
                 'weekly_plan/outline/stream_instructions.txt',
                 {
@@ -711,7 +724,7 @@ class StreamLessonPlanView(WeeklyPlanMixin, APIView):
                     'LEVEL_NAME': level.name,
                     'SUB_STRAND_NAME': sub_strand.name,
                     'OFFICIAL_CURRICULUM_CONTEXT': context_json,
-                    'TEACHER_APPROVED_PERFORMANCE_INDICATORS': json.dumps(approved_catalog_by_code, ensure_ascii=False),
+                    'TEACHER_APPROVED_PERFORMANCE_INDICATORS': outline_teacher_indicators_context,
                     'INDICATOR_SOURCE_MATERIALS': json.dumps(source_passages_context, ensure_ascii=False),
                     'SELECTED_INDICATORS': selected_indicators_json,
                     'LESSON_COUNT_INSTRUCTION': lesson_count_instruction,
@@ -758,7 +771,7 @@ class StreamLessonPlanView(WeeklyPlanMixin, APIView):
             if not generation_pk or stream_state['public_finalized']:
                 return
             stream_state['public_finalized'] = True
-            duration_ms = max(0, int((time.monotonic() - started_at) * 1000))
+            duration_ms = prior_duration_ms + max(0, int((time.monotonic() - started_at) * 1000))
             try:
                 PublicPlanGeneration.objects.filter(pk=generation_pk).update(
                     status=PublicPlanGeneration.STATUS_FAILED,
@@ -773,17 +786,19 @@ class StreamLessonPlanView(WeeklyPlanMixin, APIView):
             if not generation_pk or stream_state['public_finalized']:
                 return
             stream_state['public_finalized'] = True
-            duration_ms = max(0, int((time.monotonic() - started_at) * 1000))
+            duration_ms = prior_duration_ms + max(0, int((time.monotonic() - started_at) * 1000))
             try:
+                # Mirror PublicAILessonPlanView: intermediate weekly steps stay pending
+                # until the final synchronous finalize step marks the session succeeded.
                 PublicPlanGeneration.objects.filter(pk=generation_pk).update(
-                    status=PublicPlanGeneration.STATUS_SUCCEEDED,
+                    status=PublicPlanGeneration.STATUS_PENDING,
                     http_status=200,
                     duration_ms=duration_ms,
                     used_fallback=False,
-                    completed_at=timezone.now(),
+                    completed_at=None,
                 )
             except DatabaseError:
-                logger.exception('Could not mark succeeded public lesson stream %s.', generation_pk)
+                logger.exception('Could not update succeeded public lesson stream %s.', generation_pk)
 
         def on_close():
             close_fn = stream_state['close_upstream']
@@ -870,17 +885,171 @@ class StreamLessonPlanView(WeeklyPlanMixin, APIView):
                     self._repartition_overfull_outline_lessons(
                         compiled_outline, expected_count=expected_lesson_count,
                     )
-                    validated_outline = self._validate_weekly_outline(
-                        compiled_outline, codes,
-                        expected_count=expected_lesson_count,
-                        indicator_descriptions=indicator_descriptions,
-                        repair_generated_verbs=True,
-                        approved_performance_indicators_by_code=approved_indicators_by_code,
-                        indicator_source_materials_by_code=indicator_source_materials_by_code,
-                        source_passages_by_code=source_passages_by_code,
-                    )
-                    if requested_teaching_days:
-                        for idx, outline_lesson in enumerate(validated_outline['lessons']):
+                    validated_outline = None
+                    validation_exc = None
+                    try:
+                        validated_outline = self._validate_weekly_outline(
+                            compiled_outline, codes,
+                            expected_count=expected_lesson_count,
+                            indicator_descriptions=indicator_descriptions,
+                            repair_generated_verbs=True,
+                            approved_performance_indicators_by_code=approved_indicators_by_code,
+                            indicator_source_materials_by_code=indicator_source_materials_by_code,
+                            source_passages_by_code=source_passages_by_code,
+                        )
+                    except ValueError as exc:
+                        validation_exc = exc
+                        source_mismatch = (
+                            'source excerpt does not match the uploaded text' in str(exc)
+                        )
+                        if not source_mismatch:
+                            reconciled_count = self._reconcile_missing_approved_outcomes(
+                                compiled_outline,
+                                codes,
+                                approved_indicators_by_code,
+                                approved_outcome_by_id,
+                                expected_count=expected_lesson_count,
+                                indicator_source_materials_by_code=indicator_source_materials_by_code,
+                            )
+                            if reconciled_count > 0:
+                                try:
+                                    validated_outline = self._validate_weekly_outline(
+                                        compiled_outline, codes,
+                                        expected_count=expected_lesson_count,
+                                        indicator_descriptions=indicator_descriptions,
+                                        repair_generated_verbs=True,
+                                        approved_performance_indicators_by_code=approved_indicators_by_code,
+                                        indicator_source_materials_by_code=indicator_source_materials_by_code,
+                                        source_passages_by_code=source_passages_by_code,
+                                    )
+                                    logger.info(
+                                        'Reconciled %s missing teacher-approved streamed outline outcome(s) for %s.',
+                                        reconciled_count, primary_code,
+                                    )
+                                except ValueError as reconciled_exc:
+                                    validation_exc = reconciled_exc
+
+                    if validated_outline is None:
+                        yield _format_sse(
+                            'thinking',
+                            {
+                                'stage': 'repairing_outline',
+                                'label': 'Reconciling coverage and repairing lesson sequence…',
+                                'step': step,
+                            },
+                        )
+                        missing_codes = self._missing_weekly_outline_codes(compiled_outline, codes)
+                        missing_approved_outcomes = self._missing_weekly_approved_outcomes(
+                            compiled_outline, approved_indicators_by_code, approved_outcome_by_id,
+                        )
+                        repair_system = render_prompt(
+                            'weekly_plan/outline/repair_instructions.txt',
+                            {
+                                'SELECTED_INDICATORS': selected_indicators_json,
+                                'MISSING_INDICATOR_CODES': json.dumps(missing_codes),
+                                'MISSING_APPROVED_OUTCOMES': json.dumps(
+                                    missing_approved_outcomes, ensure_ascii=False,
+                                ),
+                                'TEACHER_APPROVED_PERFORMANCE_INDICATORS': outline_teacher_indicators_context,
+                                'INDICATOR_SOURCE_MATERIALS': json.dumps(
+                                    source_passages_context, ensure_ascii=False,
+                                ),
+                                'EXPECTED_LESSON_COUNT': (
+                                    f'Create exactly {expected_lesson_count} lessons.'
+                                    if expected_lesson_count is not None
+                                    else (
+                                        f'Choose the fewest workable count between 1 and '
+                                        f'{MAX_WEEKLY_LESSONS} lessons based on the performance-indicator workload.'
+                                    )
+                                ),
+                                'OUTLINE_VALIDATION_ERROR': str(validation_exc),
+                            },
+                        )
+                        repair_system = f'{repair_system}\n\n{teacher_source_directive}'
+                        repair_prompt = render_prompt(
+                            'weekly_plan/outline/repair_request.txt',
+                            {
+                                'ORIGINAL_OUTLINE': json.dumps(compiled_outline, ensure_ascii=False),
+                                'SELECTED_INDICATORS': selected_indicators_json,
+                                'MISSING_INDICATOR_CODES': json.dumps(missing_codes),
+                                'MISSING_APPROVED_OUTCOMES': json.dumps(
+                                    missing_approved_outcomes, ensure_ascii=False,
+                                ),
+                                'OUTLINE_VALIDATION_ERROR': str(validation_exc),
+                                'INDICATOR_SOURCE_MATERIALS': json.dumps(
+                                    source_passages_context, ensure_ascii=False,
+                                ),
+                            },
+                        )
+                        repaired_outline, _repair_err, _repair_provider = self._weekly_ai_generate(
+                            prompt=repair_prompt,
+                            system_message=repair_system,
+                            temperature=0.2,
+                            budget_seconds=WEEKLY_STEP_BUDGET_SECONDS,
+                            subject_name=subject_name,
+                            language_variant=language_variant,
+                        )
+                        if not isinstance(repaired_outline, dict):
+                            raise validation_exc
+                        self._sanitize_weekly_outline_text(repaired_outline)
+                        self._resolve_outline_approved_outcomes(
+                            repaired_outline, approved_indicators_by_code, approved_outcome_by_id,
+                        )
+                        self._apply_approved_weekly_indicators_to_outline(
+                            repaired_outline, approved_indicators_by_code,
+                        )
+                        self._repartition_overfull_outline_lessons(
+                            repaired_outline, expected_count=expected_lesson_count,
+                        )
+                        try:
+                            validated_outline = self._validate_weekly_outline(
+                                repaired_outline, codes,
+                                expected_count=expected_lesson_count,
+                                indicator_descriptions=indicator_descriptions,
+                                repair_generated_verbs=True,
+                                approved_performance_indicators_by_code=approved_indicators_by_code,
+                                indicator_source_materials_by_code=indicator_source_materials_by_code,
+                                source_passages_by_code=source_passages_by_code,
+                            )
+                        except ValueError as repair_exc:
+                            repair_source_mismatch = (
+                                'source excerpt does not match the uploaded text' in str(repair_exc)
+                            )
+                            if not repair_source_mismatch:
+                                reconciled_after_repair = self._reconcile_missing_approved_outcomes(
+                                    repaired_outline,
+                                    codes,
+                                    approved_indicators_by_code,
+                                    approved_outcome_by_id,
+                                    expected_count=expected_lesson_count,
+                                    indicator_source_materials_by_code=indicator_source_materials_by_code,
+                                )
+                                if reconciled_after_repair > 0:
+                                    validated_outline = self._validate_weekly_outline(
+                                        repaired_outline, codes,
+                                        expected_count=expected_lesson_count,
+                                        indicator_descriptions=indicator_descriptions,
+                                        repair_generated_verbs=True,
+                                        approved_performance_indicators_by_code=approved_indicators_by_code,
+                                        indicator_source_materials_by_code=indicator_source_materials_by_code,
+                                        source_passages_by_code=source_passages_by_code,
+                                    )
+                                    logger.info(
+                                        'Reconciled %s missing teacher-approved outline outcome(s) after repair for %s.',
+                                        reconciled_after_repair, primary_code,
+                                    )
+                            if validated_outline is None:
+                                raise repair_exc
+
+                    for idx, outline_lesson in enumerate(validated_outline['lessons']):
+                        outline_lesson['official_indicators'] = [
+                            {
+                                'code': code,
+                                'description': by_code[code].description,
+                            }
+                            for code in outline_lesson['indicator_codes']
+                        ]
+                        if requested_teaching_days and idx < len(requested_teaching_days):
                             outline_lesson['weekday'] = requested_teaching_days[idx]
                     duration_ms = max(0, int((time.monotonic() - started_at) * 1000))
                     _finalize_public_success()
@@ -1066,10 +1235,16 @@ class PublicStreamLessonPlanView(StreamLessonPlanView):
     def get_throttles(self):
         if not settings.PUBLIC_AI_LESSON_PLAN_THROTTLING_ENABLED:
             return []
+        weekly_step = str(self.request.data.get('weekly_plan_step') or '').strip()
+        if weekly_step in {'lesson', 'phase'}:
+            return [PublicWeeklyPlanStepThrottle()]
+        if weekly_step == 'outline':
+            return [PublicWeeklyPlanStepThrottle(), PublicLessonPlanThrottle()]
         return super().get_throttles()
 
     def post(self, request, *args, **kwargs):
         raw_visitor_id = request.data.get('visitor_id')
+        weekly_step = str(request.data.get('weekly_plan_step') or '').strip()
         generation = None
         if raw_visitor_id is not None:
             try:
@@ -1079,22 +1254,57 @@ class PublicStreamLessonPlanView(StreamLessonPlanView):
                     {"error": "The 'visitor_id' must be a valid UUID."},
                     status=status.HTTP_400_BAD_REQUEST,
                 )
-            try:
-                generation = PublicPlanGeneration.objects.create(
-                    visitor_id=visitor_id,
-                    indicator_code=str(request.data.get('indicator_code') or '').strip()[:50],
-                    subject=str(request.data.get('subject') or '').strip()[:100],
-                    level=str(request.data.get('level') or '').strip()[:100],
-                    doc_type=GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN,
-                    is_regeneration=bool(request.data.get('usage_id')),
-                )
-            except DatabaseError:
-                logger.exception('Could not create public lesson streaming generation metrics.')
-                generation = None
+            usage_id = request.data.get('usage_id')
+            if weekly_step and weekly_step != 'outline' and usage_id is not None:
+                try:
+                    generation = PublicPlanGeneration.objects.get(
+                        pk=usage_id,
+                        visitor_id=visitor_id,
+                    )
+                except (PublicPlanGeneration.DoesNotExist, TypeError, ValueError):
+                    return Response(
+                        {
+                            'error': (
+                                'The public weekly-plan usage session was not found. '
+                                'Restart the outline step.'
+                            ),
+                        },
+                        status=status.HTTP_404_NOT_FOUND,
+                    )
+                except DatabaseError:
+                    logger.exception('Could not load public lesson streaming generation metrics.')
+                    generation = None
+                if generation:
+                    generation.status = PublicPlanGeneration.STATUS_PENDING
+                    generation.completed_at = None
+                    try:
+                        generation.save(update_fields=['status', 'completed_at'])
+                    except DatabaseError:
+                        logger.exception(
+                            'Could not update public lesson streaming generation %s.',
+                            generation.pk,
+                        )
+            else:
+                try:
+                    generation = PublicPlanGeneration.objects.create(
+                        visitor_id=visitor_id,
+                        indicator_code=str(request.data.get('indicator_code') or '').strip()[:50],
+                        subject=str(request.data.get('subject') or '').strip()[:100],
+                        level=str(request.data.get('level') or '').strip()[:100],
+                        doc_type=GeneratedLessonPlan.DOC_TYPE_LESSON_PLAN,
+                        is_regeneration=bool(
+                            request.data.get('regenerate_indexes')
+                            or request.data.get('plan_id')
+                        ),
+                    )
+                except DatabaseError:
+                    logger.exception('Could not create public lesson streaming generation metrics.')
+                    generation = None
 
         response = self._start_stream(
             request,
             generation_pk=generation.pk if generation else None,
+            prior_duration_ms=(generation.duration_ms or 0) if generation else 0,
         )
         if generation and not isinstance(response, StreamingHttpResponse):
             try:

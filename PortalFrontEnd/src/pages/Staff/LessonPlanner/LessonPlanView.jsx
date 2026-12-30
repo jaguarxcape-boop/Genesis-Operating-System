@@ -1,5 +1,6 @@
 import { createPortal } from 'react-dom';
 import React, { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Loader2, Zap, BookOpen, GraduationCap, X, Sparkles, AlertCircle } from 'lucide-react';
 import usePlanEditor from './usePlanEditor';
 import {
@@ -34,6 +35,8 @@ import GoogleDocsPlanEditor from './components/GoogleDocsPlanEditor';
 import ApaReferenceText from './components/ApaReferenceText';
 import NotesStudyReader from '../../Learn/NotesStudio/reader/NotesStudyReader';
 import NotesChatReader from '../../Learn/NotesChat/NotesChatReader';
+import OrientationNextTaskBar from '../../Learn/TeacherOrientation/OrientationNextTaskBar';
+import { readOrientationFromSearchParams } from '../../Learn/TeacherOrientation/orientationTracker';
 import {
   formatApaReferencePlainText,
   resolvePhase2Competencies,
@@ -663,6 +666,8 @@ export default function LessonPlanView({
   notesStreamKey = null,
   autoRetryState = null,
   onCancelGeneration = null,
+  onStopGeneration = null,
+  onContinueGeneration = null,
   liveStreamBlocks = null,
   liveStreamStatus = 'idle',
   liveThinkingLabel = '',
@@ -677,6 +682,14 @@ export default function LessonPlanView({
   const [templateId, setTemplateId] = useState(getStoredTemplateId);
   const [docEditorSeedHtml, setDocEditorSeedHtml] = useState('');
   const [notesUiMode, setNotesUiMode] = useState('chatgpt');
+  const [searchParams] = useSearchParams();
+  const {
+    isFromOrientation,
+    orientationStep,
+  } = readOrientationFromSearchParams(
+    searchParams,
+    planData?.doc_type === 'learner_notes' ? 'study_note' : 'lesson_plan',
+  );
   const editor = usePlanEditor({ planData, planId, onSaved });
   const savedCustomHtml = typeof planData?.edits?.custom_document_html === 'string'
     ? planData.edits.custom_document_html
@@ -697,7 +710,12 @@ export default function LessonPlanView({
   // learner-facing study notes with no teaching steps. Keep this branch above
   // `if (!planData)` so the ChatGPT interface stays continuously mounted across
   // `isGeneratingNotes: true -> false` when the generated notes arrive.
-  if (isGeneratingNotes || liveStreamStatus === 'interrupted' || planData?.doc_type === 'learner_notes') {
+  const isNotesPausedOrInterrupted = (
+    liveStreamStatus === 'stopped'
+    || liveStreamStatus === 'stopped_empty'
+    || liveStreamStatus === 'interrupted'
+  );
+  if (isGeneratingNotes || isNotesPausedOrInterrupted || planData?.doc_type === 'learner_notes') {
     const renderNotesPrintSheet = (activePlan) => (
       <LearnerNotesDocument
         embeddedInReader
@@ -714,7 +732,7 @@ export default function LessonPlanView({
       />
     );
 
-    if (isGeneratingNotes || liveStreamStatus === 'interrupted' || notesUiMode === 'chatgpt') {
+    if (isGeneratingNotes || isNotesPausedOrInterrupted || notesUiMode === 'chatgpt') {
       return (
         <NotesChatReader
           planData={planData}
@@ -731,6 +749,8 @@ export default function LessonPlanView({
           generationSessionKey={notesStreamKey}
           autoRetryState={autoRetryState}
           onCancelGeneration={onCancelGeneration}
+          onStopGeneration={onStopGeneration}
+          onContinueGeneration={onContinueGeneration}
           liveStreamBlocks={liveStreamBlocks}
           liveStreamStatus={liveStreamStatus}
           liveThinkingLabel={liveThinkingLabel}
@@ -742,6 +762,14 @@ export default function LessonPlanView({
 
     return (
       <>
+        {isFromOrientation && (
+          <OrientationNextTaskBar
+            stepId={orientationStep || 'study_note'}
+            artifactRef={planId ? String(planId) : ''}
+            isGenerating={false}
+            isReady
+          />
+        )}
         <div className="gptn-classic-switch-bar no-print">
           <button
             type="button"
@@ -997,6 +1025,14 @@ Extension: ${text('differentiation.extension_activities')}
 
   return (
     <div className="lesson-note-wrapper">
+      {isFromOrientation && (
+        <OrientationNextTaskBar
+          stepId={orientationStep || 'lesson_plan'}
+          artifactRef={planId ? String(planId) : ''}
+          isGenerating={false}
+          isReady
+        />
+      )}
       {/* Interactive Full-Screen Smartboard Slide Deck Overlay */}
       {showSmartboard && (
         <SmartboardPresenter
@@ -1643,6 +1679,14 @@ Extension: ${text('differentiation.extension_activities')}
       </div>
       )}
       </div>
+      {isFromOrientation && (
+        <OrientationNextTaskBar
+          stepId={orientationStep || 'lesson_plan'}
+          artifactRef={planId ? String(planId) : ''}
+          isGenerating={false}
+          isReady
+        />
+      )}
     </div>
   );
 }
@@ -2424,6 +2468,11 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
   const [weeklyPlanView, setWeeklyPlanView] = useState('review');
   const [isPublishedToPortal, setIsPublishedToPortal] = useState(planData?.is_published || false);
   const [docEditorSeedHtml, setDocEditorSeedHtml] = useState('');
+  const [searchParams] = useSearchParams();
+  const {
+    isFromOrientation,
+    orientationStep,
+  } = readOrientationFromSearchParams(searchParams, 'lesson_plan');
   const editor = usePlanEditor({ planData, planId, onSaved });
   const savedCustomHtml = typeof planData?.edits?.custom_document_html === 'string'
     ? planData.edits.custom_document_html
@@ -2703,6 +2752,14 @@ function ExemplarCoverageDocument({ planData, planId, onBack, onSaved, onRegener
 
   return (
     <div className="lesson-note-wrapper">
+      {isFromOrientation && (
+        <OrientationNextTaskBar
+          stepId={orientationStep || 'lesson_plan'}
+          artifactRef={planId ? String(planId) : ''}
+          isGenerating={false}
+          isReady
+        />
+      )}
       {showSmartboard && (
         <SmartboardPresenter
           planData={planData}

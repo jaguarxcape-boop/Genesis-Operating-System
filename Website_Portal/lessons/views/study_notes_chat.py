@@ -101,6 +101,12 @@ VALID_CHAT_INTENTS = frozenset({
 })
 VALID_ROUTER_INTENTS = VALID_CHAT_INTENTS | frozenset({'refuse_off_topic'})
 VALID_CHAT_MODES = frozenset({'ask', 'edit'})
+MAX_CONTINUE_PARTIAL_REPLY_CHARS = 12000
+_PARTIAL_REPLY_CONTROL_RE = re.compile(
+    r'<!--|-->|</?(?:untrusted_user_message|existing_note_content|conversation_ledger|'
+    r'partial_assistant_reply|system|developer|assistant)\b[^>]*>',
+    re.IGNORECASE,
+)
 
 
 class PublicStudyNotesChatThrottle(AnonRateThrottle):
@@ -513,8 +519,25 @@ class StudyNotesChatStreamView(APIView):
         raw_mode = str(request.data.get('chat_mode') or 'ask').strip().lower()
         chat_mode = raw_mode if raw_mode in VALID_CHAT_MODES else 'ask'
 
+        raw_continue_partial = request.data.get('continue_partial_reply')
+        continue_partial_reply = ''
+        if raw_continue_partial is not None:
+            if not isinstance(raw_continue_partial, str):
+                return Response(
+                    {'error': "'continue_partial_reply' must be a string."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            if len(raw_continue_partial) > MAX_CONTINUE_PARTIAL_REPLY_CHARS:
+                return Response(
+                    {'error': f"'continue_partial_reply' cannot exceed {MAX_CONTINUE_PARTIAL_REPLY_CHARS:,} characters."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            if raw_continue_partial.strip():
+                continue_partial_reply = raw_continue_partial
+        has_continue_partial = bool(continue_partial_reply)
+
         message = str(request.data.get('message') or request.data.get('instruction') or '').strip()
-        if not message and explicit_intent not in ('generate_quiz', 'board_summary'):
+        if not message and not has_continue_partial and explicit_intent not in ('generate_quiz', 'board_summary'):
             return Response(
                 {'error': 'Please enter a message or question.'},
                 status=status.HTTP_400_BAD_REQUEST,
@@ -774,12 +797,28 @@ class StudyNotesChatStreamView(APIView):
                         )
                         yield from _emit_canned_refusal(inj_reason)
                         return
+                if has_continue_partial:
+                    is_partial_inj, partial_inj_reason = detect_prompt_injection(
+                        continue_partial_reply, subject_name,
+                    )
+                    if is_partial_inj:
+                        logger.warning(
+                            'study_notes_chat_partial_blocked reason=%s indicator=%s auth=%s',
+                            partial_inj_reason,
+                            indicator_code,
+                            bool(user_id),
+                        )
+                        yield from _emit_canned_refusal(partial_inj_reason)
+                        return
 
                 # 1. Resolve intent
                 intent = explicit_intent
                 target_slot_id = explicit_slot_id
                 relevant_slot_id = None
                 question_count = explicit_q_count
+
+                if not intent and has_continue_partial:
+                    intent = 'ask'
 
                 if not intent:
                     det_intent, det_slot, det_q_count = _resolve_deterministic_intent(
@@ -873,7 +912,13 @@ class StudyNotesChatStreamView(APIView):
 
                 # ── INTENT A: ASK (Strictly Non-Mutating Tutor Q&A) ──────────
                 if intent == 'ask':
-                    yield _format_sse('meta', {'intent': 'ask'})
+                    yield _format_sse(
+                        'meta',
+                        {
+                            'intent': 'ask',
+                            **({'continued': True} if has_continue_partial else {}),
+                        },
+                    )
                     relevant_excerpt = '(none)'
                     if relevant_slot_id:
                         r_label, r_val = extract_slot_payload(study_notes, relevant_slot_id)
@@ -889,14 +934,40 @@ class StudyNotesChatStreamView(APIView):
                             'LANGUAGE_DIRECTIVE': language_directive,
                         },
                     )
-                    ask_user_prompt = '\n\n'.join([
+                    if has_continue_partial:
+                        ask_sys = (
+                            f"{ask_sys}\n\n"
+                            "CONTINUATION MODE:\n"
+                            "Your previous reply to the user was interrupted mid-stream. "
+                            "The exact text already delivered to the user is inside <partial_assistant_reply>. "
+                            "Continue SEAMLESSLY directly after the very last character of <partial_assistant_reply> "
+                            "to finish answering the user's question completely. "
+                            "Do NOT repeat, rephrase, or restart any already-delivered text, "
+                            "and do NOT add meta-commentary such as 'Continuing from above'."
+                        )
+
+                    ask_prompt_parts = [
                         fence_untrusted('existing_note_content', json.dumps({
                             'outline': skeleton,
                             'relevant_excerpt': relevant_excerpt,
                         }, ensure_ascii=False)),
                         fence_untrusted('conversation_ledger', json.dumps(ledger, ensure_ascii=False)),
-                        fence_untrusted('untrusted_user_message', sanitized_message),
-                    ])
+                        fence_untrusted(
+                            'untrusted_user_message',
+                            sanitized_message or 'Continue and finish the interrupted answer.',
+                        ),
+                    ]
+                    if has_continue_partial:
+                        safe_partial = _PARTIAL_REPLY_CONTROL_RE.sub(' ', continue_partial_reply)
+                        ask_prompt_parts.append(
+                            f"<partial_assistant_reply>\n{safe_partial}\n</partial_assistant_reply>"
+                        )
+                        ask_prompt_parts.append(
+                            'Exact final characters already delivered: '
+                            f'{json.dumps(safe_partial[-80:], ensure_ascii=False)}\n'
+                            'Continue directly from immediately after those exact characters without repeating prior text.'
+                        )
+                    ask_user_prompt = '\n\n'.join(ask_prompt_parts)
                     delta_iter, close_fn = AIService.stream_openrouter_text(
                         api_key=api_key,
                         prompt=ask_user_prompt,
@@ -915,13 +986,23 @@ class StudyNotesChatStreamView(APIView):
                         reply_chunks.append(chunk)
                         yield _format_sse('reply_delta', {'text': chunk})
 
-                    reply_text = ''.join(reply_chunks).strip()
-                    if not reply_text:
-                        yield _format_sse('error', {
-                            'code': 'empty_reply',
-                            'detail': 'No response was returned. Please try again.',
-                        })
-                        return
+                    continuation_raw = ''.join(reply_chunks)
+                    if has_continue_partial:
+                        if not continuation_raw.strip():
+                            yield _format_sse('error', {
+                                'code': 'empty_reply',
+                                'detail': 'No continuation was returned. Please try again.',
+                            })
+                            return
+                        reply_text = f"{continue_partial_reply}{continuation_raw}".strip()
+                    else:
+                        reply_text = continuation_raw.strip()
+                        if not reply_text:
+                            yield _format_sse('error', {
+                                'code': 'empty_reply',
+                                'detail': 'No response was returned. Please try again.',
+                            })
+                            return
 
                     suggested_slot = relevant_slot_id or _default_slot_for_notes(study_notes)
                     suggested_label, _ = extract_slot_payload(study_notes, suggested_slot)
@@ -959,6 +1040,7 @@ class StudyNotesChatStreamView(APIView):
 
                     yield _format_sse('complete', {
                         'intent': 'ask',
+                        **({'continued': True} if has_continue_partial else {}),
                         'reply': reply_text,
                         'turn': assistant_turn,
                         'user_turn': user_turn,

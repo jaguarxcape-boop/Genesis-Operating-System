@@ -2,6 +2,7 @@ import hashlib
 import hmac
 import json
 import logging
+import math
 import re
 import secrets
 import uuid
@@ -34,12 +35,266 @@ from .models import (
     OTPChallenge,
     SMSUsageCounter,
 )
+from .welcome_sms import queue_welcome_sms_if_first_time
 
 
 PHONE_PREFIXES = (
     "020", "023", "024", "025", "026", "027", "028",
     "050", "054", "055", "056", "057", "059",
 )
+
+PREFERENCES_MAX_BYTES = 16 * 1024
+ALLOWED_PREFERENCE_KEYS = frozenset({
+    "theme",
+    "workspace_mode",
+    "lesson_term",
+    "lesson_class_stream",
+    "lesson_template",
+    "sound_muted",
+    "sound_volume",
+    "sound_categories",
+    "music_enabled",
+    "vibration_enabled",
+    "voice_tutor_audio",
+    "question_projection",
+    "teacher_orientation",
+})
+_ALLOWED_ORIENTATION_STATUSES = frozenset({"not_started", "in_progress", "completed", "dismissed"})
+_ALLOWED_ORIENTATION_STEPS = frozenset({"lesson_plan", "study_note", "assessment"})
+_ALLOWED_THEME_VALUES = frozenset({"", "light", "dark", "system"})
+_ALLOWED_WORKSPACE_MODES = frozenset({"", "learner", "teacher"})
+_BOOL_PREFERENCE_KEYS = frozenset({"sound_muted", "music_enabled", "vibration_enabled"})
+_STR_PREFERENCE_LIMITS = {
+    "lesson_term": 40,
+    "lesson_class_stream": 40,
+    "lesson_template": 64,
+}
+
+
+def _session_cookie_name():
+    return getattr(settings, "LEARN_SESSION_COOKIE", "__Host-learn_session")
+
+
+def _clean_text(value, max_length):
+    if value is None:
+        return ""
+    cleaned = _JS_URL_RE.sub("", strip_tags(str(value))).strip()
+    return cleaned[:max_length]
+
+
+def _mask_email(email):
+    value = str(email or "").strip()
+    if not value or "@" not in value:
+        return ""
+    local, domain = value.split("@", 1)
+    if not local or not domain:
+        return ""
+    return f"{local[0]}***@{domain}"
+
+
+def _parse_subjects(raw_subjects, *, strict=False):
+    if raw_subjects is None:
+        return [], None
+    if not isinstance(raw_subjects, list):
+        if strict:
+            return None, JsonResponse({"detail": "Subjects must be a list of strings."}, status=400)
+        return [], None
+    if strict and len(raw_subjects) > 20:
+        return None, JsonResponse({"detail": "You can select up to 20 subjects."}, status=400)
+    cleaned = []
+    seen = set()
+    for item in raw_subjects[:20]:
+        if strict and not isinstance(item, str):
+            return None, JsonResponse({"detail": "Each subject must be a text value."}, status=400)
+        text = _clean_text(item, 40)
+        if text and text.casefold() not in seen:
+            seen.add(text.casefold())
+            cleaned.append(text)
+    return cleaned, None
+
+
+def _validate_shallow_dict(raw_value, *, key_name, max_keys=30, bool_only=False):
+    if not isinstance(raw_value, dict):
+        return None, JsonResponse({"detail": f"Preference '{key_name}' must be an object."}, status=400)
+    if len(raw_value) > max_keys:
+        return None, JsonResponse({"detail": f"Preference '{key_name}' has too many entries."}, status=400)
+    cleaned = {}
+    for sub_key, sub_val in raw_value.items():
+        if not isinstance(sub_key, str):
+            return None, JsonResponse({"detail": f"Invalid key in '{key_name}'."}, status=400)
+        clean_key = _clean_text(sub_key, 48)
+        if not clean_key:
+            return None, JsonResponse({"detail": f"Invalid key in '{key_name}'."}, status=400)
+        if bool_only:
+            if not isinstance(sub_val, bool):
+                return None, JsonResponse({"detail": f"Values in '{key_name}' must be boolean."}, status=400)
+            cleaned[clean_key] = sub_val
+        else:
+            if sub_val is None or isinstance(sub_val, bool):
+                cleaned[clean_key] = sub_val
+            elif isinstance(sub_val, (int, float)):
+                if not math.isfinite(sub_val):
+                    return None, JsonResponse({"detail": f"Invalid number in '{key_name}'."}, status=400)
+                cleaned[clean_key] = sub_val
+            elif isinstance(sub_val, str):
+                cleaned[clean_key] = _clean_text(sub_val, 160)
+            else:
+                return None, JsonResponse(
+                    {"detail": f"Values in '{key_name}' must be text, numbers, booleans, or null."},
+                    status=400,
+                )
+    return cleaned, None
+
+
+def _merge_and_validate_preferences(existing, patch):
+    if patch is None:
+        base = dict(existing) if isinstance(existing, dict) else {}
+        return base, None
+    if not isinstance(patch, dict):
+        return None, JsonResponse({"detail": "Preferences must be a JSON object."}, status=400)
+    merged = dict(existing) if isinstance(existing, dict) else {}
+    for key, value in patch.items():
+        if not isinstance(key, str) or key not in ALLOWED_PREFERENCE_KEYS:
+            return None, JsonResponse({"detail": f"Unsupported preference key: {key}."}, status=400)
+        if value is None:
+            merged.pop(key, None)
+            continue
+        if key == "theme":
+            if not isinstance(value, str):
+                return None, JsonResponse({"detail": "Theme must be a string."}, status=400)
+            normalized = value.strip().lower()
+            if normalized not in _ALLOWED_THEME_VALUES:
+                return None, JsonResponse({"detail": "Unsupported theme preference."}, status=400)
+            merged[key] = normalized
+        elif key == "workspace_mode":
+            if not isinstance(value, str):
+                return None, JsonResponse({"detail": "Workspace mode must be a string."}, status=400)
+            normalized = value.strip().lower()
+            if normalized not in _ALLOWED_WORKSPACE_MODES:
+                return None, JsonResponse({"detail": "Unsupported workspace mode."}, status=400)
+            merged[key] = normalized
+        elif key in _STR_PREFERENCE_LIMITS:
+            if not isinstance(value, str):
+                return None, JsonResponse({"detail": f"Preference '{key}' must be a string."}, status=400)
+            merged[key] = _clean_text(value, _STR_PREFERENCE_LIMITS[key])
+        elif key in _BOOL_PREFERENCE_KEYS:
+            if not isinstance(value, bool):
+                return None, JsonResponse({"detail": f"Preference '{key}' must be a boolean."}, status=400)
+            merged[key] = value
+        elif key == "sound_volume":
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+                return None, JsonResponse({"detail": "Sound volume must be a number between 0 and 1."}, status=400)
+            numeric = float(value)
+            if numeric < 0.0 or numeric > 1.0:
+                return None, JsonResponse({"detail": "Sound volume must be between 0 and 1."}, status=400)
+            merged[key] = round(numeric, 2)
+        elif key == "sound_categories":
+            cleaned_dict, err = _validate_shallow_dict(
+                value, key_name="sound_categories", max_keys=20, bool_only=True
+            )
+            if err:
+                return None, err
+            prev = merged.get("sound_categories")
+            combined = {**(prev if isinstance(prev, dict) else {}), **cleaned_dict}
+            if len(combined) > 20:
+                return None, JsonResponse({"detail": "Preference 'sound_categories' has too many entries."}, status=400)
+            merged["sound_categories"] = combined
+        elif key == "voice_tutor_audio":
+            cleaned_dict, err = _validate_shallow_dict(
+                value, key_name="voice_tutor_audio", max_keys=20, bool_only=False
+            )
+            if err:
+                return None, err
+            prev = merged.get("voice_tutor_audio")
+            combined = {**(prev if isinstance(prev, dict) else {}), **cleaned_dict}
+            if len(combined) > 20:
+                return None, JsonResponse({"detail": "Preference 'voice_tutor_audio' has too many entries."}, status=400)
+            merged["voice_tutor_audio"] = combined
+        elif key == "question_projection":
+            cleaned_dict, err = _validate_shallow_dict(
+                value, key_name="question_projection", max_keys=30, bool_only=False
+            )
+            if err:
+                return None, err
+            prev = merged.get("question_projection")
+            combined = {**(prev if isinstance(prev, dict) else {}), **cleaned_dict}
+            if len(combined) > 30:
+                return None, JsonResponse({"detail": "Preference 'question_projection' has too many entries."}, status=400)
+            merged["question_projection"] = combined
+        elif key == "teacher_orientation":
+            cleaned_orientation, err = _validate_teacher_orientation(merged.get("teacher_orientation"), value)
+            if err:
+                return None, err
+            merged["teacher_orientation"] = cleaned_orientation
+
+    if len(json.dumps(merged, ensure_ascii=False).encode("utf-8")) > PREFERENCES_MAX_BYTES:
+        return None, JsonResponse({"detail": "Preferences payload is too large (max 16KB)."}, status=400)
+    return merged, None
+
+
+def _validate_teacher_orientation(existing, patch):
+    if not isinstance(patch, dict):
+        return None, JsonResponse({"detail": "Preference 'teacher_orientation' must be an object."}, status=400)
+    allowed_keys = frozenset({"pack_id", "status", "dismissed_at", "completed_at", "steps"})
+    for sub_key in patch.keys():
+        if not isinstance(sub_key, str) or sub_key not in allowed_keys:
+            return None, JsonResponse({"detail": f"Unsupported key '{sub_key}' in 'teacher_orientation'."}, status=400)
+
+    base = dict(existing) if isinstance(existing, dict) else {}
+    if "pack_id" in patch and patch["pack_id"] is not None:
+        if not isinstance(patch["pack_id"], str):
+            return None, JsonResponse({"detail": "Orientation pack_id must be a string."}, status=400)
+        base["pack_id"] = _clean_text(patch["pack_id"], 64)
+    if "status" in patch and patch["status"] is not None:
+        if not isinstance(patch["status"], str):
+            return None, JsonResponse({"detail": "Orientation status must be a string."}, status=400)
+        normalized_status = patch["status"].strip().lower()
+        if normalized_status not in _ALLOWED_ORIENTATION_STATUSES:
+            return None, JsonResponse({"detail": "Unsupported orientation status."}, status=400)
+        base["status"] = normalized_status
+    for ts_key in ("dismissed_at", "completed_at"):
+        if ts_key in patch:
+            if patch[ts_key] is None:
+                base.pop(ts_key, None)
+            elif not isinstance(patch[ts_key], str):
+                return None, JsonResponse({"detail": f"Orientation '{ts_key}' must be an ISO string."}, status=400)
+            else:
+                base[ts_key] = _clean_text(patch[ts_key], 48)
+    if "steps" in patch and patch["steps"] is not None:
+        raw_steps = patch["steps"]
+        if not isinstance(raw_steps, dict):
+            return None, JsonResponse({"detail": "Orientation 'steps' must be an object."}, status=400)
+        prev_steps = dict(base.get("steps")) if isinstance(base.get("steps"), dict) else {}
+        for step_id, step_val in raw_steps.items():
+            if not isinstance(step_id, str) or step_id not in _ALLOWED_ORIENTATION_STEPS:
+                return None, JsonResponse({"detail": f"Unsupported orientation step '{step_id}'."}, status=400)
+            if not isinstance(step_val, dict):
+                return None, JsonResponse({"detail": f"Orientation step '{step_id}' must be an object."}, status=400)
+            step_entry = dict(prev_steps.get(step_id)) if isinstance(prev_steps.get(step_id), dict) else {}
+            for field_name, field_val in step_val.items():
+                if field_name == "done":
+                    if not isinstance(field_val, bool):
+                        return None, JsonResponse({"detail": "Orientation step 'done' must be boolean."}, status=400)
+                    step_entry["done"] = field_val
+                elif field_name == "done_at":
+                    if field_val is None:
+                        step_entry.pop("done_at", None)
+                    elif not isinstance(field_val, str):
+                        return None, JsonResponse({"detail": "Orientation step 'done_at' must be a string."}, status=400)
+                    else:
+                        step_entry["done_at"] = _clean_text(field_val, 48)
+                elif field_name == "artifact_ref":
+                    if field_val is None:
+                        step_entry.pop("artifact_ref", None)
+                    elif not isinstance(field_val, str):
+                        return None, JsonResponse({"detail": "Orientation step 'artifact_ref' must be a string."}, status=400)
+                    else:
+                        step_entry["artifact_ref"] = _clean_text(field_val, 160)
+                else:
+                    return None, JsonResponse({"detail": f"Unsupported field '{field_name}' in orientation step."}, status=400)
+            prev_steps[step_id] = step_entry
+        base["steps"] = prev_steps
+    return base, None
 
 
 def normalize_ghana_phone(raw):
@@ -122,33 +377,60 @@ def allowed_learn_origin(request):
     return parsed.hostname.lower() in learn_hosts
 
 
-def get_session(request):
-    raw = request.COOKIES.get(getattr(settings, "LEARN_SESSION_COOKIE", "__Host-learn_session"))
+def resolve_session(request):
+    raw = request.COOKIES.get(_session_cookie_name())
     if not raw:
-        return None
+        return None, "missing"
     session = (
-        LearnSession.objects.select_related("account", "active_profile")
-        .filter(token_hash=token_hash(raw), revoked_at__isnull=True)
+        LearnSession.objects.using("learn")
+        .select_related("account", "active_profile")
+        .filter(token_hash=token_hash(raw))
         .first()
     )
-    if (
-        not session
-        or not session.is_valid()
-        or session.account.status != LearnAccount.Status.ACTIVE
-    ):
-        if session:
-            session.revoked_at = timezone.now()
-            session.save(update_fields=["revoked_at"])
-        return None
+    if not session:
+        return None, "missing"
     now = timezone.now()
+    strict_deadline = session.strict_deadline()
+    if session.revoked_at is not None:
+        if session.revoked_at >= strict_deadline:
+            return None, "session_expired"
+        return None, "revoked"
+    if strict_deadline <= now:
+        session.revoked_at = now
+        session.save(update_fields=["revoked_at"])
+        audit("session_expired", session.account.phone_e164, account=session.account, request=request)
+        return None, "session_expired"
+    if session.account.status != LearnAccount.Status.ACTIVE:
+        session.revoked_at = now
+        session.save(update_fields=["revoked_at"])
+        return None, "revoked"
     if now - session.last_seen_at >= timedelta(minutes=30):
         session.last_seen_at = now
-        session.expires_at = min(
-            now + timedelta(days=getattr(settings, "LEARN_SESSION_LIFETIME_DAYS", 30)),
-            session.absolute_expires_at,
-        )
-        session.save(update_fields=["last_seen_at", "expires_at"])
+        session.save(update_fields=["last_seen_at"])
+    return session, None
+
+
+def get_session(request):
+    session, _reason = resolve_session(request)
     return session
+
+
+def _unauthenticated_response(reason=None):
+    if reason == "session_expired":
+        response = JsonResponse(
+            {
+                "authenticated": False,
+                "code": "session_expired",
+                "detail": "Your 7-day session has expired. Please sign in again.",
+            },
+            status=401,
+        )
+        response.delete_cookie(_session_cookie_name(), path="/")
+        return response
+    response = JsonResponse({"authenticated": False}, status=401)
+    if reason == "revoked":
+        response.delete_cookie(_session_cookie_name(), path="/")
+    return response
 
 
 def read_json_object(request):
@@ -161,9 +443,28 @@ def read_json_object(request):
     return data, None
 
 
+def profile_json(profile):
+    return {
+        "id": str(profile.id),
+        "kind": profile.kind,
+        "display_name": profile.display_name,
+        "grade_level": profile.grade_level,
+        "subjects": profile.subjects if isinstance(profile.subjects, list) else [],
+        "school_name": profile.school_name,
+        "preferred_dialect": profile.preferred_dialect,
+        "preferences": profile.preferences if isinstance(profile.preferences, dict) else {},
+        "is_default": profile.is_default,
+        "is_household_child": profile.is_household_child,
+    }
+
+
 def account_json(session):
     account = session.account
     profile = session.active_profile
+    now = timezone.now()
+    strict_deadline = session.strict_deadline()
+    effective_expires = min(session.expires_at, strict_deadline)
+    effective_absolute = min(session.absolute_expires_at, strict_deadline)
     return {
         "account": {
             "id": str(account.id),
@@ -171,18 +472,17 @@ def account_json(session):
             "has_pin": bool(account.pin_hash),
             "recovery_email_saved": bool(account.recovery_email),
             "recovery_email_verified": bool(account.recovery_email_verified_at),
+            "recovery_email_masked": _mask_email(account.recovery_email),
         },
-        "profile": (
-            {
-                "id": str(profile.id),
-                "kind": profile.kind,
-                "display_name": profile.display_name,
-                "grade_level": profile.grade_level,
-                "subjects": profile.subjects,
-            }
-            if profile
-            else None
-        ),
+        "profile": profile_json(profile) if profile else None,
+        "session": {
+            "id": str(session.id),
+            "created_at": session.created_at.isoformat() if session.created_at else now.isoformat(),
+            "expires_at": effective_expires.isoformat(),
+            "absolute_expires_at": effective_absolute.isoformat(),
+            "last_seen_at": session.last_seen_at.isoformat() if session.last_seen_at else now.isoformat(),
+            "remaining_seconds": max(0, int((strict_deadline - now).total_seconds())),
+        },
     }
 
 
@@ -197,9 +497,9 @@ def csrf_seed(request):
 def me(request):
     if not allowed_learn_origin(request):
         return JsonResponse({"detail": "Learn authentication origin is not allowed."}, status=403)
-    session = get_session(request)
+    session, reason = resolve_session(request)
     if not session:
-        return JsonResponse({"authenticated": False}, status=401)
+        return _unauthenticated_response(reason)
     return JsonResponse({
         "authenticated": True,
         "onboarding_required": session.active_profile is None,
@@ -397,7 +697,14 @@ def verify_otp(request):
     if not phone or len(code) != 6:
         return JsonResponse({"detail": "Enter the 6-digit code."}, status=400)
 
+    initial_preferences = {}
+    if "preferences" in data and data.get("preferences") is not None:
+        initial_preferences, pref_error = _merge_and_validate_preferences({}, data.get("preferences"))
+        if pref_error:
+            return pref_error
+
     now = timezone.now()
+    session_days = getattr(settings, "LEARN_SESSION_ABSOLUTE_DAYS", 7)
     with transaction.atomic(using="learn"):
         challenge = (
             OTPChallenge.objects.select_for_update()
@@ -431,46 +738,74 @@ def verify_otp(request):
             return JsonResponse({"detail": "This account is not available."}, status=403)
 
         kind = str(data.get("kind") or "").strip().lower()
-        display_name = str(data.get("display_name") or "").strip()
+        display_name = _clean_text(data.get("display_name"), 80)
         consent = data.get("consent") is True
         if kind not in ("learner", "teacher"):
             kind = ""
-        if account.profiles.count() == 0:
+        if account.profiles.using("learn").count() == 0:
             if not kind or not display_name or not consent:
                 profile = None
             else:
-                profile = LearnProfile.objects.create(
+                subjects, _ = _parse_subjects(data.get("subjects"), strict=False)
+                profile = LearnProfile.objects.using("learn").create(
                     account=account,
                     kind=kind,
-                    display_name=display_name[:80],
-                    grade_level=str(data.get("grade_level") or "").strip()[:40],
-                    subjects=[
-                        str(subject).strip()[:40]
-                        for subject in (data.get("subjects") or [])
-                        if str(subject).strip()
-                    ][:20],
+                    display_name=display_name,
+                    grade_level=_clean_text(data.get("grade_level"), 40),
+                    subjects=subjects,
+                    school_name=_clean_text(data.get("school_name"), 120),
+                    preferred_dialect=_clean_text(data.get("preferred_dialect"), 64),
+                    preferences=initial_preferences,
                     is_default=True,
                 )
-                account.consent_version = str(data.get("consent_version") or "2026-01")[:32]
+                account.consent_version = _clean_text(data.get("consent_version") or "2026-01", 32)
                 account.consent_at = now
+                account.last_active_profile = profile
         else:
-            profile = account.profiles.filter(kind=kind).first() if kind else None
-            profile = profile or account.profiles.order_by("created_at").first()
+            profile = None
+            if kind:
+                if account.last_active_profile_id:
+                    profile = (
+                        account.profiles.using("learn")
+                        .filter(id=account.last_active_profile_id, kind=kind)
+                        .first()
+                    )
+                if profile is None:
+                    profile = (
+                        account.profiles.using("learn")
+                        .filter(kind=kind)
+                        .order_by("-is_default", "created_at")
+                        .first()
+                    )
+            if profile is None and account.last_active_profile_id:
+                profile = account.profiles.using("learn").filter(id=account.last_active_profile_id).first()
+            if profile is None:
+                profile = account.profiles.using("learn").filter(is_default=True).order_by("created_at").first()
+            if profile is None:
+                profile = account.profiles.using("learn").order_by("created_at").first()
+            account.last_active_profile = profile
 
         account.last_login_at = now
-        account.save(update_fields=["last_login_at", "consent_version", "consent_at"])
+        account.save(update_fields=["last_login_at", "consent_version", "consent_at", "last_active_profile", "updated_at"])
+
+        if profile is not None and profile.kind == LearnProfile.Kind.TEACHER:
+            queue_welcome_sms_if_first_time(
+                account,
+                profile,
+                phone_hash_value=phone_hash(phone),
+                ip_prefix_value=ip_prefix(request),
+            )
 
         raw_token = secrets.token_urlsafe(48)
-        rolling_expires = now + timedelta(days=getattr(settings, "LEARN_SESSION_LIFETIME_DAYS", 30))
-        absolute_expires = now + timedelta(days=getattr(settings, "LEARN_SESSION_ABSOLUTE_DAYS", 90))
-        session = LearnSession.objects.create(
+        session_expires = now + timedelta(days=session_days)
+        session = LearnSession.objects.using("learn").create(
             account=account,
             active_profile=profile,
             token_hash=token_hash(raw_token),
             user_agent=str(request.headers.get("User-Agent") or "")[:255],
             ip_prefix=ip_prefix(request),
-            expires_at=rolling_expires,
-            absolute_expires_at=absolute_expires,
+            expires_at=session_expires,
+            absolute_expires_at=session_expires,
         )
 
     audit("otp_verified", phone, account=account, request=request)
@@ -481,9 +816,9 @@ def verify_otp(request):
         **account_json(session),
     })
     response.set_cookie(
-        getattr(settings, "LEARN_SESSION_COOKIE", "__Host-learn_session"),
+        _session_cookie_name(),
         raw_token,
-        max_age=60 * 60 * 24 * getattr(settings, "LEARN_SESSION_ABSOLUTE_DAYS", 90),
+        max_age=60 * 60 * 24 * session_days,
         httponly=True,
         secure=not settings.DEBUG,
         samesite="Lax",
@@ -497,18 +832,16 @@ def verify_otp(request):
 def onboarding(request):
     if not allowed_learn_origin(request):
         return JsonResponse({"detail": "Learn authentication origin is not allowed."}, status=403)
-    session = get_session(request)
+    session, reason = resolve_session(request)
     if not session:
-        return JsonResponse({"authenticated": False}, status=401)
+        return _unauthenticated_response(reason)
 
-    import json
-    try:
-        data = json.loads(request.body or "{}")
-    except json.JSONDecodeError:
-        return JsonResponse({"detail": "Invalid request."}, status=400)
+    data, error = read_json_object(request)
+    if error:
+        return error
 
     kind = str(data.get("kind") or "").strip().lower()
-    display_name = str(data.get("display_name") or "").strip()
+    display_name = _clean_text(data.get("display_name"), 80)
     consent = data.get("consent") is True
     if kind not in ("learner", "teacher"):
         return JsonResponse({"detail": "Choose whether you are learning or teaching."}, status=400)
@@ -517,37 +850,67 @@ def onboarding(request):
     if not consent:
         return JsonResponse({"detail": "Consent is required to create a Learn profile."}, status=400)
 
+    subjects, subj_error = _parse_subjects(data.get("subjects"), strict=False)
+    if subj_error:
+        return subj_error
+    school_name = _clean_text(data.get("school_name"), 120) if "school_name" in data else None
+    preferred_dialect = _clean_text(data.get("preferred_dialect"), 64) if "preferred_dialect" in data else None
+    raw_preferences = data.get("preferences") if "preferences" in data else None
+    if raw_preferences is not None:
+        _validated_prefs, pref_error = _merge_and_validate_preferences({}, raw_preferences)
+        if pref_error:
+            return pref_error
+
     now = timezone.now()
     with transaction.atomic(using="learn"):
         account = LearnAccount.objects.using("learn").select_for_update().get(pk=session.account_id)
         profile = account.profiles.using("learn").filter(kind=kind).first()
         if profile:
-            profile.display_name = display_name[:80]
-            profile.grade_level = str(data.get("grade_level") or "").strip()[:40]
-            profile.subjects = [
-                str(subject).strip()[:40]
-                for subject in (data.get("subjects") or [])
-                if str(subject).strip()
-            ][:20]
-            profile.save(update_fields=["display_name", "grade_level", "subjects", "updated_at"])
+            update_fields = ["display_name", "grade_level", "subjects", "updated_at"]
+            profile.display_name = display_name
+            profile.grade_level = _clean_text(data.get("grade_level"), 40)
+            profile.subjects = subjects
+            if school_name is not None:
+                profile.school_name = school_name
+                update_fields.append("school_name")
+            if preferred_dialect is not None:
+                profile.preferred_dialect = preferred_dialect
+                update_fields.append("preferred_dialect")
+            if raw_preferences is not None:
+                merged_prefs, pref_error = _merge_and_validate_preferences(profile.preferences, raw_preferences)
+                if pref_error:
+                    return pref_error
+                profile.preferences = merged_prefs
+                update_fields.append("preferences")
+            profile.save(update_fields=update_fields)
         else:
+            merged_prefs, _ = _merge_and_validate_preferences({}, raw_preferences)
             profile = LearnProfile.objects.using("learn").create(
                 account=account,
                 kind=kind,
-                display_name=display_name[:80],
-                grade_level=str(data.get("grade_level") or "").strip()[:40],
-                subjects=[
-                    str(subject).strip()[:40]
-                    for subject in (data.get("subjects") or [])
-                    if str(subject).strip()
-                ][:20],
+                display_name=display_name,
+                grade_level=_clean_text(data.get("grade_level"), 40),
+                subjects=subjects,
+                school_name=school_name or "",
+                preferred_dialect=preferred_dialect or "",
+                preferences=merged_prefs,
                 is_default=not account.profiles.using("learn").exists(),
             )
-        account.consent_version = str(data.get("consent_version") or "2026-01")[:32]
+        account.consent_version = _clean_text(data.get("consent_version") or "2026-01", 32)
         account.consent_at = now
-        account.save(update_fields=["consent_version", "consent_at", "updated_at"])
+        account.last_active_profile = profile
+        account.save(update_fields=["consent_version", "consent_at", "last_active_profile", "updated_at"])
+        session.account = account
         session.active_profile = profile
         session.save(update_fields=["active_profile", "last_seen_at"])
+
+        if profile is not None and profile.kind == LearnProfile.Kind.TEACHER:
+            queue_welcome_sms_if_first_time(
+                account,
+                profile,
+                phone_hash_value=phone_hash(account.phone_e164),
+                ip_prefix_value=ip_prefix(request),
+            )
 
     audit("profile_created", account.phone_e164, account=account, request=request)
     return JsonResponse({"authenticated": True, "onboarding_required": False, **account_json(session)})
@@ -558,16 +921,13 @@ def onboarding(request):
 def logout(request):
     if not allowed_learn_origin(request):
         return JsonResponse({"detail": "Learn authentication origin is not allowed."}, status=403)
-    session = get_session(request)
+    session, _reason = resolve_session(request)
     if session:
         session.revoked_at = timezone.now()
         session.save(update_fields=["revoked_at"])
         audit("logout", session.account.phone_e164, account=session.account, request=request)
     response = JsonResponse({"authenticated": False})
-    response.delete_cookie(
-        getattr(settings, "LEARN_SESSION_COOKIE", "__Host-learn_session"),
-        path="/",
-    )
+    response.delete_cookie(_session_cookie_name(), path="/")
     return response
 
 
@@ -576,17 +936,14 @@ def logout(request):
 def logout_all(request):
     if not allowed_learn_origin(request):
         return JsonResponse({"detail": "Learn authentication origin is not allowed."}, status=403)
-    session = get_session(request)
+    session, reason = resolve_session(request)
     if not session:
-        return JsonResponse({"authenticated": False}, status=401)
+        return _unauthenticated_response(reason)
     now = timezone.now()
-    LearnSession.objects.filter(account=session.account, revoked_at__isnull=True).update(revoked_at=now)
+    LearnSession.objects.using("learn").filter(account=session.account, revoked_at__isnull=True).update(revoked_at=now)
     audit("logout_all", session.account.phone_e164, account=session.account, request=request)
     response = JsonResponse({"authenticated": False})
-    response.delete_cookie(
-        getattr(settings, "LEARN_SESSION_COOKIE", "__Host-learn_session"),
-        path="/",
-    )
+    response.delete_cookie(_session_cookie_name(), path="/")
     return response
 
 
@@ -595,32 +952,36 @@ def logout_all(request):
 def switch_profile(request):
     if not allowed_learn_origin(request):
         return JsonResponse({"detail": "Learn authentication origin is not allowed."}, status=403)
-    session = get_session(request)
+    session, reason = resolve_session(request)
     if not session:
-        return JsonResponse({"authenticated": False}, status=401)
+        return _unauthenticated_response(reason)
 
-    import json
-    try:
-        data = json.loads(request.body or "{}")
-    except json.JSONDecodeError:
-        return JsonResponse({"detail": "Invalid request."}, status=400)
+    data, error = read_json_object(request)
+    if error:
+        return error
     try:
         parsed_profile_id = uuid.UUID(str(data.get("profile_id") or ""))
     except (ValueError, TypeError):
         return JsonResponse({"detail": "Invalid profile ID."}, status=400)
-    profile = LearnProfile.objects.using("learn").filter(account=session.account, id=parsed_profile_id).first()
-    if not profile:
-        return JsonResponse({"detail": "Profile not found."}, status=404)
-    session.active_profile = profile
-    session.save(update_fields=["active_profile", "last_seen_at"])
+    with transaction.atomic(using="learn"):
+        profile = LearnProfile.objects.using("learn").filter(account=session.account, id=parsed_profile_id).first()
+        if not profile:
+            return JsonResponse({"detail": "Profile not found."}, status=404)
+        session.active_profile = profile
+        session.save(update_fields=["active_profile", "last_seen_at"])
+        LearnAccount.objects.using("learn").filter(pk=session.account_id).update(
+            last_active_profile=profile,
+            updated_at=timezone.now(),
+        )
+        session.account.last_active_profile = profile
     audit("profile_switched", session.account.phone_e164, account=session.account, request=request)
     return JsonResponse(account_json(session))
 
 
 def _require_profile_session(request):
-    session = get_session(request)
+    session, reason = resolve_session(request)
     if not session:
-        return None, JsonResponse({"authenticated": False}, status=401)
+        return None, _unauthenticated_response(reason)
     if not session.active_profile:
         return None, JsonResponse({"onboarding_required": True}, status=409)
     return session, None
@@ -630,24 +991,11 @@ def _require_profile_session(request):
 def profile_list(request):
     if not allowed_learn_origin(request):
         return JsonResponse({"detail": "Learn authentication origin is not allowed."}, status=403)
-    session = get_session(request)
+    session, reason = resolve_session(request)
     if not session:
-        return JsonResponse({"authenticated": False}, status=401)
+        return _unauthenticated_response(reason)
     profiles = LearnProfile.objects.using("learn").filter(account=session.account).order_by("created_at")
-    return JsonResponse({
-        "profiles": [
-            {
-                "id": str(profile.id),
-                "kind": profile.kind,
-                "display_name": profile.display_name,
-                "grade_level": profile.grade_level,
-                "subjects": profile.subjects,
-                "is_default": profile.is_default,
-                "is_household_child": profile.is_household_child,
-            }
-            for profile in profiles
-        ]
-    })
+    return JsonResponse({"profiles": [profile_json(profile) for profile in profiles]})
 
 
 @require_POST
@@ -655,32 +1003,334 @@ def profile_list(request):
 def profile_create(request):
     if not allowed_learn_origin(request):
         return JsonResponse({"detail": "Learn authentication origin is not allowed."}, status=403)
-    session = get_session(request)
+    session, reason = resolve_session(request)
     if not session:
-        return JsonResponse({"authenticated": False}, status=401)
+        return _unauthenticated_response(reason)
     data, error = read_json_object(request)
     if error:
         return error
     kind = str(data.get("kind") or "").lower().strip()
-    name = str(data.get("display_name") or "").strip()
+    name = _clean_text(data.get("display_name"), 80)
     if kind not in ("learner", "teacher"):
         return JsonResponse({"detail": "Choose a learner or teacher profile."}, status=400)
     if not name:
         return JsonResponse({"detail": "Enter a profile name."}, status=400)
-    count = LearnProfile.objects.using("learn").filter(account=session.account).count()
-    if count >= 8:
-        return JsonResponse({"detail": "Profile limit reached."}, status=400)
-    profile = LearnProfile.objects.using("learn").create(
-        account=session.account,
-        kind=kind,
-        display_name=name[:80],
-        grade_level=str(data.get("grade_level") or "").strip()[:40],
-        subjects=[str(value).strip()[:40] for value in (data.get("subjects") or []) if str(value).strip()][:20],
-        is_default=count == 0,
-        is_household_child=data.get("is_household_child") is True,
-    )
+    subjects, subj_error = _parse_subjects(data.get("subjects"), strict=False)
+    if subj_error:
+        return subj_error
+    preferences, pref_error = _merge_and_validate_preferences({}, data.get("preferences"))
+    if pref_error:
+        return pref_error
+    with transaction.atomic(using="learn"):
+        count = LearnProfile.objects.using("learn").filter(account=session.account).count()
+        if count >= 8:
+            return JsonResponse({"detail": "Profile limit reached."}, status=400)
+        profile = LearnProfile.objects.using("learn").create(
+            account=session.account,
+            kind=kind,
+            display_name=name,
+            grade_level=_clean_text(data.get("grade_level"), 40),
+            subjects=subjects,
+            school_name=_clean_text(data.get("school_name"), 120),
+            preferred_dialect=_clean_text(data.get("preferred_dialect"), 64),
+            preferences=preferences,
+            is_default=count == 0,
+            is_household_child=data.get("is_household_child") is True,
+        )
+        if count == 0 and session.active_profile is None:
+            session.active_profile = profile
+            session.save(update_fields=["active_profile", "last_seen_at"])
+            LearnAccount.objects.using("learn").filter(pk=session.account_id).update(
+                last_active_profile=profile,
+                updated_at=timezone.now(),
+            )
+            session.account.last_active_profile = profile
     audit("profile_created", session.account.phone_e164, account=session.account, request=request)
     return JsonResponse(account_json(session) | {"created_profile_id": str(profile.id)}, status=201)
+
+
+@require_POST
+@csrf_protect
+def profile_update(request):
+    if not allowed_learn_origin(request):
+        return JsonResponse({"detail": "Learn authentication origin is not allowed."}, status=403)
+    session, reason = resolve_session(request)
+    if not session:
+        return _unauthenticated_response(reason)
+    data, error = read_json_object(request)
+    if error:
+        return error
+
+    target_profile_id = None
+    if "profile_id" in data and data.get("profile_id") not in (None, ""):
+        try:
+            target_profile_id = uuid.UUID(str(data.get("profile_id")))
+        except (ValueError, TypeError):
+            return JsonResponse({"detail": "Invalid profile ID."}, status=400)
+    elif session.active_profile_id is None:
+        return JsonResponse({"onboarding_required": True, "detail": "Complete profile onboarding first."}, status=409)
+    else:
+        target_profile_id = session.active_profile_id
+
+    pending_updates = {}
+    if "display_name" in data:
+        if not isinstance(data.get("display_name"), str):
+            return JsonResponse({"detail": "Enter a profile name."}, status=400)
+        cleaned_name = _clean_text(data.get("display_name"), 80)
+        if not cleaned_name:
+            return JsonResponse({"detail": "Enter a profile name."}, status=400)
+        pending_updates["display_name"] = cleaned_name
+
+    if "kind" in data:
+        if not isinstance(data.get("kind"), str):
+            return JsonResponse({"detail": "Choose a learner or teacher profile."}, status=400)
+        cleaned_kind = data.get("kind").strip().lower()
+        if cleaned_kind not in ("learner", "teacher"):
+            return JsonResponse({"detail": "Choose a learner or teacher profile."}, status=400)
+        pending_updates["kind"] = cleaned_kind
+
+    if "grade_level" in data:
+        raw_grade = data.get("grade_level")
+        if raw_grade is not None and not isinstance(raw_grade, str):
+            return JsonResponse({"detail": "Grade level must be text."}, status=400)
+        pending_updates["grade_level"] = _clean_text(raw_grade, 40)
+
+    if "subjects" in data:
+        cleaned_subjects, subj_error = _parse_subjects(data.get("subjects"), strict=True)
+        if subj_error:
+            return subj_error
+        pending_updates["subjects"] = cleaned_subjects
+
+    if "school_name" in data:
+        raw_school = data.get("school_name")
+        if raw_school is not None and not isinstance(raw_school, str):
+            return JsonResponse({"detail": "School name must be text."}, status=400)
+        pending_updates["school_name"] = _clean_text(raw_school, 120)
+
+    if "preferred_dialect" in data:
+        raw_dialect = data.get("preferred_dialect")
+        if raw_dialect is not None and not isinstance(raw_dialect, str):
+            return JsonResponse({"detail": "Preferred dialect must be text."}, status=400)
+        pending_updates["preferred_dialect"] = _clean_text(raw_dialect, 64)
+
+    if "is_household_child" in data:
+        if not isinstance(data.get("is_household_child"), bool):
+            return JsonResponse({"detail": "Household child flag must be boolean."}, status=400)
+        pending_updates["is_household_child"] = data.get("is_household_child")
+
+    set_default = None
+    if "is_default" in data:
+        if not isinstance(data.get("is_default"), bool):
+            return JsonResponse({"detail": "Default profile flag must be boolean."}, status=400)
+        set_default = data.get("is_default")
+
+    has_preferences_patch = "preferences" in data
+    raw_preferences_patch = data.get("preferences") if has_preferences_patch else None
+    if has_preferences_patch and not isinstance(raw_preferences_patch, dict):
+        return JsonResponse({"detail": "Preferences must be a JSON object."}, status=400)
+
+    with transaction.atomic(using="learn"):
+        profile = (
+            LearnProfile.objects.using("learn")
+            .select_for_update()
+            .filter(account=session.account, id=target_profile_id)
+            .first()
+        )
+        if not profile:
+            return JsonResponse({"detail": "Profile not found."}, status=404)
+
+        if has_preferences_patch:
+            merged_prefs, pref_error = _merge_and_validate_preferences(profile.preferences, raw_preferences_patch)
+            if pref_error:
+                return pref_error
+            pending_updates["preferences"] = merged_prefs
+
+        update_fields = []
+        for field_name, field_value in pending_updates.items():
+            setattr(profile, field_name, field_value)
+            update_fields.append(field_name)
+
+        if set_default is True:
+            LearnProfile.objects.using("learn").filter(account=session.account).exclude(pk=profile.pk).update(
+                is_default=False
+            )
+            profile.is_default = True
+            update_fields.append("is_default")
+        elif set_default is False and profile.is_default:
+            has_other_default = (
+                LearnProfile.objects.using("learn")
+                .filter(account=session.account, is_default=True)
+                .exclude(pk=profile.pk)
+                .exists()
+            )
+            if has_other_default:
+                profile.is_default = False
+                update_fields.append("is_default")
+
+        if update_fields:
+            update_fields.append("updated_at")
+            profile.save(update_fields=update_fields)
+
+        if profile.pk == session.active_profile_id:
+            session.active_profile = profile
+
+        if (
+            profile.pk == session.active_profile_id
+            or set_default is True
+            or session.account.last_active_profile_id is None
+        ):
+            LearnAccount.objects.using("learn").filter(pk=session.account_id).update(
+                last_active_profile=profile,
+                updated_at=timezone.now(),
+            )
+            session.account.last_active_profile = profile
+
+        profiles = list(
+            LearnProfile.objects.using("learn")
+            .filter(account=session.account)
+            .order_by("created_at")
+        )
+
+    audit("profile_updated", session.account.phone_e164, account=session.account, request=request)
+    return JsonResponse({
+        **account_json(session),
+        "profiles": [profile_json(item) for item in profiles],
+    })
+
+
+@require_POST
+@csrf_protect
+def preferences_update(request):
+    if not allowed_learn_origin(request):
+        return JsonResponse({"detail": "Learn authentication origin is not allowed."}, status=403)
+    session, error = _require_profile_session(request)
+    if error:
+        return error
+    data, error = read_json_object(request)
+    if error:
+        return error
+
+    raw_prefs = data.get("preferences")
+    if "preferences" in data and raw_prefs is not None and not isinstance(raw_prefs, dict):
+        return JsonResponse({"detail": "Preferences must be a JSON object."}, status=400)
+    pref_patch = dict(raw_prefs) if isinstance(raw_prefs, dict) else {}
+    for key, value in data.items():
+        if key in ("preferences", "grade_level", "preferred_dialect"):
+            continue
+        pref_patch[key] = value
+
+    has_grade = "grade_level" in data
+    if has_grade and data.get("grade_level") is not None and not isinstance(data.get("grade_level"), str):
+        return JsonResponse({"detail": "Grade level must be text."}, status=400)
+    has_dialect = "preferred_dialect" in data
+    if has_dialect and data.get("preferred_dialect") is not None and not isinstance(data.get("preferred_dialect"), str):
+        return JsonResponse({"detail": "Preferred dialect must be text."}, status=400)
+
+    with transaction.atomic(using="learn"):
+        profile = (
+            LearnProfile.objects.using("learn")
+            .select_for_update()
+            .filter(account=session.account, id=session.active_profile_id)
+            .first()
+        )
+        if not profile:
+            return JsonResponse({"detail": "Profile not found."}, status=404)
+        merged_prefs, pref_error = _merge_and_validate_preferences(profile.preferences, pref_patch)
+        if pref_error:
+            return pref_error
+        update_fields = ["preferences", "updated_at"]
+        profile.preferences = merged_prefs
+        if has_grade:
+            profile.grade_level = _clean_text(data.get("grade_level"), 40)
+            update_fields.append("grade_level")
+        if has_dialect:
+            profile.preferred_dialect = _clean_text(data.get("preferred_dialect"), 64)
+            update_fields.append("preferred_dialect")
+        profile.save(update_fields=update_fields)
+        session.active_profile = profile
+        if session.account.last_active_profile_id is None:
+            LearnAccount.objects.using("learn").filter(pk=session.account_id).update(
+                last_active_profile=profile,
+                updated_at=timezone.now(),
+            )
+            session.account.last_active_profile = profile
+
+    return JsonResponse(account_json(session))
+
+
+@require_GET
+def session_list(request):
+    if not allowed_learn_origin(request):
+        return JsonResponse({"detail": "Learn authentication origin is not allowed."}, status=403)
+    session, reason = resolve_session(request)
+    if not session:
+        return _unauthenticated_response(reason)
+    sessions = (
+        LearnSession.objects.using("learn")
+        .filter(account=session.account, revoked_at__isnull=True)
+        .order_by("-last_seen_at", "-created_at")
+    )
+    active_sessions = [item for item in sessions if item.is_valid()]
+    return JsonResponse({
+        "sessions": [
+            {
+                "id": str(item.id),
+                "user_agent": item.user_agent,
+                "ip_prefix": item.ip_prefix,
+                "created_at": item.created_at.isoformat(),
+                "last_seen_at": item.last_seen_at.isoformat(),
+                "expires_at": min(item.expires_at, item.strict_deadline()).isoformat(),
+                "is_current": item.id == session.id,
+            }
+            for item in active_sessions
+        ]
+    })
+
+
+@require_POST
+@csrf_protect
+def session_revoke(request):
+    if not allowed_learn_origin(request):
+        return JsonResponse({"detail": "Learn authentication origin is not allowed."}, status=403)
+    session, reason = resolve_session(request)
+    if not session:
+        return _unauthenticated_response(reason)
+    data, error = read_json_object(request)
+    if error:
+        return error
+    try:
+        target_session_id = uuid.UUID(str(data.get("session_id") or ""))
+    except (ValueError, TypeError):
+        return JsonResponse({"detail": "Invalid session ID."}, status=400)
+    now = timezone.now()
+    updated = (
+        LearnSession.objects.using("learn")
+        .filter(
+            account=session.account,
+            id=target_session_id,
+            revoked_at__isnull=True,
+        )
+        .update(revoked_at=now)
+    )
+    if not updated:
+        return JsonResponse({"detail": "Session not found."}, status=404)
+    audit(
+        "session_revoked",
+        session.account.phone_e164,
+        account=session.account,
+        request=request,
+        detail=f"session={target_session_id}",
+    )
+    revoked_current = target_session_id == session.id
+    response = JsonResponse({
+        "revoked": True,
+        "session_id": str(target_session_id),
+        "revoked_current": revoked_current,
+        "authenticated": not revoked_current,
+    })
+    if revoked_current:
+        response.delete_cookie(_session_cookie_name(), path="/")
+    return response
 
 
 @require_POST
@@ -688,9 +1338,9 @@ def profile_create(request):
 def profile_delete(request):
     if not allowed_learn_origin(request):
         return JsonResponse({"detail": "Learn authentication origin is not allowed."}, status=403)
-    session = get_session(request)
+    session, reason = resolve_session(request)
     if not session:
-        return JsonResponse({"authenticated": False}, status=401)
+        return _unauthenticated_response(reason)
     data, error = read_json_object(request)
     if error:
         return error
@@ -698,16 +1348,42 @@ def profile_delete(request):
         profile_id = uuid.UUID(str(data.get("profile_id") or ""))
     except (ValueError, TypeError):
         return JsonResponse({"detail": "Invalid profile ID."}, status=400)
-    profile = LearnProfile.objects.using("learn").filter(account=session.account, id=profile_id).first()
-    if not profile:
-        return JsonResponse({"detail": "Profile not found."}, status=404)
-    if LearnProfile.objects.using("learn").filter(account=session.account).count() <= 1:
-        return JsonResponse({"detail": "At least one profile is required."}, status=400)
-    profile.delete()
-    replacement = LearnProfile.objects.using("learn").filter(account=session.account).order_by("created_at").first()
-    if session.active_profile_id == profile_id:
-        session.active_profile = replacement
-        session.save(update_fields=["active_profile", "last_seen_at"])
+    with transaction.atomic(using="learn"):
+        profile = (
+            LearnProfile.objects.using("learn")
+            .select_for_update()
+            .filter(account=session.account, id=profile_id)
+            .first()
+        )
+        if not profile:
+            return JsonResponse({"detail": "Profile not found."}, status=404)
+        if LearnProfile.objects.using("learn").filter(account=session.account).count() <= 1:
+            return JsonResponse({"detail": "At least one profile is required."}, status=400)
+        was_default = profile.is_default
+        profile.delete()
+        replacement = (
+            LearnProfile.objects.using("learn")
+            .filter(account=session.account, is_default=True)
+            .order_by("created_at")
+            .first()
+            or LearnProfile.objects.using("learn")
+            .filter(account=session.account)
+            .order_by("created_at")
+            .first()
+        )
+        if was_default and replacement and not replacement.is_default:
+            replacement.is_default = True
+            replacement.save(update_fields=["is_default", "updated_at"])
+        if session.active_profile_id == profile_id:
+            session.active_profile = replacement
+            session.save(update_fields=["active_profile", "last_seen_at"])
+        if session.account.last_active_profile_id in (profile_id, None):
+            next_last = session.active_profile or replacement
+            LearnAccount.objects.using("learn").filter(pk=session.account_id).update(
+                last_active_profile=next_last,
+                updated_at=timezone.now(),
+            )
+            session.account.last_active_profile = next_last
     audit("profile_deleted", session.account.phone_e164, account=session.account, request=request)
     return JsonResponse(account_json(session))
 
@@ -891,9 +1567,9 @@ def guest_import(request):
 def pin_set(request):
     if not allowed_learn_origin(request):
         return JsonResponse({"detail": "Learn authentication origin is not allowed."}, status=403)
-    session = get_session(request)
+    session, reason = resolve_session(request)
     if not session:
-        return JsonResponse({"authenticated": False}, status=401)
+        return _unauthenticated_response(reason)
     data, error = read_json_object(request)
     if error:
         return error
@@ -911,9 +1587,9 @@ def pin_set(request):
 def recovery_email_set(request):
     if not allowed_learn_origin(request):
         return JsonResponse({"detail": "Learn authentication origin is not allowed."}, status=403)
-    session = get_session(request)
+    session, reason = resolve_session(request)
     if not session:
-        return JsonResponse({"authenticated": False}, status=401)
+        return _unauthenticated_response(reason)
     data, error = read_json_object(request)
     if error:
         return error
@@ -924,7 +1600,10 @@ def recovery_email_set(request):
     session.account.recovery_email_verified_at = None
     session.account.save(update_fields=["recovery_email", "recovery_email_verified_at", "updated_at"])
     audit("recovery_email_changed", session.account.phone_e164, account=session.account, request=request)
-    return JsonResponse({"recovery_email_saved": True})
+    return JsonResponse({
+        "recovery_email_saved": True,
+        "recovery_email_masked": _mask_email(email),
+    })
 
 
 @require_POST
@@ -932,9 +1611,9 @@ def recovery_email_set(request):
 def account_delete(request):
     if not allowed_learn_origin(request):
         return JsonResponse({"detail": "Learn authentication origin is not allowed."}, status=403)
-    session = get_session(request)
+    session, reason = resolve_session(request)
     if not session:
-        return JsonResponse({"authenticated": False}, status=401)
+        return _unauthenticated_response(reason)
     data, error = read_json_object(request)
     if error:
         return error
@@ -950,6 +1629,9 @@ def account_delete(request):
             display_name="Deleted learner",
             grade_level="",
             subjects=[],
+            school_name="",
+            preferred_dialect="",
+            preferences={},
         )
         LearnArtifact.objects.using("learn").filter(profile__account=account).delete()
         ShareLink.objects.using("learn").filter(profile__account=account).update(
@@ -960,6 +1642,7 @@ def account_delete(request):
         account.pin_hash = ""
         account.recovery_email = ""
         account.recovery_email_verified_at = None
+        account.last_active_profile = None
         account.deletion_requested_at = now
         account.phone_e164 = f"del:{account.id.hex[:12]}"
         account.save(update_fields=[
@@ -967,12 +1650,13 @@ def account_delete(request):
             "pin_hash",
             "recovery_email",
             "recovery_email_verified_at",
+            "last_active_profile",
             "deletion_requested_at",
             "phone_e164",
             "updated_at",
         ])
     response = JsonResponse({"deleted": True})
-    response.delete_cookie(getattr(settings, "LEARN_SESSION_COOKIE", "__Host-learn_session"), path="/")
+    response.delete_cookie(_session_cookie_name(), path="/")
     return response
 
 
@@ -1124,9 +1808,9 @@ def share_report(request, token):
 def share_moderate(request):
     if not allowed_learn_origin(request):
         return JsonResponse({"detail": "Learn authentication origin is not allowed."}, status=403)
-    session = get_session(request)
+    session, reason = resolve_session(request)
     if not session:
-        return JsonResponse({"authenticated": False}, status=401)
+        return _unauthenticated_response(reason)
     moderator = LearnModerator.objects.using("learn").filter(
         account=session.account,
         active=True,

@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { ArrowRight, FileText, RefreshCw, Sparkles } from 'lucide-react';
+import { ArrowRight, FileText, RefreshCw, Sparkles, Wrench } from 'lucide-react';
 import BottomEdgeBlur from '../../../../components/ui/BottomEdgeBlur';
 import { playSound } from '../../../../utils/soundEngine';
 
@@ -26,6 +26,8 @@ export default function WizardNavigationDock({
   docType,
   isExemplarCoveragePlan,
   generateError,
+  activeReviewError = null,
+  onRemediateReviewError = null,
   handleSubmit,
   isAllValid,
   rateLimitBlocked,
@@ -151,11 +153,25 @@ export default function WizardNavigationDock({
             >
               <span>
                 {activeStep === 4 && needsPerformanceIndicators
-                  ? 'Add indicators'
+                  ? 'Add performance indicators'
                   : (isLearnerNotes && activeStep === 4)
-                    ? 'Proceed'
+                    ? 'Continue to review & generate'
                     : `Continue to ${nextStepLabel.toLowerCase()}`}
               </span>
+              <ArrowRight size={17} aria-hidden="true" />
+            </button>
+          ) : activeReviewError?.actionLabel && onRemediateReviewError && !isGenerating ? (
+            <button
+              type="button"
+              className="btn-dock-action btn-dock-next is-indicator-required"
+              onClick={() => {
+                playSound('tap');
+                navigator.vibrate?.(10);
+                onRemediateReviewError(activeReviewError);
+              }}
+            >
+              <Wrench size={16} aria-hidden="true" />
+              <span>{activeReviewError.actionLabel}</span>
               <ArrowRight size={17} aria-hidden="true" />
             </button>
           ) : (

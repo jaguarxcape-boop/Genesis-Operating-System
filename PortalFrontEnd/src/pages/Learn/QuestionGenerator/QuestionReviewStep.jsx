@@ -1,4 +1,5 @@
 import React from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import CurriculumCodeTooltip from '../CurriculumCodeTooltip';
 import {
@@ -9,7 +10,10 @@ import {
   ChevronRight,
   Download,
   Pencil,
+  Play,
   Presentation,
+  RotateCcw,
+  Square,
 } from 'lucide-react';
 import {
   cloneSubjectiveParts,
@@ -20,6 +24,8 @@ import { getGhanaianDialectLabel, isGhanaianLanguageSubject } from './constants'
 import MathContent from '../MathContent';
 import QuestionVisual from '../QuestionVisual';
 import AIGeneratedNotice from '../AnswerChallenge/AIGeneratedNotice';
+import OrientationNextTaskBar from '../TeacherOrientation/OrientationNextTaskBar';
+import { readOrientationFromSearchParams } from '../TeacherOrientation/orientationTracker';
 import { Button } from '../../../components/ui/Button';
 import { Badge } from '../../../components/ui/Badge';
 import { Card, CardContent } from '../../../components/ui/Card';
@@ -234,9 +240,36 @@ export default function QuestionReviewStep({
   generatingMissing,
   onOpenHistory,
   onReturnToGenerator,
+  streamState = 'idle',
+  streamThinkingLabel = '',
+  streamRequestedCount = 0,
+  streamError = '',
+  hasStreamed = false,
+  frontierRef = null,
+  onStopStreaming = null,
+  onContinueStreaming = null,
+  onRetryStreaming = null,
 }) {
-  const requestedCount = batch.requested_count ?? batch.quantity;
-  const remainingCount = Math.max(0, requestedCount - batch.questions.length);
+  const [searchParams] = useSearchParams();
+  const { isFromOrientation, orientationStep } = readOrientationFromSearchParams(
+    searchParams,
+    'assessment',
+  );
+  const arrivedCount = batch.questions.length;
+  const isStreaming = streamState === 'thinking' || streamState === 'streaming';
+  const requestedCount = Math.max(
+    streamRequestedCount || 0,
+    batch.requested_count ?? batch.quantity ?? arrivedCount,
+  );
+  const remainingCount = Math.max(0, requestedCount - arrivedCount);
+  const showRecoveryBar = !isStreaming && (streamState === 'stopped' || streamState === 'error') && (
+    arrivedCount === 0 || remainingCount > 0 || Boolean(streamError)
+  );
+  const frontierStatusLabel = streamThinkingLabel
+    || `Generating & verifying question ${Math.min(arrivedCount + 1, requestedCount || arrivedCount + 1)} of ${requestedCount || arrivedCount + 1}…`;
+  const progressPct = requestedCount > 0
+    ? Math.min(100, Math.round((arrivedCount / requestedCount) * 100))
+    : 0;
   const needsLanguageReview = Boolean(
     batch.language_review_required
       || isGhanaianLanguageSubject(batch.subject || batch.indicator?.subject)
@@ -271,23 +304,43 @@ export default function QuestionReviewStep({
                   : 'Check your questions'}
               </h2>
               <p className="text-sm text-fg-muted">
-                {batch.question_format === 'subjective'
-                  ? `Questions 1–${batch.questions.length}`
-                  : batch.questions.length === batch.quantity
-                  ? `${batch.questions.length} questions`
-                  : `${batch.questions.length} of ${batch.quantity} questions`}
-                {' · '}
-                {batch.indicator.subject}
-                {' · Code '}
-                <CurriculumCodeTooltip code={batch.indicator.code} />
+                {isStreaming
+                  ? `Generating ${arrivedCount} of ${requestedCount} questions`
+                  : batch.question_format === 'subjective'
+                  ? `Questions 1–${arrivedCount}`
+                  : arrivedCount === requestedCount
+                  ? `${arrivedCount} questions`
+                  : `${arrivedCount} of ${requestedCount} questions`}
+                {batch.indicator?.subject ? ` · ${batch.indicator.subject}` : batch.subject ? ` · ${batch.subject}` : ''}
+                {batch.indicator?.code && (
+                  <>
+                    {' · Code '}
+                    <CurriculumCodeTooltip code={batch.indicator.code} />
+                  </>
+                )}
               </p>
             </div>
 
             <div className="question-review-actions">
+              {isStreaming && onStopStreaming && (
+                <button
+                  type="button"
+                  onClick={onStopStreaming}
+                  className="question-stream-stop-btn"
+                  aria-label="Stop generating questions"
+                >
+                  <Square className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                  <span>Stop</span>
+                  <span className="question-stream-count-pill">
+                    {arrivedCount} / {requestedCount}
+                  </span>
+                </button>
+              )}
+
               <Button
                 variant="secondary"
                 size="sm"
-                disabled={editingIndex !== null}
+                disabled={editingIndex !== null || isStreaming}
                 onClick={onReturnToGenerator}
                 className="question-review-action"
               >
@@ -365,7 +418,7 @@ export default function QuestionReviewStep({
         </CardContent>
       </Card>
 
-      {(batch.warnings?.length > 0 || batch.generation_status === 'partial' || remainingCount > 0) && (
+      {!isStreaming && !showRecoveryBar && (batch.warnings?.length > 0 || batch.generation_status === 'partial' || remainingCount > 0) && (
         <section
           aria-label="Generation summary"
           role="status"
@@ -445,14 +498,20 @@ export default function QuestionReviewStep({
       {/* Question List */}
       <motion.ol
         className="space-y-4"
-        variants={playfulStaggerContainer}
-        initial="initial"
-        animate="animate"
+        variants={isStreaming || hasStreamed ? undefined : playfulStaggerContainer}
+        initial={isStreaming || hasStreamed ? false : 'initial'}
+        animate={isStreaming || hasStreamed ? undefined : 'animate'}
       >
         {batch.questions.map((question, index) => (
           <motion.li
             key={index}
-            {...(index < 2
+            {...(isStreaming || hasStreamed
+              ? {
+                initial: { opacity: 0, y: 14, scale: 0.985 },
+                animate: { opacity: 1, y: 0, scale: 1 },
+                transition: { ...SPRING.bouncy, duration: 0.28 },
+              }
+              : index < 2
               ? {
                 initial: { opacity: 0, y: 22, scale: 0.97 },
                 animate: { opacity: 1, y: 0, scale: 1 },
@@ -754,24 +813,160 @@ export default function QuestionReviewStep({
         ))}
       </motion.ol>
 
-      {nextIndicator && editingIndex === null && (
-        <Card className="border-[var(--accent-primary-border)] bg-accent-soft/40">
-          <CardContent className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="space-y-1">
-              <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-accent">
-                NEXT IN SYLLABUS
-              </span>
-              <h3 className="font-display text-base font-bold text-fg-primary">
-                {nextIndicator.code}
-              </h3>
-              <p className="text-sm text-fg-secondary">{nextIndicator.description}</p>
+      {isStreaming && (
+        <section
+          ref={frontierRef}
+          className="question-stream-frontier"
+          aria-live="polite"
+          aria-busy="true"
+          aria-label="Live question generation status"
+        >
+          <div className="question-stream-frontier__header">
+            <div className="question-stream-frontier__status">
+              <span className="question-stream-live-dot" aria-hidden="true" />
+              <div className="min-w-0">
+                <p className="question-stream-frontier__label">{frontierStatusLabel}</p>
+                <p className="question-stream-frontier__sub">
+                  Verified questions appear here automatically as they are checked.
+                </p>
+              </div>
             </div>
-            <Button onClick={() => prepareNextIndicator(nextIndicator)} className="shrink-0">
-              <span>Prepare questions for next indicator</span>
-              <ChevronRight className="h-4 w-4" aria-hidden="true" />
-            </Button>
-          </CardContent>
-        </Card>
+
+            <div className="question-stream-frontier__actions">
+              <span className="question-stream-count-pill" aria-label={`${arrivedCount} of ${requestedCount} questions ready`}>
+                {arrivedCount} / {requestedCount}
+              </span>
+              {onStopStreaming && (
+                <button
+                  type="button"
+                  onClick={onStopStreaming}
+                  className="question-stream-stop-btn"
+                  aria-label="Stop generating remaining questions"
+                >
+                  <Square className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                  <span>Stop</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div
+            className="question-stream-progress-track"
+            role="progressbar"
+            aria-valuenow={arrivedCount}
+            aria-valuemin={0}
+            aria-valuemax={requestedCount || 1}
+            aria-label="Question generation progress"
+          >
+            <div
+              className="question-stream-progress-fill"
+              style={{ width: `${Math.max(progressPct, 8)}%` }}
+            />
+          </div>
+
+          <div className="question-stream-skeleton" aria-hidden="true">
+            <div className="question-stream-skeleton-line is-short" />
+            <div className="question-stream-skeleton-line is-wide" />
+            <div className="question-stream-skeleton-line is-medium" />
+            <div className="question-stream-skeleton-grid">
+              <div className="question-stream-skeleton-opt" />
+              <div className="question-stream-skeleton-opt" />
+              <div className="question-stream-skeleton-opt" />
+              <div className="question-stream-skeleton-opt" />
+            </div>
+          </div>
+        </section>
+      )}
+
+      {showRecoveryBar && (
+        <section
+          className={cn(
+            'question-stream-recovery',
+            streamState === 'error' && 'is-error',
+          )}
+          role={streamState === 'error' ? 'alert' : 'status'}
+        >
+          <div className="question-stream-recovery__copy">
+            <AlertCircle
+              className={cn(
+                'mt-0.5 h-5 w-5 shrink-0',
+                streamState === 'error' ? 'text-danger' : 'text-accent',
+              )}
+              aria-hidden="true"
+            />
+            <div className="min-w-0 space-y-0.5">
+              <strong className="block text-sm font-semibold text-fg-primary">
+                {arrivedCount > 0 && remainingCount > 0
+                  ? `Stopped at ${arrivedCount} of ${requestedCount} questions`
+                  : streamState === 'error'
+                  ? 'Could not finish generating questions'
+                  : 'Generation stopped before any questions arrived'}
+              </strong>
+              <p className="text-xs text-fg-secondary">
+                {streamError
+                  || (arrivedCount > 0 && remainingCount > 0
+                    ? `Your ${arrivedCount} verified question${arrivedCount === 1 ? ' is' : 's are'} saved and ready to edit, project, or download.`
+                    : 'Try again to stream fresh curriculum-aligned questions.')}
+              </p>
+            </div>
+          </div>
+
+          <div className="question-stream-recovery__actions">
+            {arrivedCount > 0 && remainingCount > 0 && onContinueStreaming && (
+              <Button
+                variant="primary"
+                size="sm"
+                className="min-h-[44px]"
+                onClick={onContinueStreaming}
+                disabled={generatingMissing}
+              >
+                <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                <span>Continue remaining ({remainingCount})</span>
+              </Button>
+            )}
+            {(arrivedCount === 0 || (streamState === 'error' && remainingCount === 0)) && onRetryStreaming && (
+              <Button
+                variant="primary"
+                size="sm"
+                className="min-h-[44px]"
+                onClick={onRetryStreaming}
+                disabled={generatingMissing}
+              >
+                <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                <span>Retry</span>
+              </Button>
+            )}
+          </div>
+        </section>
+      )}
+
+      {isFromOrientation ? (
+        <OrientationNextTaskBar
+          stepId={orientationStep || 'assessment'}
+          artifactRef={batch?.generation_id ? String(batch.generation_id) : ''}
+          isGenerating={isStreaming}
+          isReady={!isStreaming && arrivedCount > 0}
+        />
+      ) : (
+        nextIndicator && editingIndex === null && !isStreaming && (
+          <Card className="border-[var(--accent-primary-border)] bg-accent-soft/40">
+            <CardContent className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="space-y-1">
+                <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-accent">
+                  NEXT IN SYLLABUS
+                </span>
+                <h3 className="font-display text-base font-bold text-fg-primary">
+                  {nextIndicator.code}
+                </h3>
+                <p className="text-sm text-fg-secondary">{nextIndicator.description}</p>
+              </div>
+              <Button onClick={() => prepareNextIndicator(nextIndicator)} className="shrink-0">
+                <span>Prepare questions for next indicator</span>
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              </Button>
+            </CardContent>
+          </Card>
+        )
       )}
 
       {editingIndex !== null && (
@@ -782,7 +977,7 @@ export default function QuestionReviewStep({
 
       <div className="flex justify-start">
         <Button
-          variant="primary"
+          variant={isFromOrientation || Boolean(nextIndicator) ? 'secondary' : 'primary'}
           disabled={editingIndex !== null}
           onClick={() => moveTo(1)}
         >

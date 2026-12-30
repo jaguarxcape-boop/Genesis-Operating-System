@@ -16,24 +16,33 @@ const BLOCK_PHASE_MAP = {
   reflection_plenary: 'phase_3_reflection',
   reflection_questions: 'phase_3_reflection',
   reflection_homework: 'phase_3_reflection',
-  differentiation: 'phase_3_reflection',
+  differentiation: 'differentiation',
 };
 
 const BLOCK_LABELS = {
   materials: 'Listing teaching & learning materials…',
   keywords: 'Identifying key vocabulary…',
   competencies: 'Mapping NaCCA core competencies…',
-  starter_teacher: 'Writing Phase 1 Starter (Teacher activities)…',
-  starter_learner: 'Writing Phase 1 Starter (Learner activities)…',
-  activity_teacher: 'Writing Phase 2 Main Activity (Teacher)…',
-  activity_learner: 'Writing Phase 2 Main Activity (Learner)…',
+  starter_teacher: 'Writing Phase 1: Starter (Teacher activities)…',
+  starter_learner: 'Writing Phase 1: Starter (Learner activities)…',
+  activity_teacher: 'Writing Phase 2: Main Activities (Teacher)…',
+  activity_learner: 'Writing Phase 2: Main Activities (Learner)…',
   board_notes: 'Drafting learner board notes…',
   exercises: 'Writing class exercises…',
-  reflection_plenary: 'Writing Phase 3 Reflection & Plenary…',
+  reflection_plenary: 'Writing Phase 3: Reflection & Plenary…',
   reflection_questions: 'Writing formative assessment questions…',
   reflection_homework: 'Writing take-home practice task…',
-  differentiation: 'Adding support & extension notes…',
+  differentiation: 'Writing Differentiation (Support & Extension)…',
 };
+
+const OUTLINE_LINE_PREFIXES = ['focus', 'outcome', 'practice', 'teaching', 'assessment', 'source', 'sourcenote', 'source note'];
+
+function isPartialOutlinePrefix(line) {
+  const cleaned = String(line || '').replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').trim().toLowerCase();
+  if (!cleaned || cleaned.includes(':')) return false;
+  if (cleaned.length > 28) return false;
+  return OUTLINE_LINE_PREFIXES.some((prefix) => prefix.startsWith(cleaned) || cleaned.startsWith('outcome'));
+}
 
 function parseListLines(text) {
   return String(text || '')
@@ -66,6 +75,7 @@ export function compileStreamBlocksToLessonPreview(blocks = [], baseLesson = nul
 
   const materials = [];
   const keywords = [];
+  const competencies = [];
   let starterTeacher = '';
   let starterLearner = '';
   let starterDuration = '';
@@ -81,6 +91,7 @@ export function compileStreamBlocksToLessonPreview(blocks = [], baseLesson = nul
   let reflectionDuration = '';
   const reflectionQuestions = [];
   const reflectionHomework = [];
+  const differentiation = {};
 
   const ensureActivity = (idx) => {
     if (!activitiesByIndex.has(idx)) {
@@ -98,11 +109,14 @@ export function compileStreamBlocksToLessonPreview(blocks = [], baseLesson = nul
   };
 
   let activeBlock = null;
+  let totalChars = 0;
 
   for (const block of blocks) {
     if (!block || !block.kind) continue;
     activeBlock = block;
-    const text = String(block.text || '').trim();
+    const rawText = String(block.text || '');
+    totalChars += rawText.length;
+    const text = rawText.trim();
     const attrs = block.attrs || {};
 
     switch (block.kind) {
@@ -111,6 +125,9 @@ export function compileStreamBlocksToLessonPreview(blocks = [], baseLesson = nul
         break;
       case 'keywords':
         keywords.push(...parseListLines(text));
+        break;
+      case 'competencies':
+        competencies.push(...parseListLines(text));
         break;
       case 'starter_teacher':
         starterTeacher = starterTeacher ? `${starterTeacher}\n${text}` : text;
@@ -166,6 +183,23 @@ export function compileStreamBlocksToLessonPreview(blocks = [], baseLesson = nul
       case 'reflection_homework':
         reflectionHomework.push(...parseListLines(text));
         break;
+      case 'differentiation': {
+        for (const line of parseListLines(text)) {
+          const low = line.toLowerCase();
+          if (low.startsWith('support:')) {
+            differentiation.support = line.slice(line.indexOf(':') + 1).trim();
+          } else if (low.startsWith('extension:') || low.startsWith('challenge:')) {
+            differentiation.extension = line.slice(line.indexOf(':') + 1).trim();
+          } else if (!differentiation.support) {
+            differentiation.support = line;
+          } else {
+            differentiation.extension = differentiation.extension
+              ? `${differentiation.extension} ${line}`
+              : line;
+          }
+        }
+        break;
+      }
       default:
         break;
     }
@@ -206,8 +240,10 @@ export function compileStreamBlocksToLessonPreview(blocks = [], baseLesson = nul
     };
   }
 
+  const hasDifferentiation = Boolean(differentiation.support || differentiation.extension);
   const activeKind = activeBlock && !activeBlock.closed ? activeBlock.kind : null;
   const activePhase = activeKind ? (BLOCK_PHASE_MAP[activeKind] ?? null) : null;
+  const activeSlotId = activeBlock && !activeBlock.closed ? activeBlock.slot_id : null;
   const activeLabel = activeKind
     ? (BLOCK_LABELS[activeKind] || 'Writing lesson plan…')
     : (blocks.length > 0 ? 'Checking timing and curriculum alignment…' : '');
@@ -217,51 +253,181 @@ export function compileStreamBlocksToLessonPreview(blocks = [], baseLesson = nul
       ...(baseLesson || {}),
       ...(materials.length > 0 ? { teaching_learning_materials: materials } : {}),
       ...(keywords.length > 0 ? { key_words: keywords } : {}),
+      ...(competencies.length > 0 ? { core_competencies: competencies } : {}),
+      ...(hasDifferentiation ? { differentiation } : {}),
       phases,
     },
+    activeKind,
     activePhase,
-    activeSlotId: activeBlock && !activeBlock.closed ? activeBlock.slot_id : null,
+    activeSlotId,
     activeLabel,
+    streamSignature: `${blocks.length}:${totalChars}:${activeSlotId || ''}`,
   };
 }
 
 /**
- * Compile incremental streamed outline blocks into a live outline preview
- * displayed during outline generation before full sequence review.
+ * Compile incremental streamed outline blocks into a unified Step 1 live sequence
+ * preview whose card anatomy matches the completed reviewable outline 1:1.
  */
-export function compileStreamBlocksToOutlinePreview(blocks = []) {
+export function compileStreamBlocksToOutlinePreview(blocks = [], fallbackIndicatorCodes = []) {
   let title = '';
   let rationale = '';
   const lessons = [];
+  const defaultCodes = Array.isArray(fallbackIndicatorCodes)
+    ? fallbackIndicatorCodes.filter(Boolean)
+    : [];
+  const defaultCode = defaultCodes[0] || '';
+
+  let activeBlock = null;
+  let activeLessonIndex = -1;
+  let activeOutcomeIndex = -1;
+  let activeField = null;
+  let totalChars = 0;
 
   for (const block of blocks) {
     if (!block || !block.kind) continue;
-    const text = String(block.text || '').trim();
+    activeBlock = block;
+    const rawText = String(block.text || '');
+    totalChars += rawText.length;
+    const text = rawText.trim();
     const attrs = block.attrs || {};
+    const isBlockActive = !block.closed;
 
     if (block.kind === 'outline_title') {
       title = text.split('\n')[0]?.trim() || title;
+      if (isBlockActive) {
+        activeField = 'title';
+      }
     } else if (block.kind === 'outline_rationale') {
       rationale = rationale ? `${rationale} ${text}`.trim() : text;
+      if (isBlockActive) {
+        activeField = 'rationale';
+      }
     } else if (block.kind === 'outline_lesson') {
-      const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
-      const focusLine = lines.find((l) => /^focus\s*:/i.test(l));
-      const outcomes = lines
-        .filter((l) => /^[-*•]?\s*outcome/i.test(l))
-        .map((l) => l.replace(/^[-*•]?\s*outcome(?:\s*\[[^\]]+\])?(?:\s*\([^)]+\))?\s*:\s*/i, '').trim())
-        .filter(Boolean);
+      const lessonIdx = lessons.length;
+      const rawCodes = String(attrs.codes || '').split(/[,;\s]+/).filter(Boolean);
+      const lessonCodes = rawCodes.length > 0 ? [...new Set(rawCodes)] : (defaultCode ? [defaultCode] : []);
+      let focus = '';
+      const outcomes = [];
+      const coverage = [];
+      let currentCov = null;
+      let lastFieldInLesson = null;
+
+      const lines = rawText.replace(/\r\n/g, '\n').split('\n');
+      lines.forEach((rawLine, lineIdx) => {
+        const line = rawLine.trim();
+        if (!line) return;
+        const isLastStreamingLine = isBlockActive && lineIdx === lines.length - 1;
+        const stripped = line.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '').trim();
+        const low = stripped.toLowerCase();
+
+        if (low.startsWith('focus:')) {
+          focus = stripped.slice(stripped.indexOf(':') + 1).trim();
+          lastFieldInLesson = 'focus';
+          return;
+        }
+
+        const outcomeMatch = stripped.match(/^outcome(?:\s*\[([^\]]+)\])?(?:\s*\(([^)]+)\))?\s*:\s*(.*)$/i);
+        if (outcomeMatch) {
+          const outcomeId = (outcomeMatch[1] || '').trim();
+          const outcomeCode = (outcomeMatch[2] || '').trim();
+          const outcomeText = (outcomeMatch[3] || '').trim();
+          const resolvedCode = outcomeCode || lessonCodes[0] || defaultCode;
+          if (resolvedCode && !lessonCodes.includes(resolvedCode)) {
+            lessonCodes.push(resolvedCode);
+          }
+          outcomes.push(outcomeText);
+          currentCov = {
+            indicator_code: resolvedCode,
+            performance_indicator: outcomeText,
+            teaching_evidence: '',
+            assessment_evidence: '',
+            ...(outcomeId ? { outcome_id: outcomeId } : {}),
+          };
+          coverage.push(currentCov);
+          lastFieldInLesson = 'outcome';
+          return;
+        }
+
+        if (currentCov && (low.startsWith('practice:') || low.startsWith('teaching:'))) {
+          currentCov.teaching_evidence = stripped.slice(stripped.indexOf(':') + 1).trim();
+          lastFieldInLesson = 'practice';
+          return;
+        }
+
+        if (currentCov && low.startsWith('assessment:')) {
+          currentCov.assessment_evidence = stripped.slice(stripped.indexOf(':') + 1).trim();
+          lastFieldInLesson = 'assessment';
+          return;
+        }
+
+        if (low.startsWith('source:') || low.startsWith('sourcenote:') || low.startsWith('source note:')) {
+          return;
+        }
+
+        if (isLastStreamingLine && isPartialOutlinePrefix(stripped)) {
+          return;
+        }
+
+        // Continuation text appended to the active field if a line wrapped
+        if (lastFieldInLesson === 'focus' && focus) {
+          focus = `${focus} ${stripped}`;
+        } else if (lastFieldInLesson === 'outcome' && currentCov) {
+          const updated = `${currentCov.performance_indicator} ${stripped}`.trim();
+          currentCov.performance_indicator = updated;
+          outcomes[outcomes.length - 1] = updated;
+        } else if (lastFieldInLesson === 'practice' && currentCov) {
+          currentCov.teaching_evidence = `${currentCov.teaching_evidence} ${stripped}`.trim();
+        } else if (lastFieldInLesson === 'assessment' && currentCov) {
+          currentCov.assessment_evidence = `${currentCov.assessment_evidence} ${stripped}`.trim();
+        }
+      });
+
       lessons.push({
         slotId: block.slot_id,
-        day: Number(attrs.day) || lessons.length + 1,
-        title: (attrs.title || block.title || `Lesson ${lessons.length + 1}`).trim(),
-        codes: String(attrs.codes || '').split(/[,;\s]+/).filter(Boolean),
-        focus: focusLine ? focusLine.replace(/^focus\s*:\s*/i, '').trim() : '',
+        day: Number(attrs.day) || lessonIdx + 1,
+        day_number: Number(attrs.day) || lessonIdx + 1,
+        title: (attrs.title || block.title || `Lesson ${lessonIdx + 1}`).trim(),
+        codes: lessonCodes,
+        indicator_codes: lessonCodes,
+        focus,
         outcomes,
+        performance_indicators: outcomes,
+        indicator_coverage: coverage,
         rawText: text,
         closed: Boolean(block.closed),
+        isStreaming: isBlockActive,
       });
+
+      if (isBlockActive) {
+        activeLessonIndex = lessonIdx;
+        activeOutcomeIndex = Math.max(-1, outcomes.length - 1);
+        activeField = lastFieldInLesson || 'lesson';
+      }
     }
   }
 
-  return { title, rationale, lessons };
+  const indicatorCodes = [...new Set([
+    ...defaultCodes,
+    ...lessons.flatMap((lesson) => lesson.indicator_codes || []),
+  ])];
+  const totalOutcomes = new Set(
+    lessons.flatMap((lesson) => (lesson.performance_indicators || []).map((p) => p.trim()).filter(Boolean)),
+  ).size;
+  const activeKind = activeBlock && !activeBlock.closed ? activeBlock.kind : null;
+  const activeSlotId = activeBlock && !activeBlock.closed ? activeBlock.slot_id : null;
+
+  return {
+    title,
+    rationale,
+    indicatorCodes,
+    lessons,
+    totalOutcomes,
+    activeKind,
+    activeSlotId,
+    activeLessonIndex,
+    activeOutcomeIndex,
+    activeField,
+    streamSignature: `${blocks.length}:${totalChars}:${activeSlotId || ''}`,
+  };
 }

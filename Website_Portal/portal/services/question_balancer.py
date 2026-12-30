@@ -8,7 +8,7 @@ the cognitive & LLM "middle bias" (where B and C are disproportionately selected
 
 import random
 import re
-from typing import Any, Dict, List, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 
 # Regex pattern to identify self-referential options that cannot safely be shuffled
@@ -30,14 +30,35 @@ class QuestionBalancer:
 
     @classmethod
     def calculate_quotas(
-        cls, total: int, keys: Sequence[str] = DEFAULT_KEYS
+        cls,
+        total: int,
+        keys: Sequence[str] = DEFAULT_KEYS,
+        existing_counts: Optional[Dict[str, int]] = None,
     ) -> Dict[str, int]:
         """
         Calculate the exact number of times each key should appear as the correct answer.
-        Guarantees that max(quotas) - min(quotas) <= 1.
+
+        When ``existing_counts`` is omitted, guarantees ``max(quotas) - min(quotas) <= 1``.
+        When ``existing_counts`` is supplied (e.g. continuing a partial batch), allocates
+        new quotas via water-filling so the combined distribution ``existing + new`` is
+        as uniform as possible.
         """
         if total <= 0 or not keys:
             return {k: 0 for k in keys}
+
+        if existing_counts:
+            base_counts = {
+                k: max(0, int(existing_counts.get(k, 0) or 0))
+                for k in keys
+            }
+            if any(base_counts.values()):
+                quotas = {k: 0 for k in keys}
+                for _ in range(total):
+                    min_val = min(base_counts[k] + quotas[k] for k in keys)
+                    tied = [k for k in keys if base_counts[k] + quotas[k] == min_val]
+                    chosen = random.choice(tied)
+                    quotas[chosen] += 1
+                return quotas
 
         num_keys = len(keys)
         base = total // num_keys
@@ -56,16 +77,20 @@ class QuestionBalancer:
         total: int,
         keys: Sequence[str] = DEFAULT_KEYS,
         max_run: int = 2,
+        existing_counts: Optional[Dict[str, int]] = None,
     ) -> List[str]:
         """
         Generate a sequence of target correct keys of length `total`
-        such that counts are uniform (within 1) and no key appears
-        more than `max_run` times consecutively.
+        such that counts are uniform (within 1, accounting for any
+        `existing_counts`) and no key appears more than `max_run` times
+        consecutively.
         """
         if total <= 0 or not keys:
             return []
 
-        quotas = cls.calculate_quotas(total, keys)
+        quotas = cls.calculate_quotas(
+            total, keys=keys, existing_counts=existing_counts
+        )
         pool: List[str] = []
         for k in keys:
             pool.extend([k] * quotas[k])
@@ -91,6 +116,71 @@ class QuestionBalancer:
         # If strict max_run could not be met in 100 tries (very rare),
         # return the shuffled pool as fallback
         return pool
+
+    @classmethod
+    def is_balanceable(
+        cls,
+        question: Any,
+        keys: Sequence[str] = DEFAULT_KEYS,
+    ) -> bool:
+        """Return True if a question has standard non-self-referential options."""
+        if not isinstance(question, dict):
+            return False
+        expected_keys_set = set(keys)
+        options = question.get('options')
+        correct_answer = question.get('correct_answer')
+        return (
+            isinstance(options, dict)
+            and set(options.keys()) == expected_keys_set
+            and correct_answer in expected_keys_set
+            and not cls.has_self_referential_options(options)
+        )
+
+    @classmethod
+    def remap_single_question_to_key(
+        cls,
+        question: Dict[str, Any],
+        target_key: str,
+        keys: Sequence[str] = DEFAULT_KEYS,
+    ) -> Dict[str, Any]:
+        """
+        Shuffle a single MCQ's options so the correct option lands on ``target_key``
+        and rewrite any answer-letter references in ``explanation``.
+
+        Self-referential or non-standard questions are returned untouched.
+        """
+        if not cls.is_balanceable(question, keys=keys) or target_key not in set(keys):
+            return question
+
+        original_options = question['options']
+        old_correct_key = question['correct_answer']
+
+        correct_text = original_options[old_correct_key]
+        distractors = [
+            text
+            for k, text in original_options.items()
+            if k != old_correct_key
+        ]
+        random.shuffle(distractors)
+
+        new_options: Dict[str, Any] = {}
+        distractor_idx = 0
+        for k in keys:
+            if k == target_key:
+                new_options[k] = correct_text
+            else:
+                new_options[k] = distractors[distractor_idx]
+                distractor_idx += 1
+
+        question['options'] = new_options
+        question['correct_answer'] = target_key
+
+        if 'explanation' in question and isinstance(question['explanation'], str):
+            question['explanation'] = cls.sanitize_explanation(
+                question['explanation'], old_correct_key, target_key
+            )
+
+        return question
 
     @classmethod
     def has_self_referential_options(cls, options: Dict[str, Any]) -> bool:
@@ -162,24 +252,11 @@ class QuestionBalancer:
         if not questions or not isinstance(questions, list):
             return questions
 
-        expected_keys_set = set(keys)
-
         # Separate questions into balanceable and unbalanceable (self-referential or non-standard)
-        balanceable_indices: List[int] = []
-        for idx, q in enumerate(questions):
-            if not isinstance(q, dict):
-                continue
-
-            options = q.get('options')
-            correct_answer = q.get('correct_answer')
-
-            if (
-                isinstance(options, dict)
-                and set(options.keys()) == expected_keys_set
-                and correct_answer in expected_keys_set
-                and not cls.has_self_referential_options(options)
-            ):
-                balanceable_indices.append(idx)
+        balanceable_indices: List[int] = [
+            idx for idx, q in enumerate(questions)
+            if cls.is_balanceable(q, keys=keys)
+        ]
 
         total_balanceable = len(balanceable_indices)
         if total_balanceable == 0:
@@ -192,34 +269,34 @@ class QuestionBalancer:
 
         # Remap each balanceable question
         for idx, target_key in zip(balanceable_indices, target_keys):
-            q = questions[idx]
-            original_options = q['options']
-            old_correct_key = q['correct_answer']
-
-            correct_text = original_options[old_correct_key]
-            distractors = [
-                text
-                for k, text in original_options.items()
-                if k != old_correct_key
-            ]
-            random.shuffle(distractors)
-
-            # Reconstruct options with correct_text at target_key
-            new_options: Dict[str, str] = {}
-            distractor_idx = 0
-            for k in keys:
-                if k == target_key:
-                    new_options[k] = correct_text
-                else:
-                    new_options[k] = distractors[distractor_idx]
-                    distractor_idx += 1
-
-            q['options'] = new_options
-            q['correct_answer'] = target_key
-
-            if 'explanation' in q and isinstance(q['explanation'], str):
-                q['explanation'] = cls.sanitize_explanation(
-                    q['explanation'], old_correct_key, target_key
-                )
+            cls.remap_single_question_to_key(questions[idx], target_key, keys=keys)
 
         return questions
+
+
+def generate_balanced_sequence(
+    total: int,
+    keys: Sequence[str] = QuestionBalancer.DEFAULT_KEYS,
+    max_run: int = 2,
+    existing_counts: Optional[Dict[str, int]] = None,
+) -> List[str]:
+    """Pre-allocate a balanced sequence of target answer keys."""
+    return QuestionBalancer.generate_balanced_sequence(
+        total=total,
+        keys=keys,
+        max_run=max_run,
+        existing_counts=existing_counts,
+    )
+
+
+def remap_single_question_to_key(
+    question: Dict[str, Any],
+    target_key: str,
+    keys: Sequence[str] = QuestionBalancer.DEFAULT_KEYS,
+) -> Dict[str, Any]:
+    """Remap a single MCQ so its correct answer lands on ``target_key``."""
+    return QuestionBalancer.remap_single_question_to_key(
+        question=question,
+        target_key=target_key,
+        keys=keys,
+    )

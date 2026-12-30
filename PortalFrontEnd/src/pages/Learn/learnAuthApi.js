@@ -2,6 +2,26 @@ import { API_BASE_URL } from '../../api/config';
 
 const BASE = `${API_BASE_URL}/learn/auth`;
 
+let sessionExpiredHandler = null;
+
+export function registerSessionExpiredHandler(handler) {
+  sessionExpiredHandler = typeof handler === 'function' ? handler : null;
+  return () => {
+    if (sessionExpiredHandler === handler) {
+      sessionExpiredHandler = null;
+    }
+  };
+}
+
+function notifySessionExpired(detail) {
+  if (typeof sessionExpiredHandler !== 'function') return;
+  try {
+    sessionExpiredHandler(detail);
+  } catch {
+    // Never let subscriber errors swallow the original API error.
+  }
+}
+
 async function readJson(response) {
   let data = {};
   try {
@@ -10,8 +30,12 @@ async function readJson(response) {
     data = {};
   }
   if (!response.ok) {
+    if (response.status === 401 && data?.code === 'session_expired') {
+      notifySessionExpired(data.detail || 'Your 7-day session has expired. Please sign in again.');
+    }
     const error = new Error(data.detail || 'Request could not be completed.');
     error.status = response.status;
+    error.code = data.code || null;
     error.data = data;
     throw error;
   }
@@ -26,7 +50,23 @@ async function getCsrfToken() {
 
 export async function getLearnSession() {
   const response = await fetch(`${BASE}/me/`, { credentials: 'include' });
-  if (response.status === 401) return null;
+  if (response.status === 401) {
+    let data = {};
+    try {
+      data = await response.json();
+    } catch {
+      data = {};
+    }
+    if (data?.code === 'session_expired') {
+      return {
+        authenticated: false,
+        expired: true,
+        code: 'session_expired',
+        detail: data.detail || 'Your 7-day session has expired. Please sign in again.',
+      };
+    }
+    return null;
+  }
   return readJson(response);
 }
 
@@ -41,40 +81,68 @@ export async function requestLearnOtp(phone) {
   return readJson(response);
 }
 
-export async function verifyLearnOtp({ phone, code, kind, displayName, gradeLevel, subjects, consent }) {
+export async function verifyLearnOtp({
+  phone,
+  code,
+  kind,
+  displayName,
+  gradeLevel,
+  subjects,
+  schoolName,
+  preferredDialect,
+  preferences,
+  consent,
+}) {
   const csrfToken = await getCsrfToken();
+  const body = {
+    phone,
+    code,
+    kind,
+    display_name: displayName,
+    grade_level: gradeLevel,
+    subjects,
+    consent,
+    consent_version: '2026-01',
+  };
+  if (schoolName !== undefined) body.school_name = schoolName;
+  if (preferredDialect !== undefined) body.preferred_dialect = preferredDialect;
+  if (preferences !== undefined) body.preferences = preferences;
   const response = await fetch(`${BASE}/otp/verify/`, {
     method: 'POST',
     credentials: 'include',
     headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
-    body: JSON.stringify({
-      phone,
-      code,
-      kind,
-      display_name: displayName,
-      grade_level: gradeLevel,
-      subjects,
-      consent,
-      consent_version: '2026-01',
-    }),
+    body: JSON.stringify(body),
   });
   return readJson(response);
 }
 
-export async function completeLearnOnboarding({ kind, displayName, gradeLevel, subjects, consent }) {
+export async function completeLearnOnboarding({
+  kind,
+  displayName,
+  gradeLevel,
+  subjects,
+  schoolName,
+  preferredDialect,
+  preferences,
+  consent,
+}) {
   const csrfToken = await getCsrfToken();
+  const body = {
+    kind,
+    display_name: displayName,
+    grade_level: gradeLevel,
+    subjects,
+    consent,
+    consent_version: '2026-01',
+  };
+  if (schoolName !== undefined) body.school_name = schoolName;
+  if (preferredDialect !== undefined) body.preferred_dialect = preferredDialect;
+  if (preferences !== undefined) body.preferences = preferences;
   const response = await fetch(`${BASE}/onboarding/`, {
     method: 'POST',
     credentials: 'include',
     headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
-    body: JSON.stringify({
-      kind,
-      display_name: displayName,
-      grade_level: gradeLevel,
-      subjects,
-      consent,
-      consent_version: '2026-01',
-    }),
+    body: JSON.stringify(body),
   });
   return readJson(response);
 }
@@ -155,6 +223,28 @@ export async function createLearnProfile(profile) {
   return readJson(response);
 }
 
+export async function updateLearnProfile(payload) {
+  const csrfToken = await getCsrfToken();
+  const response = await fetch(`${BASE}/profiles/update/`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+    body: JSON.stringify(payload || {}),
+  });
+  return readJson(response);
+}
+
+export async function updateLearnPreferences(payload) {
+  const csrfToken = await getCsrfToken();
+  const response = await fetch(`${BASE}/preferences/`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+    body: JSON.stringify(payload || {}),
+  });
+  return readJson(response);
+}
+
 export async function switchLearnProfile(profileId) {
   const csrfToken = await getCsrfToken();
   const response = await fetch(`${BASE}/profiles/switch/`, {
@@ -173,6 +263,22 @@ export async function deleteLearnProfile(profileId) {
     credentials: 'include',
     headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
     body: JSON.stringify({ profile_id: profileId }),
+  });
+  return readJson(response);
+}
+
+export async function listLearnSessions() {
+  const response = await fetch(`${BASE}/sessions/`, { credentials: 'include' });
+  return readJson(response);
+}
+
+export async function revokeLearnSession(sessionId) {
+  const csrfToken = await getCsrfToken();
+  const response = await fetch(`${BASE}/sessions/revoke/`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+    body: JSON.stringify({ session_id: sessionId }),
   });
   return readJson(response);
 }

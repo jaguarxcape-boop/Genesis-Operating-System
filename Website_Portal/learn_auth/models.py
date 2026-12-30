@@ -1,5 +1,7 @@
+from datetime import timedelta
 import uuid
 
+from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
@@ -18,10 +20,18 @@ class LearnAccount(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     last_login_at = models.DateTimeField(null=True, blank=True)
+    welcome_sms_sent_at = models.DateTimeField(null=True, blank=True)
     pin_hash = models.CharField(max_length=128, blank=True)
     recovery_email = models.EmailField(blank=True)
     recovery_email_verified_at = models.DateTimeField(null=True, blank=True)
     deletion_requested_at = models.DateTimeField(null=True, blank=True)
+    last_active_profile = models.ForeignKey(
+        "LearnProfile",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+    )
 
     def __str__(self):
         return f"LearnAccount({self.phone_e164})"
@@ -38,6 +48,9 @@ class LearnProfile(models.Model):
     display_name = models.CharField(max_length=80)
     grade_level = models.CharField(max_length=40, blank=True)
     subjects = models.JSONField(default=list, blank=True)
+    school_name = models.CharField(max_length=120, blank=True, default="")
+    preferred_dialect = models.CharField(max_length=64, blank=True, default="")
+    preferences = models.JSONField(default=dict, blank=True)
     is_default = models.BooleanField(default=False)
     is_household_child = models.BooleanField(default=False)
     guest_imported_at = models.DateTimeField(null=True, blank=True)
@@ -88,9 +101,18 @@ class LearnSession(models.Model):
     absolute_expires_at = models.DateTimeField()
     revoked_at = models.DateTimeField(null=True, blank=True)
 
+    def strict_deadline(self):
+        max_days = getattr(settings, "LEARN_SESSION_ABSOLUTE_DAYS", 7)
+        deadlines = [self.expires_at, self.absolute_expires_at]
+        if self.created_at is not None:
+            deadlines.append(self.created_at + timedelta(days=max_days))
+        return min(deadlines)
+
     def is_valid(self):
+        if self.revoked_at is not None:
+            return False
         now = timezone.now()
-        return self.revoked_at is None and self.expires_at > now and self.absolute_expires_at > now
+        return self.strict_deadline() > now
 
 
 class SMSUsageCounter(models.Model):

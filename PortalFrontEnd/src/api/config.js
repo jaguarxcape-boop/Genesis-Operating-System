@@ -45,6 +45,17 @@ export const isLessonPlanStreamingEnabled = () => {
     );
 };
 
+export const isQuestionStreamingEnabled = () => {
+    const runtimeConfig = getRuntimeConfig();
+    if (runtimeConfig !== null && 'questionStreamingEnabled' in runtimeConfig) {
+        return runtimeConfig.questionStreamingEnabled !== false;
+    }
+    if (import.meta.env?.VITE_QUESTION_STREAMING_ENABLED === 'false') {
+        return false;
+    }
+    return true;
+};
+
 const KNOWN_PLATFORM_DOMAINS = [
     'genesis-operating-system.st.addinysite.com',
     'genesis-operating-system-2.st.addinysite.com',
