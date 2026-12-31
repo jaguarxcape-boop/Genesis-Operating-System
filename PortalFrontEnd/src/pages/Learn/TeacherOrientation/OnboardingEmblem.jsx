@@ -45,8 +45,14 @@ export default function OnboardingEmblem({
       : isCelebrate
         ? { scale: [1, 1.2, 0.94, 1], y: [0, -10, 2, 0], rotate: [0, -8, 8, 0] }
         : isWelcome
-          ? { scale: [0.6, 1.08, 1], rotate: [-10, 3, 0], y: [10, -4, 0] }
+          ? { scale: 1, y: 0, rotate: 0 }
           : { scale: 1, y: 0, rotate: 0 };
+
+  const emblemTransition = isFinale || isCelebrate
+    ? PLAYFUL_SPRING
+    : isWelcome
+      ? { duration: 0.36, ease: [0.22, 1, 0.36, 1] }
+      : MORPH_SPRING;
 
   return (
     <motion.div
@@ -54,9 +60,9 @@ export default function OnboardingEmblem({
       layoutId={shouldReduceMotion ? undefined : layoutId}
       className={`teacher-orient-emblem teacher-orient-emblem--${mode}`}
       style={{ width: size, height: size }}
-      initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.72 }}
+      initial={shouldReduceMotion ? false : { opacity: 0, scale: isWelcome ? 0.92 : 0.85, y: isWelcome ? 6 : 0 }}
       animate={{ opacity: 1, ...animateProps }}
-      transition={isFinale || isCelebrate ? PLAYFUL_SPRING : MORPH_SPRING}
+      transition={emblemTransition}
       aria-hidden="true"
     >
       {isFinale && !shouldReduceMotion && (

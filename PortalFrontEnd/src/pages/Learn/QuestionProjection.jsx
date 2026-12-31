@@ -20,6 +20,7 @@ import { useProjectionTimedChallenge } from './Projection/useProjectionTimedChal
 import { useProjectionTestSession } from './Projection/useProjectionTestSession';
 import './QuestionProjection.css';
 const MOBILE_VOICE_ACTION_EXIT_MS = 260;
+const IS_ANDROID = typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);
 
 function clearTimeoutRef(timeoutRef) {
   if (timeoutRef.current === null) return;
@@ -344,6 +345,9 @@ export default function QuestionProjection({
 
   // Fullscreen handlers
   const enterFullscreen = useCallback(() => {
+    // Keep Android in the normal browser window so system/browser navigation
+    // remains accessible. The projection dialog already fills the viewport.
+    if (IS_ANDROID) return;
     const elem = document.documentElement;
     if (!document.fullscreenElement && elem.requestFullscreen) {
       elem.requestFullscreen().catch(() => {

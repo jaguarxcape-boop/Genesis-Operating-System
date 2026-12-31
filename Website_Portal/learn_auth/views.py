@@ -792,6 +792,7 @@ def verify_otp(request):
             queue_welcome_sms_if_first_time(
                 account,
                 profile,
+                request=request,
                 phone_hash_value=phone_hash(phone),
                 ip_prefix_value=ip_prefix(request),
             )
@@ -908,6 +909,7 @@ def onboarding(request):
             queue_welcome_sms_if_first_time(
                 account,
                 profile,
+                request=request,
                 phone_hash_value=phone_hash(account.phone_e164),
                 ip_prefix_value=ip_prefix(request),
             )

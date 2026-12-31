@@ -4,7 +4,6 @@ import {
   ArrowRight,
   Award,
   CalendarDays,
-  Check,
   ClipboardCheck,
   ExternalLink,
   NotebookPen,
@@ -22,6 +21,7 @@ import {
   buildDismissPatch,
   buildResetPatch,
   buildResumePatch,
+  getActiveOrientationStep,
   getFirstName,
   getOrientationState,
   getProgressMetrics,
@@ -55,6 +55,8 @@ const STEP_ICONS = {
   study_note: NotebookPen,
   assessment: ClipboardCheck,
 };
+
+const LIGHT_EASE = [0.22, 1, 0.36, 1];
 
 function updateCardSpotlight(target, clientX, clientY) {
   const rect = target.getBoundingClientRect();
@@ -90,6 +92,10 @@ export default function TeacherOrientationHub({
   const orientationState = useMemo(() => getOrientationState(profile), [profile]);
   const pack = useMemo(() => getStarterPack(orientationState.pack_id), [orientationState.pack_id]);
   const metrics = useMemo(() => getProgressMetrics(orientationState), [orientationState]);
+  const activeStepInfo = useMemo(
+    () => getActiveOrientationStep(orientationState, pack),
+    [orientationState, pack],
+  );
   const firstName = getFirstName(profile?.display_name);
 
   // Consume any transient return handoff once per mount.
@@ -124,17 +130,11 @@ export default function TeacherOrientationHub({
     }
   }, [metrics.completedCount, initialHandoff, phase]);
 
-  // Welcome Intro auto-advance (~2.2s) + entrance chime.
+  // Soft entrance chime when Welcome screen mounts — explicitly waits for user to tap "Let's go".
   useEffect(() => {
-    if (phase !== 'welcome') return undefined;
+    if (phase !== 'welcome') return;
     playPanelOpen();
-    markWelcomeIntroSeen(profileId);
-    const delay = shouldReduceMotion ? 900 : 2200;
-    const timer = window.setTimeout(() => {
-      setPhase('kit');
-    }, delay);
-    return () => window.clearTimeout(timer);
-  }, [phase, profileId, shouldReduceMotion, playPanelOpen]);
+  }, [phase, playPanelOpen]);
 
   // Choreographed Just-Unlocked timeline when returning from a completed task (1/3 or 2/3).
   useEffect(() => {
@@ -325,8 +325,10 @@ export default function TeacherOrientationHub({
   }
 
   const displayPercent = Math.round((displayedCount / metrics.totalCount) * 100);
-  const circumference = 2 * Math.PI * 22;
+  const circumference = 2 * Math.PI * 20;
   const strokeOffset = circumference - (displayPercent / 100) * circumference;
+  const activeStep = activeStepInfo.step;
+  const ActiveIcon = activeStep ? (STEP_ICONS[activeStep.id] || Sparkles) : Sparkles;
 
   return (
     <LayoutGroup id="teacher-orientation">
@@ -336,19 +338,10 @@ export default function TeacherOrientationHub({
             key="orient-welcome"
             className="teacher-orient-shell teacher-orient-shell--welcome"
             aria-labelledby="teacher-orient-title"
-            role="button"
-            tabIndex={0}
-            onClick={handleAdvanceFromWelcome}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter' || event.key === ' ') {
-                event.preventDefault();
-                handleAdvanceFromWelcome();
-              }
-            }}
-            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 14 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98 }}
-            transition={MORPH_SPRING}
+            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+            transition={{ duration: 0.28, ease: LIGHT_EASE }}
           >
             <div className="teacher-orient-welcome-aura" aria-hidden="true" />
             <div className="teacher-orient-welcome-inner">
@@ -356,9 +349,9 @@ export default function TeacherOrientationHub({
 
               <motion.div
                 className="teacher-orient-eyebrow"
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.14, duration: 0.28 }}
+                transition={{ delay: 0.22, duration: 0.3, ease: LIGHT_EASE }}
               >
                 <Sparkles size={14} aria-hidden="true" />
                 <span>Welcome to GenesisOs AI Coach</span>
@@ -368,33 +361,39 @@ export default function TeacherOrientationHub({
                 id="teacher-orient-title"
                 layoutId={shouldReduceMotion ? undefined : 'orient-title'}
                 className="teacher-orient-welcome-title"
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ ...PLAYFUL_SPRING, delay: 0.2 }}
+                transition={{ delay: 0.4, duration: 0.34, ease: LIGHT_EASE }}
               >
                 Akwaaba, {firstName}!
               </motion.h2>
 
               <motion.p
                 className="teacher-orient-welcome-sub"
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.34, duration: 0.32 }}
+                transition={{ delay: 0.6, duration: 0.34, ease: LIGHT_EASE }}
               >
-                Let&apos;s build your first <strong>Basic 5 Science</strong> lesson kit in 3 quick clicks.
+                Let&apos;s build your first  lesson kit in 3 quick clicks.
               </motion.p>
 
               <motion.div
                 className="teacher-orient-welcome-cta-row"
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.5, duration: 0.3 }}
+                transition={{ delay: 0.84, duration: 0.34, ease: LIGHT_EASE }}
               >
-                <span className="teacher-orient-welcome-cta">
+                <motion.button
+                  type="button"
+                  className="teacher-orient-welcome-cta"
+                  whileHover={shouldReduceMotion ? undefined : { y: -2, scale: 1.02 }}
+                  whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                  transition={{ duration: 0.16, ease: LIGHT_EASE }}
+                  onClick={handleAdvanceFromWelcome}
+                >
                   <span>Let&apos;s go</span>
                   <ArrowRight size={16} aria-hidden="true" />
-                </span>
-                <span className="teacher-orient-welcome-hint">Tap anywhere to begin</span>
+                </motion.button>
               </motion.div>
             </div>
           </motion.section>
@@ -540,11 +539,12 @@ export default function TeacherOrientationHub({
             key="orient-kit"
             className="teacher-orient-shell"
             aria-labelledby="teacher-orient-title"
-            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
+            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -10 }}
-            transition={MORPH_SPRING}
+            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+            transition={{ duration: 0.28, ease: LIGHT_EASE }}
           >
+            {/* Header: Message on left, Complete Progress Layout on top right */}
             <div className="teacher-orient-header">
               <div className="teacher-orient-header-lead">
                 <OnboardingEmblem
@@ -553,213 +553,223 @@ export default function TeacherOrientationHub({
                   celebrateKey={emblemCelebrateKey}
                 />
                 <div className="teacher-orient-header-copy">
-                  <div className="teacher-orient-eyebrow">
+                  <motion.div
+                    className="teacher-orient-eyebrow"
+                    initial={shouldReduceMotion ? false : { opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.24, ease: LIGHT_EASE }}
+                  >
                     <Sparkles size={14} aria-hidden="true" />
-                    <span>Quick Start Orientation</span>
-                  </div>
+                    <span>
+                      Task {activeStepInfo.stepNumber} of {activeStepInfo.totalSteps} · Quick Start
+                    </span>
+                  </motion.div>
                   <motion.h2
                     id="teacher-orient-title"
                     layoutId={shouldReduceMotion ? undefined : 'orient-title'}
                     className="teacher-orient-title"
                     transition={MORPH_SPRING}
                   >
-                    {metrics.isAllDone
-                      ? `Awesome work, ${firstName}!`
-                      : displayedCount === 0
-                        ? `Akwaaba, ${firstName}! Try your first lesson kit in 3 clicks.`
-                        : displayedCount === 1
-                          ? `Great start, ${firstName}! 2 quick clicks to finish your kit.`
-                          : `Almost there, ${firstName}! 1 last click to unlock your badge.`}
+                    {displayedCount === 0
+                      ? `Let's start with your first Lesson Plan, ${firstName}.`
+                      : displayedCount === 1
+                        ? `Nice work, ${firstName}! Next up: Study Notes.`
+                        : `Final step, ${firstName}! Try 5 Science Diagram Questions.`}
                   </motion.h2>
-                  <p className="teacher-orient-subtitle">
-                    {metrics.isAllDone
-                      ? 'You unlocked your Ready to Teach badge and saved all 3 Science resources to your Library.'
-                      : 'No setup needed. Test a Lesson Plan, Study Note, and 5 Science Diagram Questions right now.'}
-                  </p>
+                  <motion.p
+                    className="teacher-orient-subtitle"
+                    initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.12, duration: 0.28, ease: LIGHT_EASE }}
+                  >
+                    {displayedCount === 0
+                      ? 'One click to see a NaCCA lesson plan come to life — the next task unlocks right after.'
+                      : displayedCount === 1
+                        ? 'Your Lesson Plan is saved! Complete this step to unlock the final task.'
+                        : 'Complete this last step to earn your Ready to Teach badge.'}
+                  </motion.p>
                 </div>
               </div>
 
-              <div className="teacher-orient-header-actions">
-                <motion.div
-                  className="teacher-orient-ring"
-                  aria-label={`Progress ${displayedCount} of ${metrics.totalCount}`}
-                  animate={
-                    justUnlockedStepId && !shouldReduceMotion
-                      ? { scale: [1, 1.14, 1] }
-                      : { scale: 1 }
-                  }
-                  transition={BADGE_POP_SPRING}
-                >
-                  <svg viewBox="0 0 56 56">
-                    <circle cx="28" cy="28" r="22" fill="none" stroke="var(--learn-border, rgba(148,178,214,0.22))" strokeWidth="5" />
-                    <motion.circle
-                      cx="28"
-                      cy="28"
-                      r="22"
-                      fill="none"
-                      stroke="#10b981"
-                      strokeWidth="5"
-                      strokeLinecap="round"
-                      strokeDasharray={circumference}
-                      initial={false}
-                      animate={{ strokeDashoffset: strokeOffset }}
-                      transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-                    />
-                  </svg>
-                  <motion.span
-                    key={`count-${displayedCount}`}
-                    className="teacher-orient-ring-label"
-                    initial={shouldReduceMotion ? false : { scale: 1.35, opacity: 0.6 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    transition={BADGE_POP_SPRING}
-                  >
-                    {displayedCount}/{metrics.totalCount}
-                  </motion.span>
-                </motion.div>
-
-                <button
-                  type="button"
-                  className="teacher-orient-dismiss"
-                  onClick={handleReset}
-                  disabled={resetting}
-                  aria-label="Reset orientation progress"
-                  title="Reset orientation to 0/3 for testing"
-                >
-                  <RotateCcw size={15} className={resetting ? 'teacher-orient-spin' : ''} aria-hidden="true" />
-                  <span>{resetting ? 'Resetting…' : 'Reset'}</span>
-                </button>
-
-                <button
-                  type="button"
-                  className="teacher-orient-dismiss"
-                  onClick={handleDismiss}
-                  aria-label={metrics.isAllDone ? 'Open workspace' : 'Skip orientation and open workspace'}
-                >
-                  <X size={16} aria-hidden="true" />
-                  <span>{metrics.isAllDone ? 'Open workspace' : 'Skip to workspace'}</span>
-                </button>
-              </div>
-            </div>
-
-            <div className="teacher-orient-progress-bar">
-              <div
-                className="teacher-orient-track"
-                role="progressbar"
-                aria-valuenow={displayPercent}
-                aria-valuemin={0}
-                aria-valuemax={100}
+              {/* Top-Right Progress Layout (Ring + Bar + Badges + Controls) */}
+              <motion.div
+                className="teacher-orient-header-right"
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.16, duration: 0.28, ease: LIGHT_EASE }}
               >
-                <motion.div
-                  className="teacher-orient-fill"
-                  initial={false}
-                  animate={{ width: `${displayPercent}%` }}
-                  transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-                />
-              </div>
-              <div className="teacher-orient-badges">
-                {pack.steps.map((step) => {
-                  const done = Boolean(orientationState.steps[step.id]?.done);
-                  const isNewlyUnlocked = justUnlockedStepId === step.id;
-                  return (
-                    <motion.span
-                      key={step.id}
-                      className={`teacher-orient-badge${done ? ' is-earned' : ''}${isNewlyUnlocked ? ' is-just-unlocked' : ''}`}
+                <div className="teacher-orient-top-controls">
+                  <button
+                    type="button"
+                    className="teacher-orient-dismiss"
+                    onClick={handleReset}
+                    disabled={resetting}
+                    aria-label="Reset orientation progress"
+                    title="Reset orientation to 0/3 for testing"
+                  >
+                    <RotateCcw size={14} className={resetting ? 'teacher-orient-spin' : ''} aria-hidden="true" />
+                    <span>{resetting ? 'Resetting…' : 'Reset'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className="teacher-orient-dismiss"
+                    onClick={handleDismiss}
+                    aria-label="Skip orientation and open workspace"
+                  >
+                    <X size={15} aria-hidden="true" />
+                    <span>Skip to workspace</span>
+                  </button>
+                </div>
+
+                <div className="teacher-orient-progress-cluster">
+                  <div className="teacher-orient-progress-top">
+                    <motion.div
+                      className="teacher-orient-ring teacher-orient-ring--compact"
+                      aria-label={`Progress ${displayedCount} of ${metrics.totalCount}`}
                       animate={
-                        isNewlyUnlocked && !shouldReduceMotion
-                          ? { scale: [0.75, 1.22, 0.96, 1], y: [4, -6, 0] }
-                          : { scale: 1, y: 0 }
+                        justUnlockedStepId && !shouldReduceMotion
+                          ? { scale: [1, 1.14, 1] }
+                          : { scale: 1 }
                       }
                       transition={BADGE_POP_SPRING}
                     >
-                      <BadgeSparkleBurst active={isNewlyUnlocked} />
-                      {done ? <AnimatedCheckIcon size={13} animateDraw={isNewlyUnlocked} /> : <Award size={13} aria-hidden="true" />}
-                      <span>{step.rewardLabel}</span>
-                    </motion.span>
-                  );
-                })}
-              </div>
+                      <svg viewBox="0 0 48 48">
+                        <circle cx="24" cy="24" r="20" fill="none" stroke="var(--learn-border, rgba(148,178,214,0.22))" strokeWidth="4.5" />
+                        <motion.circle
+                          cx="24"
+                          cy="24"
+                          r="20"
+                          fill="none"
+                          stroke="#10b981"
+                          strokeWidth="4.5"
+                          strokeLinecap="round"
+                          strokeDasharray={circumference}
+                          initial={false}
+                          animate={{ strokeDashoffset: strokeOffset }}
+                          transition={{ duration: 0.65, ease: LIGHT_EASE }}
+                        />
+                      </svg>
+                      <motion.span
+                        key={`count-${displayedCount}`}
+                        className="teacher-orient-ring-label"
+                        initial={shouldReduceMotion ? false : { scale: 1.3, opacity: 0.6 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        transition={BADGE_POP_SPRING}
+                      >
+                        {displayedCount}/{metrics.totalCount}
+                      </motion.span>
+                    </motion.div>
+
+                    <div className="teacher-orient-progress-mini">
+                      <span className="teacher-orient-progress-mini-label">
+                        Starter Kit Progress · {displayPercent}%
+                      </span>
+                      <div
+                        className="teacher-orient-track teacher-orient-track--compact"
+                        role="progressbar"
+                        aria-valuenow={displayPercent}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                      >
+                        <motion.div
+                          className="teacher-orient-fill"
+                          initial={false}
+                          animate={{ width: `${displayPercent}%` }}
+                          transition={{ duration: 0.65, ease: LIGHT_EASE }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="teacher-orient-badges teacher-orient-badges--compact">
+                    {pack.steps.map((step) => {
+                      const done = Boolean(orientationState.steps[step.id]?.done);
+                      const isNewlyUnlocked = justUnlockedStepId === step.id;
+                      const Tag = done ? motion.button : motion.span;
+                      return (
+                        <Tag
+                          key={step.id}
+                          {...(done ? { type: 'button', onClick: () => handleViewStep(step), title: step.doneCta } : {})}
+                          className={`teacher-orient-badge${done ? ' is-earned is-clickable' : ''}${isNewlyUnlocked ? ' is-just-unlocked' : ''}`}
+                          animate={
+                            isNewlyUnlocked && !shouldReduceMotion
+                              ? { scale: [0.75, 1.22, 0.96, 1], y: [4, -5, 0] }
+                              : { scale: 1, y: 0 }
+                          }
+                          transition={BADGE_POP_SPRING}
+                        >
+                          <BadgeSparkleBurst active={isNewlyUnlocked} />
+                          {done ? <AnimatedCheckIcon size={12} animateDraw={isNewlyUnlocked} /> : <Award size={12} aria-hidden="true" />}
+                          <span>{step.rewardLabel}</span>
+                        </Tag>
+                      );
+                    })}
+                  </div>
+                </div>
+              </motion.div>
             </div>
 
-            <div className="teacher-orient-pack-meta">
-              <span className="teacher-orient-chip">{pack.level}</span>
-              <span className="teacher-orient-chip">{pack.subject}</span>
-              <span className="teacher-orient-chip teacher-orient-chip--code">{pack.indicatorCode}</span>
-              <span>{pack.indicatorTitle}</span>
-            </div>
-
-            <motion.div
-              className="teacher-orient-grid"
-              variants={cardGridVariants}
-              initial={shouldReduceMotion ? false : 'initial'}
-              animate="animate"
-            >
-              {pack.steps.map((step) => {
-                const Icon = STEP_ICONS[step.id] || Sparkles;
-                const isDone = Boolean(orientationState.steps[step.id]?.done);
-                const isNext = !isDone && metrics.nextStepId === step.id;
-                const isNewlyUnlocked = justUnlockedStepId === step.id;
-
-                return (
+            {/* Single Focused Task Stage — reveals strictly one task at a time after completion */}
+            {activeStep && (
+              <div className="teacher-orient-single-stage">
+                <AnimatePresence mode="wait">
                   <motion.div
-                    key={step.id}
-                    variants={taskCardVariants}
-                    whileHover={shouldReduceMotion ? undefined : { y: -6, scale: 1.018, transition: PLAYFUL_SPRING }}
-                    whileTap={shouldReduceMotion ? undefined : { scale: 0.968, transition: SNAPPY_PRESS_SPRING }}
+                    key={activeStep.id}
+                    initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.97 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -12, scale: 0.97 }}
+                    transition={{ delay: 0.24, duration: 0.34, ease: LIGHT_EASE }}
+                    whileHover={shouldReduceMotion ? undefined : { y: -4, scale: 1.01, transition: PLAYFUL_SPRING }}
+                    whileTap={shouldReduceMotion ? undefined : { scale: 0.978, transition: SNAPPY_PRESS_SPRING }}
                     onPointerMove={(event) => updateCardSpotlight(event.currentTarget, event.clientX, event.clientY)}
                     onPointerDown={(event) => {
                       updateCardSpotlight(event.currentTarget, event.clientX, event.clientY);
                       triggerHaptic(8);
                     }}
-                    className={`teacher-orient-card${isDone ? ' is-done' : ''}${isNext ? ' is-next' : ''}${isNewlyUnlocked ? ' is-just-unlocked' : ''}`}
+                    className="teacher-orient-card teacher-orient-card--single is-next"
                   >
-                    {isNext && <span className="teacher-orient-beam" aria-hidden="true" />}
+                    <span className="teacher-orient-beam" aria-hidden="true" />
                     <span className="teacher-orient-card-spotlight" aria-hidden="true" />
 
                     <div className="teacher-orient-card-top">
                       <motion.span
-                        className="teacher-orient-icon"
-                        whileHover={shouldReduceMotion ? undefined : { rotate: -8, scale: 1.12 }}
+                        className="teacher-orient-icon teacher-orient-icon--lg"
+                        whileHover={shouldReduceMotion ? undefined : { rotate: -8, scale: 1.1 }}
                         transition={PLAYFUL_SPRING}
                       >
-                        {isDone ? (
-                          <AnimatedCheckIcon size={20} animateDraw={isNewlyUnlocked} />
-                        ) : (
-                          <Icon size={20} aria-hidden="true" />
-                        )}
+                        <ActiveIcon size={24} aria-hidden="true" />
                       </motion.span>
-                      <span className={`teacher-orient-badge${isDone ? ' is-earned' : ''}`}>
-                        {isDone ? 'Unlocked' : isNext ? 'Recommended next' : step.rewardLabel}
+                      <span className="teacher-orient-badge">
+                        <Award size={13} aria-hidden="true" />
+                        <span>Unlocks {activeStep.rewardLabel}</span>
                       </span>
                     </div>
 
-                    <h3>{step.title}</h3>
-                    <p>{step.description}</p>
+                    <div className="teacher-orient-pack-meta teacher-orient-pack-meta--inline">
+                      <span className="teacher-orient-chip">{pack.level}</span>
+                      <span className="teacher-orient-chip">{pack.subject}</span>
+                      <span className="teacher-orient-chip teacher-orient-chip--code">{pack.indicatorCode}</span>
+                      <span>{pack.indicatorTitle}</span>
+                    </div>
 
-                    {isDone ? (
-                      <motion.button
-                        type="button"
-                        className="teacher-orient-cta teacher-orient-cta--done"
-                        whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
-                        onClick={() => handleViewStep(step)}
-                      >
-                        <Check size={16} aria-hidden="true" />
-                        <span>{step.doneCta}</span>
-                      </motion.button>
-                    ) : (
-                      <motion.button
-                        type="button"
-                        className={`teacher-orient-cta${isNext ? ' teacher-orient-cta--next' : ''}`}
-                        whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
-                        onClick={() => handleRunStep(step)}
-                      >
-                        <Sparkles size={16} aria-hidden="true" />
-                        <span>{step.cta}</span>
-                      </motion.button>
-                    )}
+                    <h3 className="teacher-orient-single-title">{activeStep.title}</h3>
+                    <p className="teacher-orient-single-desc">{activeStep.description}</p>
+
+                    <motion.button
+                      type="button"
+                      className="teacher-orient-cta teacher-orient-cta--next teacher-orient-cta--single"
+                      whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                      onClick={() => handleRunStep(activeStep)}
+                    >
+                      <Sparkles size={17} aria-hidden="true" />
+                      <span>{activeStep.cta}</span>
+                      <ArrowRight size={17} aria-hidden="true" />
+                    </motion.button>
                   </motion.div>
-                );
-              })}
-            </motion.div>
+                </AnimatePresence>
+              </div>
+            )}
           </motion.section>
         )}
       </AnimatePresence>

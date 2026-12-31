@@ -65,7 +65,11 @@ export function useQuestionGeneratorNav({
   }, [isProjectionRequested, hasBatch, setProjecting]);
 
   const handleOpenProjection = useCallback(() => {
-    if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+    // Android fullscreen hides browser/system navigation and can make the page
+    // difficult to leave. Keep projection in its CSS full-viewport layout there.
+    if (!/Android/i.test(navigator.userAgent)
+      && !document.fullscreenElement
+      && document.documentElement.requestFullscreen) {
       document.documentElement.requestFullscreen().catch(() => {});
     }
     if (batch?.generation_id && recordQuestionEvent) {

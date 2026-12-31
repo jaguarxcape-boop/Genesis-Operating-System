@@ -3,6 +3,7 @@
 import logging
 import re
 import threading
+from urllib.parse import urlparse
 
 from django.conf import settings
 from django.db import transaction
@@ -27,21 +28,83 @@ def _sanitize_first_name(display_name, max_len=18):
     return cleaned[:max_len]
 
 
-def _resolve_app_url():
+def _is_local_host(hostname):
+    host = str(hostname or "").strip().lower().split(":", 1)[0]
+    return (
+        not host
+        or host in ("localhost", "127.0.0.1", "0.0.0.0", "testserver")
+        or host.endswith(".localhost")
+    )
+
+
+def _allowed_learn_hostnames():
+    return {
+        str(host).strip().lower()
+        for host in (getattr(settings, "LEARN_HOSTS", None) or [])
+        if str(host).strip()
+    }
+
+
+def _strip_default_port(scheme, netloc):
+    if scheme == "https" and netloc.endswith(":443"):
+        return netloc[:-4]
+    if scheme == "http" and netloc.endswith(":80"):
+        return netloc[:-3]
+    return netloc
+
+
+def resolve_app_url(request=None):
+    """Resolve the Learn app URL dynamically from the current request host.
+
+    Prefers the active user's Origin (if it is an allowed Learn host) or
+    request.get_host() so staging, production, and custom domains each receive
+    their own link instead of a hardcoded or localhost fallback.
+    """
+    if request is not None:
+        origin = str(request.headers.get("Origin") or "").strip()
+        if origin:
+            parsed = urlparse(origin)
+            hostname = (parsed.hostname or "").lower()
+            if parsed.scheme in ("http", "https") and hostname:
+                allowed = _allowed_learn_hostnames()
+                is_allowed = hostname in allowed or (settings.DEBUG and _is_local_host(hostname))
+                if is_allowed and (settings.DEBUG or parsed.scheme == "https"):
+                    netloc = _strip_default_port(parsed.scheme, parsed.netloc)
+                    return f"{parsed.scheme}://{netloc}".rstrip("/")
+
+        try:
+            raw_host = str(request.get_host() or "").strip()
+        except Exception:
+            raw_host = ""
+        if raw_host:
+            forwarded_proto = str(request.headers.get("X-Forwarded-Proto") or "").split(",", 1)[0].strip().lower()
+            if forwarded_proto in ("http", "https"):
+                scheme = forwarded_proto
+            elif request.is_secure() or not settings.DEBUG:
+                scheme = "https"
+            else:
+                scheme = "http"
+            netloc = _strip_default_port(scheme, raw_host)
+            return f"{scheme}://{netloc}".rstrip("/")
+
     configured = str(getattr(settings, "LEARN_APP_URL", "") or "").strip()
     if configured:
         return configured.rstrip("/")
-    learn_hosts = getattr(settings, "LEARN_HOSTS", None) or []
-    for host in learn_hosts:
+
+    for host in getattr(settings, "LEARN_HOSTS", None) or []:
         candidate = str(host or "").strip().lower()
-        if candidate and candidate not in ("localhost", "127.0.0.1"):
+        if candidate and not _is_local_host(candidate):
             return f"https://{candidate}"
     return _DEFAULT_LEARN_URL
 
 
-def build_welcome_sms_message(display_name, app_url=None):
+def _resolve_app_url(request=None):
+    return resolve_app_url(request=request)
+
+
+def build_welcome_sms_message(display_name, app_url=None, *, request=None):
     """Build Option D GSM-7 welcome SMS for teachers with a direct app link."""
-    url = (app_url or _resolve_app_url()).rstrip("/")
+    url = (app_url or resolve_app_url(request=request)).rstrip("/")
     first_name = _sanitize_first_name(display_name, max_len=18)
     message = (
         f"Akwaaba {first_name}! Thank you for joining GenesisOs AI Coach. "
@@ -64,8 +127,15 @@ def build_welcome_sms_message(display_name, app_url=None):
     return message
 
 
-def _send_welcome_sms_sync(account_id, phone_e164, display_name, phone_hash_value="", ip_prefix_value=""):
-    message = build_welcome_sms_message(display_name)
+def _send_welcome_sms_sync(
+    account_id,
+    phone_e164,
+    display_name,
+    phone_hash_value="",
+    ip_prefix_value="",
+    app_url=None,
+):
+    message = build_welcome_sms_message(display_name, app_url=app_url)
     try:
         if getattr(settings, "MOCK_SMS", False):
             if settings.DEBUG:
@@ -127,7 +197,14 @@ def _send_welcome_sms_sync(account_id, phone_e164, display_name, phone_hash_valu
         return False
 
 
-def queue_welcome_sms_if_first_time(account, profile, *, phone_hash_value="", ip_prefix_value=""):
+def queue_welcome_sms_if_first_time(
+    account,
+    profile,
+    *,
+    request=None,
+    phone_hash_value="",
+    ip_prefix_value="",
+):
     """Claim and schedule a one-time welcome SMS after first successful teacher login/onboarding.
 
     Must be called inside or alongside the transaction creating the profile.
@@ -154,20 +231,21 @@ def queue_welcome_sms_if_first_time(account, profile, *, phone_hash_value="", ip
     account_id = account.pk
     phone_e164 = account.phone_e164
     display_name = profile.display_name
+    resolved_app_url = resolve_app_url(request=request)
     run_async = getattr(settings, "LEARN_WELCOME_SMS_ASYNC", True)
 
     def _dispatch():
         if run_async:
             worker = threading.Thread(
                 target=_send_welcome_sms_sync,
-                args=(account_id, phone_e164, display_name, phone_hash_value, ip_prefix_value),
+                args=(account_id, phone_e164, display_name, phone_hash_value, ip_prefix_value, resolved_app_url),
                 daemon=True,
                 name="learn-welcome-sms",
             )
             worker.start()
         else:
             _send_welcome_sms_sync(
-                account_id, phone_e164, display_name, phone_hash_value, ip_prefix_value
+                account_id, phone_e164, display_name, phone_hash_value, ip_prefix_value, resolved_app_url
             )
 
     transaction.on_commit(_dispatch, using="learn")

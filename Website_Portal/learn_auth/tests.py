@@ -1379,6 +1379,36 @@ class TeacherWelcomeAndOrientationTests(TestCase):
         )
         self.assertLessEqual(len(long_name_msg), 160)
 
+    def test_resolve_app_url_dynamic_hosts(self):
+        from django.test import RequestFactory
+        from .welcome_sms import resolve_app_url
+
+        rf = RequestFactory()
+
+        # Production HTTPS host via X-Forwarded-Proto
+        with override_settings(
+            ALLOWED_HOSTS=["learn.genesisengine.org", "study.genesisengine.org", "api.genesisengine.org"],
+            LEARN_HOSTS=["learn.localhost", "study.genesisengine.org", "learn.genesisengine.org"],
+        ):
+            req_prod = rf.post(
+                "/api/learn/auth/onboarding/",
+                HTTP_HOST="learn.genesisengine.org",
+                HTTP_X_FORWARDED_PROTO="https",
+            )
+            self.assertEqual(resolve_app_url(req_prod), "https://learn.genesisengine.org")
+
+            # Staging Origin header matching LEARN_HOSTS
+            req_staging = rf.post(
+                "/api/learn/auth/onboarding/",
+                HTTP_HOST="api.genesisengine.org",
+                HTTP_ORIGIN="https://study.genesisengine.org",
+            )
+            self.assertEqual(resolve_app_url(req_staging), "https://study.genesisengine.org")
+
+            # Fallback with no request & no LEARN_APP_URL skips learn.localhost
+            with override_settings(LEARN_APP_URL=""):
+                self.assertEqual(resolve_app_url(None), "https://study.genesisengine.org")
+
     def test_welcome_sms_sent_once_for_teacher_onboarding(self):
         from accounts.otp_dispatchers import VynfySMSDispatcher
 
@@ -1404,7 +1434,7 @@ class TeacherWelcomeAndOrientationTests(TestCase):
             sent_phone, sent_msg = mock_send.call_args.args[:2]
             self.assertEqual(sent_phone, "+233241112244")
             self.assertIn("Akwaaba Ama!", sent_msg)
-            self.assertIn("https://study.genesisengine.org", sent_msg)
+            self.assertIn("http://learn.localhost:8000", sent_msg)
 
         account = LearnAccount.objects.using("learn").get(phone_e164="+233241112244")
         self.assertIsNotNone(account.welcome_sms_sent_at)

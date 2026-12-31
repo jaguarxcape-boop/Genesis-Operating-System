@@ -7,6 +7,7 @@ import {
   buildStepDonePatch,
   canResetOrientation,
   createEmptyOrientationState,
+  getActiveOrientationStep,
   getFirstName,
   getNextOrientationTask,
   getProgressMetrics,
@@ -241,6 +242,37 @@ test('deterministic particle specs produce 32 dual-cannon confetti pieces and 8 
   assert.equal(CONFETTI_CANNON_PARTICLES.filter((p) => p.side === 'left').length, 16);
   assert.equal(CONFETTI_CANNON_PARTICLES.filter((p) => p.side === 'right').length, 16);
   assert.equal(BADGE_SPARKLE_RAYS.length, 8);
+});
+
+test('getActiveOrientationStep reveals tasks strictly one by one only after completion', () => {
+  let state = createEmptyOrientationState();
+  const s1 = getActiveOrientationStep(state);
+  assert.equal(s1.step.id, 'lesson_plan');
+  assert.equal(s1.stepNumber, 1);
+  assert.equal(s1.totalSteps, 3);
+
+  state = {
+    ...state,
+    steps: { ...state.steps, lesson_plan: { done: true } },
+  };
+  const s2 = getActiveOrientationStep(state);
+  assert.equal(s2.step.id, 'study_note');
+  assert.equal(s2.stepNumber, 2);
+
+  state = {
+    ...state,
+    steps: { ...state.steps, study_note: { done: true } },
+  };
+  const s3 = getActiveOrientationStep(state);
+  assert.equal(s3.step.id, 'assessment');
+  assert.equal(s3.stepNumber, 3);
+
+  state = {
+    ...state,
+    steps: { ...state.steps, assessment: { done: true } },
+  };
+  const done = getActiveOrientationStep(state);
+  assert.equal(done.step, null);
 });
 
 test('getFirstName extracts first token safely', () => {

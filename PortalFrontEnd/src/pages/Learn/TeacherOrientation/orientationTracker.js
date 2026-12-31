@@ -258,6 +258,21 @@ export function getNextOrientationTask(rawState, currentStepId = '', packOverrid
   };
 }
 
+export function getActiveOrientationStep(rawState, packOverride = null) {
+  const state = normalizeOrientationState(rawState);
+  const pack = packOverride || getStarterPack(state.pack_id);
+  const steps = pack.steps || [];
+  const nextIndex = steps.findIndex((step) => !state.steps?.[step.id]?.done);
+  if (nextIndex === -1) {
+    return { step: null, stepNumber: steps.length, totalSteps: steps.length };
+  }
+  return {
+    step: steps[nextIndex],
+    stepNumber: nextIndex + 1,
+    totalSteps: steps.length,
+  };
+}
+
 export function getFirstName(displayName) {
   const raw = String(displayName || '').trim();
   if (!raw) return 'Teacher';
