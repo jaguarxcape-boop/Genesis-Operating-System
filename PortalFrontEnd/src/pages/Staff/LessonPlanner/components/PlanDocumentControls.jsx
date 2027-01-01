@@ -477,29 +477,6 @@ export function DocumentToolbar({
             {documentScale ?? 100}%
           </output>
         </div>}
-        {Array.isArray(templates) && templates.length > 0 && onTemplateChange && (
-          <label className="template-selector-group">
-            <span className="template-selector-label">Template</span>
-            <FileText className="template-selector-icon" size={18} aria-hidden="true" />
-            <select
-              className="template-selector-select"
-              value={templateId}
-              onChange={(e) => {
-                playSound('select');
-                onTemplateChange(e.target.value);
-              }}
-              aria-label="Lesson plan template"
-              disabled={busy}
-            >
-              {templates.map((tpl) => (
-                <option key={tpl.id} value={tpl.id}>
-                  {tpl.shortName || tpl.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-
         {onLaunchSmartboard && (
           <button
             type="button"
@@ -531,7 +508,7 @@ export function DocumentToolbar({
           </button>
         )}
 
-        {(onOpenRoadmap || onOpenCopilot) && (
+        {(onOpenRoadmap || onOpenCopilot || (Array.isArray(templates) && templates.length > 0 && onTemplateChange)) && (
           <details ref={moreMenuRef} className="toolbar-more-menu">
             <summary
               className="btn-toolbar btn-toolbar--neutral toolbar-more-trigger"
@@ -541,6 +518,26 @@ export function DocumentToolbar({
               <MoreHorizontal size={19} />
             </summary>
             <div className="toolbar-more-options" role="group" aria-label="Plan tools">
+              {Array.isArray(templates) && templates.length > 0 && onTemplateChange && (
+                <label className="toolbar-more-template">
+                  <span><FileText size={16} aria-hidden="true" /> Plan template</span>
+                  <select
+                    value={templateId}
+                    onChange={(event) => {
+                      playSound('select');
+                      onTemplateChange(event.target.value);
+                    }}
+                    aria-label="Lesson plan template"
+                    disabled={busy}
+                  >
+                    {templates.map((tpl) => (
+                      <option key={tpl.id} value={tpl.id}>
+                        {tpl.shortName || tpl.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
               {onOpenRoadmap && (
                 <button
                   type="button"

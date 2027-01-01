@@ -2554,6 +2554,22 @@ class AILessonPlanModeTests(TestCase):
             overview['performance_indicators'],
         )
 
+    def test_one_click_payload_keeps_each_approved_performance_indicator_separate(self):
+        approved = [
+            'Learners can identify the main organs of the human respiratory system.',
+            'Learners can describe the functions of the lungs, trachea, and diaphragm during breathing.',
+            'Learners can label a simple diagram of the human respiratory system.',
+        ]
+        plan = self._generate(
+            approved_performance_indicators=approved,
+            target_performance_indicator='\n'.join(approved),
+        ).json()
+
+        self.assertEqual(
+            plan['lesson_overview']['performance_indicators'],
+            approved,
+        )
+
     def test_lesson_plan_keeps_notes_mentioning_exemplar_in_context(self):
         """
         Genuine detailed notes that mention an exemplar phrase as part of a

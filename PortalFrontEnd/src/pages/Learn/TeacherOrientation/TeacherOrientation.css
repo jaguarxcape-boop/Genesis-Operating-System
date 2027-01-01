@@ -989,6 +989,7 @@
 }
 
 .teacher-orient-return-bar--compact {
+  flex-shrink: 0;
   position: relative;
   top: auto;
   z-index: 25;

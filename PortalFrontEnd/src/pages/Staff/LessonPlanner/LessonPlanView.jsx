@@ -1,7 +1,7 @@
 import { createPortal } from 'react-dom';
 import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Loader2, Zap, BookOpen, GraduationCap, X, Sparkles, AlertCircle } from 'lucide-react';
+import { ArrowLeft, Loader2, Zap, BookOpen, GraduationCap, X, Sparkles, AlertCircle, MoreHorizontal } from 'lucide-react';
 import usePlanEditor from './usePlanEditor';
 import {
   buildPlanFilename,
@@ -192,8 +192,29 @@ function SupportNotesActions({ planId, planData = {} }) {
   const [isSuggesting, setIsSuggesting] = useState(false);
   const [suggestError, setSuggestError] = useState('');
   const [suggestNotice, setSuggestNotice] = useState('');
+  const learnerNotesMenuRef = React.useRef(null);
   const existingIndicatorLines = indicators.split('\n').map((line) => line.trim()).filter(Boolean);
   const indicatorLimitReached = existingIndicatorLines.length >= 5;
+
+  React.useEffect(() => {
+    const menu = learnerNotesMenuRef.current;
+    if (!menu) return undefined;
+    const closeOnOutsidePointer = event => {
+      if (!menu.contains(event.target)) menu.open = false;
+    };
+    const closeOnEscape = event => {
+      if (event.key !== 'Escape' || !menu.open) return;
+      event.preventDefault();
+      menu.open = false;
+      menu.querySelector('summary')?.focus();
+    };
+    document.addEventListener('pointerdown', closeOnOutsidePointer);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsidePointer);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, []);
 
   const meta = planData?.curriculum_metadata || planData?.plan_data?.curriculum_metadata || {};
   const overview = planData?.lesson_overview || planData?.plan_data?.lesson_overview || {};
@@ -396,24 +417,39 @@ function SupportNotesActions({ planId, planData = {} }) {
             {Array.from({ length: lessonCount }, (_, index) => <option key={index + 1} value={index + 1}>Lesson {index + 1}</option>)}
           </select>
         </label>
-        {(['teacher', 'learner']).map(type => {
-          const isTeacher = type === 'teacher';
-          const Icon = isTeacher ? BookOpen : GraduationCap;
-          const exists = hasNotes(type);
-          return (
+        <button
+          type="button"
+          className={`support-note-button support-note-button--primary${hasNotes('teacher') ? ' is-generated' : ''}`}
+          onClick={() => { setOpenType('teacher'); setError(''); setSuggestError(''); }}
+        >
+          <BookOpen size={15} />
+          {hasNotes('teacher') ? 'Preparation Guide ✓' : 'Prepare to teach'}
+        </button>
+        <details ref={learnerNotesMenuRef} className="support-notes-more-menu">
+          <summary
+            className="support-notes-more-trigger"
+            aria-label="More lesson materials"
+            title="More lesson materials"
+          >
+            <MoreHorizontal size={18} />
+            <span>More</span>
+          </summary>
+          <div className="support-notes-more-options" role="group" aria-label="More lesson materials">
             <button
-              key={type}
               type="button"
-              className={`support-note-button${exists ? ' is-generated' : ''}`}
-              onClick={() => { setOpenType(type); setError(''); setSuggestError(''); }}
+              className="support-note-menu-item"
+              onClick={() => {
+                learnerNotesMenuRef.current.open = false;
+                setOpenType('learner');
+                setError('');
+                setSuggestError('');
+              }}
             >
-              <Icon size={15} />
-              {exists
-                ? `${isTeacher ? 'Preparation Guide' : 'Learner Notes'} ✓`
-                : `${isTeacher ? 'Prepare to teach' : 'Learner Notes'}`}
+              <GraduationCap size={16} />
+              {hasNotes('learner') ? 'Learner Notes ✓' : 'Generate Learner Notes'}
             </button>
-          );
-        })}
+          </div>
+        </details>
       </div>
 
       {openType && typeof document !== 'undefined' && createPortal(

@@ -1224,16 +1224,26 @@ Suggested curriculum projects: {json.dumps(indicator.projects or [], ensure_asci
             overview.setdefault('total_lessons', total_lessons_int)
             if total_lessons_int > 1 or lesson_number_int > 1:
                 overview.setdefault('lesson_label', f"Lesson {lesson_number_int} of {total_lessons_int}")
-            if artifact_type == 'indicator_based_lesson':
-                overview['performance_indicators'] = list(approved_performance_indicators)
-            elif artifact_type == 'coverage_plan' and approved_performance_indicators:
+            if approved_performance_indicators:
                 overview['performance_indicators'] = list(approved_performance_indicators)
             elif target_performance_indicator:
-                existing_pis = overview.get('performance_indicators') or []
-                if not any(target_performance_indicator.lower() in str(pi).lower() for pi in existing_pis):
-                    overview['performance_indicators'] = [target_performance_indicator] + [
-                        pi for pi in existing_pis if str(pi).strip()
-                    ]
+                existing_pis = overview.get('performance_indicators')
+                if not isinstance(existing_pis, list):
+                    existing_pis = [existing_pis] if isinstance(existing_pis, str) and existing_pis.strip() else []
+                target_items = [
+                    item.strip()
+                    for item in re.split(r'[\r\n]+', target_performance_indicator)
+                    if item.strip()
+                ]
+                merged_items = []
+                for item in target_items + [pi for pi in existing_pis if isinstance(pi, str) and pi.strip()]:
+                    normalized_item = re.sub(r'\s+', ' ', item).strip()
+                    if normalized_item and not any(
+                        normalized_item.casefold() == str(existing).strip().casefold()
+                        for existing in merged_items
+                    ):
+                        merged_items.append(normalized_item)
+                overview['performance_indicators'] = merged_items
         parsed_plan['_teacher_source_material'] = teacher_source_material
 
         # Keep failed or unusable generation responses as blank manual-fill
